@@ -30,13 +30,13 @@ export const tuning = {
    */
   stats: {
     /** Buyers arriving per second while the price is fair. Each buys one duck if there is one; otherwise they leave. */
-    demand: { base: 0.5, label: 'buyers' },
+    demand: { base: 0.5, label: { en: 'buyers', de: 'Käufer' } },
     /** Ducks per second from one moulding press. */
-    pressRate: { base: 0.3, label: 'press output' },
+    pressRate: { base: 0.3, label: { en: 'press output', de: 'Pressenleistung' } },
     /** The plain-duck price at which buyers arrive at the `demand` rate. A new shop's price starts here. */
-    fairPrice: { base: 1, label: 'fair price' },
+    fairPrice: { base: 1, label: { en: 'fair price', de: 'fairer Preis' } },
     /** Cost of one batch of vinyl. */
-    vinylBatchPrice: { base: 10, label: 'vinyl price' },
+    vinylBatchPrice: { base: 10, label: { en: 'vinyl price', de: 'Vinylpreis' } },
   },
 
   /** Seconds between automatic saves. Raising it risks more lost progress on a crash. */

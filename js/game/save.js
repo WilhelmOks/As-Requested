@@ -1,6 +1,7 @@
 // Progress in the browser's storage. The storage is passed in, so tests can hand over a stand-in.
 
 import { createState } from './state.js';
+import { messages } from '../data/messages.js';
 
 export const SAVE_KEY = 'as-requested/save';
 /** Where a save that could not be read is kept, so a bug never costs anyone their progress. */
@@ -21,10 +22,13 @@ export function saveGame(state, storage) {
 }
 
 /**
- * Reads the save. Fields added to the game since the save was written start at their defaults.
+ * Reads the save. Fields added to the game since the save was written start at their defaults,
+ * and log lines whose message no longer exists are dropped.
  * @param {SaveStorage} storage
  * @returns {{ state: import('./state.js').GameState | null, problem: string | null }}
- *   `state` is null when there is no save or it could not be read; `problem` says which.
+ *   `state` is null when there is no save or it could not be read; `problem` is then why it
+ *   could not be read, or null when there simply was none. The unreadable save is kept under
+ *   UNREADABLE_KEY.
  */
 export function loadGame(storage) {
   const raw = storage.getItem(SAVE_KEY);
@@ -32,14 +36,12 @@ export function loadGame(storage) {
   try {
     const data = JSON.parse(raw);
     if (data?.format !== SAVE_FORMAT) throw new Error(`unknown save format ${JSON.stringify(data?.format)}`);
-    return { state: { ...createState(), ...data.state }, problem: null };
+    const state = { ...createState(), ...data.state };
+    state.log = state.log.filter(entry => messages.some(message => message.id === entry.id));
+    return { state, problem: null };
   } catch (error) {
     storage.setItem(UNREADABLE_KEY, raw);
-    const reason = error instanceof Error ? error.message : String(error);
-    return {
-      state: null,
-      problem: `Saved progress could not be read (${reason}). A new test was started; the old save is kept in this browser's storage under “${UNREADABLE_KEY}”.`,
-    };
+    return { state: null, problem: error instanceof Error ? error.message : String(error) };
   }
 }
 

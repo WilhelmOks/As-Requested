@@ -5,8 +5,8 @@
 /**
  * @typedef {object} Machine
  * @property {string} id
- * @property {string} name
- * @property {string} text
+ * @property {import('../lang.js').Localized} name
+ * @property {import('../lang.js').Localized} text
  * @property {number} baseCost   price of the first level
  * @property {number} costGrowth each level costs this much more than the last, as a factor
  * @property {(state: import('../game/state.js').GameState) => boolean} reveal  must only ever turn true, never back
@@ -18,8 +18,11 @@
 export const machines = [
   {
     id: 'press',
-    name: 'Moulding press',
-    text: 'Moulds plain ducks from vinyl, unattended.',
+    name: { en: 'Moulding press', de: 'Formpresse' },
+    text: {
+      en: 'Moulds plain ducks from vinyl, unattended.',
+      de: 'Formt einfache Enten aus Vinyl, ganz ohne Aufsicht.',
+    },
     baseCost: 20,
     costGrowth: 1.15,
     reveal: s => s.ducksMade >= 12,
@@ -27,8 +30,11 @@ export const machines = [
   },
   {
     id: 'marketing',
-    name: 'Advertising',
-    text: 'A campaign in the trade press. Each one compounds on the last.',
+    name: { en: 'Advertising', de: 'Werbung' },
+    text: {
+      en: 'A campaign in the trade press. Each one compounds on the last.',
+      de: 'Eine Kampagne in der Fachpresse. Jede baut auf der letzten auf.',
+    },
     baseCost: 35,
     costGrowth: 2,
     reveal: s => s.ducksSold >= 25,

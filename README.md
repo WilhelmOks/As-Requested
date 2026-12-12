@@ -8,7 +8,8 @@ production; styled ducks sell for more. Later the game shifts to mass production
 away as the duck count takes over, and the task goes on consuming Earth's resources, then other
 planets'.
 
-Runs entirely in the browser, with progress saved in `localStorage`.
+Runs entirely in the browser, with progress saved in `localStorage`. Plays in English or German,
+whichever the browser prefers first (English when it prefers neither).
 
 ## Running it
 
@@ -32,7 +33,9 @@ Uses Node's built-in test runner on the game logic, which never touches the page
 
 ## Layout
 
-- `js/data/` — content and tuning: styles and their art, machines, requisitions, log lines, numbers.
+- `js/data/` — content and tuning: styles and their art, machines, requisitions, log lines, numbers,
+  and the page's own text. Every piece of player text is an `{ en, de }` pair; a test fails if one
+  is missing a language.
 - `js/game/` — the rules: state, time passing, player actions, saving. No DOM.
 - `js/ui/` — the page and the duck drawing.
 - `agent-memory/` — decisions recorded for future AI-assisted sessions.

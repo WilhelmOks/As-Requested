@@ -1,18 +1,23 @@
 // Boot: load or start a game, run time forward, keep the page drawn and the progress saved.
 
 import { tuning } from './data/tuning.js';
+import { text } from './data/text.js';
 import { createState } from './game/state.js';
 import { advance } from './game/sim.js';
-import { clearSave, loadGame, saveGame } from './game/save.js';
+import { clearSave, loadGame, saveGame, UNREADABLE_KEY } from './game/save.js';
 import { addLog } from './game/log.js';
 import { plainStyle } from './game/style.js';
+import { language, pickLanguage, setLanguage, tr } from './lang.js';
 import { createView } from './ui/view.js';
 import { duckSvg } from './ui/duck-art.js';
+
+setLanguage(pickLanguage(navigator.languages ?? [navigator.language]));
+document.documentElement.lang = language();
 
 const storage = openStorage();
 const loaded = storage ? loadGame(storage) : { state: null, problem: null };
 const state = loaded.state ?? createState();
-if (loaded.problem) addLog(state, loaded.problem);
+if (loaded.problem) addLog(state, 'save-unreadable', { reason: loaded.problem, key: UNREADABLE_KEY });
 
 const favicon = document.getElementById('favicon');
 if (favicon instanceof HTMLLinkElement) {
@@ -20,7 +25,7 @@ if (favicon instanceof HTMLLinkElement) {
 }
 
 const view = createView(state, { reset });
-if (!storage) view.saved('this browser is not allowing the page to store anything, so progress ends when the tab closes.');
+if (!storage) view.saved(tr(text.storageRefused));
 
 let last = performance.now();
 let sinceSave = 0;

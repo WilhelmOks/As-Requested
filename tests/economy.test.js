@@ -156,7 +156,7 @@ test('each log line is written once', () => {
   const state = createState();
   advance(state, 5);
   advance(state, 5);
-  const texts = state.log.map(entry => entry.text);
-  assert.equal(new Set(texts).size, texts.length);
-  assert.ok(texts.length > 0);
+  const ids = state.log.map(entry => entry.id);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.ok(ids.length > 0);
 });

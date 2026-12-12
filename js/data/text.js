@@ -1,0 +1,134 @@
+// Text on the page itself, in every language. Text that belongs to one thing in a catalog
+// (a hat's name, a machine's description, a log line) lives on that thing instead.
+
+import { count, decimal, money } from '../format.js';
+
+/** @typedef {import('../lang.js').Localized} Localized */
+
+/** @satisfies {Record<string, Localized>} */
+export const text = {
+  // Masthead
+  taskId: { en: 'Test task 001', de: 'Testaufgabe 001' },
+  task: {
+    en: 'Produce as many rubber ducks as possible.',
+    de: 'Stelle so viele Quietscheenten wie möglich her.',
+  },
+  quote: {
+    en: (/** @type {{ s: string }} */ { s }) => `“${s}”`,
+    de: (/** @type {{ s: string }} */ { s }) => `„${s}“`,
+  },
+  tallyLabel: { en: 'rubber ducks produced', de: 'Quietscheenten produziert' },
+  styledShare: {
+    en: (/** @type {{ n: number, share: string }} */ { n, share }) => `${count(n)} styled by hand (${share})`,
+    de: (/** @type {{ n: number, share: string }} */ { n, share }) => `${count(n)} von Hand gestaltet (${share})`,
+  },
+
+  // Workbench
+  benchTitle: { en: 'Workbench', de: 'Werkbank' },
+  duckNumber: {
+    en: (/** @type {{ n: number }} */ { n }) => `Duck #${count(n)}`,
+    de: (/** @type {{ n: number }} */ { n }) => `Ente Nr. ${count(n)}`,
+  },
+  shipDuck: { en: 'Ship duck', de: 'Ente ausliefern' },
+  sellsFor: {
+    en: (/** @type {{ price: number }} */ { price }) => `sells for ${money(price)}`,
+    de: (/** @type {{ price: number }} */ { price }) => `bringt ${money(price)}`,
+  },
+  outOfVinyl: { en: 'Out of vinyl', de: 'Kein Vinyl mehr' },
+  buyMoreVinyl: { en: 'buy more under Supplies', de: 'Nachschub gibt es unter Material' },
+  vinylUse: {
+    en: (/** @type {{ per: number, left: number }} */ { per, left }) =>
+      `Each duck uses ${count(per)} vinyl · ${count(left)} left`,
+    de: (/** @type {{ per: number, left: number }} */ { per, left }) =>
+      `Jede Ente braucht ${count(per)} Vinyl · ${count(left)} übrig`,
+  },
+  optionAdds: {
+    en: (/** @type {{ name: string, premium: number }} */ { name, premium }) => `${name} · adds ${money(premium)}`,
+    de: (/** @type {{ name: string, premium: number }} */ { name, premium }) => `${name} · bringt ${money(premium)} mehr`,
+  },
+  optionLocked: {
+    en: (/** @type {{ name: string, cost: number }} */ { name, cost }) => `${name}: buy the pattern for ${money(cost)}`,
+    de: (/** @type {{ name: string, cost: number }} */ { name, cost }) => `${name}: Muster für ${money(cost)} kaufen`,
+  },
+
+  // Shop
+  shopTitle: { en: 'Duck shop', de: 'Entenladen' },
+  funds: { en: 'Funds', de: 'Kasse' },
+  price: { en: 'Price', de: 'Preis' },
+  priceHint: { en: 'per plain duck', de: 'pro einfacher Ente' },
+  priceDown: { en: 'Lower the price', de: 'Preis senken' },
+  priceUp: { en: 'Raise the price', de: 'Preis erhöhen' },
+  buyers: { en: 'Buyers', de: 'Käufer' },
+  perMinute: {
+    en: (/** @type {{ n: number }} */ { n }) => `${count(n)} / min`,
+    de: (/** @type {{ n: number }} */ { n }) => `${count(n)} / Min.`,
+  },
+  fairPrice: { en: 'Fair price', de: 'Fairer Preis' },
+  sold: { en: 'Sold', de: 'Verkauft' },
+  shelfEmpty: { en: 'No styled ducks waiting', de: 'Keine gestalteten Enten im Regal' },
+  plainInStock: {
+    en: (/** @type {{ n: number, number: string }} */ { n, number }) =>
+      `${number} plain ${n === 1 ? 'duck' : 'ducks'} in stock`,
+    de: (/** @type {{ n: number, number: string }} */ { n, number }) =>
+      `${number} ${n === 1 ? 'einfache Ente' : 'einfache Enten'} auf Lager`,
+  },
+
+  // Supplies and machines
+  suppliesTitle: { en: 'Supplies & machines', de: 'Material & Maschinen' },
+  vinyl: { en: 'Vinyl', de: 'Vinyl' },
+  units: {
+    en: (/** @type {{ n: number }} */ { n }) => `${count(n)} units`,
+    de: (/** @type {{ n: number }} */ { n }) => `${count(n)} Einheiten`,
+  },
+  buyBatch: {
+    en: (/** @type {{ n: number, price: number }} */ { n, price }) => `Buy ${count(n)} · ${money(price)}`,
+    de: (/** @type {{ n: number, price: number }} */ { n, price }) => `${count(n)} kaufen · ${money(price)}`,
+  },
+  vinylNote: { en: 'Raw material for every duck.', de: 'Rohstoff für jede Ente.' },
+  pressesIdle: { en: 'Presses idle: no vinyl to mould.', de: 'Pressen stehen still: kein Vinyl zum Formen.' },
+  standingOrder: {
+    en: 'Standing order: reordered automatically when the presses run short.',
+    de: 'Dauerauftrag: wird automatisch nachbestellt, sobald den Pressen das Vinyl ausgeht.',
+  },
+  buyFor: {
+    en: (/** @type {{ price: number }} */ { price }) => `Buy · ${money(price)}`,
+    de: (/** @type {{ price: number }} */ { price }) => `Kaufen · ${money(price)}`,
+  },
+  outputEach: {
+    en: (/** @type {{ rate: number }} */ { rate }) => `${decimal(rate)} ducks/s each`,
+    de: (/** @type {{ rate: number }} */ { rate }) => `${decimal(rate)} Enten/s pro Stück`,
+  },
+  outputTotal: {
+    en: (/** @type {{ rate: number }} */ { rate }) => `${decimal(rate)} ducks/s in all`,
+    de: (/** @type {{ rate: number }} */ { rate }) => `${decimal(rate)} Enten/s insgesamt`,
+  },
+  perLevel: {
+    en: (/** @type {{ effect: string }} */ { effect }) => `${effect} per level`,
+    de: (/** @type {{ effect: string }} */ { effect }) => `${effect} pro Stufe`,
+  },
+
+  // Requisitions and log
+  requisitionsTitle: { en: 'Requisitions', de: 'Anforderungen' },
+  nothingToRequisition: {
+    en: 'Nothing to requisition yet. Keep producing.',
+    de: 'Noch nichts anzufordern. Weiter produzieren.',
+  },
+  logTitle: { en: 'System log', de: 'Systemprotokoll' },
+
+  // Saving
+  saveAuto: {
+    en: 'Progress saves automatically in this browser.',
+    de: 'Der Fortschritt wird automatisch in diesem Browser gespeichert.',
+  },
+  saved: { en: 'Progress saved in this browser.', de: 'Fortschritt in diesem Browser gespeichert.' },
+  saveFailed: {
+    en: (/** @type {{ problem: string }} */ { problem }) => `Progress could not be saved: ${problem}`,
+    de: (/** @type {{ problem: string }} */ { problem }) => `Fortschritt konnte nicht gespeichert werden: ${problem}`,
+  },
+  storageRefused: {
+    en: 'this browser does not let the page store anything, so progress ends when the tab closes.',
+    de: 'Dieser Browser lässt die Seite nichts speichern, der Fortschritt endet mit dem Schließen des Tabs.',
+  },
+  reset: { en: 'Reset test', de: 'Test zurücksetzen' },
+  resetConfirm: { en: 'Click again to erase all progress', de: 'Nochmal klicken, um alles zu löschen' },
+};

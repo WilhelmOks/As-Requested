@@ -15,7 +15,7 @@ import { addLog } from './log.js';
  * @property {number} pressed   ducks the presses made
  * @property {number} sold      ducks bought
  * @property {number} revenue   money those sales brought in
- * @property {string[]} logged  lines written to the log
+ * @property {string[]} logged  ids of the lines written to the log
  */
 
 /**
@@ -103,10 +103,10 @@ function serveBuyers(state, dt) {
 function checkMessages(state) {
   const logged = [];
   for (const message of messages) {
-    if (state.firedMessages.includes(message.id) || !message.when(state)) continue;
+    if (!message.when || state.firedMessages.includes(message.id) || !message.when(state)) continue;
     state.firedMessages.push(message.id);
-    addLog(state, message.text);
-    logged.push(message.text);
+    addLog(state, message.id);
+    logged.push(message.id);
   }
   return logged;
 }

@@ -13,7 +13,8 @@ import { plainStyle } from './style.js';
 /**
  * @typedef {object} LogEntry
  * @property {number} time  game seconds when written
- * @property {string} text
+ * @property {string} id    which message in data/messages.js
+ * @property {object} [params]  values its text is built from
  */
 
 /**

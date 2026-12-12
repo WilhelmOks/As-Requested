@@ -1,8 +1,11 @@
 // The page. Reads the state and the catalogs, calls actions on clicks, and redraws. It decides
-// nothing about the game: every rule it shows comes from game/ or data/.
+// nothing about the game: every rule it shows comes from game/ or data/, and every word from
+// the data's own text, through tr().
 
 import { tuning } from '../data/tuning.js';
 import { styleKinds } from '../data/styles.js';
+import { messages } from '../data/messages.js';
+import { text } from '../data/text.js';
 import {
   buyMachine, buyRequisition, buyVinyl, pickStyle, shipDuck, stepPrice, unlockPattern,
 } from '../game/actions.js';
@@ -11,7 +14,8 @@ import {
   stat, statLabel, steppedPrice, vinylBatchPrice, visibleMachines,
 } from '../game/derived.js';
 import { kindById, optionById, optionsOf, plainStyle } from '../game/style.js';
-import { change, clock, count, decimal, money } from '../format.js';
+import { change, clock, count, money, percent } from '../format.js';
+import { tr } from '../lang.js';
 import { duckSvg } from './duck-art.js';
 
 /** Styled ducks drawn on the shelf; the rest are counted beside them. */
@@ -27,7 +31,10 @@ const RESET_CONFIRM_MS = 3000;
  * @param {{ reset: () => void }} hooks
  */
 export function createView(state, hooks) {
+  fillStaticText();
+
   const el = {
+    taskQuote: byId('task-quote'),
     ducksMade: byId('ducks-made'),
     styledMade: byId('styled-made'),
     benchNumber: byId('bench-number'),
@@ -58,6 +65,7 @@ export function createView(state, hooks) {
     reset: /** @type {HTMLButtonElement} */ (byId('reset')),
   };
 
+  el.taskQuote.textContent = tr(text.quote, { s: tr(text.task) });
   buildPickers(el.pickers);
   const optionButtons = /** @type {HTMLButtonElement[]} */ ([...el.pickers.querySelectorAll('.option')]);
 
@@ -119,10 +127,10 @@ export function createView(state, hooks) {
       return;
     }
     el.reset.classList.add('is-armed');
-    el.reset.textContent = 'Click again to erase all progress';
+    el.reset.textContent = tr(text.resetConfirm);
     window.setTimeout(() => {
       el.reset.classList.remove('is-armed');
-      el.reset.textContent = 'Reset test';
+      el.reset.textContent = tr(text.reset);
     }, RESET_CONFIRM_MS);
   }
 
@@ -132,7 +140,7 @@ export function createView(state, hooks) {
 
     setText(el.ducksMade, count(state.ducksMade));
     setText(el.styledMade, state.ducksMade > 0
-      ? `${count(state.styledMade)} styled by hand (${Math.round(100 * state.styledMade / state.ducksMade)}%)`
+      ? tr(text.styledShare, { n: state.styledMade, share: percent(state.styledMade / state.ducksMade) })
       : '');
 
     updateBench();
@@ -144,7 +152,7 @@ export function createView(state, hooks) {
   }
 
   function updateBench() {
-    setText(el.benchNumber, `Duck #${count(state.ducksMade + 1)}`);
+    setText(el.benchNumber, tr(text.duckNumber, { n: state.ducksMade + 1 }));
     const key = JSON.stringify(state.bench);
     if (key !== shown.bench || benchEntrance) {
       shown.bench = key;
@@ -153,9 +161,9 @@ export function createView(state, hooks) {
     }
     const hasVinyl = state.vinyl >= tuning.vinylPerDuck;
     el.ship.disabled = !hasVinyl;
-    setText(el.shipLabel, hasVinyl ? 'Ship duck' : 'Out of vinyl');
-    setText(el.shipPrice, hasVinyl ? `sells for ${money(duckPrice(state, state.bench))}` : 'buy more under Supplies');
-    setText(el.benchNote, `Each duck uses ${count(tuning.vinylPerDuck)} vinyl · ${count(state.vinyl)} left`);
+    setText(el.shipLabel, tr(hasVinyl ? text.shipDuck : text.outOfVinyl));
+    setText(el.shipPrice, hasVinyl ? tr(text.sellsFor, { price: duckPrice(state, state.bench) }) : tr(text.buyMoreVinyl));
+    setText(el.benchNote, tr(text.vinylUse, { per: tuning.vinylPerDuck, left: state.vinyl }));
   }
 
   function updatePickers() {
@@ -175,13 +183,15 @@ export function createView(state, hooks) {
       const value = el.pickers.querySelector(`[data-picker-value="${kind.id}"]`);
       if (!value) throw new Error(`Picker for "${kind.id}" was not built.`);
       const option = id ? optionById(kind.id, id) : null;
-      setText(value, option ? `${option.name}${option.premium ? ` · +${money(option.premium)}` : ''}` : kind.noneLabel);
+      setText(value, option
+        ? `${tr(option.name)}${option.premium ? ` · +${money(option.premium)}` : ''}`
+        : noneLabel(kind));
     }
   }
 
   function updateShop() {
     setText(el.funds, money(state.funds));
-    setText(el.demand, `${count(Math.round(demand(state) * 60))} / min`);
+    setText(el.demand, tr(text.perMinute, { n: Math.round(demand(state) * 60) }));
     setText(el.price, money(state.price));
     el.priceDown.disabled = steppedPrice(state, -1) === null;
     el.priceUp.disabled = steppedPrice(state, 1) === null;
@@ -198,28 +208,25 @@ export function createView(state, hooks) {
     el.shelf.innerHTML = onShelf.length
       ? onShelf.map(duck => `<span class="shelf-duck">${duckSvg(duck.style, { title: shelfTitle(duck) })}</span>`).join('') +
         (extra > 0 ? `<span class="shelf-more">+${count(extra)}</span>` : '')
-      : '<span class="shelf-empty">No styled ducks waiting</span>';
-    el.crate.innerHTML = `${duckSvg(plainStyle())}
-      <span><strong>${count(state.stockPlain)}</strong> plain ${state.stockPlain === 1 ? 'duck' : 'ducks'} in stock</span>`;
+      : `<span class="shelf-empty">${tr(text.shelfEmpty)}</span>`;
+    const number = `<strong>${count(state.stockPlain)}</strong>`;
+    el.crate.innerHTML = `${duckSvg(plainStyle())}<span>${tr(text.plainInStock, { n: state.stockPlain, number })}</span>`;
   }
 
   /** @param {import('../game/state.js').ShelvedDuck} duck */
   function shelfTitle(duck) {
-    const parts = optionsOf(duck.style).map(o => o.name).join(', ');
-    return `Duck #${count(duck.number)}: ${parts} · ${money(duckPrice(state, duck.style))}`;
+    const parts = optionsOf(duck.style).map(o => tr(o.name)).join(', ');
+    return `${tr(text.duckNumber, { n: duck.number })}: ${parts} · ${money(duckPrice(state, duck.style))}`;
   }
 
   function updateSupplies() {
-    setText(el.vinylAmount, `${count(state.vinyl)} units`);
+    setText(el.vinylAmount, tr(text.units, { n: state.vinyl }));
     const price = vinylBatchPrice(state);
-    setText(el.vinylBuy, `Buy ${count(tuning.vinylBatchSize)} · ${money(price)}`);
+    setText(el.vinylBuy, tr(text.buyBatch, { n: tuning.vinylBatchSize, price }));
     el.vinylBuy.disabled = state.funds < price;
     const idle = pressesIdle(state);
     el.vinylRow.classList.toggle('is-warning', idle);
-    setText(el.vinylNote, idle
-      ? 'Presses idle: no vinyl to mould.'
-      : hasFlag(state, 'autoVinyl') ? 'Standing order: reordered automatically when the presses run short.'
-        : 'Raw material for every duck.');
+    setText(el.vinylNote, tr(idle ? text.pressesIdle : hasFlag(state, 'autoVinyl') ? text.standingOrder : text.vinylNote));
 
     const machines = visibleMachines(state);
     const key = machines.map(m => m.id).join();
@@ -228,8 +235,8 @@ export function createView(state, hooks) {
       el.machines.innerHTML = machines.map(m => `
         <div class="row" data-machine="${m.id}">
           <div class="row-main">
-            <div class="row-title">${m.name} <span class="row-level" data-level></span></div>
-            <div class="row-text">${m.text}</div>
+            <div class="row-title">${tr(m.name)} <span class="row-level" data-level></span></div>
+            <div class="row-text">${tr(m.text)}</div>
             <div class="row-effect" data-effect></div>
           </div>
           <button type="button" class="buy" data-action="buy-machine" data-id="${m.id}"></button>
@@ -243,7 +250,7 @@ export function createView(state, hooks) {
       setText(/** @type {Element} */ (row.querySelector('[data-level]')), owned ? `× ${count(owned)}` : '');
       setText(/** @type {Element} */ (row.querySelector('[data-effect]')), machineEffect(machine, owned));
       const button = /** @type {HTMLButtonElement} */ (row.querySelector('button'));
-      setText(button, `Buy · ${money(cost)}`);
+      setText(button, tr(text.buyFor, { price: cost }));
       button.disabled = state.funds < cost;
     }
   }
@@ -253,9 +260,10 @@ export function createView(state, hooks) {
     const parts = [];
     if (machine.outputStat) {
       const each = stat(state, machine.outputStat);
-      parts.push(`${decimal(each)} ducks/s each${owned ? ` · ${decimal(each * owned)} ducks/s in all` : ''}`);
+      parts.push(tr(text.outputEach, { rate: each }));
+      if (owned) parts.push(tr(text.outputTotal, { rate: each * owned }));
     }
-    if (machine.effect) parts.push(`${change(machine.effect.mul)} ${statLabel(machine.effect.stat)} per level`);
+    if (machine.effect) parts.push(tr(text.perLevel, { effect: effectLine(machine.effect) }));
     return parts.join(' · ');
   }
 
@@ -268,13 +276,13 @@ export function createView(state, hooks) {
         ? open.map(r => `
           <li class="req" data-requisition="${r.id}">
             <div class="req-main">
-              <div class="req-name">${r.name}</div>
-              <div class="req-text">${r.text}</div>
-              ${r.effects ? `<div class="req-effect">${r.effects.map(e => `${change(e.mul)} ${statLabel(e.stat)}`).join(' · ')}</div>` : ''}
+              <div class="req-name">${tr(r.name)}</div>
+              <div class="req-text">${tr(r.text)}</div>
+              ${r.effects ? `<div class="req-effect">${r.effects.map(effectLine).join(' · ')}</div>` : ''}
             </div>
             <button type="button" class="buy" data-action="buy-requisition" data-id="${r.id}">${money(r.cost)}</button>
           </li>`).join('')
-        : '<li class="req-empty">Nothing to requisition yet. Keep producing.</li>';
+        : `<li class="req-empty">${tr(text.nothingToRequisition)}</li>`;
     }
     for (const req of open) {
       const button = el.requisitions.querySelector(`[data-requisition="${req.id}"] button`);
@@ -285,16 +293,18 @@ export function createView(state, hooks) {
 
   function updateLog() {
     const newest = state.log[0];
-    const key = newest ? `${state.log.length}/${newest.time}/${newest.text}` : '';
+    const key = newest ? `${state.log.length}/${newest.time}/${newest.id}` : '';
     if (key === shown.log) return;
     shown.log = key;
     el.log.replaceChildren(...state.log.map(entry => {
+      const message = messages.find(m => m.id === entry.id);
+      if (!message) throw new Error(`The log holds an unknown message "${entry.id}".`);
       const item = document.createElement('li');
       const time = document.createElement('time');
       time.textContent = clock(entry.time);
-      const text = document.createElement('span');
-      text.textContent = entry.text;
-      item.append(time, text);
+      const line = document.createElement('span');
+      line.textContent = tr(message.text, entry.params);
+      item.append(time, line);
       return item;
     }));
   }
@@ -303,10 +313,10 @@ export function createView(state, hooks) {
   function saved(problem) {
     el.saveStatus.classList.toggle('is-warning', problem !== null);
     if (problem !== null) {
-      setText(el.saveStatus, `Progress could not be saved: ${problem}`);
+      setText(el.saveStatus, tr(text.saveFailed, { problem }));
       return;
     }
-    setText(el.saveStatus, 'Progress saved in this browser.');
+    setText(el.saveStatus, tr(text.saved));
     el.saveStatus.classList.remove('is-flash');
     void el.saveStatus.offsetWidth; // restart the flash animation
     el.saveStatus.classList.add('is-flash');
@@ -316,15 +326,43 @@ export function createView(state, hooks) {
   return { update, saved };
 }
 
+/** Text the page's markup names by key: `data-text` sets the content, `data-label` the accessible name. */
+function fillStaticText() {
+  for (const node of document.querySelectorAll('[data-text]')) {
+    node.textContent = tr(textEntry(/** @type {HTMLElement} */ (node).dataset.text));
+  }
+  for (const node of document.querySelectorAll('[data-label]')) {
+    node.setAttribute('aria-label', tr(textEntry(/** @type {HTMLElement} */ (node).dataset.label)));
+  }
+}
+
+/** @param {string | undefined} key */
+function textEntry(key) {
+  const entry = key && Object.hasOwn(text, key) ? text[/** @type {keyof typeof text} */ (key)] : undefined;
+  if (!entry) throw new Error(`The page asks for text "${key}", which data/text.js does not have.`);
+  return entry;
+}
+
+/** @param {{ stat: string, mul: number }} effect */
+function effectLine(effect) {
+  return `${change(effect.mul)} ${tr(statLabel(effect.stat))}`;
+}
+
+/** @param {import('../data/styles.js').StyleKind} kind */
+function noneLabel(kind) {
+  if (!kind.noneLabel) throw new Error(`Style kind "${kind.id}" cannot be empty, so it has no label for none.`);
+  return tr(kind.noneLabel);
+}
+
 /** @param {HTMLElement} container */
 function buildPickers(container) {
   container.innerHTML = styleKinds.map(kind => `
     <div class="picker">
       <div class="picker-head">
-        <span class="picker-label">${kind.label}</span>
+        <span class="picker-label">${tr(kind.label)}</span>
         <span class="picker-value" data-picker-value="${kind.id}"></span>
       </div>
-      <div class="picker-options" role="group" aria-label="${kind.label}">
+      <div class="picker-options" role="group" aria-label="${tr(kind.label)}">
         ${kind.optional ? optionButton(kind, null) : ''}
         ${kind.options.map(option => optionButton(kind, option)).join('')}
       </div>
@@ -339,7 +377,7 @@ function optionButton(kind, option) {
   const look = { ...plainStyle(), [kind.id]: option ? option.id : null };
   const lock = option && option.unlockCost > 0 ? `<span class="option-lock">${money(option.unlockCost)}</span>` : '';
   return `<button type="button" class="option${option ? '' : ' option-none'}" data-action="pick"
-      data-kind="${kind.id}" data-option="${option?.id ?? ''}" aria-label="${option?.name ?? kind.noneLabel}">
+      data-kind="${kind.id}" data-option="${option?.id ?? ''}" aria-label="${option ? tr(option.name) : noneLabel(kind)}">
       ${duckSvg(look, { viewBox: kind.iconView })}${lock}
     </button>`;
 }
@@ -350,9 +388,10 @@ function optionButton(kind, option) {
  * @param {boolean} unlocked
  */
 function optionTitle(kind, option, unlocked) {
-  if (!option) return kind.noneLabel;
-  if (!unlocked) return `${option.name}: buy the pattern for ${money(option.unlockCost)}`;
-  return option.premium ? `${option.name} · adds ${money(option.premium)}` : option.name;
+  if (!option) return noneLabel(kind);
+  const name = tr(option.name);
+  if (!unlocked) return tr(text.optionLocked, { name, cost: option.unlockCost });
+  return option.premium ? tr(text.optionAdds, { name, premium: option.premium }) : name;
 }
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -379,9 +418,9 @@ function byId(id) {
   return found;
 }
 
-/** @param {Element} node @param {string} text */
-function setText(node, text) {
-  if (node.textContent !== text) node.textContent = text;
+/** @param {Element} node @param {string} value */
+function setText(node, value) {
+  if (node.textContent !== value) node.textContent = value;
 }
 
 /** @param {Element} node @param {string} name @param {string} value */
