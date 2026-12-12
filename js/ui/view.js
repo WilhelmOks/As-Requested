@@ -65,6 +65,8 @@ export function createView(state, hooks) {
   };
 
   el.taskQuote.textContent = tr(text.quote, { s: tr(text.task) });
+  el.crate.innerHTML = `${duckSvg(plainStyle())}<span></span>`;
+  const crateCount = /** @type {HTMLElement} */ (el.crate.querySelector('span'));
   buildPickers(el.pickers);
   const optionButtons = /** @type {HTMLButtonElement[]} */ ([...el.pickers.querySelectorAll('.option')]);
 
@@ -214,8 +216,13 @@ export function createView(state, hooks) {
     setText(el.fairPrice, money(stat(state, 'fairPrice')));
     setText(el.sold, count(state.ducksSold));
 
+    const number = `<strong>${count(state.stockPlain)}</strong>`;
+    const inStock = tr(text.plainInStock, { n: state.stockPlain, number });
+    if (crateCount.innerHTML !== inStock) crateCount.innerHTML = inStock;
+
+    // The shelf's ducks are rebuilt only when the shelf changes; their titles name the price.
     const first = state.stockStyled[0]?.number ?? 0;
-    const shelfKey = `${first}/${state.stockStyled.length}/${state.stockPlain}`;
+    const shelfKey = `${first}/${state.stockStyled.length}/${state.price}`;
     if (shelfKey === shown.shelf) return;
     shown.shelf = shelfKey;
 
@@ -225,8 +232,6 @@ export function createView(state, hooks) {
       ? onShelf.map(duck => `<span class="shelf-duck">${duckSvg(duck.style, { title: shelfTitle(duck) })}</span>`).join('') +
         (extra > 0 ? `<span class="shelf-more">+${count(extra)}</span>` : '')
       : `<span class="shelf-empty">${tr(text.shelfEmpty)}</span>`;
-    const number = `<strong>${count(state.stockPlain)}</strong>`;
-    el.crate.innerHTML = `${duckSvg(plainStyle())}<span>${tr(text.plainInStock, { n: state.stockPlain, number })}</span>`;
   }
 
   /** @param {import('../game/state.js').ShelvedDuck} duck */
@@ -414,7 +419,7 @@ function optionButton(kind, option) {
   const lock = option && option.unlockCost > 0 ? `<span class="option-lock">${money(option.unlockCost)}</span>` : '';
   return `<button type="button" class="option${option ? '' : ' option-none'}" data-action="pick"
       data-kind="${kind.id}" data-option="${option?.id ?? ''}" aria-label="${option ? tr(option.name) : noneLabel(kind)}">
-      ${duckSvg(look, { viewBox: kind.iconView })}${lock}
+      ${duckSvg(look, { frame: kind.iconFrame })}${lock}
     </button>`;
 }
 
