@@ -219,6 +219,8 @@ button { font: inherit; }
   border-radius: 12px;
   background: var(--surface-2);
   cursor: pointer;
+  /* The picture is square; the button's corners are round. */
+  overflow: hidden;
   transition: transform .12s ease, border-color .12s ease, box-shadow .12s ease;
 }
 
