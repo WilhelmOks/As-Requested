@@ -43,8 +43,10 @@ const CREASE_REACH = [1.5, 4.5, 9, 15];
 const CREASE = 0.5;
 /** How close to the surface, in pixels, a ray counts as having reached it. */
 const HIT = 0.25;
-/** The most steps a ray takes; one grazing the edge gives up there and is shaded as an edge. */
+/** The most steps a ray takes; one grazing the edge gives up there and counts as a miss. */
 const MAX_STEPS = 64;
+/** How many rays a side an edge pixel is sampled with, for how much of it the surface covers. */
+const EDGE_SAMPLES = 4;
 
 /**
  * Traces the surface wherever its reach spheres cover the page, then crops the picture to what
@@ -76,58 +78,94 @@ export function trace(surface, view, pxPerUnit) {
   };
   const paint = new Float32Array(n);
 
-  for (let j = 0; j < height; j++) {
-    const sv = y0 + (j + 0.5) * px;
-    for (let i = 0; i < width; i++) {
-      const su = x0 + (i + 0.5) * px;
-      // The ray through this pixel: points b + toward·s, nearer the viewer as s grows.
-      const bx = su * right[0] - sv * up[0], by = su * right[1] - sv * up[1], bz = su * right[2] - sv * up[2];
-      // March only where the ray passes through the reach spheres.
-      let s = -Infinity, end = Infinity;
-      for (const { centre, radius } of surface.reach) {
-        const cx = centre[0] - bx, cy = centre[1] - by, cz = centre[2] - bz;
-        const along = cx * toward[0] + cy * toward[1] + cz * toward[2];
-        const apart = cx * cx + cy * cy + cz * cz - along * along;
-        const reach = radius + px;
-        if (apart > reach * reach) continue;
-        const depth = Math.sqrt(reach * reach - apart);
-        s = Math.max(s, along + depth);
-        end = Math.min(end, along - depth);
-      }
-      if (s === -Infinity) continue;
-      let nearest = Infinity, sNearest = s, hit = false;
-      for (let step = 0; step < MAX_STEPS && s > end; step++) {
-        const d = surface.distance(bx + toward[0] * s, by + toward[1] * s, bz + toward[2] * s);
-        if (d < nearest) { nearest = d; sNearest = s; }
-        if (d < px * HIT) { hit = true; break; }
-        s -= d * 0.95;
-      }
-      const cover = hit ? 1 : Math.min(1, 0.5 - nearest / px);
-      if (cover <= 0) continue;
-      const at = j * width + i;
-      out.cover[at] = cover;
-      if (!hit) s = sNearest;
-      out.depth[at] = s;
-      /** @type {Vec3} */
-      const p = [bx + toward[0] * s, by + toward[1] * s, bz + toward[2] * s];
-      const [gx, gy, gz] = surface.normalAt(p);
-
-      let crease = 0, weight = 1;
-      for (const h of CREASE_REACH) {
-        crease += (h - surface.distance(p[0] + gx * h, p[1] + gy * h, p[2] + gz * h)) / h * weight;
-        weight *= 0.7;
-      }
-      const open = Math.max(0, Math.min(1, 1 - crease * CREASE / CREASE_REACH.length));
-      const lamp = Math.max(0, (gx * light[0] + gy * light[1] + gz * light[2] + WRAP) / (1 + WRAP));
-      const sky = 0.5 + 0.5 * gz;
-      out.light[at] = SKY * sky * (0.3 + 0.7 * open) + LAMP * lamp * (0.5 + 0.5 * open);
-      const facing = Math.max(0, gx * half[0] + gy * half[1] + gz * half[2]);
-      const edge = 1 - Math.max(0, gx * toward[0] + gy * toward[1] + gz * toward[2]);
-      out.gloss[at] = Math.min(1, facing ** SPOT[0] * SPOT[1] + facing ** SHEEN[0] * SHEEN[1] + edge ** 3 * RIM * open);
-
-      surface.paint(p[0], p[1], p[2], px, paint);
-      out.paint.set(paint, at * n);
+  /**
+   * How far along the ray through page point (u, v) it first meets the surface, as depth;
+   * NaN if it misses. Marched only where the ray passes through the reach spheres.
+   * @param {number} u @param {number} v
+   */
+  const march = (u, v) => {
+    const bx = u * right[0] - v * up[0], by = u * right[1] - v * up[1], bz = u * right[2] - v * up[2];
+    let s = -Infinity, end = Infinity;
+    for (const { centre, radius } of surface.reach) {
+      const cx = centre[0] - bx, cy = centre[1] - by, cz = centre[2] - bz;
+      const along = cx * toward[0] + cy * toward[1] + cz * toward[2];
+      const apart = cx * cx + cy * cy + cz * cz - along * along;
+      if (apart > radius * radius) continue;
+      const depth = Math.sqrt(radius * radius - apart);
+      s = Math.max(s, along + depth);
+      end = Math.min(end, along - depth);
     }
+    for (let step = 0; step < MAX_STEPS && s > end; step++) {
+      const d = surface.distance(bx + toward[0] * s, by + toward[1] * s, bz + toward[2] * s);
+      if (d < px * HIT) return s;
+      s -= d * 0.95;
+    }
+    return NaN;
+  };
+  /** The point at depth `s` on the ray through page point (u, v). @returns {Vec3} */
+  const pointAt = (/** @type {number} */ u, /** @type {number} */ v, /** @type {number} */ s) => [
+    u * right[0] - v * up[0] + toward[0] * s, u * right[1] - v * up[1] + toward[1] * s, u * right[2] - v * up[2] + toward[2] * s,
+  ];
+
+  // Every pixel's centre first.
+  const centreHit = new Float32Array(width * height);
+  for (let j = 0; j < height; j++) {
+    for (let i = 0; i < width; i++) centreHit[j * width + i] = march(x0 + (i + 0.5) * px, y0 + (j + 0.5) * px);
+  }
+  // A pixel the edge may cross, which has both hits and misses round it, is sampled finely for
+  // how much of it is covered; one whose centre missed is shaded where a finer ray hit.
+  /** @type {Map<number, Vec3>} */
+  const shadeAt = new Map();
+  for (let j = 0; j < height; j++) {
+    for (let i = 0; i < width; i++) {
+      const at = j * width + i;
+      const hit = !Number.isNaN(centreHit[at]);
+      let edge = false;
+      for (let dj = -1; dj <= 1 && !edge; dj++) {
+        for (let di = -1; di <= 1 && !edge; di++) {
+          const ni = i + di, nj = j + dj;
+          const other = ni >= 0 && nj >= 0 && ni < width && nj < height && !Number.isNaN(centreHit[nj * width + ni]);
+          edge = other !== hit;
+        }
+      }
+      if (!edge) {
+        if (hit) { out.cover[at] = 1; shadeAt.set(at, pointAt(x0 + (i + 0.5) * px, y0 + (j + 0.5) * px, centreHit[at])); }
+        continue;
+      }
+      let hits = 0;
+      /** @type {Vec3 | null} */
+      let first = hit ? pointAt(x0 + (i + 0.5) * px, y0 + (j + 0.5) * px, centreHit[at]) : null;
+      for (let b = 0; b < EDGE_SAMPLES; b++) {
+        for (let a = 0; a < EDGE_SAMPLES; a++) {
+          const u = x0 + (i + (a + 0.5) / EDGE_SAMPLES) * px, v = y0 + (j + (b + 0.5) / EDGE_SAMPLES) * px;
+          const s = march(u, v);
+          if (Number.isNaN(s)) continue;
+          hits++;
+          first ??= pointAt(u, v, s);
+        }
+      }
+      out.cover[at] = hits / (EDGE_SAMPLES * EDGE_SAMPLES);
+      if (first) shadeAt.set(at, first);
+    }
+  }
+
+  for (const [at, p] of shadeAt) {
+    out.depth[at] = p[0] * toward[0] + p[1] * toward[1] + p[2] * toward[2];
+    const [gx, gy, gz] = surface.normalAt(p);
+    let crease = 0, weight = 1;
+    for (const h of CREASE_REACH) {
+      crease += (h - surface.distance(p[0] + gx * h, p[1] + gy * h, p[2] + gz * h)) / h * weight;
+      weight *= 0.7;
+    }
+    const open = Math.max(0, Math.min(1, 1 - crease * CREASE / CREASE_REACH.length));
+    const lamp = Math.max(0, (gx * light[0] + gy * light[1] + gz * light[2] + WRAP) / (1 + WRAP));
+    const sky = 0.5 + 0.5 * gz;
+    out.light[at] = SKY * sky * (0.3 + 0.7 * open) + LAMP * lamp * (0.5 + 0.5 * open);
+    const facing = Math.max(0, gx * half[0] + gy * half[1] + gz * half[2]);
+    const edge = 1 - Math.max(0, gx * toward[0] + gy * toward[1] + gz * toward[2]);
+    out.gloss[at] = Math.min(1, facing ** SPOT[0] * SPOT[1] + facing ** SHEEN[0] * SHEEN[1] + edge ** 3 * RIM * open);
+    surface.paint(p[0], p[1], p[2], px, paint);
+    out.paint.set(paint, at * n);
   }
   return cropped(out, px);
 }
@@ -157,22 +195,6 @@ function cropped(tr, px) {
   };
 }
 
-/**
- * Whether the traced surface lies in front of a point, by more than `leeway` units: enough to
- * spare a thing lying on the surface where the pixel's depth, read at its centre, falls short.
- * @param {Trace} tr @param {View} view @param {number} leeway
- * @returns {(p: Vec3) => boolean}
- */
-export function hiddenBy(tr, view, leeway) {
-  const pxPerUnit = tr.width / (tr.frame[2] - tr.frame[0]);
-  return p => {
-    const i = Math.floor((p[0] * view.right[0] + p[1] * view.right[1] + p[2] * view.right[2] - tr.frame[0]) * pxPerUnit);
-    const j = Math.floor((-(p[0] * view.up[0] + p[1] * view.up[1] + p[2] * view.up[2]) - tr.frame[1]) * pxPerUnit);
-    if (i < 0 || j < 0 || i >= tr.width || j >= tr.height) return false;
-    const at = j * tr.width + i;
-    return tr.cover[at] >= 0.5 && p[0] * view.toward[0] + p[1] * view.toward[1] + p[2] * view.toward[2] < tr.depth[at] - leeway;
-  };
-}
 
 /** @typedef {{ dark: string, base: string, light: string }} Ramp  a colour in shadow, square-on to the light, and at its brightest */
 

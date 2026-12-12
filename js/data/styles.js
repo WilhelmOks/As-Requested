@@ -54,10 +54,8 @@ import { add, cross, dir, dot, scale, sub, turn, unit } from '../vec3.js';
  * @property {StyleOption[]} options  the first option of a non-optional kind is the plain default
  */
 
-/** Paints a solid over the duck itself, for things worn on the neck and chest, which sort behind the head by depth alone. */
-const OVER_HEAD = 100;
 /** Paints a solid over a band worn round the neck, whose near half sorts forward by the band's own size. */
-const OVER_BAND = OVER_HEAD + 50;
+const OVER_BAND = 50;
 
 /** @type {Material} */
 const GOLD = { base: '#F5B800', light: '#FFE9A3', dark: '#A06A00' };
@@ -200,7 +198,7 @@ const accessories = [
       };
       return [
         shadowRound(duck, duck.neck.at, duck.neck.normal, 3.6),
-        { type: 'loop', points: band, colour: '#B01E33', width: 2.6, flat: true, bias: OVER_HEAD },
+        { type: 'loop', points: band, colour: '#B01E33', width: 2.6, flat: true },
         wing(1), wing(-1),
         { type: 'ellipsoid', c: add(knot, scale(facing, 0.8)), axes: [facing, across, upward], r: [3.2, 3.2, 3.8], mat: { base: '#A81C2F' }, bias: OVER_BAND + 2 },
       ];
@@ -220,9 +218,9 @@ const accessories = [
       const end = (offset, length) => lying(duck.rest(add(knot.at, offset), 1.6), [0, 0, -1], [1.4, length, 4.4], knit, soft);
       return [
         shadowRound(duck, duck.neck.at, duck.neck.normal, 9.5),
-        { type: 'loop', points: under, colour: '#0A6F6C', width: 8, flat: true, bias: OVER_HEAD },
-        { type: 'loop', points: wrap, colour: '#14A8A3', width: 8, flat: true, bias: OVER_HEAD },
-        { type: 'loop', points: wrap, colour: '#D9F7F3', width: 8, dash: '2.2 3.4', flat: true, bias: OVER_HEAD },
+        { type: 'loop', points: under, colour: '#0A6F6C', width: 8, flat: true },
+        { type: 'loop', points: wrap, colour: '#14A8A3', width: 8, flat: true },
+        { type: 'loop', points: wrap, colour: '#D9F7F3', width: 8, dash: '2.2 3.4', flat: true },
         end([2.5, -1.5, -10], 9), end([-1, 2.5, -12], 8),
         lying(knot, [0, 0, -1], [2.6, 5, 5.4], knit, { ...soft, bias: OVER_BAND + 2 }),
       ];
@@ -256,7 +254,7 @@ const accessories = [
       return [
         { type: 'decal', c: rim, normal: dir(yaw, pitch), r: 8.4, colour: '#FFFFFF', opacity: 0.22, bias: 3 },
         { type: 'ring', c: rim, normal: dir(yaw, pitch), r: 8.6, colour: '#C9A227', width: 1.8, bias: 3 },
-        { type: 'line', points: [duck.onHead(yaw, pitch - 20, 2), duck.onHead(-38, -30, 2.4), end], colour: '#C9A227', width: 1, bias: OVER_HEAD },
+        { type: 'line', points: [duck.onHead(yaw, pitch - 20, 2), duck.onHead(-38, -30, 2.4), end], colour: '#C9A227', width: 1 },
       ];
     },
   },
@@ -271,7 +269,7 @@ const accessories = [
       const coin = duck.rest(add(front, [0, 0, -5]), 0.9);
       return [
         shadowRound(duck, at, facing, 3.8),
-        { type: 'loop', points: chain, colour: '#E0A800', width: 2.8, dash: '2.6 1', bias: OVER_HEAD },
+        { type: 'loop', points: chain, colour: '#E0A800', width: 2.8, dash: '2.6 1' },
         { type: 'line', points: [front, coin.at], colour: '#C99400', width: 1.3, bias: OVER_BAND + 1 },
         { type: 'cylinder', c: coin.at, axis: scale(coin.normal, 1.4), r: 4.6, mat: GOLD, bias: OVER_BAND + 2 },
       ];
@@ -304,7 +302,7 @@ function lying(rest, along, r, mat, placement = {}) {
  */
 function shadowRound(duck, at, facing, width) {
   const points = duck.around(at, facing, 0.3).map(p => add(p, [0, 0, -1.4]));
-  return { type: 'loop', points, colour: '#000000', width, opacity: 0.18, flat: true, bias: OVER_HEAD - 1 };
+  return { type: 'loop', points, colour: '#000000', width, opacity: 0.18, flat: true, bias: -1 };
 }
 
 /** @type {StyleKind[]} */

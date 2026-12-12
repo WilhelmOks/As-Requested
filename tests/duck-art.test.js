@@ -5,8 +5,10 @@ import { inflateSync } from 'node:zlib';
 import { styleKinds } from '../js/data/styles.js';
 import { plainStyle } from '../js/game/style.js';
 import { duckIconHref, duckSvg } from '../js/ui/duck-art.js';
-import { NECK, distance, loopAround, restOn } from '../js/ui/duck-shape.js';
+import { NECK, PAINTS, REACH, distance, loopAround, normalAt, paint, restOn } from '../js/ui/duck-shape.js';
 import { encodePng } from '../js/ui/png.js';
+import { trace } from '../js/ui/raymarch.js';
+import { camera, depthMap } from '../js/ui/solid.js';
 
 test('a loop round the neck lies on the duck, or stands as far off it as asked', () => {
   const on = loopAround(NECK.at, NECK.normal);
@@ -51,6 +53,39 @@ test('a PNG holds the pixels it was given, behind valid checksums', () => {
   const rows = [];
   for (let y = 0; y < height; y++) rows.push(...raw.subarray(y * (width * 4 + 1) + 1, (y + 1) * (width * 4 + 1)));
   assert.deepEqual(rows, [...rgba]);
+});
+
+test('the duck\'s outline is softened against what lies behind it', () => {
+  const tr = trace({ distance, normalAt, paints: PAINTS.length, paint, reach: REACH }, camera(-58, 32), 3);
+  // Of the covered pixels on the outline, nearly all are only partly covered.
+  let outline = 0, soft = 0;
+  for (let j = 1; j < tr.height - 1; j++) {
+    for (let i = 1; i < tr.width - 1; i++) {
+      const at = j * tr.width + i;
+      if (tr.cover[at] === 0 || ![at - 1, at + 1, at - tr.width, at + tr.width].some(n => tr.cover[n] === 0)) continue;
+      outline++;
+      if (tr.cover[at] < 1) soft++;
+    }
+  }
+  assert.ok(soft / outline > 0.8, `only ${soft} of ${outline} outline pixels are softened`);
+});
+
+test('a solid\'s depth on the page is where the view meets its front', () => {
+  const view = camera(-58, 32);
+  const grid = { frame: /** @type {[number, number, number, number]} */ ([-10, -10, 10, 10]), width: 200, height: 200 };
+  const depth = depthMap([{ type: 'ellipsoid', c: [0, 0, 0], r: [5, 5, 5], mat: { base: '#000000' } }], view, grid);
+  const covered = depth.filter(d => d > -Infinity).length * 0.01;
+  assert.ok(Math.abs(covered - Math.PI * 25) < 1, `the sphere covers ${covered} square units`);
+  assert.ok(Math.abs(depth[100 * 200 + 100] - 5) < 0.01);
+});
+
+test('the duck is drawn again over an extra it lies in front of, and only then', () => {
+  const pictures = (/** @type {string} */ svg) => svg.match(/<image /g)?.length ?? 0;
+  // The head hides the back of a collar; with nothing worn there is nothing to hide.
+  assert.equal(pictures(duckSvg({ ...plainStyle(), accessory: 'bowtie' })), 2);
+  assert.equal(pictures(duckSvg(plainStyle())), 1);
+  const svg = duckSvg({ ...plainStyle(), accessory: 'bowtie' });
+  assert.ok(svg.lastIndexOf('<image ') > svg.lastIndexOf('<ellipse '), 'the duck laid over the bow tie comes after it');
 });
 
 test('every hat and accessory draws onto the duck', () => {

@@ -26,16 +26,14 @@ import { add, cross, dot, length, planeOf, scale, sub, tilt, turn, unit } from '
  * @typedef {{ colour: string, width: number, dash?: string, opacity?: number, flat?: boolean }} Cord
  *   How a loop or ring is drawn: as a round cord, shaded like a tube unless `flat`.
  * @typedef {Placement & Cord & { type: 'loop', points: Vec3[] }} Loop
- *   A closed curve through `points`. Its near half takes `bias`; its far half keeps its place
- *   behind. Wherever a picture hides it, it is left out.
+ *   A closed curve through `points`. Its near half takes `bias`; its far half keeps its place behind.
  * @typedef {Placement & Cord & { type: 'ring', c: Vec3, normal: Vec3, r: number }} Ring
  *   A circle, drawn as a loop.
  * @typedef {Placement & { type: 'line', points: Vec3[], colour: string, width: number }} Line
  * @typedef {Placement & { type: 'decal', c: Vec3, normal: Vec3, r: number, colour: string, opacity?: number }} Decal
  *   A flat disc facing `normal`, seen only from the front.
- * @typedef {Placement & { type: 'picture', c: Vec3, href: string, frame: Bounds, hides?: (p: Vec3) => boolean }} Picture
+ * @typedef {Placement & { type: 'picture', c: Vec3, href: string, frame: Bounds }} Picture
  *   An image already drawn in this view, covering `frame` on the page, placed in depth at `c`.
- *   `hides` says whether what it shows lies in front of a point, for loops and rings to wrap round it.
  * @typedef {Ellipsoid | Cylinder | Box | Loop | Ring | Line | Decal | Picture} Solid
  */
 
@@ -109,10 +107,6 @@ export function render(solids, view) {
 
   /** @param {Vec3} n */
   const brightness = n => 0.18 + 0.82 * Math.max(0, dot(n, view.light));
-
-  const hiders = solids.flatMap(solid => (solid.type === 'picture' && solid.hides ? [solid.hides] : []));
-  /** @param {Vec3} p */
-  const hidden = p => hiders.some(hides => hides(p));
 
   for (const solid of solids) {
     const bias = solid.bias ?? 0;
@@ -215,13 +209,12 @@ export function render(solids, view) {
       }
       case 'loop':
       case 'ring': {
-        const points = solid.type === 'ring' ? circle(solid.c, ...planeOf(unit(solid.normal)), solid.r, 64) : solid.points;
+        const points = pointsOf(solid);
         const centre = scale(points.reduce(add, [0, 0, 0]), 1 / points.length);
         const centreDepth = depthOf(centre);
         const spread = 0.6 * Math.max(...points.map(p => length(sub(p, centre))));
-        const shown = points.map(p => !hidden(p));
         for (const near of [true, false]) {
-          for (const run of runsOf(points.map((p, i) => shown[i] && (depthOf(p) >= centreDepth) === near))) {
+          for (const run of runsOf(points.map(p => (depthOf(p) >= centreDepth) === near))) {
             const drawn = run.map(i => project(points[i]));
             frame(solid, drawn);
             items.push({ depth: near ? centreDepth + spread + bias : centreDepth - spread, svg: cordSvg(solid, pathOf(drawn, false)) });
@@ -268,6 +261,143 @@ export function render(solids, view) {
 
   items.sort((x, y) => x.depth - y.depth);
   return { defs: [...defs.values()].join(''), body: items.map(item => item.svg).join(''), bounds, tagged };
+}
+
+// ---------- depth ----------
+
+/**
+ * How near the viewer the solids are at each pixel of a grid on the page, the way `render`
+ * draws them, in its depth; -Infinity where there is none. Pictures are left out: they know
+ * their own depth.
+ * @param {Solid[]} solids @param {View} view
+ * @param {{ frame: Bounds, width: number, height: number }} grid
+ * @returns {Float32Array}
+ */
+export function depthMap(solids, view, grid) {
+  const { toward, right, up } = view;
+  const { frame, width, height } = grid;
+  const px = (frame[2] - frame[0]) / width;
+  const out = new Float32Array(width * height).fill(-Infinity);
+  /** @param {Vec3} p @returns {[number, number]} */
+  const project = p => [dot(p, right), -dot(p, up)];
+  /** @param {Vec3} c @param {number} r @returns {Bounds} */
+  const around = (c, r) => { const [x, y] = project(c); return [x - r, y - r, x + r, y + r]; };
+
+  /**
+   * Keeps the nearest depth `depthAt` gives each pixel inside `box`.
+   * @param {Bounds} box
+   * @param {(b: Vec3, u: number, v: number) => number} depthAt  the depth where the ray through
+   *   page point (u, v), which passes through `b` at depth zero, meets the solid; NaN if it misses
+   */
+  const fill = (box, depthAt) => {
+    const i0 = Math.max(0, Math.floor((box[0] - frame[0]) / px)), i1 = Math.min(width - 1, Math.floor((box[2] - frame[0]) / px));
+    const j0 = Math.max(0, Math.floor((box[1] - frame[1]) / px)), j1 = Math.min(height - 1, Math.floor((box[3] - frame[1]) / px));
+    for (let j = j0; j <= j1; j++) {
+      const v = frame[1] + (j + 0.5) * px;
+      for (let i = i0; i <= i1; i++) {
+        const u = frame[0] + (i + 0.5) * px;
+        const d = depthAt(sub(scale(right, u), scale(up, v)), u, v);
+        if (d > out[j * width + i]) out[j * width + i] = d;
+      }
+    }
+  };
+
+  for (const solid of solids) {
+    switch (solid.type) {
+      case 'ellipsoid': {
+        // In the ellipsoid's own space, scaled to a unit sphere.
+        const axes = (solid.axes ?? axesOf(solid)).map((axis, i) => scale(axis, 1 / solid.r[i]));
+        const way = axes.map(axis => dot(toward, axis));
+        const ww = dot(way, way);
+        fill(around(solid.c, Math.max(...solid.r)), b => {
+          const o = axes.map(axis => dot(sub(b, solid.c), axis));
+          const ow = dot(o, way), disc = ow * ow - ww * (dot(o, o) - 1);
+          return disc < 0 ? NaN : (-ow + Math.sqrt(disc)) / ww;
+        });
+        break;
+      }
+      case 'cylinder': {
+        const ah = unit(solid.axis), height = length(solid.axis);
+        const r0 = solid.r0 ?? solid.r ?? 0, r1 = solid.r1 ?? solid.r ?? 0;
+        const k = (r1 - r0) / height;
+        const ta = dot(toward, ah), qd = sub(toward, scale(ah, ta));
+        const box = [around(solid.c, Math.max(r0, r1)), around(add(solid.c, solid.axis), Math.max(r0, r1))]
+          .reduce((a, c) => [Math.min(a[0], c[0]), Math.min(a[1], c[1]), Math.max(a[2], c[2]), Math.max(a[3], c[3])]);
+        fill(/** @type {Bounds} */ (box), b => {
+          const w = sub(b, solid.c), t0 = dot(w, ah), q0 = sub(w, scale(ah, t0));
+          // Where the ray is as far from the axis as the side: a quadratic in depth.
+          const rr = r0 + k * t0, kk = k * ta;
+          const A = dot(qd, qd) - kk * kk, B = 2 * (dot(q0, qd) - rr * kk), C = dot(q0, q0) - rr * rr;
+          const sides = Math.abs(A) < 1e-12 ? [-C / B]
+            : B * B - 4 * A * C < 0 ? [] : [1, -1].map(sign => (-B + sign * Math.sqrt(B * B - 4 * A * C)) / (2 * A));
+          let best = NaN;
+          for (const s of sides) {
+            const t = t0 + ta * s;
+            if (t >= -1e-6 && t <= height + 1e-6 && r0 + k * t >= 0 && !(s <= best)) best = s;
+          }
+          if (solid.sleeve || Math.abs(ta) < 1e-12) return best;
+          for (const t of [0, height]) {
+            const s = (t - t0) / ta;
+            const q = add(q0, scale(qd, s));
+            if (dot(q, q) <= (r0 + k * t) ** 2 && !(s <= best)) best = s;
+          }
+          return best;
+        });
+        break;
+      }
+      case 'box': {
+        // In the box's own space, where it spans -1 to 1 along each edge.
+        const axes = solid.e.map(e => scale(e, 1 / dot(e, e)));
+        const reach = solid.e.reduce((sum, e) => sum + length(e), 0);
+        fill(around(solid.c, reach), b => {
+          let lo = -Infinity, hi = Infinity;
+          for (const axis of axes) {
+            const o = dot(sub(b, solid.c), axis), d = dot(toward, axis);
+            if (Math.abs(d) < 1e-12) { if (Math.abs(o) > 1) return NaN; continue; }
+            const s1 = (-1 - o) / d, s2 = (1 - o) / d;
+            lo = Math.max(lo, Math.min(s1, s2));
+            hi = Math.min(hi, Math.max(s1, s2));
+          }
+          return lo <= hi ? hi : NaN;
+        });
+        break;
+      }
+      case 'loop':
+      case 'ring':
+      case 'line': {
+        const points = pointsOf(solid);
+        const count = solid.type === 'line' ? points.length - 1 : points.length;
+        const half = solid.width / 2;
+        for (let n = 0; n < count; n++) {
+          const p = points[n], q = points[(n + 1) % points.length];
+          const [px0, py0] = project(p), [px1, py1] = project(q);
+          const dp = dot(p, toward), dq = dot(q, toward);
+          const dx = px1 - px0, dy = py1 - py0, span = dx * dx + dy * dy;
+          /** @type {Bounds} */
+          const box = [Math.min(px0, px1) - half, Math.min(py0, py1) - half, Math.max(px0, px1) + half, Math.max(py0, py1) + half];
+          fill(box, (_, u, v) => {
+            const t = span === 0 ? 0 : Math.max(0, Math.min(1, ((u - px0) * dx + (v - py0) * dy) / span));
+            return Math.hypot(u - px0 - t * dx, v - py0 - t * dy) <= half ? dp + (dq - dp) * t : NaN;
+          });
+        }
+        break;
+      }
+      case 'decal': {
+        const n = unit(solid.normal), facing = dot(n, toward);
+        if (facing <= 0.02) break;
+        fill(around(solid.c, solid.r), b => {
+          const s = dot(sub(solid.c, b), n) / facing;
+          return length(sub(add(b, scale(toward, s)), solid.c)) <= solid.r ? s : NaN;
+        });
+        break;
+      }
+      case 'picture':
+        break;
+      default:
+        throw new Error(`Unknown solid "${/** @type {{ type: string }} */ (solid).type}".`);
+    }
+  }
+  return out;
 }
 
 // ---------- shapes on the page ----------
@@ -396,6 +526,11 @@ function runsOf(chosen) {
 /** @param {[number, number][]} points @param {boolean} [closed] */
 function pathOf(points, closed = true) {
   return `M${points.map(p => `${r2(p[0])} ${r2(p[1])}`).join('L')}${closed ? 'Z' : ''}`;
+}
+
+/** The points a loop, ring or line is drawn through. @param {Loop | Ring | Line} solid */
+function pointsOf(solid) {
+  return solid.type === 'ring' ? circle(solid.c, ...planeOf(unit(solid.normal)), solid.r, 64) : solid.points;
 }
 
 /** @param {Ellipsoid} solid @returns {[Vec3, Vec3, Vec3]} */
