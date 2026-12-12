@@ -20,6 +20,7 @@ import { plainStyle } from './style.js';
  * @typedef {object} GameState
  * @property {number} funds
  * @property {number} vinyl
+ * @property {number} price  what the shop asks for a plain duck
  * @property {number} ducksMade      the task's own measure, never decreases
  * @property {number} styledMade
  * @property {number} ducksSold
@@ -42,6 +43,7 @@ export function createState() {
   return {
     funds: tuning.start.funds,
     vinyl: tuning.start.vinyl,
+    price: tuning.stats.fairPrice.base,
     ducksMade: 0,
     styledMade: 0,
     ducksSold: 0,

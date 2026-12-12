@@ -19,7 +19,7 @@ export const requisitions = [
     text: 'A coat of lacquer on every duck.',
     cost: 60,
     reveal: s => s.ducksMade >= 40,
-    effects: [{ stat: 'priceFactor', mul: 1.2 }],
+    effects: [{ stat: 'fairPrice', mul: 1.2 }],
   },
   {
     id: 'squeak',

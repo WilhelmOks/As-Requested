@@ -4,11 +4,11 @@
 import { tuning } from '../data/tuning.js';
 import { styleKinds } from '../data/styles.js';
 import {
-  buyMachine, buyRequisition, buyVinyl, pickStyle, shipDuck, unlockPattern,
+  buyMachine, buyRequisition, buyVinyl, pickStyle, shipDuck, stepPrice, unlockPattern,
 } from '../game/actions.js';
 import {
   demand, duckPrice, hasFlag, isUnlocked, level, machineCost, openRequisitions, pressesIdle,
-  stat, statLabel, vinylBatchPrice, visibleMachines,
+  stat, statLabel, steppedPrice, vinylBatchPrice, visibleMachines,
 } from '../game/derived.js';
 import { kindById, optionById, optionsOf, plainStyle } from '../game/style.js';
 import { change, clock, count, decimal, money } from '../format.js';
@@ -40,7 +40,10 @@ export function createView(state, hooks) {
     funds: byId('funds'),
     floaters: byId('floaters'),
     demand: byId('demand'),
-    plainPrice: byId('plain-price'),
+    price: byId('price'),
+    priceDown: /** @type {HTMLButtonElement} */ (byId('price-down')),
+    priceUp: /** @type {HTMLButtonElement} */ (byId('price-up')),
+    fairPrice: byId('fair-price'),
     sold: byId('sold'),
     shelf: byId('shelf'),
     crate: byId('crate'),
@@ -86,6 +89,12 @@ export function createView(state, hooks) {
       }
       case 'ship':
         if (shipDuck(state)) benchEntrance = 'is-arriving';
+        break;
+      case 'price-down':
+        stepPrice(state, -1);
+        break;
+      case 'price-up':
+        stepPrice(state, 1);
         break;
       case 'buy-vinyl':
         buyVinyl(state);
@@ -173,7 +182,10 @@ export function createView(state, hooks) {
   function updateShop() {
     setText(el.funds, money(state.funds));
     setText(el.demand, `${count(Math.round(demand(state) * 60))} / min`);
-    setText(el.plainPrice, money(duckPrice(state, plainStyle())));
+    setText(el.price, money(state.price));
+    el.priceDown.disabled = steppedPrice(state, -1) === null;
+    el.priceUp.disabled = steppedPrice(state, 1) === null;
+    setText(el.fairPrice, money(stat(state, 'fairPrice')));
     setText(el.sold, count(state.ducksSold));
 
     const first = state.stockStyled[0]?.number ?? 0;

@@ -48,9 +48,17 @@
           <span class="funds-value" id="funds"></span>
           <span class="floaters" id="floaters" aria-hidden="true"></span>
         </div>
+        <div class="price">
+          <div class="price-label">Price <span class="price-hint">per plain duck</span></div>
+          <div class="price-dial">
+            <button type="button" class="price-step" id="price-down" data-action="price-down" aria-label="Lower the price">−</button>
+            <span class="price-value" id="price"></span>
+            <button type="button" class="price-step" id="price-up" data-action="price-up" aria-label="Raise the price">+</button>
+          </div>
+        </div>
         <dl class="stats">
           <div><dt>Buyers</dt><dd id="demand"></dd></div>
-          <div><dt>Plain duck</dt><dd id="plain-price"></dd></div>
+          <div><dt>Fair price</dt><dd id="fair-price"></dd></div>
           <div><dt>Sold</dt><dd id="sold"></dd></div>
         </dl>
         <div class="shelf">

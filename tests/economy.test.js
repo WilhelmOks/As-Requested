@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 import { createState } from '../js/game/state.js';
 import { advance } from '../js/game/sim.js';
-import { buyMachine, buyRequisition, pickStyle, shipDuck, unlockPattern } from '../js/game/actions.js';
+import { buyMachine, buyRequisition, pickStyle, shipDuck, stepPrice, unlockPattern } from '../js/game/actions.js';
 import { demand, duckPrice, productionRate } from '../js/game/derived.js';
 import { plainStyle } from '../js/game/style.js';
 import { styleKinds } from '../js/data/styles.js';
@@ -63,6 +63,39 @@ test('buyers who find nothing leave: a long empty spell does not bank a rush', (
   for (let i = 0; i < 10; i++) shipDuck(state);
   advance(state, 1);
   assert.ok(state.ducksSold <= Math.ceil(demand(state)), `sold ${state.ducksSold} in one second`);
+});
+
+test('a cheaper duck finds more buyers', () => {
+  const cheap = createState();
+  const dear = createState();
+  for (let i = 0; i < 6; i++) {
+    assert.ok(stepPrice(cheap, -1));
+    assert.ok(stepPrice(dear, 1));
+  }
+  for (const state of [cheap, dear]) {
+    state.stockPlain = 10_000;
+    advance(state, 120);
+  }
+  assert.ok(cheap.ducksSold > dear.ducksSold * 2, `cheap sold ${cheap.ducksSold}, dear ${dear.ducksSold}`);
+});
+
+test('a duck sells for the price the shop asks', () => {
+  const state = createState();
+  for (let i = 0; i < 4; i++) stepPrice(state, 1);
+  shipDuck(state);
+  advance(state, secondsForBuyers(state, 1));
+  assert.equal(state.ducksSold, 1);
+  assert.equal(state.funds, state.price);
+  assert.ok(state.price > createState().price);
+});
+
+test('the price can be lowered only so far, and never to nothing', () => {
+  const state = createState();
+  let steps = 0;
+  while (stepPrice(state, -1)) steps += 1;
+  assert.ok(steps > 0);
+  assert.ok(state.price > 0);
+  assert.ok(Number.isFinite(demand(state)));
 });
 
 test('a locked pattern cannot be worn until bought, and buying it costs its price', () => {

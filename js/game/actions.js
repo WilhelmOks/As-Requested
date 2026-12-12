@@ -6,7 +6,7 @@ import { tuning } from '../data/tuning.js';
 import { machines } from '../data/machines.js';
 import { requisitions } from '../data/requisitions.js';
 import { kindById, optionById, isPlain, plainStyle } from './style.js';
-import { isUnlocked, machineCost, vinylBatchPrice } from './derived.js';
+import { isUnlocked, machineCost, steppedPrice, vinylBatchPrice } from './derived.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
 
@@ -57,6 +57,19 @@ export function shipDuck(state) {
     state.stockStyled.push({ number: state.ducksMade, style: state.bench });
   }
   state.bench = plainStyle();
+  return true;
+}
+
+/**
+ * Moves the shop's price one step: up with 1, down with -1.
+ * @param {GameState} state
+ * @param {1 | -1} direction
+ */
+export function stepPrice(state, direction) {
+  if (direction !== 1 && direction !== -1) throw new Error(`A price step goes up (1) or down (-1), not ${direction}.`);
+  const next = steppedPrice(state, direction);
+  if (next === null) return false;
+  state.price = next;
   return true;
 }
 

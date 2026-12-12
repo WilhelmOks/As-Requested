@@ -46,9 +46,20 @@ export function hasFlag(state, flag) {
   return requisitions.some(req => req.flag === flag && state.requisitions.includes(req.id));
 }
 
-/** Buyers per second. @param {GameState} state */
+/** Buyers per second at the shop's current price. @param {GameState} state */
 export function demand(state) {
-  return stat(state, 'demand');
+  return stat(state, 'demand') * (stat(state, 'fairPrice') / state.price) ** tuning.priceElasticity;
+}
+
+/**
+ * The price one step up (+1) or down (−1), or null where that would go below the lowest price.
+ * @param {GameState} state
+ * @param {1 | -1} direction
+ */
+export function steppedPrice(state, direction) {
+  const step = tuning.priceStep;
+  const next = Math.round((state.price + direction * step) / step) * step;
+  return next >= step ? next : null;
 }
 
 /** Ducks per second from all machines that make them. @param {GameState} state */
@@ -60,9 +71,9 @@ export function productionRate(state) {
   return rate;
 }
 
-/** @param {GameState} state @param {import('./style.js').DuckStyle} style */
+/** The shop's price, plus whatever the duck's style adds. @param {GameState} state @param {import('./style.js').DuckStyle} style */
 export function duckPrice(state, style) {
-  return (tuning.plainDuckPrice + premiumOf(style)) * stat(state, 'priceFactor');
+  return state.price + premiumOf(style);
 }
 
 /** @param {GameState} state */

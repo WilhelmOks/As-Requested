@@ -14,8 +14,14 @@ export const tuning = {
   /** Vinyl bought by one press of the buy button. Its price is the `vinylBatchPrice` stat. */
   vinylBatchSize: 50,
 
-  /** What a duck with no styling sells for, before any price multiplier. */
-  plainDuckPrice: 1,
+  /** How far one press of the price buttons moves the shop's price. The price never drops below one step. */
+  priceStep: 0.05,
+
+  /**
+   * How strongly buyers react to the price. Above one, a cut brings in more money from more
+   * buyers; below one, a rise does. The further from one, the stronger the pull.
+   */
+  priceElasticity: 1.5,
 
   /**
    * The stats that requisitions and machine levels multiply: a base value, and the name an
@@ -23,12 +29,12 @@ export const tuning = {
    * is not is an error.
    */
   stats: {
-    /** Buyers arriving per second. Each buys one duck if there is one; otherwise they leave. */
+    /** Buyers arriving per second while the price is fair. Each buys one duck if there is one; otherwise they leave. */
     demand: { base: 0.5, label: 'buyers' },
     /** Ducks per second from one moulding press. */
     pressRate: { base: 0.3, label: 'press output' },
-    /** Multiplies the sale price of every duck. */
-    priceFactor: { base: 1, label: 'duck prices' },
+    /** The plain-duck price at which buyers arrive at the `demand` rate. A new shop's price starts here. */
+    fairPrice: { base: 1, label: 'fair price' },
     /** Cost of one batch of vinyl. */
     vinylBatchPrice: { base: 10, label: 'vinyl price' },
   },
