@@ -14,7 +14,7 @@ export const tuning = {
    * What a hat or accessory costs bought ready-made, for each unit of craft supplies it is made
    * of. Against the price of craft supplies, it is what the in-house workshop saves.
    */
-  readyMadeUnitPrice: 0.15,
+  readyMadeUnitPrice: 0.75,
 
   /** How far one press of the price buttons moves the shop's price. The price never drops below one step. */
   priceStep: 0.05,
@@ -40,7 +40,7 @@ export const tuning = {
     /** Cost of one batch of vinyl. */
     vinylBatchPrice: { base: 10, label: { en: 'vinyl price', de: 'Vinylpreis' } },
     /** Cost of one batch of craft supplies. */
-    craftBatchPrice: { base: 3, label: { en: 'craft supply price', de: 'Bastelmaterialpreis' } },
+    craftBatchPrice: { base: 15, label: { en: 'craft supply price', de: 'Bastelmaterialpreis' } },
   },
 
   /** Seconds between automatic saves. Raising it risks more lost progress on a crash. */

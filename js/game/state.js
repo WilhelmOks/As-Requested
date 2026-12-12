@@ -34,7 +34,7 @@ import { plainStyle } from './style.js';
  * @property {number} pressProgress  fraction of the next pressed duck
  * @property {Record<string, number>} owned  machine id → level
  * @property {string[]} requisitions  ids bought
- * @property {string[]} patterns      style option ids unlocked by purchase
+ * @property {string[]} patterns      style option ids found by research
  * @property {string[]} firedMessages
  * @property {LogEntry[]} log  newest first
  * @property {number} time  game seconds played

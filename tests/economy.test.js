@@ -4,9 +4,9 @@ import assert from 'node:assert/strict';
 import { createState } from '../js/game/state.js';
 import { advance } from '../js/game/sim.js';
 import {
-  buyMachine, buyRequisition, buySupply, pickStyle, shipDuck, stepPrice, unlockPattern,
+  buyMachine, buyRequisition, buySupply, pickStyle, research, shipDuck, stepPrice,
 } from '../js/game/actions.js';
-import { batchPrice, demand, duckCost, duckPrice, productionRate, supplyById } from '../js/game/derived.js';
+import { batchPrice, demand, duckCost, duckPrice, productionRate, supplyById, unfoundPatterns } from '../js/game/derived.js';
 import { plainStyle } from '../js/game/style.js';
 import { styleKinds } from '../js/data/styles.js';
 import { CRAFT, VINYL } from '../js/data/supplies.js';
@@ -16,7 +16,7 @@ import { tuning } from '../js/data/tuning.js';
 function freeOption(kindId) {
   const kind = styleKinds.find(k => k.id === kindId);
   const plainId = plainStyle()[kindId];
-  return kind.options.find(o => o.unlockCost === 0 && o.id !== plainId);
+  return kind.options.find(o => o.researchCost === 0 && o.id !== plainId);
 }
 
 /** Seconds until the given number of buyers has certainly arrived. */
@@ -116,17 +116,33 @@ test('the price can be lowered only so far, and never to nothing', () => {
   assert.ok(Number.isFinite(demand(state)));
 });
 
-test('a locked pattern cannot be worn until bought, and buying it costs its price', () => {
-  const hats = styleKinds.find(k => k.id === 'hat');
-  const locked = hats.options.find(o => o.unlockCost > 0);
+test('a pattern cannot be worn until research finds it, and research costs money', () => {
   const state = createState();
-  assert.equal(pickStyle(state, 'hat', locked.id), false);
-  assert.equal(unlockPattern(state, 'hat', locked.id), false, 'no money yet');
+  const next = unfoundPatterns(state)[0];
+  const kind = styleKinds.find(k => k.options.includes(next));
+  assert.equal(pickStyle(state, kind.id, next.id), false);
+  assert.equal(research(state), false, 'no money yet');
 
-  state.funds = locked.unlockCost;
-  assert.ok(unlockPattern(state, 'hat', locked.id));
+  state.funds = next.researchCost;
+  assert.ok(research(state));
   assert.equal(state.funds, 0);
-  assert.equal(state.bench.hat, locked.id);
+  assert.ok(pickStyle(state, kind.id, next.id));
+});
+
+test('research finds every pattern once, cheapest first, and each costs more than the last', () => {
+  const state = createState();
+  state.funds = Infinity;
+  const costs = [];
+  while (unfoundPatterns(state).length) {
+    const before = unfoundPatterns(state).length;
+    const next = unfoundPatterns(state)[0];
+    assert.ok(research(state));
+    assert.equal(unfoundPatterns(state).length, before - 1);
+    costs.push(next.researchCost);
+  }
+  for (let i = 1; i < costs.length; i++) assert.ok(costs[i] >= costs[i - 1], `research cost ${costs[i]} after ${costs[i - 1]}`);
+  assert.equal(research(state), false, 'nothing left to find');
+  for (const kind of styleKinds) for (const option of kind.options) assert.ok(pickStyle(state, kind.id, option.id));
 });
 
 test('a hat or accessory is paid for when its duck ships; a colour costs nothing extra', () => {

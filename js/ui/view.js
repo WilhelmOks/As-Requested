@@ -8,11 +8,11 @@ import { messages } from '../data/messages.js';
 import { CRAFT, VINYL } from '../data/supplies.js';
 import { text } from '../data/text.js';
 import {
-  buyMachine, buyRequisition, buySupply, pickStyle, shipDuck, stepPrice, unlockPattern,
+  buyMachine, buyRequisition, buySupply, pickStyle, research, shipDuck, stepPrice,
 } from '../game/actions.js';
 import {
-  batchPrice, demand, duckCost, duckPrice, hasFlag, isUnlocked, level, machineCost, makesExtras,
-  openRequisitions, pressesIdle, shipBlocker, stat, statLabel, steppedPrice, suppliesInUse, visibleMachines,
+  batchPrice, demand, duckCost, duckPrice, hasFlag, isKnown, level, machineCost, makesExtras,
+  openRequisitions, pressesIdle, shipBlocker, stat, statLabel, steppedPrice, suppliesInUse, unfoundPatterns, visibleMachines,
 } from '../game/derived.js';
 import { kindById, materialOf, optionById, optionsOf, plainStyle } from '../game/style.js';
 import { change, clock, count, money, percent } from '../format.js';
@@ -62,6 +62,8 @@ export function createView(state, hooks) {
     crate: byId('crate'),
     supplies: byId('supplies'),
     machines: byId('machines'),
+    research: /** @type {HTMLButtonElement} */ (byId('research')),
+    researchLeft: byId('research-left'),
     requisitions: byId('requisitions'),
     log: byId('log'),
     saveStatus: byId('save-status'),
@@ -99,11 +101,7 @@ export function createView(state, hooks) {
     const { action, kind, option, id } = target.dataset;
     switch (action) {
       case 'pick': {
-        const kindId = /** @type {string} */ (kind);
-        if (!option) { pickStyle(state, kindId, null); break; }
-        if (isUnlocked(state, optionById(kindId, option))) pickStyle(state, kindId, option);
-        else unlockPattern(state, kindId, option);
-        benchEntrance = 'is-dressed';
+        if (pickStyle(state, /** @type {string} */ (kind), option || null)) benchEntrance = 'is-dressed';
         break;
       }
       case 'ship':
@@ -120,6 +118,9 @@ export function createView(state, hooks) {
         break;
       case 'buy-machine':
         buyMachine(state, /** @type {string} */ (id));
+        break;
+      case 'research':
+        research(state);
         break;
       case 'buy-requisition':
         buyRequisition(state, /** @type {string} */ (id));
@@ -161,6 +162,7 @@ export function createView(state, hooks) {
     updatePickers();
     updateShop();
     updateSupplies();
+    updateResearch();
     updateRequisitions();
     updateLog();
   }
@@ -200,13 +202,11 @@ export function createView(state, hooks) {
     for (const button of optionButtons) {
       const kind = kindById(/** @type {string} */ (button.dataset.kind));
       const option = button.dataset.option ? optionById(kind.id, button.dataset.option) : null;
-      const unlocked = !option || isUnlocked(state, option);
       const selected = state.bench[kind.id] === (option?.id ?? null);
+      button.hidden = !!option && !isKnown(state, option);
       button.classList.toggle('is-selected', selected);
-      button.classList.toggle('is-locked', !unlocked);
-      button.disabled = !unlocked && state.funds < /** @type {typeof option & {}} */ (option).unlockCost;
       setAttr(button, 'aria-pressed', String(selected));
-      setAttr(button, 'title', optionTitle(state, kind, option, unlocked));
+      setAttr(button, 'title', optionTitle(state, kind, option));
     }
     for (const kind of styleKinds) {
       const id = state.bench[kind.id];
@@ -318,6 +318,16 @@ export function createView(state, hooks) {
     }
     if (machine.effect) parts.push(tr(text.perLevel, { effect: effectLine(machine.effect) }));
     return parts.join(' · ');
+  }
+
+  function updateResearch() {
+    const unfound = unfoundPatterns(state);
+    const next = unfound[0];
+    setText(el.researchLeft, next ? tr(text.researchLeft, { n: unfound.length }) : tr(text.researchDone));
+    el.research.hidden = !next;
+    if (!next) return;
+    setText(el.research, money(next.researchCost));
+    el.research.disabled = state.funds < next.researchCost;
   }
 
   function updateRequisitions() {
@@ -433,10 +443,9 @@ function buildPickers(container) {
  */
 function optionButton(kind, option) {
   const look = soloLook(kind, option);
-  const lock = option && option.unlockCost > 0 ? `<span class="option-lock">${money(option.unlockCost)}</span>` : '';
   return `<button type="button" class="option${option ? '' : ' option-none'}" data-action="pick"
       data-kind="${kind.id}" data-option="${option?.id ?? ''}" aria-label="${option ? tr(option.name) : noneLabel(kind)}">
-      ${duckSvg(look, { frame: kind.iconFrame })}${lock}
+      ${duckSvg(look, { frame: kind.iconFrame })}
     </button>`;
 }
 
@@ -454,12 +463,10 @@ function soloLook(kind, option) {
  * @param {GameState} state
  * @param {import('../data/styles.js').StyleKind} kind
  * @param {import('../data/styles.js').StyleOption | null} option
- * @param {boolean} unlocked
  */
-function optionTitle(state, kind, option, unlocked) {
+function optionTitle(state, kind, option) {
   if (!option) return noneLabel(kind);
   const name = tr(option.name);
-  if (!unlocked) return tr(text.optionLocked, { name, cost: option.unlockCost });
   const cost = duckCost(state, soloLook(kind, option));
   const parts = [name];
   if (cost.money > 0) parts.push(tr(text.optionReadyMade, { price: cost.money }));

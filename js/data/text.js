@@ -65,10 +65,6 @@ export const text = {
     en: (/** @type {{ n: number }} */ { n }) => `made from ${count(n)} craft supplies`,
     de: (/** @type {{ n: number }} */ { n }) => `aus ${count(n)} Einheiten Bastelmaterial`,
   },
-  optionLocked: {
-    en: (/** @type {{ name: string, cost: number }} */ { name, cost }) => `${name}: buy the pattern for ${money(cost)}`,
-    de: (/** @type {{ name: string, cost: number }} */ { name, cost }) => `${name}: Muster für ${money(cost)} kaufen`,
-  },
 
   // Shop
   shopTitle: { en: 'Duck shop', de: 'Entenladen' },
@@ -123,6 +119,19 @@ export const text = {
     en: (/** @type {{ effect: string }} */ { effect }) => `${effect} per level`,
     de: (/** @type {{ effect: string }} */ { effect }) => `${effect} pro Stufe`,
   },
+
+  // Research
+  researchTitle: { en: 'Research', de: 'Forschung' },
+  researchName: { en: 'New pattern', de: 'Neues Muster' },
+  researchText: {
+    en: 'Studies what buyers want until a pattern turns up that nobody has made yet.',
+    de: 'Untersucht, was Käufer wollen, bis ein Muster auftaucht, das noch niemand gemacht hat.',
+  },
+  researchLeft: {
+    en: (/** @type {{ n: number }} */ { n }) => `${count(n)} ${n === 1 ? 'pattern' : 'patterns'} left to find`,
+    de: (/** @type {{ n: number }} */ { n }) => `Noch ${count(n)} Muster zu finden`,
+  },
+  researchDone: { en: 'Every pattern has been found.', de: 'Alle Muster sind gefunden.' },
 
   // Requisitions and log
   requisitionsTitle: { en: 'Requisitions', de: 'Anforderungen' },

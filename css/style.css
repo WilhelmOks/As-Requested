@@ -231,27 +231,6 @@ button { font: inherit; }
 }
 
 .option-none svg { opacity: .5; }
-.option.is-locked svg { filter: grayscale(1); opacity: .4; }
-.option:disabled { cursor: not-allowed; }
-
-.option-lock {
-  position: absolute;
-  left: 50%;
-  bottom: -7px;
-  transform: translateX(-50%);
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: #9EA1A9;
-  color: #fff;
-  font-size: 10px;
-  font-weight: 800;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.option:not(.is-locked) .option-lock { display: none; }
-.option.is-locked:not(:disabled) .option-lock { background: var(--good); }
-.option.is-locked:not(:disabled) svg { opacity: .7; }
 
 .ship {
   width: 100%;

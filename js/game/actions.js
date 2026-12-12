@@ -5,7 +5,8 @@
 import { machines } from '../data/machines.js';
 import { requisitions } from '../data/requisitions.js';
 import { kindById, optionById, isPlain } from './style.js';
-import { batchPrice, duckCost, isUnlocked, machineCost, shipBlocker, steppedPrice, supplyById } from './derived.js';
+import { batchPrice, duckCost, isKnown, machineCost, shipBlocker, steppedPrice, supplyById, unfoundPatterns } from './derived.js';
+import { addLog } from './log.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
 
@@ -19,7 +20,7 @@ export function pickStyle(state, kindId, optionId) {
   const kind = kindById(kindId);
   if (optionId === null) {
     if (!kind.optional) throw new Error(`A duck must have a ${kindId}.`);
-  } else if (!isUnlocked(state, optionById(kindId, optionId))) {
+  } else if (!isKnown(state, optionById(kindId, optionId))) {
     return false;
   }
   state.bench[kindId] = optionId;
@@ -27,17 +28,16 @@ export function pickStyle(state, kindId, optionId) {
 }
 
 /**
- * Buys the pattern for a locked option and puts it on the bench duck.
+ * Pays for research, which finds the next pattern there is to find. Which one it will be is not
+ * shown until it is found.
  * @param {GameState} state
- * @param {string} kindId
- * @param {string} optionId
  */
-export function unlockPattern(state, kindId, optionId) {
-  const option = optionById(kindId, optionId);
-  if (isUnlocked(state, option) || state.funds < option.unlockCost) return false;
-  state.funds -= option.unlockCost;
-  state.patterns.push(option.id);
-  state.bench[kindId] = option.id;
+export function research(state) {
+  const next = unfoundPatterns(state)[0];
+  if (!next || state.funds < next.researchCost) return false;
+  state.funds -= next.researchCost;
+  state.patterns.push(next.id);
+  addLog(state, 'pattern-found', { option: next.id });
   return true;
 }
 

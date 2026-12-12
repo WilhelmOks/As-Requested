@@ -1,11 +1,12 @@
 // Everything a duck can be styled with. Each option carries its own look (`model`, or `body`
 // and `shade` for colours) so the renderer only composes parts and never knows an option by name.
 //
-// premium    — added to the duck's sale price
-// unlockCost — price of the pattern; zero means available from the start
-// material   — what one is made of, in units of craft supplies: what the workshop uses to make
-//              it, and what its ready-made price is reckoned from. Colours are moulded into the
-//              vinyl and take none.
+// premium      — added to the duck's sale price
+// researchCost — what research pays to find the pattern; zero means known from the start.
+//                Research finds patterns cheapest first.
+// material     — what one is made of, in units of craft supplies: what the workshop uses to make
+//                it, and what its ready-made price is reckoned from. Colours are moulded into
+//                the vinyl and take none.
 //
 // A model is built from solids (see ui/solid.js) in the duck's own space: +x where the beak
 // points, +y the duck's left, +z up. Everything is placed against the duck, which the renderer
@@ -37,7 +38,7 @@ import { add, cross, dir, dot, scale, sub, turn, unit } from '../vec3.js';
  * @property {string} id
  * @property {import('../lang.js').Localized} name
  * @property {number} premium
- * @property {number} unlockCost
+ * @property {number} researchCost
  * @property {number} material
  * @property {string} [body]   colour options: the vinyl's colour
  * @property {string} [shade]  colour options: its deeper tone, for the side in shadow
@@ -66,20 +67,20 @@ const WHITE = { base: '#FFFFFF', light: '#FFFFFF', dark: '#B4B8C6' };
 
 /** @type {StyleOption[]} */
 const colours = [
-  { id: 'yellow', name: { en: 'Classic yellow', de: 'Klassisch gelb' }, premium: 0, unlockCost: 0, material: 0, body: '#FFD23F', shade: '#F2B705' },
-  { id: 'red', name: { en: 'Cherry red', de: 'Kirschrot' }, premium: 0.3, unlockCost: 0, material: 0, body: '#FF6B6B', shade: '#E04848' },
-  { id: 'blue', name: { en: 'Sky blue', de: 'Himmelblau' }, premium: 0.3, unlockCost: 0, material: 0, body: '#5DB8FF', shade: '#2F93E6' },
-  { id: 'mint', name: { en: 'Mint', de: 'Mintgrün' }, premium: 0.4, unlockCost: 12, material: 0, body: '#62D9A6', shade: '#2FB67F' },
-  { id: 'pink', name: { en: 'Bubblegum', de: 'Kaugummirosa' }, premium: 0.5, unlockCost: 25, material: 0, body: '#FF94C8', shade: '#EC69A8' },
-  { id: 'lavender', name: { en: 'Lavender', de: 'Lavendel' }, premium: 0.6, unlockCost: 50, material: 0, body: '#B9A0FF', shade: '#9275F2' },
-  { id: 'midnight', name: { en: 'Midnight', de: 'Mitternachtsblau' }, premium: 0.9, unlockCost: 120, material: 0, body: '#41466A', shade: '#2B2F4D' },
-  { id: 'gold', name: { en: 'Solid gold', de: 'Massives Gold' }, premium: 1.8, unlockCost: 400, material: 0, body: '#E6B23C', shade: '#B5821F' },
+  { id: 'yellow', name: { en: 'Classic yellow', de: 'Klassisch gelb' }, premium: 0, researchCost: 0, material: 0, body: '#FFD23F', shade: '#F2B705' },
+  { id: 'red', name: { en: 'Cherry red', de: 'Kirschrot' }, premium: 0.3, researchCost: 0, material: 0, body: '#FF6B6B', shade: '#E04848' },
+  { id: 'blue', name: { en: 'Sky blue', de: 'Himmelblau' }, premium: 0.3, researchCost: 0, material: 0, body: '#5DB8FF', shade: '#2F93E6' },
+  { id: 'mint', name: { en: 'Mint', de: 'Mintgrün' }, premium: 0.4, researchCost: 12, material: 0, body: '#62D9A6', shade: '#2FB67F' },
+  { id: 'pink', name: { en: 'Bubblegum', de: 'Kaugummirosa' }, premium: 0.5, researchCost: 25, material: 0, body: '#FF94C8', shade: '#EC69A8' },
+  { id: 'lavender', name: { en: 'Lavender', de: 'Lavendel' }, premium: 0.6, researchCost: 50, material: 0, body: '#B9A0FF', shade: '#9275F2' },
+  { id: 'midnight', name: { en: 'Midnight', de: 'Mitternachtsblau' }, premium: 0.9, researchCost: 120, material: 0, body: '#41466A', shade: '#2B2F4D' },
+  { id: 'gold', name: { en: 'Solid gold', de: 'Massives Gold' }, premium: 1.8, researchCost: 400, material: 0, body: '#E6B23C', shade: '#B5821F' },
 ];
 
 /** @type {StyleOption[]} */
 const hats = [
   {
-    id: 'party', name: { en: 'Party hat', de: 'Partyhut' }, premium: 0.5, unlockCost: 0, material: 2,
+    id: 'party', name: { en: 'Party hat', de: 'Partyhut' }, premium: 2.5, researchCost: 0, material: 2,
     model: duck => {
       const base = add(duck.head.centre, [-3, 0, 19]);
       /** @type {Vec3} */
@@ -107,7 +108,7 @@ const hats = [
     },
   },
   {
-    id: 'beanie', name: { en: 'Beanie', de: 'Strickmütze' }, premium: 0.6, unlockCost: 15, material: 2,
+    id: 'beanie', name: { en: 'Beanie', de: 'Strickmütze' }, premium: 3, researchCost: 15, material: 2,
     model: duck => [
       { type: 'ellipsoid', c: add(duck.head.centre, [-1, 0, 14]), r: [24, 24, 16], mat: { base: '#2E86DE' } },
       { type: 'cylinder', c: add(duck.head.centre, [-1, 0, 10]), axis: [0, 0, 6], r: 24.6, mat: { base: '#1F6FBF' }, sleeve: true, bias: 30 },
@@ -115,7 +116,7 @@ const hats = [
     ],
   },
   {
-    id: 'chef', name: { en: 'Chef’s toque', de: 'Kochmütze' }, premium: 0.8, unlockCost: 40, material: 3,
+    id: 'chef', name: { en: 'Chef’s toque', de: 'Kochmütze' }, premium: 4, researchCost: 40, material: 3,
     model: duck => [
       { type: 'cylinder', c: add(duck.head.centre, [-1, 0, 15]), axis: [0, 0, 12], r: 16.5, mat: WHITE },
       ...[30, 150, 270].map(yaw => /** @type {Solid} */ ({
@@ -125,7 +126,7 @@ const hats = [
     ],
   },
   {
-    id: 'tophat', name: { en: 'Top hat', de: 'Zylinder' }, premium: 1.1, unlockCost: 80, material: 4,
+    id: 'tophat', name: { en: 'Top hat', de: 'Zylinder' }, premium: 5.5, researchCost: 80, material: 4,
     model: duck => {
       const base = add(duck.head.centre, [0, 0, 18]);
       return [
@@ -137,7 +138,7 @@ const hats = [
     },
   },
   {
-    id: 'mortarboard', name: { en: 'Mortarboard', de: 'Doktorhut' }, premium: 1.4, unlockCost: 160, material: 5,
+    id: 'mortarboard', name: { en: 'Mortarboard', de: 'Doktorhut' }, premium: 7, researchCost: 160, material: 5,
     model: duck => {
       const top = add(duck.head.centre, [-1, 0, 24]);
       const half = 18;
@@ -155,7 +156,7 @@ const hats = [
     },
   },
   {
-    id: 'crown', name: { en: 'Crown', de: 'Krone' }, premium: 2.5, unlockCost: 500, material: 8,
+    id: 'crown', name: { en: 'Crown', de: 'Krone' }, premium: 12.5, researchCost: 500, material: 8,
     model: duck => {
       const base = add(duck.head.centre, [-1, 0, 16]);
       const height = 9, radius = 15.5;
@@ -180,7 +181,7 @@ const hats = [
 /** @type {StyleOption[]} */
 const accessories = [
   {
-    id: 'bowtie', name: { en: 'Bow tie', de: 'Fliege' }, premium: 0.4, unlockCost: 0, material: 1,
+    id: 'bowtie', name: { en: 'Bow tie', de: 'Fliege' }, premium: 2, researchCost: 0, material: 1,
     model: duck => {
       // A band round the neck, tied at the throat in a stiff bow that stands upright off it.
       const band = duck.around(duck.neck.at, duck.neck.normal, 1.2);
@@ -205,7 +206,7 @@ const accessories = [
     },
   },
   {
-    id: 'scarf', name: { en: 'Scarf', de: 'Schal' }, premium: 0.5, unlockCost: 20, material: 2,
+    id: 'scarf', name: { en: 'Scarf', de: 'Schal' }, premium: 2.5, researchCost: 20, material: 2,
     model: duck => {
       // A soft striped band wound round the neck: its lower edge shows under it as the wool's thickness.
       const wrap = duck.around(duck.neck.at, duck.neck.normal, 3.2);
@@ -227,7 +228,7 @@ const accessories = [
     },
   },
   {
-    id: 'sunglasses', name: { en: 'Sunglasses', de: 'Sonnenbrille' }, premium: 0.9, unlockCost: 60, material: 3,
+    id: 'sunglasses', name: { en: 'Sunglasses', de: 'Sonnenbrille' }, premium: 4.5, researchCost: 60, material: 3,
     model: duck => {
       const lens = (/** @type {number} */ yaw) => {
         const facing = dir(yaw, 14);
@@ -245,7 +246,7 @@ const accessories = [
     },
   },
   {
-    id: 'monocle', name: { en: 'Monocle', de: 'Monokel' }, premium: 1.2, unlockCost: 140, material: 4,
+    id: 'monocle', name: { en: 'Monocle', de: 'Monokel' }, premium: 6, researchCost: 140, material: 4,
     model: duck => {
       const yaw = -32, pitch = 14;
       const rim = duck.onHead(yaw, pitch, 1.8);
@@ -259,7 +260,7 @@ const accessories = [
     },
   },
   {
-    id: 'goldchain', name: { en: 'Gold chain', de: 'Goldkette' }, premium: 2, unlockCost: 350, material: 7,
+    id: 'goldchain', name: { en: 'Gold chain', de: 'Goldkette' }, premium: 10, researchCost: 350, material: 7,
     model: duck => {
       // Worn lower than a collar, so it drapes forward onto the chest.
       const at = add(duck.neck.at, [-2, 0, -5]);

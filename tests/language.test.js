@@ -30,8 +30,11 @@ function localizedIn(value, path, found = []) {
 const catalogs = { styleKinds, machines, requisitions, supplies, messages, tuning, text };
 const everyText = Object.entries(catalogs).flatMap(([name, catalog]) => localizedIn(catalog, name));
 
-/** Parameters for any text: every value asked for is a number, which every builder can format. */
-const anyParams = new Proxy({}, { get: () => 1 });
+/**
+ * Parameters for any text: every value asked for is a number, which every builder can format,
+ * except an `option`, which names a style option by its id.
+ */
+const anyParams = new Proxy({}, { get: (_, key) => (key === 'option' ? styleKinds[0].options[0].id : 1) });
 
 test('every piece of player text exists in every language, and builds', () => {
   assert.ok(everyText.length > 50, `only found ${everyText.length} texts; is the walk reaching the catalogs?`);

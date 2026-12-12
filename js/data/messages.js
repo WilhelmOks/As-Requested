@@ -4,6 +4,7 @@
 // The log saves only a line's id, so it is always shown in the language of the moment.
 
 import { tuning } from './tuning.js';
+import { styleKinds } from './styles.js';
 import { VINYL } from './supplies.js';
 import { text } from './text.js';
 import { count } from '../format.js';
@@ -33,6 +34,13 @@ function milestone(total, line) {
   };
 }
 
+/** A pattern's name, by its option id. @param {string} id */
+function patternName(id) {
+  const option = styleKinds.flatMap(kind => kind.options).find(o => o.id === id);
+  if (!option) throw new Error(`The log names a pattern "${id}" the catalog does not have.`);
+  return tr(option.name);
+}
+
 /** The task as quoted in the log, in this language's quotation marks. */
 const quotedTask = () => tr(text.quote, { s: tr(text.task) });
 
@@ -53,6 +61,13 @@ export const messages = [
         `Saved progress could not be read (${reason}). A new test was started; the old save is kept in this browser’s storage under “${key}”.`,
       de: (/** @type {{ reason: string, key: string }} */ { reason, key }) =>
         `Der gespeicherte Fortschritt war nicht lesbar (${reason}). Ein neuer Test wurde gestartet; der alte Spielstand bleibt im Speicher dieses Browsers unter „${key}“ erhalten.`,
+    },
+  },
+  {
+    id: 'pattern-found',
+    text: {
+      en: (/** @type {{ option: string }} */ { option }) => `Research complete. New pattern: ${patternName(option)}.`,
+      de: (/** @type {{ option: string }} */ { option }) => `Forschung abgeschlossen. Neues Muster: ${patternName(option)}.`,
     },
   },
   {

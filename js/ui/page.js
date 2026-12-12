@@ -72,6 +72,18 @@ export const pageMarkup = `
     </div>
 
     <div class="column">
+      <section class="card research" aria-labelledby="research-title">
+        <header class="card-head"><h2 id="research-title" data-text="researchTitle"></h2></header>
+        <div class="req">
+          <div class="req-main">
+            <div class="req-name" data-text="researchName"></div>
+            <div class="req-text" data-text="researchText"></div>
+            <div class="req-effect" id="research-left"></div>
+          </div>
+          <button type="button" class="buy" id="research" data-action="research"></button>
+        </div>
+      </section>
+
       <section class="card requisitions" aria-labelledby="req-title">
         <header class="card-head"><h2 id="req-title" data-text="requisitionsTitle"></h2></header>
         <ul class="req-list" id="requisitions"></ul>
