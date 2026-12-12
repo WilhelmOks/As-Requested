@@ -19,7 +19,7 @@ import { isItem, kindById, optionById, optionsOf, plainStyle } from '../game/sty
 import { change, clock, count, money, percent } from '../format.js';
 import { languages } from '../data/languages.js';
 import { language, tr } from '../lang.js';
-import { devMode } from '../dev.js';
+import { DEV_PASSPHRASE, devMode, devModeSwitchShown, findDevMode } from '../dev.js';
 import { duckSvg } from './duck-art.js';
 import { pageMarkup } from './page.js';
 
@@ -43,6 +43,7 @@ export function createView(state, hooks) {
     taskQuote: byId('task-quote'),
     devWarning: byId('dev-warning'),
     devMode: /** @type {HTMLInputElement} */ (byId('dev-mode')),
+    devModeSetting: byId('dev-mode-setting'),
     ducksMade: byId('ducks-made'),
     styledMade: byId('styled-made'),
     benchStage: byId('bench-stage'),
@@ -101,6 +102,16 @@ export function createView(state, hooks) {
     act(target, onCredit);
     // A language choice replaces this view, and the new one has drawn itself already.
     if (!listening.signal.aborted) update(null);
+  }, { signal: listening.signal });
+
+  // The letters typed since the settings opened, as many as the passphrase has.
+  let typed = '';
+  document.addEventListener('keydown', event => {
+    if (!el.settings.open || event.key.length !== 1) return;
+    typed = (typed + event.key.toUpperCase()).slice(-DEV_PASSPHRASE.length);
+    if (typed !== DEV_PASSPHRASE) return;
+    findDevMode();
+    showDevMode();
   }, { signal: listening.signal });
 
   /** @param {HTMLElement} target @param {boolean} onCredit  take what an action needs even where it is not there */
@@ -165,13 +176,15 @@ export function createView(state, hooks) {
     }
   }
 
-  /** Opens the settings at their start, never part-way into a reset. */
   function showDevMode() {
     el.devWarning.hidden = !devMode();
     el.devMode.checked = devMode();
+    el.devModeSetting.hidden = !devModeSwitchShown();
   }
 
+  /** Opens the settings at their start, never part-way into a reset. */
   function openSettings() {
+    typed = '';
     showResetWarning(false);
     if (!el.settings.open) el.settings.showModal();
   }

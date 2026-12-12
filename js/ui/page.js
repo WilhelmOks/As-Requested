@@ -128,7 +128,7 @@ export const pageMarkup = `
         <h3 data-text="language"></h3>
         <div class="languages" id="languages" role="group" data-label="language"></div>
       </section>
-      <section class="setting">
+      <section class="setting" id="dev-mode-setting" hidden>
         <h3 data-text="devModeTitle"></h3>
         <label class="toggle">
           <input type="checkbox" id="dev-mode" data-action="dev-mode">
