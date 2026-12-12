@@ -4,7 +4,7 @@
 
 import { machines } from '../data/machines.js';
 import { requisitions } from '../data/requisitions.js';
-import { kindById, optionById, isPlain, plainStyle } from './style.js';
+import { kindById, optionById, isPlain } from './style.js';
 import { batchPrice, duckCost, isUnlocked, machineCost, shipBlocker, steppedPrice, supplyById } from './derived.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
@@ -42,8 +42,8 @@ export function unlockPattern(state, kindId, optionId) {
 }
 
 /**
- * Finishes the bench duck, paying what it takes, and puts it up for sale; a fresh plain duck
- * takes its place.
+ * Finishes the bench duck, paying what it takes, and puts it up for sale; the next one on the
+ * bench is styled the same way.
  * @param {GameState} state
  */
 export function shipDuck(state) {
@@ -56,9 +56,8 @@ export function shipDuck(state) {
     state.stockPlain += 1;
   } else {
     state.styledMade += 1;
-    state.stockStyled.push({ number: state.ducksMade, style: state.bench });
+    state.stockStyled.push({ number: state.ducksMade, style: { ...state.bench } });
   }
-  state.bench = plainStyle();
   return true;
 }
 

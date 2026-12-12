@@ -51,6 +51,18 @@ test('styling a duck makes it earn more than a plain one, after paying for its e
   assert.ok(styled.funds > plain.funds, `styled earned ${styled.funds}, plain ${plain.funds}`);
 });
 
+test('the next duck on the bench keeps the style of the one just made', () => {
+  const state = createState();
+  state.funds = 10;
+  const hat = freeOption('hat').id;
+  pickStyle(state, 'hat', hat);
+  assert.ok(shipDuck(state));
+  assert.equal(state.bench.hat, hat);
+  // Restyling the bench leaves the duck already made as it was.
+  pickStyle(state, 'hat', null);
+  assert.equal(state.stockStyled[0].style.hat, hat);
+});
+
 test('buyers take styled ducks before plain ones', () => {
   const state = createState();
   state.funds = 10;
