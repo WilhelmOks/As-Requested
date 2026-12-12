@@ -33,7 +33,7 @@ Uses Node's built-in test runner on the game logic, which never touches the page
 
 ## Layout
 
-- `js/data/` — content and tuning: styles and their art, supplies, machines, requisitions, log lines,
+- `js/data/` — content and tuning: styles and their 3D models, supplies, machines, requisitions, log lines,
   numbers, and the page's own text. Every piece of player text is an `{ en, de }` pair; a test fails if one
   is missing a language.
 - `js/game/` — the rules: state, time passing, player actions, saving. No DOM.

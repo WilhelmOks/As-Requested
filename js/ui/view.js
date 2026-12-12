@@ -16,7 +16,8 @@ import {
 } from '../game/derived.js';
 import { kindById, materialOf, optionById, optionsOf, plainStyle } from '../game/style.js';
 import { change, clock, count, money, percent } from '../format.js';
-import { tr } from '../lang.js';
+import { languages } from '../data/languages.js';
+import { language, tr } from '../lang.js';
 import { duckSvg } from './duck-art.js';
 
 /** Styled ducks drawn on the shelf; the rest are counted beside them. */
@@ -28,8 +29,10 @@ const RESET_CONFIRM_MS = 3000;
 /** @typedef {import('../game/sim.js').TickReport} TickReport */
 
 /**
+ * Builds the page for the state, in the current language. Choosing another language closes this
+ * view and builds a new one, so everything drawn here follows the choice.
  * @param {GameState} state
- * @param {{ reset: () => void }} hooks
+ * @param {{ reset: () => void, chooseLanguage: (id: string) => void }} hooks
  */
 export function createView(state, hooks) {
   fillStaticText();
@@ -61,6 +64,7 @@ export function createView(state, hooks) {
     requisitions: byId('requisitions'),
     log: byId('log'),
     saveStatus: byId('save-status'),
+    languages: byId('languages'),
     reset: /** @type {HTMLButtonElement} */ (byId('reset')),
   };
 
@@ -68,6 +72,9 @@ export function createView(state, hooks) {
   el.crate.innerHTML = `${duckSvg(plainStyle())}<span></span>`;
   const crateCount = /** @type {HTMLElement} */ (el.crate.querySelector('span'));
   buildPickers(el.pickers);
+  el.languages.innerHTML = languages.map(lang => `
+    <button type="button" class="language" data-action="language" data-id="${lang.id}" lang="${lang.id}"
+      aria-pressed="${lang.id === language()}">${lang.name}</button>`).join('');
   const optionButtons = /** @type {HTMLButtonElement[]} */ ([...el.pickers.querySelectorAll('.option')]);
 
   // Keys of what each rebuilt section last showed; a section is rebuilt only when its key changes.
@@ -76,13 +83,15 @@ export function createView(state, hooks) {
   const shown = { bench: null, shelf: null, supplies: null, machines: null, requisitions: null, log: null };
   let benchEntrance = '';
 
+  const listening = new AbortController();
   document.addEventListener('click', event => {
     const target = /** @type {HTMLElement | null} */ (
       event.target instanceof Element ? event.target.closest('[data-action]') : null);
     if (!target || (target instanceof HTMLButtonElement && target.disabled)) return;
     act(target);
-    update(null);
-  });
+    // A language choice replaces this view, and the new one has drawn itself already.
+    if (!listening.signal.aborted) update(null);
+  }, { signal: listening.signal });
 
   /** @param {HTMLElement} target */
   function act(target) {
@@ -113,6 +122,9 @@ export function createView(state, hooks) {
         break;
       case 'buy-requisition':
         buyRequisition(state, /** @type {string} */ (id));
+        break;
+      case 'language':
+        hooks.chooseLanguage(/** @type {string} */ (id));
         break;
       case 'reset':
         confirmReset();
@@ -363,8 +375,13 @@ export function createView(state, hooks) {
     el.saveStatus.classList.add('is-flash');
   }
 
+  /** Stops this view answering clicks, for when another takes over the page. */
+  function close() {
+    listening.abort();
+  }
+
   update(null);
-  return { update, saved };
+  return { update, saved, close };
 }
 
 /** Text the page's markup names by key: `data-text` sets the content, `data-label` the accessible name. */

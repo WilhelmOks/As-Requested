@@ -7,14 +7,17 @@ import { advance } from './game/sim.js';
 import { clearSave, loadGame, saveGame, UNREADABLE_KEY } from './game/save.js';
 import { addLog } from './game/log.js';
 import { plainStyle } from './game/style.js';
-import { language, pickLanguage, setLanguage, tr } from './lang.js';
+import { pickLanguage, setLanguage, tr } from './lang.js';
 import { createView } from './ui/view.js';
 import { duckSvg } from './ui/duck-art.js';
 
-setLanguage(pickLanguage(navigator.languages ?? [navigator.language]));
-document.documentElement.lang = language();
+/** Where the player's own choice of language is kept; it outlives a reset of the test. */
+const LANGUAGE_KEY = 'as-requested/language';
 
 const storage = openStorage();
+const chosen = storage?.getItem(LANGUAGE_KEY);
+useLanguage(pickLanguage([...(chosen ? [chosen] : []), ...(navigator.languages ?? [navigator.language])]));
+
 const loaded = storage ? loadGame(storage) : { state: null, problem: null };
 const state = loaded.state ?? createState();
 if (loaded.problem) addLog(state, 'save-unreadable', { reason: loaded.problem, key: UNREADABLE_KEY });
@@ -24,8 +27,7 @@ if (favicon instanceof HTMLLinkElement) {
   favicon.href = `data:image/svg+xml,${encodeURIComponent(duckSvg(plainStyle()))}`;
 }
 
-const view = createView(state, { reset });
-if (!storage) view.saved(tr(text.storageRefused));
+let view = openView();
 
 let last = performance.now();
 let sinceSave = 0;
@@ -54,6 +56,26 @@ function save() {
   } catch (error) {
     view.saved(error instanceof Error ? error.message : String(error));
   }
+}
+
+function openView() {
+  const opened = createView(state, { reset, chooseLanguage });
+  if (!storage) opened.saved(tr(text.storageRefused));
+  return opened;
+}
+
+/** @param {string} id */
+function chooseLanguage(id) {
+  useLanguage(id);
+  storage?.setItem(LANGUAGE_KEY, id);
+  view.close();
+  view = openView();
+}
+
+/** @param {string} id */
+function useLanguage(id) {
+  setLanguage(id);
+  document.documentElement.lang = id;
 }
 
 function reset() {

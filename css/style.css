@@ -603,6 +603,20 @@ button { font: inherit; }
   to { color: var(--muted); }
 }
 
+.languages { display: flex; gap: 2px; margin-left: auto; }
+
+.language {
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.language:hover { color: var(--ink); }
+.language[aria-pressed="true"] { background: var(--line); color: var(--ink); font-weight: 600; }
+
 .reset {
   padding: 4px 10px;
   border: 0;
@@ -628,6 +642,7 @@ button { font: inherit; }
   .board { grid-template-columns: 1fr; padding: 0 14px; gap: 14px; }
   .column, .column:last-child { grid-template-columns: 1fr; gap: 14px; }
   .footer { flex-direction: column; align-items: flex-start; padding: 0 14px; }
+  .languages { margin-left: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

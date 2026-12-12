@@ -146,6 +146,7 @@ export const text = {
     en: 'this browser does not let the page store anything, so progress ends when the tab closes.',
     de: 'Dieser Browser lässt die Seite nichts speichern, der Fortschritt endet mit dem Schließen des Tabs.',
   },
+  language: { en: 'Language', de: 'Sprache' },
   reset: { en: 'Reset test', de: 'Test zurücksetzen' },
   resetConfirm: { en: 'Click again to erase all progress', de: 'Nochmal klicken, um alles zu löschen' },
 };
