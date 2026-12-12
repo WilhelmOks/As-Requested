@@ -214,14 +214,14 @@ button { font: inherit; }
   position: relative;
   width: 42px;
   height: 42px;
-  padding: 2px;
+  padding: 0;
   border: 2px solid var(--line);
   border-radius: 12px;
   background: var(--surface-2);
   cursor: pointer;
-  /* The picture is square; the button's corners are round. */
+  /* The picture fills the button up to its frame, round corners and all. */
   overflow: hidden;
-  transition: transform .12s ease, border-color .12s ease, box-shadow .12s ease;
+  transition: transform .12s ease, border-color .12s ease;
 }
 
 .option svg { display: block; width: 100%; height: 100%; }
@@ -230,7 +230,6 @@ button { font: inherit; }
 .option.is-selected {
   border-color: var(--ink);
   background: var(--duck-glow);
-  box-shadow: 0 0 0 3px rgba(255, 201, 60, .38);
 }
 
 .option-none svg { opacity: .5; }
