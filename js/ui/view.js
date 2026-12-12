@@ -2,21 +2,20 @@
 // nothing about the game: every rule it shows comes from game/ or data/, and every word from
 // the data's own text, through tr().
 
-import { tuning } from '../data/tuning.js';
 import { styleKinds } from '../data/styles.js';
 import { messages } from '../data/messages.js';
-import { CRAFT, VINYL } from '../data/supplies.js';
+import { VINYL } from '../data/supplies.js';
 import { text } from '../data/text.js';
 import {
-  buyItem, buyMachine, buyRequisition, buySupply, craftItem, pickStyle, research, shipDuck, stepPrice,
+  buyMachine, buyMaterial, buyRequisition, buySupply, craftItem, makeMaterial, pickStyle, research, shipDuck, stepPrice,
 } from '../game/actions.js';
 import {
-  batchPrice, canCraft, demand, duckPrice, hasChoice, hasFlag, inStoreroom, isKnown, itemBatchPrice, itemBatchUnits, level,
-  machineCost, openRequisitions, pressesIdle, shipBlocker, stat, statLabel, steppedPrice, suppliesInUse, unfoundPatterns,
-  visibleMachines,
+  batchPrice, canMake, demand, duckNeeds, duckPrice, hasChoice, hasFlag, hasFor, inStoreroom, isKnown, level, machineCost,
+  materialById, materialsInUse, needOnHand, neededFrom, onHand, openRequisitions, patternsUsing, pressesIdle, shipBlocker, stat,
+  statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPatterns, visibleMachines,
 } from '../game/derived.js';
-import { isItem, kindById, optionById, optionsOf, plainStyle } from '../game/style.js';
-import { change, clock, count, money, percent } from '../format.js';
+import { isItem, kindById, kindOf, optionById, optionsOf, plainStyle } from '../game/style.js';
+import { change, clock, count, list, money, percent } from '../format.js';
 import { languages } from '../data/languages.js';
 import { language, tr } from '../lang.js';
 import { DEV_PASSPHRASE, devMode, devModeSwitchShown, findDevMode } from '../dev.js';
@@ -64,6 +63,8 @@ export function createView(state, hooks) {
     crate: byId('crate'),
     supplies: byId('supplies'),
     machines: byId('machines'),
+    materialsCard: byId('materials-card'),
+    materials: byId('materials'),
     research: /** @type {HTMLButtonElement} */ (byId('research')),
     researchLeft: byId('research-left'),
     requisitions: byId('requisitions'),
@@ -88,7 +89,7 @@ export function createView(state, hooks) {
   // Keys of what each rebuilt section last showed; a section is rebuilt only when its key changes.
   // They start as null, which no key equals, so every section is built on the first update.
   /** @type {Record<'bench' | 'shelf' | 'supplies' | 'machines' | 'requisitions' | 'log', string | null>} */
-  const shown = { bench: null, shelf: null, supplies: null, machines: null, requisitions: null, log: null };
+  const shown = { bench: null, shelf: null, supplies: null, machines: null, materials: null, requisitions: null, log: null };
   let benchEntrance = '';
 
   const listening = new AbortController();
@@ -137,8 +138,11 @@ export function createView(state, hooks) {
       case 'buy-machine':
         buyMachine(state, /** @type {string} */ (id), onCredit);
         break;
-      case 'buy-item':
-        buyItem(state, /** @type {string} */ (kind), /** @type {string} */ (option), onCredit);
+      case 'buy-material':
+        buyMaterial(state, /** @type {string} */ (id), onCredit);
+        break;
+      case 'make-material':
+        makeMaterial(state, /** @type {string} */ (id), onCredit);
         break;
       case 'craft-item':
         craftItem(state, /** @type {string} */ (kind), /** @type {string} */ (option), onCredit);
@@ -214,6 +218,7 @@ export function createView(state, hooks) {
     updatePickers();
     updateShop();
     updateSupplies();
+    updateMaterials();
     updateResearch();
     updateRequisitions();
     updateLog();
@@ -232,15 +237,16 @@ export function createView(state, hooks) {
       setText(el.shipLabel, tr(text.shipDuck));
       setText(el.shipPrice, tr(text.sellsFor, { price: duckPrice(state, state.bench) }));
     } else if ('supply' in blocker) {
+      if (!blocker.supply.empty) throw new Error(`Supply "${blocker.supply.id}" stops a duck but has no text for running out.`);
       setText(el.shipLabel, tr(blocker.supply.empty));
       setText(el.shipPrice, tr(text.buyMore));
     } else {
-      const kind = styleKinds.find(k => k.options.includes(blocker.item));
-      if (!kind) throw new Error(`"${blocker.item.id}" belongs to no style kind.`);
       setText(el.shipLabel, tr(text.outOfStock));
-      setText(el.shipPrice, tr(text.restock, { item: stockedName(kind, blocker.item) }));
+      setText(el.shipPrice, tr(text.restock, { item: stockedName(blocker.item) }));
     }
-    setText(el.benchNote, tr(text.vinylUse, { per: tuning.vinylPerDuck, left: state.supplies[VINYL] }));
+    setText(el.benchNote, tr(text.benchNeeds, { list: list(duckNeeds(state.bench).map(need => tr(text.amountHave, {
+      n: need.n, name: 'supply' in need ? tr(need.supply.name) : stockedName(need.item), have: needOnHand(state, need),
+    }))) }));
   }
 
   function updatePickers() {
@@ -268,26 +274,27 @@ export function createView(state, hooks) {
   }
 
   /**
-   * The storeroom line under a picker: how many of its chosen option are on hand, and buying
-   * or crafting more; hidden while the choice is one nothing is taken from the storeroom for.
+   * The storeroom line under a picker: how many of its chosen option are on hand, what crafting
+   * more takes and how much of that there is; hidden while the choice is one nothing is taken
+   * from the storeroom for.
    * @param {import('../data/styles.js').StyleKind} kind
    * @param {import('../data/styles.js').StyleOption | null} option
    */
   function updateStock(kind, option) {
     const row = /** @type {HTMLElement | null} */ (el.pickers.querySelector(`[data-picker-stock="${kind.id}"]`));
     if (!row) throw new Error(`Storeroom line for "${kind.id}" was not built.`);
-    row.hidden = !option || !isItem(option);
-    if (!option || !isItem(option)) return;
-    const [countLine, buy, craft] = /** @type {[HTMLElement, HTMLButtonElement, HTMLButtonElement]} */ ([...row.children]);
+    row.hidden = !option?.recipe;
+    if (!option?.recipe) return;
+    const recipe = option.recipe;
+    const [countLine, needs, craft] = /** @type {[HTMLElement, HTMLElement, HTMLButtonElement]} */ ([...row.children]);
     setText(countLine, tr(text.inStoreroom, { n: inStoreroom(state, option) }));
-    for (const button of [buy, craft]) setAttr(button, 'data-option', option.id);
-    const price = itemBatchPrice(option);
-    setText(buy, tr(text.buyItems, { n: tuning.itemBatch, price }));
-    setDisabled(buy, state.funds < price);
-    craft.hidden = !canCraft(state);
-    const units = itemBatchUnits(option);
-    setText(craft, tr(text.craftItems, { n: tuning.itemBatch, units }));
-    setDisabled(craft, state.supplies[CRAFT] < units);
+    setText(needs, tr(text.fromRecipe, { list: list(Object.entries(recipe.uses).map(([id, n]) => {
+      const material = materialById(id);
+      return tr(text.amountHave, { n, name: tr(material.name), have: onHand(state, material) });
+    })) }));
+    setAttr(craft, 'data-option', option.id);
+    setText(craft, tr(text.craftGo, { n: recipe.makes }));
+    setDisabled(craft, !hasFor(state.materials, recipe));
   }
 
   function updateShop() {
@@ -339,13 +346,14 @@ export function createView(state, hooks) {
     }
     for (const supply of supplies) {
       const row = el.supplies.querySelector(`[data-supply="${supply.id}"]`);
+      const about = supply.text ? tr(supply.text) : tr(text.usedFor, { list: list(neededFrom(state, supply).map(m => tr(m.name))) });
       if (!row) throw new Error(`Row for supply "${supply.id}" was not built.`);
       const idle = supply.id === VINYL && pressesIdle(state);
       const ordered = supply.id === VINYL && hasFlag(state, 'autoVinyl');
       row.classList.toggle('is-warning', idle);
       setText(/** @type {Element} */ (row.querySelector('[data-amount]')), tr(text.units, { n: state.supplies[supply.id] }));
       setText(/** @type {Element} */ (row.querySelector('[data-note]')),
-        idle ? tr(text.pressesIdle) : ordered ? tr(text.standingOrder) : tr(supply.text));
+        idle ? tr(text.pressesIdle) : ordered ? tr(text.standingOrder) : about);
       const price = batchPrice(state, supply);
       const button = /** @type {HTMLButtonElement} */ (row.querySelector('button'));
       setText(button, tr(text.buyBatch, { n: supply.batchSize, price }));
@@ -389,6 +397,40 @@ export function createView(state, hooks) {
     }
     if (machine.effect) parts.push(tr(text.perLevel, { effect: effectLine(machine.effect) }));
     return parts.join(' · ');
+  }
+
+  function updateMaterials() {
+    const inUse = materialsInUse(state);
+    el.materialsCard.hidden = inUse.length === 0;
+    const key = inUse.map(m => m.id).join();
+    if (key !== shown.materials) {
+      shown.materials = key;
+      el.materials.innerHTML = inUse.map(m => `
+        <div class="row" data-material="${m.id}">
+          <div class="row-main">
+            <div class="row-title">${tr(m.name)} <span class="row-level" data-amount></span></div>
+            <div class="row-text" data-note></div>
+          </div>
+          <div class="row-actions">
+            <button type="button" class="buy" data-action="buy-material" data-id="${m.id}"></button>
+            <button type="button" class="buy" data-action="make-material" data-id="${m.id}"></button>
+          </div>
+        </div>`).join('');
+    }
+    for (const material of inUse) {
+      const row = el.materials.querySelector(`[data-material="${material.id}"]`);
+      if (!row) throw new Error(`Row for material "${material.id}" was not built.`);
+      setText(/** @type {Element} */ (row.querySelector('[data-amount]')), tr(text.units, { n: onHand(state, material) }));
+      setText(/** @type {Element} */ (row.querySelector('[data-note]')),
+        tr(text.usedFor, { list: list(patternsUsing(state, material).map(option => tr(option.name))) }));
+      const [buy, make] = /** @type {HTMLButtonElement[]} */ ([...row.querySelectorAll('button')]);
+      setText(buy, tr(text.buyBatch, { n: 1, price: material.price }));
+      setDisabled(buy, state.funds < material.price);
+      make.hidden = !canMake(state, material);
+      setText(make, tr(text.makeGo, { n: material.made.makes, list: list(Object.entries(material.made.uses)
+        .map(([id, n]) => tr(text.amountOf, { n, name: tr(supplyById(id).name) }))) }));
+      setDisabled(make, !hasFor(state.supplies, material.made));
+    }
   }
 
   function updateResearch() {
@@ -508,18 +550,15 @@ function buildPickers(container) {
       </div>
       <div class="picker-stock" data-picker-stock="${kind.id}" hidden>
         <span class="picker-stock-count"></span>
-        <button type="button" class="buy" data-action="buy-item" data-kind="${kind.id}"></button>
+        <span class="picker-stock-needs"></span>
         <button type="button" class="buy" data-action="craft-item" data-kind="${kind.id}"></button>
       </div>
     </div>`).join('');
 }
 
-/**
- * @param {import('../data/styles.js').StyleKind} kind
- * @param {import('../data/styles.js').StyleOption} option
- */
-function stockedName(kind, option) {
-  return tr(kind.stocked, { name: tr(option.name) });
+/** What one of an option is called in the storeroom. @param {import('../data/styles.js').StyleOption} option */
+function stockedName(option) {
+  return tr(kindOf(option).stocked, { name: tr(option.name) });
 }
 
 /**

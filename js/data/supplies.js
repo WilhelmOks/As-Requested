@@ -1,12 +1,13 @@
-// Materials bought in batches. A new test starts with `start` of each; one press of its buy
-// button adds `batchSize` for the price its `priceStat` holds.
+// Raw supplies bought in batches: vinyl for the ducks themselves, and what the workshop makes
+// materials from (see materials.js). A new test starts with `start` of each; one press of its
+// buy button adds `batchSize` for the price its `priceStat` holds.
 
 /**
  * @typedef {object} Supply
  * @property {string} id         key of its amount in the state's `supplies`
  * @property {import('../lang.js').Localized} name
- * @property {import('../lang.js').Localized} text   what it is for
- * @property {import('../lang.js').Localized} empty  the ship button's label when a duck needs more than there is
+ * @property {import('../lang.js').Localized} [text]   what it is for; without one, its row names the materials made from it
+ * @property {import('../lang.js').Localized} [empty]  the ship button's label when a duck needs more than there is, for a supply a duck is made of
  * @property {number} start
  * @property {number} batchSize
  * @property {string} priceStat  the stat holding the price of one batch
@@ -15,8 +16,6 @@
 
 /** What every duck is moulded from. */
 export const VINYL = 'vinyl';
-/** What hats and accessories are made from in-house. */
-export const CRAFT = 'craft';
 
 /** @type {Supply[]} */
 export const supplies = [
@@ -29,17 +28,9 @@ export const supplies = [
     batchSize: 50,
     priceStat: 'vinylBatchPrice',
   },
-  {
-    id: CRAFT,
-    name: { en: 'Craft supplies', de: 'Bastelmaterial' },
-    text: {
-      en: 'Felt, ribbon, wire, pigment and gold leaf, to craft paint, hats and accessories from.',
-      de: 'Filz, Band, Draht, Pigment und Blattgold, um daraus Farbe, Hüte und Accessoires zu basteln.',
-    },
-    empty: { en: 'Out of craft supplies', de: 'Kein Bastelmaterial mehr' },
-    start: 0,
-    batchSize: 50,
-    priceStat: 'craftBatchPrice',
-    flag: 'crafting',
-  },
+  { id: 'raw-wool', name: { en: 'Raw wool', de: 'Rohwolle' }, start: 0, batchSize: 50, priceStat: 'rawWoolBatchPrice', flag: 'crafting' },
+  { id: 'metal', name: { en: 'Scrap metal', de: 'Altmetall' }, start: 0, batchSize: 50, priceStat: 'metalBatchPrice', flag: 'crafting' },
+  { id: 'pigment', name: { en: 'Pigment', de: 'Pigment' }, start: 0, batchSize: 50, priceStat: 'pigmentBatchPrice', flag: 'crafting' },
+  { id: 'paper', name: { en: 'Waste paper', de: 'Altpapier' }, start: 0, batchSize: 50, priceStat: 'paperBatchPrice', flag: 'crafting' },
+  { id: 'sand', name: { en: 'Sand', de: 'Sand' }, start: 0, batchSize: 50, priceStat: 'sandBatchPrice', flag: 'crafting' },
 ];

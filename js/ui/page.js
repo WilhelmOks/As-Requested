@@ -41,18 +41,25 @@ export const pageMarkup = `
   </header>
 
   <main class="board">
-    <section class="card bench" aria-labelledby="bench-title">
-      <header class="card-head">
-        <h2 id="bench-title" data-text="benchTitle"></h2>
-      </header>
-      <div class="bench-stage" id="bench-stage"></div>
-      <div class="pickers" id="pickers"></div>
-      <button type="button" class="ship" id="ship" data-action="ship">
-        <span class="ship-label" id="ship-label"></span>
-        <span class="ship-price" id="ship-price"></span>
-      </button>
-      <p class="bench-note" id="bench-note"></p>
-    </section>
+    <div class="column">
+      <section class="card bench" aria-labelledby="bench-title">
+        <header class="card-head">
+          <h2 id="bench-title" data-text="benchTitle"></h2>
+        </header>
+        <div class="bench-stage" id="bench-stage"></div>
+        <div class="pickers" id="pickers"></div>
+        <button type="button" class="ship" id="ship" data-action="ship">
+          <span class="ship-label" id="ship-label"></span>
+          <span class="ship-price" id="ship-price"></span>
+        </button>
+        <p class="bench-note" id="bench-note"></p>
+      </section>
+
+      <section class="card materials" id="materials-card" aria-labelledby="materials-title" hidden>
+        <header class="card-head"><h2 id="materials-title" data-text="materialsTitle"></h2></header>
+        <div id="materials"></div>
+      </section>
+    </div>
 
     <div class="column">
       <section class="card shop" aria-labelledby="shop-title">

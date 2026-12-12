@@ -59,12 +59,18 @@ export function premiumOf(style) {
 }
 
 /**
- * Whether a duck wearing an option takes one of it from the storeroom: everything made of
- * something does.
+ * Whether a duck wearing an option takes one of it from the storeroom: everything crafted does.
  * @param {import('../data/styles.js').StyleOption} option
  */
 export function isItem(option) {
-  return option.material > 0;
+  return option.recipe !== null;
+}
+
+/** The kind an option belongs to. @param {import('../data/styles.js').StyleOption} option */
+export function kindOf(option) {
+  const kind = styleKinds.find(k => k.options.includes(option));
+  if (!kind) throw new Error(`"${option.id}" belongs to no style kind.`);
+  return kind;
 }
 
 /** The options of a style a duck takes from the storeroom. @param {DuckStyle} style */

@@ -4,11 +4,9 @@
 
 import { machines } from '../data/machines.js';
 import { requisitions } from '../data/requisitions.js';
-import { tuning } from '../data/tuning.js';
-import { CRAFT, VINYL } from '../data/supplies.js';
-import { isItem, itemsOf, kindById, optionById, isPlain } from './style.js';
+import { isItem, kindById, optionById, isPlain } from './style.js';
 import {
-  batchPrice, canCraft, inStoreroom, isKnown, itemBatchPrice, itemBatchUnits, machineCost, shipBlocker, steppedPrice,
+  batchPrice, canMake, duckNeeds, hasFor, inStoreroom, isKnown, machineCost, materialById, onHand, shipBlocker, steppedPrice,
   supplyById, unfoundPatterns,
 } from './derived.js';
 import { addLog } from './log.js';
@@ -62,37 +60,52 @@ export function research(state, onCredit = false) {
  */
 function itemById(kindId, optionId) {
   const option = optionById(kindId, optionId);
-  if (!isItem(option)) throw new Error(`${kindId} "${optionId}" is made of nothing, so there is none to stock.`);
+  if (!isItem(option)) throw new Error(`${kindId} "${optionId}" is not crafted, so there is none to stock.`);
   return option;
 }
 
 /**
- * Buys a batch of a found paint, hat or accessory ready-made, into the storeroom.
+ * Crafts one go of a found paint, hat or accessory from the materials its recipe uses, into the
+ * storeroom.
  * @param {GameState} state @param {string} kindId @param {string} optionId
- * @param {boolean} [onCredit]  pay even what the funds do not hold
+ * @param {boolean} [onCredit]  use even the materials there are not
  */
-export function buyItem(state, kindId, optionId, onCredit = false) {
+export function craftItem(state, kindId, optionId, onCredit = false) {
   const option = itemById(kindId, optionId);
-  const price = itemBatchPrice(option);
-  if (!isKnown(state, option) || !covers(state.funds, price, onCredit)) return false;
-  state.funds -= price;
-  state.storeroom[option.id] = (state.storeroom[option.id] ?? 0) + tuning.itemBatch;
+  const recipe = /** @type {import('../data/materials.js').Recipe} */ (option.recipe);
+  if (!isKnown(state, option) || !(onCredit || hasFor(state.materials, recipe))) return false;
+  take(state.materials, recipe);
+  state.storeroom[option.id] = inStoreroom(state, option) + recipe.makes;
   return true;
 }
 
 /**
- * Crafts a batch of a found paint, hat or accessory from craft supplies, into the storeroom;
- * only once crafting has been set up.
- * @param {GameState} state @param {string} kindId @param {string} optionId
- * @param {boolean} [onCredit]  use even the craft supplies there are not
+ * Buys one of a material ready-made.
+ * @param {GameState} state @param {string} materialId @param {boolean} [onCredit]  pay even what the funds do not hold
  */
-export function craftItem(state, kindId, optionId, onCredit = false) {
-  const option = itemById(kindId, optionId);
-  const units = itemBatchUnits(option);
-  if (!isKnown(state, option) || !canCraft(state) || !covers(state.supplies[CRAFT], units, onCredit)) return false;
-  state.supplies[CRAFT] -= units;
-  state.storeroom[option.id] = (state.storeroom[option.id] ?? 0) + tuning.itemBatch;
+export function buyMaterial(state, materialId, onCredit = false) {
+  const material = materialById(materialId);
+  if (!covers(state.funds, material.price, onCredit)) return false;
+  state.funds -= material.price;
+  state.materials[material.id] = onHand(state, material) + 1;
   return true;
+}
+
+/**
+ * Makes one go of a material from raw supplies; only once the workshop that uses them is set up.
+ * @param {GameState} state @param {string} materialId @param {boolean} [onCredit]  use even the supplies there are not
+ */
+export function makeMaterial(state, materialId, onCredit = false) {
+  const material = materialById(materialId);
+  if (!canMake(state, material) || !(onCredit || hasFor(state.supplies, material.made))) return false;
+  take(state.supplies, material.made);
+  state.materials[material.id] = onHand(state, material) + material.made.makes;
+  return true;
+}
+
+/** Takes what a recipe uses out of a stock, below zero where it is short. @param {Record<string, number>} stock @param {import('../data/materials.js').Recipe} recipe */
+function take(stock, recipe) {
+  for (const [id, amount] of Object.entries(recipe.uses)) stock[id] = (stock[id] ?? 0) - amount;
 }
 
 /**
@@ -102,8 +115,10 @@ export function craftItem(state, kindId, optionId, onCredit = false) {
  */
 export function shipDuck(state, onCredit = false) {
   if (shipBlocker(state) && !onCredit) return false;
-  state.supplies[VINYL] -= tuning.vinylPerDuck;
-  for (const option of itemsOf(state.bench)) state.storeroom[option.id] = inStoreroom(state, option) - 1;
+  for (const need of duckNeeds(state.bench)) {
+    if ('supply' in need) state.supplies[need.supply.id] -= need.n;
+    else state.storeroom[need.item.id] = inStoreroom(state, need.item) - need.n;
+  }
   state.ducksMade += 1;
   if (isPlain(state.bench)) {
     state.stockPlain += 1;

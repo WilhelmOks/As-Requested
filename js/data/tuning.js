@@ -10,15 +10,6 @@ export const tuning = {
   /** Vinyl one duck consumes, by hand or by press. */
   vinylPerDuck: 1,
 
-  /**
-   * What paint, a hat or an accessory costs bought ready-made, for each unit of craft supplies
-   * it is made of. Against the price of craft supplies, it is what crafting saves.
-   */
-  readyMadeUnitPrice: 0.75,
-
-  /** How many of a paint, hat or accessory one press of its Buy or Craft button adds to the storeroom. */
-  itemBatch: 5,
-
   /** How far one press of the price buttons moves the shop's price. The price never drops below one step. */
   priceStep: 0.05,
 
@@ -42,8 +33,12 @@ export const tuning = {
     fairPrice: { base: 1, label: { en: 'fair price', de: 'fairer Preis' } },
     /** Cost of one batch of vinyl. */
     vinylBatchPrice: { base: 10, label: { en: 'vinyl price', de: 'Vinylpreis' } },
-    /** Cost of one batch of craft supplies. */
-    craftBatchPrice: { base: 15, label: { en: 'craft supply price', de: 'Bastelmaterialpreis' } },
+    /** Cost of one batch of each raw supply the workshop makes materials from. */
+    rawWoolBatchPrice: { base: 15, label: { en: 'raw wool price', de: 'Rohwollpreis' } },
+    metalBatchPrice: { base: 20, label: { en: 'scrap metal price', de: 'Altmetallpreis' } },
+    pigmentBatchPrice: { base: 25, label: { en: 'pigment price', de: 'Pigmentpreis' } },
+    paperBatchPrice: { base: 10, label: { en: 'waste paper price', de: 'Altpapierpreis' } },
+    sandBatchPrice: { base: 10, label: { en: 'sand price', de: 'Sandpreis' } },
   },
 
   /** Seconds between automatic saves. Raising it risks more lost progress on a crash. */

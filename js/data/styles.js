@@ -4,10 +4,9 @@
 // premium      — added to the duck's sale price
 // researchCost — what research pays to find the pattern; zero means known from the start.
 //                Research finds patterns cheapest first.
-// material     — what one is made of, in units of craft supplies: what crafting one takes, and
-//                what buying one ready-made is reckoned from. A duck wearing an option takes one
-//                of it from the storeroom, a colour as a portion of its paint; an option made
-//                of nothing needs nothing there.
+// recipe       — the materials (see materials.js) crafting it takes, and how many one go makes.
+//                A duck wearing an option takes one of it from the storeroom; the plain options
+//                have no recipe and take nothing.
 //
 // A model is built from solids (see ui/solid.js) in the duck's own space: +x where the beak
 // points, +y the duck's left, +z up. Everything is placed against the duck, which the renderer
@@ -40,7 +39,7 @@ import { add, cross, dir, dot, scale, sub, turn, unit } from '../vec3.js';
  * @property {import('../lang.js').Localized} name
  * @property {number} premium
  * @property {number} researchCost
- * @property {number} material
+ * @property {import('./materials.js').Recipe | null} recipe
  * @property {string} [body]   colour options: the vinyl's colour
  * @property {string} [shade]  colour options: its deeper tone, for the side in shadow
  * @property {(duck: DuckAnchor) => Solid[]} [model]  hats and accessories: their solids
@@ -69,20 +68,20 @@ const WHITE = { base: '#FFFFFF', light: '#FFFFFF', dark: '#B4B8C6' };
 
 /** @type {StyleOption[]} */
 const colours = [
-  { id: 'yellow', name: { en: 'Classic yellow', de: 'Klassisch gelb' }, premium: 0, researchCost: 0, material: 0, body: '#FFD23F', shade: '#F2B705' },
-  { id: 'red', name: { en: 'Cherry red', de: 'Kirschrot' }, premium: 1.5, researchCost: 4, material: 1, body: '#FF6B6B', shade: '#E04848' },
-  { id: 'blue', name: { en: 'Sky blue', de: 'Himmelblau' }, premium: 1.5, researchCost: 10, material: 1, body: '#5DB8FF', shade: '#2F93E6' },
-  { id: 'mint', name: { en: 'Mint', de: 'Mintgrün' }, premium: 2, researchCost: 12, material: 1, body: '#62D9A6', shade: '#2FB67F' },
-  { id: 'pink', name: { en: 'Bubblegum', de: 'Kaugummirosa' }, premium: 2.5, researchCost: 25, material: 2, body: '#FF94C8', shade: '#EC69A8' },
-  { id: 'lavender', name: { en: 'Lavender', de: 'Lavendel' }, premium: 3, researchCost: 50, material: 2, body: '#B9A0FF', shade: '#9275F2' },
-  { id: 'midnight', name: { en: 'Midnight', de: 'Mitternachtsblau' }, premium: 4.5, researchCost: 120, material: 3, body: '#41466A', shade: '#2B2F4D' },
-  { id: 'gold', name: { en: 'Solid gold', de: 'Massives Gold' }, premium: 9, researchCost: 400, material: 6, body: '#E6B23C', shade: '#B5821F' },
+  { id: 'yellow', name: { en: 'Classic yellow', de: 'Klassisch gelb' }, premium: 0, researchCost: 0, recipe: null, body: '#FFD23F', shade: '#F2B705' },
+  { id: 'red', name: { en: 'Cherry red', de: 'Kirschrot' }, premium: 1.5, researchCost: 4, recipe: { uses: { 'red-paint': 1 }, makes: 5 }, body: '#FF6B6B', shade: '#E04848' },
+  { id: 'blue', name: { en: 'Sky blue', de: 'Himmelblau' }, premium: 1.5, researchCost: 10, recipe: { uses: { 'blue-paint': 1 }, makes: 5 }, body: '#5DB8FF', shade: '#2F93E6' },
+  { id: 'mint', name: { en: 'Mint', de: 'Mintgrün' }, premium: 2, researchCost: 12, recipe: { uses: { 'mint-paint': 1 }, makes: 5 }, body: '#62D9A6', shade: '#2FB67F' },
+  { id: 'pink', name: { en: 'Bubblegum', de: 'Kaugummirosa' }, premium: 2.5, researchCost: 25, recipe: { uses: { 'pink-paint': 1 }, makes: 5 }, body: '#FF94C8', shade: '#EC69A8' },
+  { id: 'lavender', name: { en: 'Lavender', de: 'Lavendel' }, premium: 3, researchCost: 50, recipe: { uses: { 'lavender-paint': 1 }, makes: 5 }, body: '#B9A0FF', shade: '#9275F2' },
+  { id: 'midnight', name: { en: 'Midnight', de: 'Mitternachtsblau' }, premium: 4.5, researchCost: 120, recipe: { uses: { 'midnight-paint': 1 }, makes: 5 }, body: '#41466A', shade: '#2B2F4D' },
+  { id: 'gold', name: { en: 'Solid gold', de: 'Massives Gold' }, premium: 9, researchCost: 400, recipe: { uses: { 'gold-paint': 1 }, makes: 2 }, body: '#E6B23C', shade: '#B5821F' },
 ];
 
 /** @type {StyleOption[]} */
 const hats = [
   {
-    id: 'party', name: { en: 'Party hat', de: 'Partyhut' }, premium: 2.5, researchCost: 6, material: 2,
+    id: 'party', name: { en: 'Party hat', de: 'Partyhut' }, premium: 2.5, researchCost: 6, recipe: { uses: { card: 1 }, makes: 2 },
     model: duck => {
       const base = add(duck.head.centre, [-3, 0, 19]);
       /** @type {Vec3} */
@@ -110,7 +109,7 @@ const hats = [
     },
   },
   {
-    id: 'beanie', name: { en: 'Beanie', de: 'Strickmütze' }, premium: 3, researchCost: 15, material: 2,
+    id: 'beanie', name: { en: 'Beanie', de: 'Strickmütze' }, premium: 3, researchCost: 15, recipe: { uses: { yarn: 1 }, makes: 1 },
     model: duck => [
       { type: 'ellipsoid', c: add(duck.head.centre, [-1, 0, 14]), r: [24, 24, 16], mat: { base: '#2E86DE' } },
       { type: 'cylinder', c: add(duck.head.centre, [-1, 0, 10]), axis: [0, 0, 6], r: 24.6, mat: { base: '#1F6FBF' }, sleeve: true, bias: 30 },
@@ -118,7 +117,7 @@ const hats = [
     ],
   },
   {
-    id: 'chef', name: { en: 'Chef’s toque', de: 'Kochmütze' }, premium: 4, researchCost: 40, material: 3,
+    id: 'chef', name: { en: 'Chef’s toque', de: 'Kochmütze' }, premium: 4, researchCost: 40, recipe: { uses: { fabric: 1 }, makes: 1 },
     model: duck => [
       { type: 'cylinder', c: add(duck.head.centre, [-1, 0, 15]), axis: [0, 0, 12], r: 16.5, mat: WHITE },
       ...[30, 150, 270].map(yaw => /** @type {Solid} */ ({
@@ -128,7 +127,7 @@ const hats = [
     ],
   },
   {
-    id: 'tophat', name: { en: 'Top hat', de: 'Zylinder' }, premium: 5.5, researchCost: 80, material: 4,
+    id: 'tophat', name: { en: 'Top hat', de: 'Zylinder' }, premium: 5.5, researchCost: 80, recipe: { uses: { felt: 2 }, makes: 1 },
     model: duck => {
       const base = add(duck.head.centre, [0, 0, 18]);
       return [
@@ -140,7 +139,7 @@ const hats = [
     },
   },
   {
-    id: 'mortarboard', name: { en: 'Mortarboard', de: 'Doktorhut' }, premium: 7, researchCost: 160, material: 5,
+    id: 'mortarboard', name: { en: 'Mortarboard', de: 'Doktorhut' }, premium: 7, researchCost: 160, recipe: { uses: { card: 1, fabric: 1 }, makes: 1 },
     model: duck => {
       const top = add(duck.head.centre, [-1, 0, 24]);
       const half = 18;
@@ -158,7 +157,7 @@ const hats = [
     },
   },
   {
-    id: 'crown', name: { en: 'Crown', de: 'Krone' }, premium: 12.5, researchCost: 500, material: 8,
+    id: 'crown', name: { en: 'Crown', de: 'Krone' }, premium: 12.5, researchCost: 500, recipe: { uses: { 'gold-leaf': 2 }, makes: 1 },
     model: duck => {
       const base = add(duck.head.centre, [-1, 0, 16]);
       const height = 9, radius = 15.5;
@@ -183,7 +182,7 @@ const hats = [
 /** @type {StyleOption[]} */
 const accessories = [
   {
-    id: 'bowtie', name: { en: 'Bow tie', de: 'Fliege' }, premium: 2, researchCost: 8, material: 1,
+    id: 'bowtie', name: { en: 'Bow tie', de: 'Fliege' }, premium: 2, researchCost: 8, recipe: { uses: { ribbon: 1 }, makes: 2 },
     model: duck => {
       // A band round the neck, tied at the throat in a stiff bow that stands upright off it.
       const band = duck.around(duck.neck.at, duck.neck.normal, 1.2);
@@ -208,7 +207,7 @@ const accessories = [
     },
   },
   {
-    id: 'scarf', name: { en: 'Scarf', de: 'Schal' }, premium: 2.5, researchCost: 20, material: 2,
+    id: 'scarf', name: { en: 'Scarf', de: 'Schal' }, premium: 2.5, researchCost: 20, recipe: { uses: { yarn: 1 }, makes: 1 },
     model: duck => {
       // A soft striped band wound round the neck: its lower edge shows under it as the wool's thickness.
       const wrap = duck.around(duck.neck.at, duck.neck.normal, 3.2);
@@ -230,7 +229,7 @@ const accessories = [
     },
   },
   {
-    id: 'sunglasses', name: { en: 'Sunglasses', de: 'Sonnenbrille' }, premium: 4.5, researchCost: 60, material: 3,
+    id: 'sunglasses', name: { en: 'Sunglasses', de: 'Sonnenbrille' }, premium: 4.5, researchCost: 60, recipe: { uses: { wire: 1, glass: 2 }, makes: 1 },
     model: duck => {
       const lens = (/** @type {number} */ yaw) => {
         const facing = dir(yaw, 14);
@@ -248,7 +247,7 @@ const accessories = [
     },
   },
   {
-    id: 'monocle', name: { en: 'Monocle', de: 'Monokel' }, premium: 6, researchCost: 140, material: 4,
+    id: 'monocle', name: { en: 'Monocle', de: 'Monokel' }, premium: 6, researchCost: 140, recipe: { uses: { wire: 1, glass: 1 }, makes: 1 },
     model: duck => {
       const yaw = -32, pitch = 14;
       const rim = duck.onHead(yaw, pitch, 1.8);
@@ -262,7 +261,7 @@ const accessories = [
     },
   },
   {
-    id: 'goldchain', name: { en: 'Gold chain', de: 'Goldkette' }, premium: 10, researchCost: 350, material: 7,
+    id: 'goldchain', name: { en: 'Gold chain', de: 'Goldkette' }, premium: 10, researchCost: 350, recipe: { uses: { 'gold-leaf': 1, wire: 1 }, makes: 1 },
     model: duck => {
       // Worn lower than a collar, so it drapes forward onto the chest.
       const at = add(duck.neck.at, [-2, 0, -5]);
@@ -312,7 +311,7 @@ function shadowRound(duck, at, facing, width) {
 export const styleKinds = [
   {
     id: 'colour', label: { en: 'Colour', de: 'Farbe' }, optional: false, noneLabel: null,
-    stocked: { en: ({ name }) => `${name} paint`, de: ({ name }) => `Farbe ${name}` },
+    stocked: { en: ({ name }) => `${name} coat`, de: ({ name }) => `Anstrich ${name}` },
     iconFrame: 'duck', options: colours,
   },
   {

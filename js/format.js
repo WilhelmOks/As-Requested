@@ -21,6 +21,7 @@ function makeFormats(loc) {
     compactDollars: new Intl.NumberFormat(loc, { ...dollars, notation: 'compact', maximumFractionDigits: 2 }),
     percent: new Intl.NumberFormat(loc, { style: 'percent', maximumFractionDigits: 0 }),
     signedPercent: new Intl.NumberFormat(loc, { style: 'percent', maximumFractionDigits: 0, signDisplay: 'always' }),
+    list: new Intl.ListFormat(loc, { type: 'conjunction' }),
   };
 }
 
@@ -50,6 +51,11 @@ export function money(n) {
 /** A rate or other fractional amount, without trailing zeros. @param {number} n */
 export function decimal(n) {
   return Math.abs(n) >= COMPACT_FROM ? formats().compact.format(n) : formats().upToTwoPlaces.format(n);
+}
+
+/** Items joined as a sentence lists them: "a, b and c". @param {string[]} items */
+export function list(items) {
+  return formats().list.format(items);
 }
 
 /** A share of a whole, given as a fraction. @param {number} fraction */

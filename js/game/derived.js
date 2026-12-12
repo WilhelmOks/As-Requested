@@ -3,7 +3,8 @@
 import { tuning } from '../data/tuning.js';
 import { machines } from '../data/machines.js';
 import { requisitions } from '../data/requisitions.js';
-import { CRAFT, supplies, VINYL } from '../data/supplies.js';
+import { supplies, VINYL } from '../data/supplies.js';
+import { materials } from '../data/materials.js';
 import { styleKinds } from '../data/styles.js';
 import { itemsOf, plainStyle, premiumOf } from './style.js';
 
@@ -90,9 +91,13 @@ export function supplyInUse(state, supply) {
   return !supply.flag || hasFlag(state, supply.flag);
 }
 
-/** @param {GameState} state */
+/**
+ * The supplies in use that something needs: a workshop supply only once a found pattern is
+ * crafted from a material made from it.
+ * @param {GameState} state
+ */
 export function suppliesInUse(state) {
-  return supplies.filter(supply => supplyInUse(state, supply));
+  return supplies.filter(supply => supplyInUse(state, supply) && (madeFrom(supply).length === 0 || neededFrom(state, supply).length > 0));
 }
 
 /** @param {GameState} state @param {import('../data/supplies.js').Supply} supply */
@@ -100,24 +105,74 @@ export function batchPrice(state, supply) {
   return stat(state, supply.priceStat);
 }
 
-/** Whether paint, hats and accessories can be crafted from craft supplies. @param {GameState} state */
-export function canCraft(state) {
-  return supplyInUse(state, supplyById(CRAFT));
+/** @typedef {import('../data/materials.js').Material} Material */
+/** @typedef {import('../data/materials.js').Recipe} Recipe */
+
+/** @param {string} materialId */
+export function materialById(materialId) {
+  const material = materials.find(m => m.id === materialId);
+  if (!material) throw new Error(`Unknown material "${materialId}".`);
+  return material;
 }
 
-/** What one of an option costs bought ready-made. @param {import('../data/styles.js').StyleOption} option */
-export function itemPrice(option) {
-  return option.material * tuning.readyMadeUnitPrice;
+/** How much of a material is on hand. @param {GameState} state @param {Material} material */
+export function onHand(state, material) {
+  return state.materials[material.id] ?? 0;
 }
 
-/** What one press of an option's Buy button costs. @param {import('../data/styles.js').StyleOption} option */
-export function itemBatchPrice(option) {
-  return itemPrice(option) * tuning.itemBatch;
+/**
+ * Whether a stock holds all a recipe uses: the materials for a style option, the supplies for a
+ * material. Every check before crafting or making asks here.
+ * @param {Record<string, number>} stock @param {Recipe} recipe
+ */
+export function hasFor(stock, recipe) {
+  return Object.entries(recipe.uses).every(([id, amount]) => (stock[id] ?? 0) >= amount);
 }
 
-/** The craft supplies one press of an option's Craft button uses. @param {import('../data/styles.js').StyleOption} option */
-export function itemBatchUnits(option) {
-  return option.material * tuning.itemBatch;
+/** Whether a material can be made in the workshop: the supplies it is made from are in use. @param {GameState} state @param {Material} material */
+export function canMake(state, material) {
+  return Object.keys(material.made.uses).every(id => supplyInUse(state, supplyById(id)));
+}
+
+/** The materials some found pattern is crafted from, in catalog order. @param {GameState} state */
+export function materialsInUse(state) {
+  const used = new Set(styleKinds.flatMap(kind => kind.options)
+    .filter(option => option.recipe && isKnown(state, option))
+    .flatMap(option => Object.keys(/** @type {Recipe} */ (option.recipe).uses)));
+  return materials.filter(material => used.has(material.id));
+}
+
+/** The found patterns crafted from a material. @param {GameState} state @param {Material} material */
+export function patternsUsing(state, material) {
+  return styleKinds.flatMap(kind => kind.options)
+    .filter(option => option.recipe && Object.hasOwn(option.recipe.uses, material.id) && isKnown(state, option));
+}
+
+/** The materials made from a supply. @param {import('../data/supplies.js').Supply} supply */
+export function madeFrom(supply) {
+  return materials.filter(material => Object.hasOwn(material.made.uses, supply.id));
+}
+
+/** The materials made from a supply that some found pattern is crafted from. @param {GameState} state @param {import('../data/supplies.js').Supply} supply */
+export function neededFrom(state, supply) {
+  const inUse = materialsInUse(state);
+  return madeFrom(supply).filter(material => inUse.includes(material));
+}
+
+/** What one of an option costs crafted from materials bought ready-made. @param {import('../data/styles.js').StyleOption} option */
+export function itemCost(option) {
+  if (!option.recipe) throw new Error(`"${option.id}" is not crafted, so it costs nothing to make.`);
+  const { uses, makes } = option.recipe;
+  return Object.entries(uses).reduce((sum, [id, amount]) => sum + amount * materialById(id).price, 0) / makes;
+}
+
+/** What one of a material costs made from supplies, at their batch prices. @param {GameState} state @param {Material} material */
+export function makeCost(state, material) {
+  const { uses, makes } = material.made;
+  return Object.entries(uses).reduce((sum, [id, amount]) => {
+    const supply = supplyById(id);
+    return sum + amount * batchPrice(state, supply) / supply.batchSize;
+  }, 0) / makes;
 }
 
 /** How many of an option are in the storeroom. @param {GameState} state @param {import('../data/styles.js').StyleOption} option */
@@ -126,15 +181,35 @@ export function inStoreroom(state, option) {
 }
 
 /**
- * What stops the bench duck being made: the vinyl it is moulded from, or a paint, hat or
- * accessory it wears that the storeroom has none of; null when nothing does.
+ * @typedef {{ supply: import('../data/supplies.js').Supply, n: number }
+ *   | { item: import('../data/styles.js').StyleOption, n: number }} Need
+ */
+
+/**
+ * What making one duck in a style takes: the vinyl it is moulded from, and from the storeroom one
+ * of each paint, hat or accessory it wears.
+ * @param {import('./style.js').DuckStyle} style
+ * @returns {Need[]}
+ */
+export function duckNeeds(style) {
+  return [
+    { supply: supplyById(VINYL), n: tuning.vinylPerDuck },
+    ...itemsOf(style).map(item => ({ item, n: 1 })),
+  ];
+}
+
+/** How much of what a need names is on hand. @param {GameState} state @param {Need} need */
+export function needOnHand(state, need) {
+  return 'supply' in need ? state.supplies[need.supply.id] : inStoreroom(state, need.item);
+}
+
+/**
+ * What stops the bench duck being made: the first of its needs there is too little of; null when
+ * nothing does.
  * @param {GameState} state
- * @returns {{ supply: import('../data/supplies.js').Supply } | { item: import('../data/styles.js').StyleOption } | null}
  */
 export function shipBlocker(state) {
-  if (state.supplies[VINYL] < tuning.vinylPerDuck) return { supply: supplyById(VINYL) };
-  const missing = itemsOf(state.bench).find(option => inStoreroom(state, option) < 1);
-  return missing ? { item: missing } : null;
+  return duckNeeds(state.bench).find(need => needOnHand(state, need) < need.n) ?? null;
 }
 
 /** @param {GameState} state @param {import('../data/machines.js').Machine} machine */

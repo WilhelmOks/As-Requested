@@ -47,7 +47,9 @@ test('a save from before a supply existed loads with that supply at its starting
   storage.setItem(SAVE_KEY, JSON.stringify({ format: 1, state: old }));
   const loaded = loadGame(storage).state;
   assert.equal(loaded.supplies.vinyl, 7);
-  assert.equal(loaded.supplies.craft, createState().supplies.craft);
+  for (const id of Object.keys(createState().supplies).filter(id => id !== 'vinyl')) {
+    assert.equal(loaded.supplies[id], createState().supplies[id], id);
+  }
 });
 
 test('a field the game no longer has is dropped on load', () => {

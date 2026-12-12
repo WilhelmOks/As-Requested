@@ -246,7 +246,8 @@ button { font: inherit; }
 }
 
 .picker-stock[hidden] { display: none; }
-.picker-stock-count { flex: 1 1 auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+.picker-stock-count { flex: 1 1 auto; font-weight: 600; font-variant-numeric: tabular-nums; }
+.picker-stock-needs { color: var(--muted); font-size: 12.5px; text-align: right; }
 .picker-stock .buy { padding: 5px 10px; font-size: 12.5px; }
 .picker-stock .buy[hidden] { display: none; }
 
@@ -481,6 +482,9 @@ button { font: inherit; }
 .row-level { margin-left: 4px; font-size: 13px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
 .row-text { font-size: 13px; color: var(--ink-2); }
 .row-effect { margin-top: 2px; font-size: 12.5px; font-weight: 600; color: var(--good); }
+
+.row-actions { flex: none; display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+.row-actions .buy[hidden] { display: none; }
 
 .row.is-warning {
   margin: 0 -12px;

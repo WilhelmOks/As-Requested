@@ -34,29 +34,35 @@ export const text = {
     en: (/** @type {{ price: number }} */ { price }) => `sells for ${money(price)}`,
     de: (/** @type {{ price: number }} */ { price }) => `bringt ${money(price)}`,
   },
-  buyMore: { en: 'buy more under Supplies', de: 'Nachschub gibt es unter Material' },
+  buyMore: { en: 'buy more under Supplies', de: 'Nachschub gibt es unter Rohstoffe' },
   outOfStock: { en: 'Out of stock', de: 'Nicht vorrätig' },
   restock: {
-    en: (/** @type {{ item: string }} */ { item }) => `${item} · restock it above`,
-    de: (/** @type {{ item: string }} */ { item }) => `${item} · oben auffüllen`,
+    en: (/** @type {{ item: string }} */ { item }) => `${item} · craft more above`,
+    de: (/** @type {{ item: string }} */ { item }) => `${item} · oben nachbasteln`,
   },
-  vinylUse: {
-    en: (/** @type {{ per: number, left: number }} */ { per, left }) =>
-      `Each duck uses ${count(per)} vinyl · ${count(left)} left`,
-    de: (/** @type {{ per: number, left: number }} */ { per, left }) =>
-      `Jede Ente braucht ${count(per)} Vinyl · ${count(left)} übrig`,
+  benchNeeds: {
+    en: (/** @type {{ list: string }} */ { list }) => `Each duck takes ${list}`,
+    de: (/** @type {{ list: string }} */ { list }) => `Jede Ente braucht ${list}`,
+  },
+  amountOf: {
+    en: (/** @type {{ n: number, name: string }} */ { n, name }) => `${count(n)} ${name}`,
+    de: (/** @type {{ n: number, name: string }} */ { n, name }) => `${count(n)} ${name}`,
+  },
+  amountHave: {
+    en: (/** @type {{ n: number, name: string, have: number }} */ { n, name, have }) => `${count(n)} ${name} (${count(have)} on hand)`,
+    de: (/** @type {{ n: number, name: string, have: number }} */ { n, name, have }) => `${count(n)} ${name} (${count(have)} da)`,
   },
   inStoreroom: {
     en: (/** @type {{ n: number }} */ { n }) => `${count(n)} in the storeroom`,
     de: (/** @type {{ n: number }} */ { n }) => `${count(n)} im Lager`,
   },
-  buyItems: {
-    en: (/** @type {{ n: number, price: number }} */ { n, price }) => `Buy ${count(n)} · ${money(price)}`,
-    de: (/** @type {{ n: number, price: number }} */ { n, price }) => `${count(n)} kaufen · ${money(price)}`,
+  craftGo: {
+    en: (/** @type {{ n: number }} */ { n }) => `Craft ${count(n)}`,
+    de: (/** @type {{ n: number }} */ { n }) => `${count(n)} basteln`,
   },
-  craftItems: {
-    en: (/** @type {{ n: number, units: number }} */ { n, units }) => `Craft ${count(n)} · ${count(units)} supplies`,
-    de: (/** @type {{ n: number, units: number }} */ { n, units }) => `${count(n)} basteln · ${count(units)} Material`,
+  fromRecipe: {
+    en: (/** @type {{ list: string }} */ { list }) => `from ${list}`,
+    de: (/** @type {{ list: string }} */ { list }) => `aus ${list}`,
   },
   optionAdds: {
     en: (/** @type {{ premium: number }} */ { premium }) => `adds ${money(premium)}`,
@@ -86,10 +92,19 @@ export const text = {
   },
 
   // Supplies and machines
-  suppliesTitle: { en: 'Supplies & machines', de: 'Material & Maschinen' },
+  suppliesTitle: { en: 'Supplies & machines', de: 'Rohstoffe & Maschinen' },
+  materialsTitle: { en: 'Materials', de: 'Materialien' },
+  usedFor: {
+    en: (/** @type {{ list: string }} */ { list }) => `For ${list}.`,
+    de: (/** @type {{ list: string }} */ { list }) => `Für ${list}.`,
+  },
+  makeGo: {
+    en: (/** @type {{ n: number, list: string }} */ { n, list }) => `Make ${count(n)} · ${list}`,
+    de: (/** @type {{ n: number, list: string }} */ { n, list }) => `${count(n)} herstellen · ${list}`,
+  },
   units: {
-    en: (/** @type {{ n: number }} */ { n }) => `${count(n)} units`,
-    de: (/** @type {{ n: number }} */ { n }) => `${count(n)} Einheiten`,
+    en: (/** @type {{ n: number }} */ { n }) => `${count(n)} ${n === 1 ? 'unit' : 'units'}`,
+    de: (/** @type {{ n: number }} */ { n }) => `${count(n)} ${n === 1 ? 'Einheit' : 'Einheiten'}`,
   },
   buyBatch: {
     en: (/** @type {{ n: number, price: number }} */ { n, price }) => `Buy ${count(n)} · ${money(price)}`,
