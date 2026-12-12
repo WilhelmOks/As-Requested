@@ -111,7 +111,7 @@ export function createView(state, hooks) {
     typed = (typed + event.key.toUpperCase()).slice(-DEV_PASSPHRASE.length);
     if (typed !== DEV_PASSPHRASE) return;
     findDevMode();
-    showDevMode();
+    showDevModeSwitch();
   }, { signal: listening.signal });
 
   /** @param {HTMLElement} target @param {boolean} onCredit  take what an action needs even where it is not there */
@@ -179,12 +179,17 @@ export function createView(state, hooks) {
   function showDevMode() {
     el.devWarning.hidden = !devMode();
     el.devMode.checked = devMode();
+  }
+
+  /** Decided as the settings open and when the passphrase is typed, never by the switch itself, which would hide it under the click. */
+  function showDevModeSwitch() {
     el.devModeSetting.hidden = !devModeSwitchShown();
   }
 
   /** Opens the settings at their start, never part-way into a reset. */
   function openSettings() {
     typed = '';
+    showDevModeSwitch();
     showResetWarning(false);
     if (!el.settings.open) el.settings.showModal();
   }
