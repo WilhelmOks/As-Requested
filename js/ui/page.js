@@ -6,6 +6,15 @@
 //
 // `data-text` names the text.js entry an element shows, `data-label` its accessible name.
 
+/**
+ * A sign drawn as strokes through its own middle, so it sits in the middle of its button; a
+ * font's minus and plus sit on its line of text instead.
+ * @param {string} path
+ */
+const sign = path => `<svg class="sign" viewBox="-6 -6 12 12" aria-hidden="true"><path d="${path}"/></svg>`;
+const MINUS = sign('M-5 0H5');
+const PLUS = sign('M-5 0H5M0 -5V5');
+
 /** A cog: teeth all the way round a ring. */
 const GEAR = `<svg class="gear" viewBox="-12 -12 24 24" aria-hidden="true">
   <circle r="5.5" fill="none" stroke="currentColor" stroke-width="4"/>
@@ -56,9 +65,9 @@ export const pageMarkup = `
         <div class="price">
           <div class="price-label"><span data-text="price"></span> <span class="price-hint" data-text="priceHint"></span></div>
           <div class="price-dial">
-            <button type="button" class="price-step" id="price-down" data-action="price-down" data-label="priceDown">−</button>
+            <button type="button" class="price-step" id="price-down" data-action="price-down" data-label="priceDown">${MINUS}</button>
             <span class="price-value" id="price"></span>
-            <button type="button" class="price-step" id="price-up" data-action="price-up" data-label="priceUp">+</button>
+            <button type="button" class="price-step" id="price-up" data-action="price-up" data-label="priceUp">${PLUS}</button>
           </div>
         </div>
         <dl class="stats">

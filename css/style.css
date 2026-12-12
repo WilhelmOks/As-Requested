@@ -356,20 +356,21 @@ button { font: inherit; }
 }
 
 .price-step {
+  display: grid;
+  place-items: center;
   width: 34px;
   height: 34px;
+  padding: 0;
   border: 1.5px solid var(--ink);
   border-radius: 50%;
   background: var(--surface);
   color: var(--ink);
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1;
   cursor: pointer;
   transition: background .12s ease, transform .06s ease;
 }
 
 .price-step:hover:not([aria-disabled="true"]) { background: var(--duck); }
+.sign { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .price-step:active:not([aria-disabled="true"]) { transform: scale(.94); }
 .price-step[aria-disabled="true"] { border-color: var(--line); color: var(--muted); cursor: not-allowed; }
 
