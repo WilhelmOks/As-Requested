@@ -19,6 +19,7 @@ import { change, clock, count, money, percent } from '../format.js';
 import { languages } from '../data/languages.js';
 import { language, tr } from '../lang.js';
 import { duckSvg } from './duck-art.js';
+import { pageMarkup } from './page.js';
 
 /** Styled ducks drawn on the shelf; the rest are counted beside them. */
 const SHELF_SLOTS = 8;
@@ -35,6 +36,7 @@ const RESET_CONFIRM_MS = 3000;
  * @param {{ reset: () => void, chooseLanguage: (id: string) => void }} hooks
  */
 export function createView(state, hooks) {
+  document.body.innerHTML = pageMarkup;
   fillStaticText();
 
   const el = {

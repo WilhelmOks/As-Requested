@@ -1,6 +1,5 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 
 import { languages } from '../js/data/languages.js';
 import { styleKinds } from '../js/data/styles.js';
@@ -12,6 +11,7 @@ import { tuning } from '../js/data/tuning.js';
 import { text } from '../js/data/text.js';
 import { pickLanguage, setLanguage, tr } from '../js/lang.js';
 import { count, money } from '../js/format.js';
+import { pageMarkup } from '../js/ui/page.js';
 
 const ids = languages.map(lang => lang.id);
 const defaultId = ids[0];
@@ -50,10 +50,9 @@ test('every piece of player text exists in every language, and builds', () => {
 });
 
 test('every text key the page markup names exists', () => {
-  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  const keys = [...html.matchAll(/data-(?:text|label)="([^"]+)"/g)].map(m => m[1]);
+  const keys = [...pageMarkup.matchAll(/data-(?:text|label)="([^"]+)"/g)].map(m => m[1]);
   assert.ok(keys.length > 0);
-  for (const key of keys) assert.ok(Object.hasOwn(text, key), `index.html asks for missing text "${key}"`);
+  for (const key of keys) assert.ok(Object.hasOwn(text, key), `The page markup asks for missing text "${key}"`);
 });
 
 test('the browser’s most preferred language the game speaks wins, else the default', () => {
