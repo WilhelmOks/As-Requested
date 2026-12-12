@@ -41,7 +41,6 @@ export function createView(state, hooks) {
     taskQuote: byId('task-quote'),
     ducksMade: byId('ducks-made'),
     styledMade: byId('styled-made'),
-    benchNumber: byId('bench-number'),
     benchStage: byId('bench-stage'),
     pickers: byId('pickers'),
     ship: /** @type {HTMLButtonElement} */ (byId('ship')),
@@ -165,7 +164,6 @@ export function createView(state, hooks) {
   }
 
   function updateBench() {
-    setText(el.benchNumber, tr(text.duckNumber, { n: state.ducksMade + 1 }));
     const key = JSON.stringify(state.bench);
     if (key !== shown.bench || benchEntrance) {
       shown.bench = key;
