@@ -133,7 +133,7 @@ export function inStoreroom(state, option) {
  */
 export function shipBlocker(state) {
   if (state.supplies[VINYL] < tuning.vinylPerDuck) return { supply: supplyById(VINYL) };
-  const missing = itemsOf(state.bench).find(option => inStoreroom(state, option) === 0);
+  const missing = itemsOf(state.bench).find(option => inStoreroom(state, option) < 1);
   return missing ? { item: missing } : null;
 }
 

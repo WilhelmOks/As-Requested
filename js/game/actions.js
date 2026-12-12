@@ -8,19 +8,20 @@ import { tuning } from '../data/tuning.js';
 import { CRAFT, VINYL } from '../data/supplies.js';
 import { isItem, itemsOf, kindById, optionById, isPlain } from './style.js';
 import {
-  batchPrice, canCraft, isKnown, itemBatchPrice, itemBatchUnits, machineCost, shipBlocker, steppedPrice, supplyById, unfoundPatterns,
+  batchPrice, canCraft, inStoreroom, isKnown, itemBatchPrice, itemBatchUnits, machineCost, shipBlocker, steppedPrice,
+  supplyById, unfoundPatterns,
 } from './derived.js';
 import { addLog } from './log.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
 
 /**
- * Whether a price can be paid: out of the funds, or on credit, which lets them run below zero.
- * Every purchase asks here.
- * @param {GameState} state @param {number} price @param {boolean} onCredit
+ * Whether what an action takes is there to take: money from the funds, or a supply. On credit
+ * it is taken anyway, and runs below zero. Every action that takes something asks here.
+ * @param {number} have @param {number} needed @param {boolean} onCredit
  */
-function canPay(state, price, onCredit) {
-  return onCredit || state.funds >= price;
+function covers(have, needed, onCredit) {
+  return onCredit || have >= needed;
 }
 
 /**
@@ -47,7 +48,7 @@ export function pickStyle(state, kindId, optionId) {
  */
 export function research(state, onCredit = false) {
   const next = unfoundPatterns(state)[0];
-  if (!next || !canPay(state, next.researchCost, onCredit)) return false;
+  if (!next || !covers(state.funds, next.researchCost, onCredit)) return false;
   state.funds -= next.researchCost;
   state.patterns.push(next.id);
   addLog(state, 'pattern-found', { option: next.id });
@@ -73,7 +74,7 @@ function itemById(kindId, optionId) {
 export function buyItem(state, kindId, optionId, onCredit = false) {
   const option = itemById(kindId, optionId);
   const price = itemBatchPrice(option);
-  if (!isKnown(state, option) || !canPay(state, price, onCredit)) return false;
+  if (!isKnown(state, option) || !covers(state.funds, price, onCredit)) return false;
   state.funds -= price;
   state.storeroom[option.id] = (state.storeroom[option.id] ?? 0) + tuning.itemBatch;
   return true;
@@ -83,11 +84,12 @@ export function buyItem(state, kindId, optionId, onCredit = false) {
  * Crafts a batch of a found paint, hat or accessory from craft supplies, into the storeroom;
  * only once crafting has been set up.
  * @param {GameState} state @param {string} kindId @param {string} optionId
+ * @param {boolean} [onCredit]  use even the craft supplies there are not
  */
-export function craftItem(state, kindId, optionId) {
+export function craftItem(state, kindId, optionId, onCredit = false) {
   const option = itemById(kindId, optionId);
   const units = itemBatchUnits(option);
-  if (!isKnown(state, option) || !canCraft(state) || state.supplies[CRAFT] < units) return false;
+  if (!isKnown(state, option) || !canCraft(state) || !covers(state.supplies[CRAFT], units, onCredit)) return false;
   state.supplies[CRAFT] -= units;
   state.storeroom[option.id] = (state.storeroom[option.id] ?? 0) + tuning.itemBatch;
   return true;
@@ -96,12 +98,12 @@ export function craftItem(state, kindId, optionId) {
 /**
  * Finishes the bench duck from its vinyl and, out of the storeroom, what it wears, and puts it
  * up for sale; the next one on the bench is styled the same way.
- * @param {GameState} state
+ * @param {GameState} state @param {boolean} [onCredit]  use even the vinyl and stock there are not
  */
-export function shipDuck(state) {
-  if (shipBlocker(state)) return false;
+export function shipDuck(state, onCredit = false) {
+  if (shipBlocker(state) && !onCredit) return false;
   state.supplies[VINYL] -= tuning.vinylPerDuck;
-  for (const option of itemsOf(state.bench)) state.storeroom[option.id] -= 1;
+  for (const option of itemsOf(state.bench)) state.storeroom[option.id] = inStoreroom(state, option) - 1;
   state.ducksMade += 1;
   if (isPlain(state.bench)) {
     state.stockPlain += 1;
@@ -132,7 +134,7 @@ export function stepPrice(state, direction) {
 export function buySupply(state, supplyId, onCredit = false) {
   const supply = supplyById(supplyId);
   const price = batchPrice(state, supply);
-  if (!canPay(state, price, onCredit)) return false;
+  if (!covers(state.funds, price, onCredit)) return false;
   state.funds -= price;
   state.supplies[supply.id] += supply.batchSize;
   return true;
@@ -143,7 +145,7 @@ export function buyMachine(state, machineId, onCredit = false) {
   const machine = machines.find(m => m.id === machineId);
   if (!machine) throw new Error(`Unknown machine "${machineId}".`);
   const cost = machineCost(state, machine);
-  if (!canPay(state, cost, onCredit)) return false;
+  if (!covers(state.funds, cost, onCredit)) return false;
   state.funds -= cost;
   state.owned[machine.id] = (state.owned[machine.id] ?? 0) + 1;
   return true;
@@ -153,7 +155,7 @@ export function buyMachine(state, machineId, onCredit = false) {
 export function buyRequisition(state, requisitionId, onCredit = false) {
   const req = requisitions.find(r => r.id === requisitionId);
   if (!req) throw new Error(`Unknown requisition "${requisitionId}".`);
-  if (state.requisitions.includes(req.id) || !canPay(state, req.cost, onCredit)) return false;
+  if (state.requisitions.includes(req.id) || !covers(state.funds, req.cost, onCredit)) return false;
   state.funds -= req.cost;
   state.requisitions.push(req.id);
   return true;

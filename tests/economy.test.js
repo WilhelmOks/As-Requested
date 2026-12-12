@@ -258,9 +258,52 @@ test('credit pays for a purchase but does not allow one that is not', () => {
   const unfound = unfoundPatterns(state)[0];
   const kind = styleKinds.find(k => k.options.includes(unfound));
   assert.equal(buyItem(state, kind.id, unfound.id, true), false, 'a pattern not yet found');
+  const red = styleKinds.find(k => k.id === 'colour').options.find(isItem);
+  state.patterns.push(red.id);
+  assert.equal(craftItem(state, 'colour', red.id, true), false, 'crafting before there is a workshop');
   state.funds = 1e6;
   assert.ok(buyRequisition(state, 'workshop'));
   assert.equal(buyRequisition(state, 'workshop', true), false, 'a requisition already bought');
+});
+
+test('on credit a duck is made without its vinyl or stock, and both run below zero', () => {
+  const state = createState();
+  const red = styleKinds.find(k => k.id === 'colour').options.find(isItem);
+  state.patterns.push(red.id);
+  pickStyle(state, 'colour', red.id);
+  state.supplies[VINYL] = 0;
+  assert.equal(shipDuck(state), false);
+  assert.ok(shipDuck(state, true));
+  assert.equal(state.supplies[VINYL], -tuning.vinylPerDuck);
+  assert.equal(inStoreroom(state, red), -1);
+  assert.equal(state.stockStyled.length, 1);
+
+  state.supplies[VINYL] = tuning.vinylPerDuck;
+  assert.equal(shipDuck(state), false, 'paint owed is not paint on hand');
+});
+
+test('on credit crafting uses craft supplies there are not', () => {
+  const state = createState();
+  const hat = stocked(state, 'hat');
+  state.funds = 1e6;
+  assert.ok(buyRequisition(state, 'workshop'));
+  state.supplies[CRAFT] = 0;
+  assert.equal(craftItem(state, 'hat', hat.id), false);
+  const before = inStoreroom(state, hat);
+  assert.ok(craftItem(state, 'hat', hat.id, true));
+  assert.equal(state.supplies[CRAFT], -itemBatchUnits(hat));
+  assert.equal(inStoreroom(state, hat), before + tuning.itemBatch);
+});
+
+test('presses make nothing while vinyl is owed', () => {
+  const state = createState();
+  state.funds = 1e6;
+  buyMachine(state, 'press');
+  state.funds = 0;
+  state.supplies[VINYL] = -5;
+  advance(state, 60);
+  assert.equal(state.ducksMade, 0);
+  assert.equal(state.supplies[VINYL], -5);
 });
 
 test('presses turn vinyl into ducks, and stop when it runs out', () => {

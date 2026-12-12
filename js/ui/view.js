@@ -95,7 +95,7 @@ export function createView(state, hooks) {
     const target = /** @type {HTMLElement | null} */ (
       event.target instanceof Element ? event.target.closest('[data-action]') : null);
     if (!target) return;
-    // In developer mode Shift presses a greyed-out button anyway, and what it buys goes on credit.
+    // In developer mode Shift presses a greyed-out button anyway, and whatever it lacks goes on credit.
     const onCredit = devMode() && event.shiftKey;
     if (target.getAttribute('aria-disabled') === 'true' && !onCredit) return;
     act(target, onCredit);
@@ -103,7 +103,7 @@ export function createView(state, hooks) {
     if (!listening.signal.aborted) update(null);
   }, { signal: listening.signal });
 
-  /** @param {HTMLElement} target @param {boolean} onCredit  pay for a purchase even without the money */
+  /** @param {HTMLElement} target @param {boolean} onCredit  take what an action needs even where it is not there */
   function act(target, onCredit) {
     const { action, kind, option, id } = target.dataset;
     switch (action) {
@@ -112,7 +112,7 @@ export function createView(state, hooks) {
         break;
       }
       case 'ship':
-        if (shipDuck(state)) benchEntrance = 'is-arriving';
+        if (shipDuck(state, onCredit)) benchEntrance = 'is-arriving';
         break;
       case 'price-down':
         stepPrice(state, -1);
@@ -130,7 +130,7 @@ export function createView(state, hooks) {
         buyItem(state, /** @type {string} */ (kind), /** @type {string} */ (option), onCredit);
         break;
       case 'craft-item':
-        craftItem(state, /** @type {string} */ (kind), /** @type {string} */ (option));
+        craftItem(state, /** @type {string} */ (kind), /** @type {string} */ (option), onCredit);
         break;
       case 'research':
         research(state, onCredit);

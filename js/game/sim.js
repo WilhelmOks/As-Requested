@@ -70,8 +70,8 @@ function runPresses(state, dt) {
   if (hasFlag(state, 'autoVinyl')) {
     while (state.supplies[VINYL] < vinylNeeded && buySupply(state, VINYL)) { /* reorder until covered or broke */ }
   }
-  // A press cycle with no vinyl to fill it is simply lost.
-  const made = Math.min(due, Math.floor(state.supplies[VINYL] / tuning.vinylPerDuck));
+  // A press cycle with no vinyl to fill it is simply lost, and so is one while vinyl is owed.
+  const made = Math.max(0, Math.min(due, Math.floor(state.supplies[VINYL] / tuning.vinylPerDuck)));
   state.supplies[VINYL] -= made * tuning.vinylPerDuck;
   state.stockPlain += made;
   state.ducksMade += made;
