@@ -5,7 +5,7 @@ import { machines } from '../data/machines.js';
 import { requisitions } from '../data/requisitions.js';
 import { CRAFT, supplies, VINYL } from '../data/supplies.js';
 import { styleKinds } from '../data/styles.js';
-import { itemsOf, premiumOf } from './style.js';
+import { itemsOf, plainStyle, premiumOf } from './style.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
 
@@ -145,6 +145,16 @@ export function machineCost(state, machine) {
 /** Whether a duck may wear an option: known from the start, or found by research. @param {GameState} state @param {import('../data/styles.js').StyleOption} option */
 export function isKnown(state, option) {
   return option.researchCost === 0 || state.patterns.includes(option.id);
+}
+
+/**
+ * Whether a kind has anything to choose between: an option other than the plain one that has
+ * been found, or that the bench is wearing and so can be taken off.
+ * @param {GameState} state @param {import('../data/styles.js').StyleKind} kind
+ */
+export function hasChoice(state, kind) {
+  const plain = plainStyle()[kind.id];
+  return kind.options.some(option => option.id !== plain && (isKnown(state, option) || state.bench[kind.id] === option.id));
 }
 
 /** Every pattern research has still to find, in the order it finds them: cheapest first. @param {GameState} state */

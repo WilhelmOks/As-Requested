@@ -7,7 +7,7 @@ import {
   buyItem, buyMachine, buyRequisition, buySupply, craftItem, pickStyle, research, shipDuck, stepPrice,
 } from '../js/game/actions.js';
 import {
-  batchPrice, demand, duckPrice, inStoreroom, isKnown, itemBatchPrice, itemBatchUnits, itemPrice, productionRate,
+  batchPrice, demand, duckPrice, hasChoice, inStoreroom, isKnown, itemBatchPrice, itemBatchUnits, itemPrice, productionRate,
   supplyById, unfoundPatterns,
 } from '../js/game/derived.js';
 import { isItem, plainStyle } from '../js/game/style.js';
@@ -48,6 +48,15 @@ test('at the start only plain ducks can be made', () => {
       if (isKnown(state, option)) assert.equal(option.id, plainStyle()[kind.id], `${option.id} is known from the start`);
     }
   }
+});
+
+test('a kind offers a choice once research has found something for it', () => {
+  const state = createState();
+  for (const kind of styleKinds) assert.equal(hasChoice(state, kind), false, `${kind.id} offers a choice at the start`);
+  state.funds = unfoundPatterns(state)[0].researchCost;
+  const found = unfoundPatterns(state)[0];
+  assert.ok(research(state));
+  for (const kind of styleKinds) assert.equal(hasChoice(state, kind), kind.options.includes(found), kind.id);
 });
 
 test('a styled duck earns more than a plain one, by more than what it wears cost', () => {

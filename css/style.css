@@ -191,6 +191,7 @@ button { font: inherit; }
 }
 
 .picker { margin-bottom: 14px; }
+.picker[hidden] { display: none; }
 
 .picker-head {
   display: flex;

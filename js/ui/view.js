@@ -11,7 +11,7 @@ import {
   buyItem, buyMachine, buyRequisition, buySupply, craftItem, pickStyle, research, shipDuck, stepPrice,
 } from '../game/actions.js';
 import {
-  batchPrice, canCraft, demand, duckPrice, hasFlag, inStoreroom, isKnown, itemBatchPrice, itemBatchUnits, level,
+  batchPrice, canCraft, demand, duckPrice, hasChoice, hasFlag, inStoreroom, isKnown, itemBatchPrice, itemBatchUnits, level,
   machineCost, openRequisitions, pressesIdle, shipBlocker, stat, statLabel, steppedPrice, suppliesInUse, unfoundPatterns,
   visibleMachines,
 } from '../game/derived.js';
@@ -221,9 +221,11 @@ export function createView(state, hooks) {
       setAttr(button, 'title', optionTitle(state, kind, option));
     }
     for (const kind of styleKinds) {
-      const id = state.bench[kind.id];
+      const picker = /** @type {HTMLElement | null} */ (el.pickers.querySelector(`[data-picker="${kind.id}"]`));
       const value = el.pickers.querySelector(`[data-picker-value="${kind.id}"]`);
-      if (!value) throw new Error(`Picker for "${kind.id}" was not built.`);
+      if (!picker || !value) throw new Error(`Picker for "${kind.id}" was not built.`);
+      picker.hidden = !hasChoice(state, kind);
+      const id = state.bench[kind.id];
       const option = id ? optionById(kind.id, id) : null;
       setText(value, option
         ? `${tr(option.name)}${option.premium ? ` · +${money(option.premium)}` : ''}`
@@ -461,7 +463,7 @@ function noneLabel(kind) {
 /** @param {HTMLElement} container */
 function buildPickers(container) {
   container.innerHTML = styleKinds.map(kind => `
-    <div class="picker">
+    <div class="picker" data-picker="${kind.id}">
       <div class="picker-head">
         <span class="picker-label">${tr(kind.label)}</span>
         <span class="picker-value" data-picker-value="${kind.id}"></span>
