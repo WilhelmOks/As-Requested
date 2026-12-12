@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { resolveObjectURL } from 'node:buffer';
 import { inflateSync } from 'node:zlib';
 
 import { styleKinds } from '../js/data/styles.js';
@@ -9,6 +10,7 @@ import { NECK, PAINTS, REACH, distance, loopAround, normalAt, paint, restOn } fr
 import { encodePng } from '../js/ui/png.js';
 import { trace } from '../js/ui/raymarch.js';
 import { camera, depthMap } from '../js/ui/solid.js';
+import { dot } from '../js/vec3.js';
 
 test('a loop round the neck lies on the duck, or stands as far off it as asked', () => {
   const on = loopAround(NECK.at, NECK.normal);
@@ -79,13 +81,30 @@ test('a solid\'s depth on the page is where the view meets its front', () => {
   assert.ok(Math.abs(depth[100 * 200 + 100] - 5) < 0.01);
 });
 
-test('the duck is drawn again over an extra it lies in front of, and only then', () => {
-  const pictures = (/** @type {string} */ svg) => svg.match(/<image /g)?.length ?? 0;
-  // The head hides the back of a collar; with nothing worn there is nothing to hide.
-  assert.equal(pictures(duckSvg({ ...plainStyle(), accessory: 'bowtie' })), 2);
-  assert.equal(pictures(duckSvg(plainStyle())), 1);
+test('the duck hides the back of a collar and not its front', async () => {
   const svg = duckSvg({ ...plainStyle(), accessory: 'bowtie' });
-  assert.ok(svg.lastIndexOf('<image ') > svg.lastIndexOf('<ellipse '), 'the duck laid over the bow tie comes after it');
+  const found = svg.match(/<mask [^>]*>.*?<image href="(blob:[^"]+)" x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"/);
+  assert.ok(found, 'the extras are masked');
+  const [x, y, w, h] = found.slice(2).map(Number);
+  const png = Buffer.from(await /** @type {Blob} */ (resolveObjectURL(found[1])).arrayBuffer());
+  const width = png.readUInt32BE(16), height = png.readUInt32BE(20);
+  const data = [];
+  for (let at = 8; at < png.length; at += 12 + png.readUInt32BE(at)) {
+    if (png.toString('latin1', at + 4, at + 8) === 'IDAT') data.push(png.subarray(at + 8, at + 8 + png.readUInt32BE(at)));
+  }
+  const raw = inflateSync(Buffer.concat(data));
+  const view = camera(-58, 32);
+  /** How much the mask hides at a point of the model; nothing outside its picture. @param {number[]} p */
+  const hiddenAt = p => {
+    const i = Math.floor((dot(p, view.right) - x) / w * width), j = Math.floor((-dot(p, view.up) - y) / h * height);
+    return i < 0 || j < 0 || i >= width || j >= height ? 0 : raw[j * (width * 4 + 1) + 1 + i * 4 + 3] / 255;
+  };
+  // The collar's points furthest from the viewer and nearest to it.
+  const band = loopAround(NECK.at, NECK.normal, 1.2).sort((a, b) => dot(a, view.toward) - dot(b, view.toward));
+  assert.equal(hiddenAt(band[0]), 1);
+  assert.equal(hiddenAt(band[band.length - 1]), 0);
+  // With nothing worn there is nothing to hide.
+  assert.ok(!duckSvg(plainStyle()).includes('<mask '));
 });
 
 test('every hat and accessory draws onto the duck', () => {

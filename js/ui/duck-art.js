@@ -1,8 +1,8 @@
 // Draws a duck as SVG from its style. The bare duck (one smooth moulded surface, see
 // duck-shape.js) is traced into a picture once and coloured once per body colour; the extras
 // from the style catalog are drawn over it as solids, so they stay crisp at any size. Where the
-// duck lies in front of an extra (a head over a collar, a beak over a bow), those pixels of the
-// duck are drawn again on top, so each pixel shows whichever is nearer.
+// duck lies in front of an extra (a head over a collar, a beak over a bow), the extra is masked
+// away, so each pixel shows whichever is nearer.
 //
 // The duck stands on the ground facing +x, the way the catalog's models expect (see
 // data/styles.js); they are placed against the anchor below.
@@ -36,8 +36,10 @@ const ICON_DETAIL = 0.5;
 const LEEWAY = 1.5;
 /** Over how much depth the duck comes through an extra behind it, so the line where they cross is soft. */
 const SOFT_DEPTH = 1;
-/** Lifts a layer of the drawing clear of the depths the extras sort by: below them all, or above. */
-const LAYER = 1e6;
+/** How far round an extra the duck hides, past where it is rasterised, to take in the soft rim it is drawn with. */
+const HIDE_REACH = 1;
+/** Sorts the duck's shadow under the duck, whatever their depths. */
+const UNDER = 1e6;
 
 /** What is painted on every duck, whatever its colour, by the paint names of duck-shape.js. @type {Record<string, Ramp>} */
 const PAINT_COLOURS = {
@@ -94,15 +96,20 @@ function drawnDuck(style) {
   const key = JSON.stringify(style);
   let drawn = drawings.get(key);
   if (!drawn) {
-    drawn = render(solidsOf(style), VIEW);
+    // Each drawing names its mask apart, for the page that holds several.
+    drawn = drawDuck(style, `hidden${drawings.size}`);
     drawings.set(key, drawn);
   }
   return drawn;
 }
 
-/** @param {DuckStyle} style @returns {Solid[]} */
-function solidsOf(style) {
+/** @param {DuckStyle} style @param {string} maskId @returns {ReturnType<typeof render>} */
+function drawDuck(style, maskId) {
   const colour = optionById('colour', /** @type {string} */ (style.colour));
+  const bare = render([
+    { type: 'decal', c: [0, 0, 0.3], normal: [0, 0, 1], r: 38, colour: '#000000', opacity: 0.09, bias: -UNDER },
+    { type: 'picture', c: HEAD.centre, href: bodyPicture(colour), frame: bodyTrace().frame },
+  ], VIEW);
   /** @type {Solid[]} */
   const extras = [];
   for (const kind of styleKinds) {
@@ -110,79 +117,75 @@ function solidsOf(style) {
     const model = id ? optionById(kind.id, id).model : undefined;
     if (model) extras.push(...model(anchor).map(solid => ({ ...solid, tag: EXTRA_TAG })));
   }
-  /** @type {Solid[]} */
-  const solids = [
-    { type: 'decal', c: [0, 0, 0.3], normal: [0, 0, 1], r: 38, colour: '#000000', opacity: 0.09, bias: -2 * LAYER },
-    { type: 'picture', c: HEAD.centre, href: bodyPicture(colour), frame: bodyTrace().frame, bias: -LAYER },
-    ...extras,
-  ];
-  const front = inFront(colour, extras);
-  if (front) solids.push({ type: 'picture', c: HEAD.centre, ...front, bias: LAYER });
-  return solids;
+  const worn = render(extras, VIEW);
+  const bounds = union(bare.bounds, worn.bounds);
+  const hidden = hiddenPart(extras);
+  if (!hidden) return { defs: bare.defs + worn.defs, body: bare.body + worn.body, bounds, tagged: worn.tagged };
+  // Clear everywhere the extras could reach, and as dark as the duck hides them in its picture.
+  const w = bounds[2] - bounds[0], h = bounds[3] - bounds[1];
+  const region = [bounds[0] - w, bounds[1] - h, 3 * w, 3 * h].map(r2);
+  const [x0, y0, x1, y1] = hidden.frame;
+  const mask = `<mask id="${maskId}" maskUnits="userSpaceOnUse" x="${region[0]}" y="${region[1]}" width="${region[2]}" height="${region[3]}">`
+    + `<rect x="${region[0]}" y="${region[1]}" width="${region[2]}" height="${region[3]}" fill="#FFFFFF"/>`
+    + `<image href="${hidden.href}" x="${r2(x0)}" y="${r2(y0)}" width="${r2(x1 - x0)}" height="${r2(y1 - y0)}" preserveAspectRatio="none"/></mask>`;
+  return { defs: bare.defs + worn.defs + mask, body: `${bare.body}<g mask="url(#${maskId})">${worn.body}</g>`, bounds, tagged: worn.tagged };
 }
 
 /**
- * The pixels of the duck that lie in front of the extras, as a picture of its own to lay over
- * them; null where the duck hides none of them.
- * @param {StyleOption} colour @param {Solid[]} extras
+ * How much of the extras the duck hides, as a picture to mask them with: opaque where the duck
+ * lies in front of them, clear elsewhere; null where it hides none of them.
+ * @param {Solid[]} extras
  * @returns {{ href: string, frame: Bounds } | null}
  */
-function inFront(colour, extras) {
+function hiddenPart(extras) {
   const tr = bodyTrace();
-  const { width, height } = tr;
-  const ahead = nearestAround(depthMap(extras, VIEW, tr), width, height);
-  const rgba = bodyPixels(colour);
-  const alpha = new Float32Array(width * height);
+  const { width, height, cover } = tr;
+  const ahead = depthMap(extras, VIEW, tr);
+  const hide = new Float32Array(width * height);
+  for (let at = 0; at < hide.length; at++) {
+    if (cover[at] === 0 || ahead[at] === -Infinity) continue;
+    hide[at] = cover[at] * Math.max(0, Math.min(1, (tr.depth[at] - ahead[at] - LEEWAY) / SOFT_DEPTH));
+  }
+  // An extra is drawn a little past the pixels it is rasterised at; where it is hidden, so is that
+  // rim. A pixel an extra lies on keeps its own answer.
+  const px = (tr.frame[2] - tr.frame[0]) / width;
+  const reach = Math.ceil(HIDE_REACH / px);
+  const grown = Float32Array.from(hide);
+  for (let j = 0; j < height; j++) {
+    for (let i = 0; i < width; i++) {
+      const amount = hide[j * width + i];
+      if (amount === 0) continue;
+      for (let dj = -reach; dj <= reach; dj++) {
+        for (let di = -reach; di <= reach; di++) {
+          const ni = i + di, nj = j + dj, n = nj * width + ni;
+          if (di * di + dj * dj > reach * reach || ni < 0 || nj < 0 || ni >= width || nj >= height || ahead[n] > -Infinity) continue;
+          grown[n] = Math.max(grown[n], amount * cover[n]);
+        }
+      }
+    }
+  }
   let i0 = width, j0 = height, i1 = -1, j1 = -1;
   for (let j = 0; j < height; j++) {
     for (let i = 0; i < width; i++) {
-      const at = j * width + i;
-      if (tr.cover[at] === 0 || ahead[at] === -Infinity) continue;
-      alpha[at] = Math.max(0, Math.min(1, (tr.depth[at] - ahead[at] - LEEWAY) / SOFT_DEPTH));
-      if (alpha[at] === 0) continue;
+      if (grown[j * width + i] === 0) continue;
       i0 = Math.min(i0, i); i1 = Math.max(i1, i);
       j0 = Math.min(j0, j); j1 = Math.max(j1, j);
     }
   }
   if (i1 < 0) return null;
   const w = i1 - i0 + 1, h = j1 - j0 + 1;
-  const part = new Uint8ClampedArray(w * h * 4);
+  const rgba = new Uint8ClampedArray(w * h * 4);
   for (let j = 0; j < h; j++) {
-    for (let i = 0; i < w; i++) {
-      const from = (j0 + j) * width + i0 + i, to = (j * w + i) * 4;
-      part.set(rgba.subarray(from * 4, from * 4 + 3), to);
-      part[to + 3] = rgba[from * 4 + 3] * alpha[from];
-    }
+    for (let i = 0; i < w; i++) rgba[(j * w + i) * 4 + 3] = Math.round(255 * grown[(j0 + j) * width + i0 + i]);
   }
-  const px = (tr.frame[2] - tr.frame[0]) / width;
   return {
-    href: URL.createObjectURL(new Blob([encodePng(part, w, h)], { type: 'image/png' })),
+    href: URL.createObjectURL(new Blob([encodePng(rgba, w, h)], { type: 'image/png' })),
     frame: [tr.frame[0] + i0 * px, tr.frame[1] + j0 * px, tr.frame[0] + (i1 + 1) * px, tr.frame[1] + (j1 + 1) * px],
   };
 }
 
-/**
- * Each pixel's nearest depth among itself and its neighbours, so what is laid over an extra
- * also covers the soft rim the extra is drawn with.
- * @param {Float32Array} depth @param {number} width @param {number} height
- */
-function nearestAround(depth, width, height) {
-  const out = new Float32Array(depth.length).fill(-Infinity);
-  for (let j = 0; j < height; j++) {
-    for (let i = 0; i < width; i++) {
-      const d = depth[j * width + i];
-      if (d === -Infinity) continue;
-      for (let dj = -1; dj <= 1; dj++) {
-        for (let di = -1; di <= 1; di++) {
-          const ni = i + di, nj = j + dj;
-          if (ni < 0 || nj < 0 || ni >= width || nj >= height) continue;
-          if (d > out[nj * width + ni]) out[nj * width + ni] = d;
-        }
-      }
-    }
-  }
-  return out;
-}
+/** @param {number} x */
+const r2 = x => Math.round(x * 100) / 100;
 
 /** @type {import('./raymarch.js').Trace | null} */
 let traced = null;
@@ -193,19 +196,6 @@ function bodyTrace() {
   return traced;
 }
 
-/** The bare duck's pixels in each body colour. @type {Map<string, Uint8ClampedArray>} */
-const pixels = new Map();
-
-/** @param {StyleOption} colour */
-function bodyPixels(colour) {
-  let rgba = pixels.get(colour.id);
-  if (!rgba) {
-    rgba = paintPicture(bodyTrace(), rampsOf(colour));
-    pixels.set(colour.id, rgba);
-  }
-  return rgba;
-}
-
 /** The bare duck in each body colour, as an image the page holds in memory. @type {Map<string, string>} */
 const pictures = new Map();
 
@@ -214,7 +204,7 @@ function bodyPicture(colour) {
   let href = pictures.get(colour.id);
   if (!href) {
     const tr = bodyTrace();
-    href = URL.createObjectURL(new Blob([encodePng(bodyPixels(colour), tr.width, tr.height)], { type: 'image/png' }));
+    href = URL.createObjectURL(new Blob([encodePng(paintPicture(tr, rampsOf(colour)), tr.width, tr.height)], { type: 'image/png' }));
     pictures.set(colour.id, href);
   }
   return href;
