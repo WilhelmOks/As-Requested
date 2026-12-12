@@ -23,8 +23,6 @@ import { pageMarkup } from './page.js';
 
 /** Styled ducks drawn on the shelf; the rest are counted beside them. */
 const SHELF_SLOTS = 8;
-/** How long the reset button waits for its confirming second click. */
-const RESET_CONFIRM_MS = 3000;
 
 /** @typedef {import('../game/state.js').GameState} GameState */
 /** @typedef {import('../game/sim.js').TickReport} TickReport */
@@ -68,7 +66,10 @@ export function createView(state, hooks) {
     log: byId('log'),
     saveStatus: byId('save-status'),
     languages: byId('languages'),
-    reset: /** @type {HTMLButtonElement} */ (byId('reset')),
+    settings: /** @type {HTMLDialogElement} */ (byId('settings')),
+    settingsMain: byId('settings-main'),
+    settingsConfirm: byId('settings-confirm'),
+    resetCancel: byId('reset-cancel'),
   };
 
   el.taskQuote.textContent = tr(text.quote, { s: tr(text.task) });
@@ -125,28 +126,40 @@ export function createView(state, hooks) {
       case 'buy-requisition':
         buyRequisition(state, /** @type {string} */ (id));
         break;
+      case 'settings':
+        openSettings();
+        break;
+      case 'settings-close':
+        el.settings.close();
+        break;
       case 'language':
         hooks.chooseLanguage(/** @type {string} */ (id));
         break;
+      case 'reset-ask':
+        showResetWarning(true);
+        break;
+      case 'reset-cancel':
+        showResetWarning(false);
+        break;
       case 'reset':
-        confirmReset();
+        hooks.reset();
         break;
       default:
         throw new Error(`No handler for data-action="${action}".`);
     }
   }
 
-  function confirmReset() {
-    if (el.reset.classList.contains('is-armed')) {
-      hooks.reset();
-      return;
-    }
-    el.reset.classList.add('is-armed');
-    el.reset.textContent = tr(text.resetConfirm);
-    window.setTimeout(() => {
-      el.reset.classList.remove('is-armed');
-      el.reset.textContent = tr(text.reset);
-    }, RESET_CONFIRM_MS);
+  /** Opens the settings at their start, never part-way into a reset. */
+  function openSettings() {
+    showResetWarning(false);
+    if (!el.settings.open) el.settings.showModal();
+  }
+
+  /** Swaps the settings for the warning that comes before a reset, or back. @param {boolean} shown */
+  function showResetWarning(shown) {
+    el.settingsMain.hidden = shown;
+    el.settingsConfirm.hidden = !shown;
+    if (shown) el.resetCancel.focus();
   }
 
   /** @param {TickReport | null} report  what the last step did, or null after a click */
@@ -391,7 +404,7 @@ export function createView(state, hooks) {
   }
 
   update(null);
-  return { update, saved, close };
+  return { update, saved, close, openSettings };
 }
 
 /** Text the page's markup names by key: `data-text` sets the content, `data-label` the accessible name. */

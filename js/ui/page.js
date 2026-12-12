@@ -6,6 +6,13 @@
 //
 // `data-text` names the text.js entry an element shows, `data-label` its accessible name.
 
+/** A cog: teeth all the way round a ring. */
+const GEAR = `<svg class="gear" viewBox="-12 -12 24 24" aria-hidden="true">
+  <circle r="5.5" fill="none" stroke="currentColor" stroke-width="4"/>
+  ${[0, 45, 90, 135, 180, 225, 270, 315].map(deg =>
+    `<rect x="-2.2" y="-11" width="4.4" height="5" rx="1" fill="currentColor" transform="rotate(${deg})"/>`).join('')}
+</svg>`;
+
 export const pageMarkup = `
   <header class="masthead">
     <div class="masthead-inner">
@@ -18,6 +25,7 @@ export const pageMarkup = `
         <span class="tally-label" data-text="tallyLabel"></span>
         <span class="tally-sub" id="styled-made"></span>
       </div>
+      <button type="button" class="settings-open" data-action="settings" data-label="settings">${GEAR}</button>
     </div>
   </header>
 
@@ -98,7 +106,32 @@ export const pageMarkup = `
 
   <footer class="footer">
     <span class="save-status" id="save-status" data-text="saveAuto"></span>
-    <div class="languages" id="languages" role="group" data-label="language"></div>
-    <button type="button" class="reset" id="reset" data-action="reset" data-text="reset"></button>
   </footer>
+
+  <dialog class="settings" id="settings" aria-labelledby="settings-title">
+    <header class="settings-head">
+      <h2 id="settings-title" data-text="settings"></h2>
+      <button type="button" class="settings-close" data-action="settings-close" data-label="close">×</button>
+    </header>
+    <div class="settings-body" id="settings-main">
+      <section class="setting">
+        <h3 data-text="language"></h3>
+        <div class="languages" id="languages" role="group" data-label="language"></div>
+      </section>
+      <section class="setting">
+        <h3 data-text="resetTitle"></h3>
+        <p data-text="resetText"></p>
+        <button type="button" class="quiet-danger" data-action="reset-ask" data-text="resetAsk"></button>
+      </section>
+    </div>
+    <div class="settings-body settings-confirm" id="settings-confirm" hidden>
+      <h3 id="reset-confirm-title" data-text="resetConfirmTitle"></h3>
+      <p id="reset-warning" data-text="resetWarning"></p>
+      <div class="settings-actions">
+        <button type="button" class="quiet" id="reset-cancel" data-action="reset-cancel" data-text="cancel"
+          aria-describedby="reset-confirm-title reset-warning"></button>
+        <button type="button" class="danger" data-action="reset" data-text="resetConfirm"></button>
+      </div>
+    </div>
+  </dialog>
 `;

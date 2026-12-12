@@ -155,7 +155,22 @@ export const text = {
     en: 'this browser does not let the page store anything, so progress ends when the tab closes.',
     de: 'Dieser Browser lässt die Seite nichts speichern, der Fortschritt endet mit dem Schließen des Tabs.',
   },
+
+  // Settings
+  settings: { en: 'Settings', de: 'Einstellungen' },
+  close: { en: 'Close', de: 'Schließen' },
   language: { en: 'Language', de: 'Sprache' },
-  reset: { en: 'Reset test', de: 'Test zurücksetzen' },
-  resetConfirm: { en: 'Click again to erase all progress', de: 'Nochmal klicken, um alles zu löschen' },
+  resetTitle: { en: 'Start over', de: 'Neu anfangen' },
+  resetText: {
+    en: 'Erases all progress in this browser and starts the test again from nothing.',
+    de: 'Löscht den gesamten Fortschritt in diesem Browser und beginnt den Test von vorn.',
+  },
+  resetAsk: { en: 'Reset progress…', de: 'Fortschritt zurücksetzen …' },
+  resetConfirmTitle: { en: 'Erase all progress?', de: 'Gesamten Fortschritt löschen?' },
+  resetWarning: {
+    en: 'Every duck made, all money, every pattern found and everything bought will be gone. This cannot be undone.',
+    de: 'Alle hergestellten Enten, das ganze Geld, alle gefundenen Muster und alles Gekaufte sind dann weg. Das lässt sich nicht rückgängig machen.',
+  },
+  cancel: { en: 'Cancel', de: 'Abbrechen' },
+  resetConfirm: { en: 'Erase everything', de: 'Alles löschen' },
 };

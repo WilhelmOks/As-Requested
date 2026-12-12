@@ -69,6 +69,8 @@ function chooseLanguage(id) {
   storage?.setItem(LANGUAGE_KEY, id);
   view.close();
   view = openView();
+  // The language is chosen in the settings, which the new view keeps open.
+  view.openSettings();
 }
 
 /** @param {string} id */
