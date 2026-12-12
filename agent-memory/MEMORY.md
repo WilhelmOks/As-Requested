@@ -1,0 +1,1 @@
+- [No build, no dependencies](no-build-no-dependencies.md) — plain ES modules on Pages; TypeScript/Vite lost, do not re-propose

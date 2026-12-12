@@ -1,0 +1,61 @@
+// The whole saved game. Anything that can be worked out from this and the catalogs is
+// derived on demand (see derived.js) rather than stored.
+
+import { tuning } from '../data/tuning.js';
+import { plainStyle } from './style.js';
+
+/**
+ * @typedef {object} ShelvedDuck
+ * @property {number} number  which duck this was, counting from one
+ * @property {import('./style.js').DuckStyle} style
+ */
+
+/**
+ * @typedef {object} LogEntry
+ * @property {number} time  game seconds when written
+ * @property {string} text
+ */
+
+/**
+ * @typedef {object} GameState
+ * @property {number} funds
+ * @property {number} vinyl
+ * @property {number} ducksMade      the task's own measure, never decreases
+ * @property {number} styledMade
+ * @property {number} ducksSold
+ * @property {number} totalEarned
+ * @property {number} stockPlain     unsold plain ducks
+ * @property {ShelvedDuck[]} stockStyled  unsold styled ducks, oldest first
+ * @property {import('./style.js').DuckStyle} bench  the duck being styled by hand
+ * @property {number} buyerProgress  fraction of the next buyer
+ * @property {number} pressProgress  fraction of the next pressed duck
+ * @property {Record<string, number>} owned  machine id → level
+ * @property {string[]} requisitions  ids bought
+ * @property {string[]} patterns      style option ids unlocked by purchase
+ * @property {string[]} firedMessages
+ * @property {LogEntry[]} log  newest first
+ * @property {number} time  game seconds played
+ */
+
+/** @returns {GameState} */
+export function createState() {
+  return {
+    funds: tuning.start.funds,
+    vinyl: tuning.start.vinyl,
+    ducksMade: 0,
+    styledMade: 0,
+    ducksSold: 0,
+    totalEarned: 0,
+    stockPlain: 0,
+    stockStyled: [],
+    bench: plainStyle(),
+    buyerProgress: 0,
+    pressProgress: 0,
+    owned: {},
+    requisitions: [],
+    patterns: [],
+    firedMessages: [],
+    log: [],
+    time: 0,
+  };
+}

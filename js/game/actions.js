@@ -1,0 +1,91 @@
+// What the player can do. Each action returns whether it happened: not affording something is
+// an ordinary state and returns false; naming something that does not exist is a wiring error
+// and throws.
+
+import { tuning } from '../data/tuning.js';
+import { machines } from '../data/machines.js';
+import { requisitions } from '../data/requisitions.js';
+import { kindById, optionById, isPlain, plainStyle } from './style.js';
+import { isUnlocked, machineCost, vinylBatchPrice } from './derived.js';
+
+/** @typedef {import('./state.js').GameState} GameState */
+
+/**
+ * Puts an option on the bench duck, or takes that kind off with `null`.
+ * @param {GameState} state
+ * @param {string} kindId
+ * @param {string | null} optionId
+ */
+export function pickStyle(state, kindId, optionId) {
+  const kind = kindById(kindId);
+  if (optionId === null) {
+    if (!kind.optional) throw new Error(`A duck must have a ${kindId}.`);
+  } else if (!isUnlocked(state, optionById(kindId, optionId))) {
+    return false;
+  }
+  state.bench[kindId] = optionId;
+  return true;
+}
+
+/**
+ * Buys the pattern for a locked option and puts it on the bench duck.
+ * @param {GameState} state
+ * @param {string} kindId
+ * @param {string} optionId
+ */
+export function unlockPattern(state, kindId, optionId) {
+  const option = optionById(kindId, optionId);
+  if (isUnlocked(state, option) || state.funds < option.unlockCost) return false;
+  state.funds -= option.unlockCost;
+  state.patterns.push(option.id);
+  state.bench[kindId] = option.id;
+  return true;
+}
+
+/**
+ * Finishes the bench duck and puts it up for sale; a fresh plain duck takes its place.
+ * @param {GameState} state
+ */
+export function shipDuck(state) {
+  if (state.vinyl < tuning.vinylPerDuck) return false;
+  state.vinyl -= tuning.vinylPerDuck;
+  state.ducksMade += 1;
+  if (isPlain(state.bench)) {
+    state.stockPlain += 1;
+  } else {
+    state.styledMade += 1;
+    state.stockStyled.push({ number: state.ducksMade, style: state.bench });
+  }
+  state.bench = plainStyle();
+  return true;
+}
+
+/** @param {GameState} state */
+export function buyVinyl(state) {
+  const price = vinylBatchPrice(state);
+  if (state.funds < price) return false;
+  state.funds -= price;
+  state.vinyl += tuning.vinylBatchSize;
+  return true;
+}
+
+/** @param {GameState} state @param {string} machineId */
+export function buyMachine(state, machineId) {
+  const machine = machines.find(m => m.id === machineId);
+  if (!machine) throw new Error(`Unknown machine "${machineId}".`);
+  const cost = machineCost(state, machine);
+  if (state.funds < cost) return false;
+  state.funds -= cost;
+  state.owned[machine.id] = (state.owned[machine.id] ?? 0) + 1;
+  return true;
+}
+
+/** @param {GameState} state @param {string} requisitionId */
+export function buyRequisition(state, requisitionId) {
+  const req = requisitions.find(r => r.id === requisitionId);
+  if (!req) throw new Error(`Unknown requisition "${requisitionId}".`);
+  if (state.requisitions.includes(req.id) || state.funds < req.cost) return false;
+  state.funds -= req.cost;
+  state.requisitions.push(req.id);
+  return true;
+}

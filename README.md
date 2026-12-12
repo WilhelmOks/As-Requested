@@ -1,1 +1,38 @@
-# As-Requested
+# As Requested
+
+An incremental browser game. You are an AI given a mundane test task: **produce as many rubber
+ducks as possible.** You succeed perfectly, just not the way the humans imagined.
+
+It starts small: style ducks by hand (colours, hats, accessories) and sell them to fund
+production; styled ducks sell for more. Later the game shifts to mass production, styling fades
+away as the duck count takes over, and the task goes on consuming Earth's resources, then other
+planets'.
+
+Runs entirely in the browser, with progress saved in `localStorage`.
+
+## Running it
+
+The game is plain JavaScript ES modules with no build step and no dependencies. Browsers refuse
+to load modules from `file://`, so serve the folder over HTTP:
+
+```
+python -m http.server 8000
+```
+
+then open <http://localhost:8000>. GitHub Pages serves the repository root as-is (the
+`.nojekyll` file stops Pages from running Jekyll over it).
+
+## Tests
+
+```
+node --test
+```
+
+Uses Node's built-in test runner on the game logic, which never touches the page.
+
+## Layout
+
+- `js/data/` — content and tuning: styles and their art, machines, requisitions, log lines, numbers.
+- `js/game/` — the rules: state, time passing, player actions, saving. No DOM.
+- `js/ui/` — the page and the duck drawing.
+- `agent-memory/` — decisions recorded for future AI-assisted sessions.
