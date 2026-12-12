@@ -33,12 +33,12 @@ export const requisitions = [
     id: 'workshop',
     name: { en: 'In-house workshop', de: 'Eigene Werkstatt' },
     text: {
-      en: 'Hats and accessories are made here from craft supplies instead of bought ready-made.',
-      de: 'Hüte und Accessoires entstehen hier aus Bastelmaterial, statt fertig gekauft zu werden.',
+      en: 'Paint, hats and accessories can be crafted here from craft supplies, for less than buying them.',
+      de: 'Farbe, Hüte und Accessoires lassen sich hier aus Bastelmaterial basteln, günstiger als gekauft.',
     },
     cost: 80,
     reveal: s => s.styledMade >= 15,
-    flag: 'inHouseExtras',
+    flag: 'crafting',
   },
   {
     id: 'curing',

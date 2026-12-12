@@ -58,7 +58,16 @@ export function premiumOf(style) {
   return optionsOf(style).reduce((sum, option) => sum + option.premium, 0);
 }
 
-/** Units of craft supplies a style's extras are made of. @param {DuckStyle} style */
-export function materialOf(style) {
-  return optionsOf(style).reduce((sum, option) => sum + option.material, 0);
+/**
+ * Whether a duck wearing an option takes one of it from the storeroom: everything made of
+ * something does.
+ * @param {import('../data/styles.js').StyleOption} option
+ */
+export function isItem(option) {
+  return option.material > 0;
+}
+
+/** The options of a style a duck takes from the storeroom. @param {DuckStyle} style */
+export function itemsOf(style) {
+  return optionsOf(style).filter(isItem);
 }

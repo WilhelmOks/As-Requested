@@ -35,35 +35,32 @@ export const text = {
     de: (/** @type {{ price: number }} */ { price }) => `bringt ${money(price)}`,
   },
   buyMore: { en: 'buy more under Supplies', de: 'Nachschub gibt es unter Material' },
-  notEnoughMoney: { en: 'Not enough money', de: 'Zu wenig Geld' },
-  sellFirst: { en: 'sell a few ducks first', de: 'erst ein paar Enten verkaufen' },
+  outOfStock: { en: 'Out of stock', de: 'Nicht vorrätig' },
+  restock: {
+    en: (/** @type {{ item: string }} */ { item }) => `${item} · restock it above`,
+    de: (/** @type {{ item: string }} */ { item }) => `${item} · oben auffüllen`,
+  },
   vinylUse: {
     en: (/** @type {{ per: number, left: number }} */ { per, left }) =>
       `Each duck uses ${count(per)} vinyl · ${count(left)} left`,
     de: (/** @type {{ per: number, left: number }} */ { per, left }) =>
       `Jede Ente braucht ${count(per)} Vinyl · ${count(left)} übrig`,
   },
-  extrasBought: {
-    en: (/** @type {{ price: number }} */ { price }) => `Its extras cost ${money(price)} ready-made`,
-    de: (/** @type {{ price: number }} */ { price }) => `Die Extras kosten fertig gekauft ${money(price)}`,
+  inStoreroom: {
+    en: (/** @type {{ n: number }} */ { n }) => `${count(n)} in the storeroom`,
+    de: (/** @type {{ n: number }} */ { n }) => `${count(n)} im Lager`,
   },
-  extrasMade: {
-    en: (/** @type {{ n: number, left: number }} */ { n, left }) =>
-      `Its extras use ${count(n)} craft supplies · ${count(left)} left`,
-    de: (/** @type {{ n: number, left: number }} */ { n, left }) =>
-      `Die Extras brauchen ${count(n)} Einheiten Bastelmaterial · ${count(left)} übrig`,
+  buyItems: {
+    en: (/** @type {{ n: number, price: number }} */ { n, price }) => `Buy ${count(n)} · ${money(price)}`,
+    de: (/** @type {{ n: number, price: number }} */ { n, price }) => `${count(n)} kaufen · ${money(price)}`,
+  },
+  craftItems: {
+    en: (/** @type {{ n: number, units: number }} */ { n, units }) => `Craft ${count(n)} · ${count(units)} supplies`,
+    de: (/** @type {{ n: number, units: number }} */ { n, units }) => `${count(n)} basteln · ${count(units)} Material`,
   },
   optionAdds: {
     en: (/** @type {{ premium: number }} */ { premium }) => `adds ${money(premium)}`,
     de: (/** @type {{ premium: number }} */ { premium }) => `bringt ${money(premium)} mehr`,
-  },
-  optionReadyMade: {
-    en: (/** @type {{ price: number }} */ { price }) => `${money(price)} ready-made`,
-    de: (/** @type {{ price: number }} */ { price }) => `fertig gekauft ${money(price)}`,
-  },
-  optionInHouse: {
-    en: (/** @type {{ n: number }} */ { n }) => `made from ${count(n)} craft supplies`,
-    de: (/** @type {{ n: number }} */ { n }) => `aus ${count(n)} Einheiten Bastelmaterial`,
   },
 
   // Shop

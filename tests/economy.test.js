@@ -4,19 +4,28 @@ import assert from 'node:assert/strict';
 import { createState } from '../js/game/state.js';
 import { advance } from '../js/game/sim.js';
 import {
-  buyMachine, buyRequisition, buySupply, pickStyle, research, shipDuck, stepPrice,
+  buyItem, buyMachine, buyRequisition, buySupply, craftItem, pickStyle, research, shipDuck, stepPrice,
 } from '../js/game/actions.js';
-import { batchPrice, demand, duckCost, duckPrice, productionRate, supplyById, unfoundPatterns } from '../js/game/derived.js';
-import { plainStyle } from '../js/game/style.js';
+import {
+  batchPrice, demand, duckPrice, inStoreroom, isKnown, itemBatchPrice, itemBatchUnits, itemPrice, productionRate,
+  supplyById, unfoundPatterns,
+} from '../js/game/derived.js';
+import { isItem, plainStyle } from '../js/game/style.js';
 import { styleKinds } from '../js/data/styles.js';
 import { CRAFT, VINYL } from '../js/data/supplies.js';
 import { tuning } from '../js/data/tuning.js';
 
-/** The first option of a kind that is free from the start, other than the plain default. */
-function freeOption(kindId) {
+/**
+ * The cheapest option of a kind that is taken from the storeroom, found and with one batch of
+ * it bought, its price handed over for the purpose; the bench is left as it was.
+ */
+function stocked(state, kindId) {
   const kind = styleKinds.find(k => k.id === kindId);
-  const plainId = plainStyle()[kindId];
-  return kind.options.find(o => o.researchCost === 0 && o.id !== plainId);
+  const option = kind.options.filter(isItem).sort((a, b) => a.researchCost - b.researchCost)[0];
+  state.patterns.push(option.id);
+  state.funds += itemBatchPrice(option);
+  assert.ok(buyItem(state, kind.id, option.id));
+  return option;
 }
 
 /** Seconds until the given number of buyers has certainly arrived. */
@@ -32,29 +41,35 @@ test('a duck shipped by hand is sold to the next buyer and pays its price', () =
   assert.equal(state.funds, tuning.start.funds + duckPrice(state, plainStyle()));
 });
 
-test('styling a duck makes it earn more than a plain one, after paying for its extras', () => {
+test('at the start only plain ducks can be made', () => {
+  const state = createState();
+  for (const kind of styleKinds) {
+    for (const option of kind.options) {
+      if (isKnown(state, option)) assert.equal(option.id, plainStyle()[kind.id], `${option.id} is known from the start`);
+    }
+  }
+});
+
+test('a styled duck earns more than a plain one, by more than what it wears cost', () => {
   const plain = createState();
-  plain.funds = 10;
   shipDuck(plain);
   advance(plain, secondsForBuyers(plain, 1));
 
   const styled = createState();
-  styled.funds = 10;
-  for (const kind of styleKinds) {
-    const option = freeOption(kind.id);
-    if (option) assert.ok(pickStyle(styled, kind.id, option.id));
-  }
+  const worn = styleKinds.map(kind => stocked(styled, kind.id));
+  for (const option of worn) pickStyle(styled, styleKinds.find(k => k.options.includes(option)).id, option.id);
+  assert.equal(styled.funds, 0);
   shipDuck(styled);
   advance(styled, secondsForBuyers(styled, 1));
 
   assert.equal(styled.ducksSold, 1);
-  assert.ok(styled.funds > plain.funds, `styled earned ${styled.funds}, plain ${plain.funds}`);
+  const spent = worn.reduce((sum, option) => sum + itemPrice(option), 0);
+  assert.ok(styled.funds - spent > plain.funds, `styled earned ${styled.funds} on ${spent} worn, plain ${plain.funds}`);
 });
 
 test('the next duck on the bench keeps the style of the one just made', () => {
   const state = createState();
-  state.funds = 10;
-  const hat = freeOption('hat').id;
+  const hat = stocked(state, 'hat').id;
   pickStyle(state, 'hat', hat);
   assert.ok(shipDuck(state));
   assert.equal(state.bench.hat, hat);
@@ -65,10 +80,9 @@ test('the next duck on the bench keeps the style of the one just made', () => {
 
 test('buyers take styled ducks before plain ones', () => {
   const state = createState();
-  state.funds = 10;
   shipDuck(state);
   shipDuck(state);
-  pickStyle(state, 'hat', freeOption('hat').id);
+  pickStyle(state, 'hat', stocked(state, 'hat').id);
   shipDuck(state);
   advance(state, secondsForBuyers(state, 1) - 1); // at least one buyer, and not three
   assert.ok(state.ducksSold >= 1 && state.ducksSold < 3);
@@ -145,55 +159,64 @@ test('research finds every pattern once, cheapest first, and each costs more tha
   for (const kind of styleKinds) for (const option of kind.options) assert.ok(pickStyle(state, kind.id, option.id));
 });
 
-test('a hat or accessory is paid for when its duck ships; a colour costs nothing extra', () => {
+test('a duck takes what it wears from the storeroom, and is not made without it', () => {
   const state = createState();
-  assert.ok(pickStyle(state, 'colour', freeOption('colour').id));
-  assert.ok(shipDuck(state), 'a coloured duck ships on no money');
-  assert.equal(state.funds, 0);
+  for (const kind of styleKinds) {
+    const option = kind.options.filter(isItem)[0];
+    state.patterns.push(option.id);
+    assert.ok(pickStyle(state, kind.id, option.id));
+    const vinyl = state.supplies[VINYL];
+    assert.equal(shipDuck(state), false, `no ${option.id} in the storeroom yet`);
+    assert.equal(state.supplies[VINYL], vinyl, 'a duck that was not made used no vinyl');
 
-  const vinyl = state.supplies[VINYL];
-  pickStyle(state, 'hat', freeOption('hat').id);
-  assert.equal(shipDuck(state), false, 'the hat cannot be paid for');
-  assert.equal(state.supplies[VINYL], vinyl, 'a duck that did not ship used no vinyl');
-
-  state.funds = 10;
+    assert.equal(buyItem(state, kind.id, option.id), false, 'no money for it yet');
+    state.funds = itemBatchPrice(option);
+    assert.ok(buyItem(state, kind.id, option.id));
+    assert.equal(state.funds, 0);
+    assert.equal(inStoreroom(state, option), tuning.itemBatch);
+  }
   assert.ok(shipDuck(state));
-  assert.ok(state.funds < 10, 'the hat was paid for');
+  for (const option of styleKinds.map(kind => kind.options.filter(isItem)[0])) {
+    assert.equal(inStoreroom(state, option), tuning.itemBatch - 1, `one ${option.id} was used`);
+  }
 });
 
-test('every extra still pays for itself bought ready-made', () => {
+test('a pattern must be found before it can be bought', () => {
   const state = createState();
-  for (const kind of styleKinds.filter(k => k.optional)) {
-    for (const option of kind.options) {
-      const look = { ...plainStyle(), [kind.id]: option.id };
-      const cost = duckCost(state, look).money;
-      assert.ok(cost > 0, `${option.id} should cost something`);
-      assert.ok(option.premium > cost, `${option.id} adds ${option.premium} but costs ${cost}`);
+  const option = unfoundPatterns(state)[0];
+  const kind = styleKinds.find(k => k.options.includes(option));
+  state.funds = 1e6;
+  assert.equal(buyItem(state, kind.id, option.id), false);
+  assert.equal(inStoreroom(state, option), 0);
+});
+
+test('every paint, hat and accessory still pays for itself bought ready-made', () => {
+  for (const kind of styleKinds) {
+    for (const option of kind.options.filter(isItem)) {
+      assert.ok(option.premium > itemPrice(option), `${option.id} adds ${option.premium} but costs ${itemPrice(option)}`);
     }
   }
 });
 
-test('the workshop makes extras from craft supplies, for less than ready-made', () => {
+test('the workshop crafts from craft supplies, for less than buying ready-made', () => {
   const state = createState();
-  const hat = freeOption('hat');
-  const look = { ...plainStyle(), hat: hat.id };
-  const readyMade = duckCost(state, look).money;
+  const hat = stocked(state, 'hat');
+  const craft = supplyById(CRAFT);
+  state.supplies[CRAFT] = craft.batchSize;
+  assert.equal(craftItem(state, 'hat', hat.id), false, 'nowhere to craft yet');
 
   state.funds = 1e6;
   assert.ok(buyRequisition(state, 'workshop'));
   state.funds = 0;
-  pickStyle(state, 'hat', hat.id);
-  assert.equal(shipDuck(state), false, 'no craft supplies yet');
+  const before = inStoreroom(state, hat);
+  assert.ok(craftItem(state, 'hat', hat.id), 'crafted with no money');
+  assert.equal(inStoreroom(state, hat), before + tuning.itemBatch);
+  assert.equal(state.supplies[CRAFT], craft.batchSize - itemBatchUnits(hat));
+  assert.ok(itemBatchUnits(hat) * batchPrice(state, craft) / craft.batchSize < itemBatchPrice(hat),
+    'crafting should cost less than buying');
 
-  const craft = supplyById(CRAFT);
-  state.funds = batchPrice(state, craft);
-  assert.ok(buySupply(state, CRAFT));
-  assert.equal(state.funds, 0);
-  assert.ok(shipDuck(state), 'made from craft supplies, with no money left');
-  const used = craft.batchSize - state.supplies[CRAFT];
-  assert.ok(used > 0);
-  assert.ok(used * batchPrice(state, craft) / craft.batchSize < readyMade,
-    'making it should cost less than buying it');
+  state.supplies[CRAFT] = itemBatchUnits(hat) - 1;
+  assert.equal(craftItem(state, 'hat', hat.id), false, 'too few craft supplies');
 });
 
 test('presses turn vinyl into ducks, and stop when it runs out', () => {

@@ -35,6 +35,7 @@ import { plainStyle } from './style.js';
  * @property {Record<string, number>} owned  machine id → level
  * @property {string[]} requisitions  ids bought
  * @property {string[]} patterns      style option ids found by research
+ * @property {Record<string, number>} storeroom  style option id → how many of its paint, hat or accessory are on hand
  * @property {string[]} firedMessages
  * @property {LogEntry[]} log  newest first
  * @property {number} time  game seconds played
@@ -58,6 +59,7 @@ export function createState() {
     owned: {},
     requisitions: [],
     patterns: [],
+    storeroom: {},
     firedMessages: [],
     log: [],
     time: 0,

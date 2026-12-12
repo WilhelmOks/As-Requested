@@ -5,7 +5,7 @@ import { machines } from '../data/machines.js';
 import { requisitions } from '../data/requisitions.js';
 import { CRAFT, supplies, VINYL } from '../data/supplies.js';
 import { styleKinds } from '../data/styles.js';
-import { materialOf, premiumOf } from './style.js';
+import { itemsOf, premiumOf } from './style.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
 
@@ -100,39 +100,41 @@ export function batchPrice(state, supply) {
   return stat(state, supply.priceStat);
 }
 
-/** Whether hats and accessories are made in-house from craft supplies rather than bought ready-made. @param {GameState} state */
-export function makesExtras(state) {
+/** Whether paint, hats and accessories can be crafted from craft supplies. @param {GameState} state */
+export function canCraft(state) {
   return supplyInUse(state, supplyById(CRAFT));
 }
 
-/**
- * What finishing a duck in this style takes: its vinyl, and for its extras either craft
- * supplies, once they are made in-house, or the money to buy them ready-made.
- * @param {GameState} state
- * @param {import('./style.js').DuckStyle} style
- * @returns {{ money: number, supplies: Record<string, number> }}
- */
-export function duckCost(state, style) {
-  const material = materialOf(style);
-  const inHouse = makesExtras(state);
-  return {
-    money: inHouse ? 0 : material * tuning.readyMadeUnitPrice,
-    supplies: { [VINYL]: tuning.vinylPerDuck, [CRAFT]: inHouse ? material : 0 },
-  };
+/** What one of an option costs bought ready-made. @param {import('../data/styles.js').StyleOption} option */
+export function itemPrice(option) {
+  return option.material * tuning.readyMadeUnitPrice;
+}
+
+/** What one press of an option's Buy button costs. @param {import('../data/styles.js').StyleOption} option */
+export function itemBatchPrice(option) {
+  return itemPrice(option) * tuning.itemBatch;
+}
+
+/** The craft supplies one press of an option's Craft button uses. @param {import('../data/styles.js').StyleOption} option */
+export function itemBatchUnits(option) {
+  return option.material * tuning.itemBatch;
+}
+
+/** How many of an option are in the storeroom. @param {GameState} state @param {import('../data/styles.js').StyleOption} option */
+export function inStoreroom(state, option) {
+  return state.storeroom[option.id] ?? 0;
 }
 
 /**
- * What stops the bench duck shipping: a supply there is too little of, or the money its
- * ready-made extras cost; null when nothing does.
+ * What stops the bench duck being made: the vinyl it is moulded from, or a paint, hat or
+ * accessory it wears that the storeroom has none of; null when nothing does.
  * @param {GameState} state
- * @returns {{ supply: import('../data/supplies.js').Supply } | { money: number } | null}
+ * @returns {{ supply: import('../data/supplies.js').Supply } | { item: import('../data/styles.js').StyleOption } | null}
  */
 export function shipBlocker(state) {
-  const cost = duckCost(state, state.bench);
-  for (const [id, needed] of Object.entries(cost.supplies)) {
-    if (state.supplies[id] < needed) return { supply: supplyById(id) };
-  }
-  return state.funds < cost.money ? { money: cost.money } : null;
+  if (state.supplies[VINYL] < tuning.vinylPerDuck) return { supply: supplyById(VINYL) };
+  const missing = itemsOf(state.bench).find(option => inStoreroom(state, option) === 0);
+  return missing ? { item: missing } : null;
 }
 
 /** @param {GameState} state @param {import('../data/machines.js').Machine} machine */

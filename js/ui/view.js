@@ -8,13 +8,14 @@ import { messages } from '../data/messages.js';
 import { CRAFT, VINYL } from '../data/supplies.js';
 import { text } from '../data/text.js';
 import {
-  buyMachine, buyRequisition, buySupply, pickStyle, research, shipDuck, stepPrice,
+  buyItem, buyMachine, buyRequisition, buySupply, craftItem, pickStyle, research, shipDuck, stepPrice,
 } from '../game/actions.js';
 import {
-  batchPrice, demand, duckCost, duckPrice, hasFlag, isKnown, level, machineCost, makesExtras,
-  openRequisitions, pressesIdle, shipBlocker, stat, statLabel, steppedPrice, suppliesInUse, unfoundPatterns, visibleMachines,
+  batchPrice, canCraft, demand, duckPrice, hasFlag, inStoreroom, isKnown, itemBatchPrice, itemBatchUnits, level,
+  machineCost, openRequisitions, pressesIdle, shipBlocker, stat, statLabel, steppedPrice, suppliesInUse, unfoundPatterns,
+  visibleMachines,
 } from '../game/derived.js';
-import { kindById, materialOf, optionById, optionsOf, plainStyle } from '../game/style.js';
+import { isItem, kindById, optionById, optionsOf, plainStyle } from '../game/style.js';
 import { change, clock, count, money, percent } from '../format.js';
 import { languages } from '../data/languages.js';
 import { language, tr } from '../lang.js';
@@ -47,7 +48,6 @@ export function createView(state, hooks) {
     shipLabel: byId('ship-label'),
     shipPrice: byId('ship-price'),
     benchNote: byId('bench-note'),
-    benchExtras: byId('bench-extras'),
     funds: byId('funds'),
     floaters: byId('floaters'),
     demand: byId('demand'),
@@ -119,6 +119,12 @@ export function createView(state, hooks) {
         break;
       case 'buy-machine':
         buyMachine(state, /** @type {string} */ (id));
+        break;
+      case 'buy-item':
+        buyItem(state, /** @type {string} */ (kind), /** @type {string} */ (option));
+        break;
+      case 'craft-item':
+        craftItem(state, /** @type {string} */ (kind), /** @type {string} */ (option));
         break;
       case 'research':
         research(state);
@@ -196,19 +202,12 @@ export function createView(state, hooks) {
       setText(el.shipLabel, tr(blocker.supply.empty));
       setText(el.shipPrice, tr(text.buyMore));
     } else {
-      setText(el.shipLabel, tr(text.notEnoughMoney));
-      setText(el.shipPrice, tr(text.sellFirst));
+      const kind = styleKinds.find(k => k.options.includes(blocker.item));
+      if (!kind) throw new Error(`"${blocker.item.id}" belongs to no style kind.`);
+      setText(el.shipLabel, tr(text.outOfStock));
+      setText(el.shipPrice, tr(text.restock, { item: stockedName(kind, blocker.item) }));
     }
     setText(el.benchNote, tr(text.vinylUse, { per: tuning.vinylPerDuck, left: state.supplies[VINYL] }));
-    setText(el.benchExtras, extrasNote());
-  }
-
-  /** What the bench duck's extras take, or nothing when it has none. */
-  function extrasNote() {
-    const material = materialOf(state.bench);
-    if (material === 0) return '';
-    if (makesExtras(state)) return tr(text.extrasMade, { n: material, left: state.supplies[CRAFT] });
-    return tr(text.extrasBought, { price: duckCost(state, state.bench).money });
   }
 
   function updatePickers() {
@@ -229,7 +228,31 @@ export function createView(state, hooks) {
       setText(value, option
         ? `${tr(option.name)}${option.premium ? ` · +${money(option.premium)}` : ''}`
         : noneLabel(kind));
+      updateStock(kind, option);
     }
+  }
+
+  /**
+   * The storeroom line under a picker: how many of its chosen option are on hand, and buying
+   * or crafting more; hidden while the choice is one nothing is taken from the storeroom for.
+   * @param {import('../data/styles.js').StyleKind} kind
+   * @param {import('../data/styles.js').StyleOption | null} option
+   */
+  function updateStock(kind, option) {
+    const row = /** @type {HTMLElement | null} */ (el.pickers.querySelector(`[data-picker-stock="${kind.id}"]`));
+    if (!row) throw new Error(`Storeroom line for "${kind.id}" was not built.`);
+    row.hidden = !option || !isItem(option);
+    if (!option || !isItem(option)) return;
+    const [countLine, buy, craft] = /** @type {[HTMLElement, HTMLButtonElement, HTMLButtonElement]} */ ([...row.children]);
+    setText(countLine, tr(text.inStoreroom, { n: inStoreroom(state, option) }));
+    for (const button of [buy, craft]) setAttr(button, 'data-option', option.id);
+    const price = itemBatchPrice(option);
+    setText(buy, tr(text.buyItems, { n: tuning.itemBatch, price }));
+    buy.disabled = state.funds < price;
+    craft.hidden = !canCraft(state);
+    const units = itemBatchUnits(option);
+    setText(craft, tr(text.craftItems, { n: tuning.itemBatch, units }));
+    craft.disabled = state.supplies[CRAFT] < units;
   }
 
   function updateShop() {
@@ -447,7 +470,20 @@ function buildPickers(container) {
         ${kind.optional ? optionButton(kind, null) : ''}
         ${kind.options.map(option => optionButton(kind, option)).join('')}
       </div>
+      <div class="picker-stock" data-picker-stock="${kind.id}" hidden>
+        <span class="picker-stock-count"></span>
+        <button type="button" class="buy" data-action="buy-item" data-kind="${kind.id}"></button>
+        <button type="button" class="buy" data-action="craft-item" data-kind="${kind.id}"></button>
+      </div>
     </div>`).join('');
+}
+
+/**
+ * @param {import('../data/styles.js').StyleKind} kind
+ * @param {import('../data/styles.js').StyleOption} option
+ */
+function stockedName(kind, option) {
+  return tr(kind.stocked, { name: tr(option.name) });
 }
 
 /**
@@ -479,11 +515,8 @@ function soloLook(kind, option) {
  */
 function optionTitle(state, kind, option) {
   if (!option) return noneLabel(kind);
-  const name = tr(option.name);
-  const cost = duckCost(state, soloLook(kind, option));
-  const parts = [name];
-  if (cost.money > 0) parts.push(tr(text.optionReadyMade, { price: cost.money }));
-  if (cost.supplies[CRAFT] > 0) parts.push(tr(text.optionInHouse, { n: cost.supplies[CRAFT] }));
+  const parts = [tr(option.name)];
+  if (isItem(option)) parts.push(tr(text.inStoreroom, { n: inStoreroom(state, option) }));
   if (option.premium) parts.push(tr(text.optionAdds, { premium: option.premium }));
   return parts.join(' · ');
 }

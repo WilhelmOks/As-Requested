@@ -33,13 +33,13 @@ export const supplies = [
     id: CRAFT,
     name: { en: 'Craft supplies', de: 'Bastelmaterial' },
     text: {
-      en: 'Felt, ribbon, wire and gold paint for hats and accessories made in-house.',
-      de: 'Filz, Band, Draht und Goldfarbe für selbstgemachte Hüte und Accessoires.',
+      en: 'Felt, ribbon, wire, pigment and gold leaf, to craft paint, hats and accessories from.',
+      de: 'Filz, Band, Draht, Pigment und Blattgold, um daraus Farbe, Hüte und Accessoires zu basteln.',
     },
     empty: { en: 'Out of craft supplies', de: 'Kein Bastelmaterial mehr' },
     start: 0,
     batchSize: 50,
     priceStat: 'craftBatchPrice',
-    flag: 'inHouseExtras',
+    flag: 'crafting',
   },
 ];

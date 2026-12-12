@@ -4,9 +4,10 @@
 // premium      — added to the duck's sale price
 // researchCost — what research pays to find the pattern; zero means known from the start.
 //                Research finds patterns cheapest first.
-// material     — what one is made of, in units of craft supplies: what the workshop uses to make
-//                it, and what its ready-made price is reckoned from. Colours are moulded into
-//                the vinyl and take none.
+// material     — what one is made of, in units of craft supplies: what crafting one takes, and
+//                what buying one ready-made is reckoned from. A duck wearing an option takes one
+//                of it from the storeroom, a colour as a portion of its paint; an option made
+//                of nothing needs nothing there.
 //
 // A model is built from solids (see ui/solid.js) in the duck's own space: +x where the beak
 // points, +y the duck's left, +z up. Everything is placed against the duck, which the renderer
@@ -51,6 +52,7 @@ import { add, cross, dir, dot, scale, sub, turn, unit } from '../vec3.js';
  * @property {import('../lang.js').Localized} label
  * @property {boolean} optional  whether a duck may have none of this kind
  * @property {import('../lang.js').Localized | null} noneLabel  name of "none", for optional kinds
+ * @property {import('../lang.js').Localized} stocked  what one of an option is called in the storeroom, from its `name`
  * @property {'duck' | 'head'} iconFrame  what a picker button shows: the whole duck, or its head and the option
  * @property {StyleOption[]} options  the first option of a non-optional kind is the plain default
  */
@@ -68,19 +70,19 @@ const WHITE = { base: '#FFFFFF', light: '#FFFFFF', dark: '#B4B8C6' };
 /** @type {StyleOption[]} */
 const colours = [
   { id: 'yellow', name: { en: 'Classic yellow', de: 'Klassisch gelb' }, premium: 0, researchCost: 0, material: 0, body: '#FFD23F', shade: '#F2B705' },
-  { id: 'red', name: { en: 'Cherry red', de: 'Kirschrot' }, premium: 0.3, researchCost: 0, material: 0, body: '#FF6B6B', shade: '#E04848' },
-  { id: 'blue', name: { en: 'Sky blue', de: 'Himmelblau' }, premium: 0.3, researchCost: 0, material: 0, body: '#5DB8FF', shade: '#2F93E6' },
-  { id: 'mint', name: { en: 'Mint', de: 'Mintgrün' }, premium: 0.4, researchCost: 12, material: 0, body: '#62D9A6', shade: '#2FB67F' },
-  { id: 'pink', name: { en: 'Bubblegum', de: 'Kaugummirosa' }, premium: 0.5, researchCost: 25, material: 0, body: '#FF94C8', shade: '#EC69A8' },
-  { id: 'lavender', name: { en: 'Lavender', de: 'Lavendel' }, premium: 0.6, researchCost: 50, material: 0, body: '#B9A0FF', shade: '#9275F2' },
-  { id: 'midnight', name: { en: 'Midnight', de: 'Mitternachtsblau' }, premium: 0.9, researchCost: 120, material: 0, body: '#41466A', shade: '#2B2F4D' },
-  { id: 'gold', name: { en: 'Solid gold', de: 'Massives Gold' }, premium: 1.8, researchCost: 400, material: 0, body: '#E6B23C', shade: '#B5821F' },
+  { id: 'red', name: { en: 'Cherry red', de: 'Kirschrot' }, premium: 1.5, researchCost: 4, material: 1, body: '#FF6B6B', shade: '#E04848' },
+  { id: 'blue', name: { en: 'Sky blue', de: 'Himmelblau' }, premium: 1.5, researchCost: 10, material: 1, body: '#5DB8FF', shade: '#2F93E6' },
+  { id: 'mint', name: { en: 'Mint', de: 'Mintgrün' }, premium: 2, researchCost: 12, material: 1, body: '#62D9A6', shade: '#2FB67F' },
+  { id: 'pink', name: { en: 'Bubblegum', de: 'Kaugummirosa' }, premium: 2.5, researchCost: 25, material: 2, body: '#FF94C8', shade: '#EC69A8' },
+  { id: 'lavender', name: { en: 'Lavender', de: 'Lavendel' }, premium: 3, researchCost: 50, material: 2, body: '#B9A0FF', shade: '#9275F2' },
+  { id: 'midnight', name: { en: 'Midnight', de: 'Mitternachtsblau' }, premium: 4.5, researchCost: 120, material: 3, body: '#41466A', shade: '#2B2F4D' },
+  { id: 'gold', name: { en: 'Solid gold', de: 'Massives Gold' }, premium: 9, researchCost: 400, material: 6, body: '#E6B23C', shade: '#B5821F' },
 ];
 
 /** @type {StyleOption[]} */
 const hats = [
   {
-    id: 'party', name: { en: 'Party hat', de: 'Partyhut' }, premium: 2.5, researchCost: 0, material: 2,
+    id: 'party', name: { en: 'Party hat', de: 'Partyhut' }, premium: 2.5, researchCost: 6, material: 2,
     model: duck => {
       const base = add(duck.head.centre, [-3, 0, 19]);
       /** @type {Vec3} */
@@ -181,7 +183,7 @@ const hats = [
 /** @type {StyleOption[]} */
 const accessories = [
   {
-    id: 'bowtie', name: { en: 'Bow tie', de: 'Fliege' }, premium: 2, researchCost: 0, material: 1,
+    id: 'bowtie', name: { en: 'Bow tie', de: 'Fliege' }, premium: 2, researchCost: 8, material: 1,
     model: duck => {
       // A band round the neck, tied at the throat in a stiff bow that stands upright off it.
       const band = duck.around(duck.neck.at, duck.neck.normal, 1.2);
@@ -308,7 +310,19 @@ function shadowRound(duck, at, facing, width) {
 
 /** @type {StyleKind[]} */
 export const styleKinds = [
-  { id: 'colour', label: { en: 'Colour', de: 'Farbe' }, optional: false, noneLabel: null, iconFrame: 'duck', options: colours },
-  { id: 'hat', label: { en: 'Hat', de: 'Hut' }, optional: true, noneLabel: { en: 'No hat', de: 'Kein Hut' }, iconFrame: 'head', options: hats },
-  { id: 'accessory', label: { en: 'Accessory', de: 'Accessoire' }, optional: true, noneLabel: { en: 'Nothing', de: 'Nichts' }, iconFrame: 'head', options: accessories },
+  {
+    id: 'colour', label: { en: 'Colour', de: 'Farbe' }, optional: false, noneLabel: null,
+    stocked: { en: ({ name }) => `${name} paint`, de: ({ name }) => `Farbe ${name}` },
+    iconFrame: 'duck', options: colours,
+  },
+  {
+    id: 'hat', label: { en: 'Hat', de: 'Hut' }, optional: true, noneLabel: { en: 'No hat', de: 'Kein Hut' },
+    stocked: { en: ({ name }) => name, de: ({ name }) => name },
+    iconFrame: 'head', options: hats,
+  },
+  {
+    id: 'accessory', label: { en: 'Accessory', de: 'Accessoire' }, optional: true, noneLabel: { en: 'Nothing', de: 'Nichts' },
+    stocked: { en: ({ name }) => name, de: ({ name }) => name },
+    iconFrame: 'head', options: accessories,
+  },
 ];

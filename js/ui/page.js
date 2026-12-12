@@ -41,7 +41,6 @@ export const pageMarkup = `
         <span class="ship-price" id="ship-price"></span>
       </button>
       <p class="bench-note" id="bench-note"></p>
-      <p class="bench-note" id="bench-extras"></p>
     </section>
 
     <div class="column">

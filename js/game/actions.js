@@ -4,8 +4,12 @@
 
 import { machines } from '../data/machines.js';
 import { requisitions } from '../data/requisitions.js';
-import { kindById, optionById, isPlain } from './style.js';
-import { batchPrice, duckCost, isKnown, machineCost, shipBlocker, steppedPrice, supplyById, unfoundPatterns } from './derived.js';
+import { tuning } from '../data/tuning.js';
+import { CRAFT, VINYL } from '../data/supplies.js';
+import { isItem, itemsOf, kindById, optionById, isPlain } from './style.js';
+import {
+  batchPrice, canCraft, isKnown, itemBatchPrice, itemBatchUnits, machineCost, shipBlocker, steppedPrice, supplyById, unfoundPatterns,
+} from './derived.js';
 import { addLog } from './log.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
@@ -42,15 +46,52 @@ export function research(state) {
 }
 
 /**
- * Finishes the bench duck, paying what it takes, and puts it up for sale; the next one on the
- * bench is styled the same way.
+ * An option a duck can take from the storeroom, by its ids. Naming one that is not such a thing
+ * is a wiring error.
+ * @param {string} kindId @param {string} optionId
+ */
+function itemById(kindId, optionId) {
+  const option = optionById(kindId, optionId);
+  if (!isItem(option)) throw new Error(`${kindId} "${optionId}" is made of nothing, so there is none to stock.`);
+  return option;
+}
+
+/**
+ * Buys a batch of a found paint, hat or accessory ready-made, into the storeroom.
+ * @param {GameState} state @param {string} kindId @param {string} optionId
+ */
+export function buyItem(state, kindId, optionId) {
+  const option = itemById(kindId, optionId);
+  const price = itemBatchPrice(option);
+  if (!isKnown(state, option) || state.funds < price) return false;
+  state.funds -= price;
+  state.storeroom[option.id] = (state.storeroom[option.id] ?? 0) + tuning.itemBatch;
+  return true;
+}
+
+/**
+ * Crafts a batch of a found paint, hat or accessory from craft supplies, into the storeroom;
+ * only once crafting has been set up.
+ * @param {GameState} state @param {string} kindId @param {string} optionId
+ */
+export function craftItem(state, kindId, optionId) {
+  const option = itemById(kindId, optionId);
+  const units = itemBatchUnits(option);
+  if (!isKnown(state, option) || !canCraft(state) || state.supplies[CRAFT] < units) return false;
+  state.supplies[CRAFT] -= units;
+  state.storeroom[option.id] = (state.storeroom[option.id] ?? 0) + tuning.itemBatch;
+  return true;
+}
+
+/**
+ * Finishes the bench duck from its vinyl and, out of the storeroom, what it wears, and puts it
+ * up for sale; the next one on the bench is styled the same way.
  * @param {GameState} state
  */
 export function shipDuck(state) {
   if (shipBlocker(state)) return false;
-  const cost = duckCost(state, state.bench);
-  state.funds -= cost.money;
-  for (const [id, used] of Object.entries(cost.supplies)) state.supplies[id] -= used;
+  state.supplies[VINYL] -= tuning.vinylPerDuck;
+  for (const option of itemsOf(state.bench)) state.storeroom[option.id] -= 1;
   state.ducksMade += 1;
   if (isPlain(state.bench)) {
     state.stockPlain += 1;

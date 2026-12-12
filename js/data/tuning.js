@@ -11,10 +11,13 @@ export const tuning = {
   vinylPerDuck: 1,
 
   /**
-   * What a hat or accessory costs bought ready-made, for each unit of craft supplies it is made
-   * of. Against the price of craft supplies, it is what the in-house workshop saves.
+   * What paint, a hat or an accessory costs bought ready-made, for each unit of craft supplies
+   * it is made of. Against the price of craft supplies, it is what crafting saves.
    */
   readyMadeUnitPrice: 0.75,
+
+  /** How many of a paint, hat or accessory one press of its Buy or Craft button adds to the storeroom. */
+  itemBatch: 5,
 
   /** How far one press of the price buttons moves the shop's price. The price never drops below one step. */
   priceStep: 0.05,
