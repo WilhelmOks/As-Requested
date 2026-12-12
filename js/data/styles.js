@@ -8,23 +8,28 @@
 //              vinyl and take none.
 //
 // A model is built from solids (see ui/solid.js) in the duck's own space: +x where the beak
-// points, +y the duck's left, +z up. Everything is placed against the head, which the renderer
-// hands over as an anchor, so a model never depends on where the head happens to be.
+// points, +y the duck's left, +z up. Everything is placed against the duck, which the renderer
+// hands over as an anchor (its head, its neck, its surface), so a model never depends on where
+// the duck's parts happen to be.
 
-import { add, cross, dir, scale, sub, turn, unit } from '../vec3.js';
+import { add, cross, dir, dot, scale, sub, turn, unit } from '../vec3.js';
 
 /** @typedef {import('../vec3.js').Vec3} Vec3 */
 /** @typedef {import('../ui/solid.js').Solid} Solid */
 /** @typedef {import('../ui/solid.js').Material} Material */
 
 /**
- * The duck's head, a sphere, as the models see it.
- * @typedef {object} HeadAnchor
- * @property {Vec3} centre
- * @property {number} radius
- * @property {(yaw: number, pitch: number, out?: number) => Vec3} point
- *   the point on the head's surface `yaw` degrees round from the beak towards the duck's left
- *   and `pitch` degrees up from level, or `out` beyond the surface
+ * The duck as the models see it: where its head is, and how to sit on its surface.
+ * @typedef {object} DuckAnchor
+ * @property {{ centre: Vec3, radius: number }} head  the head, a sphere
+ * @property {(yaw: number, pitch: number, out?: number) => Vec3} onHead
+ *   the point on the head `yaw` degrees round from the beak towards the duck's left and `pitch`
+ *   degrees up from level, or `out` beyond it
+ * @property {{ at: Vec3, normal: Vec3 }} neck  a plane across the neck, where a collar sits
+ * @property {(at: Vec3, normal: Vec3, out?: number) => Vec3[]} around
+ *   the loop where the plane through `at` (inside the duck), facing `normal`, cuts its surface; `out` outside it
+ * @property {(p: Vec3, out?: number) => { at: Vec3, normal: Vec3 }} rest
+ *   the point of the surface nearest `p`, `out` outside it, and which way the surface faces there
  */
 
 /**
@@ -35,8 +40,8 @@ import { add, cross, dir, scale, sub, turn, unit } from '../vec3.js';
  * @property {number} unlockCost
  * @property {number} material
  * @property {string} [body]   colour options: the vinyl's colour
- * @property {string} [shade]  colour options: its deeper tone, for wings and shadow
- * @property {(head: HeadAnchor) => Solid[]} [model]  hats and accessories: their solids
+ * @property {string} [shade]  colour options: its deeper tone, for the side in shadow
+ * @property {(duck: DuckAnchor) => Solid[]} [model]  hats and accessories: their solids
  */
 
 /**
@@ -49,8 +54,10 @@ import { add, cross, dir, scale, sub, turn, unit } from '../vec3.js';
  * @property {StyleOption[]} options  the first option of a non-optional kind is the plain default
  */
 
-/** Paints a solid over the head, for things worn under the chin that the head would otherwise hide. */
+/** Paints a solid over the duck itself, for things worn on the neck and chest, which sort behind the head by depth alone. */
 const OVER_HEAD = 100;
+/** Paints a solid over a band worn round the neck, whose near half sorts forward by the band's own size. */
+const OVER_BAND = OVER_HEAD + 50;
 
 /** @type {Material} */
 const GOLD = { base: '#F5B800', light: '#FFE9A3', dark: '#A06A00' };
@@ -75,8 +82,8 @@ const colours = [
 const hats = [
   {
     id: 'party', name: { en: 'Party hat', de: 'Partyhut' }, premium: 0.5, unlockCost: 0, material: 2,
-    model: head => {
-      const base = add(head.centre, [-3, 0, 19]);
+    model: duck => {
+      const base = add(duck.head.centre, [-3, 0, 19]);
       /** @type {Vec3} */
       const axis = [-7, 0, 33];
       const up = unit(axis);
@@ -103,26 +110,26 @@ const hats = [
   },
   {
     id: 'beanie', name: { en: 'Beanie', de: 'Strickmütze' }, premium: 0.6, unlockCost: 15, material: 2,
-    model: head => [
-      { type: 'ellipsoid', c: add(head.centre, [-1, 0, 14]), r: [24, 24, 16], mat: { base: '#2E86DE' } },
-      { type: 'cylinder', c: add(head.centre, [-1, 0, 10]), axis: [0, 0, 6], r: 24.6, mat: { base: '#1F6FBF' }, sleeve: true, bias: 30 },
-      { type: 'ellipsoid', c: add(head.centre, [-1, 0, 32]), r: [6.5, 6.5, 6.5], mat: WHITE },
+    model: duck => [
+      { type: 'ellipsoid', c: add(duck.head.centre, [-1, 0, 14]), r: [24, 24, 16], mat: { base: '#2E86DE' } },
+      { type: 'cylinder', c: add(duck.head.centre, [-1, 0, 10]), axis: [0, 0, 6], r: 24.6, mat: { base: '#1F6FBF' }, sleeve: true, bias: 30 },
+      { type: 'ellipsoid', c: add(duck.head.centre, [-1, 0, 32]), r: [6.5, 6.5, 6.5], mat: WHITE },
     ],
   },
   {
     id: 'chef', name: { en: 'Chef’s toque', de: 'Kochmütze' }, premium: 0.8, unlockCost: 40, material: 3,
-    model: head => [
-      { type: 'cylinder', c: add(head.centre, [-1, 0, 15]), axis: [0, 0, 12], r: 16.5, mat: WHITE },
+    model: duck => [
+      { type: 'cylinder', c: add(duck.head.centre, [-1, 0, 15]), axis: [0, 0, 12], r: 16.5, mat: WHITE },
       ...[30, 150, 270].map(yaw => /** @type {Solid} */ ({
-        type: 'ellipsoid', c: add(add(head.centre, [-1, 0, 31]), scale(dir(yaw, 0), 8.5)), r: [11, 11, 10], mat: WHITE,
+        type: 'ellipsoid', c: add(add(duck.head.centre, [-1, 0, 31]), scale(dir(yaw, 0), 8.5)), r: [11, 11, 10], mat: WHITE,
       })),
-      { type: 'ellipsoid', c: add(head.centre, [-1, 0, 35]), r: [11.5, 11.5, 10], mat: WHITE },
+      { type: 'ellipsoid', c: add(duck.head.centre, [-1, 0, 35]), r: [11.5, 11.5, 10], mat: WHITE },
     ],
   },
   {
     id: 'tophat', name: { en: 'Top hat', de: 'Zylinder' }, premium: 1.1, unlockCost: 80, material: 4,
-    model: head => {
-      const base = add(head.centre, [0, 0, 18]);
+    model: duck => {
+      const base = add(duck.head.centre, [0, 0, 18]);
       return [
         { type: 'cylinder', c: base, axis: [0, 0, 2.2], r: 21, mat: BLACK },
         { type: 'cylinder', c: add(base, [0, 0, 2.2]), axis: [0, 0, 28], r0: 13.5, r1: 14.5, mat: BLACK },
@@ -133,15 +140,15 @@ const hats = [
   },
   {
     id: 'mortarboard', name: { en: 'Mortarboard', de: 'Doktorhut' }, premium: 1.4, unlockCost: 160, material: 5,
-    model: head => {
-      const top = add(head.centre, [-1, 0, 24]);
+    model: duck => {
+      const top = add(duck.head.centre, [-1, 0, 24]);
       const half = 18;
       /** @type {[Vec3, Vec3, Vec3]} */
       const edges = [turn([half, 0, 0], 45), turn([0, half, 0], 45), [0, 0, 1.3]];
       // The tassel hangs from the corner nearest the duck's right side.
       const corner = add(top, scale(add(edges[0], edges[1]), -0.95));
       return [
-        { type: 'cylinder', c: add(head.centre, [-1, 0, 14]), axis: [0, 0, 9], r: 17, mat: BLACK },
+        { type: 'cylinder', c: add(duck.head.centre, [-1, 0, 14]), axis: [0, 0, 9], r: 17, mat: BLACK },
         { type: 'box', c: top, e: edges, mat: { base: '#383A42', light: '#6E717E', dark: '#18191D' } },
         { type: 'ellipsoid', c: add(top, [0, 0, 1.8]), r: [2.2, 2.2, 1.4], mat: GOLD },
         { type: 'line', points: [add(top, [0, 0, 1.8]), add(corner, [0, 0, 1.4]), add(corner, [0, 0, -8])], colour: '#E0A800', width: 1.4, bias: 2 },
@@ -151,8 +158,8 @@ const hats = [
   },
   {
     id: 'crown', name: { en: 'Crown', de: 'Krone' }, premium: 2.5, unlockCost: 500, material: 8,
-    model: head => {
-      const base = add(head.centre, [-1, 0, 16]);
+    model: duck => {
+      const base = add(duck.head.centre, [-1, 0, 16]);
       const height = 9, radius = 15.5;
       /** @type {Solid[]} */
       const solids = [{ type: 'cylinder', c: base, axis: [0, 0, height], r: radius, mat: GOLD, hollow: true }];
@@ -176,77 +183,129 @@ const hats = [
 const accessories = [
   {
     id: 'bowtie', name: { en: 'Bow tie', de: 'Fliege' }, premium: 0.4, unlockCost: 0, material: 1,
-    model: head => {
-      // On the chest, just under the chin.
-      const knot = add(head.centre, [19, 0, -25]);
+    model: duck => {
+      // A band round the neck, tied at the throat in a stiff bow that stands upright off it.
+      const band = duck.around(duck.neck.at, duck.neck.normal, 1.2);
+      const throat = duck.rest(frontmost(band, [1, 0, 0]));
+      const facing = unit([throat.normal[0], throat.normal[1], 0]);
+      const across = unit(cross([0, 0, 1], facing));
+      const upward = cross(facing, across);
+      const knot = add(throat.at, scale(facing, 3.6));
       const red = { base: '#D7263D' };
+      /** @param {number} side @returns {Solid} */
+      const wing = side => {
+        // Swept back a little, following the neck round.
+        const out = unit(add(scale(across, side), scale(facing, -0.27)));
+        return { type: 'ellipsoid', c: add(knot, scale(out, 6.5)), axes: [cross(out, upward), out, upward], r: [2.6, 7, 6], mat: red, bias: OVER_BAND + 1 };
+      };
       return [
-        { type: 'ellipsoid', c: add(knot, [-1, -8, 0]), r: [3, 9, 7], turn: 18, mat: red, bias: OVER_HEAD },
-        { type: 'ellipsoid', c: add(knot, [-1, 8, 0]), r: [3, 9, 7], turn: -18, mat: red, bias: OVER_HEAD },
-        { type: 'ellipsoid', c: add(knot, [1.5, 0, 0]), r: [3.6, 3.6, 3.6], mat: { base: '#A81C2F' }, bias: OVER_HEAD + 1 },
+        shadowRound(duck, duck.neck.at, duck.neck.normal, 3.6),
+        { type: 'loop', points: band, colour: '#B01E33', width: 2.6, flat: true, bias: OVER_HEAD },
+        wing(1), wing(-1),
+        { type: 'ellipsoid', c: add(knot, scale(facing, 0.8)), axes: [facing, across, upward], r: [3.2, 3.2, 3.8], mat: { base: '#A81C2F' }, bias: OVER_BAND + 2 },
       ];
     },
   },
   {
     id: 'scarf', name: { en: 'Scarf', de: 'Schal' }, premium: 0.5, unlockCost: 20, material: 2,
-    model: head => {
-      const neck = add(head.centre, [-2, 0, -19]);
-      /** @type {Vec3} */
-      const around = [0.12, 0, 1];
+    model: duck => {
+      // A soft striped band wound round the neck: its lower edge shows under it as the wool's thickness.
+      const wrap = duck.around(duck.neck.at, duck.neck.normal, 3.2);
+      const under = wrap.map(p => add(p, [0, 0, -1.6]));
+      const knit = { base: '#14A8A3' };
+      const soft = { bias: OVER_BAND + 1, shine: 0.04 };
+      // Knotted at the front, a little to the duck's right, its two ends hanging down the chest.
+      const knot = duck.rest(frontmost(wrap, unit([0.75, -0.65, 0])), 3.4);
+      /** @param {Vec3} offset @param {number} length */
+      const end = (offset, length) => lying(duck.rest(add(knot.at, offset), 1.6), [0, 0, -1], [1.4, length, 4.4], knit, soft);
       return [
-        { type: 'ring', c: neck, normal: around, r: 19, colour: '#0E8A86', width: 9, bias: OVER_HEAD },
-        { type: 'ring', c: add(neck, [0, 0, 1.4]), normal: around, r: 19, colour: '#2CC4BE', width: 4, bias: OVER_HEAD + 1 },
-        { type: 'ellipsoid', c: add(head.centre, [9, -15, -34]), r: [3, 6.5, 11], tilt: 10, turn: -30, mat: { base: '#14A8A3' }, bias: OVER_HEAD + 2 },
+        shadowRound(duck, duck.neck.at, duck.neck.normal, 9.5),
+        { type: 'loop', points: under, colour: '#0A6F6C', width: 8, flat: true, bias: OVER_HEAD },
+        { type: 'loop', points: wrap, colour: '#14A8A3', width: 8, flat: true, bias: OVER_HEAD },
+        { type: 'loop', points: wrap, colour: '#D9F7F3', width: 8, dash: '2.2 3.4', flat: true, bias: OVER_HEAD },
+        end([2.5, -1.5, -10], 9), end([-1, 2.5, -12], 8),
+        lying(knot, [0, 0, -1], [2.6, 5, 5.4], knit, { ...soft, bias: OVER_BAND + 2 }),
       ];
     },
   },
   {
     id: 'sunglasses', name: { en: 'Sunglasses', de: 'Sonnenbrille' }, premium: 0.9, unlockCost: 60, material: 3,
-    model: head => {
+    model: duck => {
       const lens = (/** @type {number} */ yaw) => {
-        const facing = dir(yaw, 10);
+        const facing = dir(yaw, 14);
         const across = unit(cross([0, 0, 1], facing));
         return /** @type {Solid} */ ({
-          type: 'ellipsoid', c: head.point(yaw, 10, 1.2), axes: [facing, across, cross(facing, across)],
-          r: [1.6, 9, 7], mat: { base: '#1C1C1F', light: '#55565E', dark: '#08080A' }, shine: 0.35, bias: 2,
+          type: 'ellipsoid', c: duck.onHead(yaw, 14, 1.4), axes: [facing, across, cross(facing, across)],
+          r: [1.6, 9, 8.5], mat: { base: '#1C1C1F', light: '#55565E', dark: '#08080A' }, shine: 0.35, bias: 2,
         });
       };
-      const from = head.point(-14, 13, 2.2), to = head.point(14, 13, 2.2);
+      const from = duck.onHead(-16, 17, 2.4), to = duck.onHead(16, 17, 2.4);
       return [
-        lens(-38), lens(38),
+        lens(-32), lens(32),
         { type: 'cylinder', c: from, axis: sub(to, from), r: 1.1, mat: BLACK, bias: 2 },
       ];
     },
   },
   {
     id: 'monocle', name: { en: 'Monocle', de: 'Monokel' }, premium: 1.2, unlockCost: 140, material: 4,
-    model: head => {
-      const yaw = -40, pitch = 10;
-      const rim = head.point(yaw, pitch, 1.8);
+    model: duck => {
+      const yaw = -32, pitch = 14;
+      const rim = duck.onHead(yaw, pitch, 1.8);
+      // Its chain runs down the cheek to the chest on the same side.
+      const end = duck.rest(add(duck.neck.at, [10, -16, -8]), 0.8).at;
       return [
-        { type: 'decal', c: rim, normal: dir(yaw, pitch), r: 7, colour: '#FFFFFF', opacity: 0.22, bias: 3 },
-        { type: 'ring', c: rim, normal: dir(yaw, pitch), r: 7.2, colour: '#C9A227', width: 1.8, bias: 3 },
-        { type: 'line', points: [head.point(yaw, pitch - 16, 2), head.point(-24, -42, 2.5), head.point(6, -62, 3)], colour: '#C9A227', width: 1, bias: 3 },
+        { type: 'decal', c: rim, normal: dir(yaw, pitch), r: 8.4, colour: '#FFFFFF', opacity: 0.22, bias: 3 },
+        { type: 'ring', c: rim, normal: dir(yaw, pitch), r: 8.6, colour: '#C9A227', width: 1.8, bias: 3 },
+        { type: 'line', points: [duck.onHead(yaw, pitch - 20, 2), duck.onHead(-38, -30, 2.4), end], colour: '#C9A227', width: 1, bias: OVER_HEAD },
       ];
     },
   },
   {
     id: 'goldchain', name: { en: 'Gold chain', de: 'Goldkette' }, premium: 2, unlockCost: 350, material: 7,
-    model: head => {
-      const centre = add(head.centre, [-1, 0, -22]);
-      const around = unit([0.35, 0, 1]);
-      const radius = 21;
-      // The pendant hangs at the front of the loop, facing forward.
-      const front = unit(sub([1, 0, 0], scale(around, around[0])));
-      /** @type {Vec3} */
-      const side = [0, 1, 0];
+    model: duck => {
+      // Worn lower than a collar, so it drapes forward onto the chest.
+      const at = add(duck.neck.at, [-2, 0, -5]);
+      const facing = unit(add(duck.neck.normal, [0.3, 0, 0]));
+      const chain = duck.around(at, facing, 1.4);
+      const front = frontmost(chain, [1, 0, 0]);
+      const coin = duck.rest(add(front, [0, 0, -5]), 0.9);
       return [
-        { type: 'ring', c: centre, normal: around, r: radius, colour: '#B98200', width: 3, dash: '3 1.4', bias: OVER_HEAD },
-        { type: 'ellipsoid', c: add(add(centre, scale(front, radius)), [0, 0, -3]), axes: [front, side, cross(front, side)], r: [1.4, 5, 5], mat: GOLD, shine: 0.3, bias: OVER_HEAD + 1 },
+        shadowRound(duck, at, facing, 3.8),
+        { type: 'loop', points: chain, colour: '#E0A800', width: 2.8, dash: '2.6 1', bias: OVER_HEAD },
+        { type: 'line', points: [front, coin.at], colour: '#C99400', width: 1.3, bias: OVER_BAND + 1 },
+        { type: 'cylinder', c: coin.at, axis: scale(coin.normal, 1.4), r: 4.6, mat: GOLD, bias: OVER_BAND + 2 },
       ];
     },
   },
 ];
+
+/** The point of a loop furthest in a direction. @param {Vec3[]} loop @param {Vec3} way */
+function frontmost(loop, way) {
+  return loop.reduce((best, p) => (dot(p, way) > dot(best, way) ? p : best));
+}
+
+/**
+ * An ellipsoid lying on the duck where `rest` found its surface, its length running `along`
+ * as nearly as the surface allows. Radii are its thickness, length and width.
+ * @param {{ at: Vec3, normal: Vec3 }} rest @param {Vec3} along @param {Vec3} r @param {Material} mat
+ * @param {{ bias?: number, shine?: number }} [placement]
+ * @returns {Solid}
+ */
+function lying(rest, along, r, mat, placement = {}) {
+  const n = rest.normal;
+  const length = unit(sub(along, scale(n, dot(along, n))));
+  return { type: 'ellipsoid', c: rest.at, axes: [n, length, cross(n, length)], r, mat, ...placement };
+}
+
+/**
+ * The soft shadow a band worn round the duck casts on it, just below the band: `width` as wide,
+ * round the loop that `at` and `facing` give `duck.around`.
+ * @param {DuckAnchor} duck @param {Vec3} at @param {Vec3} facing @param {number} width @returns {Solid}
+ */
+function shadowRound(duck, at, facing, width) {
+  const points = duck.around(at, facing, 0.3).map(p => add(p, [0, 0, -1.4]));
+  return { type: 'loop', points, colour: '#000000', width, opacity: 0.18, flat: true, bias: OVER_HEAD - 1 };
+}
 
 /** @type {StyleKind[]} */
 export const styleKinds = [

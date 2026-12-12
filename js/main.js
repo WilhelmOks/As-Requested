@@ -6,10 +6,9 @@ import { createState } from './game/state.js';
 import { advance } from './game/sim.js';
 import { clearSave, loadGame, saveGame, UNREADABLE_KEY } from './game/save.js';
 import { addLog } from './game/log.js';
-import { plainStyle } from './game/style.js';
 import { pickLanguage, setLanguage, tr } from './lang.js';
 import { createView } from './ui/view.js';
-import { duckSvg } from './ui/duck-art.js';
+import { duckIconHref } from './ui/duck-art.js';
 
 /** Where the player's own choice of language is kept; it outlives a reset of the test. */
 const LANGUAGE_KEY = 'as-requested/language';
@@ -24,7 +23,7 @@ if (loaded.problem) addLog(state, 'save-unreadable', { reason: loaded.problem, k
 
 const favicon = document.getElementById('favicon');
 if (favicon instanceof HTMLLinkElement) {
-  favicon.href = `data:image/svg+xml,${encodeURIComponent(duckSvg(plainStyle()))}`;
+  favicon.href = duckIconHref();
 }
 
 let view = openView();

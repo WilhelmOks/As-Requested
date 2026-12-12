@@ -29,7 +29,7 @@ then open <http://localhost:8000>. GitHub Pages serves the repository root as-is
 node --test
 ```
 
-Uses Node's built-in test runner on the game logic, which never touches the page.
+Uses Node's built-in test runner on the game logic and the duck drawing, neither of which touches the page.
 
 ## Layout
 

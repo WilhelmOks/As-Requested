@@ -1,8 +1,8 @@
-// Draws simple solids (ellipsoids, cylinders and cones, boxes, rings, lines, flat decals) as
-// SVG, seen from above at an angle through an orthographic camera, with soft shading like
-// glossy vinyl. Shapes are painted back to front by the depth of their centre, which suits a
-// toy made of a few rounded parts; `bias` moves a shape later (positive) or earlier in that
-// order where its centre alone would put it wrong.
+// Draws simple solids (ellipsoids, cylinders and cones, boxes, loops and rings, lines, flat
+// decals, and pictures drawn elsewhere) as SVG, seen from above at an angle through an
+// orthographic camera, with soft shading like glossy vinyl. Shapes are painted back to front
+// by the depth of their centre, which suits a toy made of a few rounded parts; `bias` moves a
+// shape later (positive) or earlier in that order where its centre alone would put it wrong.
 
 import { add, cross, dot, length, planeOf, scale, sub, tilt, turn, unit } from '../vec3.js';
 
@@ -23,12 +23,20 @@ import { add, cross, dot, length, planeOf, scale, sub, tilt, turn, unit } from '
  *   From the base centre `c` along `axis`; radius `r`, or `r0` at the base and `r1` at the top (zero makes a cone). A `sleeve` draws only the side facing the viewer; a `hollow` one shows its open top dark.
  * @typedef {Placement & { type: 'box', c: Vec3, e: [Vec3, Vec3, Vec3], mat: Material }} Box
  *   Centre and three half-edge vectors.
- * @typedef {Placement & { type: 'ring', c: Vec3, normal: Vec3, r: number, colour: string, width: number, dash?: string }} Ring
- *   A circle drawn as a line. Its near half takes `bias`; its far half keeps its place behind.
+ * @typedef {{ colour: string, width: number, dash?: string, opacity?: number, flat?: boolean }} Cord
+ *   How a loop or ring is drawn: as a round cord, shaded like a tube unless `flat`.
+ * @typedef {Placement & Cord & { type: 'loop', points: Vec3[] }} Loop
+ *   A closed curve through `points`. Its near half takes `bias`; its far half keeps its place
+ *   behind. Wherever a picture hides it, it is left out.
+ * @typedef {Placement & Cord & { type: 'ring', c: Vec3, normal: Vec3, r: number }} Ring
+ *   A circle, drawn as a loop.
  * @typedef {Placement & { type: 'line', points: Vec3[], colour: string, width: number }} Line
  * @typedef {Placement & { type: 'decal', c: Vec3, normal: Vec3, r: number, colour: string, opacity?: number }} Decal
  *   A flat disc facing `normal`, seen only from the front.
- * @typedef {Ellipsoid | Cylinder | Box | Ring | Line | Decal} Solid
+ * @typedef {Placement & { type: 'picture', c: Vec3, href: string, frame: Bounds, hides?: (p: Vec3) => boolean }} Picture
+ *   An image already drawn in this view, covering `frame` on the page, placed in depth at `c`.
+ *   `hides` says whether what it shows lies in front of a point, for loops and rings to wrap round it.
+ * @typedef {Ellipsoid | Cylinder | Box | Loop | Ring | Line | Decal | Picture} Solid
  */
 
 /** @typedef {[number, number, number, number]} Bounds  left, top, right, bottom */
@@ -102,6 +110,10 @@ export function render(solids, view) {
   /** @param {Vec3} n */
   const brightness = n => 0.18 + 0.82 * Math.max(0, dot(n, view.light));
 
+  const hiders = solids.flatMap(solid => (solid.type === 'picture' && solid.hides ? [solid.hides] : []));
+  /** @param {Vec3} p */
+  const hidden = p => hiders.some(hides => hides(p));
+
   for (const solid of solids) {
     const bias = solid.bias ?? 0;
     switch (solid.type) {
@@ -164,7 +176,7 @@ export function render(solids, view) {
         let svg;
         if (solid.sleeve) {
           /** @param {Vec3[]} ring @param {Vec3} at */
-          const nearArc = (ring, at) => arcInOrder(ring.filter(p => depthOf(p) >= depthOf(at) - 1e-6).map(project));
+          const nearArc = (ring, at) => runsOf(ring.map(p => depthOf(p) >= depthOf(at) - 1e-6))[0].map(i => project(ring[i]));
           const arcs = [nearArc(topRing, top), nearArc(bottomRing, solid.c).reverse()];
           svg = `<path d="${pathOf(arcs[0].concat(arcs[1]))}" fill="${fill}"/>`;
           frame(solid, arcs.flat());
@@ -201,18 +213,19 @@ export function render(solids, view) {
         items.push({ depth: depthOf(solid.c) + bias, svg: faces.join('') });
         break;
       }
+      case 'loop':
       case 'ring': {
-        const [u, w] = planeOf(unit(solid.normal));
-        const points = circle(solid.c, u, w, solid.r, 64);
-        const centreDepth = depthOf(solid.c);
+        const points = solid.type === 'ring' ? circle(solid.c, ...planeOf(unit(solid.normal)), solid.r, 64) : solid.points;
+        const centre = scale(points.reduce(add, [0, 0, 0]), 1 / points.length);
+        const centreDepth = depthOf(centre);
+        const spread = 0.6 * Math.max(...points.map(p => length(sub(p, centre))));
+        const shown = points.map(p => !hidden(p));
         for (const near of [true, false]) {
-          const half = arcInOrder(points.filter(p => (depthOf(p) >= centreDepth) === near).map(project));
-          if (half.length < 2) continue;
-          frame(solid, half);
-          items.push({
-            depth: near ? centreDepth + solid.r * 0.6 + bias : centreDepth - solid.r * 0.6,
-            svg: `<path d="${pathOf(half, false)}" fill="none" stroke="${solid.colour}" stroke-width="${solid.width}" stroke-linecap="round"${solid.dash ? ` stroke-dasharray="${solid.dash}"` : ''}/>`,
-          });
+          for (const run of runsOf(points.map((p, i) => shown[i] && (depthOf(p) >= centreDepth) === near))) {
+            const drawn = run.map(i => project(points[i]));
+            frame(solid, drawn);
+            items.push({ depth: near ? centreDepth + spread + bias : centreDepth - spread, svg: cordSvg(solid, pathOf(drawn, false)) });
+          }
         }
         break;
       }
@@ -239,6 +252,15 @@ export function render(solids, view) {
         });
         break;
       }
+      case 'picture': {
+        const [x0, y0, x1, y1] = solid.frame;
+        frame(solid, [[x0, y0], [x1, y1]]);
+        items.push({
+          depth: depthOf(solid.c) + bias,
+          svg: `<image href="${solid.href}" x="${r2(x0)}" y="${r2(y0)}" width="${r2(x1 - x0)}" height="${r2(y1 - y0)}" preserveAspectRatio="none"/>`,
+        });
+        break;
+      }
       default:
         throw new Error(`Unknown solid "${/** @type {{ type: string }} */ (solid).type}".`);
     }
@@ -249,6 +271,23 @@ export function render(solids, view) {
 }
 
 // ---------- shapes on the page ----------
+
+/**
+ * A cord along a path: a darker edge, its colour, and a lighter crest towards the light, so it
+ * reads as round; or one plain stroke when `flat`.
+ * @param {Cord} cord @param {string} d
+ */
+function cordSvg(cord, d) {
+  // Dashes keep square ends, or round caps would close the gaps between them.
+  const dash = cord.dash ? ` stroke-dasharray="${cord.dash}" stroke-linecap="butt"` : ' stroke-linecap="round"';
+  const opacity = cord.opacity === undefined ? '' : ` opacity="${cord.opacity}"`;
+  /** @param {string} colour @param {number} width @param {number} lift */
+  const stroke = (colour, width, lift) =>
+    `<path d="${d}"${lift ? ` transform="translate(0 ${r2(-lift)})"` : ''} fill="none" stroke="${colour}" stroke-width="${r2(width)}" stroke-linejoin="round"${dash}/>`;
+  if (cord.flat) return `<g${opacity}>${stroke(cord.colour, cord.width, 0)}</g>`;
+  const tone = toneOf({ base: cord.colour });
+  return `<g${opacity}>${stroke(tone(0.2), cord.width, 0)}${stroke(cord.colour, cord.width * 0.68, cord.width * 0.1)}${stroke(tone(1), cord.width * 0.26, cord.width * 0.24)}</g>`;
+}
 
 /** @typedef {{ rx: number, ry: number, deg: number, root: [number, number, number, number] }} EllipseShape */
 
@@ -332,20 +371,26 @@ function hull(points) {
 }
 
 /**
- * Puts the points of one arc of a sampled closed curve in order from end to end. They arrive
- * in the curve's order, but the arc may run past the end of the list and round to its start;
- * the widest step between neighbours is the gap between the arc's two ends.
- * @param {[number, number][]} points
+ * The stretches of a closed curve's points that are `chosen`, each in order from end to end,
+ * as indices; a stretch may run past the end of the list and round to its start. A curve
+ * chosen all round comes back as one stretch that closes on itself.
+ * @param {boolean[]} chosen
+ * @returns {number[][]}
  */
-function arcInOrder(points) {
-  if (points.length < 3) return points;
-  let widest = 0, at = 0;
-  for (let i = 0; i < points.length; i++) {
-    const p = points[i], q = points[(i + 1) % points.length];
-    const gap = Math.hypot(p[0] - q[0], p[1] - q[1]);
-    if (gap > widest) { widest = gap; at = (i + 1) % points.length; }
+function runsOf(chosen) {
+  const n = chosen.length;
+  const start = chosen.indexOf(false);
+  if (start < 0) return [[...chosen.keys(), 0]];
+  /** @type {number[][]} */
+  const runs = [];
+  /** @type {number[]} */
+  let run = [];
+  for (let k = 1; k <= n; k++) {
+    const i = (start + k) % n;
+    if (chosen[i]) run.push(i);
+    else if (run.length) { if (run.length > 1) runs.push(run); run = []; }
   }
-  return points.slice(at).concat(points.slice(0, at));
+  return runs;
 }
 
 /** @param {[number, number][]} points @param {boolean} [closed] */
