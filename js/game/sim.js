@@ -2,7 +2,8 @@
 
 import { tuning } from '../data/tuning.js';
 import { messages } from '../data/messages.js';
-import { buyVinyl } from './actions.js';
+import { VINYL } from '../data/supplies.js';
+import { buySupply } from './actions.js';
 import { demand, duckPrice, hasFlag, productionRate } from './derived.js';
 import { plainStyle } from './style.js';
 import { addLog } from './log.js';
@@ -67,11 +68,11 @@ function runPresses(state, dt) {
 
   const vinylNeeded = due * tuning.vinylPerDuck;
   if (hasFlag(state, 'autoVinyl')) {
-    while (state.vinyl < vinylNeeded && buyVinyl(state)) { /* reorder until covered or broke */ }
+    while (state.supplies[VINYL] < vinylNeeded && buySupply(state, VINYL)) { /* reorder until covered or broke */ }
   }
   // A press cycle with no vinyl to fill it is simply lost.
-  const made = Math.min(due, Math.floor(state.vinyl / tuning.vinylPerDuck));
-  state.vinyl -= made * tuning.vinylPerDuck;
+  const made = Math.min(due, Math.floor(state.supplies[VINYL] / tuning.vinylPerDuck));
+  state.supplies[VINYL] -= made * tuning.vinylPerDuck;
   state.stockPlain += made;
   state.ducksMade += made;
   return made;

@@ -57,3 +57,8 @@ export function isPlain(style) {
 export function premiumOf(style) {
   return optionsOf(style).reduce((sum, option) => sum + option.premium, 0);
 }
+
+/** Units of craft supplies a style's extras are made of. @param {DuckStyle} style */
+export function materialOf(style) {
+  return optionsOf(style).reduce((sum, option) => sum + option.material, 0);
+}

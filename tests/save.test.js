@@ -40,6 +40,22 @@ test('an unreadable save is reported and kept, not silently replaced', () => {
   assert.equal(storage.getItem(UNREADABLE_KEY), '{ not json');
 });
 
+test('a save from before a supply existed loads with that supply at its starting amount', () => {
+  const storage = memoryStorage();
+  const old = createState();
+  old.supplies = { vinyl: 7 };
+  storage.setItem(SAVE_KEY, JSON.stringify({ format: 1, state: old }));
+  const loaded = loadGame(storage).state;
+  assert.equal(loaded.supplies.vinyl, 7);
+  assert.equal(loaded.supplies.craft, createState().supplies.craft);
+});
+
+test('a field the game no longer has is dropped on load', () => {
+  const storage = memoryStorage();
+  storage.setItem(SAVE_KEY, JSON.stringify({ format: 1, state: { ...createState(), retired: 3 } }));
+  assert.equal(Object.hasOwn(loadGame(storage).state, 'retired'), false);
+});
+
 test('a save from before a field existed loads with that field at its default', () => {
   const storage = memoryStorage();
   const old = createState();

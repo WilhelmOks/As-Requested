@@ -23,7 +23,8 @@ export function saveGame(state, storage) {
 
 /**
  * Reads the save. Fields added to the game since the save was written start at their defaults,
- * and log lines whose message no longer exists are dropped.
+ * and so do entries added to a field that is a record, such as a new supply; fields the game
+ * no longer has, and log lines whose message no longer exists, are dropped.
  * @param {SaveStorage} storage
  * @returns {{ state: import('./state.js').GameState | null, problem: string | null }}
  *   `state` is null when there is no save or it could not be read; `problem` is then why it
@@ -36,13 +37,23 @@ export function loadGame(storage) {
   try {
     const data = JSON.parse(raw);
     if (data?.format !== SAVE_FORMAT) throw new Error(`unknown save format ${JSON.stringify(data?.format)}`);
-    const state = { ...createState(), ...data.state };
+    const state = createState();
+    for (const [key, fresh] of Object.entries(state)) {
+      if (!Object.hasOwn(data.state, key)) continue;
+      const saved = data.state[key];
+      /** @type {Record<string, unknown>} */ (state)[key] = isRecord(fresh) && isRecord(saved) ? { ...fresh, ...saved } : saved;
+    }
     state.log = state.log.filter(entry => messages.some(message => message.id === entry.id));
     return { state, problem: null };
   } catch (error) {
     storage.setItem(UNREADABLE_KEY, raw);
     return { state: null, problem: error instanceof Error ? error.message : String(error) };
   }
+}
+
+/** @param {unknown} value @returns {value is Record<string, unknown>} */
+function isRecord(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
 /** @param {SaveStorage} storage */

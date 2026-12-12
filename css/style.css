@@ -297,6 +297,8 @@ button { font: inherit; }
   color: var(--muted);
 }
 
+.bench-note + .bench-note { margin-top: 2px; }
+
 /* ---------- Shop ---------- */
 
 .funds {
@@ -481,7 +483,8 @@ button { font: inherit; }
   animation: pop-in .3s ease-out;
 }
 
-#vinyl-row { border-top: 0; padding-top: 0; animation: none; }
+#supplies > .row:first-child { border-top: 0; animation: none; }
+#supplies > .row:first-child:not(.is-warning) { padding-top: 0; }
 .row-main { flex: 1; min-width: 0; }
 .row-title { font-weight: 700; }
 .row-level { margin-left: 4px; font-size: 13px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }

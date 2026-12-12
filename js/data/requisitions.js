@@ -30,6 +30,17 @@ export const requisitions = [
     effects: [{ stat: 'demand', mul: 1.25 }],
   },
   {
+    id: 'workshop',
+    name: { en: 'In-house workshop', de: 'Eigene Werkstatt' },
+    text: {
+      en: 'Hats and accessories are made here from craft supplies instead of bought ready-made.',
+      de: 'Hüte und Accessoires entstehen hier aus Bastelmaterial, statt fertig gekauft zu werden.',
+    },
+    cost: 80,
+    reveal: s => s.styledMade >= 15,
+    flag: 'inHouseExtras',
+  },
+  {
     id: 'curing',
     name: { en: 'Faster curing', de: 'Schnellere Aushärtung' },
     text: { en: 'The vinyl sets sooner, so presses cycle sooner.', de: 'Das Vinyl härtet schneller aus, also arbeiten die Pressen schneller.' },

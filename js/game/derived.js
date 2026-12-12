@@ -3,7 +3,8 @@
 import { tuning } from '../data/tuning.js';
 import { machines } from '../data/machines.js';
 import { requisitions } from '../data/requisitions.js';
-import { premiumOf } from './style.js';
+import { CRAFT, supplies, VINYL } from '../data/supplies.js';
+import { materialOf, premiumOf } from './style.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
 
@@ -76,9 +77,61 @@ export function duckPrice(state, style) {
   return state.price + premiumOf(style);
 }
 
+/** @param {string} supplyId */
+export function supplyById(supplyId) {
+  const supply = supplies.find(s => s.id === supplyId);
+  if (!supply) throw new Error(`Unknown supply "${supplyId}".`);
+  return supply;
+}
+
+/** @param {GameState} state @param {import('../data/supplies.js').Supply} supply */
+export function supplyInUse(state, supply) {
+  return !supply.flag || hasFlag(state, supply.flag);
+}
+
 /** @param {GameState} state */
-export function vinylBatchPrice(state) {
-  return stat(state, 'vinylBatchPrice');
+export function suppliesInUse(state) {
+  return supplies.filter(supply => supplyInUse(state, supply));
+}
+
+/** @param {GameState} state @param {import('../data/supplies.js').Supply} supply */
+export function batchPrice(state, supply) {
+  return stat(state, supply.priceStat);
+}
+
+/** Whether hats and accessories are made in-house from craft supplies rather than bought ready-made. @param {GameState} state */
+export function makesExtras(state) {
+  return supplyInUse(state, supplyById(CRAFT));
+}
+
+/**
+ * What finishing a duck in this style takes: its vinyl, and for its extras either craft
+ * supplies, once they are made in-house, or the money to buy them ready-made.
+ * @param {GameState} state
+ * @param {import('./style.js').DuckStyle} style
+ * @returns {{ money: number, supplies: Record<string, number> }}
+ */
+export function duckCost(state, style) {
+  const material = materialOf(style);
+  const inHouse = makesExtras(state);
+  return {
+    money: inHouse ? 0 : material * tuning.readyMadeUnitPrice,
+    supplies: { [VINYL]: tuning.vinylPerDuck, [CRAFT]: inHouse ? material : 0 },
+  };
+}
+
+/**
+ * What stops the bench duck shipping: a supply there is too little of, or the money its
+ * ready-made extras cost; null when nothing does.
+ * @param {GameState} state
+ * @returns {{ supply: import('../data/supplies.js').Supply } | { money: number } | null}
+ */
+export function shipBlocker(state) {
+  const cost = duckCost(state, state.bench);
+  for (const [id, needed] of Object.entries(cost.supplies)) {
+    if (state.supplies[id] < needed) return { supply: supplyById(id) };
+  }
+  return state.funds < cost.money ? { money: cost.money } : null;
 }
 
 /** @param {GameState} state @param {import('../data/machines.js').Machine} machine */
@@ -106,6 +159,6 @@ export function openRequisitions(state) {
  * @param {GameState} state
  */
 export function pressesIdle(state) {
-  if (productionRate(state) === 0 || state.vinyl >= tuning.vinylPerDuck) return false;
-  return !(hasFlag(state, 'autoVinyl') && state.funds >= vinylBatchPrice(state));
+  if (productionRate(state) === 0 || state.supplies[VINYL] >= tuning.vinylPerDuck) return false;
+  return !(hasFlag(state, 'autoVinyl') && state.funds >= batchPrice(state, supplyById(VINYL)));
 }

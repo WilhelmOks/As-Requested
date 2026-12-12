@@ -34,17 +34,36 @@ export const text = {
     en: (/** @type {{ price: number }} */ { price }) => `sells for ${money(price)}`,
     de: (/** @type {{ price: number }} */ { price }) => `bringt ${money(price)}`,
   },
-  outOfVinyl: { en: 'Out of vinyl', de: 'Kein Vinyl mehr' },
-  buyMoreVinyl: { en: 'buy more under Supplies', de: 'Nachschub gibt es unter Material' },
+  buyMore: { en: 'buy more under Supplies', de: 'Nachschub gibt es unter Material' },
+  notEnoughMoney: { en: 'Not enough money', de: 'Zu wenig Geld' },
+  sellFirst: { en: 'sell a few ducks first', de: 'erst ein paar Enten verkaufen' },
   vinylUse: {
     en: (/** @type {{ per: number, left: number }} */ { per, left }) =>
       `Each duck uses ${count(per)} vinyl · ${count(left)} left`,
     de: (/** @type {{ per: number, left: number }} */ { per, left }) =>
       `Jede Ente braucht ${count(per)} Vinyl · ${count(left)} übrig`,
   },
+  extrasBought: {
+    en: (/** @type {{ price: number }} */ { price }) => `Its extras cost ${money(price)} ready-made`,
+    de: (/** @type {{ price: number }} */ { price }) => `Die Extras kosten fertig gekauft ${money(price)}`,
+  },
+  extrasMade: {
+    en: (/** @type {{ n: number, left: number }} */ { n, left }) =>
+      `Its extras use ${count(n)} craft supplies · ${count(left)} left`,
+    de: (/** @type {{ n: number, left: number }} */ { n, left }) =>
+      `Die Extras brauchen ${count(n)} Einheiten Bastelmaterial · ${count(left)} übrig`,
+  },
   optionAdds: {
-    en: (/** @type {{ name: string, premium: number }} */ { name, premium }) => `${name} · adds ${money(premium)}`,
-    de: (/** @type {{ name: string, premium: number }} */ { name, premium }) => `${name} · bringt ${money(premium)} mehr`,
+    en: (/** @type {{ premium: number }} */ { premium }) => `adds ${money(premium)}`,
+    de: (/** @type {{ premium: number }} */ { premium }) => `bringt ${money(premium)} mehr`,
+  },
+  optionReadyMade: {
+    en: (/** @type {{ price: number }} */ { price }) => `${money(price)} ready-made`,
+    de: (/** @type {{ price: number }} */ { price }) => `fertig gekauft ${money(price)}`,
+  },
+  optionInHouse: {
+    en: (/** @type {{ n: number }} */ { n }) => `made from ${count(n)} craft supplies`,
+    de: (/** @type {{ n: number }} */ { n }) => `aus ${count(n)} Einheiten Bastelmaterial`,
   },
   optionLocked: {
     en: (/** @type {{ name: string, cost: number }} */ { name, cost }) => `${name}: buy the pattern for ${money(cost)}`,
@@ -75,7 +94,6 @@ export const text = {
 
   // Supplies and machines
   suppliesTitle: { en: 'Supplies & machines', de: 'Material & Maschinen' },
-  vinyl: { en: 'Vinyl', de: 'Vinyl' },
   units: {
     en: (/** @type {{ n: number }} */ { n }) => `${count(n)} units`,
     de: (/** @type {{ n: number }} */ { n }) => `${count(n)} Einheiten`,
@@ -84,7 +102,6 @@ export const text = {
     en: (/** @type {{ n: number, price: number }} */ { n, price }) => `Buy ${count(n)} · ${money(price)}`,
     de: (/** @type {{ n: number, price: number }} */ { n, price }) => `${count(n)} kaufen · ${money(price)}`,
   },
-  vinylNote: { en: 'Raw material for every duck.', de: 'Rohstoff für jede Ente.' },
   pressesIdle: { en: 'Presses idle: no vinyl to mould.', de: 'Pressen stehen still: kein Vinyl zum Formen.' },
   standingOrder: {
     en: 'Standing order: reordered automatically when the presses run short.',

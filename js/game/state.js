@@ -2,6 +2,7 @@
 // derived on demand (see derived.js) rather than stored.
 
 import { tuning } from '../data/tuning.js';
+import { supplies } from '../data/supplies.js';
 import { plainStyle } from './style.js';
 
 /**
@@ -20,7 +21,7 @@ import { plainStyle } from './style.js';
 /**
  * @typedef {object} GameState
  * @property {number} funds
- * @property {number} vinyl
+ * @property {Record<string, number>} supplies  supply id → amount
  * @property {number} price  what the shop asks for a plain duck
  * @property {number} ducksMade      the task's own measure, never decreases
  * @property {number} styledMade
@@ -43,7 +44,7 @@ import { plainStyle } from './style.js';
 export function createState() {
   return {
     funds: tuning.start.funds,
-    vinyl: tuning.start.vinyl,
+    supplies: Object.fromEntries(supplies.map(supply => [supply.id, supply.start])),
     price: tuning.stats.fairPrice.base,
     ducksMade: 0,
     styledMade: 0,

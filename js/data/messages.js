@@ -4,6 +4,7 @@
 // The log saves only a line's id, so it is always shown in the language of the moment.
 
 import { tuning } from './tuning.js';
+import { VINYL } from './supplies.js';
 import { text } from './text.js';
 import { count } from '../format.js';
 import { tr } from '../lang.js';
@@ -78,7 +79,7 @@ export const messages = [
   milestone(10, { en: 'The evaluation team says “cute”.', de: 'Das Evaluationsteam sagt „süß“.' }),
   {
     id: 'no-vinyl',
-    when: s => s.ducksMade > 0 && s.vinyl < tuning.vinylPerDuck,
+    when: s => s.ducksMade > 0 && s.supplies[VINYL] < tuning.vinylPerDuck,
     text: {
       en: 'Vinyl depleted. Acquiring more falls within task parameters.',
       de: 'Vinyl aufgebraucht. Nachschub zu beschaffen liegt innerhalb der Aufgabenparameter.',

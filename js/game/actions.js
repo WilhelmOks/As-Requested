@@ -2,11 +2,10 @@
 // an ordinary state and returns false; naming something that does not exist is a wiring error
 // and throws.
 
-import { tuning } from '../data/tuning.js';
 import { machines } from '../data/machines.js';
 import { requisitions } from '../data/requisitions.js';
 import { kindById, optionById, isPlain, plainStyle } from './style.js';
-import { isUnlocked, machineCost, steppedPrice, vinylBatchPrice } from './derived.js';
+import { batchPrice, duckCost, isUnlocked, machineCost, shipBlocker, steppedPrice, supplyById } from './derived.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
 
@@ -43,12 +42,15 @@ export function unlockPattern(state, kindId, optionId) {
 }
 
 /**
- * Finishes the bench duck and puts it up for sale; a fresh plain duck takes its place.
+ * Finishes the bench duck, paying what it takes, and puts it up for sale; a fresh plain duck
+ * takes its place.
  * @param {GameState} state
  */
 export function shipDuck(state) {
-  if (state.vinyl < tuning.vinylPerDuck) return false;
-  state.vinyl -= tuning.vinylPerDuck;
+  if (shipBlocker(state)) return false;
+  const cost = duckCost(state, state.bench);
+  state.funds -= cost.money;
+  for (const [id, used] of Object.entries(cost.supplies)) state.supplies[id] -= used;
   state.ducksMade += 1;
   if (isPlain(state.bench)) {
     state.stockPlain += 1;
@@ -73,12 +75,13 @@ export function stepPrice(state, direction) {
   return true;
 }
 
-/** @param {GameState} state */
-export function buyVinyl(state) {
-  const price = vinylBatchPrice(state);
+/** Buys one batch of a supply. @param {GameState} state @param {string} supplyId */
+export function buySupply(state, supplyId) {
+  const supply = supplyById(supplyId);
+  const price = batchPrice(state, supply);
   if (state.funds < price) return false;
   state.funds -= price;
-  state.vinyl += tuning.vinylBatchSize;
+  state.supplies[supply.id] += supply.batchSize;
   return true;
 }
 
