@@ -17,7 +17,7 @@ export const text = {
     en: (/** @type {{ s: string }} */ { s }) => `“${s}”`,
     de: (/** @type {{ s: string }} */ { s }) => `„${s}“`,
   },
-  tallyLabel: { en: 'rubber ducks produced', de: 'Quietscheenten produziert' },
+  tallyLabel: { en: 'ducks produced', de: 'Enten produziert' },
   styledShare: {
     en: (/** @type {{ n: number, share: string }} */ { n, share }) => `${count(n)} styled by hand (${share})`,
     de: (/** @type {{ n: number, share: string }} */ { n, share }) => `${count(n)} von Hand gestaltet (${share})`,
