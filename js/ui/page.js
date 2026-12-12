@@ -14,6 +14,8 @@ const GEAR = `<svg class="gear" viewBox="-12 -12 24 24" aria-hidden="true">
 </svg>`;
 
 export const pageMarkup = `
+  <p class="dev-warning" id="dev-warning" data-text="devWarning" hidden></p>
+
   <header class="masthead">
     <div class="masthead-inner">
       <div class="brand">
@@ -106,8 +108,6 @@ export const pageMarkup = `
   <footer class="footer">
     <span class="save-status" id="save-status" data-text="saveAuto"></span>
   </footer>
-
-  <p class="dev-warning" id="dev-warning" data-text="devWarning" hidden></p>
 
   <dialog class="settings" id="settings" aria-labelledby="settings-title">
     <header class="settings-head">
