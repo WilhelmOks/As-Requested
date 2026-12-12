@@ -158,6 +158,15 @@ export const text = {
   close: { en: 'Close', de: 'Schließen' },
   language: { en: 'Language', de: 'Sprache' },
   resetTitle: { en: 'Start over', de: 'Neu anfangen' },
+  devModeTitle: { en: 'Developer mode', de: 'Entwicklermodus' },
+  devModeText: {
+    en: 'Shift+click presses greyed-out buttons too; what they buy goes on credit, below zero if need be.',
+    de: 'Mit Umschalt+Klick lassen sich auch ausgegraute Buttons drücken; was sie kaufen, geht auf Kredit, notfalls unter null.',
+  },
+  devWarning: {
+    en: 'DEV MODE · Shift+click buys without the money',
+    de: 'ENTWICKLERMODUS · Umschalt+Klick kauft ohne das Geld',
+  },
   resetText: {
     en: 'Erases all progress in this browser and starts the test again from nothing.',
     de: 'Löscht den gesamten Fortschritt in diesem Browser und beginnt den Test von vorn.',

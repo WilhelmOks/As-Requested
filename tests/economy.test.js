@@ -7,11 +7,14 @@ import {
   buyItem, buyMachine, buyRequisition, buySupply, craftItem, pickStyle, research, shipDuck, stepPrice,
 } from '../js/game/actions.js';
 import {
-  batchPrice, demand, duckPrice, hasChoice, inStoreroom, isKnown, itemBatchPrice, itemBatchUnits, itemPrice, productionRate,
+  batchPrice, demand, duckPrice, hasChoice, inStoreroom, isKnown, itemBatchPrice, itemBatchUnits, itemPrice, machineCost,
+  productionRate,
   supplyById, unfoundPatterns,
 } from '../js/game/derived.js';
 import { isItem, plainStyle } from '../js/game/style.js';
 import { styleKinds } from '../js/data/styles.js';
+import { machines } from '../js/data/machines.js';
+import { requisitions } from '../js/data/requisitions.js';
 import { CRAFT, VINYL } from '../js/data/supplies.js';
 import { tuning } from '../js/data/tuning.js';
 
@@ -226,6 +229,38 @@ test('the workshop crafts from craft supplies, for less than buying ready-made',
 
   state.supplies[CRAFT] = itemBatchUnits(hat) - 1;
   assert.equal(craftItem(state, 'hat', hat.id), false, 'too few craft supplies');
+});
+
+test('on credit every purchase is made without the money, and the funds run below zero', () => {
+  const state = createState();
+  const red = styleKinds.find(k => k.id === 'colour').options.find(isItem);
+  state.patterns.push(red.id);
+  const press = machines.find(m => m.id === 'press');
+  const workshop = requisitions.find(r => r.id === 'workshop');
+  const purchases = [
+    ['research', unfoundPatterns(state)[0].researchCost, credit => research(state, credit)],
+    ['paint', itemBatchPrice(red), credit => buyItem(state, 'colour', red.id, credit)],
+    ['vinyl', batchPrice(state, supplyById(VINYL)), credit => buySupply(state, VINYL, credit)],
+    ['press', machineCost(state, press), credit => buyMachine(state, press.id, credit)],
+    ['workshop', workshop.cost, credit => buyRequisition(state, workshop.id, credit)],
+  ];
+  for (const [name, price, buy] of purchases) {
+    const funds = state.funds;
+    assert.equal(buy(false), false, `${name} is not bought without the money`);
+    assert.ok(buy(true), `${name} is bought on credit`);
+    assert.equal(state.funds, funds - price, `${name} was paid for`);
+  }
+  assert.ok(state.funds < 0);
+});
+
+test('credit pays for a purchase but does not allow one that is not', () => {
+  const state = createState();
+  const unfound = unfoundPatterns(state)[0];
+  const kind = styleKinds.find(k => k.options.includes(unfound));
+  assert.equal(buyItem(state, kind.id, unfound.id, true), false, 'a pattern not yet found');
+  state.funds = 1e6;
+  assert.ok(buyRequisition(state, 'workshop'));
+  assert.equal(buyRequisition(state, 'workshop', true), false, 'a requisition already bought');
 });
 
 test('presses turn vinyl into ducks, and stop when it runs out', () => {

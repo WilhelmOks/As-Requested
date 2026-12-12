@@ -107,6 +107,8 @@ export const pageMarkup = `
     <span class="save-status" id="save-status" data-text="saveAuto"></span>
   </footer>
 
+  <p class="dev-warning" id="dev-warning" data-text="devWarning" hidden></p>
+
   <dialog class="settings" id="settings" aria-labelledby="settings-title">
     <header class="settings-head">
       <h2 id="settings-title" data-text="settings"></h2>
@@ -116,6 +118,13 @@ export const pageMarkup = `
       <section class="setting">
         <h3 data-text="language"></h3>
         <div class="languages" id="languages" role="group" data-label="language"></div>
+      </section>
+      <section class="setting">
+        <h3 data-text="devModeTitle"></h3>
+        <label class="toggle">
+          <input type="checkbox" id="dev-mode" data-action="dev-mode">
+          <span data-text="devModeText"></span>
+        </label>
       </section>
       <section class="setting">
         <h3 data-text="resetTitle"></h3>

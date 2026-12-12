@@ -7,13 +7,19 @@ import { advance } from './game/sim.js';
 import { clearSave, loadGame, saveGame, UNREADABLE_KEY } from './game/save.js';
 import { addLog } from './game/log.js';
 import { pickLanguage, setLanguage, tr } from './lang.js';
+import { setDevMode } from './dev.js';
 import { createView } from './ui/view.js';
 import { duckIconHref } from './ui/duck-art.js';
 
 /** Where the player's own choice of language is kept; it outlives a reset of the test. */
 const LANGUAGE_KEY = 'as-requested/language';
 
+/** Where the player's choice of developer mode is kept; like the language, it outlives a reset. */
+const DEV_MODE_KEY = 'as-requested/dev-mode';
+
 const storage = openStorage();
+const devModeChoice = storage?.getItem(DEV_MODE_KEY);
+if (devModeChoice) setDevMode(devModeChoice === 'on');
 const chosen = storage?.getItem(LANGUAGE_KEY);
 useLanguage(pickLanguage([...(chosen ? [chosen] : []), ...(navigator.languages ?? [navigator.language])]));
 
@@ -58,7 +64,7 @@ function save() {
 }
 
 function openView() {
-  const opened = createView(state, { reset, chooseLanguage });
+  const opened = createView(state, { reset, chooseLanguage, chooseDevMode });
   if (!storage) opened.saved(tr(text.storageRefused));
   return opened;
 }
@@ -71,6 +77,12 @@ function chooseLanguage(id) {
   view = openView();
   // The language is chosen in the settings, which the new view keeps open.
   view.openSettings();
+}
+
+/** @param {boolean} on */
+function chooseDevMode(on) {
+  setDevMode(on);
+  storage?.setItem(DEV_MODE_KEY, on ? 'on' : 'off');
 }
 
 /** @param {string} id */

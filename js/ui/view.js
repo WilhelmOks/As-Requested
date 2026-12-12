@@ -19,6 +19,7 @@ import { isItem, kindById, optionById, optionsOf, plainStyle } from '../game/sty
 import { change, clock, count, money, percent } from '../format.js';
 import { languages } from '../data/languages.js';
 import { language, tr } from '../lang.js';
+import { devMode } from '../dev.js';
 import { duckSvg } from './duck-art.js';
 import { pageMarkup } from './page.js';
 
@@ -32,7 +33,7 @@ const SHELF_SLOTS = 8;
  * Builds the page for the state, in the current language. Choosing another language closes this
  * view and builds a new one, so everything drawn here follows the choice.
  * @param {GameState} state
- * @param {{ reset: () => void, chooseLanguage: (id: string) => void }} hooks
+ * @param {{ reset: () => void, chooseLanguage: (id: string) => void, chooseDevMode: (on: boolean) => void }} hooks
  */
 export function createView(state, hooks) {
   document.body.innerHTML = pageMarkup;
@@ -40,6 +41,8 @@ export function createView(state, hooks) {
 
   const el = {
     taskQuote: byId('task-quote'),
+    devWarning: byId('dev-warning'),
+    devMode: /** @type {HTMLInputElement} */ (byId('dev-mode')),
     ducksMade: byId('ducks-made'),
     styledMade: byId('styled-made'),
     benchStage: byId('bench-stage'),
@@ -91,14 +94,17 @@ export function createView(state, hooks) {
   document.addEventListener('click', event => {
     const target = /** @type {HTMLElement | null} */ (
       event.target instanceof Element ? event.target.closest('[data-action]') : null);
-    if (!target || (target instanceof HTMLButtonElement && target.disabled)) return;
-    act(target);
+    if (!target) return;
+    // In developer mode Shift presses a greyed-out button anyway, and what it buys goes on credit.
+    const onCredit = devMode() && event.shiftKey;
+    if (target.getAttribute('aria-disabled') === 'true' && !onCredit) return;
+    act(target, onCredit);
     // A language choice replaces this view, and the new one has drawn itself already.
     if (!listening.signal.aborted) update(null);
   }, { signal: listening.signal });
 
-  /** @param {HTMLElement} target */
-  function act(target) {
+  /** @param {HTMLElement} target @param {boolean} onCredit  pay for a purchase even without the money */
+  function act(target, onCredit) {
     const { action, kind, option, id } = target.dataset;
     switch (action) {
       case 'pick': {
@@ -115,28 +121,32 @@ export function createView(state, hooks) {
         stepPrice(state, 1);
         break;
       case 'buy-supply':
-        buySupply(state, /** @type {string} */ (id));
+        buySupply(state, /** @type {string} */ (id), onCredit);
         break;
       case 'buy-machine':
-        buyMachine(state, /** @type {string} */ (id));
+        buyMachine(state, /** @type {string} */ (id), onCredit);
         break;
       case 'buy-item':
-        buyItem(state, /** @type {string} */ (kind), /** @type {string} */ (option));
+        buyItem(state, /** @type {string} */ (kind), /** @type {string} */ (option), onCredit);
         break;
       case 'craft-item':
         craftItem(state, /** @type {string} */ (kind), /** @type {string} */ (option));
         break;
       case 'research':
-        research(state);
+        research(state, onCredit);
         break;
       case 'buy-requisition':
-        buyRequisition(state, /** @type {string} */ (id));
+        buyRequisition(state, /** @type {string} */ (id), onCredit);
         break;
       case 'settings':
         openSettings();
         break;
       case 'settings-close':
         el.settings.close();
+        break;
+      case 'dev-mode':
+        hooks.chooseDevMode(el.devMode.checked);
+        showDevMode();
         break;
       case 'language':
         hooks.chooseLanguage(/** @type {string} */ (id));
@@ -156,6 +166,11 @@ export function createView(state, hooks) {
   }
 
   /** Opens the settings at their start, never part-way into a reset. */
+  function showDevMode() {
+    el.devWarning.hidden = !devMode();
+    el.devMode.checked = devMode();
+  }
+
   function openSettings() {
     showResetWarning(false);
     if (!el.settings.open) el.settings.showModal();
@@ -194,7 +209,7 @@ export function createView(state, hooks) {
       benchEntrance = '';
     }
     const blocker = shipBlocker(state);
-    el.ship.disabled = blocker !== null;
+    setDisabled(el.ship, blocker !== null);
     if (!blocker) {
       setText(el.shipLabel, tr(text.shipDuck));
       setText(el.shipPrice, tr(text.sellsFor, { price: duckPrice(state, state.bench) }));
@@ -250,19 +265,19 @@ export function createView(state, hooks) {
     for (const button of [buy, craft]) setAttr(button, 'data-option', option.id);
     const price = itemBatchPrice(option);
     setText(buy, tr(text.buyItems, { n: tuning.itemBatch, price }));
-    buy.disabled = state.funds < price;
+    setDisabled(buy, state.funds < price);
     craft.hidden = !canCraft(state);
     const units = itemBatchUnits(option);
     setText(craft, tr(text.craftItems, { n: tuning.itemBatch, units }));
-    craft.disabled = state.supplies[CRAFT] < units;
+    setDisabled(craft, state.supplies[CRAFT] < units);
   }
 
   function updateShop() {
     setText(el.funds, money(state.funds));
     setText(el.demand, tr(text.perMinute, { n: Math.round(demand(state) * 60) }));
     setText(el.price, money(state.price));
-    el.priceDown.disabled = steppedPrice(state, -1) === null;
-    el.priceUp.disabled = steppedPrice(state, 1) === null;
+    setDisabled(el.priceDown, steppedPrice(state, -1) === null);
+    setDisabled(el.priceUp, steppedPrice(state, 1) === null);
     setText(el.fairPrice, money(stat(state, 'fairPrice')));
     setText(el.sold, count(state.ducksSold));
 
@@ -316,7 +331,7 @@ export function createView(state, hooks) {
       const price = batchPrice(state, supply);
       const button = /** @type {HTMLButtonElement} */ (row.querySelector('button'));
       setText(button, tr(text.buyBatch, { n: supply.batchSize, price }));
-      button.disabled = state.funds < price;
+      setDisabled(button, state.funds < price);
     }
 
     const machines = visibleMachines(state);
@@ -342,7 +357,7 @@ export function createView(state, hooks) {
       setText(/** @type {Element} */ (row.querySelector('[data-effect]')), machineEffect(machine, owned));
       const button = /** @type {HTMLButtonElement} */ (row.querySelector('button'));
       setText(button, tr(text.buyFor, { price: cost }));
-      button.disabled = state.funds < cost;
+      setDisabled(button, state.funds < cost);
     }
   }
 
@@ -365,7 +380,7 @@ export function createView(state, hooks) {
     el.research.hidden = !next;
     if (!next) return;
     setText(el.research, money(next.researchCost));
-    el.research.disabled = state.funds < next.researchCost;
+    setDisabled(el.research, state.funds < next.researchCost);
   }
 
   function updateRequisitions() {
@@ -388,7 +403,7 @@ export function createView(state, hooks) {
     for (const req of open) {
       const button = el.requisitions.querySelector(`[data-requisition="${req.id}"] button`);
       if (!(button instanceof HTMLButtonElement)) throw new Error(`Row for requisition "${req.id}" was not built.`);
-      button.disabled = state.funds < req.cost;
+      setDisabled(button, state.funds < req.cost);
     }
   }
 
@@ -428,6 +443,7 @@ export function createView(state, hooks) {
     listening.abort();
   }
 
+  showDevMode();
   update(null);
   return { update, saved, close, openSettings };
 }
@@ -555,4 +571,14 @@ function setText(node, value) {
 /** @param {Element} node @param {string} name @param {string} value */
 function setAttr(node, name, value) {
   if (node.getAttribute(name) !== value) node.setAttribute(name, value);
+}
+
+/**
+ * Greys a button out, or back in. It is marked rather than disabled, so that it still hears a
+ * click: the click handler is where a greyed-out button is turned away, or in developer mode
+ * pressed anyway.
+ * @param {HTMLButtonElement} button @param {boolean} greyed
+ */
+function setDisabled(button, greyed) {
+  setAttr(button, 'aria-disabled', String(greyed));
 }

@@ -12,6 +12,7 @@
   --good: #14915A;
   --warn: #C2410C;
   --warn-bg: #FFF1E8;
+  --alarm: #D4161C;
   --focus: #2F6FED;
   --masthead: #1E2025;
   --console: #17181C;
@@ -226,7 +227,7 @@ button { font: inherit; }
 }
 
 .option svg { display: block; width: 100%; height: 100%; }
-.option:hover:not(:disabled) { transform: translateY(-2px); border-color: #D6CCB3; }
+.option:hover { transform: translateY(-2px); border-color: #D6CCB3; }
 
 .option.is-selected {
   border-color: var(--ink);
@@ -266,10 +267,10 @@ button { font: inherit; }
   transition: transform .06s ease, box-shadow .06s ease, filter .12s ease;
 }
 
-.ship:hover:not(:disabled) { filter: brightness(1.04); }
-.ship:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--duck-deep); }
+.ship:hover:not([aria-disabled="true"]) { filter: brightness(1.04); }
+.ship:active:not([aria-disabled="true"]) { transform: translateY(3px); box-shadow: 0 1px 0 var(--duck-deep); }
 
-.ship:disabled {
+.ship[aria-disabled="true"] {
   background: #E6E2D8;
   box-shadow: 0 4px 0 #D2CDC1;
   color: var(--muted);
@@ -368,9 +369,9 @@ button { font: inherit; }
   transition: background .12s ease, transform .06s ease;
 }
 
-.price-step:hover:not(:disabled) { background: var(--duck); }
-.price-step:active:not(:disabled) { transform: scale(.94); }
-.price-step:disabled { border-color: var(--line); color: var(--muted); cursor: not-allowed; }
+.price-step:hover:not([aria-disabled="true"]) { background: var(--duck); }
+.price-step:active:not([aria-disabled="true"]) { transform: scale(.94); }
+.price-step[aria-disabled="true"] { border-color: var(--line); color: var(--muted); cursor: not-allowed; }
 
 @keyframes float-up {
   0% { opacity: 0; transform: translateY(8px); }
@@ -504,10 +505,10 @@ button { font: inherit; }
   transition: background .12s ease, transform .06s ease;
 }
 
-.buy:hover:not(:disabled) { background: #363940; }
-.buy:active:not(:disabled) { transform: translateY(1px); }
+.buy:hover:not([aria-disabled="true"]) { background: #363940; }
+.buy:active:not([aria-disabled="true"]) { transform: translateY(1px); }
 
-.buy:disabled {
+.buy[aria-disabled="true"] {
   border-color: var(--line);
   background: transparent;
   color: var(--muted);
@@ -691,6 +692,30 @@ button { font: inherit; }
 .settings-confirm { padding-top: 14px; }
 .settings-confirm h3 { color: var(--warn); }
 .settings-confirm p { padding: 10px 12px; border-radius: 10px; background: var(--warn-bg); color: var(--ink); }
+
+.toggle { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-2); cursor: pointer; }
+.toggle input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--ink); cursor: pointer; }
+
+/* Always in sight while developer mode is on, and never in the way of a click. */
+.dev-warning {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  z-index: 50;
+  margin: 0;
+  padding: 6px 12px;
+  border: 1.5px solid var(--alarm);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--alarm);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: .02em;
+  box-shadow: var(--shadow);
+  pointer-events: none;
+}
+
+.dev-warning[hidden] { display: none; }
 
 .settings-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .quiet { border: 1.5px solid var(--line); background: none; color: var(--ink); }

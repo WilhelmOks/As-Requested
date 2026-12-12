@@ -15,6 +15,15 @@ import { addLog } from './log.js';
 /** @typedef {import('./state.js').GameState} GameState */
 
 /**
+ * Whether a price can be paid: out of the funds, or on credit, which lets them run below zero.
+ * Every purchase asks here.
+ * @param {GameState} state @param {number} price @param {boolean} onCredit
+ */
+function canPay(state, price, onCredit) {
+  return onCredit || state.funds >= price;
+}
+
+/**
  * Puts an option on the bench duck, or takes that kind off with `null`.
  * @param {GameState} state
  * @param {string} kindId
@@ -34,11 +43,11 @@ export function pickStyle(state, kindId, optionId) {
 /**
  * Pays for research, which finds the next pattern there is to find. Which one it will be is not
  * shown until it is found.
- * @param {GameState} state
+ * @param {GameState} state @param {boolean} [onCredit]  pay even what the funds do not hold
  */
-export function research(state) {
+export function research(state, onCredit = false) {
   const next = unfoundPatterns(state)[0];
-  if (!next || state.funds < next.researchCost) return false;
+  if (!next || !canPay(state, next.researchCost, onCredit)) return false;
   state.funds -= next.researchCost;
   state.patterns.push(next.id);
   addLog(state, 'pattern-found', { option: next.id });
@@ -59,11 +68,12 @@ function itemById(kindId, optionId) {
 /**
  * Buys a batch of a found paint, hat or accessory ready-made, into the storeroom.
  * @param {GameState} state @param {string} kindId @param {string} optionId
+ * @param {boolean} [onCredit]  pay even what the funds do not hold
  */
-export function buyItem(state, kindId, optionId) {
+export function buyItem(state, kindId, optionId, onCredit = false) {
   const option = itemById(kindId, optionId);
   const price = itemBatchPrice(option);
-  if (!isKnown(state, option) || state.funds < price) return false;
+  if (!isKnown(state, option) || !canPay(state, price, onCredit)) return false;
   state.funds -= price;
   state.storeroom[option.id] = (state.storeroom[option.id] ?? 0) + tuning.itemBatch;
   return true;
@@ -115,32 +125,35 @@ export function stepPrice(state, direction) {
   return true;
 }
 
-/** Buys one batch of a supply. @param {GameState} state @param {string} supplyId */
-export function buySupply(state, supplyId) {
+/**
+ * Buys one batch of a supply.
+ * @param {GameState} state @param {string} supplyId @param {boolean} [onCredit]  pay even what the funds do not hold
+ */
+export function buySupply(state, supplyId, onCredit = false) {
   const supply = supplyById(supplyId);
   const price = batchPrice(state, supply);
-  if (state.funds < price) return false;
+  if (!canPay(state, price, onCredit)) return false;
   state.funds -= price;
   state.supplies[supply.id] += supply.batchSize;
   return true;
 }
 
-/** @param {GameState} state @param {string} machineId */
-export function buyMachine(state, machineId) {
+/** @param {GameState} state @param {string} machineId @param {boolean} [onCredit]  pay even what the funds do not hold */
+export function buyMachine(state, machineId, onCredit = false) {
   const machine = machines.find(m => m.id === machineId);
   if (!machine) throw new Error(`Unknown machine "${machineId}".`);
   const cost = machineCost(state, machine);
-  if (state.funds < cost) return false;
+  if (!canPay(state, cost, onCredit)) return false;
   state.funds -= cost;
   state.owned[machine.id] = (state.owned[machine.id] ?? 0) + 1;
   return true;
 }
 
-/** @param {GameState} state @param {string} requisitionId */
-export function buyRequisition(state, requisitionId) {
+/** @param {GameState} state @param {string} requisitionId @param {boolean} [onCredit]  pay even what the funds do not hold */
+export function buyRequisition(state, requisitionId, onCredit = false) {
   const req = requisitions.find(r => r.id === requisitionId);
   if (!req) throw new Error(`Unknown requisition "${requisitionId}".`);
-  if (state.requisitions.includes(req.id) || state.funds < req.cost) return false;
+  if (state.requisitions.includes(req.id) || !canPay(state, req.cost, onCredit)) return false;
   state.funds -= req.cost;
   state.requisitions.push(req.id);
   return true;
