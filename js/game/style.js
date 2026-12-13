@@ -53,6 +53,20 @@ export function isPlain(style) {
   return styleKinds.every(kind => style[kind.id] === plain[kind.id]);
 }
 
+/**
+ * Where a style stands in the catalog's order, kind by kind and option by option, with none before
+ * a kind's first option. A plain duck comes first, and two styles share a place only if they look alike.
+ * @param {DuckStyle} style
+ */
+export function catalogPlace(style) {
+  let place = 0;
+  for (const kind of styleKinds) {
+    const id = style[kind.id];
+    place = place * (kind.options.length + 1) + (id ? kind.options.indexOf(optionById(kind.id, id)) + 1 : 0);
+  }
+  return place;
+}
+
 /** What a style adds to a duck's price. @param {DuckStyle} style */
 export function premiumOf(style) {
   return optionsOf(style).reduce((sum, option) => sum + option.premium, 0);

@@ -7,7 +7,6 @@ import { plainStyle } from './style.js';
 
 /**
  * @typedef {object} ShelvedDuck
- * @property {number} number  which duck this was, counting from one
  * @property {import('./style.js').DuckStyle} style
  */
 

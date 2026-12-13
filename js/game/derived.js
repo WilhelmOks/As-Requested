@@ -6,7 +6,7 @@ import { requisitions } from '../data/requisitions.js';
 import { supplies, VINYL } from '../data/supplies.js';
 import { materials } from '../data/materials.js';
 import { styleKinds } from '../data/styles.js';
-import { itemsOf, plainStyle, premiumOf } from './style.js';
+import { catalogPlace, itemsOf, plainStyle, premiumOf } from './style.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
 
@@ -132,6 +132,24 @@ export function isStuck(state) {
   return state.supplies[VINYL] < tuning.vinylPerDuck
     && state.stockPlain === 0 && state.stockStyled.length === 0
     && state.funds < batchPrice(state, supplyById(VINYL));
+}
+
+/**
+ * The ducks waiting in the shop, one entry for each look with how many wear it, in the catalog's order.
+ * @param {GameState} state
+ * @returns {{ place: number, style: import('./style.js').DuckStyle, n: number }[]}
+ */
+export function shopStock(state) {
+  /** @type {Map<number, { style: import('./style.js').DuckStyle, n: number }>} */
+  const byPlace = new Map();
+  if (state.stockPlain > 0) byPlace.set(catalogPlace(plainStyle()), { style: plainStyle(), n: state.stockPlain });
+  for (const duck of state.stockStyled) {
+    const place = catalogPlace(duck.style);
+    const entry = byPlace.get(place);
+    if (entry) entry.n += 1;
+    else byPlace.set(place, { style: duck.style, n: 1 });
+  }
+  return [...byPlace].sort(([a], [b]) => a - b).map(([place, entry]) => ({ place, ...entry }));
 }
 
 /** @typedef {import('../data/materials.js').Material} Material */

@@ -24,5 +24,5 @@ export function produceDuck(state, style, free = false) {
   }
   state.ducksMade += 1;
   if (isPlain(style)) state.stockPlain += 1;
-  else state.stockStyled.push({ number: state.ducksMade, style: { ...style } });
+  else state.stockStyled.push({ style: { ...style } });
 }

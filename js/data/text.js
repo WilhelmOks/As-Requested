@@ -42,10 +42,6 @@ export const text = {
 
   // Workbench
   benchTitle: { en: 'Workbench', de: 'Werkbank' },
-  duckNumber: {
-    en: (/** @type {{ n: number }} */ { n }) => `Duck #${count(n)}`,
-    de: (/** @type {{ n: number }} */ { n }) => `Ente Nr. ${count(n)}`,
-  },
   shipDuck: { en: 'Ship duck', de: 'Ente ausliefern' },
   sellsFor: {
     en: (/** @type {{ price: number }} */ { price }) => `sells for ${money(price)}`,
@@ -96,13 +92,7 @@ export const text = {
   },
   fairPrice: { en: 'Fair price', de: 'Fairer Preis' },
   sold: { en: 'Sold', de: 'Verkauft' },
-  shelfEmpty: { en: 'No styled ducks waiting', de: 'Keine gestalteten Enten im Regal' },
-  plainInStock: {
-    en: (/** @type {{ n: number, number: string }} */ { n, number }) =>
-      `${number} plain ${n === 1 ? 'duck' : 'ducks'} in stock`,
-    de: (/** @type {{ n: number, number: string }} */ { n, number }) =>
-      `${number} ${n === 1 ? 'einfache Ente' : 'einfache Enten'} auf Lager`,
-  },
+  shelfEmpty: { en: 'No ducks waiting', de: 'Keine Enten im Regal' },
 
   // Supplies and machines
   suppliesTitle: { en: 'Supplies', de: 'Rohstoffe' },

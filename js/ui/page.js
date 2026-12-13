@@ -89,8 +89,8 @@ export const pageMarkup = `
         </dl>
         <div class="shelf">
           <div class="shelf-row" id="shelf"></div>
+          <p class="shelf-empty" id="shelf-empty" data-text="shelfEmpty"></p>
           <div class="shelf-plank"></div>
-          <div class="crate" id="crate"></div>
         </div>
       </section>
     </div>

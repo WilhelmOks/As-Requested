@@ -13,7 +13,7 @@ import {
 import {
   batchPrice, boughtRequisitions, canMake, demand, duckNeeds, duckPrice, hasChoice, hasFlag, hasFor, hasParts, inStoreroom, isKnown, isRunning, level,
   machineCost, materialById, materialsInUse, needOnHand, onHand, openRequisitions, partById,
-  partOnHand, pressesIdle, resaleValue, shipBlocker, stat,
+  partOnHand, pressesIdle, resaleValue, shipBlocker, shopStock, stat,
   statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPatterns, visibleMachines,
 } from '../game/derived.js';
 import { isItem, kindById, kindOf, optionById, optionsOf, plainStyle } from '../game/style.js';
@@ -24,9 +24,6 @@ import { DEV_PASSPHRASE, devMode, devModeSwitchShown, findDevMode } from '../dev
 import { duckSvg } from './duck-art.js';
 import { pageMarkup } from './page.js';
 import { chooseOneOpen, foldOrOpen } from './folding.js';
-
-/** Styled ducks drawn on the shelf; the rest are counted beside them. */
-const SHELF_SLOTS = 8;
 
 /** @typedef {import('../game/state.js').GameState} GameState */
 /** @typedef {import('../game/sim.js').TickReport} TickReport */
@@ -67,7 +64,7 @@ export function createView(state, hooks, folding) {
     fairPrice: byId('fair-price'),
     sold: byId('sold'),
     shelf: byId('shelf'),
-    crate: byId('crate'),
+    shelfEmpty: byId('shelf-empty'),
     supplies: byId('supplies'),
     machinesCard: byId('machines-card'),
     machines: byId('machines'),
@@ -91,8 +88,6 @@ export function createView(state, hooks, folding) {
   };
 
   el.taskQuote.textContent = tr(text.quote, { s: tr(text.task) });
-  el.crate.innerHTML = `${duckSvg(plainStyle())}<span></span>`;
-  const crateCount = /** @type {HTMLElement} */ (el.crate.querySelector('span'));
   buildPickers(el.pickers);
   el.languages.innerHTML = languages.map(lang => `
     <button type="button" class="language" data-action="language" data-id="${lang.id}" lang="${lang.id}"
@@ -466,29 +461,39 @@ export function createView(state, hooks, folding) {
     setDisabled(el.priceUp, steppedPrice(state, 1) === null);
     setText(el.fairPrice, money(stat(state, 'fairPrice')));
     setText(el.sold, count(state.ducksSold));
-
-    const number = `<strong>${count(state.stockPlain)}</strong>`;
-    const inStock = tr(text.plainInStock, { n: state.stockPlain, number });
-    if (crateCount.innerHTML !== inStock) crateCount.innerHTML = inStock;
-
-    // The shelf's ducks are rebuilt only when the shelf changes; their titles name the price.
-    const first = state.stockStyled[0]?.number ?? 0;
-    const shelfKey = `${first}/${state.stockStyled.length}/${state.price}`;
-    if (shelfKey === shown.shelf) return;
-    shown.shelf = shelfKey;
-
-    const onShelf = state.stockStyled.slice(0, SHELF_SLOTS);
-    const extra = state.stockStyled.length - onShelf.length;
-    el.shelf.innerHTML = onShelf.length
-      ? onShelf.map(duck => `<span class="shelf-duck">${duckSvg(duck.style, { title: shelfTitle(duck) })}</span>`).join('') +
-        (extra > 0 ? `<span class="shelf-more">+${count(extra)}</span>` : '')
-      : `<span class="shelf-empty">${tr(text.shelfEmpty)}</span>`;
+    updateShelf();
   }
 
-  /** @param {import('../game/state.js').ShelvedDuck} duck */
-  function shelfTitle(duck) {
-    const parts = optionsOf(duck.style).map(o => tr(o.name)).join(', ');
-    return `${tr(text.duckNumber, { n: duck.number })}: ${parts} · ${money(duckPrice(state, duck.style))}`;
+  /** One duck for each look in stock, with how many wear it; the titles name the price. */
+  function updateShelf() {
+    const stock = shopStock(state);
+    const key = `${stock.map(look => `${look.place}×${look.n}`).join()}/${state.price}`;
+    if (key === shown.shelf) return;
+    shown.shelf = key;
+    el.shelf.hidden = stock.length === 0;
+    el.shelfEmpty.hidden = stock.length > 0;
+
+    // A duck already on the shelf keeps its place and is not drawn again: only a look that
+    // arrives pops in, between the ones around it.
+    const places = new Set(stock.map(look => String(look.place)));
+    for (const slot of /** @type {HTMLElement[]} */ ([...el.shelf.children])) {
+      if (!places.has(/** @type {string} */ (slot.dataset.place))) slot.remove();
+    }
+    let next = /** @type {HTMLElement | null} */ (el.shelf.firstElementChild);
+    for (const look of stock) {
+      let slot = next;
+      if (slot?.dataset.place === String(look.place)) {
+        next = /** @type {HTMLElement | null} */ (slot.nextElementSibling);
+      } else {
+        slot = document.createElement('span');
+        slot.className = 'shelf-slot';
+        slot.dataset.place = String(look.place);
+        slot.innerHTML = `${duckSvg(look.style)}<span class="shelf-count"></span>`;
+        el.shelf.insertBefore(slot, next);
+      }
+      setText(/** @type {Element} */ (slot.querySelector('.shelf-count')), `× ${count(look.n)}`);
+      setAttr(slot, 'title', `${optionsOf(look.style).map(o => tr(o.name)).join(', ')} · ${money(duckPrice(state, look.style))}`);
+    }
   }
 
   function updateSupplies() {

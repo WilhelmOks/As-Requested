@@ -8,7 +8,7 @@ import {
 } from '../js/game/actions.js';
 import {
   batchPrice, demand, duckPrice, hasChoice, inStoreroom, isKnown, itemCost, machineCost, madeFrom, makeCost, materialById,
-  materialsInUse, onHand, outputRate, suppliesInUse, supplyById, unfoundPatterns,
+  materialsInUse, onHand, outputRate, shopStock, suppliesInUse, supplyById, unfoundPatterns,
 } from '../js/game/derived.js';
 import { isItem, plainStyle } from '../js/game/style.js';
 import { styleKinds } from '../js/data/styles.js';
@@ -101,6 +101,30 @@ test('the next duck on the bench keeps the style of the one just made', () => {
   // Restyling the bench leaves the duck already made as it was.
   pickStyle(state, 'hat', null);
   assert.equal(state.stockStyled[0].style.hat, hat);
+});
+
+test('the shop lists each look once, with how many wear it, the plain duck first', () => {
+  const state = createState();
+  assert.deepEqual(shopStock(state), []);
+  const hat = stocked(state, 'hat').id;
+  const tie = stocked(state, 'accessory').id;
+  // Shipped out of order, so the shop's order is its own: a hat, a plain duck, a tie, a hat, two plain.
+  const ship = look => {
+    for (const kind of styleKinds) pickStyle(state, kind.id, { ...plainStyle(), ...look }[kind.id]);
+    assert.ok(shipDuck(state));
+  };
+  ship({ hat });
+  ship({});
+  ship({ accessory: tie });
+  ship({ hat });
+  ship({});
+  ship({});
+  const plain = plainStyle();
+  assert.deepEqual(shopStock(state).map(look => [look.style, look.n]), [
+    [plain, 3],
+    [{ ...plain, accessory: tie }, 1],
+    [{ ...plain, hat }, 2],
+  ]);
 });
 
 test('buyers take styled ducks before plain ones', () => {
