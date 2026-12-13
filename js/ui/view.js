@@ -534,7 +534,7 @@ export function createView(state, hooks, folding) {
           </div>
           <button type="button" class="buy" data-action="buy-supply" data-id="${s.id}"></button>
           <div class="row-foot" data-foot hidden>
-            <label class="toggle" data-reorder hidden>
+            <label class="toggle" data-reorder title="${tr(text.reorderHint)}" hidden>
               <input type="checkbox" data-action="switch-reorder" data-id="${s.id}"> <span>${tr(text.reorderSwitch)}</span>
             </label>
             <span class="row-note" data-note></span>
