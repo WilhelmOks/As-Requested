@@ -97,6 +97,8 @@ export const text = {
     de: (/** @type {{ price: number }} */ { price }) => `Verkaufen · ${money(price)}`,
   },
   dismantle: { en: 'Dismantle', de: 'Zerlegen' },
+  researchedSoFar: { en: 'Researched so far', de: 'Bisher erforscht' },
+  requisitionedSoFar: { en: 'Requisitioned so far', de: 'Bisher angefordert' },
   machineOn: { en: 'On', de: 'An' },
   machineOff: { en: 'switched off', de: 'ausgeschaltet' },
   picksAtRandom: { en: 'dresses each at random', de: 'kleidet jede zufällig ein' },

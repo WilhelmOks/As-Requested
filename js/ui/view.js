@@ -11,7 +11,7 @@ import {
   stepPrice, switchMachine,
 } from '../game/actions.js';
 import {
-  batchPrice, canMake, demand, duckNeeds, duckPrice, hasChoice, hasFlag, hasFor, hasParts, inStoreroom, isKnown, isRunning, level,
+  batchPrice, boughtRequisitions, canMake, demand, duckNeeds, duckPrice, hasChoice, hasFlag, hasFor, hasParts, inStoreroom, isKnown, isRunning, level,
   machineCost, materialById, materialsInUse, needOnHand, onHand, openRequisitions, partById,
   partOnHand, pressesIdle, resaleValue, shipBlocker, stat,
   statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPatterns, visibleMachines,
@@ -85,6 +85,9 @@ export function createView(state, hooks, folding) {
     settingsMain: byId('settings-main'),
     settingsConfirm: byId('settings-confirm'),
     resetCancel: byId('reset-cancel'),
+    done: /** @type {HTMLDialogElement} */ (byId('done')),
+    doneTitle: byId('done-title'),
+    doneList: byId('done-list'),
   };
 
   el.taskQuote.textContent = tr(text.quote, { s: tr(text.task) });
@@ -115,6 +118,21 @@ export function createView(state, hooks, folding) {
    * @property {(cost: number) => string} label  the buy button's text, for a machine with a price
    */
   /** @type {Record<import('../data/machines.js').Machine['card'], MachineCard>} */
+  /**
+   * A card's view of what has been done in it: the button that opens it, what it is called, and
+   * what it lists.
+   * @typedef {object} DoneView
+   * @property {HTMLElement} button
+   * @property {import('../lang.js').Localized} title
+   * @property {() => DoneEntry[]} entries
+   */
+  /** @typedef {{ name: string, text: string, effect: string }} DoneEntry */
+  /** @type {Record<string, DoneView>} */
+  const doneViews = {
+    research: { button: byId('research-done'), title: text.researchedSoFar, entries: researched },
+    requisitions: { button: byId('requisitions-done'), title: text.requisitionedSoFar, entries: () => doneIn('requisitions') },
+  };
+
   const machineCards = {
     machines: {
       container: el.machines,
@@ -236,6 +254,12 @@ export function createView(state, hooks, folding) {
       case 'settings-close':
         el.settings.close();
         break;
+      case 'done':
+        openDone(/** @type {string} */ (id));
+        break;
+      case 'done-close':
+        el.done.close();
+        break;
       case 'dev-mode':
         hooks.chooseDevMode(el.devMode.checked);
         showDevMode();
@@ -284,6 +308,42 @@ export function createView(state, hooks, folding) {
     el.oneOpen.checked = folding.oneOpen;
   }
 
+  /** Opens the view of what has been done in a card. @param {string} card */
+  function openDone(card) {
+    const view = doneViews[card];
+    if (!view) throw new Error(`Card "${card}" has no view of what has been done in it.`);
+    setText(el.doneTitle, tr(view.title));
+    el.doneList.innerHTML = view.entries().map(entry => `
+      <li class="req">
+        <div class="req-main">
+          <div class="req-name">${entry.name}</div>
+          <div class="req-text">${entry.text}</div>
+          ${entry.effect ? `<div class="req-effect">${entry.effect}</div>` : ''}
+        </div>
+      </li>`).join('');
+    el.done.showModal();
+  }
+
+  /** What research has done: the patterns it found, kind by kind, then what was bought in its card. @returns {DoneEntry[]} */
+  function researched() {
+    const found = styleKinds.flatMap(kind => {
+      const options = kind.options.filter(option => state.patterns.includes(option.id));
+      return options.length ? [{ name: tr(kind.label), text: list(options.map(option => tr(option.name))), effect: '' }] : [];
+    });
+    return [...found, ...doneIn('research')];
+  }
+
+  /** The machines owned and the requisitions bought that a card offers. @param {string} card @returns {DoneEntry[]} */
+  function doneIn(card) {
+    const owned = visibleMachines(state).filter(m => m.card === card && level(state, m.id) > 0).map(m => ({
+      name: `${tr(m.name)} × ${count(level(state, m.id))}`, text: tr(m.text), effect: machineEffect(m, level(state, m.id)),
+    }));
+    const bought = boughtRequisitions(state).filter(r => r.card === card).map(r => ({
+      name: tr(r.name), text: tr(r.text), effect: r.effects ? r.effects.map(effectLine).join(' · ') : '',
+    }));
+    return [...owned, ...bought];
+  }
+
   /** Decided as the settings open and when the passphrase is typed, never by the switch itself, which would hide it under the click. */
   function showDevModeSwitch() {
     el.devModeSetting.hidden = !devModeSwitchShown();
@@ -321,6 +381,7 @@ export function createView(state, hooks, folding) {
     updateMaterials();
     updateResearch();
     updateRequisitions();
+    for (const view of Object.values(doneViews)) view.button.hidden = view.entries().length === 0;
     updateLog();
   }
 

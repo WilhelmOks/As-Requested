@@ -299,6 +299,11 @@ export function visibleMachines(state) {
   return machines.filter(machine => machine.reveal(state));
 }
 
+/** Requisitions already bought, in the order the catalog lists them. @param {GameState} state */
+export function boughtRequisitions(state) {
+  return requisitions.filter(req => state.requisitions.includes(req.id));
+}
+
 /** Requisitions on offer: revealed and not yet bought. @param {GameState} state */
 export function openRequisitions(state) {
   return requisitions.filter(req => !state.requisitions.includes(req.id) && req.reveal(state));

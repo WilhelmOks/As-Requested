@@ -126,11 +126,13 @@ export const pageMarkup = `
         </div>
         <ul class="req-list research-list" id="research-machines" hidden></ul>
         <ul class="req-list research-list" id="research-reqs" hidden></ul>
+        <button type="button" class="done-open" id="research-done" data-action="done" data-id="research" data-text="researchedSoFar" hidden></button>
       </section>
 
       <section class="card requisitions" data-card="requisitions" aria-labelledby="requisitions-title">
         ${head('requisitions', 'requisitionsTitle')}
         <ul class="req-list" id="requisitions"></ul>
+        <button type="button" class="done-open" id="requisitions-done" data-action="done" data-id="requisitions" data-text="requisitionedSoFar" hidden></button>
       </section>
 
       <section class="card console" data-card="log" aria-labelledby="log-title">
@@ -144,12 +146,12 @@ export const pageMarkup = `
     <span class="save-status" id="save-status" data-text="saveAuto"></span>
   </footer>
 
-  <dialog class="settings" id="settings" aria-labelledby="settings-title">
-    <header class="settings-head">
+  <dialog class="sheet" id="settings" aria-labelledby="settings-title">
+    <header class="sheet-head">
       <h2 id="settings-title" data-text="settings"></h2>
-      <button type="button" class="settings-close" data-action="settings-close" data-label="close">×</button>
+      <button type="button" class="sheet-close" data-action="settings-close" data-label="close">×</button>
     </header>
-    <div class="settings-body" id="settings-main">
+    <div class="sheet-body" id="settings-main">
       <section class="setting">
         <h3 data-text="language"></h3>
         <div class="languages" id="languages" role="group" data-label="language"></div>
@@ -174,7 +176,7 @@ export const pageMarkup = `
         <button type="button" class="quiet-danger" data-action="reset-ask" data-text="resetAsk"></button>
       </section>
     </div>
-    <div class="settings-body settings-confirm" id="settings-confirm" hidden>
+    <div class="sheet-body settings-confirm" id="settings-confirm" hidden>
       <h3 id="reset-confirm-title" data-text="resetConfirmTitle"></h3>
       <p id="reset-warning" data-text="resetWarning"></p>
       <div class="settings-actions">
@@ -182,6 +184,16 @@ export const pageMarkup = `
           aria-describedby="reset-confirm-title reset-warning"></button>
         <button type="button" class="danger" data-action="reset" data-text="resetConfirm"></button>
       </div>
+    </div>
+  </dialog>
+
+  <dialog class="sheet" id="done" aria-labelledby="done-title">
+    <header class="sheet-head">
+      <h2 id="done-title"></h2>
+      <button type="button" class="sheet-close" data-action="done-close" data-label="close">×</button>
+    </header>
+    <div class="sheet-body">
+      <ul class="req-list" id="done-list"></ul>
     </div>
   </dialog>
 `;
