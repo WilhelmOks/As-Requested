@@ -394,21 +394,22 @@ test('a standing vinyl order keeps presses running on what the ducks earn', () =
   advance(state, 600);
   assert.ok(state.ducksMade > 100, `only ${state.ducksMade} ducks made`);
   // With ducks to sell the team never steps in, so every batch was paid for by sales.
-  assert.ok(!state.log.some(entry => entry.id === 'vinyl-grant'));
+  assert.ok(!state.log.some(entry => entry.id === 'vinyl-gift'));
 });
 
-test('with no vinyl, no duck to sell and not the money for a batch, the evaluation team pays for one', () => {
+test('with no vinyl, no duck to sell and not the money for a batch, the evaluation team hands over a batch of vinyl', () => {
   const state = createState();
   state.supplies[VINYL] = 0;
   state.funds = 3;
-  const price = batchPrice(state, supplyById(VINYL));
   advance(state, tuning.tickSeconds);
-  assert.equal(state.funds, price);
-  assert.ok(buySupply(state, VINYL), 'the money buys a batch');
+  const batch = supplyById(VINYL).batchSize;
+  assert.equal(state.supplies[VINYL], batch);
+  assert.equal(state.funds, 3, 'no money that could be spent on something else');
+  assert.ok(shipDuck(state), 'ducks can be made again');
 
-  const grants = state.log.filter(entry => entry.id === 'vinyl-grant');
-  assert.equal(grants.length, 1);
-  assert.deepEqual(grants[0].params, { amount: price - 3 });
+  const gifts = state.log.filter(entry => entry.id === 'vinyl-gift');
+  assert.equal(gifts.length, 1);
+  assert.deepEqual(gifts[0].params, { amount: batch });
 });
 
 test('there is no help while there is vinyl for a duck, a duck in the shop, or the money for a batch', () => {
@@ -424,16 +425,16 @@ test('there is no help while there is vinyl for a duck, a duck in the shop, or t
   withMoney.supplies[VINYL] = 0;
   withMoney.funds = batchPrice(withMoney, supplyById(VINYL));
   for (const state of [withVinyl, withDucks, withMoney]) {
-    const funds = state.funds;
+    const vinyl = state.supplies[VINYL];
     advance(state, 60);
-    assert.equal(state.funds, funds);
-    assert.ok(!state.log.some(entry => entry.id === 'vinyl-grant'));
+    assert.equal(state.supplies[VINYL], vinyl);
+    assert.ok(!state.log.some(entry => entry.id === 'vinyl-gift'));
   }
 });
 
 test('ducks that never sell do not earn vinyl from the team', () => {
-  // Presses on a standing order, and a price nobody pays: the team pays for one batch, then the
-  // unsold ducks in the shop keep it from paying again.
+  // Presses on a standing order, and a price nobody pays: the team hands over one batch, then the
+  // unsold ducks in the shop keep it from handing over another.
   const state = createState();
   state.funds = 1e6;
   for (let i = 0; i < 4; i++) buyMachine(state, 'press');
@@ -442,7 +443,7 @@ test('ducks that never sell do not earn vinyl from the team', () => {
   state.supplies[VINYL] = 0;
   state.price = 1e9;
   advance(state, 600);
-  assert.equal(state.log.filter(entry => entry.id === 'vinyl-grant').length, 1);
+  assert.equal(state.log.filter(entry => entry.id === 'vinyl-gift').length, 1);
   assert.equal(state.ducksMade, supplyById(VINYL).batchSize / tuning.vinylPerDuck);
 });
 

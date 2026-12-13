@@ -7,7 +7,7 @@ import { tuning } from './tuning.js';
 import { styleKinds } from './styles.js';
 import { VINYL } from './supplies.js';
 import { text } from './text.js';
-import { count, money } from '../format.js';
+import { count } from '../format.js';
 import { tr } from '../lang.js';
 
 /**
@@ -64,10 +64,10 @@ export const messages = [
     },
   },
   {
-    id: 'vinyl-grant',
+    id: 'vinyl-gift',
     text: {
-      en: (/** @type {{ amount: number }} */ { amount }) => `Out of vinyl, ducks and money. The evaluation team chips in ${money(amount)} for a batch of vinyl. The test protocol now reads: “Cannot be trusted with money.”`,
-      de: (/** @type {{ amount: number }} */ { amount }) => `Kein Vinyl, keine Enten und kein Geld mehr. Das Evaluationsteam schießt ${money(amount)} für ein Päckchen Vinyl zu. Im Testprotokoll steht jetzt: „Kann nicht mit Geld umgehen.“`,
+      en: (/** @type {{ amount: number }} */ { amount }) => `Out of vinyl, ducks and money. The evaluation team hands over ${count(amount)} vinyl. The test protocol now reads: “Cannot be trusted with money.”`,
+      de: (/** @type {{ amount: number }} */ { amount }) => `Kein Vinyl, keine Enten und kein Geld mehr. Das Evaluationsteam spendiert ${count(amount)} Vinyl. Im Testprotokoll steht jetzt: „Kann nicht mit Geld umgehen.“`,
     },
   },
   {
