@@ -307,7 +307,7 @@ test('a free purchase is made without the money, and costs nothing even when the
   assert.equal(rich.funds, 1e6, 'cost nothing with the money there');
 });
 
-test('free or on credit, an action that is not allowed is still not done', () => {
+test('free, an action that is not allowed is still not done', () => {
   const state = createState();
   const unfound = unfoundPatterns(state)[0];
   const kind = styleKinds.find(k => k.options.includes(unfound));
@@ -318,7 +318,7 @@ test('free or on credit, an action that is not allowed is still not done', () =>
   assert.equal(buyRequisition(state, 'workshop', true), false, 'a requisition already bought');
 });
 
-test('on credit a duck is made without its vinyl or stock, and both run below zero', () => {
+test('free, a duck is made without its vinyl or stock, and uses neither', () => {
   const state = createState();
   const red = styleKinds.find(k => k.id === 'colour').options.find(isItem);
   state.patterns.push(red.id);
@@ -326,42 +326,31 @@ test('on credit a duck is made without its vinyl or stock, and both run below ze
   state.supplies[VINYL] = 0;
   assert.equal(shipDuck(state), false);
   assert.ok(shipDuck(state, true));
-  assert.equal(state.supplies[VINYL], -tuning.vinylPerDuck);
-  assert.equal(inStoreroom(state, red), -1);
+  assert.equal(state.supplies[VINYL], 0);
+  assert.equal(inStoreroom(state, red), 0);
   assert.equal(state.stockStyled.length, 1);
-
-  state.supplies[VINYL] = tuning.vinylPerDuck;
-  assert.equal(shipDuck(state), false, 'paint owed is not paint on hand');
 });
 
-test('on credit crafting uses materials there are not, and making uses supplies there are not', () => {
+test('free, crafting and making use nothing up, with or without it there', () => {
   const state = createState();
   const hat = styleKinds.find(k => k.id === 'hat').options.find(isItem);
   state.patterns.push(hat.id);
   assert.equal(craftItem(state, 'hat', hat.id), false);
   assert.ok(craftItem(state, 'hat', hat.id, true));
-  for (const [id, amount] of Object.entries(hat.recipe.uses)) assert.equal(onHand(state, materialById(id)), -amount);
   assert.equal(inStoreroom(state, hat), hat.recipe.makes);
+  buyFor(state, hat.recipe);
+  assert.ok(craftItem(state, 'hat', hat.id, true));
+  assert.equal(inStoreroom(state, hat), 2 * hat.recipe.makes);
+  for (const [id, amount] of Object.entries(hat.recipe.uses)) assert.equal(onHand(state, materialById(id)), amount, `${id} kept`);
 
   const material = materialById(Object.keys(hat.recipe.uses)[0]);
   state.funds = 1e6;
   assert.ok(buyRequisition(state, 'workshop'));
   assert.equal(makeMaterial(state, material.id), false);
-  const owed = onHand(state, material);
+  const before = onHand(state, material);
   assert.ok(makeMaterial(state, material.id, true));
-  for (const [id, amount] of Object.entries(material.made.uses)) assert.equal(state.supplies[id], -amount);
-  assert.equal(onHand(state, material), owed + material.made.makes);
-});
-
-test('presses make nothing while vinyl is owed', () => {
-  const state = createState();
-  state.funds = 1e6;
-  buyMachine(state, 'press');
-  state.funds = 0;
-  state.supplies[VINYL] = -5;
-  advance(state, 60);
-  assert.equal(state.ducksMade, 0);
-  assert.equal(state.supplies[VINYL], -5);
+  for (const id of Object.keys(material.made.uses)) assert.equal(state.supplies[id], 0, `${id} kept`);
+  assert.equal(onHand(state, material), before + material.made.makes);
 });
 
 test('presses turn vinyl into ducks, and stop when it runs out', () => {

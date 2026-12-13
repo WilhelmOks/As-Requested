@@ -175,8 +175,8 @@ export const text = {
   resetTitle: { en: 'Start over', de: 'Neu anfangen' },
   devModeTitle: { en: 'Developer mode', de: 'Entwicklermodus' },
   devModeText: {
-    en: 'Shift+click presses greyed-out buttons too. What it buys costs nothing; material missing for crafting or shipping goes on credit and runs below zero.',
-    de: 'Mit Umschalt+Klick lassen sich auch ausgegraute Buttons drücken. Was man so kauft, kostet nichts; fehlendes Material fürs Basteln oder Ausliefern geht auf Kredit und läuft unter null.',
+    en: 'Shift+click presses greyed-out buttons too, for free: it costs no money and uses up no material.',
+    de: 'Mit Umschalt+Klick lassen sich auch ausgegraute Buttons drücken, und zwar gratis: Es kostet kein Geld und verbraucht kein Material.',
   },
   devWarning: {
     en: 'DEV MODE · Shift+click presses greyed-out buttons',

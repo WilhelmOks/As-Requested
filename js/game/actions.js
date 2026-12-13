@@ -26,6 +26,18 @@ function pay(state, price, free) {
 }
 
 /**
+ * Takes what a recipe uses out of a stock if it holds it, and says whether the making goes ahead;
+ * a free one takes nothing. Like `pay`, ask it last.
+ * @param {Record<string, number>} stock @param {import('../data/materials.js').Recipe} recipe @param {boolean} free
+ */
+function use(stock, recipe, free) {
+  if (free) return true;
+  if (!hasFor(stock, recipe)) return false;
+  for (const [id, amount] of Object.entries(recipe.uses)) stock[id] -= amount;
+  return true;
+}
+
+/**
  * Puts an option on the bench duck, or takes that kind off with `null`.
  * @param {GameState} state
  * @param {string} kindId
@@ -70,13 +82,12 @@ function itemById(kindId, optionId) {
  * Crafts one go of a found paint, hat or accessory from the materials its recipe uses, into the
  * storeroom.
  * @param {GameState} state @param {string} kindId @param {string} optionId
- * @param {boolean} [onCredit]  use even the materials there are not
+ * @param {boolean} [free]  use no materials
  */
-export function craftItem(state, kindId, optionId, onCredit = false) {
+export function craftItem(state, kindId, optionId, free = false) {
   const option = itemById(kindId, optionId);
   const recipe = /** @type {import('../data/materials.js').Recipe} */ (option.recipe);
-  if (!isKnown(state, option) || !(onCredit || hasFor(state.materials, recipe))) return false;
-  take(state.materials, recipe);
+  if (!isKnown(state, option) || !use(state.materials, recipe, free)) return false;
   state.storeroom[option.id] = inStoreroom(state, option) + recipe.makes;
   return true;
 }
@@ -94,31 +105,27 @@ export function buyMaterial(state, materialId, free = false) {
 
 /**
  * Makes one go of a material from raw supplies; only once the workshop that uses them is set up.
- * @param {GameState} state @param {string} materialId @param {boolean} [onCredit]  use even the supplies there are not
+ * @param {GameState} state @param {string} materialId @param {boolean} [free]  use no supplies
  */
-export function makeMaterial(state, materialId, onCredit = false) {
+export function makeMaterial(state, materialId, free = false) {
   const material = materialById(materialId);
-  if (!canMake(state, material) || !(onCredit || hasFor(state.supplies, material.made))) return false;
-  take(state.supplies, material.made);
+  if (!canMake(state, material) || !use(state.supplies, material.made, free)) return false;
   state.materials[material.id] = onHand(state, material) + material.made.makes;
   return true;
-}
-
-/** Takes what a recipe uses out of a stock, below zero where it is short. @param {Record<string, number>} stock @param {import('../data/materials.js').Recipe} recipe */
-function take(stock, recipe) {
-  for (const [id, amount] of Object.entries(recipe.uses)) stock[id] = (stock[id] ?? 0) - amount;
 }
 
 /**
  * Finishes the bench duck from its vinyl and, out of the storeroom, what it wears, and puts it
  * up for sale; the next one on the bench is styled the same way.
- * @param {GameState} state @param {boolean} [onCredit]  use even the vinyl and stock there are not
+ * @param {GameState} state @param {boolean} [free]  use no vinyl and nothing from the storeroom
  */
-export function shipDuck(state, onCredit = false) {
-  if (shipBlocker(state) && !onCredit) return false;
-  for (const need of duckNeeds(state.bench)) {
-    if ('supply' in need) state.supplies[need.supply.id] -= need.n;
-    else state.storeroom[need.item.id] = inStoreroom(state, need.item) - need.n;
+export function shipDuck(state, free = false) {
+  if (!free) {
+    if (shipBlocker(state)) return false;
+    for (const need of duckNeeds(state.bench)) {
+      if ('supply' in need) state.supplies[need.supply.id] -= need.n;
+      else state.storeroom[need.item.id] -= need.n;
+    }
   }
   state.ducksMade += 1;
   if (isPlain(state.bench)) {
