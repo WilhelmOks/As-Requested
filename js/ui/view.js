@@ -13,7 +13,7 @@ import {
 import {
   batchPrice, boughtRequisitions, canMake, demand, dressingWaitsFor, duckNeeds, duckPrice, hasChoice, hasFlag, hasFor, inStoreroom, isKnown, isRunning, level,
   machineCost, makingWaits, materialById, materialsInUse, needOnHand, onHand, openRequisitions,
-  pressesIdle, resaleValue, shipBlocker, shopStock, stat,
+  hasPresses, pressesIdle, resaleValue, shipBlocker, shopStock, stat,
   statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPatterns, visibleMachines,
 } from '../game/derived.js';
 import { isItem, kindById, kindOf, optionById, optionsOf, plainStyle } from '../game/style.js';
@@ -528,9 +528,9 @@ export function createView(state, hooks, folding) {
         <div class="row" data-supply="${s.id}">
           <div class="row-main">
             <div class="row-title">${tr(s.name)} <span class="row-level" data-amount></span></div>
-            <div class="row-text" data-note></div>
           </div>
           <button type="button" class="buy" data-action="buy-supply" data-id="${s.id}"></button>
+          <div class="row-foot" data-foot hidden><span class="row-note" data-note></span></div>
         </div>`).join('');
     }
     for (const supply of supplies) {
@@ -542,8 +542,12 @@ export function createView(state, hooks, folding) {
       const ordered = hasFlag(state, vinyl ? 'autoVinyl' : 'autoSupplies');
       row.classList.toggle('is-warning', idle);
       setText(/** @type {Element} */ (row.querySelector('[data-amount]')), count(state.supplies[supply.id]));
-      setText(/** @type {Element} */ (row.querySelector('[data-note]')),
-        idle ? tr(text.pressesIdle) : ordered ? tr(vinyl ? text.standingOrder : text.supplyOrder) : '');
+      // The foot is there while its note can show, so the warning coming and going never moves the
+      // page: for vinyl while there are presses to stand idle, and once a standing order reorders it.
+      const foot = /** @type {HTMLElement} */ (row.querySelector('[data-foot]'));
+      foot.hidden = !(ordered || (vinyl && hasPresses(state)));
+      setText(/** @type {Element} */ (foot.querySelector('[data-note]')),
+        idle ? tr(text.pressesIdle) : ordered ? tr(text.reordered) : '');
       const price = batchPrice(state, supply);
       const button = /** @type {HTMLButtonElement} */ (row.querySelector('button'));
       setText(button, tr(text.buyBatch, { n: supply.batchSize, price }));
@@ -779,7 +783,7 @@ function footMarkup(machine) {
     <label class="toggle">
       <input type="checkbox" data-action="switch-machine" data-id="${machine.id}"> <span>${tr(text.machineOn)}</span>
     </label>
-    <span class="row-note" data-note></span>
+    <span class="row-note is-warning" data-note></span>
   </div>`;
 }
 

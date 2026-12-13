@@ -116,17 +116,10 @@ export const text = {
     en: (/** @type {{ n: number, price: number }} */ { n, price }) => `Buy ${count(n)} · ${money(price)}`,
     de: (/** @type {{ n: number, price: number }} */ { n, price }) => `${count(n)} kaufen · ${money(price)}`,
   },
-  pressesIdle: { en: 'Presses idle: no vinyl to mould.', de: 'Pressen stehen still: kein Vinyl zum Formen.' },
+  pressesIdle: { en: 'Presses idle: no vinyl', de: 'Pressen stehen still: kein Vinyl' },
   dressingWaitsDucks: { en: 'Waiting for ducks', de: 'Wartet auf Enten' },
   dressingWaitsExtras: { en: 'Waiting for extras', de: 'Wartet auf Extras' },
-  standingOrder: {
-    en: 'Standing order: reordered automatically when the presses run short.',
-    de: 'Dauerauftrag: wird automatisch nachbestellt, sobald den Pressen das Vinyl ausgeht.',
-  },
-  supplyOrder: {
-    en: 'Standing order: reordered automatically for the material machines.',
-    de: 'Dauerauftrag: wird für die Materialmaschinen automatisch nachbestellt.',
-  },
+  reordered: { en: 'Reordered automatically', de: 'Wird automatisch nachbestellt' },
   buyFor: {
     en: (/** @type {{ price: number }} */ { price }) => `Buy · ${money(price)}`,
     de: (/** @type {{ price: number }} */ { price }) => `Kaufen · ${money(price)}`,

@@ -372,6 +372,11 @@ export function openRequisitions(state) {
   return requisitions.filter(req => !state.requisitions.includes(req.id) && req.reveal(state));
 }
 
+/** Whether there are presses that could stand idle: any owned, switched on or not. @param {GameState} state */
+export function hasPresses(state) {
+  return machines.some(machine => machine.output?.job === 'mould' && level(state, machine.id) > 0);
+}
+
 /**
  * Presses that cannot run: there is output but no vinyl, and nothing will reorder it.
  * @param {GameState} state
