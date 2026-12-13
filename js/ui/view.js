@@ -509,15 +509,29 @@ export function createView(state, hooks, folding) {
     // A duck already on the shelf keeps its place and is not drawn again: only a look that
     // arrives pops in, between the ones around it, and one that sells out fades away at nought.
     const places = new Set(stock.map(look => String(look.place)));
-    const slots = /** @type {HTMLElement[]} */ ([...el.shelf.children]);
+    const slots = /** @type {HTMLElement[]} */ ([...el.shelf.querySelectorAll(':scope > .shelf-slot')]);
     for (const slot of slots) {
       if (places.has(/** @type {string} */ (slot.dataset.id)) || slot.classList.contains('is-leaving')) continue;
       setText(/** @type {Element} */ (slot.querySelector('.shelf-count')), count(0));
       setAttr(slot, 'aria-pressed', 'false');
       slot.classList.remove('is-selected');
+      const { offsetLeft: left, offsetTop: top, offsetWidth: width, offsetHeight: height } = slot;
       slot.classList.add('is-leaving');
       // Where it cannot fade — motion turned down, or the shelf out of sight — it goes at once.
-      if (slot.getAnimations().length === 0) slot.remove();
+      if (slot.getAnimations().length === 0) {
+        slot.remove();
+        continue;
+      }
+      // It fades where it stands: lifted out of the row, with a gap its size keeping its place, so
+      // nothing that arrives or leaves around it meanwhile moves it.
+      const gap = document.createElement('span');
+      gap.className = 'shelf-gap';
+      gap.dataset.id = slot.dataset.id;
+      gap.style.width = `${width}px`;
+      gap.style.height = `${height}px`;
+      slot.before(gap);
+      slot.style.left = `${left}px`;
+      slot.style.top = `${top}px`;
     }
     for (const look of stock) {
       let slot = slots.find(slot => slot.dataset.id === String(look.place) && slot.isConnected);
@@ -531,8 +545,12 @@ export function createView(state, hooks, folding) {
         const after = [...el.shelf.children].find(other => Number(/** @type {HTMLElement} */ (other).dataset.id) > look.place);
         el.shelf.insertBefore(slot, after ?? null);
       }
-      // A look back in stock while it was fading stays.
-      slot.classList.remove('is-leaving');
+      // A look back in stock while it was fading stays, in the place its gap kept.
+      if (slot.classList.contains('is-leaving')) {
+        gapOf(slot).remove();
+        slot.classList.remove('is-leaving');
+        slot.style.left = slot.style.top = '';
+      }
       const picked = look === chosen;
       setText(/** @type {Element} */ (slot.querySelector('.shelf-count')), count(look.n));
       setAttr(slot, 'title', lookLine(look.style));
@@ -550,9 +568,17 @@ export function createView(state, hooks, folding) {
     el.shelfEmpty.hidden = !el.shelf.hidden;
   }
 
+  /** The gap keeping a fading duck's place in the row. @param {HTMLElement} slot */
+  function gapOf(slot) {
+    const gap = el.shelf.querySelector(`:scope > .shelf-gap[data-id="${slot.dataset.id}"]`);
+    if (!gap) throw new Error(`The fading look ${slot.dataset.id} has no gap keeping its place on the shelf.`);
+    return gap;
+  }
+
   el.shelf.addEventListener('animationend', event => {
     const slot = /** @type {HTMLElement} */ (event.target);
     if (!slot.classList.contains('is-leaving')) return;
+    gapOf(slot).remove();
     slot.remove();
     showShelfOrEmpty();
   }, { signal: listening.signal });
