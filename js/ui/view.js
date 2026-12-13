@@ -488,10 +488,10 @@ export function createView(state, hooks, folding) {
         slot = document.createElement('span');
         slot.className = 'shelf-slot';
         slot.dataset.place = String(look.place);
-        slot.innerHTML = `${duckSvg(look.style)}<span class="shelf-count"></span>`;
+        slot.innerHTML = `<span class="shelf-count"></span>${duckSvg(look.style)}`;
         el.shelf.insertBefore(slot, next);
       }
-      setText(/** @type {Element} */ (slot.querySelector('.shelf-count')), `× ${count(look.n)}`);
+      setText(/** @type {Element} */ (slot.querySelector('.shelf-count')), count(look.n));
       setAttr(slot, 'title', `${optionsOf(look.style).map(o => tr(o.name)).join(', ')} · ${money(duckPrice(state, look.style))}`);
     }
   }
