@@ -1,5 +1,6 @@
-// Developer mode: while it is on, a warning in red says so, and holding Shift presses a
-// greyed-out button anyway, taking whatever it lacks on credit. It is off unless chosen, and its
+// Developer mode: while it is on, a warning in red says so, and holding Shift presses any button,
+// greyed out or not: a purchase costs nothing, and crafting or shipping takes what it lacks on
+// credit. It is off unless chosen, and its
 // switch in the settings stays out of sight until the passphrase is typed there. Settings opened
 // while it is on show the switch too, so it can be turned off; either way the switch stays until
 // they close. Like the language, the page asks here; keeping the player's choice is main.js's job.

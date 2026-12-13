@@ -14,12 +14,15 @@ import { addLog } from './log.js';
 /** @typedef {import('./state.js').GameState} GameState */
 
 /**
- * Whether what an action takes is there to take: money from the funds, or a supply. On credit
- * it is taken anyway, and runs below zero. Every action that takes something asks here.
- * @param {number} have @param {number} needed @param {boolean} onCredit
+ * Pays a price out of the funds if they hold it, and says whether the purchase goes ahead; a free
+ * one takes nothing. Every purchase pays here, as its last check, since asking is paying.
+ * @param {GameState} state @param {number} price @param {boolean} free
  */
-function covers(have, needed, onCredit) {
-  return onCredit || have >= needed;
+function pay(state, price, free) {
+  if (free) return true;
+  if (state.funds < price) return false;
+  state.funds -= price;
+  return true;
 }
 
 /**
@@ -42,12 +45,11 @@ export function pickStyle(state, kindId, optionId) {
 /**
  * Pays for research, which finds the next pattern there is to find. Which one it will be is not
  * shown until it is found.
- * @param {GameState} state @param {boolean} [onCredit]  pay even what the funds do not hold
+ * @param {GameState} state @param {boolean} [free]  pay nothing
  */
-export function research(state, onCredit = false) {
+export function research(state, free = false) {
   const next = unfoundPatterns(state)[0];
-  if (!next || !covers(state.funds, next.researchCost, onCredit)) return false;
-  state.funds -= next.researchCost;
+  if (!next || !pay(state, next.researchCost, free)) return false;
   state.patterns.push(next.id);
   addLog(state, 'pattern-found', { option: next.id });
   return true;
@@ -81,12 +83,11 @@ export function craftItem(state, kindId, optionId, onCredit = false) {
 
 /**
  * Buys one of a material ready-made.
- * @param {GameState} state @param {string} materialId @param {boolean} [onCredit]  pay even what the funds do not hold
+ * @param {GameState} state @param {string} materialId @param {boolean} [free]  pay nothing
  */
-export function buyMaterial(state, materialId, onCredit = false) {
+export function buyMaterial(state, materialId, free = false) {
   const material = materialById(materialId);
-  if (!covers(state.funds, material.price, onCredit)) return false;
-  state.funds -= material.price;
+  if (!pay(state, material.price, free)) return false;
   state.materials[material.id] = onHand(state, material) + 1;
   return true;
 }
@@ -144,34 +145,29 @@ export function stepPrice(state, direction) {
 
 /**
  * Buys one batch of a supply.
- * @param {GameState} state @param {string} supplyId @param {boolean} [onCredit]  pay even what the funds do not hold
+ * @param {GameState} state @param {string} supplyId @param {boolean} [free]  pay nothing
  */
-export function buySupply(state, supplyId, onCredit = false) {
+export function buySupply(state, supplyId, free = false) {
   const supply = supplyById(supplyId);
-  const price = batchPrice(state, supply);
-  if (!covers(state.funds, price, onCredit)) return false;
-  state.funds -= price;
+  if (!pay(state, batchPrice(state, supply), free)) return false;
   state.supplies[supply.id] += supply.batchSize;
   return true;
 }
 
-/** @param {GameState} state @param {string} machineId @param {boolean} [onCredit]  pay even what the funds do not hold */
-export function buyMachine(state, machineId, onCredit = false) {
+/** @param {GameState} state @param {string} machineId @param {boolean} [free]  pay nothing */
+export function buyMachine(state, machineId, free = false) {
   const machine = machines.find(m => m.id === machineId);
   if (!machine) throw new Error(`Unknown machine "${machineId}".`);
-  const cost = machineCost(state, machine);
-  if (!covers(state.funds, cost, onCredit)) return false;
-  state.funds -= cost;
+  if (!pay(state, machineCost(state, machine), free)) return false;
   state.owned[machine.id] = (state.owned[machine.id] ?? 0) + 1;
   return true;
 }
 
-/** @param {GameState} state @param {string} requisitionId @param {boolean} [onCredit]  pay even what the funds do not hold */
-export function buyRequisition(state, requisitionId, onCredit = false) {
+/** @param {GameState} state @param {string} requisitionId @param {boolean} [free]  pay nothing */
+export function buyRequisition(state, requisitionId, free = false) {
   const req = requisitions.find(r => r.id === requisitionId);
   if (!req) throw new Error(`Unknown requisition "${requisitionId}".`);
-  if (state.requisitions.includes(req.id) || !covers(state.funds, req.cost, onCredit)) return false;
-  state.funds -= req.cost;
+  if (state.requisitions.includes(req.id) || !pay(state, req.cost, free)) return false;
   state.requisitions.push(req.id);
   return true;
 }

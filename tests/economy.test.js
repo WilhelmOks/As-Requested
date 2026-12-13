@@ -281,29 +281,33 @@ test('the workshop makes materials from raw supplies, for less than buying them'
   assert.equal(makeMaterial(state, material.id), false, 'too few supplies');
 });
 
-test('on credit every purchase is made without the money, and the funds run below zero', () => {
+test('a free purchase is made without the money, and costs nothing even when there is money', () => {
   const state = createState();
   const red = styleKinds.find(k => k.id === 'colour').options.find(isItem);
   state.patterns.push(red.id);
   const press = machines.find(m => m.id === 'press');
   const workshop = requisitions.find(r => r.id === 'workshop');
   const purchases = [
-    ['research', unfoundPatterns(state)[0].researchCost, credit => research(state, credit)],
-    ['paint', materialById(Object.keys(red.recipe.uses)[0]).price, credit => buyMaterial(state, Object.keys(red.recipe.uses)[0], credit)],
-    ['vinyl', batchPrice(state, supplyById(VINYL)), credit => buySupply(state, VINYL, credit)],
-    ['press', machineCost(state, press), credit => buyMachine(state, press.id, credit)],
-    ['workshop', workshop.cost, credit => buyRequisition(state, workshop.id, credit)],
+    ['research', unfoundPatterns(state)[0].researchCost, free => research(state, free)],
+    ['paint', materialById(Object.keys(red.recipe.uses)[0]).price, free => buyMaterial(state, Object.keys(red.recipe.uses)[0], free)],
+    ['vinyl', batchPrice(state, supplyById(VINYL)), free => buySupply(state, VINYL, free)],
+    ['press', machineCost(state, press), free => buyMachine(state, press.id, free)],
+    ['workshop', workshop.cost, free => buyRequisition(state, workshop.id, free)],
   ];
   for (const [name, price, buy] of purchases) {
-    const funds = state.funds;
+    state.funds = price - 1;
     assert.equal(buy(false), false, `${name} is not bought without the money`);
-    assert.ok(buy(true), `${name} is bought on credit`);
-    assert.equal(state.funds, funds - price, `${name} was paid for`);
+    assert.ok(buy(true), `${name} is bought free`);
+    assert.equal(state.funds, price - 1, `${name} cost nothing without the money`);
   }
-  assert.ok(state.funds < 0);
+
+  const rich = createState();
+  rich.funds = 1e6;
+  assert.ok(buySupply(rich, VINYL, true));
+  assert.equal(rich.funds, 1e6, 'cost nothing with the money there');
 });
 
-test('credit pays for a purchase but does not allow one that is not', () => {
+test('free or on credit, an action that is not allowed is still not done', () => {
   const state = createState();
   const unfound = unfoundPatterns(state)[0];
   const kind = styleKinds.find(k => k.options.includes(unfound));

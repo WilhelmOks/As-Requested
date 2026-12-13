@@ -97,10 +97,10 @@ export function createView(state, hooks) {
     const target = /** @type {HTMLElement | null} */ (
       event.target instanceof Element ? event.target.closest('[data-action]') : null);
     if (!target) return;
-    // In developer mode Shift presses a greyed-out button anyway, and whatever it lacks goes on credit.
-    const onCredit = devMode() && event.shiftKey;
-    if (target.getAttribute('aria-disabled') === 'true' && !onCredit) return;
-    act(target, onCredit);
+    // In developer mode Shift overrides: it presses a greyed-out button anyway (see act()).
+    const override = devMode() && event.shiftKey;
+    if (target.getAttribute('aria-disabled') === 'true' && !override) return;
+    act(target, override);
     // A language choice replaces this view, and the new one has drawn itself already.
     if (!listening.signal.aborted) update(null);
   }, { signal: listening.signal });
@@ -115,8 +115,12 @@ export function createView(state, hooks) {
     showDevModeSwitch();
   }, { signal: listening.signal });
 
-  /** @param {HTMLElement} target @param {boolean} onCredit  take what an action needs even where it is not there */
-  function act(target, onCredit) {
+  /**
+   * @param {HTMLElement} target
+   * @param {boolean} override  the developer's Shift: a purchase is free, and crafting or shipping
+   *                            takes what it needs even where it is not there
+   */
+  function act(target, override) {
     const { action, kind, option, id } = target.dataset;
     switch (action) {
       case 'pick': {
@@ -124,7 +128,7 @@ export function createView(state, hooks) {
         break;
       }
       case 'ship':
-        if (shipDuck(state, onCredit)) benchEntrance = 'is-arriving';
+        if (shipDuck(state, override)) benchEntrance = 'is-arriving';
         break;
       case 'price-down':
         stepPrice(state, -1);
@@ -133,25 +137,25 @@ export function createView(state, hooks) {
         stepPrice(state, 1);
         break;
       case 'buy-supply':
-        buySupply(state, /** @type {string} */ (id), onCredit);
+        buySupply(state, /** @type {string} */ (id), override);
         break;
       case 'buy-machine':
-        buyMachine(state, /** @type {string} */ (id), onCredit);
+        buyMachine(state, /** @type {string} */ (id), override);
         break;
       case 'buy-material':
-        buyMaterial(state, /** @type {string} */ (id), onCredit);
+        buyMaterial(state, /** @type {string} */ (id), override);
         break;
       case 'make-material':
-        makeMaterial(state, /** @type {string} */ (id), onCredit);
+        makeMaterial(state, /** @type {string} */ (id), override);
         break;
       case 'craft-item':
-        craftItem(state, /** @type {string} */ (kind), /** @type {string} */ (option), onCredit);
+        craftItem(state, /** @type {string} */ (kind), /** @type {string} */ (option), override);
         break;
       case 'research':
-        research(state, onCredit);
+        research(state, override);
         break;
       case 'buy-requisition':
-        buyRequisition(state, /** @type {string} */ (id), onCredit);
+        buyRequisition(state, /** @type {string} */ (id), override);
         break;
       case 'settings':
         openSettings();
