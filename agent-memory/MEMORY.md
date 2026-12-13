@@ -1,1 +1,2 @@
 - [No build, no dependencies](no-build-no-dependencies.md) — plain ES modules on Pages; TypeScript/Vite lost, do not re-propose
+- [Random machine picks only what is on hand](machine-random-picks-on-hand.md) — idle-on-missing random lost, do not re-propose

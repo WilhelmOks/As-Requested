@@ -5,7 +5,6 @@ metadata:
   node_type: memory
   type: project
   originSessionId: f50f80bc-e0db-4585-be62-f2c4a6693af6
-  modified: 2026-12-12T12:25:48.344Z
 ---
 
 The game ships as plain JavaScript ES modules that GitHub Pages serves straight from `main`, with
