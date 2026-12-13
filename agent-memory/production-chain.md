@@ -18,7 +18,7 @@ No rule beyond that balances them.
   and a finer split with more machines.
 - A material machine makes, within its family, the scarcest material a found extra needs; the
   player does not choose. **Lost:** a choice per machine.
-- Material machines are bought with money at a rising price. **Lost:** building them from parts.
+- Every machine is bought with money at a rising price. **Lost:** building machines from parts.
 - Nothing pauses at a fill level: a machine runs while its supplies last, and the player switches
   it off when things pile up. **Lost:** pausing at a fill level.
 - Raw supplies are reordered by a standing order. **Lost:** buying them only by hand.

@@ -1,3 +1,4 @@
 - [No build, no dependencies](no-build-no-dependencies.md) — plain ES modules on Pages; TypeScript/Vite lost, do not re-propose
 - [Random machine picks only what is on hand](machine-random-picks-on-hand.md) — plain only when no extra can be had; idle-on-missing and plain-as-equal-choice lost
 - [Production chain](production-chain.md) — machines linked through stocks; dressing from shop ducks, one machine per material family, standing order for raw supplies
+- [Notes never move the page](notes-never-move-the-page.md) — a note that comes and goes gets a line that is always there
