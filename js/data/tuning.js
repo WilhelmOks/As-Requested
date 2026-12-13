@@ -10,12 +10,6 @@ export const tuning = {
   /** Vinyl one duck consumes, by hand or by press. */
   vinylPerDuck: 1,
 
-  /**
-   * The share of what a machine's last level cost that selling it brings back: its price, or
-   * for one built from parts, what those parts cost bought. Below one, selling loses money.
-   */
-  machineResale: 0.5,
-
   /** How far one press of the price buttons moves the shop's price. The price never drops below one step. */
   priceStep: 0.05,
 

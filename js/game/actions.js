@@ -5,8 +5,8 @@
 import { requisitions } from '../data/requisitions.js';
 import { isItem, kindById, optionById, isPlain } from './style.js';
 import {
-  batchPrice, canMake, hasFor, hasParts, inStoreroom, isKnown, level, machineById, machineCost, materialById, onHand, partStock,
-  resaleValue, shipBlocker, steppedPrice, supplyById, unfoundPatterns,
+  batchPrice, canMake, hasFor, hasParts, inStoreroom, isKnown, level, machineById, machineCost, materialById, onHand, partOnHand,
+  partStock, resaleValue, shipBlocker, steppedPrice, supplyById, unfoundPatterns,
 } from './derived.js';
 import { addLog } from './log.js';
 import { produceDuck } from './produce.js';
@@ -175,14 +175,17 @@ export function buyMachine(state, machineId, free = false) {
 }
 
 /**
- * Sells one level of a machine that makes ducks, for its resale value; there must be one to sell.
+ * Sells one level of a machine that makes ducks for just what it cost, money or parts, so that
+ * building it and selling it again comes to nothing; there must be one to sell.
  * @param {GameState} state @param {string} machineId
  */
 export function sellMachine(state, machineId) {
   const machine = machineById(machineId);
-  const value = resaleValue(state, machine);
+  if (!machine.output) throw new Error(`Machine "${machine.id}" makes nothing, so it cannot be sold.`);
   if (level(state, machine.id) === 0) return false;
-  state.funds += value;
+  const cost = machine.cost;
+  if ('money' in cost) state.funds += resaleValue(state, machine);
+  else for (const [id, amount] of Object.entries(cost.parts)) partStock(state, id)[id] = partOnHand(state, id) + amount;
   state.owned[machine.id] -= 1;
   return true;
 }

@@ -5,7 +5,7 @@ import { createState } from '../js/game/state.js';
 import { advance, machineStyle } from '../js/game/sim.js';
 import { buyMachine, buyRequisition, sellMachine, switchMachine } from '../js/game/actions.js';
 import {
-  isRunning, level, machineById, machineCost, materialsInUse, openRequisitions, outputRate, partById, partOnHand, partPrice,
+  isRunning, level, machineById, machineCost, materialsInUse, openRequisitions, outputRate, partById, partOnHand,
   resaleValue, suppliesInUse,
 } from '../js/game/derived.js';
 import { isItem, plainStyle } from '../js/game/style.js';
@@ -13,7 +13,6 @@ import { styleKinds } from '../js/data/styles.js';
 import { machines } from '../js/data/machines.js';
 import { materials } from '../js/data/materials.js';
 import { supplies, VINYL } from '../js/data/supplies.js';
-import { tuning } from '../js/data/tuning.js';
 
 /** Every machine built from parts rather than bought. */
 const built = machines.filter(m => 'parts' in m.cost);
@@ -147,28 +146,35 @@ test('a machine switched off makes nothing until it is switched back on', () => 
   assert.throws(() => switchMachine(createState(), campaign.id, false));
 });
 
-test('selling a machine brings back a share of what its last level cost, and lowers the price again', () => {
+test('buying a machine and selling it again leaves the money and the price as they were', () => {
   const press = machines.find(m => m.output && 'money' in m.cost);
   const state = createState();
   assert.equal(sellMachine(state, press.id), false, 'nothing to sell yet');
   state.funds = 1e6;
   buyMachine(state, press.id);
-  const second = machineCost(state, press);
+  const before = { funds: state.funds, price: machineCost(state, press) };
   buyMachine(state, press.id);
-  state.funds = 0;
   assert.ok(sellMachine(state, press.id));
-  assert.equal(state.funds, second * tuning.machineResale);
+  assert.deepEqual({ funds: state.funds, price: machineCost(state, press) }, before);
   assert.equal(level(state, press.id), 1);
-  assert.equal(machineCost(state, press), second);
+});
 
-  const robots = withParts(styler);
-  buyMachine(robots, styler.id, true);
-  const partsWorth = Object.entries(styler.cost.parts).reduce((sum, [id, n]) => sum + n * partPrice(robots, id), 0);
-  assert.equal(resaleValue(robots, styler), partsWorth * tuning.machineResale);
-  assert.ok(sellMachine(robots, styler.id));
-  assert.equal(robots.funds, partsWorth * tuning.machineResale);
+test('building a machine from parts and selling it again gives back every part, and no money', () => {
+  const state = withParts(styler);
+  const parts = () => Object.keys(styler.cost.parts).map(id => partOnHand(state, id));
+  const before = { parts: parts(), funds: state.funds };
+  assert.ok(buyMachine(state, styler.id));
+  assert.ok(sellMachine(state, styler.id));
+  assert.deepEqual({ parts: parts(), funds: state.funds }, before);
+  assert.equal(level(state, styler.id), 0);
+});
 
+test('a machine that makes nothing cannot be sold', () => {
   const campaign = machines.find(m => !m.output);
+  const state = createState();
+  state.owned[campaign.id] = 1;
+  assert.throws(() => sellMachine(state, campaign.id));
   assert.throws(() => resaleValue(state, campaign));
-  assert.equal(machineById(press.id), press);
+  assert.throws(() => resaleValue(state, styler), 'one built from parts has no price to sell for');
+  assert.equal(machineById(campaign.id), campaign);
 });

@@ -256,23 +256,14 @@ export function shipBlocker(state) {
 }
 
 /**
- * What selling one level of a machine brings: a share of what that level cost, or of what its
- * parts cost bought. Only a machine that makes ducks can be sold; a campaign cannot.
+ * What selling one of a machine bought with money gives back: what the last one cost, so that
+ * buying and selling again comes to nothing. One built from parts gives its parts back instead.
  * @param {GameState} state @param {import('../data/machines.js').Machine} machine
  */
 export function resaleValue(state, machine) {
   if (!machine.output) throw new Error(`Machine "${machine.id}" makes nothing, so it cannot be sold.`);
-  const cost = machine.cost;
-  const paid = 'money' in cost
-    ? cost.money * cost.growth ** (level(state, machine.id) - 1)
-    : Object.entries(cost.parts).reduce((sum, [id, amount]) => sum + amount * partPrice(state, id), 0);
-  return paid * tuning.machineResale;
-}
-
-/** What one of a part costs bought: a supply at its batch price, a material ready-made. @param {GameState} state @param {string} partId */
-export function partPrice(state, partId) {
-  const part = partById(partId);
-  return 'batchSize' in part ? batchPrice(state, part) / part.batchSize : part.price;
+  if (!('money' in machine.cost)) throw new Error(`Machine "${machine.id}" is built from parts, so selling it gives back parts, not money.`);
+  return machine.cost.money * machine.cost.growth ** (level(state, machine.id) - 1);
 }
 
 /** @param {GameState} state @param {import('../data/machines.js').Machine} machine */

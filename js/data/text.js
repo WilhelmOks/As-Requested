@@ -100,6 +100,7 @@ export const text = {
     en: (/** @type {{ price: number }} */ { price }) => `Sell · ${money(price)}`,
     de: (/** @type {{ price: number }} */ { price }) => `Verkaufen · ${money(price)}`,
   },
+  dismantle: { en: 'Dismantle', de: 'Zerlegen' },
   machineOn: { en: 'On', de: 'An' },
   machineOff: { en: 'switched off', de: 'ausgeschaltet' },
   picksAtRandom: { en: 'dresses each at random', de: 'kleidet jede zufällig ein' },

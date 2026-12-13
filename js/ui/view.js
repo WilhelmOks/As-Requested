@@ -504,7 +504,8 @@ export function createView(state, hooks, folding) {
 
       const sell = /** @type {HTMLButtonElement} */ (row.querySelector('[data-action="sell-machine"]'));
       sell.hidden = !machine.output || owned === 0;
-      if (!sell.hidden) setText(sell, tr(text.sellFor, { price: resaleValue(state, machine) }));
+      // One built from parts gives its parts back, the ones its parts line names.
+      if (!sell.hidden) setText(sell, 'money' in cost ? tr(text.sellFor, { price: resaleValue(state, machine) }) : tr(text.dismantle));
 
       const toggle = /** @type {HTMLElement} */ (row.querySelector('[data-switch]'));
       toggle.hidden = !machine.output || owned === 0;
