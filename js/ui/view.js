@@ -176,6 +176,8 @@ export function createView(state, hooks, folding) {
   let benchEntrance = '';
   /** The catalog place of the look tapped on the shelf, whose line shows under it; null for none. */
   let shelfChoice = /** @type {number | null} */ (null);
+  /** The supply whose standing order is being explained under its row; null for none. */
+  let hintFor = /** @type {string | null} */ (null);
 
   const listening = new AbortController();
   document.addEventListener('click', event => {
@@ -210,6 +212,9 @@ export function createView(state, hooks, folding) {
       }
       case 'ship':
         if (shipDuck(state, free)) benchEntrance = 'is-arriving';
+        break;
+      case 'reorder-hint':
+        hintFor = hintFor === id ? null : /** @type {string} */ (id);
         break;
       case 'shelf-look': {
         const place = Number(id);
@@ -534,11 +539,16 @@ export function createView(state, hooks, folding) {
           </div>
           <button type="button" class="buy" data-action="buy-supply" data-id="${s.id}"></button>
           <div class="row-foot" data-foot hidden>
-            <label class="toggle" data-reorder title="${tr(text.reorderHint)}" hidden>
-              <input type="checkbox" data-action="switch-reorder" data-id="${s.id}"> <span>${tr(text.reorderSwitch)}</span>
-            </label>
+            <span class="reorder" data-reorder hidden>
+              <label class="toggle" title="${tr(text.reorderHint)}">
+                <input type="checkbox" data-action="switch-reorder" data-id="${s.id}"> <span>${tr(text.reorderSwitch)}</span>
+              </label>
+              <button type="button" class="hint-button" data-action="reorder-hint" data-id="${s.id}"
+                aria-label="${tr(text.reorderAsk)}" aria-expanded="false">?</button>
+            </span>
             <span class="row-note" data-note></span>
           </div>
+          <p class="row-hint" data-hint hidden>${tr(text.reorderHint)}</p>
         </div>`).join('');
     }
     for (const supply of supplies) {
@@ -556,6 +566,10 @@ export function createView(state, hooks, folding) {
       const toggle = /** @type {HTMLElement} */ (foot.querySelector('[data-reorder]'));
       toggle.hidden = !ordered;
       /** @type {HTMLInputElement} */ (toggle.querySelector('input')).checked = reorders(state, supply);
+      // Opened by a tap, so it may move the page; a tooltip alone would never show on a touch screen.
+      const explained = ordered && hintFor === supply.id;
+      /** @type {HTMLElement} */ (row.querySelector('[data-hint]')).hidden = !explained;
+      /** @type {HTMLElement} */ (toggle.querySelector('[data-action="reorder-hint"]')).setAttribute('aria-expanded', String(explained));
       setText(/** @type {Element} */ (foot.querySelector('[data-note]')), idle ? tr(text.pressesIdle) : '');
       const price = batchPrice(state, supply);
       const button = /** @type {HTMLButtonElement} */ (row.querySelector('button'));

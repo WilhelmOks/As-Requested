@@ -120,6 +120,7 @@ export const text = {
   dressingWaitsDucks: { en: 'Waiting for ducks', de: 'Wartet auf Enten' },
   dressingWaitsExtras: { en: 'Waiting for extras', de: 'Wartet auf Extras' },
   reorderSwitch: { en: 'Standing order', de: 'Dauerauftrag' },
+  reorderAsk: { en: 'What is a standing order?', de: 'Was ist ein Dauerauftrag?' },
   reorderHint: {
     en: 'Buys another batch by itself whenever the machines run short and the money is there. Switched off, this supply is bought only by hand.',
     de: 'Kauft von selbst eine neue Ladung, sobald den Maschinen der Vorrat ausgeht und das Geld reicht. Ausgeschaltet wird dieser Rohstoff nur noch von Hand gekauft.',
