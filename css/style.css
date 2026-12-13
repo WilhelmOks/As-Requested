@@ -43,6 +43,10 @@ body {
 
 button { font: inherit; }
 
+/* On a touch screen a quick second tap presses again rather than zooming the page; pinching
+   still zooms. */
+button, label, input { touch-action: manipulation; }
+
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
