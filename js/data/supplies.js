@@ -6,7 +6,6 @@
  * @typedef {object} Supply
  * @property {string} id         key of its amount in the state's `supplies`
  * @property {import('../lang.js').Localized} name
- * @property {import('../lang.js').Localized} [text]   what it is for; without one, its row names the materials made from it
  * @property {import('../lang.js').Localized} [empty]  the ship button's label when a duck needs more than there is, for a supply a duck is made of
  * @property {number} start
  * @property {number} batchSize
@@ -22,7 +21,6 @@ export const supplies = [
   {
     id: VINYL,
     name: { en: 'Vinyl', de: 'Vinyl' },
-    text: { en: 'Raw material for every duck.', de: 'Rohstoff für jede Ente.' },
     empty: { en: 'Out of vinyl', de: 'Kein Vinyl mehr' },
     start: 30,
     batchSize: 50,

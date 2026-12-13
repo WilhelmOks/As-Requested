@@ -91,10 +91,6 @@ export const text = {
   suppliesTitle: { en: 'Supplies', de: 'Rohstoffe' },
   machinesTitle: { en: 'Machines', de: 'Maschinen' },
   materialsTitle: { en: 'Materials', de: 'Materialien' },
-  usedFor: {
-    en: (/** @type {{ list: string }} */ { list }) => `For ${list}.`,
-    de: (/** @type {{ list: string }} */ { list }) => `Für ${list}.`,
-  },
   build: { en: 'Build', de: 'Bauen' },
   sellFor: {
     en: (/** @type {{ price: number }} */ { price }) => `Sell · ${money(price)}`,

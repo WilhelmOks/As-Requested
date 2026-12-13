@@ -12,7 +12,7 @@ import {
 } from '../game/actions.js';
 import {
   batchPrice, canMake, demand, duckNeeds, duckPrice, hasChoice, hasFlag, hasFor, hasParts, inStoreroom, isKnown, isRunning, level,
-  machineCost, machinesBuiltWith, materialById, materialsInUse, needOnHand, neededFrom, onHand, openRequisitions, partById,
+  machineCost, materialById, materialsInUse, needOnHand, onHand, openRequisitions, partById,
   partOnHand, pressesIdle, resaleValue, shipBlocker, stat,
   statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPatterns, visibleMachines,
 } from '../game/derived.js';
@@ -446,14 +446,13 @@ export function createView(state, hooks, folding) {
     }
     for (const supply of supplies) {
       const row = el.supplies.querySelector(`[data-supply="${supply.id}"]`);
-      const about = supply.text ? tr(supply.text) : tr(text.usedFor, { list: list([...neededFrom(state, supply), ...machinesBuiltWith(state, supply.id)].map(x => tr(x.name))) });
       if (!row) throw new Error(`Row for supply "${supply.id}" was not built.`);
       const idle = supply.id === VINYL && pressesIdle(state);
       const ordered = supply.id === VINYL && hasFlag(state, 'autoVinyl');
       row.classList.toggle('is-warning', idle);
       setText(/** @type {Element} */ (row.querySelector('[data-amount]')), count(state.supplies[supply.id]));
       setText(/** @type {Element} */ (row.querySelector('[data-note]')),
-        idle ? tr(text.pressesIdle) : ordered ? tr(text.standingOrder) : about);
+        idle ? tr(text.pressesIdle) : ordered ? tr(text.standingOrder) : '');
       const price = batchPrice(state, supply);
       const button = /** @type {HTMLButtonElement} */ (row.querySelector('button'));
       setText(button, tr(text.buyBatch, { n: supply.batchSize, price }));
