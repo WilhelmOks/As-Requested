@@ -5,7 +5,7 @@ import { createState } from '../js/game/state.js';
 import { advance, dressByMachine } from '../js/game/sim.js';
 import { buyMachine, buyRequisition, sellMachine, switchMachine } from '../js/game/actions.js';
 import {
-  isRunning, level, machineById, machineCost, materialsInUse, openRequisitions, outputRate, partById, partOnHand,
+  dressingWaitsFor, isRunning, level, machineById, machineCost, materialsInUse, openRequisitions, outputRate, partById, partOnHand,
   resaleValue, suppliesInUse,
 } from '../js/game/derived.js';
 import { isItem } from '../js/game/style.js';
@@ -79,22 +79,25 @@ test('once on offer, every part of a machine can be bought', () => {
   }
 });
 
-test('a styling machine dresses ducks only in what the storeroom holds, and uses it', () => {
+test('a styling machine dresses plain ducks from the shop in what the storeroom holds, and uses it', () => {
   const state = withParts(styler);
   for (let i = 0; i < 4; i++) buyMachine(state, styler.id, true);
   const hat = stock(state, 'hat', 30);
   const colour = stock(state, 'colour', 30);
-  state.supplies[VINYL] = 1000;
+  state.stockPlain = 100;
+  const vinyl = state.supplies[VINYL];
   advance(state, 60);
 
-  const made = state.ducksMade;
-  assert.ok(made > 0, 'no ducks made');
+  const dressed = state.stockStyled.length;
+  assert.equal(dressed, 30, 'each duck dressed wears a hat and a coat, and every one was used');
+  assert.equal(state.stockPlain, 100 - dressed, 'every duck dressed came from the shop');
+  assert.equal(state.ducksMade, 0, 'dressing a duck made a new one');
+  assert.equal(state.supplies[VINYL], vinyl, 'dressing used vinyl');
   const wearing = id => state.stockStyled.filter(duck => Object.values(duck.style).includes(id)).length;
-  assert.equal(wearing(hat.id), 30 - state.storeroom[hat.id], 'every hat used went on a duck');
-  assert.equal(wearing(colour.id), 30 - state.storeroom[colour.id], 'every coat used went on a duck');
-  assert.ok(made > 30, 'too few ducks made to use up the storeroom');
-  assert.equal(state.storeroom[hat.id], 0, 'hats were left while ducks went without');
-  assert.equal(state.storeroom[colour.id], 0, 'coats were left while ducks stayed yellow');
+  assert.equal(wearing(hat.id), 30, 'every hat went on a duck');
+  assert.equal(wearing(colour.id), 30, 'every coat went on a duck');
+  assert.equal(state.storeroom[hat.id], 0);
+  assert.equal(state.storeroom[colour.id], 0);
   assert.equal(state.styledMade, 0, 'a machine does not style by hand');
 });
 
@@ -105,7 +108,7 @@ test('a styling machine crafts from materials what the storeroom has run out of,
   state.patterns.push(colour.id);
   const goes = 3;
   for (const [id, n] of Object.entries(colour.recipe.uses)) state.materials[id] = n * goes;
-  state.supplies[VINYL] = 1000;
+  state.stockPlain = 100;
   advance(state, 120);
 
   for (const id of Object.keys(colour.recipe.uses)) assert.equal(state.materials[id], 0, `${id} left over`);
@@ -133,13 +136,30 @@ test('what one kind crafts from is gone for the next: a machine never picks the 
   assert.equal(state.stockStyled.length, 1);
 });
 
-test('with an empty storeroom a styling machine still makes plain ducks', () => {
+test('with nothing to dress them in, a styling machine leaves the plain ducks as they are and says why', () => {
   const state = withParts(styler);
   buyMachine(state, styler.id, true);
+  state.stockPlain = 10;
+  advance(state, 60);
+  assert.equal(state.stockPlain, 10);
+  assert.equal(state.stockStyled.length, 0);
+  assert.equal(dressingWaitsFor(state), 'extras');
+});
+
+test('with no plain duck in the shop a styling machine waits for the presses, and dresses what they mould', () => {
+  const state = withParts(styler);
+  buyMachine(state, styler.id, true);
+  stock(state, 'colour', 1000);
   state.supplies[VINYL] = 1000;
   advance(state, 60);
-  assert.ok(state.stockPlain > 0);
-  assert.equal(state.stockStyled.length, 0);
+  assert.equal(state.stockStyled.length, 0, 'dressed a duck the shop did not have');
+  assert.equal(state.ducksMade, 0, 'a styling machine moulded a duck');
+  assert.equal(dressingWaitsFor(state), 'ducks');
+
+  state.owned.press = 4;
+  advance(state, 60);
+  assert.ok(state.stockStyled.length > 0, 'nothing the presses moulded was dressed');
+  assert.equal(state.stockPlain + state.stockStyled.length, state.ducksMade, 'a duck was lost or made twice');
 });
 
 test('at random a machine can pick any crafted option on hand and never plain; taught by market research, the one adding most', () => {
@@ -166,19 +186,24 @@ test('at random a machine can pick any crafted option on hand and never plain; t
   assert.equal(dressByMachine(state).colour, cheap.id, 'the best of what is left on hand');
 });
 
-test('a machine switched off makes nothing until it is switched back on', () => {
+test('a machine switched off does nothing until it is switched back on', () => {
   for (const machine of producing) {
     const state = createState();
+    state.price = 1e9;
     state.owned[machine.id] = 3;
     state.supplies[VINYL] = 1000;
+    state.stockPlain = 100;
+    stock(state, 'colour', 1000);
+    // What the machine's work shows in: ducks dressed, or ducks moulded.
+    const worked = () => (machine.output.styled ? state.stockStyled.length : state.ducksMade);
     assert.ok(switchMachine(state, machine.id, false));
     assert.equal(isRunning(state, machine), false);
     assert.equal(outputRate(state, machine.output.styled), 0);
     advance(state, 60);
-    assert.equal(state.ducksMade, 0, `${machine.id} made ducks while off`);
+    assert.equal(worked(), 0, `${machine.id} worked while off`);
     switchMachine(state, machine.id, true);
     advance(state, 60);
-    assert.ok(state.ducksMade > 0, `${machine.id} made nothing once back on`);
+    assert.ok(worked() > 0, `${machine.id} did nothing once back on`);
   }
   const campaign = machines.find(m => !m.output);
   assert.throws(() => switchMachine(createState(), campaign.id, false));

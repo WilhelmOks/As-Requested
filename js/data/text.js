@@ -119,6 +119,8 @@ export const text = {
     de: (/** @type {{ n: number, price: number }} */ { n, price }) => `${count(n)} kaufen · ${money(price)}`,
   },
   pressesIdle: { en: 'Presses idle: no vinyl to mould.', de: 'Pressen stehen still: kein Vinyl zum Formen.' },
+  dressingWaitsDucks: { en: 'Waiting for plain ducks from the presses.', de: 'Wartet auf einfache Enten aus den Formpressen.' },
+  dressingWaitsExtras: { en: 'Waiting for extras, or materials to craft them.', de: 'Wartet auf Extras oder Material zum Basteln.' },
   standingOrder: {
     en: 'Standing order: reordered automatically when the presses run short.',
     de: 'Dauerauftrag: wird automatisch nachbestellt, sobald den Pressen das Vinyl ausgeht.',

@@ -5,9 +5,9 @@ import { messages } from '../data/messages.js';
 import { styleKinds } from '../data/styles.js';
 import { VINYL } from '../data/supplies.js';
 import { buySupply, craftItem } from './actions.js';
-import { demand, duckPrice, hasFlag, hasFor, inStoreroom, isKnown, isStuck, outputRate, supplyById } from './derived.js';
-import { isItem, plainStyle } from './style.js';
-import { produceDuck } from './produce.js';
+import { demand, duckPrice, hasFlag, inStoreroom, isStuck, onHandForDressing, outputRate, supplyById } from './derived.js';
+import { isPlain, plainStyle } from './style.js';
+import { dressDuck, produceDuck } from './produce.js';
 import { addLog } from './log.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
@@ -74,21 +74,30 @@ function helpWhenStuck(state) {
   return ['vinyl-gift'];
 }
 
-/** Presses mould plain ducks, then styling machines styled ones. @param {GameState} state @param {number} dt */
+/**
+ * Presses mould plain ducks into the shop, then styling machines dress plain ducks from it.
+ * @param {GameState} state @param {number} dt
+ * @returns {number} ducks moulded; dressing one makes no new duck
+ */
 function runMachines(state, dt) {
   const pressed = cyclesDue(state, 'pressProgress', outputRate(state, false), dt);
-  const dressed = cyclesDue(state, 'styleProgress', outputRate(state, true), dt);
-  if (pressed + dressed === 0) return 0;
+  const dressings = cyclesDue(state, 'styleProgress', outputRate(state, true), dt);
 
-  if (hasFlag(state, 'autoVinyl')) {
-    const vinylNeeded = (pressed + dressed) * tuning.vinylPerDuck;
+  if (pressed > 0 && hasFlag(state, 'autoVinyl')) {
+    const vinylNeeded = pressed * tuning.vinylPerDuck;
     while (state.supplies[VINYL] < vinylNeeded && buySupply(state, VINYL)) { /* reorder until covered or broke */ }
   }
-  // A cycle with no vinyl to fill it is simply lost.
+  // A cycle with nothing to work on is simply lost: a press with no vinyl, a styling machine with
+  // no plain duck in the shop or nothing on hand to dress one in.
   let made = 0;
-  for (let i = 0; i < pressed + dressed && state.supplies[VINYL] >= tuning.vinylPerDuck; i++) {
-    produceDuck(state, i < pressed ? plainStyle() : dressByMachine(state));
+  for (let i = 0; i < pressed && state.supplies[VINYL] >= tuning.vinylPerDuck; i++) {
+    produceDuck(state, plainStyle());
     made += 1;
+  }
+  for (let i = 0; i < dressings && state.stockPlain > 0; i++) {
+    const style = dressByMachine(state);
+    if (isPlain(style)) break;
+    dressDuck(state, style);
   }
   return made;
 }
@@ -119,8 +128,7 @@ export function dressByMachine(state, random = Math.random) {
   /** @type {import('./style.js').DuckStyle} */
   const style = plainStyle();
   for (const kind of styleKinds) {
-    const choices = kind.options.filter(option => isItem(option) && isKnown(state, option)
-      && (inStoreroom(state, option) >= 1 || hasFor(state.materials, /** @type {import('../data/materials.js').Recipe} */ (option.recipe))));
+    const choices = kind.options.filter(option => onHandForDressing(state, option));
     if (choices.length === 0) continue;
     const pick = best
       ? choices.reduce((most, choice) => (choice.premium > most.premium ? choice : most))

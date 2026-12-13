@@ -29,7 +29,7 @@ export const tuning = {
     demand: { base: 0.5, label: { en: 'buyers', de: 'Käufer' } },
     /** Ducks per second from one moulding press. */
     pressRate: { base: 0.3, label: { en: 'press output', de: 'Pressenleistung' } },
-    /** Ducks per second one styling robot moulds and dresses. */
+    /** Plain ducks per second one styling robot takes from the shop and dresses. */
     stylingRate: { base: 0.25, label: { en: 'styling speed', de: 'Stylingtempo' } },
     /** The plain-duck price at which buyers arrive at the `demand` rate. A new shop's price starts here. */
     fairPrice: { base: 1, label: { en: 'fair price', de: 'fairer Preis' } },

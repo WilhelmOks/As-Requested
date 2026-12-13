@@ -6,7 +6,7 @@ import { requisitions } from '../data/requisitions.js';
 import { supplies, VINYL } from '../data/supplies.js';
 import { materials } from '../data/materials.js';
 import { styleKinds } from '../data/styles.js';
-import { catalogPlace, itemsOf, plainStyle, premiumOf } from './style.js';
+import { catalogPlace, isItem, itemsOf, plainStyle, premiumOf } from './style.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
 
@@ -78,7 +78,8 @@ export function isRunning(state, machine) {
 }
 
 /**
- * Ducks per second from the machines switched on that make them: styled ones, or plain ones.
+ * Ducks per second from the machines switched on that work on them: those that dress plain ducks,
+ * or the presses that mould them.
  * @param {GameState} state @param {boolean} styled
  */
 export function outputRate(state, styled) {
@@ -348,6 +349,29 @@ export function openRequisitions(state) {
  * @param {GameState} state
  */
 export function pressesIdle(state) {
-  if (outputRate(state, false) + outputRate(state, true) === 0 || state.supplies[VINYL] >= tuning.vinylPerDuck) return false;
+  if (outputRate(state, false) === 0 || state.supplies[VINYL] >= tuning.vinylPerDuck) return false;
   return !(hasFlag(state, 'autoVinyl') && state.funds >= batchPrice(state, supplyById(VINYL)));
+}
+
+/**
+ * Whether a machine that dresses ducks could put an option on one now: a found extra in the
+ * storeroom, or with the materials to craft it on hand.
+ * @param {GameState} state @param {import('../data/styles.js').StyleOption} option
+ */
+export function onHandForDressing(state, option) {
+  return isItem(option) && isKnown(state, option)
+    && (inStoreroom(state, option) >= 1 || hasFor(state.materials, /** @type {Recipe} */ (option.recipe)));
+}
+
+/**
+ * What the machines that dress ducks wait for while they run: 'ducks' with no plain duck in the
+ * shop to take, 'extras' with nothing on hand to dress one in; null while neither stops them.
+ * @param {GameState} state
+ * @returns {'ducks' | 'extras' | null}
+ */
+export function dressingWaitsFor(state) {
+  if (outputRate(state, true) === 0) return null;
+  if (state.stockPlain === 0) return 'ducks';
+  if (!styleKinds.some(kind => kind.options.some(option => onHandForDressing(state, option)))) return 'extras';
+  return null;
 }

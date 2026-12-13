@@ -11,7 +11,7 @@ import {
   stepPrice, switchMachine,
 } from '../game/actions.js';
 import {
-  batchPrice, boughtRequisitions, canMake, demand, duckNeeds, duckPrice, hasChoice, hasFlag, hasFor, hasParts, inStoreroom, isKnown, isRunning, level,
+  batchPrice, boughtRequisitions, canMake, demand, dressingWaitsFor, duckNeeds, duckPrice, hasChoice, hasFlag, hasFor, hasParts, inStoreroom, isKnown, isRunning, level,
   machineCost, materialById, materialsInUse, needOnHand, onHand, openRequisitions, partById,
   partOnHand, pressesIdle, resaleValue, shipBlocker, shopStock, stat,
   statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPatterns, visibleMachines,
@@ -110,7 +110,7 @@ export function createView(state, hooks, folding) {
    * @property {HTMLElement} container
    * @property {HTMLElement} hides  hidden while the card offers no machine
    * @property {(machine: import('../data/machines.js').Machine) => string} markup
-   *   one row, with [data-level], [data-effect], [data-parts], [data-switch] and the buy and sell buttons
+   *   one row, with [data-level], [data-effect], [data-parts], [data-note], [data-switch] and the buy and sell buttons
    * @property {(cost: number) => string} label  the buy button's text, for a machine with a price
    */
   /** @type {Record<import('../data/machines.js').Machine['card'], MachineCard>} */
@@ -140,6 +140,7 @@ export function createView(state, hooks, folding) {
             <div class="row-text">${tr(m.text)}</div>
             <div class="row-text" data-parts></div>
             <div class="row-effect" data-effect></div>
+            <div class="row-note" data-note></div>
             ${switchMarkup(m)}
           </div>
           <div class="row-actions">
@@ -160,6 +161,7 @@ export function createView(state, hooks, folding) {
             <div class="req-text">${tr(m.text)}</div>
             <div class="req-text" data-parts></div>
             <div class="req-effect" data-effect></div>
+            <div class="row-note" data-note></div>
             ${switchMarkup(m)}
           </div>
           <div class="row-actions">
@@ -576,6 +578,7 @@ export function createView(state, hooks, folding) {
       const owned = level(state, machine.id);
       setText(/** @type {Element} */ (row.querySelector('[data-level]')), owned ? `× ${count(owned)}` : '');
       setText(/** @type {Element} */ (row.querySelector('[data-effect]')), machineEffect(machine, owned));
+      setText(/** @type {Element} */ (row.querySelector('[data-note]')), machine.output?.styled ? dressingNote() : '');
 
       const partsLine = /** @type {HTMLElement} */ (row.querySelector('[data-parts]'));
       const buy = /** @type {HTMLButtonElement} */ (row.querySelector('[data-action="buy-machine"]'));
@@ -602,6 +605,12 @@ export function createView(state, hooks, folding) {
       /** @type {HTMLInputElement} */ (toggle.querySelector('input')).checked = isRunning(state, machine);
     }
     return offered.length > 0;
+  }
+
+  /** What the machines that dress ducks are waiting for, or nothing while they work. */
+  function dressingNote() {
+    const waits = dressingWaitsFor(state);
+    return waits === 'ducks' ? tr(text.dressingWaitsDucks) : waits === 'extras' ? tr(text.dressingWaitsExtras) : '';
   }
 
   /** @param {import('../data/machines.js').Machine} machine @param {number} owned */
