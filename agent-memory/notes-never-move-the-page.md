@@ -13,4 +13,4 @@ every few seconds.
 one line, so its text changing never changes the row's height. Not a line added only while the
 note shows.
 
-Decided for machine rows; other notes that come and go are open — ask before changing them.
+Decided for machine and supply rows; any other such note is open — ask before changing it.
