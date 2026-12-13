@@ -513,10 +513,10 @@ button { font: inherit; }
 }
 
 .shelf-row {
-  padding: 0 6px;
+  padding: 0 2px;
   display: flex;
   align-items: flex-end;
-  gap: 12px;
+  gap: 4px;
   overflow-x: auto;
   scrollbar-width: thin;
   /* Its ducks scroll rather than widen the card: the card's width is not asked of them. */
@@ -529,8 +529,17 @@ button { font: inherit; }
   flex: none;
   display: flex;
   align-items: flex-end;
+  padding: 2px 4px 0;
+  border: 0;
+  border-radius: 10px 10px 0 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
   animation: pop-in .25s ease-out;
 }
+
+.shelf-slot.is-selected { background: var(--duck-glow); box-shadow: inset 0 2px 0 var(--duck); }
 
 .shelf-slot .duck { display: block; width: 40px; height: 44px; }
 
@@ -552,6 +561,12 @@ button { font: inherit; }
 }
 
 .shelf-empty[hidden] { display: none; }
+
+.shelf-look {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
 
 .shelf-plank {
   height: 8px;

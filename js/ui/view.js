@@ -65,6 +65,7 @@ export function createView(state, hooks, folding) {
     sold: byId('sold'),
     shelf: byId('shelf'),
     shelfEmpty: byId('shelf-empty'),
+    shelfLook: byId('shelf-look'),
     supplies: byId('supplies'),
     machinesCard: byId('machines-card'),
     machines: byId('machines'),
@@ -175,6 +176,8 @@ export function createView(state, hooks, folding) {
     requisitions: /** @type {Record<string, string>} */ ({}), log: null,
   };
   let benchEntrance = '';
+  /** The catalog place of the look tapped on the shelf, whose line shows under it; null for none. */
+  let shelfChoice = /** @type {number | null} */ (null);
 
   const listening = new AbortController();
   document.addEventListener('click', event => {
@@ -210,6 +213,11 @@ export function createView(state, hooks, folding) {
       case 'ship':
         if (shipDuck(state, free)) benchEntrance = 'is-arriving';
         break;
+      case 'shelf-look': {
+        const place = Number(id);
+        shelfChoice = shelfChoice === place ? null : place;
+        break;
+      }
       case 'price-down':
         stepPrice(state, -1);
         break;
@@ -464,10 +472,15 @@ export function createView(state, hooks, folding) {
     updateShelf();
   }
 
-  /** One duck for each look in stock, with how many wear it; the titles name the price. */
+  /**
+   * One duck for each look in stock, with how many wear it. The look tapped last says under the
+   * shelf what it wears and what it sells for, until it is tapped again or sold out.
+   */
   function updateShelf() {
     const stock = shopStock(state);
-    const key = `${stock.map(look => `${look.place}×${look.n}`).join()}/${state.price}`;
+    const chosen = stock.find(look => look.place === shelfChoice);
+    if (!chosen) shelfChoice = null;
+    const key = `${stock.map(look => `${look.place}×${look.n}`).join()}/${state.price}/${shelfChoice}`;
     if (key === shown.shelf) return;
     shown.shelf = key;
     el.shelf.hidden = stock.length === 0;
@@ -477,23 +490,35 @@ export function createView(state, hooks, folding) {
     // arrives pops in, between the ones around it.
     const places = new Set(stock.map(look => String(look.place)));
     for (const slot of /** @type {HTMLElement[]} */ ([...el.shelf.children])) {
-      if (!places.has(/** @type {string} */ (slot.dataset.place))) slot.remove();
+      if (!places.has(/** @type {string} */ (slot.dataset.id))) slot.remove();
     }
     let next = /** @type {HTMLElement | null} */ (el.shelf.firstElementChild);
     for (const look of stock) {
       let slot = next;
-      if (slot?.dataset.place === String(look.place)) {
+      if (slot?.dataset.id === String(look.place)) {
         next = /** @type {HTMLElement | null} */ (slot.nextElementSibling);
       } else {
-        slot = document.createElement('span');
+        slot = document.createElement('button');
+        slot.type = 'button';
         slot.className = 'shelf-slot';
-        slot.dataset.place = String(look.place);
+        slot.dataset.action = 'shelf-look';
+        slot.dataset.id = String(look.place);
         slot.innerHTML = `<span class="shelf-count"></span>${duckSvg(look.style)}`;
         el.shelf.insertBefore(slot, next);
       }
+      const picked = look === chosen;
       setText(/** @type {Element} */ (slot.querySelector('.shelf-count')), count(look.n));
-      setAttr(slot, 'title', `${optionsOf(look.style).map(o => tr(o.name)).join(', ')} · ${money(duckPrice(state, look.style))}`);
+      setAttr(slot, 'title', lookLine(look.style));
+      setAttr(slot, 'aria-pressed', String(picked));
+      slot.classList.toggle('is-selected', picked);
     }
+    el.shelfLook.hidden = !chosen;
+    if (chosen) setText(el.shelfLook, lookLine(chosen.style));
+  }
+
+  /** What a look wears and what it sells for. @param {import('../game/style.js').DuckStyle} style */
+  function lookLine(style) {
+    return `${optionsOf(style).map(o => tr(o.name)).join(', ')} · ${money(duckPrice(state, style))}`;
   }
 
   function updateSupplies() {
