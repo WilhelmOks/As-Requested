@@ -2,13 +2,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { createState } from '../js/game/state.js';
-import { advance, machineStyle } from '../js/game/sim.js';
+import { advance, dressByMachine } from '../js/game/sim.js';
 import { buyMachine, buyRequisition, sellMachine, switchMachine } from '../js/game/actions.js';
 import {
   isRunning, level, machineById, machineCost, materialsInUse, openRequisitions, outputRate, partById, partOnHand,
   resaleValue, suppliesInUse,
 } from '../js/game/derived.js';
 import { isItem, plainStyle } from '../js/game/style.js';
+import { produceDuck } from '../js/game/produce.js';
 import { styleKinds } from '../js/data/styles.js';
 import { machines } from '../js/data/machines.js';
 import { materials } from '../js/data/materials.js';
@@ -95,6 +96,42 @@ test('a styling machine dresses ducks only in what the storeroom holds, and uses
   assert.equal(state.styledMade, 0, 'a machine does not style by hand');
 });
 
+test('a styling machine crafts from materials what the storeroom has run out of, and uses them all', () => {
+  const state = withParts(styler);
+  for (let i = 0; i < 4; i++) buyMachine(state, styler.id, true);
+  const colour = styleKinds.find(k => k.id === 'colour').options.find(isItem);
+  state.patterns.push(colour.id);
+  const goes = 3;
+  for (const [id, n] of Object.entries(colour.recipe.uses)) state.materials[id] = n * goes;
+  state.supplies[VINYL] = 1000;
+  advance(state, 120);
+
+  for (const id of Object.keys(colour.recipe.uses)) assert.equal(state.materials[id], 0, `${id} left over`);
+  const wearing = state.stockStyled.filter(duck => duck.style.colour === colour.id).length;
+  assert.equal(wearing, goes * colour.recipe.makes - state.storeroom[colour.id], 'every coat crafted went on a duck or is still there');
+  assert.ok(wearing > 0);
+});
+
+test('what one kind crafts from is gone for the next: a machine never picks the same material twice', () => {
+  const crafted = styleKinds.map(kind => kind.options.filter(isItem));
+  const covers = (a, b) => Object.entries(b.recipe.uses).every(([id, n]) => (a.recipe.uses[id] ?? 0) >= n);
+  const pair = crafted.flatMap((first, k) => crafted.slice(k + 1).flatMap(later =>
+    first.flatMap(a => later.filter(b => covers(a, b)).map(b => [a, b]))))[0];
+  assert.ok(pair, 'no two kinds craft from the same materials');
+  const [a, b] = pair;
+  const state = createState();
+  state.patterns.push(a.id, b.id);
+  state.materials = { ...a.recipe.uses };
+
+  // Picking the last choice of each kind: the option over nothing, wherever it can be had.
+  const style = dressByMachine(state, () => 0.99);
+  const [kindA, kindB] = [a, b].map(o => styleKinds.find(k => k.options.includes(o)).id);
+  assert.equal(style[kindA], a.id);
+  assert.equal(style[kindB], null, `${b.id} picked with nothing left to craft it from`);
+  produceDuck(state, style);
+  assert.equal(state.stockStyled.length, 1);
+});
+
 test('with an empty storeroom a styling machine still makes plain ducks', () => {
   const state = withParts(styler);
   buyMachine(state, styler.id, true);
@@ -113,7 +150,7 @@ test('at random a machine can pick any option on hand; taught by market research
     state.storeroom[option.id] = 5;
   }
   const picked = new Set();
-  for (let r = 0; r < 1; r += 0.05) picked.add(machineStyle(state, () => r).colour);
+  for (let r = 0; r < 1; r += 0.05) picked.add(dressByMachine(state, () => r).colour);
   assert.ok(picked.has(plainStyle().colour) && picked.has(cheap.id) && picked.has(dear.id), [...picked].join());
 
   state.funds = 1e6;
@@ -122,10 +159,10 @@ test('at random a machine can pick any option on hand; taught by market research
   assert.ok(research, 'market research is not on offer once a styling machine is owned');
   assert.equal(research.card, 'research');
   assert.ok(buyRequisition(state, research.id));
-  for (let r = 0; r < 1; r += 0.05) assert.equal(machineStyle(state, () => r).colour, dear.id);
+  for (let r = 0; r < 1; r += 0.05) assert.equal(dressByMachine(state, () => r).colour, dear.id);
 
   state.storeroom[dear.id] = 0;
-  assert.equal(machineStyle(state).colour, cheap.id, 'the best of what is left on hand');
+  assert.equal(dressByMachine(state).colour, cheap.id, 'the best of what is left on hand');
 });
 
 test('a machine switched off makes nothing until it is switched back on', () => {

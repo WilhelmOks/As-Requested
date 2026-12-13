@@ -46,8 +46,8 @@ export const machines = [
     id: 'stylist',
     name: { en: 'Styling robot', de: 'Stylingroboter' },
     text: {
-      en: 'Moulds ducks and dresses them in whatever the storeroom holds.',
-      de: 'Formt Enten und kleidet sie in das, was das Lager hergibt.',
+      en: 'Moulds ducks and dresses them in whatever the storeroom holds, crafting more from materials.',
+      de: 'Formt Enten und kleidet sie in das, was das Lager hergibt, und bastelt aus Materialien nach.',
     },
     cost: { parts: { metal: 25, wire: 6, glass: 4 } },
     card: 'machines',

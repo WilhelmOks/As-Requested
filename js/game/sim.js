@@ -4,8 +4,8 @@ import { tuning } from '../data/tuning.js';
 import { messages } from '../data/messages.js';
 import { styleKinds } from '../data/styles.js';
 import { VINYL } from '../data/supplies.js';
-import { buySupply } from './actions.js';
-import { demand, duckPrice, hasFlag, inStoreroom, isKnown, isStuck, outputRate, supplyById } from './derived.js';
+import { buySupply, craftItem } from './actions.js';
+import { demand, duckPrice, hasFlag, hasFor, inStoreroom, isKnown, isStuck, outputRate, supplyById } from './derived.js';
 import { isItem, plainStyle } from './style.js';
 import { produceDuck } from './produce.js';
 import { addLog } from './log.js';
@@ -87,7 +87,7 @@ function runMachines(state, dt) {
   // A cycle with no vinyl to fill it is simply lost.
   let made = 0;
   for (let i = 0; i < pressed + dressed && state.supplies[VINYL] >= tuning.vinylPerDuck; i++) {
-    produceDuck(state, i < pressed ? plainStyle() : machineStyle(state));
+    produceDuck(state, i < pressed ? plainStyle() : dressByMachine(state));
     made += 1;
   }
   return made;
@@ -105,25 +105,31 @@ function cyclesDue(state, field, rate, dt) {
 }
 
 /**
- * The style a styling machine gives its next duck. For each kind it can only take what is there
- * now: a found option on hand in the storeroom, or one made of nothing. Among those it picks at
- * random, or once market research has taught it, the one that adds the most.
+ * Picks the style a styling machine gives its next duck, and crafts what it picked if the
+ * storeroom has none. For each kind it can only take what is there now: a found option on hand in
+ * the storeroom or in the materials to craft it, or one made of nothing. Among those it picks at
+ * random, or once market research has taught it, the one that adds the most. Kind by kind, so
+ * that what one kind crafts from is no longer counted for the next.
  * @param {GameState} state
  * @param {() => number} [random]  a number from zero up to but not including one
  * @returns {import('./style.js').DuckStyle}
  */
-export function machineStyle(state, random = Math.random) {
+export function dressByMachine(state, random = Math.random) {
   const best = hasFlag(state, 'bestStyle');
   /** @type {import('./style.js').DuckStyle} */
   const style = plainStyle();
   for (const kind of styleKinds) {
     const choices = [
       ...(kind.optional ? [null] : []),
-      ...kind.options.filter(option => isKnown(state, option) && (!isItem(option) || inStoreroom(state, option) >= 1)),
+      ...kind.options.filter(option => isKnown(state, option) && (!isItem(option) || inStoreroom(state, option) >= 1
+        || hasFor(state.materials, /** @type {import('../data/materials.js').Recipe} */ (option.recipe)))),
     ];
     const pick = best
       ? choices.reduce((most, choice) => ((choice?.premium ?? 0) > (most?.premium ?? 0) ? choice : most))
       : choices[Math.floor(random() * choices.length)];
+    if (pick && isItem(pick) && inStoreroom(state, pick) === 0 && !craftItem(state, kind.id, pick.id)) {
+      throw new Error(`A machine picked ${kind.id} "${pick.id}" for its materials, but could not craft it.`);
+    }
     style[kind.id] = pick?.id ?? null;
   }
   return style;
