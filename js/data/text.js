@@ -116,10 +116,10 @@ export const text = {
     en: (/** @type {{ n: number, price: number }} */ { n, price }) => `Buy ${count(n)} · ${money(price)}`,
     de: (/** @type {{ n: number, price: number }} */ { n, price }) => `${count(n)} kaufen · ${money(price)}`,
   },
-  pressesIdle: { en: 'Presses idle: no vinyl', de: 'Pressen stehen still: kein Vinyl' },
+  pressesIdle: { en: 'Presses idle', de: 'Pressen stehen still' },
   dressingWaitsDucks: { en: 'Waiting for ducks', de: 'Wartet auf Enten' },
   dressingWaitsExtras: { en: 'Waiting for extras', de: 'Wartet auf Extras' },
-  reordered: { en: 'Reordered automatically', de: 'Wird automatisch nachbestellt' },
+  reorderSwitch: { en: 'Standing order', de: 'Dauerauftrag' },
   buyFor: {
     en: (/** @type {{ price: number }} */ { price }) => `Buy · ${money(price)}`,
     de: (/** @type {{ price: number }} */ { price }) => `Kaufen · ${money(price)}`,

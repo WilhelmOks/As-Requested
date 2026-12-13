@@ -121,6 +121,15 @@ export function suppliesInUse(state) {
     && (madeFrom(supply).length === 0 || neededFrom(state, supply).length > 0));
 }
 
+/**
+ * Whether a standing order reorders a supply: it has been bought, and the player has not switched
+ * it off for this supply. Every reorder asks here.
+ * @param {GameState} state @param {import('../data/supplies.js').Supply} supply
+ */
+export function reorders(state, supply) {
+  return hasFlag(state, supply.orderFlag) && !state.reorderOff.includes(supply.id);
+}
+
 /** @param {GameState} state @param {import('../data/supplies.js').Supply} supply */
 export function batchPrice(state, supply) {
   return stat(state, supply.priceStat);
@@ -215,13 +224,14 @@ export function reorderCost(state, material) {
 }
 
 /**
- * Whether a material machine could make a run of a material now: its supplies are on hand, or
- * the standing order can buy what is missing.
+ * Whether a material machine could make a run of a material now: every supply it is missing is
+ * reordered, and there is the money to buy them; nothing is missing when they are all on hand.
  * @param {GameState} state @param {Material} material
  */
 export function machineCanMake(state, material) {
-  return hasFor(state.supplies, material.made)
-    || (hasFlag(state, 'autoSupplies') && state.funds >= reorderCost(state, material));
+  return Object.entries(material.made.uses)
+    .every(([id, amount]) => state.supplies[id] >= amount || reorders(state, supplyById(id)))
+    && state.funds >= reorderCost(state, material);
 }
 
 /**
@@ -383,7 +393,8 @@ export function hasPresses(state) {
  */
 export function pressesIdle(state) {
   if (outputRate(state, 'mould') === 0 || state.supplies[VINYL] >= tuning.vinylPerDuck) return false;
-  return !(hasFlag(state, 'autoVinyl') && state.funds >= batchPrice(state, supplyById(VINYL)));
+  const vinyl = supplyById(VINYL);
+  return !(reorders(state, vinyl) && state.funds >= batchPrice(state, vinyl));
 }
 
 /**

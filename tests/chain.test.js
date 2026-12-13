@@ -4,8 +4,9 @@ import assert from 'node:assert/strict';
 import { machines } from '../js/data/machines.js';
 import { materials } from '../js/data/materials.js';
 import { styleKinds } from '../js/data/styles.js';
-import { buyRequisition } from '../js/game/actions.js';
-import { makingWaits, openRequisitions, visibleMachines } from '../js/game/derived.js';
+import { buyRequisition, switchReorder } from '../js/game/actions.js';
+import { makingWaits, openRequisitions, pressesIdle, visibleMachines } from '../js/game/derived.js';
+import { VINYL } from '../js/data/supplies.js';
 import { advance } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
 
@@ -124,4 +125,50 @@ test('the chain runs by itself: presses mould, a material machine makes, a styli
   assert.ok(state.stockStyled.every(duck => duck.style.colour === colour.id));
   assert.equal(state.stockPlain + state.stockStyled.length, state.ducksMade, 'a duck was lost or made twice');
   assert.equal(state.styledMade, 0, 'nothing was styled by hand');
+});
+
+test('a standing order switched off for one supply stops reordering that one alone, until it is switched back on', () => {
+  // Two materials of one family made from supplies that do not overlap, so one can go without.
+  const pair = makers.flatMap(maker => {
+    if (maker.output?.job !== 'make') return [];
+    const family = maker.output.family;
+    const used = materials.filter(m => m.family === family && patternsFrom(m.id).length > 0);
+    return used.flatMap(a => used.filter(b => b !== a
+      && Object.keys(a.made.uses).every(id => !Object.hasOwn(b.made.uses, id))).map(b => ({ maker, a, b })));
+  })[0];
+  assert.ok(pair, 'no family has two materials made from different supplies');
+  const { maker, a, b } = pair;
+  const state = workshopWith([patternsFrom(a.id)[0].id, patternsFrom(b.id)[0].id]);
+  state.requisitions.push('supply-order');
+  state.funds = 1e6;
+  state.owned[maker.id] = 2;
+  for (const id of Object.keys(a.made.uses)) assert.ok(switchReorder(state, id, false));
+  advance(state, 60);
+
+  assert.equal(state.materials[a.id] ?? 0, 0, `${a.id} made with its standing order off`);
+  for (const id of Object.keys(a.made.uses)) assert.equal(state.supplies[id], 0, `${id} reordered while switched off`);
+  assert.ok((state.materials[b.id] ?? 0) > 0, `${b.id} stopped too`);
+
+  for (const id of Object.keys(a.made.uses)) switchReorder(state, id, true);
+  advance(state, 60);
+  assert.ok((state.materials[a.id] ?? 0) > 0, `${a.id} not made once switched back on`);
+});
+
+test('with the vinyl order switched off the presses stand idle once the vinyl is gone, and say so', () => {
+  const state = createState();
+  state.requisitions.push('standing-order');
+  state.funds = 1e6;
+  state.price = 1e9;
+  state.stockPlain = 1; // a duck in the shop, so the team sees no need to hand over vinyl
+  state.owned.press = 2;
+  switchReorder(state, VINYL, false);
+  advance(state, 120);
+  assert.equal(state.supplies[VINYL], 0);
+  assert.equal(pressesIdle(state), true);
+  const made = state.ducksMade;
+
+  switchReorder(state, VINYL, true);
+  assert.equal(pressesIdle(state), false);
+  advance(state, 10);
+  assert.ok(state.ducksMade > made, 'the presses did not start again');
 });

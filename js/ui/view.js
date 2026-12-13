@@ -8,12 +8,12 @@ import { VINYL } from '../data/supplies.js';
 import { text } from '../data/text.js';
 import {
   buyMachine, buyMaterial, buyRequisition, buySupply, craftItem, makeMaterial, pickStyle, research, sellMachine, shipDuck,
-  stepPrice, switchMachine,
+  stepPrice, switchMachine, switchReorder,
 } from '../game/actions.js';
 import {
   batchPrice, boughtRequisitions, canMake, demand, dressingWaitsFor, duckNeeds, duckPrice, hasChoice, hasFlag, hasFor, inStoreroom, isKnown, isRunning, level,
   machineCost, makingWaits, materialById, materialsInUse, needOnHand, onHand, openRequisitions,
-  hasPresses, pressesIdle, resaleValue, shipBlocker, shopStock, stat,
+  hasPresses, pressesIdle, reorders, resaleValue, shipBlocker, shopStock, stat,
   statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPatterns, visibleMachines,
 } from '../game/derived.js';
 import { isItem, kindById, kindOf, optionById, optionsOf, plainStyle } from '../game/style.js';
@@ -233,6 +233,9 @@ export function createView(state, hooks, folding) {
         break;
       case 'switch-machine':
         switchMachine(state, /** @type {string} */ (id), /** @type {HTMLInputElement} */ (target).checked);
+        break;
+      case 'switch-reorder':
+        switchReorder(state, /** @type {string} */ (id), /** @type {HTMLInputElement} */ (target).checked);
         break;
       case 'buy-material':
         buyMaterial(state, /** @type {string} */ (id), free);
@@ -530,24 +533,30 @@ export function createView(state, hooks, folding) {
             <div class="row-title">${tr(s.name)} <span class="row-level" data-amount></span></div>
           </div>
           <button type="button" class="buy" data-action="buy-supply" data-id="${s.id}"></button>
-          <div class="row-foot" data-foot hidden><span class="row-note" data-note></span></div>
+          <div class="row-foot" data-foot hidden>
+            <label class="toggle" data-reorder hidden>
+              <input type="checkbox" data-action="switch-reorder" data-id="${s.id}"> <span>${tr(text.reorderSwitch)}</span>
+            </label>
+            <span class="row-note" data-note></span>
+          </div>
         </div>`).join('');
     }
     for (const supply of supplies) {
       const row = el.supplies.querySelector(`[data-supply="${supply.id}"]`);
       if (!row) throw new Error(`Row for supply "${supply.id}" was not built.`);
-      // Vinyl has its own standing order, for the presses; the raw supplies share one.
       const vinyl = supply.id === VINYL;
       const idle = vinyl && pressesIdle(state);
-      const ordered = hasFlag(state, vinyl ? 'autoVinyl' : 'autoSupplies');
+      const ordered = hasFlag(state, supply.orderFlag);
       row.classList.toggle('is-warning', idle);
       setText(/** @type {Element} */ (row.querySelector('[data-amount]')), count(state.supplies[supply.id]));
       // The foot is there while its note can show, so the warning coming and going never moves the
-      // page: for vinyl while there are presses to stand idle, and once a standing order reorders it.
+      // page: for vinyl while there are presses to stand idle. A bought standing order adds its switch.
       const foot = /** @type {HTMLElement} */ (row.querySelector('[data-foot]'));
       foot.hidden = !(ordered || (vinyl && hasPresses(state)));
-      setText(/** @type {Element} */ (foot.querySelector('[data-note]')),
-        idle ? tr(text.pressesIdle) : ordered ? tr(text.reordered) : '');
+      const toggle = /** @type {HTMLElement} */ (foot.querySelector('[data-reorder]'));
+      toggle.hidden = !ordered;
+      /** @type {HTMLInputElement} */ (toggle.querySelector('input')).checked = reorders(state, supply);
+      setText(/** @type {Element} */ (foot.querySelector('[data-note]')), idle ? tr(text.pressesIdle) : '');
       const price = batchPrice(state, supply);
       const button = /** @type {HTMLButtonElement} */ (row.querySelector('button'));
       setText(button, tr(text.buyBatch, { n: supply.batchSize, price }));

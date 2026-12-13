@@ -614,7 +614,7 @@ button { font: inherit; }
 
 /* Under the whole row, beside its switch: one line however long the note, so it never moves the page. */
 .row-foot { flex-basis: 100%; display: flex; align-items: center; gap: 12px; min-width: 0; margin-top: -6px; }
-.row-foot[hidden] { display: none; }
+.row-foot[hidden], .row-foot .toggle[hidden] { display: none; }
 .row-note {
   min-width: 0;
   min-height: 1lh; /* a line high even with nothing to say, so saying something adds none */

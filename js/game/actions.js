@@ -188,6 +188,18 @@ export function switchMachine(state, machineId, on) {
   return true;
 }
 
+/**
+ * Switches the standing order for one supply on or off; it reorders only once bought, and only
+ * while switched on.
+ * @param {GameState} state @param {string} supplyId @param {boolean} on
+ */
+export function switchReorder(state, supplyId, on) {
+  const supply = supplyById(supplyId);
+  state.reorderOff = state.reorderOff.filter(id => id !== supply.id);
+  if (!on) state.reorderOff.push(supply.id);
+  return true;
+}
+
 /** @param {GameState} state @param {string} requisitionId @param {boolean} [free]  pay nothing */
 export function buyRequisition(state, requisitionId, free = false) {
   const req = requisitions.find(r => r.id === requisitionId);

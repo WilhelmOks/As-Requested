@@ -32,6 +32,7 @@ import { plainStyle } from './style.js';
  * @property {number} buyerProgress  fraction of the next buyer
  * @property {Record<string, number>} progress  machine id → fraction of its next run
  * @property {string[]} switchedOff  ids of machines the player has switched off
+ * @property {string[]} reorderOff   ids of supplies whose standing order the player has switched off
  * @property {Record<string, number>} owned  machine id → level
  * @property {string[]} requisitions  ids bought
  * @property {string[]} patterns      style option ids found by research
@@ -58,6 +59,7 @@ export function createState() {
     buyerProgress: 0,
     progress: {},
     switchedOff: [],
+    reorderOff: [],
     owned: {},
     requisitions: [],
     patterns: [],
