@@ -17,11 +17,23 @@ const LANGUAGE_KEY = 'as-requested/language';
 /** Where the player's choice of developer mode is kept; like the language, it outlives a reset. */
 const DEV_MODE_KEY = 'as-requested/dev-mode';
 
+/** Where the cards the player folded are kept; like the language, they outlive a reset. */
+const FOLDED_KEY = 'as-requested/folded';
+
+/** Where the player's choice to keep one card open at a time is kept; it outlives a reset too. */
+const ONE_OPEN_KEY = 'as-requested/one-open';
+
 const storage = openStorage();
 const devModeChoice = storage?.getItem(DEV_MODE_KEY);
 if (devModeChoice) setDevMode(devModeChoice === 'on');
 const chosen = storage?.getItem(LANGUAGE_KEY);
 useLanguage(pickLanguage([...(chosen ? [chosen] : []), ...(navigator.languages ?? [navigator.language])]));
+
+/** @type {import('./ui/folding.js').Folding} */
+let folding = {
+  folded: (storage?.getItem(FOLDED_KEY) ?? '').split(',').filter(Boolean),
+  oneOpen: storage?.getItem(ONE_OPEN_KEY) === 'on',
+};
 
 const loaded = storage ? loadGame(storage) : { state: null, problem: null };
 const state = loaded.state ?? createState();
@@ -64,7 +76,7 @@ function save() {
 }
 
 function openView() {
-  const opened = createView(state, { reset, chooseLanguage, chooseDevMode });
+  const opened = createView(state, { reset, chooseLanguage, chooseDevMode, chooseFolding }, folding);
   if (!storage) opened.saved(tr(text.storageRefused));
   return opened;
 }
@@ -83,6 +95,13 @@ function chooseLanguage(id) {
 function chooseDevMode(on) {
   setDevMode(on);
   storage?.setItem(DEV_MODE_KEY, on ? 'on' : 'off');
+}
+
+/** @param {import('./ui/folding.js').Folding} next */
+function chooseFolding(next) {
+  folding = next;
+  storage?.setItem(FOLDED_KEY, next.folded.join(','));
+  storage?.setItem(ONE_OPEN_KEY, next.oneOpen ? 'on' : 'off');
 }
 
 /** @param {string} id */

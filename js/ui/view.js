@@ -23,20 +23,24 @@ import { language, tr } from '../lang.js';
 import { DEV_PASSPHRASE, devMode, devModeSwitchShown, findDevMode } from '../dev.js';
 import { duckSvg } from './duck-art.js';
 import { pageMarkup } from './page.js';
+import { chooseOneOpen, foldOrOpen } from './folding.js';
 
 /** Styled ducks drawn on the shelf; the rest are counted beside them. */
 const SHELF_SLOTS = 8;
 
 /** @typedef {import('../game/state.js').GameState} GameState */
 /** @typedef {import('../game/sim.js').TickReport} TickReport */
+/** @typedef {import('./folding.js').Folding} Folding */
 
 /**
  * Builds the page for the state, in the current language. Choosing another language closes this
  * view and builds a new one, so everything drawn here follows the choice.
  * @param {GameState} state
- * @param {{ reset: () => void, chooseLanguage: (id: string) => void, chooseDevMode: (on: boolean) => void }} hooks
+ * @param {{ reset: () => void, chooseLanguage: (id: string) => void, chooseDevMode: (on: boolean) => void,
+ *   chooseFolding: (folding: Folding) => void }} hooks
+ * @param {Folding} folding  which cards start folded, kept by the caller across views
  */
-export function createView(state, hooks) {
+export function createView(state, hooks, folding) {
   document.body.innerHTML = pageMarkup;
   fillStaticText();
 
@@ -45,6 +49,7 @@ export function createView(state, hooks) {
     devWarning: byId('dev-warning'),
     devMode: /** @type {HTMLInputElement} */ (byId('dev-mode')),
     devModeSetting: byId('dev-mode-setting'),
+    oneOpen: /** @type {HTMLInputElement} */ (byId('one-open')),
     ducksMade: byId('ducks-made'),
     styledMade: byId('styled-made'),
     benchStage: byId('bench-stage'),
@@ -90,6 +95,12 @@ export function createView(state, hooks) {
     <button type="button" class="language" data-action="language" data-id="${lang.id}" lang="${lang.id}"
       aria-pressed="${lang.id === language()}">${lang.name}</button>`).join('');
   const optionButtons = /** @type {HTMLButtonElement[]} */ ([...el.pickers.querySelectorAll('.option')]);
+  const cards = /** @type {HTMLElement[]} */ ([...document.querySelectorAll('[data-card]')]).map(card => {
+    const button = card.querySelector('.fold');
+    if (!button) throw new Error(`Card "${card.dataset.card}" has no heading to fold it by.`);
+    return { name: /** @type {string} */ (card.dataset.card), card, button };
+  });
+  const cardNames = cards.map(c => c.name);
 
   // Keys of what each rebuilt section last showed; a section is rebuilt only when its key changes.
   // They start as null, which no key equals, so every section is built on the first update.
@@ -229,6 +240,12 @@ export function createView(state, hooks) {
         hooks.chooseDevMode(el.devMode.checked);
         showDevMode();
         break;
+      case 'fold':
+        refold(foldOrOpen(folding, /** @type {string} */ (id), cardNames));
+        break;
+      case 'one-open':
+        refold(chooseOneOpen(folding, el.oneOpen.checked, cardNames, cards.filter(c => !c.card.hidden).map(c => c.name)));
+        break;
       case 'language':
         hooks.chooseLanguage(/** @type {string} */ (id));
         break;
@@ -249,6 +266,22 @@ export function createView(state, hooks) {
   function showDevMode() {
     el.devWarning.hidden = !devMode();
     el.devMode.checked = devMode();
+  }
+
+  /** @param {Folding} next */
+  function refold(next) {
+    folding = next;
+    hooks.chooseFolding(next);
+    drawFolding();
+  }
+
+  function drawFolding() {
+    for (const { name, card, button } of cards) {
+      const folded = folding.folded.includes(name);
+      card.classList.toggle('is-folded', folded);
+      button.setAttribute('aria-expanded', String(!folded));
+    }
+    el.oneOpen.checked = folding.oneOpen;
   }
 
   /** Decided as the settings open and when the passphrase is typed, never by the switch itself, which would hide it under the click. */
@@ -612,6 +645,7 @@ export function createView(state, hooks) {
   }
 
   showDevMode();
+  drawFolding();
   update(null);
   return { update, saved, close, openSettings };
 }

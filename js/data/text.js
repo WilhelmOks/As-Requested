@@ -183,6 +183,11 @@ export const text = {
   close: { en: 'Close', de: 'Schließen' },
   language: { en: 'Language', de: 'Sprache' },
   resetTitle: { en: 'Start over', de: 'Neu anfangen' },
+  foldTitle: { en: 'Groups', de: 'Gruppen' },
+  oneOpenText: {
+    en: 'Keep only one group open: opening one folds the others away.',
+    de: 'Immer nur eine Gruppe aufgeklappt: Öffnet man eine, klappen die anderen zu.',
+  },
   devModeTitle: { en: 'Developer mode', de: 'Entwicklermodus' },
   devModeText: {
     en: 'Shift+click presses greyed-out buttons too, for free: it costs no money and uses up no material.',
