@@ -390,16 +390,14 @@ test('a standing vinyl order keeps presses running on what the ducks earn', () =
   assert.ok(buyRequisition(state, 'standing-order'));
   state.funds = 0;
   state.supplies[VINYL] = 0;
-  state.stockPlain = 100; // something to sell
+  state.stockPlain = 100; // something to sell, so there is money for the first reorder
   advance(state, 600);
   assert.ok(state.ducksMade > 100, `only ${state.ducksMade} ducks made`);
-  // Broke and out of vinyl at the start, the team pays for the first batch; every batch after it
-  // must have been paid for by sales.
-  const grants = state.log.filter(entry => entry.id === 'vinyl-grant').length;
-  assert.ok(grants <= 1, `the team paid ${grants} times`);
+  // With ducks to sell the team never steps in, so every batch was paid for by sales.
+  assert.ok(!state.log.some(entry => entry.id === 'vinyl-grant'));
 });
 
-test('with no vinyl and not the money for a batch, the evaluation team pays for one', () => {
+test('with no vinyl, no duck to sell and not the money for a batch, the evaluation team pays for one', () => {
   const state = createState();
   state.supplies[VINYL] = 0;
   state.funds = 3;
@@ -413,14 +411,19 @@ test('with no vinyl and not the money for a batch, the evaluation team pays for 
   assert.deepEqual(grants[0].params, { amount: price - 3 });
 });
 
-test('there is no help while there is vinyl for a duck, or the money for a batch', () => {
+test('there is no help while there is vinyl for a duck, a duck in the shop, or the money for a batch', () => {
   const withVinyl = createState();
   withVinyl.supplies[VINYL] = tuning.vinylPerDuck;
   withVinyl.funds = 0;
+  const withDucks = createState();
+  withDucks.supplies[VINYL] = 0;
+  withDucks.funds = 0;
+  withDucks.stockPlain = 1;
+  withDucks.price = 1e9; // nobody buys, so the duck stays in the shop
   const withMoney = createState();
   withMoney.supplies[VINYL] = 0;
   withMoney.funds = batchPrice(withMoney, supplyById(VINYL));
-  for (const state of [withVinyl, withMoney]) {
+  for (const state of [withVinyl, withDucks, withMoney]) {
     const funds = state.funds;
     advance(state, 60);
     assert.equal(state.funds, funds);
@@ -428,9 +431,23 @@ test('there is no help while there is vinyl for a duck, or the money for a batch
   }
 });
 
+test('ducks that never sell do not earn vinyl from the team', () => {
+  // Presses on a standing order, and a price nobody pays: the team pays for one batch, then the
+  // unsold ducks in the shop keep it from paying again.
+  const state = createState();
+  state.funds = 1e6;
+  for (let i = 0; i < 4; i++) buyMachine(state, 'press');
+  buyRequisition(state, 'standing-order');
+  state.funds = 0;
+  state.supplies[VINYL] = 0;
+  state.price = 1e9;
+  advance(state, 600);
+  assert.equal(state.log.filter(entry => entry.id === 'vinyl-grant').length, 1);
+  assert.equal(state.ducksMade, supplyById(VINYL).batchSize / tuning.vinylPerDuck);
+});
+
 test('one long step plays out like the same time in short steps', () => {
-  // Starting broke on a standing order: past the batch the evaluation team pays for, the presses
-  // run only on money the gap itself earns.
+  // Starting broke on a standing order: the presses only run on money the gap itself earns.
   const watched = createState();
   const background = createState();
   for (const state of [watched, background]) {

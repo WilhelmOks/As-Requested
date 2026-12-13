@@ -66,8 +66,8 @@ export const messages = [
   {
     id: 'vinyl-grant',
     text: {
-      en: (/** @type {{ amount: number }} */ { amount }) => `Out of vinyl and out of money. The evaluation team chips in ${money(amount)} for a batch of vinyl.`,
-      de: (/** @type {{ amount: number }} */ { amount }) => `Kein Vinyl und kein Geld mehr. Das Evaluationsteam schießt ${money(amount)} für ein Päckchen Vinyl zu.`,
+      en: (/** @type {{ amount: number }} */ { amount }) => `Out of vinyl, ducks and money. The evaluation team chips in ${money(amount)} for a batch of vinyl.`,
+      de: (/** @type {{ amount: number }} */ { amount }) => `Kein Vinyl, keine Enten und kein Geld mehr. Das Evaluationsteam schießt ${money(amount)} für ein Päckchen Vinyl zu.`,
     },
   },
   {

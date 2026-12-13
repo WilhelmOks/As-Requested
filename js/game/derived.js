@@ -123,9 +123,15 @@ export function batchPrice(state, supply) {
   return stat(state, supply.priceStat);
 }
 
-/** No vinyl for another duck, and not the money for a batch of it either. @param {GameState} state */
-export function outOfVinylAndMoney(state) {
-  return state.supplies[VINYL] < tuning.vinylPerDuck && state.funds < batchPrice(state, supplyById(VINYL));
+/**
+ * Whether the test cannot go on by itself: no vinyl for another duck, no duck in the shop whose
+ * sale would pay for more, and not the money for a batch either.
+ * @param {GameState} state
+ */
+export function isStuck(state) {
+  return state.supplies[VINYL] < tuning.vinylPerDuck
+    && state.stockPlain === 0 && state.stockStyled.length === 0
+    && state.funds < batchPrice(state, supplyById(VINYL));
 }
 
 /** @typedef {import('../data/materials.js').Material} Material */
