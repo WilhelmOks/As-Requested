@@ -44,10 +44,6 @@ export const text = {
     en: (/** @type {{ list: string }} */ { list }) => `Each duck takes ${list}`,
     de: (/** @type {{ list: string }} */ { list }) => `Jede Ente braucht ${list}`,
   },
-  amountOf: {
-    en: (/** @type {{ n: number, name: string }} */ { n, name }) => `${count(n)} ${name}`,
-    de: (/** @type {{ n: number, name: string }} */ { n, name }) => `${count(n)} ${name}`,
-  },
   amountHave: {
     en: (/** @type {{ n: number, name: string, have: number }} */ { n, name, have }) => `${count(n)} ${name} (${count(have)} on hand)`,
     de: (/** @type {{ n: number, name: string, have: number }} */ { n, name, have }) => `${count(n)} ${name} (${count(have)} da)`,
@@ -109,12 +105,8 @@ export const text = {
   picksAtRandom: { en: 'dresses each at random', de: 'kleidet jede zufällig ein' },
   picksBest: { en: 'dresses each in what sells best', de: 'kleidet jede lukrativst ein' },
   makeGo: {
-    en: (/** @type {{ n: number, list: string }} */ { n, list }) => `Make ${count(n)} · ${list}`,
-    de: (/** @type {{ n: number, list: string }} */ { n, list }) => `${count(n)} herstellen · ${list}`,
-  },
-  units: {
-    en: (/** @type {{ n: number }} */ { n }) => `${count(n)} ${n === 1 ? 'unit' : 'units'}`,
-    de: (/** @type {{ n: number }} */ { n }) => `${count(n)} ${n === 1 ? 'Einheit' : 'Einheiten'}`,
+    en: (/** @type {{ n: number }} */ { n }) => `Make ${count(n)}`,
+    de: (/** @type {{ n: number }} */ { n }) => `${count(n)} herstellen`,
   },
   buyBatch: {
     en: (/** @type {{ n: number, price: number }} */ { n, price }) => `Buy ${count(n)} · ${money(price)}`,

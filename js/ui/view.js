@@ -451,7 +451,7 @@ export function createView(state, hooks, folding) {
       const idle = supply.id === VINYL && pressesIdle(state);
       const ordered = supply.id === VINYL && hasFlag(state, 'autoVinyl');
       row.classList.toggle('is-warning', idle);
-      setText(/** @type {Element} */ (row.querySelector('[data-amount]')), tr(text.units, { n: state.supplies[supply.id] }));
+      setText(/** @type {Element} */ (row.querySelector('[data-amount]')), count(state.supplies[supply.id]));
       setText(/** @type {Element} */ (row.querySelector('[data-note]')),
         idle ? tr(text.pressesIdle) : ordered ? tr(text.standingOrder) : about);
       const price = batchPrice(state, supply);
@@ -537,6 +537,7 @@ export function createView(state, hooks, folding) {
           <div class="row-main">
             <div class="row-title">${tr(m.name)} <span class="row-level" data-amount></span></div>
             <div class="row-text" data-note></div>
+            <div class="row-text" data-recipe></div>
           </div>
           <div class="row-actions">
             <button type="button" class="buy" data-action="buy-material" data-id="${m.id}"></button>
@@ -547,15 +548,19 @@ export function createView(state, hooks, folding) {
     for (const material of inUse) {
       const row = el.materials.querySelector(`[data-material="${material.id}"]`);
       if (!row) throw new Error(`Row for material "${material.id}" was not built.`);
-      setText(/** @type {Element} */ (row.querySelector('[data-amount]')), tr(text.units, { n: onHand(state, material) }));
+      setText(/** @type {Element} */ (row.querySelector('[data-amount]')), count(onHand(state, material)));
       setText(/** @type {Element} */ (row.querySelector('[data-note]')),
         tr(text.usedFor, { list: list([...patternsUsing(state, material), ...machinesBuiltWith(state, material.id)].map(x => tr(x.name))) }));
       const [buy, make] = /** @type {HTMLButtonElement[]} */ ([...row.querySelectorAll('button')]);
       setText(buy, tr(text.buyBatch, { n: 1, price: material.price }));
       setDisabled(buy, state.funds < material.price);
-      make.hidden = !canMake(state, material);
-      setText(make, tr(text.makeGo, { n: material.made.makes, list: list(Object.entries(material.made.uses)
-        .map(([id, n]) => tr(text.amountOf, { n, name: tr(supplyById(id).name) }))) }));
+      // The recipe is a line of its own rather than part of the button: a list of any length wraps
+      // there, where in a button it would push the card wider.
+      const recipe = /** @type {HTMLElement} */ (row.querySelector('[data-recipe]'));
+      make.hidden = recipe.hidden = !canMake(state, material);
+      setText(recipe, tr(text.fromRecipe, { list: list(Object.entries(material.made.uses)
+        .map(([id, n]) => tr(text.amountHave, { n, name: tr(supplyById(id).name), have: state.supplies[id] ?? 0 }))) }));
+      setText(make, tr(text.makeGo, { n: material.made.makes }));
       setDisabled(make, !hasFor(state.supplies, material.made));
     }
   }
