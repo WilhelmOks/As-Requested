@@ -30,7 +30,8 @@ export const supplies = [
   },
   { id: 'raw-wool', name: { en: 'Raw wool', de: 'Rohwolle' }, start: 0, batchSize: 50, priceStat: 'rawWoolBatchPrice', flag: 'crafting' },
   { id: 'metal', name: { en: 'Scrap metal', de: 'Altmetall' }, start: 0, batchSize: 50, priceStat: 'metalBatchPrice', flag: 'crafting' },
-  { id: 'pigment', name: { en: 'Pigment', de: 'Pigment' }, start: 0, batchSize: 50, priceStat: 'pigmentBatchPrice', flag: 'crafting' },
+  { id: 'copper', name: { en: 'Copper', de: 'Kupfer' }, start: 0, batchSize: 50, priceStat: 'copperBatchPrice', flag: 'crafting' },
   { id: 'paper', name: { en: 'Waste paper', de: 'Altpapier' }, start: 0, batchSize: 50, priceStat: 'paperBatchPrice', flag: 'crafting' },
   { id: 'sand', name: { en: 'Sand', de: 'Sand' }, start: 0, batchSize: 50, priceStat: 'sandBatchPrice', flag: 'crafting' },
+  { id: 'limestone', name: { en: 'Limestone', de: 'Kalk' }, start: 0, batchSize: 50, priceStat: 'limestoneBatchPrice', flag: 'crafting' },
 ];

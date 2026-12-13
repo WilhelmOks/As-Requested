@@ -44,9 +44,10 @@ export const tuning = {
     /** Cost of one batch of each raw supply the workshop makes materials from. */
     rawWoolBatchPrice: { base: 15, label: { en: 'raw wool price', de: 'Rohwollpreis' } },
     metalBatchPrice: { base: 20, label: { en: 'scrap metal price', de: 'Altmetallpreis' } },
-    pigmentBatchPrice: { base: 25, label: { en: 'pigment price', de: 'Pigmentpreis' } },
+    copperBatchPrice: { base: 30, label: { en: 'copper price', de: 'Kupferpreis' } },
     paperBatchPrice: { base: 10, label: { en: 'waste paper price', de: 'Altpapierpreis' } },
     sandBatchPrice: { base: 10, label: { en: 'sand price', de: 'Sandpreis' } },
+    limestoneBatchPrice: { base: 10, label: { en: 'limestone price', de: 'Kalkpreis' } },
   },
 
   /** Seconds between automatic saves. Raising it risks more lost progress on a crash. */
