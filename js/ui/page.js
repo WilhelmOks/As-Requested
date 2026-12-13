@@ -52,8 +52,7 @@ export const pageMarkup = `
         </div>
         <div class="tally tally-funds" aria-live="off">
           <span class="tally-number" id="funds"></span>
-          <span class="tally-label" data-text="funds"></span>
-          <span class="floaters" id="floaters" aria-hidden="true"></span>
+          <span class="tally-label"><span data-text="funds"></span><span class="floaters" id="floaters" aria-hidden="true"></span></span>
         </div>
       </div>
       <button type="button" class="settings-open" data-action="settings" data-label="settings">${GEAR}</button>

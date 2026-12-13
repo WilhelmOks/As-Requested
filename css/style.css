@@ -93,26 +93,23 @@ button { font: inherit; }
   vertical-align: 2px;
 }
 
-/* The counts the whole game is measured by, side by side. Each one is a column of the same rows:
-   its number, its label, and a line beneath, so numbers of different sizes still sit on one line
-   and their labels on the next. */
+/* The counts the whole game is measured by, side by side, each in a column of its own. Their
+   numbers share a row, their labels the next and the lines beneath the last, every row aligned on
+   its baseline: numbers of different sizes sit on one line and their labels on the next. */
 .tallies {
   display: grid;
   grid-template-rows: auto auto auto;
   grid-auto-flow: column;
   justify-content: end;
-  column-gap: 36px;
-}
-
-.tally {
-  display: grid;
-  grid-row: span 3;
-  grid-template-rows: subgrid;
   align-items: baseline;
-  justify-items: end;
+  column-gap: 36px;
   text-align: right;
   white-space: nowrap;
 }
+
+/* A count's parts go straight into the rows above: only rows of one grid line up on their
+   baselines in every browser. */
+.tally { display: contents; }
 
 .tally-number {
   font-size: clamp(40px, 6vw, 64px);
@@ -349,12 +346,12 @@ button { font: inherit; }
 
 /* The takings rise beside the funds, out of a point just past the amount at the height of its
    label: low enough to stay clear of the settings button above, and clear of the amount itself
-   wherever the amount is wider than its label. The funds have no line beneath, so their column
-   ends at the label, and the point is measured up from there. */
-.tally-funds { position: relative; grid-row: span 2; }
+   wherever the amount is wider than its label. The label spans the whole width of the count, so
+   its end is the amount's end wherever the amount is the wider of the two. */
+.tally-funds .tally-label { position: relative; }
 /* Money matters less than ducks, and later not at all. */
-.tally-funds > .tally-number { font-size: clamp(24px, 3vw, 32px); }
-.tally-funds > .floaters { position: absolute; left: 100%; bottom: 10px; }
+.tally-funds .tally-number { font-size: clamp(24px, 3vw, 32px); }
+.tally-label > .floaters { position: absolute; left: 100%; bottom: 10px; }
 
 .floaters {
   position: relative;
@@ -804,8 +801,8 @@ button { font: inherit; }
 @media (max-width: 720px) {
   .masthead-inner { flex-direction: column; align-items: flex-start; }
   /* Too narrow for the counts side by side: they stack, each with its label beneath it. */
-  .tallies { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
-  .tally { display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
+  .tallies { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; text-align: left; }
+  .tally { display: flex; flex-direction: column; }
   .board { grid-template-columns: 1fr; padding: 0 14px; gap: 14px; }
   .column, .column:last-child { grid-template-columns: 1fr; gap: 14px; }
   .footer { padding: 0 14px; }
