@@ -99,6 +99,15 @@ export const text = {
     en: (/** @type {{ list: string }} */ { list }) => `For ${list}.`,
     de: (/** @type {{ list: string }} */ { list }) => `Für ${list}.`,
   },
+  build: { en: 'Build', de: 'Bauen' },
+  sellFor: {
+    en: (/** @type {{ price: number }} */ { price }) => `Sell · ${money(price)}`,
+    de: (/** @type {{ price: number }} */ { price }) => `Verkaufen · ${money(price)}`,
+  },
+  machineOn: { en: 'On', de: 'An' },
+  machineOff: { en: 'switched off', de: 'ausgeschaltet' },
+  picksAtRandom: { en: 'dresses each at random', de: 'kleidet jede zufällig ein' },
+  picksBest: { en: 'dresses each in what sells best', de: 'kleidet jede lukrativst ein' },
   makeGo: {
     en: (/** @type {{ n: number, list: string }} */ { n, list }) => `Make ${count(n)} · ${list}`,
     de: (/** @type {{ n: number, list: string }} */ { n, list }) => `${count(n)} herstellen · ${list}`,

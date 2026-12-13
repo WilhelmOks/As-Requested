@@ -1,4 +1,5 @@
 // One-time purchases. Each multiplies stats (`effects`) or switches on a behaviour (`flag`).
+// `card` is where it is offered: with the requisitions, or with research.
 
 /**
  * @typedef {object} Requisition
@@ -6,6 +7,7 @@
  * @property {import('../lang.js').Localized} name
  * @property {import('../lang.js').Localized} text
  * @property {number} cost
+ * @property {'requisitions' | 'research'} card  where it is offered
  * @property {(state: import('../game/state.js').GameState) => boolean} reveal  must only ever turn true, never back
  * @property {{ stat: string, mul: number }[]} [effects]
  * @property {string} [flag]
@@ -18,6 +20,7 @@ export const requisitions = [
     name: { en: 'Glossy finish', de: 'Hochglanzlack' },
     text: { en: 'A coat of lacquer on every duck.', de: 'Eine Schicht Lack auf jeder Ente.' },
     cost: 60,
+    card: 'requisitions',
     reveal: s => s.ducksMade >= 40,
     effects: [{ stat: 'fairPrice', mul: 1.2 }],
   },
@@ -26,6 +29,7 @@ export const requisitions = [
     name: { en: 'Calibrated squeak', de: 'Kalibriertes Quietschen' },
     text: { en: 'Buyers find the new squeak hard to resist.', de: 'Dem neuen Quietschen kann kaum ein Käufer widerstehen.' },
     cost: 90,
+    card: 'requisitions',
     reveal: s => s.ducksSold >= 60,
     effects: [{ stat: 'demand', mul: 1.25 }],
   },
@@ -37,6 +41,7 @@ export const requisitions = [
       de: 'Materialien lassen sich hier aus Rohstoffen herstellen, günstiger als gekauft.',
     },
     cost: 80,
+    card: 'requisitions',
     reveal: s => s.styledMade >= 15,
     flag: 'crafting',
   },
@@ -45,6 +50,7 @@ export const requisitions = [
     name: { en: 'Faster curing', de: 'Schnellere Aushärtung' },
     text: { en: 'The vinyl sets sooner, so presses cycle sooner.', de: 'Das Vinyl härtet schneller aus, also arbeiten die Pressen schneller.' },
     cost: 120,
+    card: 'requisitions',
     reveal: s => (s.owned.press ?? 0) >= 2,
     effects: [{ stat: 'pressRate', mul: 1.5 }],
   },
@@ -53,6 +59,7 @@ export const requisitions = [
     name: { en: 'Supplier discount', de: 'Lieferantenrabatt' },
     text: { en: 'A bulk agreement with the vinyl supplier.', de: 'Ein Mengenrabatt beim Vinyl-Lieferanten.' },
     cost: 150,
+    card: 'requisitions',
     reveal: s => s.ducksMade >= 150,
     effects: [{ stat: 'vinylBatchPrice', mul: 0.7 }],
   },
@@ -64,6 +71,7 @@ export const requisitions = [
       de: 'Vinyl wird automatisch nachbestellt, sobald es den Pressen ausgeht.',
     },
     cost: 250,
+    card: 'requisitions',
     reveal: s => (s.owned.press ?? 0) >= 4,
     flag: 'autoVinyl',
   },
@@ -72,7 +80,20 @@ export const requisitions = [
     name: { en: 'Twin-cavity moulds', de: 'Doppelformen' },
     text: { en: 'Every press cycle moulds a pair.', de: 'Jeder Pressvorgang formt gleich zwei.' },
     cost: 600,
+    card: 'requisitions',
     reveal: s => (s.owned.press ?? 0) >= 6,
     effects: [{ stat: 'pressRate', mul: 2 }],
+  },
+  {
+    id: 'market-research',
+    name: { en: 'Market research', de: 'Marktforschung' },
+    text: {
+      en: 'Styling robots learn what sells: each duck gets the most lucrative things on hand, not just any.',
+      de: 'Stylingroboter lernen, was sich verkauft: Jede Ente bekommt das Lukrativste, was vorrätig ist, statt irgendwas.',
+    },
+    cost: 200,
+    card: 'research',
+    reveal: s => (s.owned.stylist ?? 0) >= 1,
+    flag: 'bestStyle',
   },
 ];

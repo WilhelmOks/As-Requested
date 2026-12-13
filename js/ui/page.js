@@ -111,7 +111,8 @@ export const pageMarkup = `
           </div>
           <button type="button" class="buy" id="research" data-action="research"></button>
         </div>
-        <ul class="req-list research-machines" id="research-machines" hidden></ul>
+        <ul class="req-list research-list" id="research-machines" hidden></ul>
+        <ul class="req-list research-list" id="research-reqs" hidden></ul>
       </section>
 
       <section class="card requisitions" aria-labelledby="req-title">

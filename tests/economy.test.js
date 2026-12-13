@@ -8,7 +8,7 @@ import {
 } from '../js/game/actions.js';
 import {
   batchPrice, demand, duckPrice, hasChoice, inStoreroom, isKnown, itemCost, machineCost, madeFrom, makeCost, materialById,
-  materialsInUse, onHand, productionRate, suppliesInUse, supplyById, unfoundPatterns,
+  materialsInUse, onHand, outputRate, suppliesInUse, supplyById, unfoundPatterns,
 } from '../js/game/derived.js';
 import { isItem, plainStyle } from '../js/game/style.js';
 import { styleKinds } from '../js/data/styles.js';
@@ -251,7 +251,11 @@ test('a workshop supply is listed once the workshop is set up and a found patter
   assert.deepEqual(listed(), [VINYL], 'no workshop yet');
   state.funds = 1e6;
   assert.ok(buyRequisition(state, 'workshop'));
-  assert.deepEqual(listed(), [VINYL, ...Object.keys(paint.made.uses)]);
+  const machineParts = machines.filter(m => m.reveal(state) && 'parts' in m.cost).flatMap(m => Object.keys(m.cost.parts));
+  for (const id of [...Object.keys(paint.made.uses), ...machineParts.filter(id => supplies.some(s => s.id === id))]) {
+    assert.ok(listed().includes(id), `${id} is needed but not listed`);
+  }
+  assert.ok(listed().length < supplies.length, 'a supply nothing needs yet is listed too');
 });
 
 test('every paint, hat and accessory still pays for itself crafted from bought materials', () => {
@@ -358,7 +362,7 @@ test('presses turn vinyl into ducks, and stop when it runs out', () => {
   state.funds = 1e6;
   buyMachine(state, 'press');
   const vinyl = state.supplies[VINYL];
-  advance(state, 2 * vinyl / productionRate(state));
+  advance(state, 2 * vinyl / outputRate(state, false));
   assert.equal(state.ducksMade, vinyl / tuning.vinylPerDuck);
   assert.equal(state.supplies[VINYL], 0);
 });

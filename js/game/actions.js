@@ -2,14 +2,14 @@
 // an ordinary state and returns false; naming something that does not exist is a wiring error
 // and throws.
 
-import { machines } from '../data/machines.js';
 import { requisitions } from '../data/requisitions.js';
 import { isItem, kindById, optionById, isPlain } from './style.js';
 import {
-  batchPrice, canMake, duckNeeds, hasFor, inStoreroom, isKnown, machineCost, materialById, onHand, shipBlocker, steppedPrice,
-  supplyById, unfoundPatterns,
+  batchPrice, canMake, hasFor, hasParts, inStoreroom, isKnown, level, machineById, machineCost, materialById, onHand, partStock,
+  resaleValue, shipBlocker, steppedPrice, supplyById, unfoundPatterns,
 } from './derived.js';
 import { addLog } from './log.js';
+import { produceDuck } from './produce.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
 
@@ -22,6 +22,18 @@ function pay(state, price, free) {
   if (free) return true;
   if (state.funds < price) return false;
   state.funds -= price;
+  return true;
+}
+
+/**
+ * Takes parts out of the supplies and materials on hand if they are all there, and says whether
+ * the building goes ahead; a free one takes nothing. Like `pay`, ask it last.
+ * @param {GameState} state @param {Record<string, number>} parts @param {boolean} free
+ */
+function useParts(state, parts, free) {
+  if (free) return true;
+  if (!hasParts(state, parts)) return false;
+  for (const [id, amount] of Object.entries(parts)) partStock(state, id)[id] -= amount;
   return true;
 }
 
@@ -120,20 +132,9 @@ export function makeMaterial(state, materialId, free = false) {
  * @param {GameState} state @param {boolean} [free]  use no vinyl and nothing from the storeroom
  */
 export function shipDuck(state, free = false) {
-  if (!free) {
-    if (shipBlocker(state)) return false;
-    for (const need of duckNeeds(state.bench)) {
-      if ('supply' in need) state.supplies[need.supply.id] -= need.n;
-      else state.storeroom[need.item.id] -= need.n;
-    }
-  }
-  state.ducksMade += 1;
-  if (isPlain(state.bench)) {
-    state.stockPlain += 1;
-  } else {
-    state.styledMade += 1;
-    state.stockStyled.push({ number: state.ducksMade, style: { ...state.bench } });
-  }
+  if (!free && shipBlocker(state)) return false;
+  produceDuck(state, state.bench, free);
+  if (!isPlain(state.bench)) state.styledMade += 1;
   return true;
 }
 
@@ -161,12 +162,41 @@ export function buySupply(state, supplyId, free = false) {
   return true;
 }
 
-/** @param {GameState} state @param {string} machineId @param {boolean} [free]  pay nothing */
+/**
+ * Buys the next level of a machine, or builds it from its parts.
+ * @param {GameState} state @param {string} machineId @param {boolean} [free]  pay nothing and use no parts
+ */
 export function buyMachine(state, machineId, free = false) {
-  const machine = machines.find(m => m.id === machineId);
-  if (!machine) throw new Error(`Unknown machine "${machineId}".`);
-  if (!pay(state, machineCost(state, machine), free)) return false;
+  const machine = machineById(machineId);
+  const cost = machine.cost;
+  if (!('money' in cost ? pay(state, machineCost(state, machine), free) : useParts(state, cost.parts, free))) return false;
   state.owned[machine.id] = (state.owned[machine.id] ?? 0) + 1;
+  return true;
+}
+
+/**
+ * Sells one level of a machine that makes ducks, for its resale value; there must be one to sell.
+ * @param {GameState} state @param {string} machineId
+ */
+export function sellMachine(state, machineId) {
+  const machine = machineById(machineId);
+  const value = resaleValue(state, machine);
+  if (level(state, machine.id) === 0) return false;
+  state.funds += value;
+  state.owned[machine.id] -= 1;
+  return true;
+}
+
+/**
+ * Switches a machine that makes ducks on or off, every level of it together. One that makes
+ * nothing has no switch.
+ * @param {GameState} state @param {string} machineId @param {boolean} on
+ */
+export function switchMachine(state, machineId, on) {
+  const machine = machineById(machineId);
+  if (!machine.output) throw new Error(`Machine "${machine.id}" makes nothing, so it has no switch.`);
+  state.switchedOff = state.switchedOff.filter(id => id !== machine.id);
+  if (!on) state.switchedOff.push(machine.id);
   return true;
 }
 

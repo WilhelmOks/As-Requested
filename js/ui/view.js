@@ -7,11 +7,13 @@ import { messages } from '../data/messages.js';
 import { VINYL } from '../data/supplies.js';
 import { text } from '../data/text.js';
 import {
-  buyMachine, buyMaterial, buyRequisition, buySupply, craftItem, makeMaterial, pickStyle, research, shipDuck, stepPrice,
+  buyMachine, buyMaterial, buyRequisition, buySupply, craftItem, makeMaterial, pickStyle, research, sellMachine, shipDuck,
+  stepPrice, switchMachine,
 } from '../game/actions.js';
 import {
-  batchPrice, canMake, demand, duckNeeds, duckPrice, hasChoice, hasFlag, hasFor, inStoreroom, isKnown, level, machineCost,
-  materialById, materialsInUse, needOnHand, neededFrom, onHand, openRequisitions, patternsUsing, pressesIdle, shipBlocker, stat,
+  batchPrice, canMake, demand, duckNeeds, duckPrice, hasChoice, hasFlag, hasFor, hasParts, inStoreroom, isKnown, isRunning, level,
+  machineCost, machinesBuiltWith, materialById, materialsInUse, needOnHand, neededFrom, onHand, openRequisitions, partById,
+  partOnHand, patternsUsing, pressesIdle, resaleValue, shipBlocker, stat,
   statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPatterns, visibleMachines,
 } from '../game/derived.js';
 import { isItem, kindById, kindOf, optionById, optionsOf, plainStyle } from '../game/style.js';
@@ -65,6 +67,7 @@ export function createView(state, hooks) {
     machinesCard: byId('machines-card'),
     machines: byId('machines'),
     researchMachines: byId('research-machines'),
+    researchReqs: byId('research-reqs'),
     materialsCard: byId('materials-card'),
     materials: byId('materials'),
     research: /** @type {HTMLButtonElement} */ (byId('research')),
@@ -96,8 +99,9 @@ export function createView(state, hooks) {
    * @typedef {object} MachineCard
    * @property {HTMLElement} container
    * @property {HTMLElement} hides  hidden while the card offers no machine
-   * @property {(machine: import('../data/machines.js').Machine) => string} markup  one row, with [data-level], [data-effect] and its button
-   * @property {(cost: number) => string} label  the button's text
+   * @property {(machine: import('../data/machines.js').Machine) => string} markup
+   *   one row, with [data-level], [data-effect], [data-parts], [data-switch] and the buy and sell buttons
+   * @property {(cost: number) => string} label  the buy button's text, for a machine with a price
    */
   /** @type {Record<import('../data/machines.js').Machine['card'], MachineCard>} */
   const machineCards = {
@@ -109,9 +113,14 @@ export function createView(state, hooks) {
           <div class="row-main">
             <div class="row-title">${tr(m.name)} <span class="row-level" data-level></span></div>
             <div class="row-text">${tr(m.text)}</div>
+            <div class="row-text" data-parts></div>
             <div class="row-effect" data-effect></div>
+            ${switchMarkup(m)}
           </div>
-          <button type="button" class="buy" data-action="buy-machine" data-id="${m.id}"></button>
+          <div class="row-actions">
+            <button type="button" class="buy" data-action="buy-machine" data-id="${m.id}"></button>
+            <button type="button" class="buy sell" data-action="sell-machine" data-id="${m.id}"></button>
+          </div>
         </div>`,
       label: cost => tr(text.buyFor, { price: cost }),
     },
@@ -124,9 +133,14 @@ export function createView(state, hooks) {
           <div class="req-main">
             <div class="req-name">${tr(m.name)} <span class="row-level" data-level></span></div>
             <div class="req-text">${tr(m.text)}</div>
+            <div class="req-text" data-parts></div>
             <div class="req-effect" data-effect></div>
+            ${switchMarkup(m)}
           </div>
-          <button type="button" class="buy" data-action="buy-machine" data-id="${m.id}"></button>
+          <div class="row-actions">
+            <button type="button" class="buy" data-action="buy-machine" data-id="${m.id}"></button>
+            <button type="button" class="buy sell" data-action="sell-machine" data-id="${m.id}"></button>
+          </div>
         </li>`,
       label: money,
     },
@@ -134,7 +148,7 @@ export function createView(state, hooks) {
 
   const shown = {
     bench: null, shelf: null, supplies: null, machines: /** @type {Record<string, string>} */ ({}), materials: null,
-    requisitions: null, log: null,
+    requisitions: /** @type {Record<string, string>} */ ({}), log: null,
   };
   let benchEntrance = '';
 
@@ -183,6 +197,12 @@ export function createView(state, hooks) {
         break;
       case 'buy-machine':
         buyMachine(state, /** @type {string} */ (id), free);
+        break;
+      case 'sell-machine':
+        sellMachine(state, /** @type {string} */ (id));
+        break;
+      case 'switch-machine':
+        switchMachine(state, /** @type {string} */ (id), /** @type {HTMLInputElement} */ (target).checked);
         break;
       case 'buy-material':
         buyMaterial(state, /** @type {string} */ (id), free);
@@ -393,7 +413,7 @@ export function createView(state, hooks) {
     }
     for (const supply of supplies) {
       const row = el.supplies.querySelector(`[data-supply="${supply.id}"]`);
-      const about = supply.text ? tr(supply.text) : tr(text.usedFor, { list: list(neededFrom(state, supply).map(m => tr(m.name))) });
+      const about = supply.text ? tr(supply.text) : tr(text.usedFor, { list: list([...neededFrom(state, supply), ...machinesBuiltWith(state, supply.id)].map(x => tr(x.name))) });
       if (!row) throw new Error(`Row for supply "${supply.id}" was not built.`);
       const idle = supply.id === VINYL && pressesIdle(state);
       const ordered = supply.id === VINYL && hasFlag(state, 'autoVinyl');
@@ -431,12 +451,31 @@ export function createView(state, hooks) {
       const row = container.querySelector(`[data-machine="${machine.id}"]`);
       if (!row) throw new Error(`Row for machine "${machine.id}" was not built.`);
       const owned = level(state, machine.id);
-      const cost = machineCost(state, machine);
       setText(/** @type {Element} */ (row.querySelector('[data-level]')), owned ? `× ${count(owned)}` : '');
       setText(/** @type {Element} */ (row.querySelector('[data-effect]')), machineEffect(machine, owned));
-      const button = /** @type {HTMLButtonElement} */ (row.querySelector('button'));
-      setText(button, label(cost));
-      setDisabled(button, state.funds < cost);
+
+      const partsLine = /** @type {HTMLElement} */ (row.querySelector('[data-parts]'));
+      const buy = /** @type {HTMLButtonElement} */ (row.querySelector('[data-action="buy-machine"]'));
+      const cost = machine.cost;
+      partsLine.hidden = !('parts' in cost);
+      if ('parts' in cost) {
+        setText(partsLine, tr(text.fromRecipe, { list: list(Object.entries(cost.parts).map(([id, n]) =>
+          tr(text.amountHave, { n, name: tr(partById(id).name), have: partOnHand(state, id) }))) }));
+        setText(buy, tr(text.build));
+        setDisabled(buy, !hasParts(state, cost.parts));
+      } else {
+        const price = machineCost(state, machine);
+        setText(buy, label(price));
+        setDisabled(buy, state.funds < price);
+      }
+
+      const sell = /** @type {HTMLButtonElement} */ (row.querySelector('[data-action="sell-machine"]'));
+      sell.hidden = !machine.output || owned === 0;
+      if (!sell.hidden) setText(sell, tr(text.sellFor, { price: resaleValue(state, machine) }));
+
+      const toggle = /** @type {HTMLElement} */ (row.querySelector('[data-switch]'));
+      toggle.hidden = !machine.output || owned === 0;
+      /** @type {HTMLInputElement} */ (toggle.querySelector('input')).checked = isRunning(state, machine);
     }
     return offered.length > 0;
   }
@@ -444,10 +483,11 @@ export function createView(state, hooks) {
   /** @param {import('../data/machines.js').Machine} machine @param {number} owned */
   function machineEffect(machine, owned) {
     const parts = [];
-    if (machine.outputStat) {
-      const each = stat(state, machine.outputStat);
+    if (machine.output) {
+      const each = stat(state, machine.output.stat);
       parts.push(tr(text.outputEach, { rate: each }));
-      if (owned) parts.push(tr(text.outputTotal, { rate: each * owned }));
+      if (owned) parts.push(isRunning(state, machine) ? tr(text.outputTotal, { rate: each * owned }) : tr(text.machineOff));
+      if (machine.output.styled) parts.push(tr(hasFlag(state, 'bestStyle') ? text.picksBest : text.picksAtRandom));
     }
     if (machine.effect) parts.push(tr(text.perLevel, { effect: effectLine(machine.effect) }));
     return parts.join(' · ');
@@ -476,7 +516,7 @@ export function createView(state, hooks) {
       if (!row) throw new Error(`Row for material "${material.id}" was not built.`);
       setText(/** @type {Element} */ (row.querySelector('[data-amount]')), tr(text.units, { n: onHand(state, material) }));
       setText(/** @type {Element} */ (row.querySelector('[data-note]')),
-        tr(text.usedFor, { list: list(patternsUsing(state, material).map(option => tr(option.name))) }));
+        tr(text.usedFor, { list: list([...patternsUsing(state, material), ...machinesBuiltWith(state, material.id)].map(x => tr(x.name))) }));
       const [buy, make] = /** @type {HTMLButtonElement[]} */ ([...row.querySelectorAll('button')]);
       setText(buy, tr(text.buyBatch, { n: 1, price: material.price }));
       setDisabled(buy, state.funds < material.price);
@@ -499,11 +539,24 @@ export function createView(state, hooks) {
 
   function updateRequisitions() {
     const open = openRequisitions(state);
-    const key = open.map(r => r.id).join();
-    if (key !== shown.requisitions) {
-      shown.requisitions = key;
-      el.requisitions.innerHTML = open.length
-        ? open.map(r => `
+    const stray = open.find(r => r.card !== 'requisitions' && r.card !== 'research');
+    if (stray) throw new Error(`Requisition "${stray.id}" is offered in card "${stray.card}", which the page does not have.`);
+    drawRequisitions('requisitions', el.requisitions, open.filter(r => r.card === 'requisitions'), tr(text.nothingToRequisition));
+    el.researchReqs.hidden = !drawRequisitions('research', el.researchReqs, open.filter(r => r.card === 'research'), null);
+  }
+
+  /**
+   * Draws the open requisitions offered in one card into its list, and says whether there are any.
+   * @param {string} card @param {HTMLElement} container
+   * @param {import('../data/requisitions.js').Requisition[]} offered
+   * @param {string | null} empty  what the list says while it has none; null leaves it empty
+   */
+  function drawRequisitions(card, container, offered, empty) {
+    const key = offered.map(r => r.id).join();
+    if (key !== shown.requisitions[card]) {
+      shown.requisitions[card] = key;
+      container.innerHTML = offered.length || empty === null
+        ? offered.map(r => `
           <li class="req" data-requisition="${r.id}">
             <div class="req-main">
               <div class="req-name">${tr(r.name)}</div>
@@ -512,13 +565,14 @@ export function createView(state, hooks) {
             </div>
             <button type="button" class="buy" data-action="buy-requisition" data-id="${r.id}">${money(r.cost)}</button>
           </li>`).join('')
-        : `<li class="req-empty">${tr(text.nothingToRequisition)}</li>`;
+        : `<li class="req-empty">${empty}</li>`;
     }
-    for (const req of open) {
-      const button = el.requisitions.querySelector(`[data-requisition="${req.id}"] button`);
+    for (const req of offered) {
+      const button = container.querySelector(`[data-requisition="${req.id}"] button`);
       if (!(button instanceof HTMLButtonElement)) throw new Error(`Row for requisition "${req.id}" was not built.`);
       setDisabled(button, state.funds < req.cost);
     }
+    return offered.length > 0;
   }
 
   function updateLog() {
@@ -582,6 +636,17 @@ function textEntry(key) {
 /** @param {{ stat: string, mul: number }} effect */
 function effectLine(effect) {
   return `${change(effect.mul)} ${tr(statLabel(effect.stat))}`;
+}
+
+/**
+ * A machine's on/off switch, hidden until the row says otherwise: only a machine that makes ducks
+ * and is owned shows it.
+ * @param {import('../data/machines.js').Machine} machine
+ */
+function switchMarkup(machine) {
+  return `<label class="toggle row-switch" data-switch hidden>
+    <input type="checkbox" data-action="switch-machine" data-id="${machine.id}"> <span>${tr(text.machineOn)}</span>
+  </label>`;
 }
 
 /** @param {import('../data/styles.js').StyleKind} kind */

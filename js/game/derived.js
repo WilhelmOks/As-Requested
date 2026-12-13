@@ -65,11 +65,28 @@ export function steppedPrice(state, direction) {
   return next >= step ? next : null;
 }
 
-/** Ducks per second from all machines that make them. @param {GameState} state */
-export function productionRate(state) {
+/** @param {string} machineId */
+export function machineById(machineId) {
+  const machine = machines.find(m => m.id === machineId);
+  if (!machine) throw new Error(`Unknown machine "${machineId}".`);
+  return machine;
+}
+
+/** Whether a machine is switched on; one that makes nothing always counts as on. @param {GameState} state @param {import('../data/machines.js').Machine} machine */
+export function isRunning(state, machine) {
+  return !state.switchedOff.includes(machine.id);
+}
+
+/**
+ * Ducks per second from the machines switched on that make them: styled ones, or plain ones.
+ * @param {GameState} state @param {boolean} styled
+ */
+export function outputRate(state, styled) {
   let rate = 0;
   for (const machine of machines) {
-    if (machine.outputStat) rate += level(state, machine.id) * stat(state, machine.outputStat);
+    if (machine.output?.styled === styled && isRunning(state, machine)) {
+      rate += level(state, machine.id) * stat(state, machine.output.stat);
+    }
   }
   return rate;
 }
@@ -93,11 +110,12 @@ export function supplyInUse(state, supply) {
 
 /**
  * The supplies in use that something needs: a workshop supply only once a found pattern is
- * crafted from a material made from it.
+ * crafted from a material made from it, or a machine on offer is built from it.
  * @param {GameState} state
  */
 export function suppliesInUse(state) {
-  return supplies.filter(supply => supplyInUse(state, supply) && (madeFrom(supply).length === 0 || neededFrom(state, supply).length > 0));
+  return supplies.filter(supply => supplyInUse(state, supply)
+    && (madeFrom(supply).length === 0 || neededFrom(state, supply).length > 0 || machinesBuiltWith(state, supply.id).length > 0));
 }
 
 /** @param {GameState} state @param {import('../data/supplies.js').Supply} supply */
@@ -134,12 +152,43 @@ export function canMake(state, material) {
   return Object.keys(material.made.uses).every(id => supplyInUse(state, supplyById(id)));
 }
 
-/** The materials some found pattern is crafted from, in catalog order. @param {GameState} state */
+/**
+ * The materials some found pattern is crafted from, or some machine on offer is built from, in
+ * catalog order.
+ * @param {GameState} state
+ */
 export function materialsInUse(state) {
   const used = new Set(styleKinds.flatMap(kind => kind.options)
     .filter(option => option.recipe && isKnown(state, option))
     .flatMap(option => Object.keys(/** @type {Recipe} */ (option.recipe).uses)));
-  return materials.filter(material => used.has(material.id));
+  return materials.filter(material => used.has(material.id) || machinesBuiltWith(state, material.id).length > 0);
+}
+
+/** The machines on offer built with a part, a supply or a material, by its id. @param {GameState} state @param {string} partId */
+export function machinesBuiltWith(state, partId) {
+  return visibleMachines(state).filter(machine => 'parts' in machine.cost && Object.hasOwn(machine.cost.parts, partId));
+}
+
+/** A machine part by id: a supply or a material. Naming neither is a wiring error. @param {string} partId */
+export function partById(partId) {
+  const part = supplies.find(s => s.id === partId) ?? materials.find(m => m.id === partId);
+  if (!part) throw new Error(`"${partId}" is neither a supply nor a material, so nothing can be built from it.`);
+  return part;
+}
+
+/** The record in the state a part's amount is kept in. @param {GameState} state @param {string} partId */
+export function partStock(state, partId) {
+  return supplies.includes(/** @type {import('../data/supplies.js').Supply} */ (partById(partId))) ? state.supplies : state.materials;
+}
+
+/** How much of a part is on hand. @param {GameState} state @param {string} partId */
+export function partOnHand(state, partId) {
+  return partStock(state, partId)[partId] ?? 0;
+}
+
+/** Whether all the parts are on hand, by id. @param {GameState} state @param {Record<string, number>} parts */
+export function hasParts(state, parts) {
+  return Object.entries(parts).every(([id, amount]) => partOnHand(state, id) >= amount);
 }
 
 /** The found patterns crafted from a material. @param {GameState} state @param {Material} material */
@@ -212,9 +261,30 @@ export function shipBlocker(state) {
   return duckNeeds(state.bench).find(need => needOnHand(state, need) < need.n) ?? null;
 }
 
+/**
+ * What selling one level of a machine brings: a share of what that level cost, or of what its
+ * parts cost bought. Only a machine that makes ducks can be sold; a campaign cannot.
+ * @param {GameState} state @param {import('../data/machines.js').Machine} machine
+ */
+export function resaleValue(state, machine) {
+  if (!machine.output) throw new Error(`Machine "${machine.id}" makes nothing, so it cannot be sold.`);
+  const cost = machine.cost;
+  const paid = 'money' in cost
+    ? cost.money * cost.growth ** (level(state, machine.id) - 1)
+    : Object.entries(cost.parts).reduce((sum, [id, amount]) => sum + amount * partPrice(state, id), 0);
+  return paid * tuning.machineResale;
+}
+
+/** What one of a part costs bought: a supply at its batch price, a material ready-made. @param {GameState} state @param {string} partId */
+export function partPrice(state, partId) {
+  const part = partById(partId);
+  return 'batchSize' in part ? batchPrice(state, part) / part.batchSize : part.price;
+}
+
 /** @param {GameState} state @param {import('../data/machines.js').Machine} machine */
 export function machineCost(state, machine) {
-  return machine.baseCost * machine.costGrowth ** level(state, machine.id);
+  if (!('money' in machine.cost)) throw new Error(`Machine "${machine.id}" is built from parts, so it has no price.`);
+  return machine.cost.money * machine.cost.growth ** level(state, machine.id);
 }
 
 /** Whether a duck may wear an option: known from the start, or found by research. @param {GameState} state @param {import('../data/styles.js').StyleOption} option */
@@ -254,6 +324,6 @@ export function openRequisitions(state) {
  * @param {GameState} state
  */
 export function pressesIdle(state) {
-  if (productionRate(state) === 0 || state.supplies[VINYL] >= tuning.vinylPerDuck) return false;
+  if (outputRate(state, false) + outputRate(state, true) === 0 || state.supplies[VINYL] >= tuning.vinylPerDuck) return false;
   return !(hasFlag(state, 'autoVinyl') && state.funds >= batchPrice(state, supplyById(VINYL)));
 }

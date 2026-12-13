@@ -1,17 +1,30 @@
-// Things bought again and again, each purchase raising a level. A machine either makes ducks
-// (`outputStat`: ducks per second per level, read from that stat) or multiplies a stat once per
-// level (`effect`), or both. `card` is where it is offered: with the machines, or with research.
+// Things bought or built again and again, each one raising a level. A machine either makes ducks
+// (`output`) or multiplies a stat once per level (`effect`), or both. `card` is where it is
+// offered: with the machines, or with research.
+
+/**
+ * What the next level of a machine costs: money, `growth` times more for each level owned; or
+ * parts taken from the supplies and materials on hand, by id, the same for every level.
+ * @typedef {{ money: number, growth: number } | { parts: Record<string, number> }} MachineCost
+ */
+
+/**
+ * The ducks a machine makes: each level makes as many per second as `stat` holds. A styled
+ * one dresses each duck from what the storeroom holds; otherwise they come out plain.
+ * @typedef {object} MachineOutput
+ * @property {string} stat
+ * @property {boolean} styled
+ */
 
 /**
  * @typedef {object} Machine
  * @property {string} id
  * @property {import('../lang.js').Localized} name
  * @property {import('../lang.js').Localized} text
- * @property {number} baseCost   price of the first level
- * @property {number} costGrowth each level costs this much more than the last, as a factor
+ * @property {MachineCost} cost
  * @property {'machines' | 'research'} card
  * @property {(state: import('../game/state.js').GameState) => boolean} reveal  must only ever turn true, never back
- * @property {string} [outputStat]
+ * @property {MachineOutput} [output]  a machine that makes ducks can be switched off
  * @property {{ stat: string, mul: number }} [effect]
  */
 
@@ -24,11 +37,22 @@ export const machines = [
       en: 'Moulds plain ducks from vinyl, unattended.',
       de: 'Formt einfache Enten aus Vinyl, ganz ohne Aufsicht.',
     },
-    baseCost: 20,
-    costGrowth: 1.15,
+    cost: { money: 20, growth: 1.15 },
     card: 'machines',
     reveal: s => s.ducksMade >= 12,
-    outputStat: 'pressRate',
+    output: { stat: 'pressRate', styled: false },
+  },
+  {
+    id: 'stylist',
+    name: { en: 'Styling robot', de: 'Stylingroboter' },
+    text: {
+      en: 'Moulds ducks and dresses them in whatever the storeroom holds.',
+      de: 'Formt Enten und kleidet sie in das, was das Lager hergibt.',
+    },
+    cost: { parts: { metal: 25, wire: 6, glass: 4 } },
+    card: 'machines',
+    reveal: s => s.requisitions.includes('workshop'),
+    output: { stat: 'stylingRate', styled: true },
   },
   {
     id: 'marketing',
@@ -37,8 +61,7 @@ export const machines = [
       en: 'A campaign in the trade press. Each one compounds on the last.',
       de: 'Eine Kampagne in der Fachpresse. Jede baut auf der letzten auf.',
     },
-    baseCost: 35,
-    costGrowth: 2,
+    cost: { money: 35, growth: 2 },
     card: 'research',
     reveal: s => s.ducksSold >= 25,
     effect: { stat: 'demand', mul: 1.4 },

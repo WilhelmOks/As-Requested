@@ -10,6 +10,12 @@ export const tuning = {
   /** Vinyl one duck consumes, by hand or by press. */
   vinylPerDuck: 1,
 
+  /**
+   * The share of what a machine's last level cost that selling it brings back: its price, or
+   * for one built from parts, what those parts cost bought. Below one, selling loses money.
+   */
+  machineResale: 0.5,
+
   /** How far one press of the price buttons moves the shop's price. The price never drops below one step. */
   priceStep: 0.05,
 
@@ -29,6 +35,8 @@ export const tuning = {
     demand: { base: 0.5, label: { en: 'buyers', de: 'Käufer' } },
     /** Ducks per second from one moulding press. */
     pressRate: { base: 0.3, label: { en: 'press output', de: 'Pressenleistung' } },
+    /** Ducks per second one styling robot moulds and dresses. */
+    stylingRate: { base: 0.25, label: { en: 'styling speed', de: 'Stylingtempo' } },
     /** The plain-duck price at which buyers arrive at the `demand` rate. A new shop's price starts here. */
     fairPrice: { base: 1, label: { en: 'fair price', de: 'fairer Preis' } },
     /** Cost of one batch of vinyl. */

@@ -513,6 +513,10 @@ button { font: inherit; }
 .buy:hover:not([aria-disabled="true"]) { background: #363940; }
 .buy:active:not([aria-disabled="true"]) { transform: translateY(1px); }
 
+/* Selling gives something back rather than spending, so it stands back from the buttons that spend. */
+.buy.sell:not([aria-disabled="true"]) { background: transparent; color: var(--ink); }
+.buy.sell:hover:not([aria-disabled="true"]) { background: var(--surface-2); }
+
 .buy[aria-disabled="true"] {
   border-color: var(--line);
   background: transparent;
@@ -544,8 +548,10 @@ button { font: inherit; }
 .req-text { font-size: 13px; color: var(--ink-2); }
 .req-effect { margin-top: 2px; font-size: 12.5px; font-weight: 600; color: var(--good); }
 .req-empty { padding: 4px 0; font-size: 13px; color: var(--muted); }
-.research-machines { margin-top: 10px; }
-.research-machines[hidden] { display: none; }
+.research-list { margin-top: 10px; }
+.research-list[hidden] { display: none; }
+.row-switch { margin-top: 6px; }
+.row-switch[hidden] { display: none; }
 
 /* ---------- System log ---------- */
 

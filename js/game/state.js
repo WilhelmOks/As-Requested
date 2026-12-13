@@ -32,6 +32,8 @@ import { plainStyle } from './style.js';
  * @property {import('./style.js').DuckStyle} bench  the duck being styled by hand
  * @property {number} buyerProgress  fraction of the next buyer
  * @property {number} pressProgress  fraction of the next pressed duck
+ * @property {number} styleProgress  fraction of the next duck the styling machines finish
+ * @property {string[]} switchedOff  ids of machines the player has switched off
  * @property {Record<string, number>} owned  machine id → level
  * @property {string[]} requisitions  ids bought
  * @property {string[]} patterns      style option ids found by research
@@ -57,6 +59,8 @@ export function createState() {
     bench: plainStyle(),
     buyerProgress: 0,
     pressProgress: 0,
+    styleProgress: 0,
+    switchedOff: [],
     owned: {},
     requisitions: [],
     patterns: [],

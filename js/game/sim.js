@@ -1,11 +1,13 @@
-// Time passing: presses mould, buyers buy, the log notices milestones.
+// Time passing: machines make ducks, buyers buy, the log notices milestones.
 
 import { tuning } from '../data/tuning.js';
 import { messages } from '../data/messages.js';
+import { styleKinds } from '../data/styles.js';
 import { VINYL } from '../data/supplies.js';
 import { buySupply } from './actions.js';
-import { demand, duckPrice, hasFlag, productionRate } from './derived.js';
-import { plainStyle } from './style.js';
+import { demand, duckPrice, hasFlag, inStoreroom, isKnown, outputRate } from './derived.js';
+import { isItem, plainStyle } from './style.js';
+import { produceDuck } from './produce.js';
 import { addLog } from './log.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
@@ -13,7 +15,7 @@ import { addLog } from './log.js';
 /**
  * What one step did, for the page to react to.
  * @typedef {object} TickReport
- * @property {number} pressed   ducks the presses made
+ * @property {number} made      ducks the machines made
  * @property {number} sold      ducks bought
  * @property {number} revenue   money those sales brought in
  * @property {string[]} logged  ids of the lines written to the log
@@ -29,12 +31,12 @@ import { addLog } from './log.js';
  */
 export function advance(state, seconds) {
   /** @type {TickReport} */
-  const total = { pressed: 0, sold: 0, revenue: 0, logged: [] };
+  const total = { made: 0, sold: 0, revenue: 0, logged: [] };
   let remaining = seconds;
   while (remaining > 0) {
     const step = Math.min(remaining, tuning.tickSeconds);
     const report = tick(state, step);
-    total.pressed += report.pressed;
+    total.made += report.made;
     total.sold += report.sold;
     total.revenue += report.revenue;
     total.logged.push(...report.logged);
@@ -51,31 +53,65 @@ export function advance(state, seconds) {
  */
 export function tick(state, dt) {
   state.time += dt;
-  const pressed = runPresses(state, dt);
+  const made = runMachines(state, dt);
   const { sold, revenue } = serveBuyers(state, dt);
   const logged = checkMessages(state);
-  return { pressed, sold, revenue, logged };
+  return { made, sold, revenue, logged };
 }
 
-/** @param {GameState} state @param {number} dt */
-function runPresses(state, dt) {
-  const rate = productionRate(state);
-  if (rate === 0) return 0;
-  state.pressProgress += rate * dt;
-  const due = Math.floor(state.pressProgress);
-  state.pressProgress -= due;
-  if (due === 0) return 0;
+/** Presses mould plain ducks, then styling machines styled ones. @param {GameState} state @param {number} dt */
+function runMachines(state, dt) {
+  const pressed = cyclesDue(state, 'pressProgress', outputRate(state, false), dt);
+  const dressed = cyclesDue(state, 'styleProgress', outputRate(state, true), dt);
+  if (pressed + dressed === 0) return 0;
 
-  const vinylNeeded = due * tuning.vinylPerDuck;
   if (hasFlag(state, 'autoVinyl')) {
+    const vinylNeeded = (pressed + dressed) * tuning.vinylPerDuck;
     while (state.supplies[VINYL] < vinylNeeded && buySupply(state, VINYL)) { /* reorder until covered or broke */ }
   }
-  // A press cycle with no vinyl to fill it is simply lost.
-  const made = Math.min(due, Math.floor(state.supplies[VINYL] / tuning.vinylPerDuck));
-  state.supplies[VINYL] -= made * tuning.vinylPerDuck;
-  state.stockPlain += made;
-  state.ducksMade += made;
+  // A cycle with no vinyl to fill it is simply lost.
+  let made = 0;
+  for (let i = 0; i < pressed + dressed && state.supplies[VINYL] >= tuning.vinylPerDuck; i++) {
+    produceDuck(state, i < pressed ? plainStyle() : machineStyle(state));
+    made += 1;
+  }
   return made;
+}
+
+/**
+ * Adds a step's worth of work to a progress field and takes out the whole cycles it completes.
+ * @param {GameState} state @param {'pressProgress' | 'styleProgress'} field @param {number} rate  cycles per second @param {number} dt
+ */
+function cyclesDue(state, field, rate, dt) {
+  state[field] += rate * dt;
+  const due = Math.floor(state[field]);
+  state[field] -= due;
+  return due;
+}
+
+/**
+ * The style a styling machine gives its next duck. For each kind it can only take what is there
+ * now: a found option on hand in the storeroom, or one made of nothing. Among those it picks at
+ * random, or once market research has taught it, the one that adds the most.
+ * @param {GameState} state
+ * @param {() => number} [random]  a number from zero up to but not including one
+ * @returns {import('./style.js').DuckStyle}
+ */
+export function machineStyle(state, random = Math.random) {
+  const best = hasFlag(state, 'bestStyle');
+  /** @type {import('./style.js').DuckStyle} */
+  const style = plainStyle();
+  for (const kind of styleKinds) {
+    const choices = [
+      ...(kind.optional ? [null] : []),
+      ...kind.options.filter(option => isKnown(state, option) && (!isItem(option) || inStoreroom(state, option) >= 1)),
+    ];
+    const pick = best
+      ? choices.reduce((most, choice) => ((choice?.premium ?? 0) > (most?.premium ?? 0) ? choice : most))
+      : choices[Math.floor(random() * choices.length)];
+    style[kind.id] = pick?.id ?? null;
+  }
+  return style;
 }
 
 /** @param {GameState} state @param {number} dt */
