@@ -299,6 +299,11 @@ export function visibleMachines(state) {
   return machines.filter(machine => machine.reveal(state));
 }
 
+/** Whether the test has begun: time runs only once the task has been accepted. @param {GameState} state */
+export function hasBegun(state) {
+  return state.time > 0;
+}
+
 /** Requisitions already bought, in the order the catalog lists them. @param {GameState} state */
 export function boughtRequisitions(state) {
   return requisitions.filter(req => state.requisitions.includes(req.id));

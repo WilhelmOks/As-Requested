@@ -5,6 +5,7 @@ import { createState } from '../js/game/state.js';
 import { advance } from '../js/game/sim.js';
 import { shipDuck } from '../js/game/actions.js';
 import { loadGame, saveGame, SAVE_KEY, UNREADABLE_KEY } from '../js/game/save.js';
+import { hasBegun } from '../js/game/derived.js';
 
 function memoryStorage() {
   const items = new Map();
@@ -25,6 +26,17 @@ test('progress survives a save and a reload', () => {
   const { state: loaded, problem } = loadGame(storage);
   assert.equal(problem, null);
   assert.deepEqual(loaded, state);
+});
+
+test('a new test has not begun, and once time has run it has, through a save and a reload', () => {
+  const storage = memoryStorage();
+  const state = createState();
+  saveGame(state, storage);
+  assert.equal(hasBegun(/** @type {any} */ (loadGame(storage).state)), false);
+
+  advance(state, 0.1);
+  saveGame(state, storage);
+  assert.equal(hasBegun(/** @type {any} */ (loadGame(storage).state)), true);
 });
 
 test('no save means a new game without complaint', () => {

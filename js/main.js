@@ -4,11 +4,13 @@ import { tuning } from './data/tuning.js';
 import { text } from './data/text.js';
 import { createState } from './game/state.js';
 import { advance } from './game/sim.js';
+import { hasBegun } from './game/derived.js';
 import { clearSave, loadGame, saveGame, UNREADABLE_KEY } from './game/save.js';
 import { addLog } from './game/log.js';
 import { pickLanguage, setLanguage, tr } from './lang.js';
 import { setDevMode } from './dev.js';
 import { createView } from './ui/view.js';
+import { showBriefing } from './ui/briefing.js';
 import { duckIconHref } from './ui/duck-art.js';
 
 /** Where the player's own choice of language is kept; it outlives a reset of the test. */
@@ -44,21 +46,32 @@ if (favicon instanceof HTMLLinkElement) {
   favicon.href = duckIconHref();
 }
 
-let view = openView();
-
-let last = performance.now();
+/** @type {ReturnType<typeof createView>} */
+let view;
+let last = 0;
 let sinceSave = 0;
-const timer = window.setInterval(() => {
+let timer = 0;
+
+if (hasBegun(state)) begin();
+else showBriefing(begin);
+
+/** Builds the page and sets time running; a new test does this once its task is accepted. */
+function begin() {
+  view = openView();
+  last = performance.now();
+  timer = window.setInterval(tick, tuning.tickSeconds * 1000);
+  document.addEventListener('visibilitychange', saveWhenHidden);
+  window.addEventListener('pagehide', save);
+}
+
+function tick() {
   const now = performance.now();
   const seconds = (now - last) / 1000;
   last = now;
   view.update(advance(state, seconds));
   sinceSave += seconds;
   if (sinceSave >= tuning.autosaveSeconds) save();
-}, tuning.tickSeconds * 1000);
-
-document.addEventListener('visibilitychange', saveWhenHidden);
-window.addEventListener('pagehide', save);
+}
 
 function saveWhenHidden() {
   if (document.visibilityState === 'hidden') save();

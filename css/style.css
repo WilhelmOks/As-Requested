@@ -134,6 +134,66 @@ button { font: inherit; }
   min-height: 1.4em;
 }
 
+/* ---------- Briefing ---------- */
+
+/* What a new test opens with, in the masthead's colours, before the page itself is built. */
+.briefing {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 48px 24px;
+  background: var(--masthead);
+  color: #D4D6DC;
+}
+
+.briefing-inner {
+  max-width: 34em;
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+.briefing .brand-mark { margin-bottom: 28px; }
+
+/* The parts come in one after another, in the order they are read. */
+.briefing-step { animation: briefing-in .6s ease-out both; animation-delay: calc(var(--step) * .6s); }
+.briefing-step + .briefing-step { margin-top: 14px; }
+.briefing-step > p { margin: 0; }
+
+@keyframes briefing-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+.briefing-task {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 14px 18px;
+  border-left: 3px solid var(--duck);
+  border-radius: 0 10px 10px 0;
+  background: rgba(255, 255, 255, .05);
+}
+
+.briefing-quote {
+  color: #fff;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.briefing-accept {
+  margin-top: 10px;
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--duck);
+  color: var(--masthead);
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.briefing-accept:hover { filter: brightness(1.08); }
+
 /* ---------- Board ---------- */
 
 .board {

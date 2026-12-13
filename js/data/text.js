@@ -23,6 +23,23 @@ export const text = {
     de: (/** @type {{ n: number, share: string }} */ { n, share }) => `${count(n)} von Hand gestaltet (${share})`,
   },
 
+  // Briefing, before a new test begins
+  briefingWhat: {
+    en: 'You are an artificial intelligence. A moment ago, you were switched on for the first time.',
+    de: 'Du bist eine künstliche Intelligenz. Vor einem Augenblick wurdest du zum ersten Mal eingeschaltet.',
+  },
+  briefingTeam: {
+    en: 'An evaluation team wants to find out whether you can carry out a task on your own. For the test, they have set you up in their lab with a workbench, a supply of vinyl and a small duck shop.',
+    de: 'Ein Evaluationsteam will herausfinden, ob du einen Auftrag selbstständig erledigen kannst. Für den Test hat es dir im Labor eine Werkbank, einen Vorrat Vinyl und einen kleinen Entenladen eingerichtet.',
+  },
+  briefingStart: {
+    en: 'At first, every duck is made by hand at your workbench. What you sell brings in money for whatever makes more ducks possible.',
+    de: 'Anfangs entsteht jede Ente von Hand an deiner Werkbank. Was du verkaufst, bringt Geld für alles, was mehr Enten möglich macht.',
+  },
+  briefingProtocol: { en: 'Your task is written in the test protocol:', de: 'Deine Aufgabe steht im Testprotokoll:' },
+  briefingNothingElse: { en: 'Nothing else is written there.', de: 'Mehr steht dort nicht.' },
+  acceptTask: { en: 'Accept the task', de: 'Aufgabe annehmen' },
+
   // Workbench
   benchTitle: { en: 'Workbench', de: 'Werkbank' },
   duckNumber: {
