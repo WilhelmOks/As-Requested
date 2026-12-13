@@ -505,38 +505,57 @@ export function createView(state, hooks, folding) {
     const key = `${stock.map(look => `${look.place}×${look.n}`).join()}/${state.price}/${shelfChoice}`;
     if (key === shown.shelf) return;
     shown.shelf = key;
-    el.shelf.hidden = stock.length === 0;
-    el.shelfEmpty.hidden = stock.length > 0;
 
     // A duck already on the shelf keeps its place and is not drawn again: only a look that
-    // arrives pops in, between the ones around it.
+    // arrives pops in, between the ones around it, and one that sells out fades away at nought.
     const places = new Set(stock.map(look => String(look.place)));
-    for (const slot of /** @type {HTMLElement[]} */ ([...el.shelf.children])) {
-      if (!places.has(/** @type {string} */ (slot.dataset.id))) slot.remove();
+    const slots = /** @type {HTMLElement[]} */ ([...el.shelf.children]);
+    for (const slot of slots) {
+      if (places.has(/** @type {string} */ (slot.dataset.id)) || slot.classList.contains('is-leaving')) continue;
+      setText(/** @type {Element} */ (slot.querySelector('.shelf-count')), count(0));
+      setAttr(slot, 'aria-pressed', 'false');
+      slot.classList.remove('is-selected');
+      slot.classList.add('is-leaving');
+      // Where it cannot fade — motion turned down, or the shelf out of sight — it goes at once.
+      if (slot.getAnimations().length === 0) slot.remove();
     }
-    let next = /** @type {HTMLElement | null} */ (el.shelf.firstElementChild);
     for (const look of stock) {
-      let slot = next;
-      if (slot?.dataset.id === String(look.place)) {
-        next = /** @type {HTMLElement | null} */ (slot.nextElementSibling);
-      } else {
+      let slot = slots.find(slot => slot.dataset.id === String(look.place) && slot.isConnected);
+      if (!slot) {
         slot = document.createElement('button');
         slot.type = 'button';
         slot.className = 'shelf-slot';
         slot.dataset.action = 'shelf-look';
         slot.dataset.id = String(look.place);
         slot.innerHTML = `<span class="shelf-count"></span>${duckSvg(look.style)}`;
-        el.shelf.insertBefore(slot, next);
+        const after = [...el.shelf.children].find(other => Number(/** @type {HTMLElement} */ (other).dataset.id) > look.place);
+        el.shelf.insertBefore(slot, after ?? null);
       }
+      // A look back in stock while it was fading stays.
+      slot.classList.remove('is-leaving');
       const picked = look === chosen;
       setText(/** @type {Element} */ (slot.querySelector('.shelf-count')), count(look.n));
       setAttr(slot, 'title', lookLine(look.style));
       setAttr(slot, 'aria-pressed', String(picked));
       slot.classList.toggle('is-selected', picked);
     }
+    showShelfOrEmpty();
     el.shelfLook.hidden = !chosen;
     if (chosen) setText(el.shelfLook, lookLine(chosen.style));
   }
+
+  /** The shelf while any duck stands on it, fading ones too; the line saying it is empty after. */
+  function showShelfOrEmpty() {
+    el.shelf.hidden = el.shelf.children.length === 0;
+    el.shelfEmpty.hidden = !el.shelf.hidden;
+  }
+
+  el.shelf.addEventListener('animationend', event => {
+    const slot = /** @type {HTMLElement} */ (event.target);
+    if (!slot.classList.contains('is-leaving')) return;
+    slot.remove();
+    showShelfOrEmpty();
+  }, { signal: listening.signal });
 
   /** What a look wears and what it sells for. @param {import('../game/style.js').DuckStyle} style */
   function lookLine(style) {
