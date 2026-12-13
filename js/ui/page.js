@@ -60,7 +60,7 @@ export const pageMarkup = `
   </header>
 
   <main class="board" id="board">
-    <div class="column">
+    <div class="column" id="column-bench">
       <section class="card bench" data-card="bench" aria-labelledby="bench-title">
         ${head('bench', 'benchTitle')}
         <div class="bench-stage" id="bench-stage"></div>
@@ -96,7 +96,7 @@ export const pageMarkup = `
       </section>
     </div>
 
-    <div class="column">
+    <div class="column" id="column-factory">
       <section class="card supplies" data-card="supplies" aria-labelledby="supplies-title">
         ${head('supplies', 'suppliesTitle')}
         <div id="supplies"></div>
@@ -113,7 +113,7 @@ export const pageMarkup = `
       </section>
     </div>
 
-    <div class="column">
+    <div class="column" id="column-office">
       <section class="card research" data-card="research" aria-labelledby="research-title">
         ${head('research', 'researchTitle')}
         <div class="req">
@@ -141,6 +141,12 @@ export const pageMarkup = `
       </section>
     </div>
   </main>
+
+  <nav class="tabs" data-label="tabs">
+    <button type="button" class="tab" data-action="tab" data-id="column-bench" aria-controls="column-bench" data-text="tabBench"></button>
+    <button type="button" class="tab" data-action="tab" data-id="column-factory" aria-controls="column-factory" data-text="tabFactory"></button>
+    <button type="button" class="tab" data-action="tab" data-id="column-office" aria-controls="column-office" data-text="tabOffice"></button>
+  </nav>
 
   <footer class="footer">
     <span class="save-status" id="save-status" data-text="saveAuto"></span>

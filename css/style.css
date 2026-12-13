@@ -1,6 +1,8 @@
 :root {
   /* How wide the page's content may grow; a board spread over more columns widens it. */
   --page-width: 1280px;
+  /* How tall the tabs at the foot of a phone's screen stand, above the edge the phone keeps clear. */
+  --tabs-height: 56px;
   --bg: #F4F0E6;
   --surface: #FFFFFF;
   --surface-2: #FBF8F1;
@@ -937,7 +939,36 @@ button { font: inherit; }
   .column:last-child { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; align-items: start; }
 }
 
+/* Tabs at the foot of a phone's screen, one for each column; elsewhere every column shows at once. */
+.tabs { display: none; }
+
 @media (max-width: 720px) {
+  body { padding-bottom: calc(var(--tabs-height) + env(safe-area-inset-bottom)); }
+  .board > .column:not(.is-current) { display: none; }
+  .tabs {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 20;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--masthead);
+    border-top: 3px solid var(--duck);
+  }
+  .tab {
+    height: var(--tabs-height);
+    padding: 0 6px;
+    border: 0;
+    background: none;
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    cursor: pointer;
+  }
+  .tab[aria-current="true"] { color: var(--duck); box-shadow: inset 0 -3px 0 var(--duck); }
+
   .masthead-inner { flex-direction: column; align-items: flex-start; }
   /* Too narrow for the counts side by side: they stack, each with its label beneath it. */
   .tallies { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; text-align: left; }

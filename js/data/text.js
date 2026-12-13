@@ -190,6 +190,10 @@ export const text = {
 
   // Settings
   settings: { en: 'Settings', de: 'Einstellungen' },
+  tabs: { en: 'Sections', de: 'Bereiche' },
+  tabBench: { en: 'Bench', de: 'Werkbank' },
+  tabFactory: { en: 'Factory', de: 'Fabrik' },
+  tabOffice: { en: 'Office', de: 'Büro' },
   close: { en: 'Close', de: 'Schließen' },
   language: { en: 'Language', de: 'Sprache' },
   resetTitle: { en: 'Start over', de: 'Neu anfangen' },

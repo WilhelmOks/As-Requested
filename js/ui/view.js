@@ -31,6 +31,12 @@ import { spreadBoard } from './spread.js';
 /** @typedef {import('./folding.js').Folding} Folding */
 
 /**
+ * The column a phone shows, by its id, kept while the page is built again for another language;
+ * null for the first.
+ */
+let currentTab = /** @type {string | null} */ (null);
+
+/**
  * Builds the page for the state, in the current language. Choosing another language closes this
  * view and builds a new one, so everything drawn here follows the choice.
  * @param {GameState} state
@@ -269,6 +275,9 @@ export function createView(state, hooks, folding) {
         break;
       case 'settings-close':
         el.settings.close();
+        break;
+      case 'tab':
+        chooseTab(/** @type {string} */ (id));
         break;
       case 'done':
         openDone(/** @type {string} */ (id));
@@ -770,6 +779,27 @@ export function createView(state, hooks, folding) {
     el.saveStatus.classList.add('is-flash');
   }
 
+  // Where each tab was scrolled to when it was left, so coming back finds it there again.
+  /** @type {Record<string, number>} */
+  const tabScroll = {};
+  const columns = /** @type {HTMLElement[]} */ ([...document.querySelectorAll('#board > .column')]);
+  const tabs = /** @type {HTMLElement[]} */ ([...document.querySelectorAll('.tab')]);
+
+  /** Shows one column where the tabs are in use, a phone's width; elsewhere every column shows anyway. @param {string} id */
+  function chooseTab(id) {
+    if (!columns.some(column => column.id === id)) throw new Error(`No column "${id}" for a tab to show.`);
+    if (currentTab !== null) tabScroll[currentTab] = window.scrollY;
+    currentTab = id;
+    drawTabs();
+    window.scrollTo(0, tabScroll[id] ?? 0);
+  }
+
+  function drawTabs() {
+    const shown = currentTab ?? columns[0].id;
+    for (const column of columns) column.classList.toggle('is-current', column.id === shown);
+    for (const tab of tabs) tab.setAttribute('aria-current', String(tab.dataset.id === shown));
+  }
+
   /** Stops this view answering clicks, for when another takes over the page. */
   function close() {
     listening.abort();
@@ -777,6 +807,7 @@ export function createView(state, hooks, folding) {
 
   showDevMode();
   drawFolding();
+  drawTabs();
   update(null);
   spreadBoard(byId('board'), listening.signal);
   return { update, saved, close, openSettings };
