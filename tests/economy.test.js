@@ -264,6 +264,22 @@ test('every paint, hat and accessory still pays for itself crafted from bought m
   }
 });
 
+test('in the order research finds them, each extra of a kind earns more and costs more, bought or made', () => {
+  const state = createState();
+  const madeCost = option => Object.entries(option.recipe.uses)
+    .reduce((sum, [id, amount]) => sum + amount * makeCost(state, materialById(id)), 0) / option.recipe.makes;
+  for (const kind of styleKinds) {
+    const found = kind.options.filter(isItem).sort((a, b) => a.researchCost - b.researchCost);
+    for (let i = 1; i < found.length; i++) {
+      const [before, next] = [found[i - 1], found[i]];
+      const pair = `${before.id} then ${next.id}`;
+      assert.ok(next.premium > before.premium, `${pair}: premium does not rise`);
+      assert.ok(itemCost(next) > itemCost(before), `${pair}: money cost does not rise`);
+      assert.ok(madeCost(next) > madeCost(before), `${pair}: raw supply cost does not rise`);
+    }
+  }
+});
+
 test('the workshop makes materials from raw supplies, for less than buying them', () => {
   const state = createState();
   for (const material of materials) {

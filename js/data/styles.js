@@ -70,12 +70,12 @@ const WHITE = { base: '#FFFFFF', light: '#FFFFFF', dark: '#B4B8C6' };
 const colours = [
   { id: 'yellow', name: { en: 'Classic yellow', de: 'Klassisch gelb' }, premium: 0, researchCost: 0, recipe: null, body: '#FFD23F', shade: '#F2B705' },
   { id: 'red', name: { en: 'Cherry red', de: 'Kirschrot' }, premium: 1.5, researchCost: 4, recipe: { uses: { 'red-paint': 1 }, makes: 5 }, body: '#FF6B6B', shade: '#E04848' },
-  { id: 'blue', name: { en: 'Sky blue', de: 'Himmelblau' }, premium: 1.5, researchCost: 10, recipe: { uses: { 'blue-paint': 1 }, makes: 5 }, body: '#5DB8FF', shade: '#2F93E6' },
-  { id: 'mint', name: { en: 'Mint', de: 'Mintgrün' }, premium: 2, researchCost: 12, recipe: { uses: { 'mint-paint': 1 }, makes: 5 }, body: '#62D9A6', shade: '#2FB67F' },
-  { id: 'pink', name: { en: 'Bubblegum', de: 'Kaugummirosa' }, premium: 2.5, researchCost: 25, recipe: { uses: { 'pink-paint': 1 }, makes: 5 }, body: '#FF94C8', shade: '#EC69A8' },
-  { id: 'lavender', name: { en: 'Lavender', de: 'Lavendel' }, premium: 3, researchCost: 50, recipe: { uses: { 'lavender-paint': 1 }, makes: 5 }, body: '#B9A0FF', shade: '#9275F2' },
-  { id: 'midnight', name: { en: 'Midnight', de: 'Mitternachtsblau' }, premium: 4.5, researchCost: 120, recipe: { uses: { 'midnight-paint': 1 }, makes: 5 }, body: '#41466A', shade: '#2B2F4D' },
-  { id: 'gold', name: { en: 'Solid gold', de: 'Massives Gold' }, premium: 9, researchCost: 400, recipe: { uses: { 'gold-paint': 1 }, makes: 2 }, body: '#E6B23C', shade: '#B5821F' },
+  { id: 'blue', name: { en: 'Sky blue', de: 'Himmelblau' }, premium: 2, researchCost: 10, recipe: { uses: { 'blue-paint': 1 }, makes: 5 }, body: '#5DB8FF', shade: '#2F93E6' },
+  { id: 'mint', name: { en: 'Mint', de: 'Mintgrün' }, premium: 2.5, researchCost: 12, recipe: { uses: { 'mint-paint': 1 }, makes: 5 }, body: '#62D9A6', shade: '#2FB67F' },
+  { id: 'pink', name: { en: 'Bubblegum', de: 'Kaugummirosa' }, premium: 3, researchCost: 25, recipe: { uses: { 'pink-paint': 1 }, makes: 5 }, body: '#FF94C8', shade: '#EC69A8' },
+  { id: 'lavender', name: { en: 'Lavender', de: 'Lavendel' }, premium: 4, researchCost: 50, recipe: { uses: { 'lavender-paint': 1 }, makes: 5 }, body: '#B9A0FF', shade: '#9275F2' },
+  { id: 'midnight', name: { en: 'Midnight', de: 'Mitternachtsblau' }, premium: 5.5, researchCost: 120, recipe: { uses: { 'midnight-paint': 1 }, makes: 5 }, body: '#41466A', shade: '#2B2F4D' },
+  { id: 'gold', name: { en: 'Solid gold', de: 'Massives Gold' }, premium: 9, researchCost: 400, recipe: { uses: { 'gold-paint': 1 }, makes: 5 }, body: '#E6B23C', shade: '#B5821F' },
 ];
 
 /** @type {StyleOption[]} */
@@ -247,7 +247,7 @@ const accessories = [
     },
   },
   {
-    id: 'monocle', name: { en: 'Monocle', de: 'Monokel' }, premium: 6, researchCost: 140, recipe: { uses: { wire: 1, glass: 1 }, makes: 1 },
+    id: 'monocle', name: { en: 'Monocle', de: 'Monokel' }, premium: 6, researchCost: 140, recipe: { uses: { glass: 1, 'gold-leaf': 1 }, makes: 1 },
     model: duck => {
       const yaw = -32, pitch = 14;
       const rim = duck.onHead(yaw, pitch, 1.8);
@@ -261,7 +261,7 @@ const accessories = [
     },
   },
   {
-    id: 'goldchain', name: { en: 'Gold chain', de: 'Goldkette' }, premium: 10, researchCost: 350, recipe: { uses: { 'gold-leaf': 1, wire: 1 }, makes: 1 },
+    id: 'goldchain', name: { en: 'Gold chain', de: 'Goldkette' }, premium: 10, researchCost: 350, recipe: { uses: { 'gold-leaf': 2, wire: 1 }, makes: 1 },
     model: duck => {
       // Worn lower than a collar, so it drapes forward onto the chest.
       const at = add(duck.neck.at, [-2, 0, -5]);
