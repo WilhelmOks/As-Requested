@@ -8,7 +8,7 @@ import {
   isRunning, level, machineById, machineCost, materialsInUse, openRequisitions, outputRate, partById, partOnHand,
   resaleValue, suppliesInUse,
 } from '../js/game/derived.js';
-import { isItem, plainStyle } from '../js/game/style.js';
+import { isItem } from '../js/game/style.js';
 import { produceDuck } from '../js/game/produce.js';
 import { styleKinds } from '../js/data/styles.js';
 import { machines } from '../js/data/machines.js';
@@ -92,7 +92,9 @@ test('a styling machine dresses ducks only in what the storeroom holds, and uses
   const wearing = id => state.stockStyled.filter(duck => Object.values(duck.style).includes(id)).length;
   assert.equal(wearing(hat.id), 30 - state.storeroom[hat.id], 'every hat used went on a duck');
   assert.equal(wearing(colour.id), 30 - state.storeroom[colour.id], 'every coat used went on a duck');
-  assert.ok(state.storeroom[hat.id] >= 0 && state.storeroom[colour.id] >= 0);
+  assert.ok(made > 30, 'too few ducks made to use up the storeroom');
+  assert.equal(state.storeroom[hat.id], 0, 'hats were left while ducks went without');
+  assert.equal(state.storeroom[colour.id], 0, 'coats were left while ducks stayed yellow');
   assert.equal(state.styledMade, 0, 'a machine does not style by hand');
 });
 
@@ -123,8 +125,7 @@ test('what one kind crafts from is gone for the next: a machine never picks the 
   state.patterns.push(a.id, b.id);
   state.materials = { ...a.recipe.uses };
 
-  // Picking the last choice of each kind: the option over nothing, wherever it can be had.
-  const style = dressByMachine(state, () => 0.99);
+  const style = dressByMachine(state);
   const [kindA, kindB] = [a, b].map(o => styleKinds.find(k => k.options.includes(o)).id);
   assert.equal(style[kindA], a.id);
   assert.equal(style[kindB], null, `${b.id} picked with nothing left to craft it from`);
@@ -141,7 +142,7 @@ test('with an empty storeroom a styling machine still makes plain ducks', () => 
   assert.equal(state.stockStyled.length, 0);
 });
 
-test('at random a machine can pick any option on hand; taught by market research, the one adding most', () => {
+test('at random a machine can pick any crafted option on hand and never plain; taught by market research, the one adding most', () => {
   const state = createState();
   const colours = styleKinds.find(k => k.id === 'colour').options.filter(isItem);
   const [cheap, dear] = [colours[0], colours.find(o => o.premium > colours[0].premium)];
@@ -151,7 +152,7 @@ test('at random a machine can pick any option on hand; taught by market research
   }
   const picked = new Set();
   for (let r = 0; r < 1; r += 0.05) picked.add(dressByMachine(state, () => r).colour);
-  assert.ok(picked.has(plainStyle().colour) && picked.has(cheap.id) && picked.has(dear.id), [...picked].join());
+  assert.deepEqual([...picked].sort(), [cheap.id, dear.id].sort());
 
   state.funds = 1e6;
   state.owned[styler.id] = 1;
