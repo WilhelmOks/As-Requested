@@ -506,57 +506,64 @@ export function createView(state, hooks, folding) {
     if (key === shown.shelf) return;
     shown.shelf = key;
 
-    // A duck already on the shelf keeps its place and is not drawn again: only a look that
-    // arrives pops in, between the ones around it, and one that sells out fades away at nought.
-    const places = new Set(stock.map(look => String(look.place)));
-    const slots = /** @type {HTMLElement[]} */ ([...el.shelf.querySelectorAll(':scope > .shelf-slot')]);
-    for (const slot of slots) {
-      if (places.has(/** @type {string} */ (slot.dataset.id)) || slot.classList.contains('is-leaving')) continue;
-      setText(/** @type {Element} */ (slot.querySelector('.shelf-count')), count(0));
-      setAttr(slot, 'aria-pressed', 'false');
-      slot.classList.remove('is-selected');
-      const { offsetLeft: left, offsetTop: top, offsetWidth: width, offsetHeight: height } = slot;
-      slot.classList.add('is-leaving');
-      // Where it cannot fade — motion turned down, or the shelf out of sight — it goes at once.
-      if (slot.getAnimations().length === 0) {
-        slot.remove();
-        continue;
+    changeShelf(() => {
+      // A duck already on the shelf keeps its place and is not drawn again: only a look that
+      // arrives pops in, between the ones around it, and one that sells out fades away at nought.
+      const places = new Set(stock.map(look => String(look.place)));
+      const slots = /** @type {HTMLElement[]} */ ([...el.shelf.querySelectorAll(':scope > .shelf-slot')]);
+      for (const slot of slots) {
+        if (places.has(/** @type {string} */ (slot.dataset.id)) || slot.classList.contains('is-leaving')) continue;
+        setText(/** @type {Element} */ (slot.querySelector('.shelf-count')), count(0));
+        setAttr(slot, 'aria-pressed', 'false');
+        slot.classList.remove('is-selected');
+        // Where it is seen, which part way through a slide is not where the row puts it.
+        const row = el.shelf.getBoundingClientRect();
+        const seen = slot.getBoundingClientRect();
+        const left = seen.left - row.left - el.shelf.clientLeft + el.shelf.scrollLeft;
+        const top = seen.top - row.top - el.shelf.clientTop + el.shelf.scrollTop;
+        const { offsetWidth: width, offsetHeight: height } = slot;
+        slot.classList.add('is-leaving');
+        // Where it cannot fade — motion turned down, or the shelf out of sight — it goes at once.
+        if (slot.getAnimations().length === 0) {
+          slot.remove();
+          continue;
+        }
+        // It fades where it stands: lifted out of the row, with a gap its size keeping its place, so
+        // nothing that arrives or leaves around it meanwhile moves it.
+        const gap = document.createElement('span');
+        gap.className = 'shelf-gap';
+        gap.dataset.id = slot.dataset.id;
+        gap.style.width = `${width}px`;
+        gap.style.height = `${height}px`;
+        slot.before(gap);
+        slot.style.left = `${left}px`;
+        slot.style.top = `${top}px`;
       }
-      // It fades where it stands: lifted out of the row, with a gap its size keeping its place, so
-      // nothing that arrives or leaves around it meanwhile moves it.
-      const gap = document.createElement('span');
-      gap.className = 'shelf-gap';
-      gap.dataset.id = slot.dataset.id;
-      gap.style.width = `${width}px`;
-      gap.style.height = `${height}px`;
-      slot.before(gap);
-      slot.style.left = `${left}px`;
-      slot.style.top = `${top}px`;
-    }
-    for (const look of stock) {
-      let slot = slots.find(slot => slot.dataset.id === String(look.place) && slot.isConnected);
-      if (!slot) {
-        slot = document.createElement('button');
-        slot.type = 'button';
-        slot.className = 'shelf-slot';
-        slot.dataset.action = 'shelf-look';
-        slot.dataset.id = String(look.place);
-        slot.innerHTML = `<span class="shelf-count"></span>${duckSvg(look.style)}`;
-        const after = [...el.shelf.children].find(other => Number(/** @type {HTMLElement} */ (other).dataset.id) > look.place);
-        el.shelf.insertBefore(slot, after ?? null);
+      for (const look of stock) {
+        let slot = slots.find(slot => slot.dataset.id === String(look.place) && slot.isConnected);
+        if (!slot) {
+          slot = document.createElement('button');
+          slot.type = 'button';
+          slot.className = 'shelf-slot';
+          slot.dataset.action = 'shelf-look';
+          slot.dataset.id = String(look.place);
+          slot.innerHTML = `<span class="shelf-count"></span>${duckSvg(look.style)}`;
+          const after = [...el.shelf.children].find(other => Number(/** @type {HTMLElement} */ (other).dataset.id) > look.place);
+          el.shelf.insertBefore(slot, after ?? null);
+        }
+        // A look back in stock while it was fading stays, in the place its gap kept.
+        if (slot.classList.contains('is-leaving')) {
+          gapOf(slot).remove();
+          slot.classList.remove('is-leaving');
+          slot.style.left = slot.style.top = '';
+        }
+        const picked = look === chosen;
+        setText(/** @type {Element} */ (slot.querySelector('.shelf-count')), count(look.n));
+        setAttr(slot, 'title', lookLine(look.style));
+        setAttr(slot, 'aria-pressed', String(picked));
+        slot.classList.toggle('is-selected', picked);
       }
-      // A look back in stock while it was fading stays, in the place its gap kept.
-      if (slot.classList.contains('is-leaving')) {
-        gapOf(slot).remove();
-        slot.classList.remove('is-leaving');
-        slot.style.left = slot.style.top = '';
-      }
-      const picked = look === chosen;
-      setText(/** @type {Element} */ (slot.querySelector('.shelf-count')), count(look.n));
-      setAttr(slot, 'title', lookLine(look.style));
-      setAttr(slot, 'aria-pressed', String(picked));
-      slot.classList.toggle('is-selected', picked);
-    }
+    });
     showShelfOrEmpty();
     el.shelfLook.hidden = !chosen;
     if (chosen) setText(el.shelfLook, lookLine(chosen.style));
@@ -578,10 +585,37 @@ export function createView(state, hooks, folding) {
   el.shelf.addEventListener('animationend', event => {
     const slot = /** @type {HTMLElement} */ (event.target);
     if (!slot.classList.contains('is-leaving')) return;
-    gapOf(slot).remove();
-    slot.remove();
+    changeShelf(() => {
+      gapOf(slot).remove();
+      slot.remove();
+    });
     showShelfOrEmpty();
   }, { signal: listening.signal });
+
+  /**
+   * Makes a change to the shelf, and slides every duck it moves from where it stood to where it
+   * stands now rather than letting it jump. A duck arriving pops in instead, and one fading stays
+   * put anyway.
+   * @param {() => void} change
+   */
+  function changeShelf(change) {
+    const slots = () => /** @type {HTMLElement[]} */ ([...el.shelf.querySelectorAll(':scope > .shelf-slot')]);
+    // Where each stood as seen, part way through a slide or not.
+    const before = new Map(slots().map(slot => [slot, slot.getBoundingClientRect().left]));
+    change();
+    const standing = slots().filter(slot => !slot.classList.contains('is-leaving'));
+    for (const slot of standing) {
+      slot.style.transition = 'none';
+      slot.style.transform = 'none';
+    }
+    const after = standing.map(slot => slot.getBoundingClientRect().left);
+    standing.forEach((slot, i) => {
+      const from = before.get(slot);
+      if (from !== undefined) slot.style.transform = `translateX(${from - after[i]}px)`;
+    });
+    void el.shelf.offsetWidth; // start each from where it stood
+    for (const slot of standing) slot.style.transition = slot.style.transform = '';
+  }
 
   /** What a look wears and what it sells for. @param {import('../game/style.js').DuckStyle} style */
   function lookLine(style) {
