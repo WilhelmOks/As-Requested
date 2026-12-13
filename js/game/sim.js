@@ -5,7 +5,7 @@ import { messages } from '../data/messages.js';
 import { styleKinds } from '../data/styles.js';
 import { VINYL } from '../data/supplies.js';
 import { buySupply } from './actions.js';
-import { demand, duckPrice, hasFlag, inStoreroom, isKnown, outputRate } from './derived.js';
+import { batchPrice, demand, duckPrice, hasFlag, inStoreroom, isKnown, outOfVinylAndMoney, outputRate, supplyById } from './derived.js';
 import { isItem, plainStyle } from './style.js';
 import { produceDuck } from './produce.js';
 import { addLog } from './log.js';
@@ -55,8 +55,24 @@ export function tick(state, dt) {
   state.time += dt;
   const made = runMachines(state, dt);
   const { sold, revenue } = serveBuyers(state, dt);
-  const logged = checkMessages(state);
+  // The team answers what the log has just noticed, so its line comes after.
+  const logged = [...checkMessages(state), ...helpWhenStuck(state)];
   return { made, sold, revenue, logged };
+}
+
+/**
+ * The evaluation team does not let the test stall: with no vinyl left and not the money for more,
+ * it tops the funds up to the price of one batch.
+ * @param {GameState} state
+ * @returns {string[]} the line it logs, if it helped
+ */
+function helpWhenStuck(state) {
+  if (!outOfVinylAndMoney(state)) return [];
+  const price = batchPrice(state, supplyById(VINYL));
+  const amount = price - state.funds;
+  state.funds = price;
+  addLog(state, 'vinyl-grant', { amount });
+  return ['vinyl-grant'];
 }
 
 /** Presses mould plain ducks, then styling machines styled ones. @param {GameState} state @param {number} dt */

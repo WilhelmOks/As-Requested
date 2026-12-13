@@ -123,6 +123,11 @@ export function batchPrice(state, supply) {
   return stat(state, supply.priceStat);
 }
 
+/** No vinyl for another duck, and not the money for a batch of it either. @param {GameState} state */
+export function outOfVinylAndMoney(state) {
+  return state.supplies[VINYL] < tuning.vinylPerDuck && state.funds < batchPrice(state, supplyById(VINYL));
+}
+
 /** @typedef {import('../data/materials.js').Material} Material */
 /** @typedef {import('../data/materials.js').Recipe} Recipe */
 

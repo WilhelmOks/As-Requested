@@ -7,7 +7,7 @@ import { tuning } from './tuning.js';
 import { styleKinds } from './styles.js';
 import { VINYL } from './supplies.js';
 import { text } from './text.js';
-import { count } from '../format.js';
+import { count, money } from '../format.js';
 import { tr } from '../lang.js';
 
 /**
@@ -61,6 +61,13 @@ export const messages = [
         `Saved progress could not be read (${reason}). A new test was started; the old save is kept in this browser’s storage under “${key}”.`,
       de: (/** @type {{ reason: string, key: string }} */ { reason, key }) =>
         `Der gespeicherte Fortschritt war nicht lesbar (${reason}). Ein neuer Test wurde gestartet; der alte Spielstand bleibt im Speicher dieses Browsers unter „${key}“ erhalten.`,
+    },
+  },
+  {
+    id: 'vinyl-grant',
+    text: {
+      en: (/** @type {{ amount: number }} */ { amount }) => `Out of vinyl and out of money. The evaluation team chips in ${money(amount)} for a batch of vinyl.`,
+      de: (/** @type {{ amount: number }} */ { amount }) => `Kein Vinyl und kein Geld mehr. Das Evaluationsteam schießt ${money(amount)} für ein Päckchen Vinyl zu.`,
     },
   },
   {

@@ -390,13 +390,47 @@ test('a standing vinyl order keeps presses running on what the ducks earn', () =
   assert.ok(buyRequisition(state, 'standing-order'));
   state.funds = 0;
   state.supplies[VINYL] = 0;
-  state.stockPlain = 100; // something to sell, so there is money for the first reorder
+  state.stockPlain = 100; // something to sell
   advance(state, 600);
   assert.ok(state.ducksMade > 100, `only ${state.ducksMade} ducks made`);
+  // Broke and out of vinyl at the start, the team pays for the first batch; every batch after it
+  // must have been paid for by sales.
+  const grants = state.log.filter(entry => entry.id === 'vinyl-grant').length;
+  assert.ok(grants <= 1, `the team paid ${grants} times`);
+});
+
+test('with no vinyl and not the money for a batch, the evaluation team pays for one', () => {
+  const state = createState();
+  state.supplies[VINYL] = 0;
+  state.funds = 3;
+  const price = batchPrice(state, supplyById(VINYL));
+  advance(state, tuning.tickSeconds);
+  assert.equal(state.funds, price);
+  assert.ok(buySupply(state, VINYL), 'the money buys a batch');
+
+  const grants = state.log.filter(entry => entry.id === 'vinyl-grant');
+  assert.equal(grants.length, 1);
+  assert.deepEqual(grants[0].params, { amount: price - 3 });
+});
+
+test('there is no help while there is vinyl for a duck, or the money for a batch', () => {
+  const withVinyl = createState();
+  withVinyl.supplies[VINYL] = tuning.vinylPerDuck;
+  withVinyl.funds = 0;
+  const withMoney = createState();
+  withMoney.supplies[VINYL] = 0;
+  withMoney.funds = batchPrice(withMoney, supplyById(VINYL));
+  for (const state of [withVinyl, withMoney]) {
+    const funds = state.funds;
+    advance(state, 60);
+    assert.equal(state.funds, funds);
+    assert.ok(!state.log.some(entry => entry.id === 'vinyl-grant'));
+  }
 });
 
 test('one long step plays out like the same time in short steps', () => {
-  // Starting broke on a standing order: the presses only run on money the gap itself earns.
+  // Starting broke on a standing order: past the batch the evaluation team pays for, the presses
+  // run only on money the gap itself earns.
   const watched = createState();
   const background = createState();
   for (const state of [watched, background]) {
@@ -414,7 +448,7 @@ test('one long step plays out like the same time in short steps', () => {
   assert.equal(background.ducksSold, watched.ducksSold);
 });
 
-test('each log line is written once', () => {
+test('each log line with a condition is written once', () => {
   const state = createState();
   advance(state, 5);
   advance(state, 5);
