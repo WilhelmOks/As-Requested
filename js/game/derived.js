@@ -236,16 +236,21 @@ export function machineCanMake(state, material) {
 
 /**
  * What a material machine makes next: of what its family's patterns need, what there is least of
- * among what it could make now, the earlier in the catalog on a tie; null when it could make none.
+ * among what it could make now; null when it could make none. On a tie, the one made longest ago,
+ * one never made before any, so that a material used up as fast as it is made cannot keep the
+ * machine to itself; then the earlier in the catalog.
  * @param {GameState} state @param {import('../data/machines.js').Machine} machine
  */
 export function nextMaterial(state, machine) {
   const output = machine.output;
   if (output?.job !== 'make') throw new Error(`Machine "${machine.id}" makes no materials.`);
+  const madeAt = (/** @type {Material} */ material) => state.madeAt[material.id] ?? -Infinity;
+  /** @param {Material} a @param {Material} b */
+  const before = (a, b) => onHand(state, a) < onHand(state, b)
+    || (onHand(state, a) === onHand(state, b) && madeAt(a) < madeAt(b));
   return neededInFamily(state, output.family)
     .filter(material => machineCanMake(state, material))
-    .reduce((/** @type {Material | null} */ least, material) =>
-      (least === null || onHand(state, material) < onHand(state, least) ? material : least), null);
+    .reduce((/** @type {Material | null} */ next, material) => (next === null || before(material, next) ? material : next), null);
 }
 
 /**

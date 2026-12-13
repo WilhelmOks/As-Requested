@@ -111,6 +111,7 @@ export function makeMaterial(state, materialId, free = false) {
   const material = materialById(materialId);
   if (!canMake(state, material) || !use(state.supplies, material.made, free)) return false;
   state.materials[material.id] = onHand(state, material) + material.made.makes;
+  state.madeAt[material.id] = state.time;
   return true;
 }
 

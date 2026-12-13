@@ -37,6 +37,7 @@ import { plainStyle } from './style.js';
  * @property {string[]} requisitions  ids bought
  * @property {string[]} patterns      style option ids found by research
  * @property {Record<string, number>} materials  material id → amount on hand
+ * @property {Record<string, number>} madeAt  material id → the game time it was last made
  * @property {Record<string, number>} storeroom  style option id → how many of its paint, hat or accessory are on hand
  * @property {string[]} firedMessages
  * @property {LogEntry[]} log  newest first
@@ -64,6 +65,7 @@ export function createState() {
     requisitions: [],
     patterns: [],
     materials: {},
+    madeAt: {},
     storeroom: {},
     firedMessages: [],
     log: [],

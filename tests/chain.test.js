@@ -85,6 +85,24 @@ test('a material machine makes whatever its found patterns need least of, from r
   assert.ok(runs > 0);
 });
 
+test('a material used up as fast as it is made does not keep its machine from the others it needs', () => {
+  const { maker, a, b } = familyWithTwo();
+  const state = workshopWith([patternsFrom(a.id)[0].id, patternsFrom(b.id)[0].id]);
+  for (const id of Object.keys(state.supplies)) state.supplies[id] = 10000;
+  state.owned[maker.id] = 1;
+  const runs = { [a.id]: 0, [b.id]: 0 };
+  for (let second = 0; second < 120; second++) {
+    advance(state, 1);
+    // Whatever was made is taken at once, so every run finds none of either on hand.
+    for (const material of [a, b]) {
+      runs[material.id] += (state.materials[material.id] ?? 0) / material.made.makes;
+      state.materials[material.id] = 0;
+    }
+  }
+  assert.ok(runs[a.id] > 0 && runs[b.id] > 0, `runs ${JSON.stringify(runs)}: one was never made`);
+  assert.ok(Math.abs(runs[a.id] - runs[b.id]) <= 1, `runs ${JSON.stringify(runs)}: not made in turn`);
+});
+
 test('without raw supplies a material machine waits and says so; the standing order buys what it lacks while there is money', () => {
   const material = materials.find(m => patternsFrom(m.id).length > 0);
   assert.ok(material);
