@@ -113,12 +113,12 @@ export function supplyInUse(state, supply) {
 
 /**
  * The supplies in use that something needs: a workshop supply only once a found pattern is
- * crafted from a material made from it, or a machine on offer is built from it.
+ * crafted from a material made from it.
  * @param {GameState} state
  */
 export function suppliesInUse(state) {
   return supplies.filter(supply => supplyInUse(state, supply)
-    && (madeFrom(supply).length === 0 || neededFrom(state, supply).length > 0 || machinesBuiltWith(state, supply.id).length > 0));
+    && (madeFrom(supply).length === 0 || neededFrom(state, supply).length > 0));
 }
 
 /** @param {GameState} state @param {import('../data/supplies.js').Supply} supply */
@@ -184,21 +184,12 @@ export function canMake(state, material) {
   return Object.keys(material.made.uses).every(id => supplyInUse(state, supplyById(id)));
 }
 
-/** The ids of the materials some found pattern is crafted from. @param {GameState} state */
-function materialsForPatterns(state) {
-  return new Set(styleKinds.flatMap(kind => kind.options)
+/** The materials some found pattern is crafted from, in catalog order. @param {GameState} state */
+export function materialsInUse(state) {
+  const used = new Set(styleKinds.flatMap(kind => kind.options)
     .filter(option => option.recipe && isKnown(state, option))
     .flatMap(option => Object.keys(/** @type {Recipe} */ (option.recipe).uses)));
-}
-
-/**
- * The materials some found pattern is crafted from, or some machine on offer is built from, in
- * catalog order.
- * @param {GameState} state
- */
-export function materialsInUse(state) {
-  const used = materialsForPatterns(state);
-  return materials.filter(material => used.has(material.id) || machinesBuiltWith(state, material.id).length > 0);
+  return materials.filter(material => used.has(material.id));
 }
 
 /**
@@ -207,8 +198,7 @@ export function materialsInUse(state) {
  * @param {GameState} state @param {string} family
  */
 export function neededInFamily(state, family) {
-  const used = materialsForPatterns(state);
-  return materials.filter(material => material.family === family && used.has(material.id));
+  return materialsInUse(state).filter(material => material.family === family);
 }
 
 /**
@@ -254,33 +244,6 @@ export function nextMaterial(state, machine) {
  */
 export function makingWaits(state, machine) {
   return machineRate(state, machine) > 0 && nextMaterial(state, machine) === null;
-}
-
-/** The machines on offer built with a part, a supply or a material, by its id. @param {GameState} state @param {string} partId */
-export function machinesBuiltWith(state, partId) {
-  return visibleMachines(state).filter(machine => 'parts' in machine.cost && Object.hasOwn(machine.cost.parts, partId));
-}
-
-/** A machine part by id: a supply or a material. Naming neither is a wiring error. @param {string} partId */
-export function partById(partId) {
-  const part = supplies.find(s => s.id === partId) ?? materials.find(m => m.id === partId);
-  if (!part) throw new Error(`"${partId}" is neither a supply nor a material, so nothing can be built from it.`);
-  return part;
-}
-
-/** The record in the state a part's amount is kept in. @param {GameState} state @param {string} partId */
-export function partStock(state, partId) {
-  return supplies.includes(/** @type {import('../data/supplies.js').Supply} */ (partById(partId))) ? state.supplies : state.materials;
-}
-
-/** How much of a part is on hand. @param {GameState} state @param {string} partId */
-export function partOnHand(state, partId) {
-  return partStock(state, partId)[partId] ?? 0;
-}
-
-/** Whether all the parts are on hand, by id. @param {GameState} state @param {Record<string, number>} parts */
-export function hasParts(state, parts) {
-  return Object.entries(parts).every(([id, amount]) => partOnHand(state, id) >= amount);
 }
 
 /** The materials made from a supply. @param {import('../data/supplies.js').Supply} supply */
@@ -348,19 +311,17 @@ export function shipBlocker(state) {
 }
 
 /**
- * What selling one of a machine bought with money gives back: what the last one cost, so that
- * buying and selling again comes to nothing. One built from parts gives its parts back instead.
+ * What selling one of a machine gives back: what the last one cost, so that buying and selling
+ * again comes to nothing.
  * @param {GameState} state @param {import('../data/machines.js').Machine} machine
  */
 export function resaleValue(state, machine) {
   if (!machine.output) throw new Error(`Machine "${machine.id}" makes nothing, so it cannot be sold.`);
-  if (!('money' in machine.cost)) throw new Error(`Machine "${machine.id}" is built from parts, so selling it gives back parts, not money.`);
   return machine.cost.money * machine.cost.growth ** (level(state, machine.id) - 1);
 }
 
 /** @param {GameState} state @param {import('../data/machines.js').Machine} machine */
 export function machineCost(state, machine) {
-  if (!('money' in machine.cost)) throw new Error(`Machine "${machine.id}" is built from parts, so it has no price.`);
   return machine.cost.money * machine.cost.growth ** level(state, machine.id);
 }
 

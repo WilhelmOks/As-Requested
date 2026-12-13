@@ -5,8 +5,8 @@
 import { requisitions } from '../data/requisitions.js';
 import { isItem, kindById, optionById, isPlain } from './style.js';
 import {
-  batchPrice, canMake, hasFor, hasParts, inStoreroom, isKnown, level, machineById, machineCost, materialById, onHand, partOnHand,
-  partStock, resaleValue, shipBlocker, steppedPrice, supplyById, unfoundPatterns,
+  batchPrice, canMake, hasFor, inStoreroom, isKnown, level, machineById, machineCost, materialById, onHand,
+  resaleValue, shipBlocker, steppedPrice, supplyById, unfoundPatterns,
 } from './derived.js';
 import { addLog } from './log.js';
 import { produceDuck } from './produce.js';
@@ -22,18 +22,6 @@ function pay(state, price, free) {
   if (free) return true;
   if (state.funds < price) return false;
   state.funds -= price;
-  return true;
-}
-
-/**
- * Takes parts out of the supplies and materials on hand if they are all there, and says whether
- * the building goes ahead; a free one takes nothing. Like `pay`, ask it last.
- * @param {GameState} state @param {Record<string, number>} parts @param {boolean} free
- */
-function useParts(state, parts, free) {
-  if (free) return true;
-  if (!hasParts(state, parts)) return false;
-  for (const [id, amount] of Object.entries(parts)) partStock(state, id)[id] -= amount;
   return true;
 }
 
@@ -163,36 +151,33 @@ export function buySupply(state, supplyId, free = false) {
 }
 
 /**
- * Buys the next level of a machine, or builds it from its parts.
- * @param {GameState} state @param {string} machineId @param {boolean} [free]  pay nothing and use no parts
+ * Buys the next level of a machine.
+ * @param {GameState} state @param {string} machineId @param {boolean} [free]  pay nothing
  */
 export function buyMachine(state, machineId, free = false) {
   const machine = machineById(machineId);
-  const cost = machine.cost;
-  if (!('money' in cost ? pay(state, machineCost(state, machine), free) : useParts(state, cost.parts, free))) return false;
+  if (!pay(state, machineCost(state, machine), free)) return false;
   state.owned[machine.id] = (state.owned[machine.id] ?? 0) + 1;
   return true;
 }
 
 /**
- * Sells one level of a machine that makes ducks for just what it cost, money or parts, so that
- * building it and selling it again comes to nothing; there must be one to sell.
+ * Sells one level of a machine at a job for just what it cost, so that buying it and selling it
+ * again comes to nothing; there must be one to sell.
  * @param {GameState} state @param {string} machineId
  */
 export function sellMachine(state, machineId) {
   const machine = machineById(machineId);
   if (!machine.output) throw new Error(`Machine "${machine.id}" makes nothing, so it cannot be sold.`);
   if (level(state, machine.id) === 0) return false;
-  const cost = machine.cost;
-  if ('money' in cost) state.funds += resaleValue(state, machine);
-  else for (const [id, amount] of Object.entries(cost.parts)) partStock(state, id)[id] = partOnHand(state, id) + amount;
+  state.funds += resaleValue(state, machine);
   state.owned[machine.id] -= 1;
   return true;
 }
 
 /**
- * Switches a machine that makes ducks on or off, every level of it together. One that makes
- * nothing has no switch.
+ * Switches a machine at a job on or off, every level of it together. One with no job has no
+ * switch.
  * @param {GameState} state @param {string} machineId @param {boolean} on
  */
 export function switchMachine(state, machineId, on) {

@@ -275,8 +275,7 @@ test('a workshop supply is listed once the workshop is set up and a found patter
   assert.deepEqual(listed(), [VINYL], 'no workshop yet');
   state.funds = 1e6;
   assert.ok(buyRequisition(state, 'workshop'));
-  const machineParts = machines.filter(m => m.reveal(state) && 'parts' in m.cost).flatMap(m => Object.keys(m.cost.parts));
-  for (const id of [...Object.keys(paint.made.uses), ...machineParts.filter(id => supplies.some(s => s.id === id))]) {
+  for (const id of Object.keys(paint.made.uses)) {
     assert.ok(listed().includes(id), `${id} is needed but not listed`);
   }
   assert.ok(listed().length < supplies.length, 'a supply nothing needs yet is listed too');

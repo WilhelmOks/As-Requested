@@ -1,11 +1,11 @@
-// Things bought or built again and again, each one raising a level. A machine either works at a
+// Things bought again and again, each one raising a level. A machine either works at a
 // job (`output`) or multiplies a stat once per level (`effect`), or both. `card` is where it is
 // offered: with the machines, or with research.
 
 /**
- * What the next level of a machine costs: money, `growth` times more for each level owned; or
- * parts taken from the supplies and materials on hand, by id, the same for every level.
- * @typedef {{ money: number, growth: number } | { parts: Record<string, number> }} MachineCost
+ * What the next level of a machine costs: `money` for the first, `growth` times more for each
+ * level owned.
+ * @typedef {{ money: number, growth: number }} MachineCost
  */
 
 /**
@@ -48,7 +48,7 @@ export const machines = [
       en: 'Takes plain ducks from the shop and dresses them in whatever the storeroom holds, crafting more from materials.',
       de: 'Nimmt einfache Enten aus dem Laden und kleidet sie in das, was das Lager hergibt; bastelt aus Materialien nach.',
     },
-    cost: { parts: { metal: 25, wire: 6, glass: 4 } },
+    cost: { money: 50, growth: 1.2 },
     card: 'machines',
     reveal: s => s.requisitions.includes('workshop'),
     output: { stat: 'stylingRate', job: 'dress' },

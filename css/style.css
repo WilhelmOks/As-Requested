@@ -584,6 +584,7 @@ button { font: inherit; }
 
 .row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   padding: 12px 0;
@@ -611,8 +612,18 @@ button { font: inherit; }
 
 .row.is-warning .row-text { color: var(--warn); font-weight: 600; }
 
-.row-note { margin-top: 2px; font-size: 12.5px; font-weight: 600; color: var(--warn); }
-.row-note:empty { display: none; }
+/* Under the whole row, beside its switch: one line however long the note, so it never moves the page. */
+.row-foot { flex-basis: 100%; display: flex; align-items: center; gap: 12px; min-width: 0; margin-top: -6px; }
+.row-foot[hidden] { display: none; }
+.row-note {
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--warn);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
 .buy {
   flex: none;
@@ -652,6 +663,7 @@ button { font: inherit; }
 
 .req {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   padding: 12px;
@@ -685,8 +697,6 @@ button { font: inherit; }
 .done-open:hover { border-color: #D6CCB3; color: var(--ink); }
 .done-open[hidden] { display: none; }
 .research-list[hidden] { display: none; }
-.row-switch { margin-top: 6px; }
-.row-switch[hidden] { display: none; }
 
 /* ---------- System log ---------- */
 

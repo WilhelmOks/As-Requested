@@ -11,9 +11,9 @@ import {
   stepPrice, switchMachine,
 } from '../game/actions.js';
 import {
-  batchPrice, boughtRequisitions, canMake, demand, dressingWaitsFor, duckNeeds, duckPrice, hasChoice, hasFlag, hasFor, hasParts, inStoreroom, isKnown, isRunning, level,
-  machineCost, makingWaits, materialById, materialsInUse, needOnHand, onHand, openRequisitions, partById,
-  partOnHand, pressesIdle, resaleValue, shipBlocker, shopStock, stat,
+  batchPrice, boughtRequisitions, canMake, demand, dressingWaitsFor, duckNeeds, duckPrice, hasChoice, hasFlag, hasFor, inStoreroom, isKnown, isRunning, level,
+  machineCost, makingWaits, materialById, materialsInUse, needOnHand, onHand, openRequisitions,
+  pressesIdle, resaleValue, shipBlocker, shopStock, stat,
   statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPatterns, visibleMachines,
 } from '../game/derived.js';
 import { isItem, kindById, kindOf, optionById, optionsOf, plainStyle } from '../game/style.js';
@@ -110,7 +110,7 @@ export function createView(state, hooks, folding) {
    * @property {HTMLElement} container
    * @property {HTMLElement} hides  hidden while the card offers no machine
    * @property {(machine: import('../data/machines.js').Machine) => string} markup
-   *   one row, with [data-level], [data-effect], [data-parts], [data-note], [data-switch] and the buy and sell buttons
+   *   one row, with [data-level], [data-effect], [data-foot] and the buy and sell buttons
    * @property {(cost: number) => string} label  the buy button's text, for a machine with a price
    */
   /** @type {Record<import('../data/machines.js').Machine['card'], MachineCard>} */
@@ -138,15 +138,13 @@ export function createView(state, hooks, folding) {
           <div class="row-main">
             <div class="row-title">${tr(m.name)} <span class="row-level" data-level></span></div>
             <div class="row-text">${tr(m.text)}</div>
-            <div class="row-text" data-parts></div>
             <div class="row-effect" data-effect></div>
-            <div class="row-note" data-note></div>
-            ${switchMarkup(m)}
           </div>
           <div class="row-actions">
             <button type="button" class="buy" data-action="buy-machine" data-id="${m.id}"></button>
             <button type="button" class="buy sell" data-action="sell-machine" data-id="${m.id}"></button>
           </div>
+          ${footMarkup(m)}
         </div>`,
       label: cost => tr(text.buyFor, { price: cost }),
     },
@@ -159,15 +157,13 @@ export function createView(state, hooks, folding) {
           <div class="req-main">
             <div class="req-name">${tr(m.name)} <span class="row-level" data-level></span></div>
             <div class="req-text">${tr(m.text)}</div>
-            <div class="req-text" data-parts></div>
             <div class="req-effect" data-effect></div>
-            <div class="row-note" data-note></div>
-            ${switchMarkup(m)}
           </div>
           <div class="row-actions">
             <button type="button" class="buy" data-action="buy-machine" data-id="${m.id}"></button>
             <button type="button" class="buy sell" data-action="sell-machine" data-id="${m.id}"></button>
           </div>
+          ${footMarkup(m)}
         </li>`,
       label: money,
     },
@@ -580,31 +576,22 @@ export function createView(state, hooks, folding) {
       const owned = level(state, machine.id);
       setText(/** @type {Element} */ (row.querySelector('[data-level]')), owned ? `× ${count(owned)}` : '');
       setText(/** @type {Element} */ (row.querySelector('[data-effect]')), machineEffect(machine, owned));
-      setText(/** @type {Element} */ (row.querySelector('[data-note]')), machineNote(machine));
 
-      const partsLine = /** @type {HTMLElement} */ (row.querySelector('[data-parts]'));
       const buy = /** @type {HTMLButtonElement} */ (row.querySelector('[data-action="buy-machine"]'));
-      const cost = machine.cost;
-      partsLine.hidden = !('parts' in cost);
-      if ('parts' in cost) {
-        setText(partsLine, tr(text.fromRecipe, { list: list(Object.entries(cost.parts).map(([id, n]) =>
-          tr(text.amountHave, { n, name: tr(partById(id).name), have: partOnHand(state, id) }))) }));
-        setText(buy, tr(text.build));
-        setDisabled(buy, !hasParts(state, cost.parts));
-      } else {
-        const price = machineCost(state, machine);
-        setText(buy, label(price));
-        setDisabled(buy, state.funds < price);
-      }
+      const price = machineCost(state, machine);
+      setText(buy, label(price));
+      setDisabled(buy, state.funds < price);
 
       const sell = /** @type {HTMLButtonElement} */ (row.querySelector('[data-action="sell-machine"]'));
       sell.hidden = !machine.output || owned === 0;
-      // One built from parts gives its parts back, the ones its parts line names.
-      if (!sell.hidden) setText(sell, 'money' in cost ? tr(text.sellFor, { price: resaleValue(state, machine) }) : tr(text.dismantle));
+      if (!sell.hidden) setText(sell, tr(text.sellFor, { price: resaleValue(state, machine) }));
 
-      const toggle = /** @type {HTMLElement} */ (row.querySelector('[data-switch]'));
-      toggle.hidden = !machine.output || owned === 0;
-      /** @type {HTMLInputElement} */ (toggle.querySelector('input')).checked = isRunning(state, machine);
+      // The foot stays while the machine is owned, whatever its note says, so the note coming
+      // and going never moves the page.
+      const foot = /** @type {HTMLElement} */ (row.querySelector('[data-foot]'));
+      foot.hidden = !machine.output || owned === 0;
+      /** @type {HTMLInputElement} */ (foot.querySelector('input')).checked = isRunning(state, machine);
+      setText(/** @type {Element} */ (foot.querySelector('[data-note]')), machineNote(machine));
     }
     return offered.length > 0;
   }
@@ -787,10 +774,13 @@ function effectLine(effect) {
  * and is owned shows it.
  * @param {import('../data/machines.js').Machine} machine
  */
-function switchMarkup(machine) {
-  return `<label class="toggle row-switch" data-switch hidden>
-    <input type="checkbox" data-action="switch-machine" data-id="${machine.id}"> <span>${tr(text.machineOn)}</span>
-  </label>`;
+function footMarkup(machine) {
+  return `<div class="row-foot" data-foot hidden>
+    <label class="toggle">
+      <input type="checkbox" data-action="switch-machine" data-id="${machine.id}"> <span>${tr(text.machineOn)}</span>
+    </label>
+    <span class="row-note" data-note></span>
+  </div>`;
 }
 
 /** @param {import('../data/styles.js').StyleKind} kind */

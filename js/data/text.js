@@ -98,12 +98,10 @@ export const text = {
   suppliesTitle: { en: 'Supplies', de: 'Rohstoffe' },
   machinesTitle: { en: 'Machines', de: 'Maschinen' },
   materialsTitle: { en: 'Materials', de: 'Materialien' },
-  build: { en: 'Build', de: 'Bauen' },
   sellFor: {
     en: (/** @type {{ price: number }} */ { price }) => `Sell · ${money(price)}`,
     de: (/** @type {{ price: number }} */ { price }) => `Verkaufen · ${money(price)}`,
   },
-  dismantle: { en: 'Dismantle', de: 'Zerlegen' },
   researchedSoFar: { en: 'Researched so far', de: 'Bisher erforscht' },
   requisitionedSoFar: { en: 'Requisitioned so far', de: 'Bisher angefordert' },
   machineOn: { en: 'On', de: 'An' },
@@ -119,8 +117,8 @@ export const text = {
     de: (/** @type {{ n: number, price: number }} */ { n, price }) => `${count(n)} kaufen · ${money(price)}`,
   },
   pressesIdle: { en: 'Presses idle: no vinyl to mould.', de: 'Pressen stehen still: kein Vinyl zum Formen.' },
-  dressingWaitsDucks: { en: 'Waiting for plain ducks from the presses.', de: 'Wartet auf einfache Enten aus den Formpressen.' },
-  dressingWaitsExtras: { en: 'Waiting for extras, or materials to craft them.', de: 'Wartet auf Extras oder Material zum Basteln.' },
+  dressingWaitsDucks: { en: 'Waiting for ducks', de: 'Wartet auf Enten' },
+  dressingWaitsExtras: { en: 'Waiting for extras', de: 'Wartet auf Extras' },
   standingOrder: {
     en: 'Standing order: reordered automatically when the presses run short.',
     de: 'Dauerauftrag: wird automatisch nachbestellt, sobald den Pressen das Vinyl ausgeht.',
@@ -150,7 +148,7 @@ export const text = {
     de: (/** @type {{ rate: number }} */ { rate }) => `${decimal(rate)} Durchgänge/s insgesamt`,
   },
   makesLeast: { en: 'makes whatever there is least of', de: 'macht, wovon am wenigsten da ist' },
-  makingWaits: { en: 'Waiting for raw supplies.', de: 'Wartet auf Rohstoffe.' },
+  makingWaits: { en: 'Waiting for raw supplies', de: 'Wartet auf Rohstoffe' },
   perLevel: {
     en: (/** @type {{ effect: string }} */ { effect }) => `${effect} per level`,
     de: (/** @type {{ effect: string }} */ { effect }) => `${effect} pro Stufe`,

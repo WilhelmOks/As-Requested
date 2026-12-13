@@ -5,36 +5,23 @@ import { createState } from '../js/game/state.js';
 import { advance, dressByMachine } from '../js/game/sim.js';
 import { buyMachine, buyRequisition, sellMachine, switchMachine } from '../js/game/actions.js';
 import {
-  dressingWaitsFor, isRunning, level, machineById, machineCost, machineRate, materialsInUse, openRequisitions, partById, partOnHand,
-  resaleValue, suppliesInUse,
+  dressingWaitsFor, isRunning, level, machineById, machineCost, machineRate, openRequisitions, resaleValue,
 } from '../js/game/derived.js';
 import { isItem } from '../js/game/style.js';
 import { produceDuck } from '../js/game/produce.js';
 import { styleKinds } from '../js/data/styles.js';
 import { machines } from '../js/data/machines.js';
-import { materials } from '../js/data/materials.js';
-import { supplies, VINYL } from '../js/data/supplies.js';
+import { VINYL } from '../js/data/supplies.js';
 
-/** Every machine built from parts rather than bought. */
-const built = machines.filter(m => 'parts' in m.cost);
-/** Every machine that makes ducks, and the one that styles them. */
+/** Every machine at a job, and the one that dresses ducks. */
 const producing = machines.filter(m => m.output);
 const styler = machines.find(m => m.output?.job === 'dress');
 
-/**
- * A state with the workshop set up and the given machine's parts on hand, exactly. Its price
- * keeps buyers away, so every duck made stays in stock to be counted.
- */
-function withParts(machine) {
+/** A state with the workshop set up. Its price keeps buyers away, so every duck stays in stock to be counted. */
+function workshop() {
   const state = createState();
   state.price = 1e9;
-  state.funds = 1e6;
-  assert.ok(buyRequisition(state, 'workshop'));
-  state.funds = 0;
-  for (const [id, amount] of Object.entries(machine.cost.parts)) {
-    const stock = supplies.some(s => s.id === id) ? state.supplies : state.materials;
-    stock[id] = amount;
-  }
+  state.requisitions.push('workshop');
   return state;
 }
 
@@ -46,41 +33,8 @@ function stock(state, kindId, count) {
   return option;
 }
 
-test('supply and material ids never collide, so a part names one thing', () => {
-  const ids = [...supplies, ...materials].map(x => x.id);
-  assert.equal(new Set(ids).size, ids.length);
-  for (const machine of built) for (const id of Object.keys(machine.cost.parts)) partById(id);
-});
-
-test('a machine built from parts takes them all, and is not built without them', () => {
-  assert.ok(built.length > 0, 'no machine is built from parts');
-  for (const machine of built) {
-    const state = withParts(machine);
-    const [firstId] = Object.keys(machine.cost.parts);
-    const stockOf = supplies.some(s => s.id === firstId) ? state.supplies : state.materials;
-    stockOf[firstId] -= 1;
-    assert.equal(buyMachine(state, machine.id), false, `${machine.id} built one ${firstId} short`);
-    stockOf[firstId] += 1;
-    assert.ok(buyMachine(state, machine.id));
-    assert.equal(level(state, machine.id), 1);
-    for (const id of Object.keys(machine.cost.parts)) assert.equal(partOnHand(state, id), 0, `${id} was used`);
-    assert.equal(state.funds, 0, 'building costs no money');
-    assert.ok(buyMachine(state, machine.id, true), 'free, it is built without parts');
-    assert.equal(level(state, machine.id), 2);
-  }
-});
-
-test('once on offer, every part of a machine can be bought', () => {
-  for (const machine of built) {
-    const state = withParts(machine);
-    assert.ok(machine.reveal(state), `${machine.id} is not on offer once the workshop is set up`);
-    const buyable = new Set([...suppliesInUse(state), ...materialsInUse(state)].map(x => x.id));
-    for (const id of Object.keys(machine.cost.parts)) assert.ok(buyable.has(id), `${id} for ${machine.id} cannot be bought`);
-  }
-});
-
 test('a styling machine dresses plain ducks from the shop in what the storeroom holds, and uses it', () => {
-  const state = withParts(styler);
+  const state = workshop();
   for (let i = 0; i < 4; i++) buyMachine(state, styler.id, true);
   const hat = stock(state, 'hat', 30);
   const colour = stock(state, 'colour', 30);
@@ -102,7 +56,7 @@ test('a styling machine dresses plain ducks from the shop in what the storeroom 
 });
 
 test('a styling machine crafts from materials what the storeroom has run out of, and uses them all', () => {
-  const state = withParts(styler);
+  const state = workshop();
   for (let i = 0; i < 4; i++) buyMachine(state, styler.id, true);
   const colour = styleKinds.find(k => k.id === 'colour').options.find(isItem);
   state.patterns.push(colour.id);
@@ -137,7 +91,7 @@ test('what one kind crafts from is gone for the next: a machine never picks the 
 });
 
 test('with nothing to dress them in, a styling machine leaves the plain ducks as they are and says why', () => {
-  const state = withParts(styler);
+  const state = workshop();
   buyMachine(state, styler.id, true);
   state.stockPlain = 10;
   advance(state, 60);
@@ -147,7 +101,7 @@ test('with nothing to dress them in, a styling machine leaves the plain ducks as
 });
 
 test('with no plain duck in the shop a styling machine waits for the presses, and dresses what they mould', () => {
-  const state = withParts(styler);
+  const state = workshop();
   buyMachine(state, styler.id, true);
   stock(state, 'colour', 1000);
   state.supplies[VINYL] = 1000;
@@ -228,22 +182,11 @@ test('buying a machine and selling it again leaves the money and the price as th
   assert.equal(level(state, press.id), 1);
 });
 
-test('building a machine from parts and selling it again gives back every part, and no money', () => {
-  const state = withParts(styler);
-  const parts = () => Object.keys(styler.cost.parts).map(id => partOnHand(state, id));
-  const before = { parts: parts(), funds: state.funds };
-  assert.ok(buyMachine(state, styler.id));
-  assert.ok(sellMachine(state, styler.id));
-  assert.deepEqual({ parts: parts(), funds: state.funds }, before);
-  assert.equal(level(state, styler.id), 0);
-});
-
 test('a machine that makes nothing cannot be sold', () => {
   const campaign = machines.find(m => !m.output);
   const state = createState();
   state.owned[campaign.id] = 1;
   assert.throws(() => sellMachine(state, campaign.id));
   assert.throws(() => resaleValue(state, campaign));
-  assert.throws(() => resaleValue(state, styler), 'one built from parts has no price to sell for');
   assert.equal(machineById(campaign.id), campaign);
 });
