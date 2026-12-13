@@ -613,12 +613,13 @@ button { font: inherit; }
 
 
 /* Under the whole row, beside its switch: one line however long the note, so it never moves the page. */
-.row-foot { flex-basis: 100%; display: flex; align-items: center; gap: 12px; min-width: 0; margin-top: -6px; }
+.row-foot { position: relative; flex-basis: 100%; display: flex; align-items: center; gap: 12px; min-width: 0; margin-top: -6px; }
 .row-foot[hidden], .row-foot .reorder[hidden] { display: none; }
 .reorder { display: flex; align-items: center; gap: 6px; flex: none; }
 
+/* For a screen with no pointer to hover, where a tooltip never shows. */
 .hint-button {
-  display: grid;
+  display: none;
   place-items: center;
   width: 20px;
   height: 20px;
@@ -635,8 +636,28 @@ button { font: inherit; }
 }
 .hint-button:hover, .hint-button[aria-expanded="true"] { border-color: var(--ink); background: var(--duck); color: var(--ink); }
 
-.row-hint { flex-basis: 100%; margin: -6px 0 0; font-size: 12.5px; color: var(--ink-2); }
-.row-hint[hidden] { display: none; }
+@media (hover: none) {
+  .hint-button { display: grid; }
+}
+
+/* Floats under its switch the way a tooltip does, over whatever is below, so opening it moves nothing. */
+.hint-bubble {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 5;
+  width: max-content;
+  max-width: min(280px, 100%);
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 4px 14px rgba(30, 32, 37, .16);
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.hint-bubble[hidden] { display: none; }
 .row-note {
   min-width: 0;
   min-height: 1lh; /* a line high even with nothing to say, so saying something adds none */

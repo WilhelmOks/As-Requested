@@ -176,14 +176,20 @@ export function createView(state, hooks, folding) {
   let benchEntrance = '';
   /** The catalog place of the look tapped on the shelf, whose line shows under it; null for none. */
   let shelfChoice = /** @type {number | null} */ (null);
-  /** The supply whose standing order is being explained under its row; null for none. */
+  /** The supply whose standing order is being explained in a bubble over its row; null for none. */
   let hintFor = /** @type {string | null} */ (null);
 
   const listening = new AbortController();
   document.addEventListener('click', event => {
     const target = /** @type {HTMLElement | null} */ (
       event.target instanceof Element ? event.target.closest('[data-action]') : null);
-    if (!target) return;
+    // An open explanation behaves as a tooltip does: a tap anywhere but on its own ? closes it.
+    const closesHint = hintFor !== null && target?.dataset.action !== 'reorder-hint';
+    if (closesHint) hintFor = null;
+    if (!target) {
+      if (closesHint) update(null);
+      return;
+    }
     // In developer mode Shift presses any button, greyed out or not, and what it does is free.
     const free = devMode() && event.shiftKey;
     if (target.getAttribute('aria-disabled') === 'true' && !free) return;
@@ -547,8 +553,8 @@ export function createView(state, hooks, folding) {
                 aria-label="${tr(text.reorderAsk)}" aria-expanded="false">?</button>
             </span>
             <span class="row-note" data-note></span>
+            <span class="hint-bubble" role="tooltip" data-hint hidden>${tr(text.reorderHint)}</span>
           </div>
-          <p class="row-hint" data-hint hidden>${tr(text.reorderHint)}</p>
         </div>`).join('');
     }
     for (const supply of supplies) {
@@ -566,9 +572,9 @@ export function createView(state, hooks, folding) {
       const toggle = /** @type {HTMLElement} */ (foot.querySelector('[data-reorder]'));
       toggle.hidden = !ordered;
       /** @type {HTMLInputElement} */ (toggle.querySelector('input')).checked = reorders(state, supply);
-      // Opened by a tap, so it may move the page; a tooltip alone would never show on a touch screen.
+      // The tooltip a touch screen never shows, opened by a tap on the ? instead.
       const explained = ordered && hintFor === supply.id;
-      /** @type {HTMLElement} */ (row.querySelector('[data-hint]')).hidden = !explained;
+      /** @type {HTMLElement} */ (foot.querySelector('[data-hint]')).hidden = !explained;
       /** @type {HTMLElement} */ (toggle.querySelector('[data-action="reorder-hint"]')).setAttribute('aria-expanded', String(explained));
       setText(/** @type {Element} */ (foot.querySelector('[data-note]')), idle ? tr(text.pressesIdle) : '');
       const price = batchPrice(state, supply);
