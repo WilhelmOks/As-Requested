@@ -92,6 +92,10 @@ export const pageMarkup = `
       <section class="card supplies" aria-labelledby="supplies-title">
         <header class="card-head"><h2 id="supplies-title" data-text="suppliesTitle"></h2></header>
         <div id="supplies"></div>
+      </section>
+
+      <section class="card machines" id="machines-card" aria-labelledby="machines-title" hidden>
+        <header class="card-head"><h2 id="machines-title" data-text="machinesTitle"></h2></header>
         <div id="machines"></div>
       </section>
     </div>
@@ -107,6 +111,7 @@ export const pageMarkup = `
           </div>
           <button type="button" class="buy" id="research" data-action="research"></button>
         </div>
+        <ul class="req-list research-machines" id="research-machines" hidden></ul>
       </section>
 
       <section class="card requisitions" aria-labelledby="req-title">

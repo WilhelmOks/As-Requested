@@ -92,7 +92,8 @@ export const text = {
   },
 
   // Supplies and machines
-  suppliesTitle: { en: 'Supplies & machines', de: 'Rohstoffe & Maschinen' },
+  suppliesTitle: { en: 'Supplies', de: 'Rohstoffe' },
+  machinesTitle: { en: 'Machines', de: 'Maschinen' },
   materialsTitle: { en: 'Materials', de: 'Materialien' },
   usedFor: {
     en: (/** @type {{ list: string }} */ { list }) => `For ${list}.`,

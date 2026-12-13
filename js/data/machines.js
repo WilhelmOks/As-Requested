@@ -1,6 +1,6 @@
 // Things bought again and again, each purchase raising a level. A machine either makes ducks
 // (`outputStat`: ducks per second per level, read from that stat) or multiplies a stat once per
-// level (`effect`), or both.
+// level (`effect`), or both. `card` is where it is offered: with the machines, or with research.
 
 /**
  * @typedef {object} Machine
@@ -9,6 +9,7 @@
  * @property {import('../lang.js').Localized} text
  * @property {number} baseCost   price of the first level
  * @property {number} costGrowth each level costs this much more than the last, as a factor
+ * @property {'machines' | 'research'} card
  * @property {(state: import('../game/state.js').GameState) => boolean} reveal  must only ever turn true, never back
  * @property {string} [outputStat]
  * @property {{ stat: string, mul: number }} [effect]
@@ -25,6 +26,7 @@ export const machines = [
     },
     baseCost: 20,
     costGrowth: 1.15,
+    card: 'machines',
     reveal: s => s.ducksMade >= 12,
     outputStat: 'pressRate',
   },
@@ -37,6 +39,7 @@ export const machines = [
     },
     baseCost: 35,
     costGrowth: 2,
+    card: 'research',
     reveal: s => s.ducksSold >= 25,
     effect: { stat: 'demand', mul: 1.4 },
   },

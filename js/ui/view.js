@@ -62,7 +62,9 @@ export function createView(state, hooks) {
     shelf: byId('shelf'),
     crate: byId('crate'),
     supplies: byId('supplies'),
+    machinesCard: byId('machines-card'),
     machines: byId('machines'),
+    researchMachines: byId('research-machines'),
     materialsCard: byId('materials-card'),
     materials: byId('materials'),
     research: /** @type {HTMLButtonElement} */ (byId('research')),
@@ -89,7 +91,51 @@ export function createView(state, hooks) {
   // Keys of what each rebuilt section last showed; a section is rebuilt only when its key changes.
   // They start as null, which no key equals, so every section is built on the first update.
   /** @type {Record<'bench' | 'shelf' | 'supplies' | 'machines' | 'requisitions' | 'log', string | null>} */
-  const shown = { bench: null, shelf: null, supplies: null, machines: null, materials: null, requisitions: null, log: null };
+  /**
+   * How each card a machine can be offered in draws one.
+   * @typedef {object} MachineCard
+   * @property {HTMLElement} container
+   * @property {HTMLElement} hides  hidden while the card offers no machine
+   * @property {(machine: import('../data/machines.js').Machine) => string} markup  one row, with [data-level], [data-effect] and its button
+   * @property {(cost: number) => string} label  the button's text
+   */
+  /** @type {Record<import('../data/machines.js').Machine['card'], MachineCard>} */
+  const machineCards = {
+    machines: {
+      container: el.machines,
+      hides: el.machinesCard,
+      markup: m => `
+        <div class="row" data-machine="${m.id}">
+          <div class="row-main">
+            <div class="row-title">${tr(m.name)} <span class="row-level" data-level></span></div>
+            <div class="row-text">${tr(m.text)}</div>
+            <div class="row-effect" data-effect></div>
+          </div>
+          <button type="button" class="buy" data-action="buy-machine" data-id="${m.id}"></button>
+        </div>`,
+      label: cost => tr(text.buyFor, { price: cost }),
+    },
+    // Beside research a machine looks like its box, and shows a bare price as research does.
+    research: {
+      container: el.researchMachines,
+      hides: el.researchMachines,
+      markup: m => `
+        <li class="req" data-machine="${m.id}">
+          <div class="req-main">
+            <div class="req-name">${tr(m.name)} <span class="row-level" data-level></span></div>
+            <div class="req-text">${tr(m.text)}</div>
+            <div class="req-effect" data-effect></div>
+          </div>
+          <button type="button" class="buy" data-action="buy-machine" data-id="${m.id}"></button>
+        </li>`,
+      label: money,
+    },
+  };
+
+  const shown = {
+    bench: null, shelf: null, supplies: null, machines: /** @type {Record<string, string>} */ ({}), materials: null,
+    requisitions: null, log: null,
+  };
   let benchEntrance = '';
 
   const listening = new AbortController();
@@ -218,6 +264,7 @@ export function createView(state, hooks) {
     updatePickers();
     updateShop();
     updateSupplies();
+    updateMachines();
     updateMaterials();
     updateResearch();
     updateRequisitions();
@@ -359,32 +406,39 @@ export function createView(state, hooks) {
       setText(button, tr(text.buyBatch, { n: supply.batchSize, price }));
       setDisabled(button, state.funds < price);
     }
+  }
 
-    const machines = visibleMachines(state);
-    const key = machines.map(m => m.id).join();
-    if (key !== shown.machines) {
-      shown.machines = key;
-      el.machines.innerHTML = machines.map(m => `
-        <div class="row" data-machine="${m.id}">
-          <div class="row-main">
-            <div class="row-title">${tr(m.name)} <span class="row-level" data-level></span></div>
-            <div class="row-text">${tr(m.text)}</div>
-            <div class="row-effect" data-effect></div>
-          </div>
-          <button type="button" class="buy" data-action="buy-machine" data-id="${m.id}"></button>
-        </div>`).join('');
+  function updateMachines() {
+    const revealed = visibleMachines(state);
+    const stray = revealed.find(m => !Object.hasOwn(machineCards, m.card));
+    if (stray) throw new Error(`Machine "${stray.id}" is offered in card "${stray.card}", which the page does not have.`);
+    for (const [card, look] of Object.entries(machineCards)) {
+      look.hides.hidden = !drawMachines(card, look, revealed.filter(m => m.card === card));
     }
-    for (const machine of machines) {
-      const row = el.machines.querySelector(`[data-machine="${machine.id}"]`);
+  }
+
+  /**
+   * Draws the machines offered in one card into its container, and says whether there are any.
+   * @param {string} card @param {MachineCard} look @param {import('../data/machines.js').Machine[]} offered
+   */
+  function drawMachines(card, { container, markup, label }, offered) {
+    const key = offered.map(m => m.id).join();
+    if (key !== shown.machines[card]) {
+      shown.machines[card] = key;
+      container.innerHTML = offered.map(markup).join('');
+    }
+    for (const machine of offered) {
+      const row = container.querySelector(`[data-machine="${machine.id}"]`);
       if (!row) throw new Error(`Row for machine "${machine.id}" was not built.`);
       const owned = level(state, machine.id);
       const cost = machineCost(state, machine);
       setText(/** @type {Element} */ (row.querySelector('[data-level]')), owned ? `× ${count(owned)}` : '');
       setText(/** @type {Element} */ (row.querySelector('[data-effect]')), machineEffect(machine, owned));
       const button = /** @type {HTMLButtonElement} */ (row.querySelector('button'));
-      setText(button, tr(text.buyFor, { price: cost }));
+      setText(button, label(cost));
       setDisabled(button, state.funds < cost);
     }
+    return offered.length > 0;
   }
 
   /** @param {import('../data/machines.js').Machine} machine @param {number} owned */
