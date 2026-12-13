@@ -13,7 +13,7 @@ import {
 import {
   batchPrice, canMake, demand, duckNeeds, duckPrice, hasChoice, hasFlag, hasFor, hasParts, inStoreroom, isKnown, isRunning, level,
   machineCost, machinesBuiltWith, materialById, materialsInUse, needOnHand, neededFrom, onHand, openRequisitions, partById,
-  partOnHand, patternsUsing, pressesIdle, resaleValue, shipBlocker, stat,
+  partOnHand, pressesIdle, resaleValue, shipBlocker, stat,
   statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPatterns, visibleMachines,
 } from '../game/derived.js';
 import { isItem, kindById, kindOf, optionById, optionsOf, plainStyle } from '../game/style.js';
@@ -536,7 +536,6 @@ export function createView(state, hooks, folding) {
         <div class="row" data-material="${m.id}">
           <div class="row-main">
             <div class="row-title">${tr(m.name)} <span class="row-level" data-amount></span></div>
-            <div class="row-text" data-note></div>
             <div class="row-text" data-recipe></div>
           </div>
           <div class="row-actions">
@@ -549,8 +548,6 @@ export function createView(state, hooks, folding) {
       const row = el.materials.querySelector(`[data-material="${material.id}"]`);
       if (!row) throw new Error(`Row for material "${material.id}" was not built.`);
       setText(/** @type {Element} */ (row.querySelector('[data-amount]')), count(onHand(state, material)));
-      setText(/** @type {Element} */ (row.querySelector('[data-note]')),
-        tr(text.usedFor, { list: list([...patternsUsing(state, material), ...machinesBuiltWith(state, material.id)].map(x => tr(x.name))) }));
       const [buy, make] = /** @type {HTMLButtonElement[]} */ ([...row.querySelectorAll('button')]);
       setText(buy, tr(text.buyBatch, { n: 1, price: material.price }));
       setDisabled(buy, state.funds < material.price);

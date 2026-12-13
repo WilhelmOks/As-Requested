@@ -191,12 +191,6 @@ export function hasParts(state, parts) {
   return Object.entries(parts).every(([id, amount]) => partOnHand(state, id) >= amount);
 }
 
-/** The found patterns crafted from a material. @param {GameState} state @param {Material} material */
-export function patternsUsing(state, material) {
-  return styleKinds.flatMap(kind => kind.options)
-    .filter(option => option.recipe && Object.hasOwn(option.recipe.uses, material.id) && isKnown(state, option));
-}
-
 /** The materials made from a supply. @param {import('../data/supplies.js').Supply} supply */
 export function madeFrom(supply) {
   return materials.filter(material => Object.hasOwn(material.made.uses, supply.id));
