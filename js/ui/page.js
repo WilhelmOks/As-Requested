@@ -59,7 +59,7 @@ export const pageMarkup = `
     </div>
   </header>
 
-  <main class="board">
+  <main class="board" id="board">
     <div class="column">
       <section class="card bench" data-card="bench" aria-labelledby="bench-title">
         ${head('bench', 'benchTitle')}

@@ -1,4 +1,6 @@
 :root {
+  /* How wide the page's content may grow; a board spread over more columns widens it. */
+  --page-width: 1280px;
   --bg: #F4F0E6;
   --surface: #FFFFFF;
   --surface-2: #FBF8F1;
@@ -54,7 +56,7 @@ button { font: inherit; }
 
 .masthead-inner {
   position: relative;
-  max-width: 1280px;
+  max-width: var(--page-width);
   margin: 0 auto;
   padding: 22px 86px 20px 24px;
   display: flex;
@@ -197,7 +199,9 @@ button { font: inherit; }
 /* ---------- Board ---------- */
 
 .board {
-  max-width: 1280px;
+  /* Every column's width once the board spreads over more columns than it has groups. */
+  --column-width: 400px;
+  max-width: var(--page-width);
   margin: 24px auto 0;
   padding: 0 24px;
   display: grid;
@@ -210,6 +214,11 @@ button { font: inherit; }
   display: grid;
   gap: 20px;
 }
+
+/* Spread over a wide screen: the script places each card, so a column no longer holds its own. */
+.board.is-spread { display: block; position: relative; }
+.board.is-spread .column { display: contents; }
+.board.is-spread .card { position: absolute; width: var(--column-width); }
 
 .card {
   background: var(--surface);
@@ -776,7 +785,7 @@ button { font: inherit; }
 /* ---------- Footer ---------- */
 
 .footer {
-  max-width: 1280px;
+  max-width: var(--page-width);
   margin: 28px auto 40px;
   padding: 0 24px;
   display: flex;

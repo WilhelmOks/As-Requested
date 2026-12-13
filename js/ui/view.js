@@ -24,6 +24,7 @@ import { DEV_PASSPHRASE, devMode, devModeSwitchShown, findDevMode } from '../dev
 import { duckSvg } from './duck-art.js';
 import { pageMarkup } from './page.js';
 import { chooseOneOpen, foldOrOpen } from './folding.js';
+import { spreadBoard } from './spread.js';
 
 /** @typedef {import('../game/state.js').GameState} GameState */
 /** @typedef {import('../game/sim.js').TickReport} TickReport */
@@ -777,6 +778,7 @@ export function createView(state, hooks, folding) {
   showDevMode();
   drawFolding();
   update(null);
+  spreadBoard(byId('board'), listening.signal);
   return { update, saved, close, openSettings };
 }
 
