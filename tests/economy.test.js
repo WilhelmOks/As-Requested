@@ -402,7 +402,7 @@ test('presses turn vinyl into ducks, and stop when it runs out', () => {
   state.funds = 1e6;
   buyMachine(state, 'press');
   const vinyl = state.supplies[VINYL];
-  advance(state, 2 * vinyl / outputRate(state, false));
+  advance(state, 2 * vinyl / outputRate(state, 'mould'));
   assert.equal(state.ducksMade, vinyl / tuning.vinylPerDuck);
   assert.equal(state.supplies[VINYL], 0);
 });

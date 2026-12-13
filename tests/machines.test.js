@@ -5,7 +5,7 @@ import { createState } from '../js/game/state.js';
 import { advance, dressByMachine } from '../js/game/sim.js';
 import { buyMachine, buyRequisition, sellMachine, switchMachine } from '../js/game/actions.js';
 import {
-  dressingWaitsFor, isRunning, level, machineById, machineCost, materialsInUse, openRequisitions, outputRate, partById, partOnHand,
+  dressingWaitsFor, isRunning, level, machineById, machineCost, machineRate, materialsInUse, openRequisitions, partById, partOnHand,
   resaleValue, suppliesInUse,
 } from '../js/game/derived.js';
 import { isItem } from '../js/game/style.js';
@@ -19,7 +19,7 @@ import { supplies, VINYL } from '../js/data/supplies.js';
 const built = machines.filter(m => 'parts' in m.cost);
 /** Every machine that makes ducks, and the one that styles them. */
 const producing = machines.filter(m => m.output);
-const styler = machines.find(m => m.output?.styled);
+const styler = machines.find(m => m.output?.job === 'dress');
 
 /**
  * A state with the workshop set up and the given machine's parts on hand, exactly. Its price
@@ -191,14 +191,20 @@ test('a machine switched off does nothing until it is switched back on', () => {
     const state = createState();
     state.price = 1e9;
     state.owned[machine.id] = 3;
-    state.supplies[VINYL] = 1000;
+    state.requisitions.push('workshop');
+    state.patterns.push(...styleKinds.flatMap(kind => kind.options.map(option => option.id)));
+    for (const id of Object.keys(state.supplies)) state.supplies[id] = 1000;
     state.stockPlain = 100;
     stock(state, 'colour', 1000);
-    // What the machine's work shows in: ducks dressed, or ducks moulded.
-    const worked = () => (machine.output.styled ? state.stockStyled.length : state.ducksMade);
+    // What the machine's work shows in: ducks dressed, materials made, or ducks moulded.
+    const worked = {
+      mould: () => state.ducksMade,
+      dress: () => state.stockStyled.length,
+      make: () => Object.values(state.materials).reduce((sum, n) => sum + n, 0),
+    }[machine.output.job];
     assert.ok(switchMachine(state, machine.id, false));
     assert.equal(isRunning(state, machine), false);
-    assert.equal(outputRate(state, machine.output.styled), 0);
+    assert.equal(machineRate(state, machine), 0);
     advance(state, 60);
     assert.equal(worked(), 0, `${machine.id} worked while off`);
     switchMachine(state, machine.id, true);

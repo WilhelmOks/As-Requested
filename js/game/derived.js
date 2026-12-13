@@ -78,18 +78,20 @@ export function isRunning(state, machine) {
 }
 
 /**
- * Ducks per second from the machines switched on that work on them: those that dress plain ducks,
- * or the presses that mould them.
- * @param {GameState} state @param {boolean} styled
+ * Runs per second a machine does at its job: none while it is switched off, or for one with no job.
+ * @param {GameState} state @param {import('../data/machines.js').Machine} machine
  */
-export function outputRate(state, styled) {
-  let rate = 0;
-  for (const machine of machines) {
-    if (machine.output?.styled === styled && isRunning(state, machine)) {
-      rate += level(state, machine.id) * stat(state, machine.output.stat);
-    }
-  }
-  return rate;
+export function machineRate(state, machine) {
+  if (!machine.output || !isRunning(state, machine)) return 0;
+  return level(state, machine.id) * stat(state, machine.output.stat);
+}
+
+/**
+ * Runs per second from every machine at one job.
+ * @param {GameState} state @param {import('../data/machines.js').MachineOutput['job']} job
+ */
+export function outputRate(state, job) {
+  return machines.reduce((rate, machine) => rate + (machine.output?.job === job ? machineRate(state, machine) : 0), 0);
 }
 
 /** The shop's price, plus whatever the duck's style adds. @param {GameState} state @param {import('./style.js').DuckStyle} style */
@@ -182,16 +184,76 @@ export function canMake(state, material) {
   return Object.keys(material.made.uses).every(id => supplyInUse(state, supplyById(id)));
 }
 
+/** The ids of the materials some found pattern is crafted from. @param {GameState} state */
+function materialsForPatterns(state) {
+  return new Set(styleKinds.flatMap(kind => kind.options)
+    .filter(option => option.recipe && isKnown(state, option))
+    .flatMap(option => Object.keys(/** @type {Recipe} */ (option.recipe).uses)));
+}
+
 /**
  * The materials some found pattern is crafted from, or some machine on offer is built from, in
  * catalog order.
  * @param {GameState} state
  */
 export function materialsInUse(state) {
-  const used = new Set(styleKinds.flatMap(kind => kind.options)
-    .filter(option => option.recipe && isKnown(state, option))
-    .flatMap(option => Object.keys(/** @type {Recipe} */ (option.recipe).uses)));
+  const used = materialsForPatterns(state);
   return materials.filter(material => used.has(material.id) || machinesBuiltWith(state, material.id).length > 0);
+}
+
+/**
+ * The materials of a family that some found pattern is crafted from, in catalog order: what its
+ * machine makes.
+ * @param {GameState} state @param {string} family
+ */
+export function neededInFamily(state, family) {
+  const used = materialsForPatterns(state);
+  return materials.filter(material => material.family === family && used.has(material.id));
+}
+
+/**
+ * What the batches would cost that bring the supplies up to one run of a material; nothing when
+ * they are all on hand.
+ * @param {GameState} state @param {Material} material
+ */
+export function reorderCost(state, material) {
+  return Object.entries(material.made.uses).reduce((sum, [id, amount]) => {
+    const supply = supplyById(id);
+    const batches = Math.ceil(Math.max(0, amount - state.supplies[id]) / supply.batchSize);
+    return sum + batches * batchPrice(state, supply);
+  }, 0);
+}
+
+/**
+ * Whether a material machine could make a run of a material now: its supplies are on hand, or
+ * the standing order can buy what is missing.
+ * @param {GameState} state @param {Material} material
+ */
+export function machineCanMake(state, material) {
+  return hasFor(state.supplies, material.made)
+    || (hasFlag(state, 'autoSupplies') && state.funds >= reorderCost(state, material));
+}
+
+/**
+ * What a material machine makes next: of what its family's patterns need, what there is least of
+ * among what it could make now, the earlier in the catalog on a tie; null when it could make none.
+ * @param {GameState} state @param {import('../data/machines.js').Machine} machine
+ */
+export function nextMaterial(state, machine) {
+  const output = machine.output;
+  if (output?.job !== 'make') throw new Error(`Machine "${machine.id}" makes no materials.`);
+  return neededInFamily(state, output.family)
+    .filter(material => machineCanMake(state, material))
+    .reduce((/** @type {Material | null} */ least, material) =>
+      (least === null || onHand(state, material) < onHand(state, least) ? material : least), null);
+}
+
+/**
+ * Material machines that would run but can make nothing, for want of raw supplies.
+ * @param {GameState} state @param {import('../data/machines.js').Machine} machine
+ */
+export function makingWaits(state, machine) {
+  return machineRate(state, machine) > 0 && nextMaterial(state, machine) === null;
 }
 
 /** The machines on offer built with a part, a supply or a material, by its id. @param {GameState} state @param {string} partId */
@@ -324,9 +386,14 @@ export function unfoundPatterns(state) {
     .sort((a, b) => a.researchCost - b.researchCost);
 }
 
-/** @param {GameState} state */
+/**
+ * The machines on offer. One that makes materials only once some found pattern needs one of them,
+ * since until then it would have nothing to make.
+ * @param {GameState} state
+ */
 export function visibleMachines(state) {
-  return machines.filter(machine => machine.reveal(state));
+  return machines.filter(machine => machine.reveal(state)
+    && (machine.output?.job !== 'make' || neededInFamily(state, machine.output.family).length > 0));
 }
 
 /** Whether the test has begun: time runs only once the task has been accepted. @param {GameState} state */
@@ -349,7 +416,7 @@ export function openRequisitions(state) {
  * @param {GameState} state
  */
 export function pressesIdle(state) {
-  if (outputRate(state, false) === 0 || state.supplies[VINYL] >= tuning.vinylPerDuck) return false;
+  if (outputRate(state, 'mould') === 0 || state.supplies[VINYL] >= tuning.vinylPerDuck) return false;
   return !(hasFlag(state, 'autoVinyl') && state.funds >= batchPrice(state, supplyById(VINYL)));
 }
 
@@ -370,7 +437,7 @@ export function onHandForDressing(state, option) {
  * @returns {'ducks' | 'extras' | null}
  */
 export function dressingWaitsFor(state) {
-  if (outputRate(state, true) === 0) return null;
+  if (outputRate(state, 'dress') === 0) return null;
   if (state.stockPlain === 0) return 'ducks';
   if (!styleKinds.some(kind => kind.options.some(option => onHandForDressing(state, option)))) return 'extras';
   return null;

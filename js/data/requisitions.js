@@ -1,6 +1,8 @@
 // One-time purchases. Each multiplies stats (`effects`) or switches on a behaviour (`flag`).
 // `card` is where it is offered: with the requisitions, or with research.
 
+import { machines } from './machines.js';
+
 /**
  * @typedef {object} Requisition
  * @property {string} id
@@ -74,6 +76,18 @@ export const requisitions = [
     card: 'requisitions',
     reveal: s => (s.owned.press ?? 0) >= 4,
     flag: 'autoVinyl',
+  },
+  {
+    id: 'supply-order',
+    name: { en: 'Standing supply order', de: 'Rohstoff-Dauerauftrag' },
+    text: {
+      en: 'Raw supplies are reordered automatically whenever a material machine runs short.',
+      de: 'Rohstoffe werden automatisch nachbestellt, sobald sie einer Materialmaschine ausgehen.',
+    },
+    cost: 200,
+    card: 'requisitions',
+    reveal: s => machines.some(m => m.output?.job === 'make' && (s.owned[m.id] ?? 0) >= 1),
+    flag: 'autoSupplies',
   },
   {
     id: 'twin-cavity',

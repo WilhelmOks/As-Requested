@@ -1,11 +1,14 @@
 // Time passing: machines make ducks, buyers buy, the log notices milestones.
 
 import { tuning } from '../data/tuning.js';
+import { machines } from '../data/machines.js';
 import { messages } from '../data/messages.js';
 import { styleKinds } from '../data/styles.js';
 import { VINYL } from '../data/supplies.js';
-import { buySupply, craftItem } from './actions.js';
-import { demand, duckPrice, hasFlag, inStoreroom, isStuck, onHandForDressing, outputRate, supplyById } from './derived.js';
+import { buySupply, craftItem, makeMaterial } from './actions.js';
+import {
+  demand, duckPrice, hasFlag, inStoreroom, isStuck, machineRate, nextMaterial, onHandForDressing, supplyById,
+} from './derived.js';
 import { isPlain, plainStyle } from './style.js';
 import { dressDuck, produceDuck } from './produce.js';
 import { addLog } from './log.js';
@@ -75,42 +78,76 @@ function helpWhenStuck(state) {
 }
 
 /**
- * Presses mould plain ducks into the shop, then styling machines dress plain ducks from it.
- * @param {GameState} state @param {number} dt
- * @returns {number} ducks moulded; dressing one makes no new duck
+ * What each job does with the runs due, in the order the jobs run each step, so that what one
+ * puts in a stock the next can use in the same step. A run with nothing to work on is simply
+ * lost. Each returns the ducks it moulded; only moulding makes a new duck.
+ * @type {Record<import('../data/machines.js').MachineOutput['job'],
+ *   (state: GameState, machine: import('../data/machines.js').Machine, runs: number) => number>}
  */
-function runMachines(state, dt) {
-  const pressed = cyclesDue(state, 'pressProgress', outputRate(state, false), dt);
-  const dressings = cyclesDue(state, 'styleProgress', outputRate(state, true), dt);
+const jobs = {
+  mould(state, machine, runs) {
+    if (hasFlag(state, 'autoVinyl')) {
+      const vinylNeeded = runs * tuning.vinylPerDuck;
+      while (state.supplies[VINYL] < vinylNeeded && buySupply(state, VINYL)) { /* reorder until covered or broke */ }
+    }
+    let made = 0;
+    for (; made < runs && state.supplies[VINYL] >= tuning.vinylPerDuck; made++) produceDuck(state, plainStyle());
+    return made;
+  },
+  make(state, machine, runs) {
+    for (let i = 0; i < runs; i++) {
+      const material = nextMaterial(state, machine);
+      if (!material) break;
+      reorderFor(state, material);
+      if (!makeMaterial(state, material.id)) throw new Error(`Machine "${machine.id}" chose "${material.id}" but could not make it.`);
+    }
+    return 0;
+  },
+  dress(state, machine, runs) {
+    for (let i = 0; i < runs && state.stockPlain > 0; i++) {
+      const style = dressByMachine(state);
+      if (isPlain(style)) break;
+      dressDuck(state, style);
+    }
+    return 0;
+  },
+};
 
-  if (pressed > 0 && hasFlag(state, 'autoVinyl')) {
-    const vinylNeeded = pressed * tuning.vinylPerDuck;
-    while (state.supplies[VINYL] < vinylNeeded && buySupply(state, VINYL)) { /* reorder until covered or broke */ }
-  }
-  // A cycle with nothing to work on is simply lost: a press with no vinyl, a styling machine with
-  // no plain duck in the shop or nothing on hand to dress one in.
+/** @param {GameState} state @param {number} dt @returns {number} ducks moulded */
+function runMachines(state, dt) {
   let made = 0;
-  for (let i = 0; i < pressed && state.supplies[VINYL] >= tuning.vinylPerDuck; i++) {
-    produceDuck(state, plainStyle());
-    made += 1;
-  }
-  for (let i = 0; i < dressings && state.stockPlain > 0; i++) {
-    const style = dressByMachine(state);
-    if (isPlain(style)) break;
-    dressDuck(state, style);
+  for (const [job, work] of Object.entries(jobs)) {
+    for (const machine of machines) {
+      if (machine.output?.job !== job) continue;
+      const runs = runsDue(state, machine, dt);
+      if (runs > 0) made += work(state, machine, runs);
+    }
   }
   return made;
 }
 
 /**
- * Adds a step's worth of work to a progress field and takes out the whole cycles it completes.
- * @param {GameState} state @param {'pressProgress' | 'styleProgress'} field @param {number} rate  cycles per second @param {number} dt
+ * Adds a step's worth of a machine's work to its progress and takes out the whole runs it completes.
+ * @param {GameState} state @param {import('../data/machines.js').Machine} machine @param {number} dt
  */
-function cyclesDue(state, field, rate, dt) {
-  state[field] += rate * dt;
-  const due = Math.floor(state[field]);
-  state[field] -= due;
+function runsDue(state, machine, dt) {
+  const progress = (state.progress[machine.id] ?? 0) + machineRate(state, machine) * dt;
+  const due = Math.floor(progress);
+  state.progress[machine.id] = progress - due;
   return due;
+}
+
+/**
+ * Buys the batches a run of a material is missing from its supplies; whoever asks has checked the
+ * money is there, and nothing is bought when they are all on hand.
+ * @param {GameState} state @param {import('../data/materials.js').Material} material
+ */
+function reorderFor(state, material) {
+  for (const [id, amount] of Object.entries(material.made.uses)) {
+    while (state.supplies[id] < amount) {
+      if (!buySupply(state, id)) throw new Error(`Reordering ${id} for "${material.id}" ran out of money; its caller must check first.`);
+    }
+  }
 }
 
 /**

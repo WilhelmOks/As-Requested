@@ -125,6 +125,10 @@ export const text = {
     en: 'Standing order: reordered automatically when the presses run short.',
     de: 'Dauerauftrag: wird automatisch nachbestellt, sobald den Pressen das Vinyl ausgeht.',
   },
+  supplyOrder: {
+    en: 'Standing order: reordered automatically for the material machines.',
+    de: 'Dauerauftrag: wird für die Materialmaschinen automatisch nachbestellt.',
+  },
   buyFor: {
     en: (/** @type {{ price: number }} */ { price }) => `Buy · ${money(price)}`,
     de: (/** @type {{ price: number }} */ { price }) => `Kaufen · ${money(price)}`,
@@ -137,6 +141,16 @@ export const text = {
     en: (/** @type {{ rate: number }} */ { rate }) => `${decimal(rate)} ducks/s in all`,
     de: (/** @type {{ rate: number }} */ { rate }) => `${decimal(rate)} Enten/s insgesamt`,
   },
+  runsEach: {
+    en: (/** @type {{ rate: number }} */ { rate }) => `${decimal(rate)} runs/s each`,
+    de: (/** @type {{ rate: number }} */ { rate }) => `${decimal(rate)} Durchgänge/s pro Stück`,
+  },
+  runsTotal: {
+    en: (/** @type {{ rate: number }} */ { rate }) => `${decimal(rate)} runs/s in all`,
+    de: (/** @type {{ rate: number }} */ { rate }) => `${decimal(rate)} Durchgänge/s insgesamt`,
+  },
+  makesLeast: { en: 'makes whatever there is least of', de: 'macht, wovon am wenigsten da ist' },
+  makingWaits: { en: 'Waiting for raw supplies.', de: 'Wartet auf Rohstoffe.' },
   perLevel: {
     en: (/** @type {{ effect: string }} */ { effect }) => `${effect} per level`,
     de: (/** @type {{ effect: string }} */ { effect }) => `${effect} pro Stufe`,

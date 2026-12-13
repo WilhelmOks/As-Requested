@@ -12,7 +12,7 @@ import {
 } from '../game/actions.js';
 import {
   batchPrice, boughtRequisitions, canMake, demand, dressingWaitsFor, duckNeeds, duckPrice, hasChoice, hasFlag, hasFor, hasParts, inStoreroom, isKnown, isRunning, level,
-  machineCost, materialById, materialsInUse, needOnHand, onHand, openRequisitions, partById,
+  machineCost, makingWaits, materialById, materialsInUse, needOnHand, onHand, openRequisitions, partById,
   partOnHand, pressesIdle, resaleValue, shipBlocker, shopStock, stat,
   statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPatterns, visibleMachines,
 } from '../game/derived.js';
@@ -540,12 +540,14 @@ export function createView(state, hooks, folding) {
     for (const supply of supplies) {
       const row = el.supplies.querySelector(`[data-supply="${supply.id}"]`);
       if (!row) throw new Error(`Row for supply "${supply.id}" was not built.`);
-      const idle = supply.id === VINYL && pressesIdle(state);
-      const ordered = supply.id === VINYL && hasFlag(state, 'autoVinyl');
+      // Vinyl has its own standing order, for the presses; the raw supplies share one.
+      const vinyl = supply.id === VINYL;
+      const idle = vinyl && pressesIdle(state);
+      const ordered = hasFlag(state, vinyl ? 'autoVinyl' : 'autoSupplies');
       row.classList.toggle('is-warning', idle);
       setText(/** @type {Element} */ (row.querySelector('[data-amount]')), count(state.supplies[supply.id]));
       setText(/** @type {Element} */ (row.querySelector('[data-note]')),
-        idle ? tr(text.pressesIdle) : ordered ? tr(text.standingOrder) : '');
+        idle ? tr(text.pressesIdle) : ordered ? tr(vinyl ? text.standingOrder : text.supplyOrder) : '');
       const price = batchPrice(state, supply);
       const button = /** @type {HTMLButtonElement} */ (row.querySelector('button'));
       setText(button, tr(text.buyBatch, { n: supply.batchSize, price }));
@@ -578,7 +580,7 @@ export function createView(state, hooks, folding) {
       const owned = level(state, machine.id);
       setText(/** @type {Element} */ (row.querySelector('[data-level]')), owned ? `× ${count(owned)}` : '');
       setText(/** @type {Element} */ (row.querySelector('[data-effect]')), machineEffect(machine, owned));
-      setText(/** @type {Element} */ (row.querySelector('[data-note]')), machine.output?.styled ? dressingNote() : '');
+      setText(/** @type {Element} */ (row.querySelector('[data-note]')), machineNote(machine));
 
       const partsLine = /** @type {HTMLElement} */ (row.querySelector('[data-parts]'));
       const buy = /** @type {HTMLButtonElement} */ (row.querySelector('[data-action="buy-machine"]'));
@@ -607,8 +609,11 @@ export function createView(state, hooks, folding) {
     return offered.length > 0;
   }
 
-  /** What the machines that dress ducks are waiting for, or nothing while they work. */
-  function dressingNote() {
+  /** What a machine at a job is waiting for, or nothing while it works. @param {import('../data/machines.js').Machine} machine */
+  function machineNote(machine) {
+    const job = machine.output?.job;
+    if (job === 'make') return makingWaits(state, machine) ? tr(text.makingWaits) : '';
+    if (job !== 'dress') return '';
     const waits = dressingWaitsFor(state);
     return waits === 'ducks' ? tr(text.dressingWaitsDucks) : waits === 'extras' ? tr(text.dressingWaitsExtras) : '';
   }
@@ -617,10 +622,13 @@ export function createView(state, hooks, folding) {
   function machineEffect(machine, owned) {
     const parts = [];
     if (machine.output) {
+      // A material machine counts its runs; the others count the ducks they work on.
+      const runs = machine.output.job === 'make';
       const each = stat(state, machine.output.stat);
-      parts.push(tr(text.outputEach, { rate: each }));
-      if (owned) parts.push(isRunning(state, machine) ? tr(text.outputTotal, { rate: each * owned }) : tr(text.machineOff));
-      if (machine.output.styled) parts.push(tr(hasFlag(state, 'bestStyle') ? text.picksBest : text.picksAtRandom));
+      parts.push(tr(runs ? text.runsEach : text.outputEach, { rate: each }));
+      if (owned) parts.push(isRunning(state, machine) ? tr(runs ? text.runsTotal : text.outputTotal, { rate: each * owned }) : tr(text.machineOff));
+      if (machine.output.job === 'dress') parts.push(tr(hasFlag(state, 'bestStyle') ? text.picksBest : text.picksAtRandom));
+      if (runs) parts.push(tr(text.makesLeast));
     }
     if (machine.effect) parts.push(tr(text.perLevel, { effect: effectLine(machine.effect) }));
     return parts.join(' · ');

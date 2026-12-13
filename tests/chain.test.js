@@ -1,0 +1,127 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+import { machines } from '../js/data/machines.js';
+import { materials } from '../js/data/materials.js';
+import { styleKinds } from '../js/data/styles.js';
+import { buyRequisition } from '../js/game/actions.js';
+import { makingWaits, openRequisitions, visibleMachines } from '../js/game/derived.js';
+import { advance } from '../js/game/sim.js';
+import { createState } from '../js/game/state.js';
+
+const makers = machines.filter(m => m.output?.job === 'make');
+/** @param {string} family */
+const makerOf = family => {
+  const maker = makers.find(m => m.output?.job === 'make' && m.output.family === family);
+  if (!maker) throw new Error(`No machine makes the ${family} family.`);
+  return maker;
+};
+
+/** The found pattern options crafted from a material, cheapest to find first. @param {string} materialId */
+const patternsFrom = materialId => styleKinds.flatMap(kind => kind.options)
+  .filter(option => option.recipe && Object.hasOwn(option.recipe.uses, materialId))
+  .sort((a, b) => a.researchCost - b.researchCost);
+
+/** A family with at least two materials that patterns are crafted from, and those two. */
+function familyWithTwo() {
+  for (const maker of makers) {
+    if (maker.output?.job !== 'make') continue;
+    const family = maker.output.family;
+    const used = materials.filter(m => m.family === family && patternsFrom(m.id).length > 0);
+    const unused = materials.filter(m => m.family === family && !used.includes(m));
+    if (used.length >= 3) return { maker, a: used[0], b: used[1], other: used[2], unused };
+  }
+  throw new Error('No family has three materials patterns are crafted from.');
+}
+
+/** A state with the workshop set up and the given patterns found. @param {string[]} patterns */
+function workshopWith(patterns) {
+  const state = createState();
+  state.requisitions.push('workshop');
+  state.patterns.push(...patterns);
+  state.price = 1e9; // nothing sells, so the shop keeps what is made
+  return state;
+}
+
+test('every material belongs to a family that exactly one machine makes', () => {
+  for (const material of materials) {
+    assert.equal(makers.filter(m => m.output?.job === 'make' && m.output.family === material.family).length, 1,
+      `${material.id} (${material.family})`);
+  }
+});
+
+test('a material machine is offered once the workshop is set up and a found pattern needs something it makes', () => {
+  const material = materials.find(m => patternsFrom(m.id).length > 0);
+  assert.ok(material);
+  const maker = makerOf(material.family);
+  const state = createState();
+  state.patterns.push(patternsFrom(material.id)[0].id);
+  assert.ok(!visibleMachines(state).includes(maker), 'offered before the workshop');
+  const bare = workshopWith([]);
+  assert.ok(!visibleMachines(bare).includes(maker), 'offered with nothing to make');
+  state.requisitions.push('workshop');
+  assert.ok(visibleMachines(state).includes(maker));
+});
+
+test('a material machine makes whatever its found patterns need least of, from raw supplies, and nothing else', () => {
+  const { maker, a, b, other, unused } = familyWithTwo();
+  const state = workshopWith([patternsFrom(a.id)[0].id, patternsFrom(b.id)[0].id]);
+  for (const id of Object.keys(state.supplies)) state.supplies[id] = 10000;
+  const before = { ...state.supplies };
+  state.materials[a.id] = 10;
+  state.owned[maker.id] = 3;
+  advance(state, 120);
+
+  const [nA, nB] = [a, b].map(m => state.materials[m.id] ?? 0);
+  assert.ok(nB > 10, `${b.id} was not caught up`);
+  assert.ok(Math.abs(nA - nB) <= Math.max(a.made.makes, b.made.makes), `${a.id} ${nA}, ${b.id} ${nB}: not kept level`);
+  for (const material of [other, ...unused]) assert.equal(state.materials[material.id] ?? 0, 0, `${material.id} made unasked`);
+  const runs = (nA - 10) / a.made.makes + nB / b.made.makes;
+  for (const [id, had] of Object.entries(before)) {
+    const used = (a.made.uses[id] ?? 0) * (nA - 10) / a.made.makes + (b.made.uses[id] ?? 0) * nB / b.made.makes;
+    assert.equal(state.supplies[id], had - used, `${id} used does not match what was made`);
+  }
+  assert.ok(runs > 0);
+});
+
+test('without raw supplies a material machine waits and says so; the standing order buys what it lacks while there is money', () => {
+  const material = materials.find(m => patternsFrom(m.id).length > 0);
+  assert.ok(material);
+  const maker = makerOf(material.family);
+  const state = workshopWith([patternsFrom(material.id)[0].id]);
+  state.owned[maker.id] = 1;
+  advance(state, 30);
+  assert.equal(state.materials[material.id] ?? 0, 0);
+  assert.equal(makingWaits(state, maker), true);
+
+  const order = openRequisitions(state).find(r => r.flag === 'autoSupplies');
+  assert.ok(order, 'no standing supply order on offer once a material machine is owned');
+  state.funds = order.cost + 100;
+  assert.ok(buyRequisition(state, order.id));
+  assert.equal(makingWaits(state, maker), false);
+  advance(state, 30);
+  assert.ok((state.materials[material.id] ?? 0) > 0, 'the standing order bought nothing to make it from');
+  assert.ok(state.funds < 100, 'the supplies came free');
+
+  state.funds = 0;
+  for (const id of Object.keys(material.made.uses)) state.supplies[id] = 0;
+  assert.equal(makingWaits(state, maker), true, 'does not wait with no supplies and no money');
+});
+
+test('the chain runs by itself: presses mould, a material machine makes, a styling machine dresses', () => {
+  const colour = styleKinds.find(kind => kind.id === 'colour')?.options.find(o => o.recipe);
+  assert.ok(colour?.recipe);
+  const [materialId] = Object.keys(colour.recipe.uses);
+  const material = materials.find(m => m.id === materialId);
+  assert.ok(material);
+  const state = workshopWith([colour.id]);
+  state.requisitions.push('standing-order', 'supply-order');
+  state.funds = 1000;
+  state.owned = { press: 2, stylist: 1, [makerOf(material.family).id]: 1 };
+  advance(state, 120);
+
+  assert.ok(state.stockStyled.length > 0, 'no duck was dressed');
+  assert.ok(state.stockStyled.every(duck => duck.style.colour === colour.id));
+  assert.equal(state.stockPlain + state.stockStyled.length, state.ducksMade, 'a duck was lost or made twice');
+  assert.equal(state.styledMade, 0, 'nothing was styled by hand');
+});
