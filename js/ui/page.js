@@ -44,10 +44,17 @@ export const pageMarkup = `
         <h1 class="brand-mark">As Requested</h1>
         <p class="brand-task"><span class="brand-task-id" data-text="taskId"></span> <span id="task-quote"></span></p>
       </div>
-      <div class="tally" aria-live="off">
-        <span class="tally-number" id="ducks-made">0</span>
-        <span class="tally-label" data-text="tallyLabel"></span>
-        <span class="tally-sub" id="styled-made"></span>
+      <div class="tallies">
+        <div class="tally" aria-live="off">
+          <span class="tally-number" id="ducks-made">0</span>
+          <span class="tally-label" data-text="tallyLabel"></span>
+          <span class="tally-sub" id="styled-made"></span>
+        </div>
+        <div class="tally tally-funds" aria-live="off">
+          <span class="tally-number" id="funds"></span>
+          <span class="tally-label" data-text="funds"></span>
+          <span class="floaters" id="floaters" aria-hidden="true"></span>
+        </div>
       </div>
       <button type="button" class="settings-open" data-action="settings" data-label="settings">${GEAR}</button>
     </div>
@@ -68,11 +75,6 @@ export const pageMarkup = `
 
       <section class="card shop" data-card="shop" aria-labelledby="shop-title">
         ${head('shop', 'shopTitle')}
-        <div class="funds">
-          <span class="funds-label" data-text="funds"></span>
-          <span class="funds-value" id="funds"></span>
-          <span class="floaters" id="floaters" aria-hidden="true"></span>
-        </div>
         <div class="price">
           <div class="price-label"><span data-text="price"></span> <span class="price-hint" data-text="priceHint"></span></div>
           <div class="price-dial">

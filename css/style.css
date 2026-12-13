@@ -89,6 +89,16 @@ button { font: inherit; }
   vertical-align: 2px;
 }
 
+/* The counts the whole game is measured by, side by side; they wrap under one another where the
+   masthead is too narrow to hold them in a row. */
+.tallies {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 12px 44px;
+}
+
 .tally {
   display: flex;
   flex-direction: column;
@@ -330,21 +340,11 @@ button { font: inherit; }
 
 /* ---------- Shop ---------- */
 
-.funds {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin-bottom: 14px;
-}
-
-.funds-label { font-size: 13px; color: var(--muted); }
-
-.funds-value {
-  font-size: 34px;
-  font-weight: 800;
-  letter-spacing: -.01em;
-  font-variant-numeric: tabular-nums;
-}
+/* The takings rise beside the funds, out of a point just past the amount at the height of its
+   label: low enough to stay clear of the settings button above, and clear of the amount itself
+   wherever the amount is wider than its label. */
+.tally-funds { position: relative; }
+.tally-funds > .floaters { position: absolute; left: 100%; bottom: 10px; }
 
 .floaters {
   position: relative;
@@ -358,9 +358,10 @@ button { font: inherit; }
   left: 4px;
   top: -10px;
   white-space: nowrap;
-  color: var(--good);
-  font-size: 15px;
+  color: #5BD08E;
+  font-size: 17px;
   font-weight: 800;
+  letter-spacing: 0;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
   animation: float-up 1.3s ease-out forwards;
@@ -777,6 +778,7 @@ button { font: inherit; }
 
 @media (max-width: 720px) {
   .masthead-inner { flex-direction: column; align-items: flex-start; }
+  .tallies { justify-content: flex-start; }
   .tally { align-items: flex-start; text-align: left; }
   .board { grid-template-columns: 1fr; padding: 0 14px; gap: 14px; }
   .column, .column:last-child { grid-template-columns: 1fr; gap: 14px; }
