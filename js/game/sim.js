@@ -19,11 +19,22 @@ import { addLog } from './log.js';
  * What one step did, for the page to react to.
  * @typedef {object} TickReport
  * @property {number} seconds   how much play it covers
- * @property {number} made      ducks the machines made
+ * @property {Record<string, MachineRuns>} runs  machine id → its runs, for each machine that had any due
  * @property {number} sold      ducks bought
  * @property {number} revenue   money those sales brought in
  * @property {string[]} logged  ids of the lines written to the log
  */
+
+/**
+ * How a machine's runs went: how many its machines had time for, how many of those found
+ * something to work on, and what the last one that found nothing was missing.
+ * @typedef {object} MachineRuns
+ * @property {number} due
+ * @property {number} done
+ * @property {Shortage | null} short  null when every run due was done
+ */
+
+/** What a machine can run short of: vinyl to mould, raw supplies to make from, ducks or extras to dress. @typedef {'vinyl' | 'supplies' | 'ducks' | 'extras'} Shortage */
 
 /**
  * Runs any span of time as steps of the normal length, so a long gap — a background tab the
@@ -35,12 +46,17 @@ import { addLog } from './log.js';
  */
 export function advance(state, seconds) {
   /** @type {TickReport} */
-  const total = { seconds, made: 0, sold: 0, revenue: 0, logged: [] };
+  const total = { seconds, runs: /** @type {Record<string, MachineRuns>} */ ({}), sold: 0, revenue: 0, logged: [] };
   let remaining = seconds;
   while (remaining > 0) {
     const step = Math.min(remaining, tuning.tickSeconds);
     const report = tick(state, step);
-    total.made += report.made;
+    for (const [id, runs] of Object.entries(report.runs)) {
+      const sum = (total.runs[id] ??= { due: 0, done: 0, short: null });
+      sum.due += runs.due;
+      sum.done += runs.done;
+      if (runs.short) sum.short = runs.short;
+    }
     total.sold += report.sold;
     total.revenue += report.revenue;
     total.logged.push(...report.logged);
@@ -57,11 +73,11 @@ export function advance(state, seconds) {
  */
 export function tick(state, dt) {
   state.time += dt;
-  const made = runMachines(state, dt);
+  const runs = runMachines(state, dt);
   const { sold, revenue } = serveBuyers(state, dt);
   // The team answers what the log has just noticed, so its line comes after.
   const logged = [...checkMessages(state), ...helpWhenStuck(state)];
-  return { seconds: dt, made, sold, revenue, logged };
+  return { seconds: dt, runs, sold, revenue, logged };
 }
 
 /**
@@ -81,50 +97,55 @@ function helpWhenStuck(state) {
 /**
  * What each job does with the runs due, in the order the jobs run each step, so that what one
  * puts in a stock the next can use in the same step. A run with nothing to work on is simply
- * lost. Each returns the ducks it moulded; only moulding makes a new duck.
+ * lost. Each says how many of the runs it did, and what it ran short of when it could not do them
+ * all.
  * @type {Record<import('../data/machines.js').MachineOutput['job'],
- *   (state: GameState, machine: import('../data/machines.js').Machine, runs: number) => number>}
+ *   (state: GameState, machine: import('../data/machines.js').Machine, due: number) => { done: number, short: Shortage | null }>}
  */
 const jobs = {
-  mould(state, machine, runs) {
+  mould(state, machine, due) {
     if (reorders(state, supplyById(VINYL))) {
-      const vinylNeeded = runs * tuning.vinylPerDuck;
+      const vinylNeeded = due * tuning.vinylPerDuck;
       while (state.supplies[VINYL] < vinylNeeded && buySupply(state, VINYL)) { /* reorder until covered or broke */ }
     }
-    let made = 0;
-    for (; made < runs && state.supplies[VINYL] >= tuning.vinylPerDuck; made++) produceDuck(state, plainStyle());
-    return made;
+    for (let done = 0; done < due; done++) {
+      if (state.supplies[VINYL] < tuning.vinylPerDuck) return { done, short: 'vinyl' };
+      produceDuck(state, plainStyle());
+    }
+    return { done: due, short: null };
   },
-  make(state, machine, runs) {
-    for (let i = 0; i < runs; i++) {
+  make(state, machine, due) {
+    for (let done = 0; done < due; done++) {
       const material = nextMaterial(state, machine);
-      if (!material) break;
+      if (!material) return { done, short: 'supplies' };
       reorderFor(state, material);
       if (!makeMaterial(state, material.id)) throw new Error(`Machine "${machine.id}" chose "${material.id}" but could not make it.`);
     }
-    return 0;
+    return { done: due, short: null };
   },
-  dress(state, machine, runs) {
-    for (let i = 0; i < runs && state.stockPlain > 0; i++) {
+  dress(state, machine, due) {
+    for (let done = 0; done < due; done++) {
+      if (state.stockPlain === 0) return { done, short: 'ducks' };
       const style = dressByMachine(state);
-      if (isPlain(style)) break;
+      if (isPlain(style)) return { done, short: 'extras' };
       dressDuck(state, style);
     }
-    return 0;
+    return { done: due, short: null };
   },
 };
 
-/** @param {GameState} state @param {number} dt @returns {number} ducks moulded */
+/** @param {GameState} state @param {number} dt @returns {Record<string, MachineRuns>} the runs of each machine that had any due */
 function runMachines(state, dt) {
-  let made = 0;
+  /** @type {Record<string, MachineRuns>} */
+  const runs = {};
   for (const [job, work] of Object.entries(jobs)) {
     for (const machine of machines) {
       if (machine.output?.job !== job) continue;
-      const runs = runsDue(state, machine, dt);
-      if (runs > 0) made += work(state, machine, runs);
+      const due = runsDue(state, machine, dt);
+      if (due > 0) runs[machine.id] = { due, ...work(state, machine, due) };
     }
   }
-  return made;
+  return runs;
 }
 
 /**

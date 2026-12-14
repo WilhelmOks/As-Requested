@@ -5,7 +5,7 @@ import { machines } from '../js/data/machines.js';
 import { materials } from '../js/data/materials.js';
 import { styleKinds } from '../js/data/styles.js';
 import { buyRequisition, switchReorder } from '../js/game/actions.js';
-import { makingWaits, openRequisitions, pressesIdle, visibleMachines } from '../js/game/derived.js';
+import { openRequisitions, pressesIdle, visibleMachines } from '../js/game/derived.js';
 import { VINYL } from '../js/data/supplies.js';
 import { advance } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
@@ -109,22 +109,25 @@ test('without raw supplies a material machine waits and says so; the standing or
   const maker = makerOf(material.family);
   const state = workshopWith([patternsFrom(material.id)[0].id]);
   state.owned[maker.id] = 1;
-  advance(state, 30);
+  let report = advance(state, 30);
   assert.equal(state.materials[material.id] ?? 0, 0);
-  assert.equal(makingWaits(state, maker), true);
+  assert.equal(report.runs[maker.id].done, 0);
+  assert.equal(report.runs[maker.id].short, 'supplies');
 
   const order = openRequisitions(state).find(r => r.flag === 'autoSupplies');
   assert.ok(order, 'no standing supply order on offer once a material machine is owned');
   state.funds = order.cost + 100;
   assert.ok(buyRequisition(state, order.id));
-  assert.equal(makingWaits(state, maker), false);
-  advance(state, 30);
+  report = advance(state, 30);
   assert.ok((state.materials[material.id] ?? 0) > 0, 'the standing order bought nothing to make it from');
   assert.ok(state.funds < 100, 'the supplies came free');
+  assert.ok(report.runs[maker.id].done > 0);
 
   state.funds = 0;
   for (const id of Object.keys(material.made.uses)) state.supplies[id] = 0;
-  assert.equal(makingWaits(state, maker), true, 'does not wait with no supplies and no money');
+  report = advance(state, 30);
+  assert.equal(report.runs[maker.id].done, 0, 'made something with no supplies and no money');
+  assert.equal(report.runs[maker.id].short, 'supplies', 'does not say it waits with no supplies and no money');
 });
 
 test('the chain runs by itself: presses mould, a material machine makes, a styling machine dresses', () => {

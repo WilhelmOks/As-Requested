@@ -5,7 +5,7 @@ import { createState } from '../js/game/state.js';
 import { advance, dressByMachine } from '../js/game/sim.js';
 import { buyMachine, buyRequisition, sellMachine, switchMachine } from '../js/game/actions.js';
 import {
-  dressingWaitsFor, isRunning, level, machineById, machineCost, machineRate, openRequisitions, resaleValue,
+  isRunning, level, machineById, machineCost, machineRate, openRequisitions, resaleValue,
 } from '../js/game/derived.js';
 import { isItem } from '../js/game/style.js';
 import { produceDuck } from '../js/game/produce.js';
@@ -94,10 +94,31 @@ test('with nothing to dress them in, a styling machine leaves the plain ducks as
   const state = workshop();
   buyMachine(state, styler.id, true);
   state.stockPlain = 10;
-  advance(state, 60);
+  const report = advance(state, 60);
   assert.equal(state.stockPlain, 10);
   assert.equal(state.stockStyled.length, 0);
-  assert.equal(dressingWaitsFor(state), 'extras');
+  assert.equal(report.runs[styler.id].done, 0);
+  assert.equal(report.runs[styler.id].short, 'extras');
+});
+
+test('a machine reports the runs it had time for, the runs it did, and what held back the rest', () => {
+  const pressing = workshop();
+  pressing.owned.press = 1;
+  pressing.supplies[VINYL] = 1000;
+  const pressed = advance(pressing, 60).runs.press;
+  assert.ok(pressed.due > 0);
+  assert.equal(pressed.done, pressed.due, 'presses with vinyl to spare missed a run');
+  assert.equal(pressed.short, null);
+
+  const dressing = workshop();
+  buyMachine(dressing, styler.id, true);
+  stock(dressing, 'colour', 1000);
+  dressing.stockPlain = 3;
+  dressing.price = 1e9; // nothing sells, so the shop keeps its ducks for the styling machine
+  const dressed = advance(dressing, 60).runs[styler.id];
+  assert.ok(dressed.due > 3, 'the fixture gives the styling machine as many ducks as it has time for');
+  assert.equal(dressed.done, 3, 'a styling machine did not dress every duck it had');
+  assert.equal(dressed.short, 'ducks');
 });
 
 test('with no plain duck in the shop a styling machine waits for the presses, and dresses what they mould', () => {
@@ -105,10 +126,11 @@ test('with no plain duck in the shop a styling machine waits for the presses, an
   buyMachine(state, styler.id, true);
   stock(state, 'colour', 1000);
   state.supplies[VINYL] = 1000;
-  advance(state, 60);
+  const report = advance(state, 60);
   assert.equal(state.stockStyled.length, 0, 'dressed a duck the shop did not have');
   assert.equal(state.ducksMade, 0, 'a styling machine moulded a duck');
-  assert.equal(dressingWaitsFor(state), 'ducks');
+  assert.equal(report.runs[styler.id].done, 0);
+  assert.equal(report.runs[styler.id].short, 'ducks');
 
   state.owned.press = 4;
   advance(state, 60);

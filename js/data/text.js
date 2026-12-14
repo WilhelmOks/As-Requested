@@ -109,6 +109,14 @@ export const text = {
   researchedSoFar: { en: 'Researched so far', de: 'Bisher erforscht' },
   requisitionedSoFar: { en: 'Requisitioned so far', de: 'Bisher angefordert' },
   machineOn: { en: 'On', de: 'An' },
+  workload: {
+    en: (/** @type {{ share: string }} */ { share }) => `Workload ${share}`,
+    de: (/** @type {{ share: string }} */ { share }) => `Auslastung ${share}`,
+  },
+  waitsVinyl: { en: 'waiting for vinyl', de: 'wartet auf Vinyl' },
+  waitsSupplies: { en: 'waiting for raw supplies', de: 'wartet auf Rohstoffe' },
+  waitsDucks: { en: 'waiting for ducks', de: 'wartet auf Enten' },
+  waitsExtras: { en: 'waiting for extras', de: 'wartet auf Extras' },
   machineOff: { en: 'switched off', de: 'ausgeschaltet' },
   picksAtRandom: { en: 'dresses each at random', de: 'kleidet jede zufällig ein' },
   picksBest: { en: 'dresses each in what sells best', de: 'kleidet jede lukrativst ein' },
@@ -121,8 +129,6 @@ export const text = {
     de: (/** @type {{ n: number, price: number }} */ { n, price }) => `${count(n)} kaufen · ${money(price)}`,
   },
   pressesIdle: { en: 'Presses idle', de: 'Pressen stehen still' },
-  dressingWaitsDucks: { en: 'Waiting for ducks', de: 'Wartet auf Enten' },
-  dressingWaitsExtras: { en: 'Waiting for extras', de: 'Wartet auf Extras' },
   reorderSwitch: { en: 'Standing order', de: 'Dauerauftrag' },
   reorderAsk: { en: 'What is a standing order?', de: 'Was ist ein Dauerauftrag?' },
   reorderHint: {
@@ -150,7 +156,6 @@ export const text = {
     de: (/** @type {{ rate: number }} */ { rate }) => `${decimal(rate)} Durchgänge/s insgesamt`,
   },
   makesLeast: { en: 'makes whatever there is least of', de: 'macht, wovon am wenigsten da ist' },
-  makingWaits: { en: 'Waiting for raw supplies', de: 'Wartet auf Rohstoffe' },
   perLevel: {
     en: (/** @type {{ effect: string }} */ { effect }) => `${effect} per level`,
     de: (/** @type {{ effect: string }} */ { effect }) => `${effect} pro Stufe`,

@@ -253,14 +253,6 @@ export function nextMaterial(state, machine) {
     .reduce((/** @type {Material | null} */ next, material) => (next === null || before(material, next) ? material : next), null);
 }
 
-/**
- * Material machines that would run but can make nothing, for want of raw supplies.
- * @param {GameState} state @param {import('../data/machines.js').Machine} machine
- */
-export function makingWaits(state, machine) {
-  return machineRate(state, machine) > 0 && nextMaterial(state, machine) === null;
-}
-
 /** The materials made from a supply. @param {import('../data/supplies.js').Supply} supply */
 export function madeFrom(supply) {
   return materials.filter(material => Object.hasOwn(material.made.uses, supply.id));
@@ -412,15 +404,3 @@ export function onHandForDressing(state, option) {
     && (inStoreroom(state, option) >= 1 || hasFor(state.materials, /** @type {Recipe} */ (option.recipe)));
 }
 
-/**
- * What the machines that dress ducks wait for while they run: 'ducks' with no plain duck in the
- * shop to take, 'extras' with nothing on hand to dress one in; null while neither stops them.
- * @param {GameState} state
- * @returns {'ducks' | 'extras' | null}
- */
-export function dressingWaitsFor(state) {
-  if (outputRate(state, 'dress') === 0) return null;
-  if (state.stockPlain === 0) return 'ducks';
-  if (!styleKinds.some(kind => kind.options.some(option => onHandForDressing(state, option)))) return 'extras';
-  return null;
-}

@@ -49,6 +49,12 @@ export const tuning = {
   /** Seconds of play the till's income per second is averaged over. Longer is steadier and slower to follow a change. */
   incomeSeconds: 10,
 
+  /**
+   * Seconds of play a machine's workload is measured over. Longer is steadier and slower to follow
+   * a change; a slow machine needs it long enough to hold several of its runs.
+   */
+  workloadSeconds: 30,
+
   /** Seconds between automatic saves. Raising it risks more lost progress on a crash. */
   autosaveSeconds: 10,
 

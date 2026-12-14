@@ -7,18 +7,19 @@ import { messages } from '../data/messages.js';
 import { VINYL } from '../data/supplies.js';
 import { text } from '../data/text.js';
 import { tuning } from '../data/tuning.js';
+import { machines } from '../data/machines.js';
 import {
   buyMachine, buyMaterial, buyRequisition, buySupply, craftItem, makeMaterial, pickStyle, research, sellMachine, shipDuck,
   stepPrice, switchMachine, switchReorder,
 } from '../game/actions.js';
 import {
-  batchPrice, boughtRequisitions, canMake, demand, dressingWaitsFor, duckNeeds, duckPrice, hasChoice, hasFlag, hasFor, inStoreroom, isKnown, isRunning, level,
-  machineCost, makingWaits, materialById, materialsInUse, needOnHand, onHand, openRequisitions,
+  batchPrice, boughtRequisitions, canMake, demand, duckNeeds, duckPrice, hasChoice, hasFlag, hasFor, inStoreroom, isKnown, isRunning, level,
+  machineCost, materialById, materialsInUse, needOnHand, onHand, openRequisitions,
   hasPresses, pressesIdle, reorders, resaleValue, shipBlocker, shopStock, stat,
   statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPatterns, visibleMachines,
 } from '../game/derived.js';
 import { isItem, kindById, kindOf, optionById, optionsOf, plainStyle } from '../game/style.js';
-import { change, clock, count, list, money } from '../format.js';
+import { change, clock, count, list, money, percent } from '../format.js';
 import { languages } from '../data/languages.js';
 import { language, tr } from '../lang.js';
 import { DEV_PASSPHRASE, devMode, devModeSwitchShown, findDevMode } from '../dev.js';
@@ -26,7 +27,7 @@ import { duckSvg } from './duck-art.js';
 import { pageMarkup } from './page.js';
 import { chooseOneOpen, foldOrOpen } from './folding.js';
 import { spreadBoard } from './spread.js';
-import { incomeMeter } from './income.js';
+import { stretchMeter } from './stretch.js';
 
 /** @typedef {import('../game/state.js').GameState} GameState */
 /** @typedef {import('../game/sim.js').TickReport} TickReport */
@@ -39,7 +40,20 @@ import { incomeMeter } from './income.js';
 let currentTab = /** @type {string | null} */ (null);
 
 /** What the shop has taken in lately, kept while the page is built again for another language. */
-const income = incomeMeter(tuning.incomeSeconds);
+const income = stretchMeter(tuning.incomeSeconds);
+
+/**
+ * How fully each machine has worked lately, and what it last ran short of, kept while the page is
+ * built again for another language.
+ * @type {Map<string, { meter: ReturnType<typeof stretchMeter>, short: import('../game/sim.js').Shortage | null }>}
+ */
+const workloads = new Map();
+
+/** What each thing a machine can run short of reads as in its status. @type {Record<import('../game/sim.js').Shortage, import('../lang.js').Localized>} */
+const shortageText = { vinyl: text.waitsVinyl, supplies: text.waitsSupplies, ducks: text.waitsDucks, extras: text.waitsExtras };
+
+/** The buttons that open an explanation in a bubble, which a tap anywhere else closes. */
+const hintActions = ['reorder-hint', 'status-hint'];
 
 /**
  * Builds the page for the state, in the current language. Choosing another language closes this
@@ -190,15 +204,16 @@ export function createView(state, hooks, folding) {
   let benchEntrance = '';
   /** The catalog place of the look tapped on the shelf, whose line shows under it; null for none. */
   let shelfChoice = /** @type {number | null} */ (null);
-  /** The supply whose standing order is being explained in a bubble over its row; null for none. */
+  /** The explanation open in a bubble, as the action and id of the button that opened it; null for none. */
   let hintFor = /** @type {string | null} */ (null);
 
   const listening = new AbortController();
   document.addEventListener('click', event => {
     const target = /** @type {HTMLElement | null} */ (
       event.target instanceof Element ? event.target.closest('[data-action]') : null);
-    // An open explanation behaves as a tooltip does: a tap anywhere but on its own ? closes it.
-    const closesHint = hintFor !== null && target?.dataset.action !== 'reorder-hint';
+    // An open explanation behaves as a tooltip does: a tap anywhere but on a button that opens one
+    // closes it.
+    const closesHint = hintFor !== null && !hintActions.includes(target?.dataset.action ?? '');
     if (closesHint) hintFor = null;
     if (!target) {
       if (closesHint) update(null);
@@ -234,8 +249,11 @@ export function createView(state, hooks, folding) {
         if (shipDuck(state, free)) benchEntrance = 'is-arriving';
         break;
       case 'reorder-hint':
-        hintFor = hintFor === id ? null : /** @type {string} */ (id);
+      case 'status-hint': {
+        const key = `${action}:${id}`;
+        hintFor = hintFor === key ? null : key;
         break;
+      }
       case 'shelf-look': {
         const place = Number(id);
         shelfChoice = shelfChoice === place ? null : place;
@@ -398,7 +416,10 @@ export function createView(state, hooks, folding) {
 
   /** @param {TickReport | null} report  what the last step did, or null after a click */
   function update(report) {
-    if (report) income.record(report.seconds, report.revenue);
+    if (report) {
+      income.record(report.seconds, report.revenue, report.seconds);
+      recordWorkloads(report);
+    }
 
     setText(el.ducksMade, count(state.ducksMade));
 
@@ -490,7 +511,7 @@ export function createView(state, hooks, folding) {
   function updateShop() {
     // The till's card, and on a phone the bar at the top of the screen in its place.
     const funds = money(state.funds);
-    const rate = money(income.rate());
+    const rate = money(income.ratio() ?? 0);
     setText(el.funds, funds);
     setText(el.income, tr(text.income, { amount: rate }));
     setText(el.barFunds, funds);
@@ -673,7 +694,7 @@ export function createView(state, hooks, folding) {
       toggle.hidden = !ordered;
       /** @type {HTMLInputElement} */ (toggle.querySelector('input')).checked = reorders(state, supply);
       // The tooltip a touch screen never shows, opened by a tap on the ? instead.
-      const explained = ordered && hintFor === supply.id;
+      const explained = ordered && hintFor === `reorder-hint:${supply.id}`;
       /** @type {HTMLElement} */ (foot.querySelector('[data-hint]')).hidden = !explained;
       /** @type {HTMLElement} */ (toggle.querySelector('[data-action="reorder-hint"]')).setAttribute('aria-expanded', String(explained));
       setText(/** @type {Element} */ (foot.querySelector('[data-note]')), idle ? tr(text.pressesIdle) : '');
@@ -719,23 +740,45 @@ export function createView(state, hooks, folding) {
       sell.hidden = !machine.output || owned === 0;
       if (!sell.hidden) setText(sell, tr(text.sellFor, { price: resaleValue(state, machine) }));
 
-      // The foot stays while the machine is owned, whatever its note says, so the note coming
-      // and going never moves the page.
+      // The foot stays while the machine is owned, whatever its status says, so the status
+      // coming and going never moves the page.
       const foot = /** @type {HTMLElement} */ (row.querySelector('[data-foot]'));
       foot.hidden = !machine.output || owned === 0;
-      /** @type {HTMLInputElement} */ (foot.querySelector('input')).checked = isRunning(state, machine);
-      setText(/** @type {Element} */ (foot.querySelector('[data-note]')), machineNote(machine));
+      const running = isRunning(state, machine);
+      /** @type {HTMLInputElement} */ (foot.querySelector('input')).checked = running;
+      drawStatus(foot, machine, running);
     }
     return offered.length > 0;
   }
 
-  /** What a machine at a job is waiting for, or nothing while it works. @param {import('../data/machines.js').Machine} machine */
-  function machineNote(machine) {
-    const job = machine.output?.job;
-    if (job === 'make') return makingWaits(state, machine) ? tr(text.makingWaits) : '';
-    if (job !== 'dress') return '';
-    const waits = dressingWaitsFor(state);
-    return waits === 'ducks' ? tr(text.dressingWaitsDucks) : waits === 'extras' ? tr(text.dressingWaitsExtras) : '';
+  /**
+   * A running machine's status dot: how fully it has worked lately, and what held it back. Its
+   * words show as a tooltip, or on a touch screen in a bubble a tap on the dot opens.
+   * @param {HTMLElement} foot @param {import('../data/machines.js').Machine} machine @param {boolean} running
+   */
+  function drawStatus(foot, machine, running) {
+    const dot = /** @type {HTMLElement} */ (foot.querySelector('[data-status]'));
+    const bubble = /** @type {HTMLElement} */ (foot.querySelector('[data-status-bubble]'));
+    const work = workloads.get(machine.id);
+    const share = running && work ? work.meter.ratio() : null;
+    dot.hidden = share === null;
+    const explained = share !== null && hintFor === `status-hint:${machine.id}`;
+    bubble.hidden = !explained;
+    dot.setAttribute('aria-expanded', String(explained));
+    if (share === null || !work) return;
+    const level = share === 1 ? 'is-full' : share === 0 ? 'is-idle' : 'is-short';
+    for (const name of ['is-full', 'is-short', 'is-idle']) dot.classList.toggle(name, name === level);
+    // A machine that missed a run never reads as working fully, nor one that did a run as idle.
+    const shown = share === 0 || share === 1 ? share : Math.min(0.99, Math.max(0.01, Math.floor(share * 100) / 100));
+    const parts = [tr(text.workload, { share: percent(shown) })];
+    if (share < 1) {
+      if (!work.short) throw new Error(`Machine "${machine.id}" fell short with nothing reported missing.`);
+      parts.push(tr(shortageText[work.short]));
+    }
+    const line = parts.join(' · ');
+    setAttr(dot, 'title', line);
+    setAttr(dot, 'aria-label', line);
+    setText(bubble, line);
   }
 
   /** @param {import('../data/machines.js').Machine} machine @param {number} owned */
@@ -929,8 +972,8 @@ function effectLine(effect) {
 }
 
 /**
- * A machine's on/off switch, hidden until the row says otherwise: only a machine that makes ducks
- * and is owned shows it.
+ * A machine's on/off switch and status, hidden until the row says otherwise: only a machine that
+ * makes ducks and is owned shows them.
  * @param {import('../data/machines.js').Machine} machine
  */
 function footMarkup(machine) {
@@ -938,8 +981,29 @@ function footMarkup(machine) {
     <label class="toggle">
       <input type="checkbox" data-action="switch-machine" data-id="${machine.id}"> <span>${tr(text.machineOn)}</span>
     </label>
-    <span class="row-note is-warning" data-note></span>
+    <button type="button" class="status-dot" data-action="status-hint" data-id="${machine.id}" data-status
+      aria-expanded="false" hidden></button>
+    <span class="hint-bubble status-bubble" role="tooltip" data-status-bubble hidden></span>
   </div>`;
+}
+
+/**
+ * Counts what each machine did in a step against what it had time for, and keeps what it last ran
+ * short of.
+ * @param {TickReport} report
+ */
+function recordWorkloads(report) {
+  for (const machine of machines) {
+    if (!machine.output) continue;
+    let work = workloads.get(machine.id);
+    if (!work) {
+      work = { meter: stretchMeter(tuning.workloadSeconds), short: null };
+      workloads.set(machine.id, work);
+    }
+    const runs = report.runs[machine.id];
+    work.meter.record(report.seconds, runs?.done ?? 0, runs?.due ?? 0);
+    if (runs?.short) work.short = runs.short;
+  }
 }
 
 /** @param {import('../data/styles.js').StyleKind} kind */
