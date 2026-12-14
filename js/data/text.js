@@ -117,7 +117,7 @@ export const text = {
   waitsSupplies: { en: 'waiting for raw supplies', de: 'wartet auf Rohstoffe' },
   waitsMaterials: { en: 'waiting for materials', de: 'wartet auf Materialien' },
   waitsDucks: { en: 'waiting for ducks', de: 'wartet auf Enten' },
-  waitsItems: { en: 'the storeroom is empty', de: 'Lager ist leer' },
+  waitsItems: { en: 'not enough in the storeroom', de: 'nicht genug im Lager' },
   machineOff: { en: 'switched off', de: 'ausgeschaltet' },
   picksAtRandom: { en: 'dresses each at random', de: 'kleidet jede zufällig ein' },
   picksBest: { en: 'dresses each in what sells best', de: 'kleidet jede lukrativst ein' },
