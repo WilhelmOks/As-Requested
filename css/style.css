@@ -1041,7 +1041,10 @@ button, label, input { touch-action: manipulation; }
   .money-bar-funds { font-size: 15px; }
   .money-bar-income { font-size: 13px; color: #5BD08E; }
 
-  body { padding-bottom: calc(var(--tabs-height) + env(safe-area-inset-bottom)); }
+  /* Pulled past either end, the page shows the colour of the bars at its ends rather than a strip
+     of its own; its own colour still fills the screen however little a tab holds. */
+  html { background: var(--masthead); }
+  body { min-height: 100vh; padding-bottom: calc(var(--tabs-height) + env(safe-area-inset-bottom)); }
   .new-version { bottom: calc(var(--tabs-height) + env(safe-area-inset-bottom) + 12px); }
   .board > .column:not(.is-current) { display: none; }
   .tabs {
