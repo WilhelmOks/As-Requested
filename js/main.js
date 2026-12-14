@@ -58,7 +58,7 @@ let sinceSave = 0;
 let timer = 0;
 
 if (hasBegun(state)) begin();
-else showBriefing(begin);
+else showBriefing(begin, rememberLanguage);
 
 /** Builds the page and sets time running; a new test does this once its task is accepted. */
 function begin() {
@@ -101,8 +101,7 @@ function openView() {
 
 /** @param {string} id */
 function chooseLanguage(id) {
-  useLanguage(id);
-  storage?.setItem(LANGUAGE_KEY, id);
+  rememberLanguage(id);
   view.close();
   view = openView();
   // The language is chosen in the settings, which the new view keeps open.
@@ -120,6 +119,12 @@ function chooseFolding(next) {
   folding = next;
   storage?.setItem(FOLDED_KEY, next.folded.join(','));
   storage?.setItem(ONE_OPEN_KEY, next.oneOpen ? 'on' : 'off');
+}
+
+/** Uses the language the player picked, and keeps the choice for their next visit. @param {string} id */
+function rememberLanguage(id) {
+  useLanguage(id);
+  storage?.setItem(LANGUAGE_KEY, id);
 }
 
 /** @param {string} id */

@@ -155,6 +155,15 @@ button, label, input { touch-action: manipulation; }
   from { opacity: 0; transform: translateY(6px); }
 }
 
+/* Shown again in another language, it is all there at once. */
+.briefing.is-settled .briefing-step { animation: none; }
+
+/* The choice of language, there before anything else, for a player who cannot read the first. */
+.briefing-languages { justify-content: flex-end; margin-bottom: 20px; font-size: 15px; line-height: 1.4; }
+.briefing .language { border-color: rgba(255, 255, 255, .22); color: #D4D6DC; }
+.briefing .language:hover { border-color: #fff; color: #fff; }
+.briefing .language[aria-pressed="true"] { border-color: var(--duck); background: rgba(255, 255, 255, .08); color: #fff; }
+
 .briefing-task {
   display: flex;
   flex-direction: column;

@@ -21,8 +21,7 @@ import {
 } from '../game/derived.js';
 import { isItem, kindById, kindOf, optionById, optionsOf, plainStyle } from '../game/style.js';
 import { change, clock, count, list, money, percent } from '../format.js';
-import { languages } from '../data/languages.js';
-import { language, tr } from '../lang.js';
+import { tr } from '../lang.js';
 import { DEV_PASSPHRASE, devMode, devModeSwitchShown, findDevMode } from '../dev.js';
 import { duckSvg } from './duck-art.js';
 import { pageMarkup } from './page.js';
@@ -30,6 +29,7 @@ import { chooseOneOpen, foldOrOpen } from './folding.js';
 import { spreadBoard } from './spread.js';
 import { stretchMeter } from './stretch.js';
 import { install, installWay } from './install.js';
+import { languageButtons } from './language-picker.js';
 import { newVersionUp, reloadFresh } from './new-version.js';
 
 /** @typedef {import('../game/state.js').GameState} GameState */
@@ -127,9 +127,7 @@ export function createView(state, hooks, folding) {
 
   el.taskQuote.textContent = tr(text.quote, { s: tr(text.task) });
   buildPickers(el.pickers);
-  el.languages.innerHTML = languages.map(lang => `
-    <button type="button" class="language" data-action="language" data-id="${lang.id}" lang="${lang.id}"
-      aria-pressed="${lang.id === language()}">${lang.name}</button>`).join('');
+  el.languages.innerHTML = languageButtons();
   const optionButtons = /** @type {HTMLButtonElement[]} */ ([...el.pickers.querySelectorAll('.option')]);
   const cards = /** @type {HTMLElement[]} */ ([...document.querySelectorAll('[data-card]')]).map(card => {
     const button = card.querySelector('.fold');
