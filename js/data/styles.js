@@ -161,26 +161,25 @@ const hats = [
   {
     id: 'crown', name: { en: 'Crown', de: 'Krone' }, premium: 80, researchCost: 20000, recipe: { uses: { 'gold-leaf': 2 }, makes: 1 },
     model: duck => {
-      const base = add(duck.head.centre, [-1, 0, 16]);
-      const height = 9, radius = 15.5;
+      const base = add(duck.head.centre, [-1, 0, 15]);
+      const height = 10, radius = 17;
       const rim = add(base, [0, 0, height]);
-      // The middle jewel faces the viewer, and a point stands over each jewel.
-      const facing = -58, spacing = 45;
-      // Everything on the rim is drawn over the band whichever side of it it stands, and among
-      // itself by depth, so the cushion hides the points behind it and not those before it.
-      const onRim = radius + height;
+      // The middle jewel faces the viewer, a rod stands between each two jewels, and the rods reach
+      // this far over the rim.
+      const facing = -58, spacing = 45, reach = 11;
       /** @type {Solid[]} */
       const solids = [
         { type: 'cylinder', c: base, axis: [0, 0, height], r: radius, mat: GOLD },
-        { type: 'ellipsoid', c: add(rim, [0, 0, -0.5]), r: [radius - 1.6, radius - 1.6, 5.5], mat: { base: '#B01E33' }, shine: 0, bias: onRim },
-        { type: 'ellipsoid', c: add(rim, [0, 0, 5.6]), r: [2.2, 2.2, 2.2], mat: GOLD, shine: 0.3, bias: onRim + 1 },
+        { type: 'ellipsoid', c: add(rim, [0, 0, -0.5]), r: [radius - 1.6, radius - 1.6, 5.5], mat: { base: '#B01E33' }, shine: 0 },
+        { type: 'ellipsoid', c: add(rim, [0, 0, 5.6]), r: [2.2, 2.2, 2.2], mat: GOLD, shine: 0.3 },
       ];
-      for (let yaw = facing; yaw < facing + 360; yaw += spacing) {
-        // Standing on the band's top edge, too narrow to hang over its sides.
-        const foot = add(rim, scale(dir(yaw, 0), radius - 1.4));
+      // Each rod runs up the band's side from its foot, so it is drawn over the band where it
+      // stands before it and hidden by the band where it stands behind it.
+      for (let yaw = facing + spacing / 2; yaw < facing + 360; yaw += spacing) {
+        const foot = add(base, scale(dir(yaw, 0), radius));
         solids.push(
-          { type: 'cylinder', c: foot, axis: [0, 0, 8], r0: 2.6, r1: 0, mat: GOLD, bias: onRim },
-          { type: 'ellipsoid', c: add(foot, [0, 0, 8.8]), r: [1.7, 1.7, 1.7], mat: GOLD, shine: 0.3, bias: onRim },
+          { type: 'cylinder', c: foot, axis: [0, 0, height + reach], r: 1.2, mat: GOLD },
+          { type: 'ellipsoid', c: add(foot, [0, 0, height + reach + 1]), r: [2.1, 2.1, 2.1], mat: GOLD, shine: 0.3 },
         );
       }
       for (const [step, colour] of /** @type {[number, string][]} */ ([[-1, '#2FB67F'], [0, '#D7263D'], [1, '#2E86DE']])) {
