@@ -989,6 +989,7 @@ button, label, input { touch-action: manipulation; }
     top: 0;
     z-index: 15;
     display: flex;
+    justify-content: flex-end;
     align-items: baseline;
     gap: 10px;
     padding: 5px 14px;
