@@ -52,6 +52,11 @@ export const pageMarkup = `
     </div>
   </header>
 
+  <div class="money-bar" aria-live="off">
+    <span class="money-bar-funds" id="bar-funds"></span>
+    <span class="money-bar-income" id="bar-income"></span>
+  </div>
+
   <main class="board" id="board">
     <div class="column" id="column-bench">
       <section class="card till" data-card="till" aria-labelledby="till-title">

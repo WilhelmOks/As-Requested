@@ -68,6 +68,8 @@ export function createView(state, hooks, folding) {
     benchNote: byId('bench-note'),
     funds: byId('funds'),
     income: byId('income'),
+    barFunds: byId('bar-funds'),
+    barIncome: byId('bar-income'),
     demand: byId('demand'),
     price: byId('price'),
     priceDown: /** @type {HTMLButtonElement} */ (byId('price-down')),
@@ -485,8 +487,13 @@ export function createView(state, hooks, folding) {
   }
 
   function updateShop() {
-    setText(el.funds, money(state.funds));
-    setText(el.income, tr(text.income, { amount: money(income.rate()) }));
+    // The till's card, and on a phone the bar at the top of the screen in its place.
+    const funds = money(state.funds);
+    const rate = money(income.rate());
+    setText(el.funds, funds);
+    setText(el.income, tr(text.income, { amount: rate }));
+    setText(el.barFunds, funds);
+    setText(el.barIncome, tr(text.incomeShort, { amount: rate }));
     setText(el.demand, tr(text.perMinute, { n: Math.round(demand(state) * 60) }));
     setText(el.price, money(state.price));
     setDisabled(el.priceDown, steppedPrice(state, -1) === null);

@@ -81,6 +81,10 @@ export const text = {
     en: (/** @type {{ amount: string }} */ { amount }) => `+${amount} per second`,
     de: (/** @type {{ amount: string }} */ { amount }) => `+${amount} pro Sekunde`,
   },
+  incomeShort: {
+    en: (/** @type {{ amount: string }} */ { amount }) => `+${amount}/s`,
+    de: (/** @type {{ amount: string }} */ { amount }) => `+${amount}/s`,
+  },
   price: { en: 'Price', de: 'Preis' },
   priceHint: { en: 'per plain duck', de: 'pro einfacher Ente' },
   priceDown: { en: 'Lower the price', de: 'Preis senken' },

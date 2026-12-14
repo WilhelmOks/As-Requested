@@ -924,7 +924,29 @@ button, label, input { touch-action: manipulation; }
 /* Tabs at the foot of a phone's screen, one for each column; elsewhere every column shows at once. */
 .tabs { display: none; }
 
+/* On a phone the funds stay in sight at the top of the screen, in place of the till's card: one
+   slim line, so it takes as little of the screen as it can. */
+.money-bar { display: none; }
+
 @media (max-width: 720px) {
+  .money-bar {
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 5px 14px;
+    background: var(--masthead);
+    border-bottom: 2px solid var(--duck);
+    color: #fff;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .money-bar-funds { font-size: 15px; }
+  .money-bar-income { font-size: 13px; color: #5BD08E; }
+  .card.till { display: none; }
+
   body { padding-bottom: calc(var(--tabs-height) + env(safe-area-inset-bottom)); }
   .board > .column:not(.is-current) { display: none; }
   .tabs {
