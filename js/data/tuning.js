@@ -57,6 +57,12 @@ export const tuning = {
    */
   workloadSeconds: 30,
 
+  /**
+   * Seconds between asking the host, while the page is in sight, whether a newer version of the
+   * game is up. Shorter notices it sooner and asks more often; coming back to the page asks at once.
+   */
+  versionCheckSeconds: 300,
+
   /** Seconds between automatic saves. Raising it risks more lost progress on a crash. */
   autosaveSeconds: 10,
 

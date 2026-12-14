@@ -12,6 +12,7 @@ import { setDevMode } from './dev.js';
 import { createView } from './ui/view.js';
 import { showBriefing } from './ui/briefing.js';
 import { listenForInstall } from './ui/install.js';
+import { watchForNewVersion } from './ui/new-version.js';
 import { duckIconHref } from './ui/duck-art.js';
 
 /** Where the player's own choice of language is kept; it outlives a reset of the test. */
@@ -43,6 +44,7 @@ const state = loaded.state ?? createState();
 if (loaded.problem) addLog(state, 'save-unreadable', { reason: loaded.problem, key: UNREADABLE_KEY });
 
 listenForInstall();
+watchForNewVersion();
 
 const favicon = document.getElementById('favicon');
 if (favicon instanceof HTMLLinkElement) {

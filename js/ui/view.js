@@ -29,6 +29,7 @@ import { chooseOneOpen, foldOrOpen } from './folding.js';
 import { spreadBoard } from './spread.js';
 import { stretchMeter } from './stretch.js';
 import { install, installWay } from './install.js';
+import { newVersionUp, reloadFresh } from './new-version.js';
 
 /** @typedef {import('../game/state.js').GameState} GameState */
 /** @typedef {import('../game/sim.js').TickReport} TickReport */
@@ -112,6 +113,7 @@ export function createView(state, hooks, folding) {
     log: byId('log'),
     saveStatus: byId('save-status'),
     saveProblem: byId('save-problem'),
+    newVersion: byId('new-version'),
     languages: byId('languages'),
     settings: /** @type {HTMLDialogElement} */ (byId('settings')),
     settingsMain: byId('settings-main'),
@@ -307,6 +309,9 @@ export function createView(state, hooks, folding) {
       case 'settings-close':
         el.settings.close();
         break;
+      case 'reload':
+        reloadFresh();
+        break;
       case 'install':
         install();
         showInstall();
@@ -441,6 +446,7 @@ export function createView(state, hooks, folding) {
     }
 
     setText(el.ducksMade, count(state.ducksMade));
+    el.newVersion.hidden = !newVersionUp();
 
     updateBench();
     updatePickers();

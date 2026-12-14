@@ -804,6 +804,36 @@ button, label, input { touch-action: manipulation; }
 
 .footer[hidden] { display: none; }
 
+/* Floats over the foot of the page, so its coming moves nothing. */
+.new-version {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 8px 8px 8px 16px;
+  border-radius: 999px;
+  background: var(--ink);
+  box-shadow: 0 6px 20px rgba(30, 32, 37, .3);
+  color: #fff;
+  font-size: 14px;
+  transform: translateX(-50%);
+}
+.new-version[hidden] { display: none; }
+.new-version button {
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--duck);
+  color: var(--ink);
+  font-weight: 700;
+  cursor: pointer;
+}
+
 .save-status.is-flash { animation: saved-flash 1.4s ease-out; }
 .save-status.is-warning { color: var(--warn); font-weight: 600; }
 
@@ -973,6 +1003,7 @@ button, label, input { touch-action: manipulation; }
   .card.till { display: none; }
 
   body { padding-bottom: calc(var(--tabs-height) + env(safe-area-inset-bottom)); }
+  .new-version { bottom: calc(var(--tabs-height) + env(safe-area-inset-bottom) + 12px); }
   .board > .column:not(.is-current) { display: none; }
   .tabs {
     position: fixed;

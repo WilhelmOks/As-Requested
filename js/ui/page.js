@@ -154,6 +154,11 @@ export const pageMarkup = `
 
   <footer class="footer" id="save-problem" hidden></footer>
 
+  <div class="new-version" id="new-version" role="status" hidden>
+    <span data-text="newVersion"></span>
+    <button type="button" data-action="reload" data-text="reload"></button>
+  </div>
+
   <dialog class="sheet" id="settings" aria-labelledby="settings-title">
     <header class="sheet-head">
       <h2 id="settings-title" data-text="settings"></h2>

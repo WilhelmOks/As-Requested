@@ -184,6 +184,8 @@ export const text = {
   logTitle: { en: 'System log', de: 'Systemprotokoll' },
 
   // Saving
+  newVersion: { en: 'A new version is out.', de: 'Eine neue Version ist da.' },
+  reload: { en: 'Reload', de: 'Neu laden' },
   installTitle: { en: 'As an app', de: 'Als App' },
   installButton: { en: 'Install as an app', de: 'Als App installieren' },
   installShare: {
