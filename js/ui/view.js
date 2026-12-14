@@ -776,6 +776,8 @@ export function createView(state, hooks, folding) {
       // coming and going never moves the page.
       const foot = /** @type {HTMLElement} */ (row.querySelector('[data-foot]'));
       foot.hidden = !machine.output || owned === 0;
+      // One without a job has neither modes nor a status.
+      if (!machine.output) continue;
       const running = isRunning(state, machine);
       drawModes(foot, machine, running);
       drawStatus(foot, machine, running);
