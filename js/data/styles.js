@@ -16,7 +16,7 @@
 // hands over as an anchor (its head, its neck, its surface), so a model never depends on where
 // the duck's parts happen to be.
 
-import { add, cross, dir, dot, scale, sub, turn, unit } from '../vec3.js';
+import { add, cross, dir, dot, length, scale, sub, turn, unit } from '../vec3.js';
 
 /** @typedef {import('../vec3.js').Vec3} Vec3 */
 /** @typedef {import('../ui/solid.js').Solid} Solid */
@@ -73,11 +73,10 @@ const WHITE = { base: '#FFFFFF', light: '#FFFFFF', dark: '#B4B8C6' };
 const colours = [
   { id: 'yellow', name: { en: 'Classic yellow', de: 'Klassisch gelb' }, premium: 0, researchCost: 0, recipe: null, body: '#FFD23F', shade: '#F2B705' },
   { id: 'red', name: { en: 'Cherry red', de: 'Kirschrot' }, premium: 1.5, researchCost: 20, recipe: { uses: { 'red-paint': 1 }, makes: 5 }, body: '#FF6B6B', shade: '#E04848' },
-  { id: 'blue', name: { en: 'Sky blue', de: 'Himmelblau' }, premium: 3, researchCost: 70, recipe: { uses: { 'blue-paint': 1 }, makes: 5 }, body: '#5DB8FF', shade: '#2F93E6' },
-  { id: 'mint', name: { en: 'Mint', de: 'Mintgrün' }, premium: 6, researchCost: 100, recipe: { uses: { 'mint-paint': 1 }, makes: 5 }, body: '#62D9A6', shade: '#2FB67F' },
-  { id: 'pink', name: { en: 'Bubblegum', de: 'Kaugummirosa' }, premium: 12, researchCost: 350, recipe: { uses: { 'pink-paint': 1 }, makes: 5 }, body: '#FF94C8', shade: '#EC69A8' },
-  { id: 'lavender', name: { en: 'Lavender', de: 'Lavendel' }, premium: 24, researchCost: 750, recipe: { uses: { 'lavender-paint': 1 }, makes: 5 }, body: '#B9A0FF', shade: '#9275F2' },
-  { id: 'midnight', name: { en: 'Midnight', de: 'Mitternachtsblau' }, premium: 48, researchCost: 2600, recipe: { uses: { 'midnight-paint': 1 }, makes: 5 }, body: '#41466A', shade: '#2B2F4D' },
+  { id: 'blue', name: { en: 'Sky blue', de: 'Himmelblau' }, premium: 3.5, researchCost: 70, recipe: { uses: { 'blue-paint': 1 }, makes: 5 }, body: '#5DB8FF', shade: '#2F93E6' },
+  { id: 'mint', name: { en: 'Mint', de: 'Mintgrün' }, premium: 8, researchCost: 100, recipe: { uses: { 'mint-paint': 1 }, makes: 5 }, body: '#62D9A6', shade: '#2FB67F' },
+  { id: 'lavender', name: { en: 'Lavender', de: 'Lavendel' }, premium: 18, researchCost: 750, recipe: { uses: { 'lavender-paint': 1 }, makes: 5 }, body: '#B9A0FF', shade: '#9275F2' },
+  { id: 'midnight', name: { en: 'Midnight', de: 'Mitternachtsblau' }, premium: 42, researchCost: 2600, recipe: { uses: { 'midnight-paint': 1 }, makes: 5 }, body: '#41466A', shade: '#2B2F4D' },
   { id: 'gold', name: { en: 'Solid gold', de: 'Massives Gold' }, premium: 96, researchCost: 13000, recipe: { uses: { 'gold-paint': 1 }, makes: 5 }, body: '#E6B23C', shade: '#B5821F' },
 ];
 
@@ -264,7 +263,24 @@ const accessories = [
     },
   },
   {
-    id: 'goldchain', name: { en: 'Gold chain', de: 'Goldkette' }, premium: 32, researchCost: 8800, recipe: { uses: { 'gold-leaf': 2, wire: 1 }, makes: 1 },
+    id: 'pearls', name: { en: 'Pearl necklace', de: 'Perlenkette' }, premium: 32, researchCost: 8800, recipe: { uses: { glass: 5, wire: 1 }, makes: 1 },
+    model: duck => {
+      // Worn as low as the gold chain, the pearls strung round it from the one at the front, which is the largest.
+      const at = add(duck.neck.at, [-2, 0, -5]);
+      const facing = unit(add(duck.neck.normal, [0.3, 0, 0]));
+      const radius = 2.3;
+      const strand = duck.around(at, facing, radius * 0.8);
+      const pearl = { base: '#F6F1E7', light: '#FFFFFF', dark: '#A9A193' };
+      return [
+        shadowRound(duck, at, facing, 4.2),
+        ...spacedAlong(strand, frontmost(strand, [1, 0, 0]), radius * 2.1).map((c, i) => /** @type {Solid} */ ({
+          type: 'ellipsoid', c, r: Array(3).fill(i === 0 ? radius * 1.35 : radius), mat: pearl, shine: 0.55, bias: OVER_BAND + 1,
+        })),
+      ];
+    },
+  },
+  {
+    id: 'goldchain', name: { en: 'Gold chain', de: 'Goldkette' }, premium: 64, researchCost: 16000, recipe: { uses: { 'gold-leaf': 2, wire: 1 }, makes: 1 },
     model: duck => {
       // Worn lower than a collar, so it drapes forward onto the chest.
       const at = add(duck.neck.at, [-2, 0, -5]);
@@ -281,6 +297,32 @@ const accessories = [
     },
   },
 ];
+
+/**
+ * Points round a loop, `spacing` apart as measured along it and evened out to close it, the first
+ * at `start`, one of the loop's own points.
+ * @param {Vec3[]} loop @param {Vec3} start @param {number} spacing @returns {Vec3[]}
+ */
+function spacedAlong(loop, start, spacing) {
+  const from = loop.indexOf(start);
+  if (from < 0) throw new Error('A loop is walked from one of its own points.');
+  const ring = [...loop.slice(from), ...loop.slice(0, from)];
+  const lengths = ring.map((p, i) => length(sub(ring[(i + 1) % ring.length], p)));
+  const total = lengths.reduce((sum, l) => sum + l, 0);
+  const count = Math.max(1, Math.round(total / spacing));
+  const step = total / count;
+  /** @type {Vec3[]} */
+  const points = [];
+  let walked = 0;
+  for (let i = 0; i < ring.length && points.length < count; i++) {
+    const a = ring[i], b = ring[(i + 1) % ring.length];
+    while (points.length < count && points.length * step <= walked + lengths[i]) {
+      points.push(add(a, scale(sub(b, a), (points.length * step - walked) / lengths[i])));
+    }
+    walked += lengths[i];
+  }
+  return points;
+}
 
 /** The point of a loop furthest in a direction. @param {Vec3[]} loop @param {Vec3} way */
 function frontmost(loop, way) {

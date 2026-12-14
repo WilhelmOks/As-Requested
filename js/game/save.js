@@ -1,7 +1,10 @@
 // Progress in the browser's storage. The storage is passed in, so tests can hand over a stand-in.
 
 import { createState } from './state.js';
+import { isPlain, plainStyle } from './style.js';
 import { messages } from '../data/messages.js';
+import { styleKinds } from '../data/styles.js';
+import { materials } from '../data/materials.js';
 
 export const SAVE_KEY = 'as-requested/save';
 /** Where a save that could not be read is kept, so a bug never costs anyone their progress. */
@@ -24,7 +27,8 @@ export function saveGame(state, storage) {
 /**
  * Reads the save. Fields added to the game since the save was written start at their defaults,
  * and so do entries added to a field that is a record, such as a new supply; fields the game
- * no longer has, and log lines whose message no longer exists, are dropped.
+ * no longer has, and log lines whose message no longer exists, are dropped, and so is whatever
+ * names a style option or material taken out of the catalogs (see forgetRemoved).
  * @param {SaveStorage} storage
  * @returns {{ state: import('./state.js').GameState | null, problem: string | null }}
  *   `state` is null when there is no save or it could not be read; `problem` is then why it
@@ -44,11 +48,55 @@ export function loadGame(storage) {
       /** @type {Record<string, unknown>} */ (state)[key] = isRecord(fresh) && isRecord(saved) ? { ...fresh, ...saved } : saved;
     }
     state.log = state.log.filter(entry => messages.some(message => message.id === entry.id));
+    forgetRemoved(state);
     return { state, problem: null };
   } catch (error) {
     storage.setItem(UNREADABLE_KEY, raw);
     return { state: null, problem: error instanceof Error ? error.message : String(error) };
   }
+}
+
+/**
+ * Forgets what the catalogs no longer have: style options taken out, and materials. A duck on the
+ * shelf or the bench wearing such an option goes without it, and one left wearing nothing goes
+ * back among the plain ducks; found patterns, stocks and log lines that name one are dropped.
+ * @param {import('./state.js').GameState} state
+ */
+function forgetRemoved(state) {
+  const options = new Set(styleKinds.flatMap(kind => kind.options.map(option => option.id)));
+  const made = new Set(materials.map(material => material.id));
+  /** @param {Record<string, number>} record @param {Set<string>} known */
+  const keep = (record, known) => Object.fromEntries(Object.entries(record).filter(([id]) => known.has(id)));
+  state.patterns = state.patterns.filter(id => options.has(id));
+  state.storeroom = keep(state.storeroom, options);
+  state.craftedAt = keep(state.craftedAt, options);
+  state.materials = keep(state.materials, made);
+  state.madeAt = keep(state.madeAt, made);
+  state.bench = withoutRemoved(state.bench);
+  const styled = [];
+  for (const duck of state.stockStyled) {
+    const style = withoutRemoved(duck.style);
+    if (isPlain(style)) state.stockPlain += 1;
+    else styled.push({ ...duck, style });
+  }
+  state.stockStyled = styled;
+  // A log line names a style option by its `option`.
+  state.log = state.log.filter(entry => {
+    const named = /** @type {{ option?: unknown } | undefined} */ (entry.params)?.option;
+    return typeof named !== 'string' || options.has(named);
+  });
+}
+
+/**
+ * A style with each option the catalog no longer has swapped for its kind's plain choice.
+ * @param {import('./style.js').DuckStyle} style @returns {import('./style.js').DuckStyle}
+ */
+function withoutRemoved(style) {
+  const plain = plainStyle();
+  return Object.fromEntries(styleKinds.map(kind => {
+    const id = style[kind.id];
+    return [kind.id, id && kind.options.some(option => option.id === id) ? id : plain[kind.id]];
+  }));
 }
 
 /** @param {unknown} value @returns {value is Record<string, unknown>} */

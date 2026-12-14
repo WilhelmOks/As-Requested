@@ -5,7 +5,9 @@ import { createState } from '../js/game/state.js';
 import { advance } from '../js/game/sim.js';
 import { shipDuck } from '../js/game/actions.js';
 import { loadGame, saveGame, SAVE_KEY, UNREADABLE_KEY } from '../js/game/save.js';
-import { hasBegun } from '../js/game/derived.js';
+import { hasBegun, shopStock } from '../js/game/derived.js';
+import { plainStyle } from '../js/game/style.js';
+import { styleKinds } from '../js/data/styles.js';
 
 function memoryStorage() {
   const items = new Map();
@@ -62,6 +64,32 @@ test('a save from before a supply existed loads with that supply at its starting
   for (const id of Object.keys(createState().supplies).filter(id => id !== 'vinyl')) {
     assert.equal(loaded.supplies[id], createState().supplies[id], id);
   }
+});
+
+test('a save naming a pattern or material taken out of the game loads without it, and a duck wearing it goes without', () => {
+  const storage = memoryStorage();
+  const plain = plainStyle();
+  const hat = styleKinds.find(kind => kind.id === 'hat').options[0].id;
+  const old = {
+    ...createState(),
+    patterns: ['retired', hat],
+    storeroom: { retired: 3, [hat]: 2 },
+    materials: { 'retired-paint': 4 },
+    bench: { ...plain, colour: 'retired' },
+    stockPlain: 1,
+    stockStyled: [{ style: { ...plain, colour: 'retired' } }, { style: { ...plain, colour: 'retired', hat } }],
+    log: [{ time: 0, id: 'pattern-found', params: { option: 'retired' } }, { time: 0, id: 'pattern-found', params: { option: hat } }],
+  };
+  storage.setItem(SAVE_KEY, JSON.stringify({ format: 1, state: old }));
+  const loaded = loadGame(storage).state;
+  assert.deepEqual(loaded.patterns, [hat]);
+  assert.deepEqual(loaded.storeroom, { [hat]: 2 });
+  assert.deepEqual(loaded.materials, {});
+  assert.deepEqual(loaded.bench, plain);
+  assert.equal(loaded.stockPlain, 2, 'the duck that wore only what is gone is not back among the plain ones');
+  assert.deepEqual(loaded.stockStyled.map(duck => duck.style), [{ ...plain, hat }]);
+  assert.deepEqual(loaded.log.map(entry => entry.params.option), [hat]);
+  assert.equal(shopStock(loaded).reduce((sum, look) => sum + look.n, 0), 3, 'the shop lost a duck');
 });
 
 test('a field the game no longer has is dropped on load', () => {

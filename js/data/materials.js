@@ -26,7 +26,6 @@ export const materials = [
   { id: 'red-paint', family: 'paint', name: { en: 'Cherry red paint', de: 'Farbe Kirschrot' }, price: 3, made: { uses: { metal: 2 }, makes: 1 } },
   { id: 'blue-paint', family: 'paint', name: { en: 'Sky blue paint', de: 'Farbe Himmelblau' }, price: 4, made: { uses: { copper: 1, sand: 1, limestone: 1 }, makes: 1 } },
   { id: 'mint-paint', family: 'paint', name: { en: 'Mint paint', de: 'Farbe Mintgrün' }, price: 5, made: { uses: { copper: 1, limestone: 3 }, makes: 1 } },
-  { id: 'pink-paint', family: 'paint', name: { en: 'Bubblegum paint', de: 'Farbe Kaugummirosa' }, price: 6, made: { uses: { metal: 2, limestone: 3 }, makes: 1 } },
   { id: 'lavender-paint', family: 'paint', name: { en: 'Lavender paint', de: 'Farbe Lavendel' }, price: 8, made: { uses: { metal: 1, copper: 1, limestone: 3 }, makes: 1 } },
   { id: 'midnight-paint', family: 'paint', name: { en: 'Midnight paint', de: 'Farbe Mitternachtsblau' }, price: 11, made: { uses: { metal: 3, copper: 2 }, makes: 1 } },
   { id: 'gold-paint', family: 'paint', name: { en: 'Gold paint', de: 'Goldfarbe' }, price: 20, made: { uses: { copper: 6, metal: 2 }, makes: 1 } },
