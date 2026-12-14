@@ -57,7 +57,7 @@ export const materials = [
   { id: 'mint-paint', family: 'paint', name: { en: 'Mint paint', de: 'Farbe Mintgrün' }, price: 5, made: { uses: { copper: 1, limestone: 3 }, makes: 1 }, icon: paintTin('mint') },
   { id: 'lavender-paint', family: 'paint', name: { en: 'Lavender paint', de: 'Farbe Lavendel' }, price: 8, made: { uses: { metal: 1, copper: 1, limestone: 3 }, makes: 1 }, icon: paintTin('lavender') },
   { id: 'midnight-paint', family: 'paint', name: { en: 'Midnight paint', de: 'Farbe Mitternachtsblau' }, price: 11, made: { uses: { metal: 3, copper: 2 }, makes: 1 }, icon: paintTin('midnight') },
-  { id: 'gold-paint', family: 'paint', name: { en: 'Gold paint', de: 'Goldfarbe' }, price: 20, made: { uses: { copper: 6, metal: 2 }, makes: 1 }, icon: paintTin('gold') },
+  { id: 'gold-paint', family: 'paint', name: { en: 'Gold paint', de: 'Farbe Gold' }, price: 20, made: { uses: { copper: 6, metal: 2 }, makes: 1 }, icon: paintTin('gold') },
   { id: 'card', family: 'glass-paper', name: { en: 'Card', de: 'Karton' }, price: 2, made: { uses: { paper: 3 }, makes: 1 },
     icon: slab(10.5, 2.5, '#DDB47C', '#C39558') },
   { id: 'yarn', family: 'fibre', name: { en: 'Yarn', de: 'Garn' }, price: 1.5, made: { uses: { 'raw-wool': 2 }, makes: 1 },
