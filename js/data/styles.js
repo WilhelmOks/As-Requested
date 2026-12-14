@@ -163,18 +163,29 @@ const hats = [
     model: duck => {
       const base = add(duck.head.centre, [-1, 0, 16]);
       const height = 9, radius = 15.5;
+      const rim = add(base, [0, 0, height]);
+      // The middle jewel faces the viewer, and a point stands over each jewel.
+      const facing = -58, spacing = 45;
+      // Everything on the rim is drawn over the band whichever side of it it stands, and among
+      // itself by depth, so the cushion hides the points behind it and not those before it.
+      const onRim = radius + height;
       /** @type {Solid[]} */
-      const solids = [{ type: 'cylinder', c: base, axis: [0, 0, height], r: radius, mat: GOLD, hollow: true }];
-      for (let yaw = 0; yaw < 360; yaw += 72) {
-        const foot = add(add(base, [0, 0, height]), scale(dir(yaw, 0), radius - 1.6));
+      const solids = [
+        { type: 'cylinder', c: base, axis: [0, 0, height], r: radius, mat: GOLD },
+        { type: 'ellipsoid', c: add(rim, [0, 0, -0.5]), r: [radius - 1.6, radius - 1.6, 5.5], mat: { base: '#B01E33' }, shine: 0, bias: onRim },
+        { type: 'ellipsoid', c: add(rim, [0, 0, 5.6]), r: [2.2, 2.2, 2.2], mat: GOLD, shine: 0.3, bias: onRim + 1 },
+      ];
+      for (let yaw = facing; yaw < facing + 360; yaw += spacing) {
+        // Standing on the band's top edge, too narrow to hang over its sides.
+        const foot = add(rim, scale(dir(yaw, 0), radius - 1.4));
         solids.push(
-          { type: 'cylinder', c: foot, axis: [0, 0, 9], r0: 4.2, r1: 0, mat: GOLD },
-          { type: 'ellipsoid', c: add(foot, [0, 0, 10]), r: [2, 2, 2], mat: GOLD, shine: 0.3 },
+          { type: 'cylinder', c: foot, axis: [0, 0, 8], r0: 2.6, r1: 0, mat: GOLD, bias: onRim },
+          { type: 'ellipsoid', c: add(foot, [0, 0, 8.8]), r: [1.7, 1.7, 1.7], mat: GOLD, shine: 0.3, bias: onRim },
         );
       }
-      // Jewels round the side that faces the viewer.
-      for (const [yaw, colour] of /** @type {[number, string][]} */ ([[-95, '#2FB67F'], [-58, '#D7263D'], [-21, '#2E86DE']])) {
-        solids.push({ type: 'ellipsoid', c: add(add(base, [0, 0, height / 2]), scale(dir(yaw, 0), radius + 0.4)), r: [2.4, 2.4, 2.4], mat: { base: colour }, shine: 0.35, bias: 1 });
+      for (const [step, colour] of /** @type {[number, string][]} */ ([[-1, '#2FB67F'], [0, '#D7263D'], [1, '#2E86DE']])) {
+        const at = add(add(base, [0, 0, height / 2]), scale(dir(facing + step * spacing, 0), radius + 0.4));
+        solids.push({ type: 'ellipsoid', c: at, r: [2.4, 2.4, 2.4], mat: { base: colour }, shine: 0.35, bias: 1 });
       }
       return solids;
     },
