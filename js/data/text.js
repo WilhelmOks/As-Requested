@@ -178,6 +178,7 @@ export const text = {
   logTitle: { en: 'System log', de: 'Systemprotokoll' },
 
   // Saving
+  saveTitle: { en: 'Saving', de: 'Speichern' },
   saveAuto: {
     en: 'Progress saves automatically in this browser.',
     de: 'Der Fortschritt wird automatisch in diesem Browser gespeichert.',

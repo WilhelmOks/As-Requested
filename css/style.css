@@ -192,7 +192,7 @@ button, label, input { touch-action: manipulation; }
   /* Every column's width once the board spreads over more columns than it has groups. */
   --column-width: 400px;
   max-width: var(--page-width);
-  margin: 24px auto 0;
+  margin: 24px auto 40px;
   padding: 0 24px;
   display: grid;
   grid-template-columns: minmax(340px, 1.15fr) minmax(300px, 1fr) minmax(300px, 1fr);
@@ -768,24 +768,24 @@ button, label, input { touch-action: manipulation; }
 
 /* ---------- Footer ---------- */
 
+/* Only while saving fails: the page says so below the board, as well as in the settings. */
 .footer {
   max-width: var(--page-width);
-  margin: 28px auto 40px;
+  margin: 0 auto 40px;
   padding: 0 24px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
   font-size: 13px;
-  color: var(--muted);
+  font-weight: 600;
+  color: var(--warn);
 }
+
+.footer[hidden] { display: none; }
 
 .save-status.is-flash { animation: saved-flash 1.4s ease-out; }
 .save-status.is-warning { color: var(--warn); font-weight: 600; }
 
+/* A save that worked shows briefly in green, then in the line's own colour. */
 @keyframes saved-flash {
   from { color: var(--good); }
-  to { color: var(--muted); }
 }
 
 .settings-open {

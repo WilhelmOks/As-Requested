@@ -152,9 +152,7 @@ export const pageMarkup = `
     <button type="button" class="tab" data-action="tab" data-id="column-office" aria-controls="column-office" data-text="tabOffice"></button>
   </nav>
 
-  <footer class="footer">
-    <span class="save-status" id="save-status" data-text="saveAuto"></span>
-  </footer>
+  <footer class="footer" id="save-problem" hidden></footer>
 
   <dialog class="sheet" id="settings" aria-labelledby="settings-title">
     <header class="sheet-head">
@@ -179,6 +177,10 @@ export const pageMarkup = `
           <input type="checkbox" id="one-open" data-action="one-open">
           <span data-text="oneOpenText"></span>
         </label>
+      </section>
+      <section class="setting">
+        <h3 data-text="saveTitle"></h3>
+        <p class="save-status" id="save-status" data-text="saveAuto"></p>
       </section>
       <section class="setting">
         <h3 data-text="resetTitle"></h3>

@@ -91,6 +91,7 @@ export function createView(state, hooks, folding) {
     requisitions: byId('requisitions'),
     log: byId('log'),
     saveStatus: byId('save-status'),
+    saveProblem: byId('save-problem'),
     languages: byId('languages'),
     settings: /** @type {HTMLDialogElement} */ (byId('settings')),
     settingsMain: byId('settings-main'),
@@ -857,9 +858,12 @@ export function createView(state, hooks, folding) {
 
   /** @param {string | null} problem  why saving failed, or null when it worked */
   function saved(problem) {
+    // Saving says how it went in the settings; only when it fails does the page say so too.
     el.saveStatus.classList.toggle('is-warning', problem !== null);
+    el.saveProblem.hidden = problem === null;
     if (problem !== null) {
       setText(el.saveStatus, tr(text.saveFailed, { problem }));
+      setText(el.saveProblem, tr(text.saveFailed, { problem }));
       return;
     }
     setText(el.saveStatus, tr(text.saved));
