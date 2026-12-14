@@ -107,6 +107,8 @@ export function createView(state, hooks, folding) {
     machines: byId('machines'),
     researchMachines: byId('research-machines'),
     researchReqs: byId('research-reqs'),
+    paintsCard: byId('paints-card'),
+    paints: byId('paints'),
     materialsCard: byId('materials-card'),
     materials: byId('materials'),
     research: /** @type {HTMLButtonElement} */ (byId('research')),
@@ -165,6 +167,15 @@ export function createView(state, hooks, folding) {
     requisitions: { button: byId('requisitions-done'), title: text.requisitionedSoFar, entries: () => doneIn('requisitions') },
   };
 
+  /**
+   * Where each card a material can be offered in lists it, and what is hidden while it lists none.
+   * @type {Record<import('../data/materials.js').Material['card'], { container: HTMLElement, hides: HTMLElement }>}
+   */
+  const materialCards = {
+    paints: { container: el.paints, hides: el.paintsCard },
+    materials: { container: el.materials, hides: el.materialsCard },
+  };
+
   const machineCards = {
     machines: {
       container: el.machines,
@@ -206,7 +217,8 @@ export function createView(state, hooks, folding) {
   };
 
   const shown = {
-    bench: null, shelf: null, supplies: null, machines: /** @type {Record<string, string>} */ ({}), materials: null,
+    bench: null, shelf: null, supplies: null, machines: /** @type {Record<string, string>} */ ({}),
+    materials: /** @type {Record<string, string>} */ ({}),
     requisitions: /** @type {Record<string, string>} */ ({}), log: null,
   };
   let benchEntrance = '';
@@ -848,11 +860,24 @@ export function createView(state, hooks, folding) {
 
   function updateMaterials() {
     const inUse = materialsInUse(state);
-    el.materialsCard.hidden = inUse.length === 0;
-    const key = inUse.map(m => m.id).join();
-    if (key !== shown.materials) {
-      shown.materials = key;
-      el.materials.innerHTML = inUse.map(m => `
+    const stray = inUse.find(m => !Object.hasOwn(materialCards, m.card));
+    if (stray) throw new Error(`Material "${stray.id}" is offered in card "${stray.card}", which the page does not have.`);
+    for (const [card, { container, hides }] of Object.entries(materialCards)) {
+      const offered = inUse.filter(m => m.card === card);
+      hides.hidden = offered.length === 0;
+      drawMaterials(card, container, offered);
+    }
+  }
+
+  /**
+   * Draws the materials in use that one card offers into its list.
+   * @param {string} card @param {HTMLElement} container @param {import('../data/materials.js').Material[]} offered
+   */
+  function drawMaterials(card, container, offered) {
+    const key = offered.map(m => m.id).join();
+    if (key !== shown.materials[card]) {
+      shown.materials[card] = key;
+      container.innerHTML = offered.map(m => `
         <div class="row" data-material="${m.id}">
           <div class="row-main">
             <div class="row-title">${iconSvg(m.icon)}${tr(m.name)} <span class="row-level" data-amount></span></div>
@@ -864,8 +889,8 @@ export function createView(state, hooks, folding) {
           </div>
         </div>`).join('');
     }
-    for (const material of inUse) {
-      const row = el.materials.querySelector(`[data-material="${material.id}"]`);
+    for (const material of offered) {
+      const row = container.querySelector(`[data-material="${material.id}"]`);
       if (!row) throw new Error(`Row for material "${material.id}" was not built.`);
       setText(/** @type {Element} */ (row.querySelector('[data-amount]')), count(onHand(state, material)));
       const [buy, make] = /** @type {HTMLButtonElement[]} */ ([...row.querySelectorAll('button')]);

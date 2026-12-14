@@ -106,6 +106,11 @@ export const pageMarkup = `
         <div id="supplies"></div>
       </section>
 
+      <section class="card paints" id="paints-card" data-card="paints" aria-labelledby="paints-title" hidden>
+        ${head('paints', 'paintsTitle')}
+        <div id="paints"></div>
+      </section>
+
       <section class="card materials" id="materials-card" data-card="materials" aria-labelledby="materials-title" hidden>
         ${head('materials', 'materialsTitle')}
         <div id="materials"></div>

@@ -101,6 +101,7 @@ export const text = {
   // Supplies and machines
   suppliesTitle: { en: 'Supplies', de: 'Rohstoffe' },
   machinesTitle: { en: 'Machines', de: 'Maschinen' },
+  paintsTitle: { en: 'Paints', de: 'Farben' },
   materialsTitle: { en: 'Materials', de: 'Materialien' },
   sellFor: {
     en: (/** @type {{ price: number }} */ { price }) => `Sell · ${money(price)}`,
