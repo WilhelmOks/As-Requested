@@ -653,13 +653,13 @@ button, label, input { touch-action: manipulation; }
 .hint-bubble[hidden] { display: none; }
 
 /* A running machine's status: green while it does every run it has time for, red while it does
-   none, yellow in between. The dot is small, its tap target larger, and the margin keeps the larger
-   target from making the foot any taller. */
+   none, yellow in between, at the right end of the foot. The dot is small, its tap target larger,
+   and the margin keeps the larger target from making the foot any taller. */
 .status-dot {
   flex: none;
   width: 24px;
   height: 24px;
-  margin: -6px -6px;
+  margin: -6px -6px -6px auto;
   padding: 6px;
   border: 0;
   border-radius: 50%;
@@ -671,7 +671,9 @@ button, label, input { touch-action: manipulation; }
 .status-dot.is-idle { background-color: var(--alarm); }
 .status-dot[hidden] { display: none; }
 
-/* Where a pointer hovers, the dot's tooltip says it all; the bubble is for a touch screen. */
+/* Opens under the dot, at the right as the dot is. Where a pointer hovers, the dot's tooltip says
+   it all; the bubble is for a touch screen. */
+.status-bubble { left: auto; right: 0; }
 @media (hover: hover) {
   .status-bubble { display: none; }
 }
