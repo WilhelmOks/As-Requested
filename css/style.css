@@ -894,19 +894,20 @@ button, label, input { touch-action: manipulation; }
 .toggle input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--ink); cursor: pointer; }
 
 /* Above everything else on the page while developer mode is on. */
-.dev-warning {
-  margin: 0;
-  padding: 7px 16px;
-  background: #fff;
-  border-bottom: 2px solid var(--alarm);
-  color: var(--alarm);
-  text-align: center;
-  font-size: 13px;
+/* A quiet mark in the masthead's top corner that developer mode is on, taking no room of its own. */
+.dev-badge {
+  position: absolute;
+  top: 6px;
+  left: 24px;
+  font-size: 10px;
   font-weight: 800;
-  letter-spacing: .02em;
+  letter-spacing: .12em;
+  color: var(--alarm);
+  opacity: .6;
+  pointer-events: none;
 }
 
-.dev-warning[hidden] { display: none; }
+.dev-badge[hidden] { display: none; }
 
 .settings-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .quiet { border: 1.5px solid var(--line); background: none; color: var(--ink); }

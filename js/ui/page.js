@@ -36,10 +36,10 @@ const GEAR = `<svg class="gear" viewBox="-12 -12 24 24" aria-hidden="true">
 </svg>`;
 
 export const pageMarkup = `
-  <p class="dev-warning" id="dev-warning" data-text="devWarning" hidden></p>
 
   <header class="masthead">
     <div class="masthead-inner">
+      <span class="dev-badge" id="dev-badge" data-text="devBadge" hidden></span>
       <div class="brand">
         <h1 class="brand-mark">As Requested</h1>
         <p class="brand-task"><span class="brand-task-id" data-text="taskId"></span> <span id="task-quote"></span></p>

@@ -55,7 +55,7 @@ export function createView(state, hooks, folding) {
 
   const el = {
     taskQuote: byId('task-quote'),
-    devWarning: byId('dev-warning'),
+    devBadge: byId('dev-badge'),
     devMode: /** @type {HTMLInputElement} */ (byId('dev-mode')),
     devModeSetting: byId('dev-mode-setting'),
     oneOpen: /** @type {HTMLInputElement} */ (byId('one-open')),
@@ -319,7 +319,7 @@ export function createView(state, hooks, folding) {
   }
 
   function showDevMode() {
-    el.devWarning.hidden = !devMode();
+    el.devBadge.hidden = !devMode();
     el.devMode.checked = devMode();
   }
 
