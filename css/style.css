@@ -1001,7 +1001,6 @@ button, label, input { touch-action: manipulation; }
   }
   .money-bar-funds { font-size: 15px; }
   .money-bar-income { font-size: 13px; color: #5BD08E; }
-  .card.till { display: none; }
 
   body { padding-bottom: calc(var(--tabs-height) + env(safe-area-inset-bottom)); }
   .new-version { bottom: calc(var(--tabs-height) + env(safe-area-inset-bottom) + 12px); }
