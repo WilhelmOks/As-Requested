@@ -47,6 +47,16 @@ button { font: inherit; }
    still zooms. */
 button, label, input { touch-action: manipulation; }
 
+/* Installed as an app, a press held a moment marks no text and opens no menu: there is nothing in
+   it to copy, so either only ever happens by mistake. In a browser tab both stay as they are. */
+@media (display-mode: standalone) {
+  body {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+}
+
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
