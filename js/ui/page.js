@@ -59,12 +59,6 @@ export const pageMarkup = `
 
   <main class="board" id="board">
     <div class="column" id="column-bench">
-      <section class="card till" data-card="till" aria-labelledby="till-title">
-        ${head('till', 'funds')}
-        <p class="till-funds" id="funds" aria-live="off"></p>
-        <p class="till-income" id="income"></p>
-      </section>
-
       <section class="card bench" data-card="bench" aria-labelledby="bench-title">
         ${head('bench', 'benchTitle')}
         <div class="bench-stage" id="bench-stage"></div>
@@ -97,6 +91,12 @@ export const pageMarkup = `
           <div class="shelf-plank"></div>
           <p class="shelf-look" id="shelf-look" hidden></p>
         </div>
+      </section>
+
+      <section class="card till" data-card="till" aria-labelledby="till-title">
+        ${head('till', 'funds')}
+        <p class="till-funds" id="funds" aria-live="off"></p>
+        <p class="till-income" id="income"></p>
       </section>
     </div>
 
