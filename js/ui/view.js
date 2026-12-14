@@ -28,6 +28,7 @@ import { pageMarkup } from './page.js';
 import { chooseOneOpen, foldOrOpen } from './folding.js';
 import { spreadBoard } from './spread.js';
 import { stretchMeter } from './stretch.js';
+import { iconSvg } from './icon.js';
 import { install, installWay } from './install.js';
 import { languageButtons } from './language-picker.js';
 import { newVersionUp, reloadFresh } from './new-version.js';
@@ -157,7 +158,7 @@ export function createView(state, hooks, folding) {
    * @property {import('../lang.js').Localized} title
    * @property {() => DoneEntry[]} entries
    */
-  /** @typedef {{ name: string, text: string, effect: string }} DoneEntry */
+  /** @typedef {{ name: string, text: string, effect: string }} DoneEntry  its name is markup, with an icon where the thing has one */
   /** @type {Record<string, DoneView>} */
   const doneViews = {
     research: { button: byId('research-done'), title: text.researchedSoFar, entries: researched },
@@ -171,7 +172,7 @@ export function createView(state, hooks, folding) {
       markup: m => `
         <div class="row" data-machine="${m.id}">
           <div class="row-main">
-            <div class="row-title">${tr(m.name)} <span class="row-level" data-level></span></div>
+            <div class="row-title">${iconSvg(m.icon)}${tr(m.name)} <span class="row-level" data-level></span></div>
             <div class="row-text">${tr(m.text)}</div>
             <div class="row-effect" data-effect></div>
           </div>
@@ -190,7 +191,7 @@ export function createView(state, hooks, folding) {
       markup: m => `
         <li class="req" data-machine="${m.id}">
           <div class="req-main">
-            <div class="req-name">${tr(m.name)} <span class="row-level" data-level></span></div>
+            <div class="req-name">${iconSvg(m.icon)}${tr(m.name)} <span class="row-level" data-level></span></div>
             <div class="req-text">${tr(m.text)}</div>
             <div class="req-effect" data-effect></div>
           </div>
@@ -406,10 +407,10 @@ export function createView(state, hooks, folding) {
   /** The machines owned and the requisitions bought that a card offers. @param {string} card @returns {DoneEntry[]} */
   function doneIn(card) {
     const owned = visibleMachines(state).filter(m => m.card === card && level(state, m.id) > 0).map(m => ({
-      name: `${tr(m.name)} × ${count(level(state, m.id))}`, text: tr(m.text), effect: machineEffect(m, level(state, m.id)),
+      name: `${iconSvg(m.icon)}${tr(m.name)} × ${count(level(state, m.id))}`, text: tr(m.text), effect: machineEffect(m, level(state, m.id)),
     }));
     const bought = boughtRequisitions(state).filter(r => r.card === card).map(r => ({
-      name: tr(r.name), text: tr(r.text), effect: r.effects ? r.effects.map(effectLine).join(' · ') : '',
+      name: `${iconSvg(r.icon)}${tr(r.name)}`, text: tr(r.text), effect: r.effects ? r.effects.map(effectLine).join(' · ') : '',
     }));
     return [...owned, ...bought];
   }
@@ -692,7 +693,7 @@ export function createView(state, hooks, folding) {
       el.supplies.innerHTML = supplies.map(s => `
         <div class="row" data-supply="${s.id}">
           <div class="row-main">
-            <div class="row-title">${tr(s.name)} <span class="row-level" data-amount></span></div>
+            <div class="row-title">${iconSvg(s.icon)}${tr(s.name)} <span class="row-level" data-amount></span></div>
           </div>
           <button type="button" class="buy" data-action="buy-supply" data-id="${s.id}"></button>
           <div class="row-foot" data-foot hidden>
@@ -854,7 +855,7 @@ export function createView(state, hooks, folding) {
       el.materials.innerHTML = inUse.map(m => `
         <div class="row" data-material="${m.id}">
           <div class="row-main">
-            <div class="row-title">${tr(m.name)} <span class="row-level" data-amount></span></div>
+            <div class="row-title">${iconSvg(m.icon)}${tr(m.name)} <span class="row-level" data-amount></span></div>
             <div class="row-text" data-recipe></div>
           </div>
           <div class="row-actions">
@@ -913,7 +914,7 @@ export function createView(state, hooks, folding) {
         ? offered.map(r => `
           <li class="req" data-requisition="${r.id}">
             <div class="req-main">
-              <div class="req-name">${tr(r.name)}</div>
+              <div class="req-name">${iconSvg(r.icon)}${tr(r.name)}</div>
               <div class="req-text">${tr(r.text)}</div>
               ${r.effects ? `<div class="req-effect">${r.effects.map(effectLine).join(' · ')}</div>` : ''}
             </div>

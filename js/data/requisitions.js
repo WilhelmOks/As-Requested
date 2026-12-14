@@ -1,7 +1,17 @@
 // One-time purchases. Each multiplies stats (`effects`) or switches on a behaviour (`flag`).
 // `card` is where it is offered: with the requisitions, or with research.
 
+import { duckColour, duckShape, sparkle, tube } from './icon-parts.js';
 import { machines } from './machines.js';
+
+/**
+ * A delivery truck, its load in the colour of what it brings.
+ * @param {string} load  the drawing of its load, over the box
+ */
+function truck(load) {
+  return `<path d="M14.5 9.5 H18.5 L21.5 13 V16.5 H14.5 Z" fill="#5DB8FF"/><path d="M16 11 H18 L19.6 13 H16 Z" fill="#FFFFFF" stroke-width="1"/>
+    ${load}<circle cx="7" cy="17.5" r="2.1" fill="#4A4D55"/><circle cx="17.5" cy="17.5" r="2.1" fill="#4A4D55"/>`;
+}
 
 /**
  * @typedef {object} Requisition
@@ -13,6 +23,7 @@ import { machines } from './machines.js';
  * @property {(state: import('../game/state.js').GameState) => boolean} reveal  must only ever turn true, never back
  * @property {{ stat: string, mul: number }[]} [effects]
  * @property {string} [flag]
+ * @property {string} icon  its picture beside its name (see js/ui/icon.js)
  */
 
 /** @type {Requisition[]} */
@@ -20,6 +31,8 @@ export const requisitions = [
   {
     id: 'glossy',
     name: { en: 'Glossy finish', de: 'Hochglanzlack' },
+    icon: `<path d="M12 3 C12 3 5.5 10.5 5.5 14.5 C5.5 18.3 8.4 21 12 21 C15.6 21 18.5 18.3 18.5 14.5 C18.5 10.5 12 3 12 3 Z" fill="#FFD23F"/>
+      <path d="M9 15.5 Q9 12.5 11 10.5" stroke="#FFFFFF" stroke-width="1.6"/>${sparkle(19, 5)}`,
     text: { en: 'A coat of lacquer on every duck.', de: 'Eine Schicht Lack auf jeder Ente.' },
     cost: 60,
     card: 'requisitions',
@@ -29,6 +42,8 @@ export const requisitions = [
   {
     id: 'squeak',
     name: { en: 'Calibrated squeak', de: 'Kalibriertes Quietschen' },
+    icon: `${tube('M8.5 3 V10.5 Q8.5 14 12 14 Q15.5 14 15.5 10.5 V3 M12 14 V21', '#DDE3EA', 1.6)}
+      <path d="M19 6 Q20.5 8 19 10 M5 6 Q3.5 8 5 10 M21 4.2 Q23.2 8 21 11.8 M3 4.2 Q0.8 8 3 11.8" stroke-width="1.3"/>`,
     text: { en: 'Buyers find the new squeak hard to resist.', de: 'Dem neuen Quietschen kann kaum ein Käufer widerstehen.' },
     cost: 90,
     card: 'requisitions',
@@ -38,6 +53,9 @@ export const requisitions = [
   {
     id: 'workshop',
     name: { en: 'In-house workshop', de: 'Eigene Werkstatt' },
+    icon: `<path d="M9 10 V7.5 Q9 6.3 10.2 6.3 H13.8 Q15 6.3 15 7.5 V10" stroke-width="1.8"/>
+      <rect x="3" y="10" width="18" height="10" rx="1.5" fill="#E8574F"/><path d="M3 13.5 H21"/>
+      <rect x="10.5" y="12.2" width="3" height="2.8" rx=".5" fill="#F2C14E"/>`,
     text: {
       en: 'Materials can be made here from raw supplies, for less than buying them.',
       de: 'Materialien lassen sich hier aus Rohstoffen herstellen, günstiger als gekauft.',
@@ -50,6 +68,9 @@ export const requisitions = [
   {
     id: 'curing',
     name: { en: 'Faster curing', de: 'Schnellere Aushärtung' },
+    icon: `<path d="M2.5 11 H5 M2 14 H4.5 M2.5 17 H5" stroke-width="1.3"/>
+      <rect x="11.5" y="2.5" width="3" height="2.5" rx=".6" fill="#AEB4BD"/><path d="M13 5 V6.5 M18.6 7.6 L19.8 6.4"/>
+      <circle cx="13" cy="14" r="7.3" fill="#FFFFFF"/><path d="M13 14 L15.8 10.8"/><circle cx="13" cy="14" r=".9" fill="#E8574F" stroke="none"/>`,
     text: { en: 'The vinyl sets sooner, so presses cycle sooner.', de: 'Das Vinyl härtet schneller aus, also arbeiten die Pressen schneller.' },
     cost: 120,
     card: 'requisitions',
@@ -59,6 +80,9 @@ export const requisitions = [
   {
     id: 'supplier',
     name: { en: 'Supplier discount', de: 'Lieferantenrabatt' },
+    icon: `<path d="M12.5 3.5 H20.5 V11.5 L11.5 20.5 Q11 21 10.5 20.5 L3.5 13.5 Q3 13 3.5 12.5 Z" fill="#62D9A6"/>
+      <circle cx="17" cy="7" r="1.3" fill="#FFFFFF"/><circle cx="9.6" cy="11.4" r="1"/><circle cx="13.4" cy="15.2" r="1"/>
+      <path d="M14 10.8 L9 15.8"/>`,
     text: { en: 'A bulk agreement with the vinyl supplier.', de: 'Ein Mengenrabatt beim Vinyl-Lieferanten.' },
     cost: 150,
     card: 'requisitions',
@@ -68,6 +92,8 @@ export const requisitions = [
   {
     id: 'standing-order',
     name: { en: 'Standing vinyl order', de: 'Vinyl-Dauerauftrag' },
+    icon: truck(`<rect x="2.5" y="6" width="12" height="10.5" rx="1" fill="#E9DFC7"/>
+      ${[[5.6, 12.8], [9.2, 12.8], [12.6, 12.8], [7.4, 9.6], [11, 9.6]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.5" fill="${duckColour('yellow')}"/>`).join('')}`),
     text: {
       en: 'Vinyl is reordered automatically whenever the presses run short.',
       de: 'Vinyl wird automatisch nachbestellt, sobald es den Pressen ausgeht.',
@@ -80,6 +106,8 @@ export const requisitions = [
   {
     id: 'supply-order',
     name: { en: 'Standing supply order', de: 'Rohstoff-Dauerauftrag' },
+    icon: truck(`<rect x="2.5" y="6" width="12" height="10.5" rx="1" fill="#C99A5E"/>
+      <path d="M6.5 6 V16.5 M10.5 6 V16.5" stroke="#8F6634" stroke-width="1"/>`),
     text: {
       en: 'Raw supplies are reordered automatically whenever a material machine runs short.',
       de: 'Rohstoffe werden automatisch nachbestellt, sobald sie einer Materialmaschine ausgehen.',
@@ -92,6 +120,7 @@ export const requisitions = [
   {
     id: 'twin-cavity',
     name: { en: 'Twin-cavity moulds', de: 'Doppelformen' },
+    icon: `<rect x="2" y="6.5" width="20" height="12.5" rx="2" fill="#AEB4BD"/>${duckShape(6.6, 13.8, 0.85)}${duckShape(15.6, 13.8, 0.85)}`,
     text: { en: 'Every press cycle moulds a pair.', de: 'Jeder Pressvorgang formt gleich zwei.' },
     cost: 600,
     card: 'requisitions',
@@ -101,6 +130,10 @@ export const requisitions = [
   {
     id: 'market-research',
     name: { en: 'Market research', de: 'Marktforschung' },
+    icon: `<path d="M2.5 20.5 H13"/>
+      <rect x="3.5" y="14" width="2.8" height="6.5" fill="#5DB8FF"/><rect x="7.5" y="10" width="2.8" height="10.5" fill="#62D9A6"/>
+      <rect x="11.5" y="12.5" width="2.8" height="8" fill="#FF6B6B"/>
+      <path d="M19.4 12.4 L22 15" stroke-width="2.6"/><circle cx="16.5" cy="9.3" r="4.3" fill="#EAF5FF"/>`,
     text: {
       en: 'Styling and crafting robots learn what sells: they can be set to the most lucrative things rather than just any.',
       de: 'Stylingroboter und Bastelroboter lernen, was sich verkauft: Sie lassen sich auf das Lukrativste einstellen, statt irgendwas zu nehmen.',

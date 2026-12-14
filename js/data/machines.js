@@ -2,6 +2,8 @@
 // job (`output`) or multiplies a stat once per level (`effect`), or both. `card` is where it is
 // offered: with the machines, or with research.
 
+import { duckColour, duckShape, tube } from './icon-parts.js';
+
 /**
  * What the next level of a machine costs: `money` for the first, `growth` times more for each
  * level owned.
@@ -41,13 +43,30 @@ export const OFF = { id: 'off', name: { en: 'Off', de: 'Aus' } };
  * @property {MachineMode[]} [modes]  the ways a machine at a job can work, where it has more than
  *   simply running; until one is chosen, it works in the first available
  * @property {{ stat: string, mul: number }} [effect]
+ * @property {string} icon  its picture beside its name (see js/ui/icon.js)
  */
+
+/**
+ * A robot's head, with what it works at beside it.
+ * @param {string} tool  the drawing of what it works at, over the head
+ */
+function robot(tool) {
+  return `<path d="M12 6 V3.9"/><circle cx="12" cy="3" r="1.3" fill="#FF6B6B"/>
+    <rect x="3.5" y="9.5" width="2" height="4" rx=".8" fill="#AEB4BD"/><rect x="18.5" y="9.5" width="2" height="4" rx=".8" fill="#AEB4BD"/>
+    <rect x="5" y="6" width="14" height="11" rx="3" fill="#C9D3DE"/>
+    <circle cx="9.5" cy="10.8" r="1.4" fill="#2F93E6" stroke="none"/><circle cx="14.5" cy="10.8" r="1.4" fill="#2F93E6" stroke="none"/>
+    <path d="M10 14 H14"/>${tool}`;
+}
 
 /** @type {Machine[]} */
 export const machines = [
   {
     id: 'press',
     name: { en: 'Moulding press', de: 'Formpresse' },
+    icon: `<rect x="3" y="18.5" width="18" height="3" rx="1" fill="#6B717B"/>
+      <rect x="4.5" y="6" width="2.5" height="12.5" fill="#AEB4BD"/><rect x="17" y="6" width="2.5" height="12.5" fill="#AEB4BD"/>
+      <rect x="3" y="2.5" width="18" height="3.5" rx="1" fill="#6B717B"/><rect x="8" y="6" width="8" height="2.6" fill="#9AA1AB"/>
+      ${duckShape(11.4, 15.6, 0.95)}`,
     text: {
       en: 'Moulds plain ducks from vinyl, unattended.',
       de: 'Formt einfache Enten aus Vinyl, ganz ohne Aufsicht.',
@@ -60,6 +79,8 @@ export const machines = [
   {
     id: 'stylist',
     name: { en: 'Styling robot', de: 'Stylingroboter' },
+    icon: robot(`<path d="M7.5 17.5 L12 19.6 L7.5 21.7 Z" fill="#9275F2"/><path d="M16.5 17.5 L12 19.6 L16.5 21.7 Z" fill="#9275F2"/>
+      <circle cx="12" cy="19.6" r="1.2" fill="#B9A0FF"/>`),
     text: {
       en: 'Takes plain ducks from the shop and dresses them in whatever the storeroom holds.',
       de: 'Nimmt einfache Enten aus dem Laden und kleidet sie in das, was das Lager hergibt.',
@@ -76,6 +97,8 @@ export const machines = [
   {
     id: 'crafter',
     name: { en: 'Crafting robot', de: 'Bastelroboter' },
+    icon: robot(`${tube('M14 19 L22 12.5', '#DDE3EA', 1.3)}${tube('M15.5 21 L20.5 11.5', '#DDE3EA', 1.3)}
+      <circle cx="13.2" cy="19.7" r="1.5" fill="#E8574F"/><circle cx="14.9" cy="21.6" r="1.5" fill="#E8574F"/>`),
     text: {
       en: 'Crafts found paints, hats and accessories from materials, for the storeroom.',
       de: 'Bastelt aus Materialien gefundene Anstriche, Hüte und Accessoires fürs Lager.',
@@ -92,6 +115,10 @@ export const machines = [
   {
     id: 'mixer',
     name: { en: 'Paint mixer', de: 'Farbmischer' },
+    icon: `<path d="M5 9 L6.5 20 Q6.7 21 8 21 H16 Q17.3 21 17.5 20 L19 9 Z" fill="#C9D3DE"/>
+      <ellipse cx="12" cy="9" rx="7" ry="2.3" fill="${duckColour('red')}"/>
+      <path d="M8 9.3 Q10.5 7.6 13 9 Q15 10.2 16.5 8.6" stroke="${duckColour('blue')}" stroke-width="1.3"/>
+      <path d="M14 9 L19 2.5"/>`,
     text: { en: 'Mixes paint from raw supplies.', de: 'Mischt Farben aus Rohstoffen.' },
     cost: { money: 40, growth: 1.2 },
     card: 'machines',
@@ -101,6 +128,9 @@ export const machines = [
   {
     id: 'mill',
     name: { en: 'Spinning mill', de: 'Spinnerei' },
+    icon: `<path d="M11 10.5 V21 M5 21.2 H19"/><circle cx="11" cy="10.5" r="7" stroke-width="3.6"/><circle cx="11" cy="10.5" r="7" stroke="#C08552" stroke-width="1.8"/>
+      <path d="M11 4.5 V16.5 M5 10.5 H17 M6.8 6.3 L15.2 14.7 M15.2 6.3 L6.8 14.7" stroke-width="1"/>
+      <circle cx="11" cy="10.5" r="1.4" fill="#C08552"/><ellipse cx="19.5" cy="16.5" rx="2" ry="3" fill="#F6F1E4"/>`,
     text: { en: 'Spins, weaves and felts raw wool.', de: 'Spinnt, webt und filzt Rohwolle.' },
     cost: { money: 60, growth: 1.2 },
     card: 'machines',
@@ -110,6 +140,11 @@ export const machines = [
   {
     id: 'glassworks',
     name: { en: 'Glass and paper works', de: 'Glas- und Papierwerk' },
+    icon: `<rect x="14.5" y="2.5" width="3.5" height="5" fill="#8C4A35"/>
+      <path d="M4 21 V11.5 Q4 5 12 5 Q20 5 20 11.5 V21 Z" fill="#B5654A"/>
+      <path d="M8.5 21 V15.5 Q8.5 11.8 12 11.8 Q15.5 11.8 15.5 15.5 V21 Z" fill="#2B1E1A"/>
+      <path d="M12 20.6 Q9.6 18.8 11 16.2 Q11.6 17.6 12.4 17.1 Q12 15 13.6 14 Q13.8 16.6 14.6 17.6 Q15 19.8 12 20.6 Z" fill="#FF9F1C" stroke="none"/>
+      <path d="M4 21 H20"/>`,
     text: { en: 'Melts glass and presses card.', de: 'Schmilzt Glas und presst Karton.' },
     cost: { money: 40, growth: 1.2 },
     card: 'machines',
@@ -119,6 +154,9 @@ export const machines = [
   {
     id: 'metalworks',
     name: { en: 'Metal workshop', de: 'Metallwerkstatt' },
+    icon: `<path d="M3 9 H18 V12 H16 Q14 12.6 13.6 15 H15.5 V18.5 H8.5 V15 H10.4 Q10 12.6 7 12 Q4.5 11.6 3 9 Z" fill="#6B717B"/>
+      <path d="M8 10.5 H16.5" stroke="#9AA1AB" stroke-width="1"/><rect x="6" y="18.5" width="12" height="2.5" rx=".8" fill="#4A4D55"/>
+      <path d="M19.5 6.5 L21 5 M20.5 8.5 H22.3 M17.8 5 L18.2 3" stroke="#FF9F1C" stroke-width="1.3"/>`,
     text: { en: 'Draws wire and beats gold leaf.', de: 'Zieht Draht und schlägt Blattgold.' },
     cost: { money: 300, growth: 1.2 },
     card: 'machines',
@@ -128,6 +166,9 @@ export const machines = [
   {
     id: 'marketing',
     name: { en: 'Advertising', de: 'Werbung' },
+    icon: `<path d="M8.5 14 L9.5 18.5 H11.8 L11 14.5" fill="#AEB4BD"/>
+      <path d="M4 9.5 H8.5 L17 5 V19 L8.5 14.5 H4 Q3 14.5 3 13.5 V10.5 Q3 9.5 4 9.5 Z" fill="#FF6B6B"/>
+      <path d="M17 5 V19" stroke-width="2.2"/><path d="M19.6 9.5 Q21 12 19.6 14.5 M21 7.2 Q23.2 12 21 16.8" stroke-width="1.3"/>`,
     text: {
       en: 'A campaign in the trade press. Each one compounds on the last.',
       de: 'Eine Kampagne in der Fachpresse. Jede baut auf der letzten auf.',
