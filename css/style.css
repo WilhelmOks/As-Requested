@@ -208,8 +208,9 @@ button, label, input { touch-action: manipulation; }
 /* ---------- Board ---------- */
 
 .board {
-  /* Every column's width once the board spreads over more columns than it has groups. */
-  --column-width: 400px;
+  /* The narrowest a column may be once the board is spread over a wide screen; the columns that
+     fit share its width. */
+  --column-min-width: 340px;
   max-width: var(--page-width);
   margin: 24px auto 40px;
   padding: 0 24px;
@@ -224,10 +225,11 @@ button, label, input { touch-action: manipulation; }
   gap: 20px;
 }
 
-/* Spread over a wide screen: the script places each card, so a column no longer holds its own. */
+/* Spread over a wide screen: the script places and sizes each card, so a column no longer holds
+   its own. */
 .board.is-spread { display: block; position: relative; }
 .board.is-spread .column { display: contents; }
-.board.is-spread .card { position: absolute; width: var(--column-width); }
+.board.is-spread .card { position: absolute; }
 
 .card {
   background: var(--surface);
