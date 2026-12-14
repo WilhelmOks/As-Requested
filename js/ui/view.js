@@ -516,11 +516,12 @@ export function createView(state, hooks, folding) {
         setText(/** @type {Element} */ (slot.querySelector('.shelf-count')), count(0));
         setAttr(slot, 'aria-pressed', 'false');
         slot.classList.remove('is-selected');
-        // Where it is seen, which part way through a slide is not where the row puts it.
-        const row = el.shelf.getBoundingClientRect();
-        const seen = slot.getBoundingClientRect();
-        const left = seen.left - row.left - el.shelf.clientLeft + el.shelf.scrollLeft;
-        const top = seen.top - row.top - el.shelf.clientTop + el.shelf.scrollTop;
+        // Where the row puts it, moved along by the slide it may be part way through. Only the
+        // sideways shift counts: a duck still popping in is scaled, and its scaled box would set
+        // it lower than it stands, out past the bottom of the row.
+        const slide = new DOMMatrixReadOnly(getComputedStyle(slot).transform).m41;
+        const left = slot.offsetLeft + slide;
+        const top = slot.offsetTop;
         const { offsetWidth: width, offsetHeight: height } = slot;
         slot.classList.add('is-leaving');
         // Where it cannot fade — motion turned down, or the shelf out of sight — it goes at once.
