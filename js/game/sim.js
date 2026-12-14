@@ -7,7 +7,7 @@ import { styleKinds } from '../data/styles.js';
 import { VINYL } from '../data/supplies.js';
 import { buySupply, craftItem, makeMaterial } from './actions.js';
 import {
-  demand, duckPrice, hasFlag, inStoreroom, isStuck, machineRate, nextItem, nextMaterial, reorders, supplyById,
+  demand, duckPrice, inStoreroom, isStuck, machineMode, machineRate, nextItem, nextMaterial, reorders, supplyById,
 } from './derived.js';
 import { isPlain, kindOf, plainStyle } from './style.js';
 import { dressDuck, produceDuck } from './produce.js';
@@ -138,7 +138,7 @@ const jobs = {
   dress(state, machine, due) {
     for (let done = 0; done < due; done++) {
       if (state.stockPlain === 0) return { done, short: 'ducks' };
-      const style = dressByMachine(state);
+      const style = dressByMachine(state, machineMode(state, machine).id);
       if (isPlain(style)) return { done, short: 'items' };
       dressDuck(state, style);
     }
@@ -186,14 +186,16 @@ function reorderFor(state, material) {
 
 /**
  * Picks the style a styling machine gives its next duck. For each kind it takes something from the
- * storeroom whenever there is any: at random, or once market research has taught it, the one that
+ * storeroom whenever there is any, in its mode `random` any of them, in its mode `best` the one that
  * adds the most; a kind with nothing in the storeroom stays plain.
  * @param {GameState} state
+ * @param {string} mode  the id of the machine's mode
  * @param {() => number} [random]  a number from zero up to but not including one
  * @returns {import('./style.js').DuckStyle}
  */
-export function dressByMachine(state, random = Math.random) {
-  const best = hasFlag(state, 'bestStyle');
+export function dressByMachine(state, mode, random = Math.random) {
+  if (mode !== 'random' && mode !== 'best') throw new Error(`A styling machine has no way to dress in mode "${mode}".`);
+  const best = mode === 'best';
   /** @type {import('./style.js').DuckStyle} */
   const style = plainStyle();
   for (const kind of styleKinds) {

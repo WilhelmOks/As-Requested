@@ -1,7 +1,7 @@
 // Values worked out from the state and the catalogs, never stored.
 
 import { tuning } from '../data/tuning.js';
-import { machines } from '../data/machines.js';
+import { machines, RUNNING } from '../data/machines.js';
 import { requisitions } from '../data/requisitions.js';
 import { supplies, VINYL } from '../data/supplies.js';
 import { materials } from '../data/materials.js';
@@ -70,6 +70,25 @@ export function machineById(machineId) {
   const machine = machines.find(m => m.id === machineId);
   if (!machine) throw new Error(`Unknown machine "${machineId}".`);
   return machine;
+}
+
+/**
+ * The ways a machine at a job can work now, beside Off: each whose flag has been set.
+ * @param {GameState} state @param {import('../data/machines.js').Machine} machine
+ */
+export function openModes(state, machine) {
+  if (!machine.output) throw new Error(`Machine "${machine.id}" makes nothing, so it has no modes.`);
+  return (machine.modes ?? [RUNNING]).filter(mode => !mode.flag || hasFlag(state, mode.flag));
+}
+
+/**
+ * How a machine at a job works while it runs: as last chosen, or until a choice is made, in the
+ * first of its open modes.
+ * @param {GameState} state @param {import('../data/machines.js').Machine} machine
+ */
+export function machineMode(state, machine) {
+  const open = openModes(state, machine);
+  return open.find(mode => mode.id === state.machineModes[machine.id]) ?? open[0];
 }
 
 /** Whether a machine is switched on; one that makes nothing always counts as on. @param {GameState} state @param {import('../data/machines.js').Machine} machine */

@@ -17,6 +17,19 @@
  */
 
 /**
+ * A way a machine at a job can work, chosen in its row beside Off.
+ * @typedef {object} MachineMode
+ * @property {string} id
+ * @property {import('../lang.js').Localized} name
+ * @property {string} [flag]  the flag a requisition sets to make it available; without one, it always is
+ */
+
+/** What a machine at a job with no `modes` of its own can be set to, beside Off. @type {MachineMode} */
+export const RUNNING = { id: 'on', name: { en: 'On', de: 'An' } };
+/** The choice every machine at a job offers first, which stops it. @type {MachineMode} */
+export const OFF = { id: 'off', name: { en: 'Off', de: 'Aus' } };
+
+/**
  * @typedef {object} Machine
  * @property {string} id
  * @property {import('../lang.js').Localized} name
@@ -25,6 +38,8 @@
  * @property {'machines' | 'research'} card
  * @property {(state: import('../game/state.js').GameState) => boolean} reveal  must only ever turn true, never back
  * @property {MachineOutput} [output]  a machine at a job can be switched off, and sold
+ * @property {MachineMode[]} [modes]  the ways a machine at a job can work, where it has more than
+ *   simply running; until one is chosen, it works in the first available
  * @property {{ stat: string, mul: number }} [effect]
  */
 
@@ -53,6 +68,10 @@ export const machines = [
     card: 'machines',
     reveal: s => s.requisitions.includes('workshop'),
     output: { stat: 'stylingRate', job: 'dress' },
+    modes: [
+      { id: 'random', name: { en: 'At random', de: 'Zufällig' } },
+      { id: 'best', name: { en: 'Most lucrative', de: 'Lukrativst' }, flag: 'bestStyle' },
+    ],
   },
   {
     id: 'crafter',

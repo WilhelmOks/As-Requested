@@ -108,7 +108,7 @@ export const text = {
   },
   researchedSoFar: { en: 'Researched so far', de: 'Bisher erforscht' },
   requisitionedSoFar: { en: 'Requisitioned so far', de: 'Bisher angefordert' },
-  machineOn: { en: 'On', de: 'An' },
+  machineMode: { en: 'Mode', de: 'Betrieb' },
   workload: {
     en: (/** @type {{ share: string }} */ { share }) => `Workload ${share}`,
     de: (/** @type {{ share: string }} */ { share }) => `Auslastung ${share}`,
@@ -119,8 +119,6 @@ export const text = {
   waitsDucks: { en: 'waiting for ducks', de: 'wartet auf Enten' },
   waitsItems: { en: 'not enough in the storeroom', de: 'nicht genug im Lager' },
   machineOff: { en: 'switched off', de: 'ausgeschaltet' },
-  picksAtRandom: { en: 'dresses each at random', de: 'kleidet jede zufällig ein' },
-  picksBest: { en: 'dresses each in what sells best', de: 'kleidet jede lukrativst ein' },
   makeGo: {
     en: (/** @type {{ n: number }} */ { n }) => `Make ${count(n)}`,
     de: (/** @type {{ n: number }} */ { n }) => `${count(n)} herstellen`,

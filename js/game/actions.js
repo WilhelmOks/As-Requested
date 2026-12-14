@@ -3,9 +3,10 @@
 // and throws.
 
 import { requisitions } from '../data/requisitions.js';
+import { OFF } from '../data/machines.js';
 import { isItem, kindById, optionById, isPlain } from './style.js';
 import {
-  batchPrice, canMake, hasFor, inStoreroom, isKnown, level, machineById, machineCost, materialById, onHand,
+  batchPrice, canMake, hasFor, inStoreroom, isKnown, level, machineById, machineCost, materialById, onHand, openModes,
   resaleValue, shipBlocker, steppedPrice, supplyById, unfoundPatterns,
 } from './derived.js';
 import { addLog } from './log.js';
@@ -178,15 +179,19 @@ export function sellMachine(state, machineId) {
 }
 
 /**
- * Switches a machine at a job on or off, every level of it together. One with no job has no
- * switch.
- * @param {GameState} state @param {string} machineId @param {boolean} on
+ * Sets a machine at a job, every level of it together, to Off or to one of its open modes.
+ * @param {GameState} state @param {string} machineId
+ * @param {string} modeId  OFF's, or that of one of the machine's open modes
  */
-export function switchMachine(state, machineId, on) {
+export function chooseMachineMode(state, machineId, modeId) {
   const machine = machineById(machineId);
-  if (!machine.output) throw new Error(`Machine "${machine.id}" makes nothing, so it has no switch.`);
+  if (!machine.output) throw new Error(`Machine "${machine.id}" makes nothing, so it cannot be switched.`);
+  if (modeId !== OFF.id && !openModes(state, machine).some(mode => mode.id === modeId)) {
+    throw new Error(`Machine "${machine.id}" has no open mode "${modeId}".`);
+  }
   state.switchedOff = state.switchedOff.filter(id => id !== machine.id);
-  if (!on) state.switchedOff.push(machine.id);
+  if (modeId === OFF.id) state.switchedOff.push(machine.id);
+  else state.machineModes[machine.id] = modeId;
   return true;
 }
 

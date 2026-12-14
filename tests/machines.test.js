@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 
 import { createState } from '../js/game/state.js';
 import { advance, dressByMachine } from '../js/game/sim.js';
-import { buyMachine, buyRequisition, sellMachine, switchMachine } from '../js/game/actions.js';
+import { buyMachine, buyRequisition, chooseMachineMode, sellMachine } from '../js/game/actions.js';
 import {
-  isRunning, level, machineById, machineCost, machineRate, openRequisitions, resaleValue, stat,
+  isRunning, level, machineById, machineCost, machineMode, machineRate, openModes, openRequisitions, resaleValue, stat,
 } from '../js/game/derived.js';
 import { isItem } from '../js/game/style.js';
 import { styleKinds } from '../js/data/styles.js';
-import { machines } from '../js/data/machines.js';
+import { machines, OFF } from '../js/data/machines.js';
+import { requisitions } from '../js/data/requisitions.js';
 import { VINYL } from '../js/data/supplies.js';
 import { materials } from '../js/data/materials.js';
 
@@ -130,7 +131,7 @@ test('with no plain duck in the shop a styling machine waits for the presses, an
   assert.equal(state.stockPlain + state.stockStyled.length, state.ducksMade, 'a duck was lost or made twice');
 });
 
-test('at random a machine can pick any crafted option on hand and never plain; taught by market research, the one adding most', () => {
+test('at random a machine can pick any crafted option on hand and never plain; set to the most lucrative, the one adding most', () => {
   const state = createState();
   const colours = styleKinds.find(k => k.id === 'colour').options.filter(isItem);
   const [cheap, dear] = [colours[0], colours.find(o => o.premium > colours[0].premium)];
@@ -139,19 +140,48 @@ test('at random a machine can pick any crafted option on hand and never plain; t
     state.storeroom[option.id] = 5;
   }
   const picked = new Set();
-  for (let r = 0; r < 1; r += 0.05) picked.add(dressByMachine(state, () => r).colour);
+  for (let r = 0; r < 1; r += 0.05) picked.add(dressByMachine(state, 'random', () => r).colour);
   assert.deepEqual([...picked].sort(), [cheap.id, dear.id].sort());
+  for (let r = 0; r < 1; r += 0.05) assert.equal(dressByMachine(state, 'best', () => r).colour, dear.id);
+
+  state.storeroom[dear.id] = 0;
+  assert.equal(dressByMachine(state, 'best').colour, cheap.id, 'the best of what is left on hand');
+});
+
+test('market research opens a styling machine\'s most lucrative mode, which then dresses every duck in the best on hand', () => {
+  const state = workshop();
+  buyMachine(state, styler.id, true);
+  const colours = styleKinds.find(k => k.id === 'colour').options.filter(isItem);
+  const [cheap, dear] = [colours[0], colours.find(o => o.premium > colours[0].premium)];
+  for (const option of [cheap, dear]) {
+    state.patterns.push(option.id);
+    state.storeroom[option.id] = 50;
+  }
+  const [first] = openModes(state, styler);
+  assert.deepEqual(openModes(state, styler).map(mode => mode.id), [first.id], 'more than one mode before research');
+  assert.throws(() => chooseMachineMode(state, styler.id, 'best'));
 
   state.funds = 1e6;
-  state.owned[styler.id] = 1;
   const research = openRequisitions(state).find(r => r.flag === 'bestStyle');
   assert.ok(research, 'market research is not on offer once a styling machine is owned');
   assert.equal(research.card, 'research');
   assert.ok(buyRequisition(state, research.id));
-  for (let r = 0; r < 1; r += 0.05) assert.equal(dressByMachine(state, () => r).colour, dear.id);
+  assert.equal(machineMode(state, styler), first, 'research changed the mode by itself');
+  chooseMachineMode(state, styler.id, 'best');
+  state.stockPlain = 20;
+  advance(state, 30);
+  assert.ok(state.stockStyled.length > 0);
+  assert.ok(state.stockStyled.every(duck => duck.style.colour === dear.id), 'a duck got less than the best on hand');
+});
 
-  state.storeroom[dear.id] = 0;
-  assert.equal(dressByMachine(state).colour, cheap.id, 'the best of what is left on hand');
+test('every mode a machine offers is told apart from Off, and one needing a flag can be had: a requisition sets it', () => {
+  for (const machine of producing) {
+    const ids = (machine.modes ?? []).map(mode => mode.id);
+    assert.equal(new Set([OFF.id, ...ids]).size, ids.length + 1, `${machine.id} has a mode named as another, or as Off`);
+    for (const mode of machine.modes ?? []) {
+      if (mode.flag) assert.ok(requisitions.some(r => r.flag === mode.flag), `${machine.id}: nothing sets ${mode.flag}`);
+    }
+  }
 });
 
 test('a machine switched off does nothing until it is switched back on', () => {
@@ -175,17 +205,18 @@ test('a machine switched off does nothing until it is switched back on', () => {
     }[machine.output.job];
     const before = measure();
     const worked = () => measure() - before;
-    assert.ok(switchMachine(state, machine.id, false));
+    assert.ok(chooseMachineMode(state, machine.id, OFF.id));
     assert.equal(isRunning(state, machine), false);
     assert.equal(machineRate(state, machine), 0);
     advance(state, 60);
     assert.equal(worked(), 0, `${machine.id} worked while off`);
-    switchMachine(state, machine.id, true);
+    chooseMachineMode(state, machine.id, openModes(state, machine)[0].id);
+    assert.equal(isRunning(state, machine), true);
     advance(state, 60);
     assert.ok(worked() > 0, `${machine.id} did nothing once back on`);
   }
   const campaign = machines.find(m => !m.output);
-  assert.throws(() => switchMachine(createState(), campaign.id, false));
+  assert.throws(() => chooseMachineMode(createState(), campaign.id, OFF.id));
 });
 
 test('buying a machine and selling it again leaves the money and the price as they were', () => {

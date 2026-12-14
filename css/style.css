@@ -652,6 +652,24 @@ button, label, input { touch-action: manipulation; }
 }
 .hint-bubble[hidden] { display: none; }
 
+/* How a machine works, Off first. */
+.mode-picker {
+  flex: none;
+  padding: 4px 8px;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+/* A phone zooms in on a picker whose text is smaller than this, and stays zoomed. */
+@media (hover: none) {
+  .mode-picker { font-size: 16px; }
+}
+
 /* A running machine's status: green while it does every run it has time for, red while it does
    none, yellow in between, at the right end of the foot. The dot is small, its tap target larger,
    and the margin keeps the larger target from making the foot any taller. */

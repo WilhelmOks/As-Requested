@@ -7,13 +7,14 @@ import { messages } from '../data/messages.js';
 import { VINYL } from '../data/supplies.js';
 import { text } from '../data/text.js';
 import { tuning } from '../data/tuning.js';
-import { machines } from '../data/machines.js';
+import { machines, OFF } from '../data/machines.js';
 import {
   buyMachine, buyMaterial, buyRequisition, buySupply, craftItem, makeMaterial, pickStyle, research, sellMachine, shipDuck,
-  stepPrice, switchMachine, switchReorder,
+  chooseMachineMode, stepPrice, switchReorder,
 } from '../game/actions.js';
 import {
   batchPrice, boughtRequisitions, canMake, demand, duckNeeds, duckPrice, hasChoice, hasFlag, hasFor, inStoreroom, isKnown, isRunning, level,
+  machineMode, openModes,
   machineCost, materialById, materialsInUse, needOnHand, onHand, openRequisitions,
   hasPresses, pressesIdle, reorders, resaleValue, shipBlocker, shopStock, stat,
   statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPatterns, visibleMachines,
@@ -223,7 +224,8 @@ export function createView(state, hooks, folding) {
     // closes it.
     const closesHint = hintFor !== null && !hintActions.includes(target?.dataset.action ?? '');
     if (closesHint) hintFor = null;
-    if (!target) {
+    // A picker acts on the choice made in it, below, not on the tap that opens it.
+    if (!target || target instanceof HTMLSelectElement) {
       if (closesHint) update(null);
       return;
     }
@@ -233,6 +235,11 @@ export function createView(state, hooks, folding) {
     act(target, free);
     // A language choice replaces this view, and the new one has drawn itself already.
     if (!listening.signal.aborted) update(null);
+  }, { signal: listening.signal });
+  document.addEventListener('change', event => {
+    if (!(event.target instanceof HTMLSelectElement) || !event.target.dataset.action) return;
+    act(event.target, false);
+    update(null);
   }, { signal: listening.signal });
 
   // The letters typed since the settings opened, as many as the passphrase has.
@@ -282,8 +289,8 @@ export function createView(state, hooks, folding) {
       case 'sell-machine':
         sellMachine(state, /** @type {string} */ (id));
         break;
-      case 'switch-machine':
-        switchMachine(state, /** @type {string} */ (id), /** @type {HTMLInputElement} */ (target).checked);
+      case 'machine-mode':
+        chooseMachineMode(state, /** @type {string} */ (id), /** @type {HTMLSelectElement} */ (target).value);
         break;
       case 'switch-reorder':
         switchReorder(state, /** @type {string} */ (id), /** @type {HTMLInputElement} */ (target).checked);
@@ -770,10 +777,26 @@ export function createView(state, hooks, folding) {
       const foot = /** @type {HTMLElement} */ (row.querySelector('[data-foot]'));
       foot.hidden = !machine.output || owned === 0;
       const running = isRunning(state, machine);
-      /** @type {HTMLInputElement} */ (foot.querySelector('input')).checked = running;
+      drawModes(foot, machine, running);
       drawStatus(foot, machine, running);
     }
     return offered.length > 0;
+  }
+
+  /**
+   * A machine's picker: Off, then each way it can work now, showing the one it is set to.
+   * @param {HTMLElement} foot @param {import('../data/machines.js').Machine} machine @param {boolean} running
+   */
+  function drawModes(foot, machine, running) {
+    const picker = /** @type {HTMLSelectElement} */ (foot.querySelector('[data-action="machine-mode"]'));
+    const choices = [OFF, ...openModes(state, machine)];
+    const offered = choices.map(choice => choice.id).join(' ');
+    if (picker.dataset.offered !== offered) {
+      picker.dataset.offered = offered;
+      picker.innerHTML = choices.map(choice => `<option value="${choice.id}">${tr(choice.name)}</option>`).join('');
+    }
+    const chosen = running ? machineMode(state, machine).id : OFF.id;
+    if (picker.value !== chosen) picker.value = chosen;
   }
 
   /**
@@ -816,7 +839,6 @@ export function createView(state, hooks, folding) {
       const each = stat(state, machine.output.stat);
       parts.push(tr(runs ? text.runsEach : text.outputEach, { rate: each }));
       if (owned) parts.push(isRunning(state, machine) ? tr(runs ? text.runsTotal : text.outputTotal, { rate: each * owned }) : tr(text.machineOff));
-      if (machine.output.job === 'dress') parts.push(tr(hasFlag(state, 'bestStyle') ? text.picksBest : text.picksAtRandom));
       if (runs) parts.push(tr(text.makesLeast));
     }
     if (machine.effect) parts.push(tr(text.perLevel, { effect: effectLine(machine.effect) }));
@@ -998,15 +1020,13 @@ function effectLine(effect) {
 }
 
 /**
- * A machine's on/off switch and status, hidden until the row says otherwise: only a machine that
- * makes ducks and is owned shows them.
+ * A machine's mode picker and status, hidden until the row says otherwise: only a machine at a job
+ * that is owned shows them.
  * @param {import('../data/machines.js').Machine} machine
  */
 function footMarkup(machine) {
   return `<div class="row-foot" data-foot hidden>
-    <label class="toggle">
-      <input type="checkbox" data-action="switch-machine" data-id="${machine.id}"> <span>${tr(text.machineOn)}</span>
-    </label>
+    <select class="mode-picker" data-action="machine-mode" data-id="${machine.id}" aria-label="${tr(text.machineMode)}"></select>
     <button type="button" class="status-dot" data-action="status-hint" data-id="${machine.id}" data-status
       aria-expanded="false" hidden></button>
     <span class="hint-bubble status-bubble" role="tooltip" data-status-bubble hidden></span>
