@@ -130,7 +130,7 @@ test('without raw supplies a material machine waits and says so; the standing or
   assert.equal(report.runs[maker.id].short, 'supplies', 'does not say it waits with no supplies and no money');
 });
 
-test('the chain runs by itself: presses mould, a material machine makes, a styling machine dresses', () => {
+test('the chain runs by itself: presses mould, a material machine makes, a crafting machine crafts, a styling machine dresses', () => {
   const colour = styleKinds.find(kind => kind.id === 'colour')?.options.find(o => o.recipe);
   assert.ok(colour?.recipe);
   const [materialId] = Object.keys(colour.recipe.uses);
@@ -139,7 +139,7 @@ test('the chain runs by itself: presses mould, a material machine makes, a styli
   const state = workshopWith([colour.id]);
   state.requisitions.push('standing-order', 'supply-order');
   state.funds = 1000;
-  state.owned = { press: 2, stylist: 1, [makerOf(material.family).id]: 1 };
+  state.owned = { press: 2, crafter: 1, stylist: 1, [makerOf(material.family).id]: 1 };
   advance(state, 120);
 
   assert.ok(state.stockStyled.length > 0, 'no duck was dressed');

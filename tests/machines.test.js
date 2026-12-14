@@ -5,17 +5,18 @@ import { createState } from '../js/game/state.js';
 import { advance, dressByMachine } from '../js/game/sim.js';
 import { buyMachine, buyRequisition, sellMachine, switchMachine } from '../js/game/actions.js';
 import {
-  isRunning, level, machineById, machineCost, machineRate, openRequisitions, resaleValue,
+  isRunning, level, machineById, machineCost, machineRate, openRequisitions, resaleValue, stat,
 } from '../js/game/derived.js';
 import { isItem } from '../js/game/style.js';
-import { produceDuck } from '../js/game/produce.js';
 import { styleKinds } from '../js/data/styles.js';
 import { machines } from '../js/data/machines.js';
 import { VINYL } from '../js/data/supplies.js';
+import { materials } from '../js/data/materials.js';
 
 /** Every machine at a job, and the one that dresses ducks. */
 const producing = machines.filter(m => m.output);
 const styler = machines.find(m => m.output?.job === 'dress');
+const crafter = machines.find(m => m.output?.job === 'craft');
 
 /** A state with the workshop set up. Its price keeps buyers away, so every duck stays in stock to be counted. */
 function workshop() {
@@ -55,50 +56,41 @@ test('a styling machine dresses plain ducks from the shop in what the storeroom 
   assert.equal(state.styledMade, 0, 'a machine does not style by hand');
 });
 
-test('a styling machine crafts from materials what the storeroom has run out of, and uses them all', () => {
+test('a crafting machine crafts the found items there are fewest of into the storeroom, until the materials run out', () => {
   const state = workshop();
-  for (let i = 0; i < 4; i++) buyMachine(state, styler.id, true);
-  const colour = styleKinds.find(k => k.id === 'colour').options.find(isItem);
-  state.patterns.push(colour.id);
-  const goes = 3;
-  for (const [id, n] of Object.entries(colour.recipe.uses)) state.materials[id] = n * goes;
-  state.stockPlain = 100;
-  advance(state, 120);
+  buyMachine(state, crafter.id, true);
+  const [full, empty] = styleKinds.find(k => k.id === 'colour').options.filter(isItem);
+  state.patterns.push(full.id, empty.id);
+  state.storeroom[full.id] = 10;
+  const goes = 2;
+  for (const option of [full, empty]) {
+    for (const [id, n] of Object.entries(option.recipe.uses)) state.materials[id] = (state.materials[id] ?? 0) + n * goes;
+  }
+  advance(state, 1.5 / stat(state, crafter.output.stat)); // one run, with room for rounding
+  assert.equal(state.storeroom[full.id], 10, 'crafted what the storeroom had more of');
+  assert.equal(state.storeroom[empty.id], empty.recipe.makes);
 
-  for (const id of Object.keys(colour.recipe.uses)) assert.equal(state.materials[id], 0, `${id} left over`);
-  const wearing = state.stockStyled.filter(duck => duck.style.colour === colour.id).length;
-  assert.equal(wearing, goes * colour.recipe.makes - state.storeroom[colour.id], 'every coat crafted went on a duck or is still there');
-  assert.ok(wearing > 0);
+  const { runs } = advance(state, 120);
+  for (const id of Object.keys(state.materials)) assert.equal(state.materials[id], 0, `${id} left over`);
+  assert.equal(state.storeroom[full.id], 10 + goes * full.recipe.makes);
+  assert.equal(state.storeroom[empty.id], goes * empty.recipe.makes);
+  assert.equal(runs[crafter.id].short, 'materials');
+  assert.equal(state.stockStyled.length, 0, 'a crafting machine dressed a duck');
 });
 
-test('what one kind crafts from is gone for the next: a machine never picks the same material twice', () => {
-  const crafted = styleKinds.map(kind => kind.options.filter(isItem));
-  const covers = (a, b) => Object.entries(b.recipe.uses).every(([id, n]) => (a.recipe.uses[id] ?? 0) >= n);
-  const pair = crafted.flatMap((first, k) => crafted.slice(k + 1).flatMap(later =>
-    first.flatMap(a => later.filter(b => covers(a, b)).map(b => [a, b]))))[0];
-  assert.ok(pair, 'no two kinds craft from the same materials');
-  const [a, b] = pair;
-  const state = createState();
-  state.patterns.push(a.id, b.id);
-  state.materials = { ...a.recipe.uses };
-
-  const style = dressByMachine(state);
-  const [kindA, kindB] = [a, b].map(o => styleKinds.find(k => k.options.includes(o)).id);
-  assert.equal(style[kindA], a.id);
-  assert.equal(style[kindB], null, `${b.id} picked with nothing left to craft it from`);
-  produceDuck(state, style);
-  assert.equal(state.stockStyled.length, 1);
-});
-
-test('with nothing to dress them in, a styling machine leaves the plain ducks as they are and says why', () => {
+test('with nothing in the storeroom a styling machine leaves the plain ducks as they are, crafts nothing, and says why', () => {
   const state = workshop();
   buyMachine(state, styler.id, true);
+  const colour = styleKinds.find(k => k.id === 'colour').options.find(isItem);
+  state.patterns.push(colour.id);
+  state.materials = { ...colour.recipe.uses };
   state.stockPlain = 10;
   const report = advance(state, 60);
   assert.equal(state.stockPlain, 10);
   assert.equal(state.stockStyled.length, 0);
+  assert.deepEqual(state.materials, colour.recipe.uses, 'a styling machine crafted');
   assert.equal(report.runs[styler.id].done, 0);
-  assert.equal(report.runs[styler.id].short, 'extras');
+  assert.equal(report.runs[styler.id].short, 'items');
 });
 
 test('a machine reports the runs it had time for, the runs it did, and what held back the rest', () => {
@@ -170,14 +162,19 @@ test('a machine switched off does nothing until it is switched back on', () => {
     state.requisitions.push('workshop');
     state.patterns.push(...styleKinds.flatMap(kind => kind.options.map(option => option.id)));
     for (const id of Object.keys(state.supplies)) state.supplies[id] = 1000;
+    for (const material of materials) state.materials[material.id] = 1000;
     state.stockPlain = 100;
     stock(state, 'colour', 1000);
-    // What the machine's work shows in: ducks dressed, materials made, or ducks moulded.
-    const worked = {
+    // What the machine's work shows in: ducks moulded, materials made, items crafted, or ducks dressed.
+    const total = (/** @type {Record<string, number>} */ amounts) => Object.values(amounts).reduce((sum, n) => sum + n, 0);
+    const measure = {
       mould: () => state.ducksMade,
+      make: () => total(state.materials),
+      craft: () => total(state.storeroom) + state.stockStyled.length,
       dress: () => state.stockStyled.length,
-      make: () => Object.values(state.materials).reduce((sum, n) => sum + n, 0),
     }[machine.output.job];
+    const before = measure();
+    const worked = () => measure() - before;
     assert.ok(switchMachine(state, machine.id, false));
     assert.equal(isRunning(state, machine), false);
     assert.equal(machineRate(state, machine), 0);

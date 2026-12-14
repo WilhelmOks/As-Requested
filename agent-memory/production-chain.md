@@ -1,6 +1,6 @@
 ---
 name: production-chain
-description: Machines form one chain through stocks and balance only by waiting and piling up; dressing machines take shop ducks, one machine per material family, raw supplies by standing order
+description: Machines form one chain through stocks and balance only by waiting and piling up; dressing machines take shop ducks, crafting is its own machine, one machine per material family, raw supplies by standing order
 metadata:
   type: project
 ---
@@ -13,6 +13,11 @@ No rule beyond that balances them.
 - A machine that dresses ducks takes a plain duck from the shop's stock and only adds extras; it
   moulds none itself. **Lost:** a separate stock of blanks between the presses and the dressing
   machines.
+- Crafting extras from materials is a job apart from dressing: one machine crafts every kind of
+  extra into the storeroom, the scarcest there first, and a machine that dresses only takes from
+  the storeroom. A machine that crafts and then says it waits for what it crafts reads as
+  nonsense. **Lost:** a dressing machine crafting what it picked itself; one crafting machine per
+  kind of extra; crafting the most lucrative extra first.
 - Materials are made automatically by one machine per material family, the families coarse:
   related materials share a machine. **Lost:** one generic machine that makes every material,
   and a finer split with more machines.

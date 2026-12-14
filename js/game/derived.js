@@ -235,22 +235,44 @@ export function machineCanMake(state, material) {
 }
 
 /**
- * What a material machine makes next: of what its family's patterns need, what there is least of
- * among what it could make now; null when it could make none. On a tie, the one made longest ago,
- * one never made before any, so that a material used up as fast as it is made cannot keep the
- * machine to itself; then the earlier in the catalog.
+ * Which of the things a machine could make now it makes next, so that it keeps them level: the one
+ * there is least of; null when there is none. On a tie, the one made longest ago, one never made
+ * before any, so that a thing used up as fast as it is made cannot keep the machine to itself; then
+ * the one listed first.
+ * @template T
+ * @param {T[]} candidates
+ * @param {(thing: T) => number} have  how many there are
+ * @param {(thing: T) => number | undefined} madeAt  the game time it was last made, if ever
+ * @returns {T | null}
+ */
+function scarcest(candidates, have, madeAt) {
+  const since = (/** @type {T} */ thing) => madeAt(thing) ?? -Infinity;
+  /** @param {T} a @param {T} b */
+  const before = (a, b) => have(a) < have(b) || (have(a) === have(b) && since(a) < since(b));
+  return candidates.reduce((/** @type {T | null} */ next, thing) => (next === null || before(thing, next) ? thing : next), null);
+}
+
+/**
+ * What a material machine makes next: the scarcest of what its family's patterns need and it
+ * could make now.
  * @param {GameState} state @param {import('../data/machines.js').Machine} machine
  */
 export function nextMaterial(state, machine) {
   const output = machine.output;
   if (output?.job !== 'make') throw new Error(`Machine "${machine.id}" makes no materials.`);
-  const madeAt = (/** @type {Material} */ material) => state.madeAt[material.id] ?? -Infinity;
-  /** @param {Material} a @param {Material} b */
-  const before = (a, b) => onHand(state, a) < onHand(state, b)
-    || (onHand(state, a) === onHand(state, b) && madeAt(a) < madeAt(b));
-  return neededInFamily(state, output.family)
-    .filter(material => machineCanMake(state, material))
-    .reduce((/** @type {Material | null} */ next, material) => (next === null || before(material, next) ? material : next), null);
+  const candidates = neededInFamily(state, output.family).filter(material => machineCanMake(state, material));
+  return scarcest(candidates, material => onHand(state, material), material => state.madeAt[material.id]);
+}
+
+/**
+ * What a crafting machine crafts next: the scarcest in the storeroom of the found paints, hats and
+ * accessories it has the materials for.
+ * @param {GameState} state
+ */
+export function nextItem(state) {
+  const candidates = styleKinds.flatMap(kind => kind.options)
+    .filter(option => isItem(option) && isKnown(state, option) && hasFor(state.materials, /** @type {Recipe} */ (option.recipe)));
+  return scarcest(candidates, option => inStoreroom(state, option), option => state.craftedAt[option.id]);
 }
 
 /** The materials made from a supply. @param {import('../data/supplies.js').Supply} supply */
@@ -394,13 +416,4 @@ export function pressesIdle(state) {
   return !(reorders(state, vinyl) && state.funds >= batchPrice(state, vinyl));
 }
 
-/**
- * Whether a machine that dresses ducks could put an option on one now: a found extra in the
- * storeroom, or with the materials to craft it on hand.
- * @param {GameState} state @param {import('../data/styles.js').StyleOption} option
- */
-export function onHandForDressing(state, option) {
-  return isItem(option) && isKnown(state, option)
-    && (inStoreroom(state, option) >= 1 || hasFor(state.materials, /** @type {Recipe} */ (option.recipe)));
-}
 

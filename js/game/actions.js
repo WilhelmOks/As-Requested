@@ -89,6 +89,7 @@ export function craftItem(state, kindId, optionId, free = false) {
   const recipe = /** @type {import('../data/materials.js').Recipe} */ (option.recipe);
   if (!isKnown(state, option) || !use(state.materials, recipe, free)) return false;
   state.storeroom[option.id] = inStoreroom(state, option) + recipe.makes;
+  state.craftedAt[option.id] = state.time;
   return true;
 }
 

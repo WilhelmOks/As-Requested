@@ -11,8 +11,9 @@
 /**
  * A machine's job: each level does it as many times per second as `stat` holds. One that moulds
  * makes a plain duck from vinyl; one that dresses puts what the storeroom holds on a plain duck
- * from the shop; one that makes turns raw supplies into a material of its `family`.
- * @typedef {{ stat: string, job: 'mould' | 'dress' } | { stat: string, job: 'make', family: string }} MachineOutput
+ * from the shop; one that makes turns raw supplies into a material of its `family`; one that
+ * crafts turns materials into found paints, hats and accessories for the storeroom.
+ * @typedef {{ stat: string, job: 'mould' | 'craft' | 'dress' } | { stat: string, job: 'make', family: string }} MachineOutput
  */
 
 /**
@@ -45,13 +46,25 @@ export const machines = [
     id: 'stylist',
     name: { en: 'Styling robot', de: 'Stylingroboter' },
     text: {
-      en: 'Takes plain ducks from the shop and dresses them in whatever the storeroom holds, crafting more from materials.',
-      de: 'Nimmt einfache Enten aus dem Laden und kleidet sie in das, was das Lager hergibt; bastelt aus Materialien nach.',
+      en: 'Takes plain ducks from the shop and dresses them in whatever the storeroom holds.',
+      de: 'Nimmt einfache Enten aus dem Laden und kleidet sie in das, was das Lager hergibt.',
     },
     cost: { money: 50, growth: 1.2 },
     card: 'machines',
     reveal: s => s.requisitions.includes('workshop'),
     output: { stat: 'stylingRate', job: 'dress' },
+  },
+  {
+    id: 'crafter',
+    name: { en: 'Crafting robot', de: 'Bastelroboter' },
+    text: {
+      en: 'Crafts found paints, hats and accessories from materials, for the storeroom.',
+      de: 'Bastelt aus Materialien gefundene Anstriche, Hüte und Accessoires fürs Lager.',
+    },
+    cost: { money: 50, growth: 1.2 },
+    card: 'machines',
+    reveal: s => s.requisitions.includes('workshop'),
+    output: { stat: 'craftingRate', job: 'craft' },
   },
   {
     id: 'mixer',

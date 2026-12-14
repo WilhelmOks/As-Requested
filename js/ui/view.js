@@ -50,7 +50,9 @@ const income = stretchMeter(tuning.incomeSeconds);
 const workloads = new Map();
 
 /** What each thing a machine can run short of reads as in its status. @type {Record<import('../game/sim.js').Shortage, import('../lang.js').Localized>} */
-const shortageText = { vinyl: text.waitsVinyl, supplies: text.waitsSupplies, ducks: text.waitsDucks, extras: text.waitsExtras };
+const shortageText = {
+  vinyl: text.waitsVinyl, supplies: text.waitsSupplies, materials: text.waitsMaterials, ducks: text.waitsDucks, items: text.waitsItems,
+};
 
 /** The buttons that open an explanation in a bubble, which a tap anywhere else closes. */
 const hintActions = ['reorder-hint', 'status-hint'];
@@ -785,8 +787,9 @@ export function createView(state, hooks, folding) {
   function machineEffect(machine, owned) {
     const parts = [];
     if (machine.output) {
-      // A material machine counts its runs; the others count the ducks they work on.
-      const runs = machine.output.job === 'make';
+      // A machine that makes or crafts counts its runs, each of which may yield several; the others
+      // count the ducks they work on.
+      const runs = machine.output.job === 'make' || machine.output.job === 'craft';
       const each = stat(state, machine.output.stat);
       parts.push(tr(runs ? text.runsEach : text.outputEach, { rate: each }));
       if (owned) parts.push(isRunning(state, machine) ? tr(runs ? text.runsTotal : text.outputTotal, { rate: each * owned }) : tr(text.machineOff));

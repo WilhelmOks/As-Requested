@@ -31,6 +31,8 @@ export const tuning = {
     pressRate: { base: 0.3, label: { en: 'press output', de: 'Pressenleistung' } },
     /** Plain ducks per second one styling robot takes from the shop and dresses. */
     stylingRate: { base: 0.25, label: { en: 'styling speed', de: 'Stylingtempo' } },
+    /** Runs per second one crafting robot makes, each the recipe of one paint, hat or accessory once. */
+    craftingRate: { base: 0.25, label: { en: 'crafting speed', de: 'Basteltempo' } },
     /** Runs per second one material machine makes, each the recipe of one material once. */
     makingRate: { base: 0.2, label: { en: 'making speed', de: 'Herstelltempo' } },
     /** The plain-duck price at which buyers arrive at the `demand` rate. A new shop's price starts here. */

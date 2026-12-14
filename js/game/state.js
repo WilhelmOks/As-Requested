@@ -39,6 +39,7 @@ import { plainStyle } from './style.js';
  * @property {Record<string, number>} materials  material id → amount on hand
  * @property {Record<string, number>} madeAt  material id → the game time it was last made
  * @property {Record<string, number>} storeroom  style option id → how many of its paint, hat or accessory are on hand
+ * @property {Record<string, number>} craftedAt  style option id → the game time its paint, hat or accessory was last crafted
  * @property {string[]} firedMessages
  * @property {LogEntry[]} log  newest first
  * @property {number} time  game seconds played
@@ -67,6 +68,7 @@ export function createState() {
     materials: {},
     madeAt: {},
     storeroom: {},
+    craftedAt: {},
     firedMessages: [],
     log: [],
     time: 0,

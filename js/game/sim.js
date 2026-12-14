@@ -7,9 +7,9 @@ import { styleKinds } from '../data/styles.js';
 import { VINYL } from '../data/supplies.js';
 import { buySupply, craftItem, makeMaterial } from './actions.js';
 import {
-  demand, duckPrice, hasFlag, inStoreroom, isStuck, machineRate, nextMaterial, onHandForDressing, reorders, supplyById,
+  demand, duckPrice, hasFlag, inStoreroom, isStuck, machineRate, nextItem, nextMaterial, reorders, supplyById,
 } from './derived.js';
-import { isPlain, plainStyle } from './style.js';
+import { isPlain, kindOf, plainStyle } from './style.js';
 import { dressDuck, produceDuck } from './produce.js';
 import { addLog } from './log.js';
 
@@ -34,7 +34,11 @@ import { addLog } from './log.js';
  * @property {Shortage | null} short  null when every run due was done
  */
 
-/** What a machine can run short of: vinyl to mould, raw supplies to make from, ducks or extras to dress. @typedef {'vinyl' | 'supplies' | 'ducks' | 'extras'} Shortage */
+/**
+ * What a machine can run short of: vinyl to mould, raw supplies to make materials from, materials
+ * to craft from, plain ducks or a storeroom with anything in it to dress them.
+ * @typedef {'vinyl' | 'supplies' | 'materials' | 'ducks' | 'items'} Shortage
+ */
 
 /**
  * Runs any span of time as steps of the normal length, so a long gap — a background tab the
@@ -123,11 +127,19 @@ const jobs = {
     }
     return { done: due, short: null };
   },
+  craft(state, machine, due) {
+    for (let done = 0; done < due; done++) {
+      const item = nextItem(state);
+      if (!item) return { done, short: 'materials' };
+      if (!craftItem(state, kindOf(item).id, item.id)) throw new Error(`Machine "${machine.id}" chose "${item.id}" but could not craft it.`);
+    }
+    return { done: due, short: null };
+  },
   dress(state, machine, due) {
     for (let done = 0; done < due; done++) {
       if (state.stockPlain === 0) return { done, short: 'ducks' };
       const style = dressByMachine(state);
-      if (isPlain(style)) return { done, short: 'extras' };
+      if (isPlain(style)) return { done, short: 'items' };
       dressDuck(state, style);
     }
     return { done: due, short: null };
@@ -173,11 +185,9 @@ function reorderFor(state, material) {
 }
 
 /**
- * Picks the style a styling machine gives its next duck, and crafts what it picked if the
- * storeroom has none. For each kind it takes something crafted whenever it can: a found option on
- * hand in the storeroom or in the materials to craft it. Among those it picks at random, or once
- * market research has taught it, the one that adds the most; a kind with none of them stays
- * plain. Kind by kind, so that what one kind crafts from is no longer counted for the next.
+ * Picks the style a styling machine gives its next duck. For each kind it takes something from the
+ * storeroom whenever there is any: at random, or once market research has taught it, the one that
+ * adds the most; a kind with nothing in the storeroom stays plain.
  * @param {GameState} state
  * @param {() => number} [random]  a number from zero up to but not including one
  * @returns {import('./style.js').DuckStyle}
@@ -187,14 +197,11 @@ export function dressByMachine(state, random = Math.random) {
   /** @type {import('./style.js').DuckStyle} */
   const style = plainStyle();
   for (const kind of styleKinds) {
-    const choices = kind.options.filter(option => onHandForDressing(state, option));
+    const choices = kind.options.filter(option => inStoreroom(state, option) >= 1);
     if (choices.length === 0) continue;
     const pick = best
       ? choices.reduce((most, choice) => (choice.premium > most.premium ? choice : most))
       : choices[Math.floor(random() * choices.length)];
-    if (inStoreroom(state, pick) === 0 && !craftItem(state, kind.id, pick.id)) {
-      throw new Error(`A machine picked ${kind.id} "${pick.id}" for its materials, but could not craft it.`);
-    }
     style[kind.id] = pick.id;
   }
   return style;
