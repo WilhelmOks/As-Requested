@@ -1057,9 +1057,15 @@ button, label, input { touch-action: manipulation; }
   .money-bar-income { font-size: 13px; color: #5BD08E; }
 
   /* Pulled past either end, the page shows the colour of the bars at its ends rather than a strip
-     of its own; its own colour still fills the screen however little a tab holds. */
+     of its own; its own colour still fills the screen however little a tab holds. iOS colours what
+     lies past the ends with the background colour of the html and the body together, the body's
+     on top, and leaves images out: so the body's colour is laid on as an image. */
   html { background: var(--masthead); }
-  body { min-height: 100vh; padding-bottom: calc(var(--tabs-height) + env(safe-area-inset-bottom)); }
+  body {
+    min-height: 100vh;
+    padding-bottom: calc(var(--tabs-height) + env(safe-area-inset-bottom));
+    background: linear-gradient(var(--bg), var(--bg));
+  }
   .new-version { bottom: calc(var(--tabs-height) + env(safe-area-inset-bottom) + 12px); }
   .board > .column:not(.is-current) { display: none; }
   .tabs {
