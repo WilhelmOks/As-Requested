@@ -18,6 +18,7 @@ import { addLog } from './log.js';
 /**
  * What one step did, for the page to react to.
  * @typedef {object} TickReport
+ * @property {number} seconds   how much play it covers
  * @property {number} made      ducks the machines made
  * @property {number} sold      ducks bought
  * @property {number} revenue   money those sales brought in
@@ -34,7 +35,7 @@ import { addLog } from './log.js';
  */
 export function advance(state, seconds) {
   /** @type {TickReport} */
-  const total = { made: 0, sold: 0, revenue: 0, logged: [] };
+  const total = { seconds, made: 0, sold: 0, revenue: 0, logged: [] };
   let remaining = seconds;
   while (remaining > 0) {
     const step = Math.min(remaining, tuning.tickSeconds);
@@ -60,7 +61,7 @@ export function tick(state, dt) {
   const { sold, revenue } = serveBuyers(state, dt);
   // The team answers what the log has just noticed, so its line comes after.
   const logged = [...checkMessages(state), ...helpWhenStuck(state)];
-  return { made, sold, revenue, logged };
+  return { seconds: dt, made, sold, revenue, logged };
 }
 
 /**

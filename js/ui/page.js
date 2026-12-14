@@ -44,16 +44,9 @@ export const pageMarkup = `
         <h1 class="brand-mark">As Requested</h1>
         <p class="brand-task"><span class="brand-task-id" data-text="taskId"></span> <span id="task-quote"></span></p>
       </div>
-      <div class="tallies">
-        <div class="tally" aria-live="off">
-          <span class="tally-number" id="ducks-made">0</span>
-          <span class="tally-label" data-text="tallyLabel"></span>
-          <span class="tally-sub" id="styled-made"></span>
-        </div>
-        <div class="tally tally-funds" aria-live="off">
-          <span class="tally-number" id="funds"></span>
-          <span class="tally-label"><span data-text="funds"></span><span class="floaters" id="floaters" aria-hidden="true"></span></span>
-        </div>
+      <div class="tally" aria-live="off">
+        <span class="tally-number" id="ducks-made">0</span>
+        <span class="tally-label" data-text="tallyLabel"></span>
       </div>
       <button type="button" class="settings-open" data-action="settings" data-label="settings">${GEAR}</button>
     </div>
@@ -61,6 +54,12 @@ export const pageMarkup = `
 
   <main class="board" id="board">
     <div class="column" id="column-bench">
+      <section class="card till" data-card="till" aria-labelledby="till-title">
+        ${head('till', 'funds')}
+        <p class="till-funds" id="funds" aria-live="off"></p>
+        <p class="till-income" id="income"></p>
+      </section>
+
       <section class="card bench" data-card="bench" aria-labelledby="bench-title">
         ${head('bench', 'benchTitle')}
         <div class="bench-stage" id="bench-stage"></div>

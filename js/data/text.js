@@ -18,10 +18,6 @@ export const text = {
     de: (/** @type {{ s: string }} */ { s }) => `„${s}“`,
   },
   tallyLabel: { en: 'ducks produced', de: 'Enten produziert' },
-  styledShare: {
-    en: (/** @type {{ n: number, share: string }} */ { n, share }) => `${count(n)} styled by hand (${share})`,
-    de: (/** @type {{ n: number, share: string }} */ { n, share }) => `${count(n)} von Hand gestaltet (${share})`,
-  },
 
   // Briefing, before a new test begins
   briefingWhat: {
@@ -81,6 +77,10 @@ export const text = {
   // Shop
   shopTitle: { en: 'Duck shop', de: 'Entenladen' },
   funds: { en: 'Funds', de: 'Kasse' },
+  income: {
+    en: (/** @type {{ amount: string }} */ { amount }) => `+${amount} per second`,
+    de: (/** @type {{ amount: string }} */ { amount }) => `+${amount} pro Sekunde`,
+  },
   price: { en: 'Price', de: 'Preis' },
   priceHint: { en: 'per plain duck', de: 'pro einfacher Ente' },
   priceDown: { en: 'Lower the price', de: 'Preis senken' },

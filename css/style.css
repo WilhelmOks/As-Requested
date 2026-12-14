@@ -101,23 +101,14 @@ button, label, input { touch-action: manipulation; }
   vertical-align: 2px;
 }
 
-/* The counts the whole game is measured by, side by side, each in a column of its own. Their
-   numbers share a row, their labels the next and the lines beneath the last, every row aligned on
-   its baseline: numbers of different sizes sit on one line and their labels on the next. */
-.tallies {
-  display: grid;
-  grid-template-rows: auto auto auto;
-  grid-auto-flow: column;
-  justify-content: end;
-  align-items: baseline;
-  column-gap: 36px;
+/* The count the whole game is measured by, its label beneath it. */
+.tally {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
   text-align: right;
   white-space: nowrap;
 }
-
-/* A count's parts go straight into the rows above: only rows of one grid line up on their
-   baselines in every browser. */
-.tally { display: contents; }
 
 .tally-number {
   font-size: clamp(40px, 6vw, 64px);
@@ -133,13 +124,6 @@ button, label, input { touch-action: manipulation; }
   letter-spacing: .14em;
   text-transform: uppercase;
   color: var(--duck);
-}
-
-.tally-sub {
-  margin-top: 2px;
-  font-size: 13px;
-  color: #9A9DA5;
-  min-height: 1.4em;
 }
 
 /* ---------- Briefing ---------- */
@@ -417,36 +401,24 @@ button, label, input { touch-action: manipulation; }
 
 .bench-note + .bench-note { margin-top: 2px; }
 
-/* ---------- Shop ---------- */
+/* ---------- Till ---------- */
 
-/* The takings rise beside the funds, out of a point just past the amount at the height of its
-   label: low enough to stay clear of the settings button above, and clear of the amount itself
-   wherever the amount is wider than its label. The label spans the whole width of the count, so
-   its end is the amount's end wherever the amount is the wider of the two. */
-.tally-funds .tally-label { position: relative; }
-/* Money matters less than ducks, and later not at all. */
-.tally-funds .tally-number { font-size: clamp(24px, 3vw, 32px); }
-.tally-label > .floaters { position: absolute; left: 100%; bottom: 10px; }
-
-.floaters {
-  position: relative;
-  width: 0;
-  height: 0;
-  align-self: center;
-}
-
-.floater {
-  position: absolute;
-  left: 4px;
-  top: -10px;
-  white-space: nowrap;
-  color: #5BD08E;
-  font-size: 17px;
+/* What the shop has taken in, and how fast it comes in now. */
+.till-funds {
+  margin: 0;
+  font-size: 32px;
   font-weight: 700;
-  letter-spacing: 0;
-  pointer-events: none;
-  animation: float-up 1.3s ease-out forwards;
+  line-height: 1.1;
 }
+
+.till-income {
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--good);
+}
+
+/* ---------- Shop ---------- */
 
 .price {
   display: flex;
@@ -493,12 +465,6 @@ button, label, input { touch-action: manipulation; }
 .sign { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .price-step:active:not([aria-disabled="true"]) { transform: scale(.94); }
 .price-step[aria-disabled="true"] { border-color: var(--line); color: var(--muted); cursor: not-allowed; }
-
-@keyframes float-up {
-  0% { opacity: 0; transform: translateY(8px); }
-  15% { opacity: 1; }
-  100% { opacity: 0; transform: translateY(-26px); }
-}
 
 .stats {
   display: grid;
@@ -986,9 +952,7 @@ button, label, input { touch-action: manipulation; }
   .tab[aria-current="true"] { color: var(--duck); box-shadow: inset 0 -3px 0 var(--duck); }
 
   .masthead-inner { flex-direction: column; align-items: flex-start; }
-  /* Too narrow for the counts side by side: they stack, each with its label beneath it. */
-  .tallies { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; text-align: left; }
-  .tally { display: flex; flex-direction: column; }
+  .tally { align-items: flex-start; text-align: left; }
   .board { grid-template-columns: 1fr; padding: 0 14px; gap: 14px; }
   .column, .column:last-child { grid-template-columns: 1fr; gap: 14px; }
   .footer { padding: 0 14px; }

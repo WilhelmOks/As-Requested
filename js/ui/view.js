@@ -6,6 +6,7 @@ import { styleKinds } from '../data/styles.js';
 import { messages } from '../data/messages.js';
 import { VINYL } from '../data/supplies.js';
 import { text } from '../data/text.js';
+import { tuning } from '../data/tuning.js';
 import {
   buyMachine, buyMaterial, buyRequisition, buySupply, craftItem, makeMaterial, pickStyle, research, sellMachine, shipDuck,
   stepPrice, switchMachine, switchReorder,
@@ -17,7 +18,7 @@ import {
   statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPatterns, visibleMachines,
 } from '../game/derived.js';
 import { isItem, kindById, kindOf, optionById, optionsOf, plainStyle } from '../game/style.js';
-import { change, clock, count, list, money, percent } from '../format.js';
+import { change, clock, count, list, money } from '../format.js';
 import { languages } from '../data/languages.js';
 import { language, tr } from '../lang.js';
 import { DEV_PASSPHRASE, devMode, devModeSwitchShown, findDevMode } from '../dev.js';
@@ -25,6 +26,7 @@ import { duckSvg } from './duck-art.js';
 import { pageMarkup } from './page.js';
 import { chooseOneOpen, foldOrOpen } from './folding.js';
 import { spreadBoard } from './spread.js';
+import { incomeMeter } from './income.js';
 
 /** @typedef {import('../game/state.js').GameState} GameState */
 /** @typedef {import('../game/sim.js').TickReport} TickReport */
@@ -35,6 +37,9 @@ import { spreadBoard } from './spread.js';
  * null for the first.
  */
 let currentTab = /** @type {string | null} */ (null);
+
+/** What the shop has taken in lately, kept while the page is built again for another language. */
+const income = incomeMeter(tuning.incomeSeconds);
 
 /**
  * Builds the page for the state, in the current language. Choosing another language closes this
@@ -55,7 +60,6 @@ export function createView(state, hooks, folding) {
     devModeSetting: byId('dev-mode-setting'),
     oneOpen: /** @type {HTMLInputElement} */ (byId('one-open')),
     ducksMade: byId('ducks-made'),
-    styledMade: byId('styled-made'),
     benchStage: byId('bench-stage'),
     pickers: byId('pickers'),
     ship: /** @type {HTMLButtonElement} */ (byId('ship')),
@@ -63,7 +67,7 @@ export function createView(state, hooks, folding) {
     shipPrice: byId('ship-price'),
     benchNote: byId('bench-note'),
     funds: byId('funds'),
-    floaters: byId('floaters'),
+    income: byId('income'),
     demand: byId('demand'),
     price: byId('price'),
     priceDown: /** @type {HTMLButtonElement} */ (byId('price-down')),
@@ -391,12 +395,9 @@ export function createView(state, hooks, folding) {
 
   /** @param {TickReport | null} report  what the last step did, or null after a click */
   function update(report) {
-    if (report && report.revenue > 0) floatMoney(el.floaters, report.revenue);
+    if (report) income.record(report.seconds, report.revenue);
 
     setText(el.ducksMade, count(state.ducksMade));
-    setText(el.styledMade, state.ducksMade > 0
-      ? tr(text.styledShare, { n: state.styledMade, share: percent(state.styledMade / state.ducksMade) })
-      : '');
 
     updateBench();
     updatePickers();
@@ -485,6 +486,7 @@ export function createView(state, hooks, folding) {
 
   function updateShop() {
     setText(el.funds, money(state.funds));
+    setText(el.income, tr(text.income, { amount: money(income.rate()) }));
     setText(el.demand, tr(text.perMinute, { n: Math.round(demand(state) * 60) }));
     setText(el.price, money(state.price));
     setDisabled(el.priceDown, steppedPrice(state, -1) === null);
@@ -993,23 +995,6 @@ function optionTitle(state, kind, option) {
   if (isItem(option)) parts.push(tr(text.inStoreroom, { n: inStoreroom(state, option) }));
   if (option.premium) parts.push(tr(text.optionAdds, { premium: option.premium }));
   return parts.join(' · ');
-}
-
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-/**
- * A rising "+$" beside the funds. It removes itself when its animation ends, so it is only
- * made where animations run.
- * @param {HTMLElement} container
- * @param {number} amount
- */
-function floatMoney(container, amount) {
-  if (reducedMotion.matches) return;
-  const floater = document.createElement('span');
-  floater.className = 'floater';
-  floater.textContent = `+${money(amount)}`;
-  floater.addEventListener('animationend', () => floater.remove());
-  container.append(floater);
 }
 
 /** @param {string} id */
