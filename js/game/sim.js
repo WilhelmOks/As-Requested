@@ -7,7 +7,7 @@ import { styleKinds } from '../data/styles.js';
 import { VINYL } from '../data/supplies.js';
 import { buySupply, craftItem, makeMaterial } from './actions.js';
 import {
-  demand, duckPrice, inStoreroom, isStuck, machineMode, machineRate, nextItem, nextMaterial, reorders, supplyById,
+  demand, duckPrice, isStuck, machineMode, machineRate, nextItem, nextMaterial, reorders, supplyById, toWear,
 } from './derived.js';
 import { isPlain, kindOf, plainStyle } from './style.js';
 import { dressDuck, produceDuck } from './produce.js';
@@ -129,7 +129,7 @@ const jobs = {
   },
   craft(state, machine, due) {
     for (let done = 0; done < due; done++) {
-      const item = nextItem(state);
+      const item = nextItem(state, machineMode(state, machine).id);
       if (!item) return { done, short: 'materials' };
       if (!craftItem(state, kindOf(item).id, item.id)) throw new Error(`Machine "${machine.id}" chose "${item.id}" but could not craft it.`);
     }
@@ -185,26 +185,18 @@ function reorderFor(state, material) {
 }
 
 /**
- * Picks the style a styling machine gives its next duck. For each kind it takes something from the
- * storeroom whenever there is any, in its mode `random` any of them, in its mode `best` the one that
- * adds the most; a kind with nothing in the storeroom stays plain.
+ * Picks the style a styling machine gives its next duck: of each kind what toWear says, and plain
+ * where it says nothing.
  * @param {GameState} state
  * @param {string} mode  the id of the machine's mode
- * @param {() => number} [random]  a number from zero up to but not including one
  * @returns {import('./style.js').DuckStyle}
  */
-export function dressByMachine(state, mode, random = Math.random) {
-  if (mode !== 'random' && mode !== 'best') throw new Error(`A styling machine has no way to dress in mode "${mode}".`);
-  const best = mode === 'best';
+export function dressByMachine(state, mode) {
   /** @type {import('./style.js').DuckStyle} */
   const style = plainStyle();
   for (const kind of styleKinds) {
-    const choices = kind.options.filter(option => inStoreroom(state, option) >= 1);
-    if (choices.length === 0) continue;
-    const pick = best
-      ? choices.reduce((most, choice) => (choice.premium > most.premium ? choice : most))
-      : choices[Math.floor(random() * choices.length)];
-    style[kind.id] = pick.id;
+    const pick = toWear(state, kind, mode);
+    if (pick) style[kind.id] = pick.id;
   }
   return style;
 }

@@ -102,8 +102,8 @@ export const requisitions = [
     id: 'market-research',
     name: { en: 'Market research', de: 'Marktforschung' },
     text: {
-      en: 'Styling robots learn what sells: they can be set to dress each duck in the most lucrative things on hand, not just any.',
-      de: 'Stylingroboter lernen, was sich verkauft: Sie lassen sich so einstellen, dass jede Ente das Lukrativste bekommt, was vorrätig ist, statt irgendwas.',
+      en: 'Styling and crafting robots learn what sells: they can be set to the most lucrative things rather than just any.',
+      de: 'Stylingroboter und Bastelroboter lernen, was sich verkauft: Sie lassen sich auf das Lukrativste einstellen, statt irgendwas zu nehmen.',
     },
     cost: 200,
     card: 'research',

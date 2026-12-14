@@ -841,7 +841,7 @@ export function createView(state, hooks, folding) {
       const each = stat(state, machine.output.stat);
       parts.push(tr(runs ? text.runsEach : text.outputEach, { rate: each }));
       if (owned) parts.push(isRunning(state, machine) ? tr(runs ? text.runsTotal : text.outputTotal, { rate: each * owned }) : tr(text.machineOff));
-      if (runs) parts.push(tr(text.makesLeast));
+      if (machine.output.job === 'make') parts.push(tr(text.makesLeast));
     }
     if (machine.effect) parts.push(tr(text.perLevel, { effect: effectLine(machine.effect) }));
     return parts.join(' · ');

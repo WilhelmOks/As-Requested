@@ -69,7 +69,7 @@ export const machines = [
     reveal: s => s.requisitions.includes('workshop'),
     output: { stat: 'stylingRate', job: 'dress' },
     modes: [
-      { id: 'random', name: { en: 'At random', de: 'Zufällig' } },
+      { id: 'scarcest', name: { en: 'Scarcest first', de: 'Knappstes zuerst' } },
       { id: 'best', name: { en: 'Most lucrative', de: 'Lukrativst' }, flag: 'bestStyle' },
     ],
   },
@@ -84,6 +84,10 @@ export const machines = [
     card: 'machines',
     reveal: s => s.requisitions.includes('workshop'),
     output: { stat: 'craftingRate', job: 'craft' },
+    modes: [
+      { id: 'scarcest', name: { en: 'Scarcest first', de: 'Knappstes zuerst' } },
+      { id: 'best', name: { en: 'Most lucrative', de: 'Lukrativst' }, flag: 'bestStyle' },
+    ],
   },
   {
     id: 'mixer',

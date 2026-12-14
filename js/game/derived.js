@@ -284,14 +284,52 @@ export function nextMaterial(state, machine) {
 }
 
 /**
- * What a crafting machine crafts next: the scarcest in the storeroom of the found paints, hats and
- * accessories it has the materials for.
- * @param {GameState} state
+ * What a crafting machine crafts next, of the found paints, hats and accessories it has the
+ * materials for: in its mode `scarcest`, the scarcest of them in the storeroom; in its mode `best`,
+ * of each kind only the one adding the most, and of those the scarcest, so the kinds take turns.
+ * @param {GameState} state @param {string} mode  the id of the machine's mode
  */
-export function nextItem(state) {
-  const candidates = styleKinds.flatMap(kind => kind.options)
-    .filter(option => isItem(option) && isKnown(state, option) && hasFor(state.materials, /** @type {Recipe} */ (option.recipe)));
-  return scarcest(candidates, option => inStoreroom(state, option), option => state.craftedAt[option.id]);
+export function nextItem(state, mode) {
+  checkStorageMode(mode);
+  const craftable = styleKinds.map(kind => kind.options
+    .filter(option => isItem(option) && isKnown(state, option) && hasFor(state.materials, /** @type {Recipe} */ (option.recipe))));
+  const candidates = mode === 'scarcest' ? craftable.flat()
+    : craftable.map(mostLucrative).filter(option => option !== null);
+  return scarcestStored(state, candidates);
+}
+
+/**
+ * What a styling machine puts on a duck, of one kind, from the storeroom: in its mode `scarcest`,
+ * what there is least of there; in its mode `best`, what adds the most; null with none of the kind there.
+ * @param {GameState} state @param {import('../data/styles.js').StyleKind} kind @param {string} mode  the id of the machine's mode
+ */
+export function toWear(state, kind, mode) {
+  checkStorageMode(mode);
+  const there = kind.options.filter(option => inStoreroom(state, option) >= 1);
+  return mode === 'scarcest' ? scarcestStored(state, there) : mostLucrative(there);
+}
+
+/** The modes of the machines that work from and into the storeroom. @param {string} mode */
+function checkStorageMode(mode) {
+  if (mode !== 'scarcest' && mode !== 'best') throw new Error(`No machine working the storeroom has a mode "${mode}".`);
+}
+
+/**
+ * Of some paints, hats and accessories, the one the storeroom holds fewest of; on a tie, the one
+ * crafted longest ago.
+ * @param {GameState} state @param {import('../data/styles.js').StyleOption[]} options
+ */
+function scarcestStored(state, options) {
+  return scarcest(options, option => inStoreroom(state, option), option => state.craftedAt[option.id]);
+}
+
+/**
+ * Of some options, the one adding the most to a duck's price; null of none.
+ * @param {import('../data/styles.js').StyleOption[]} options
+ */
+function mostLucrative(options) {
+  return options.reduce((/** @type {import('../data/styles.js').StyleOption | null} */ best, option) => (
+    best === null || option.premium > best.premium ? option : best), null);
 }
 
 /** The materials made from a supply. @param {import('../data/supplies.js').Supply} supply */

@@ -14,10 +14,10 @@ No rule beyond that balances them.
   moulds none itself. **Lost:** a separate stock of blanks between the presses and the dressing
   machines.
 - Crafting extras from materials is a job apart from dressing: one machine crafts every kind of
-  extra into the storeroom, the scarcest there first, and a machine that dresses only takes from
-  the storeroom. A machine that crafts and then says it waits for what it crafts reads as
-  nonsense. **Lost:** a dressing machine crafting what it picked itself; one crafting machine per
-  kind of extra; crafting the most lucrative extra first.
+  extra into the storeroom (the scarcest there first, or in the mode the research opens, of each
+  kind the most lucrative it can), and a machine that dresses only takes from the storeroom; one
+  that crafts and then waits for what it crafts reads as nonsense. **Lost:** a dressing machine
+  crafting what it picked itself; one crafting machine per kind; the most lucrative as the only way.
 - Materials are made automatically by one machine per material family, the families coarse:
   related materials share a machine. **Lost:** one generic machine that makes every material,
   and a finer split with more machines.
@@ -29,4 +29,4 @@ No rule beyond that balances them.
 - Raw supplies are reordered by a standing order. **Lost:** buying them only by hand.
 
 Do not propose the lost alternatives again. How a dressing machine picks its extras:
-[[machine-random-picks-on-hand]].
+[[dressing-picks-on-hand]].
