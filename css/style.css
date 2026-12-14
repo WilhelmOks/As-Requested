@@ -339,15 +339,18 @@ button, label, input { touch-action: manipulation; }
 
 .picker-options {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px 6px;
+  align-items: flex-start;
+  gap: 6px;
   padding-bottom: 6px;
 }
 
+/* All of a kind's buttons stay on one line: where the card is too narrow for them at their full
+   size, they all shrink alike, staying square. */
 .option {
   position: relative;
-  width: 42px;
-  height: 42px;
+  flex: 0 1 42px;
+  min-width: 0;
+  aspect-ratio: 1;
   padding: 0;
   border: 2px solid var(--line);
   border-radius: 12px;
