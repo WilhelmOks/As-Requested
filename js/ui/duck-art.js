@@ -79,10 +79,20 @@ export function duckSvg(style, { frame = 'shared', className = '', title } = {})
   return `<svg class="duck ${className}" viewBox="${viewBox}" xmlns="http://www.w3.org/2000/svg" ${a11y}>${label}<defs>${drawn.defs}</defs>${drawn.body}</svg>`;
 }
 
+/**
+ * The plain duck as a picture of its own, cropped to the duck.
+ * @param {number} pxPerUnit  how finely it is traced, in pixels to a unit of the model
+ */
+export function plainDuckPicture(pxPerUnit) {
+  const tr = trace(surface, VIEW, pxPerUnit);
+  const rgba = paintPicture(tr, rampsOf(optionById('colour', /** @type {string} */ (plainStyle().colour))));
+  return { rgba, width: tr.width, height: tr.height };
+}
+
 /** The plain duck as a small picture of its own, for the browser tab, as a data URL. */
 export function duckIconHref() {
-  const tr = trace(surface, VIEW, ICON_DETAIL);
-  const png = encodePng(paintPicture(tr, rampsOf(optionById('colour', /** @type {string} */ (plainStyle().colour)))), tr.width, tr.height);
+  const { rgba, width, height } = plainDuckPicture(ICON_DETAIL);
+  const png = encodePng(rgba, width, height);
   let binary = '';
   for (let i = 0; i < png.length; i += 0x8000) binary += String.fromCharCode(...png.subarray(i, i + 0x8000));
   return `data:image/png;base64,${btoa(binary)}`;

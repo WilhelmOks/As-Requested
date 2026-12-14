@@ -28,6 +28,7 @@ import { pageMarkup } from './page.js';
 import { chooseOneOpen, foldOrOpen } from './folding.js';
 import { spreadBoard } from './spread.js';
 import { stretchMeter } from './stretch.js';
+import { install, installWay } from './install.js';
 
 /** @typedef {import('../game/state.js').GameState} GameState */
 /** @typedef {import('../game/sim.js').TickReport} TickReport */
@@ -74,6 +75,9 @@ export function createView(state, hooks, folding) {
     devBadge: byId('dev-badge'),
     devMode: /** @type {HTMLInputElement} */ (byId('dev-mode')),
     devModeSetting: byId('dev-mode-setting'),
+    installSetting: byId('install-setting'),
+    installButton: byId('install-button'),
+    installShare: byId('install-share'),
     oneOpen: /** @type {HTMLInputElement} */ (byId('one-open')),
     ducksMade: byId('ducks-made'),
     benchStage: byId('bench-stage'),
@@ -303,6 +307,10 @@ export function createView(state, hooks, folding) {
       case 'settings-close':
         el.settings.close();
         break;
+      case 'install':
+        install();
+        showInstall();
+        break;
       case 'tab':
         chooseTab(/** @type {string} */ (id));
         break;
@@ -401,10 +409,19 @@ export function createView(state, hooks, folding) {
     el.devModeSetting.hidden = !devModeSwitchShown();
   }
 
+  /** Offers the game as an app where this browser can install it, in the way it can. */
+  function showInstall() {
+    const way = installWay();
+    el.installSetting.hidden = way === null;
+    el.installButton.hidden = way !== 'prompt';
+    el.installShare.hidden = way !== 'share';
+  }
+
   /** Opens the settings at their start, never part-way into a reset. */
   function openSettings() {
     typed = '';
     showDevModeSwitch();
+    showInstall();
     showResetWarning(false);
     if (!el.settings.open) el.settings.showModal();
   }

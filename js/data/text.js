@@ -184,6 +184,12 @@ export const text = {
   logTitle: { en: 'System log', de: 'Systemprotokoll' },
 
   // Saving
+  installTitle: { en: 'As an app', de: 'Als App' },
+  installButton: { en: 'Install as an app', de: 'Als App installieren' },
+  installShare: {
+    en: 'Choose “Add to Home Screen” in the browser’s Share menu. The app starts with a save of its own.',
+    de: 'Im Teilen-Menü des Browsers „Zum Home-Bildschirm“ wählen. Die App beginnt mit einem eigenen Spielstand.',
+  },
   saveTitle: { en: 'Saving', de: 'Speichern' },
   saveAuto: {
     en: 'Progress saves automatically in this browser.',

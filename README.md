@@ -38,4 +38,6 @@ Uses Node's built-in test runner on the game logic and the duck drawing, neither
   is missing a language.
 - `js/game/` — the rules: state, time passing, player actions, saving. No DOM.
 - `js/ui/` — the page and the duck drawing.
+- `manifest.webmanifest` and `icons/` — what lets the game be installed as an app. The icons are drawn
+  from the duck by `node tools/icons.mjs`, at the sizes the manifest lists; run it again when either changes.
 - `agent-memory/` — decisions recorded for future AI-assisted sessions.

@@ -1,12 +1,14 @@
-// Packs RGBA pixels into a PNG file. The pixels are stored, not compressed, which keeps this
-// small and the same everywhere it runs; the pictures it makes stay in memory and never travel.
+// Packs RGBA pixels into a PNG file. By default the pixels are stored, not compressed, which keeps
+// this small and the same everywhere it runs, for pictures that stay in memory and never travel.
+// A file that is to travel can bring its own compressor.
 
 /**
  * @param {Uint8ClampedArray | Uint8Array} rgba  a row after another, four bytes to a pixel
  * @param {number} width @param {number} height
+ * @param {(data: Uint8Array) => Uint8Array} [pack]  packs the filtered rows into a zlib stream
  * @returns {Uint8Array}
  */
-export function encodePng(rgba, width, height) {
+export function encodePng(rgba, width, height, pack = stored) {
   if (rgba.length !== width * height * 4) throw new Error(`${width}×${height} pixels need ${width * height * 4} bytes, not ${rgba.length}.`);
   const row = width * 4 + 1;
   // Each row starts with its filter type: none.
@@ -23,7 +25,7 @@ export function encodePng(rgba, width, height) {
   return concat([
     Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10),
     chunk('IHDR', header),
-    chunk('IDAT', stored(raw)),
+    chunk('IDAT', pack(raw)),
     chunk('IEND', new Uint8Array(0)),
   ]);
 }

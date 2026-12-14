@@ -178,6 +178,11 @@ export const pageMarkup = `
           <span data-text="oneOpenText"></span>
         </label>
       </section>
+      <section class="setting" id="install-setting" hidden>
+        <h3 data-text="installTitle"></h3>
+        <button type="button" class="quiet" id="install-button" data-action="install" data-text="installButton" hidden></button>
+        <p id="install-share" data-text="installShare" hidden></p>
+      </section>
       <section class="setting">
         <h3 data-text="saveTitle"></h3>
         <p class="save-status" id="save-status" data-text="saveAuto"></p>
