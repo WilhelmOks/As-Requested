@@ -840,7 +840,8 @@ button, label, input { touch-action: manipulation; }
 
 .log li {
   display: grid;
-  grid-template-columns: 52px 1fr;
+  /* A time with hours in it widens its own row's first column rather than running into the line. */
+  grid-template-columns: minmax(52px, max-content) 1fr;
   gap: 8px;
   padding: 6px 0;
   border-top: 1px solid rgba(255, 255, 255, .06);
