@@ -77,8 +77,9 @@ export function spreadBoard(board, signal) {
     const style = getComputedStyle(board);
     const narrowest = parseFloat(style.getPropertyValue('--column-min-width'));
     const gap = parseFloat(style.columnGap);
+    const rowGap = parseFloat(style.rowGap);
     const padding = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
-    if (!(narrowest > 0) || !(gap >= 0)) throw new Error('The board needs a --column-min-width and a gap to spread by.');
+    if (!(narrowest > 0) || !(gap >= 0) || !(rowGap >= 0)) throw new Error('The board needs a --column-min-width and gaps to spread by.');
     const room = root.clientWidth - padding;
     const columns = Math.floor((room + gap) / (narrowest + gap));
     if (columns < 2) {
@@ -92,7 +93,7 @@ export function spreadBoard(board, signal) {
     const limit = window.innerHeight - (board.getBoundingClientRect().top + window.scrollY);
     const shown = cards.filter(card => !card.hidden);
     const heights = new Map(shown.map(card => [card, card.getBoundingClientRect().height]));
-    const plan = planColumns(shown, card => /** @type {number} */ (heights.get(card)), { limit, columns, gap });
+    const plan = planColumns(shown, card => /** @type {number} */ (heights.get(card)), { limit, columns, gap: rowGap });
 
     let tallest = 0;
     plan.forEach((column, c) => {
@@ -100,9 +101,9 @@ export function spreadBoard(board, signal) {
       for (const card of column) {
         card.style.left = `${parseFloat(style.paddingLeft) + c * (width + gap)}px`;
         card.style.top = `${top}px`;
-        top += /** @type {number} */ (heights.get(card)) + gap;
+        top += /** @type {number} */ (heights.get(card)) + rowGap;
       }
-      tallest = Math.max(tallest, top - gap);
+      tallest = Math.max(tallest, top - rowGap);
     });
     board.style.height = `${tallest}px`;
     root.style.setProperty('--page-width', `${plan.length * width + (plan.length - 1) * gap + padding}px`);
