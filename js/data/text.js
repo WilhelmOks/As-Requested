@@ -108,7 +108,7 @@ export const text = {
     de: (/** @type {{ price: number }} */ { price }) => `Verkaufen · ${money(price)}`,
   },
   researchedSoFar: { en: 'Researched so far', de: 'Bisher erforscht' },
-  requisitionedSoFar: { en: 'Requisitioned so far', de: 'Bisher angefordert' },
+  requisitionedSoFar: { en: 'Upgrades so far', de: 'Bisherige Upgrades' },
   machineMode: { en: 'Mode', de: 'Betrieb' },
   workload: {
     en: (/** @type {{ share: string }} */ { share }) => `Workload ${share}`,
@@ -175,10 +175,10 @@ export const text = {
   researchDone: { en: 'Every pattern has been found.', de: 'Alle Muster sind gefunden.' },
 
   // Requisitions and log
-  requisitionsTitle: { en: 'Requisitions', de: 'Anforderungen' },
+  requisitionsTitle: { en: 'Upgrades', de: 'Upgrades' },
   nothingToRequisition: {
-    en: 'Nothing to requisition yet. Keep producing.',
-    de: 'Noch nichts anzufordern. Weiter produzieren.',
+    en: 'No upgrades available yet. Keep producing.',
+    de: 'Noch keine Upgrades verfügbar. Weiter produzieren.',
   },
   logTitle: { en: 'System log', de: 'Systemprotokoll' },
 
