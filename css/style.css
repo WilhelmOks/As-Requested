@@ -829,6 +829,11 @@ button, label, input { touch-action: manipulation; }
 .console .card-head h2 { color: #8B8F98; }
 
 .log {
+  /* One column of times for every line, as wide as the widest time in it, so every line starts
+     at the same place. */
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  align-content: start;
   max-height: 300px;
   margin: 0;
   padding: 0;
@@ -840,15 +845,17 @@ button, label, input { touch-action: manipulation; }
 
 .log li {
   display: grid;
-  /* A time with hours in it widens its own row's first column rather than running into the line. */
-  grid-template-columns: minmax(52px, max-content) 1fr;
+  grid-column: 1 / -1;
+  /* The log's own columns; where a browser cannot share them, each line sizes its own. */
+  grid-template-columns: max-content 1fr;
+  grid-template-columns: subgrid;
   gap: 8px;
   padding: 6px 0;
   border-top: 1px solid rgba(255, 255, 255, .06);
 }
 
 .log li:first-child { border-top: 0; color: #fff; animation: pop-in .3s ease-out; }
-.log time { color: var(--console-time); }
+.log time { color: var(--console-time); text-align: right; }
 
 /* ---------- Footer ---------- */
 
