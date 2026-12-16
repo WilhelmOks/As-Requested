@@ -615,6 +615,9 @@ button, label, input { touch-action: manipulation; }
 /* Its padding stays, pulled up into the card's head, so the warning's background can use it
    without the row growing. */
 #supplies > .row:first-child { margin-top: calc(-1 * var(--row-pad)); border-top: 0; animation: none; }
+/* The last row's padding is pulled down into the card's own in the same way, so a card of rows
+   ends as close under its last line as any other card does. */
+.row:last-child { margin-bottom: calc(-1 * var(--row-pad)); }
 .row-main { flex: 1; min-width: 0; }
 .row-title { font-weight: 700; }
 
