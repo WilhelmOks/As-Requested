@@ -127,7 +127,6 @@ export const text = {
   waitsMaterials: { en: 'waiting for materials', de: 'wartet auf Materialien' },
   waitsDucks: { en: 'waiting for ducks', de: 'wartet auf Enten' },
   waitsItems: { en: 'waiting for paint, hats or accessories', de: 'wartet auf Farbe, Hüte oder Accessoires' },
-  machineOff: { en: 'switched off', de: 'ausgeschaltet' },
   makeGo: {
     en: (/** @type {{ n: number }} */ { n }) => `Make ${count(n)}`,
     de: (/** @type {{ n: number }} */ { n }) => `${count(n)} herstellen`,
@@ -147,23 +146,21 @@ export const text = {
     en: (/** @type {{ price: number }} */ { price }) => `Buy · ${money(price)}`,
     de: (/** @type {{ price: number }} */ { price }) => `Kaufen · ${money(price)}`,
   },
-  outputEach: {
-    en: (/** @type {{ rate: number }} */ { rate }) => `${decimal(rate)} ducks/s each`,
-    de: (/** @type {{ rate: number }} */ { rate }) => `${decimal(rate)} Enten/s pro Stück`,
+  // The units a machine's rate is counted in.
+  ducksPerSecond: { en: 'ducks/s', de: 'Enten/s' },
+  runsPerSecond: { en: 'runs/s', de: 'Durchgänge/s' },
+  rateTotal: {
+    en: (/** @type {{ total: number, each: number, unit: string }} */ { total, each, unit }) => `${decimal(total)} ${unit} (${decimal(each)} each)`,
+    de: (/** @type {{ total: number, each: number, unit: string }} */ { total, each, unit }) => `${decimal(total)} ${unit} (je ${decimal(each)})`,
   },
-  outputTotal: {
-    en: (/** @type {{ rate: number }} */ { rate }) => `${decimal(rate)} ducks/s in all`,
-    de: (/** @type {{ rate: number }} */ { rate }) => `${decimal(rate)} Enten/s insgesamt`,
+  rateEach: {
+    en: (/** @type {{ each: number, unit: string }} */ { each, unit }) => `${decimal(each)} ${unit} each`,
+    de: (/** @type {{ each: number, unit: string }} */ { each, unit }) => `je ${decimal(each)} ${unit}`,
   },
-  runsEach: {
-    en: (/** @type {{ rate: number }} */ { rate }) => `${decimal(rate)} runs/s each`,
-    de: (/** @type {{ rate: number }} */ { rate }) => `${decimal(rate)} Durchgänge/s pro Stück`,
+  rateOff: {
+    en: (/** @type {{ each: number, unit: string }} */ { each, unit }) => `off (${decimal(each)} ${unit} each)`,
+    de: (/** @type {{ each: number, unit: string }} */ { each, unit }) => `aus (je ${decimal(each)} ${unit})`,
   },
-  runsTotal: {
-    en: (/** @type {{ rate: number }} */ { rate }) => `${decimal(rate)} runs/s in all`,
-    de: (/** @type {{ rate: number }} */ { rate }) => `${decimal(rate)} Durchgänge/s insgesamt`,
-  },
-  makesLeast: { en: 'makes whatever there is least of', de: 'macht, wovon am wenigsten da ist' },
   perLevel: {
     en: (/** @type {{ effect: string }} */ { effect }) => `${effect} per level`,
     de: (/** @type {{ effect: string }} */ { effect }) => `${effect} pro Stufe`,

@@ -119,7 +119,7 @@ export const machines = [
       <ellipse cx="12" cy="9" rx="7" ry="2.3" fill="${duckColour('red')}"/>
       <path d="M8 9.3 Q10.5 7.6 13 9 Q15 10.2 16.5 8.6" stroke="${duckColour('blue')}" stroke-width="1.3"/>
       <path d="M14 9 L19 2.5"/>`,
-    text: { en: 'Mixes paint from raw supplies.', de: 'Mischt Farben aus Rohstoffen.' },
+    text: { en: 'Mixes paint from raw supplies, the scarcest first.', de: 'Mischt Farben aus Rohstoffen, das Knappste zuerst.' },
     cost: { money: 40, growth: 1.2 },
     card: 'machines',
     reveal: s => s.requisitions.includes('workshop'),
@@ -131,7 +131,7 @@ export const machines = [
     icon: `<path d="M11 10.5 V21 M5 21.2 H19"/><circle cx="11" cy="10.5" r="7" stroke-width="3.6"/><circle cx="11" cy="10.5" r="7" stroke="#C08552" stroke-width="1.8"/>
       <path d="M11 4.5 V16.5 M5 10.5 H17 M6.8 6.3 L15.2 14.7 M15.2 6.3 L6.8 14.7" stroke-width="1"/>
       <circle cx="11" cy="10.5" r="1.4" fill="#C08552"/><ellipse cx="19.5" cy="16.5" rx="2" ry="3" fill="#F6F1E4"/>`,
-    text: { en: 'Spins, weaves and felts raw wool.', de: 'Spinnt, webt und filzt Rohwolle.' },
+    text: { en: 'Spins, weaves and felts raw wool, the scarcest first.', de: 'Spinnt, webt und filzt Rohwolle, das Knappste zuerst.' },
     cost: { money: 60, growth: 1.2 },
     card: 'machines',
     reveal: s => s.requisitions.includes('workshop'),
@@ -145,7 +145,7 @@ export const machines = [
       <path d="M8.5 21 V15.5 Q8.5 11.8 12 11.8 Q15.5 11.8 15.5 15.5 V21 Z" fill="#2B1E1A"/>
       <path d="M12 20.6 Q9.6 18.8 11 16.2 Q11.6 17.6 12.4 17.1 Q12 15 13.6 14 Q13.8 16.6 14.6 17.6 Q15 19.8 12 20.6 Z" fill="#FF9F1C" stroke="none"/>
       <path d="M4 21 H20"/>`,
-    text: { en: 'Melts glass and presses card.', de: 'Schmilzt Glas und presst Karton.' },
+    text: { en: 'Melts glass and presses card, the scarcest first.', de: 'Schmilzt Glas und presst Karton, das Knappste zuerst.' },
     cost: { money: 40, growth: 1.2 },
     card: 'machines',
     reveal: s => s.requisitions.includes('workshop'),
@@ -157,7 +157,7 @@ export const machines = [
     icon: `<path d="M3 9 H18 V12 H16 Q14 12.6 13.6 15 H15.5 V18.5 H8.5 V15 H10.4 Q10 12.6 7 12 Q4.5 11.6 3 9 Z" fill="#6B717B"/>
       <path d="M8 10.5 H16.5" stroke="#9AA1AB" stroke-width="1"/><rect x="6" y="18.5" width="12" height="2.5" rx=".8" fill="#4A4D55"/>
       <path d="M19.5 6.5 L21 5 M20.5 8.5 H22.3 M17.8 5 L18.2 3" stroke="#FF9F1C" stroke-width="1.3"/>`,
-    text: { en: 'Draws wire and beats gold leaf.', de: 'Zieht Draht und schlägt Blattgold.' },
+    text: { en: 'Draws wire and beats gold leaf, the scarcest first.', de: 'Zieht Draht und schlägt Blattgold, das Knappste zuerst.' },
     cost: { money: 300, growth: 1.2 },
     card: 'machines',
     reveal: s => s.requisitions.includes('workshop'),

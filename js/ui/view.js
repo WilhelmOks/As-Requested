@@ -855,10 +855,11 @@ export function createView(state, hooks, folding) {
       // A machine that makes or crafts counts its runs, each of which may yield several; the others
       // count the ducks they work on.
       const runs = machine.output.job === 'make' || machine.output.job === 'craft';
+      const unit = tr(runs ? text.runsPerSecond : text.ducksPerSecond);
       const each = stat(state, machine.output.stat);
-      parts.push(tr(runs ? text.runsEach : text.outputEach, { rate: each }));
-      if (owned) parts.push(isRunning(state, machine) ? tr(runs ? text.runsTotal : text.outputTotal, { rate: each * owned }) : tr(text.machineOff));
-      if (machine.output.job === 'make') parts.push(tr(text.makesLeast));
+      if (!owned) parts.push(tr(text.rateEach, { each, unit }));
+      else if (!isRunning(state, machine)) parts.push(tr(text.rateOff, { each, unit }));
+      else parts.push(tr(text.rateTotal, { total: each * owned, each, unit }));
     }
     if (machine.effect) parts.push(tr(text.perLevel, { effect: effectLine(machine.effect) }));
     return parts.join(' · ');
