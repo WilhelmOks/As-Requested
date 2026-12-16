@@ -74,7 +74,9 @@ button, label, input { touch-action: manipulation; }
   position: relative;
   max-width: var(--page-width);
   margin: 0 auto;
-  padding: 22px 86px 20px 24px;
+  /* Its sides, like those of everything else running to the screen's edges, keep clear of what
+     the screen's own shape takes there, such as a notch in landscape. */
+  padding: 22px calc(86px + env(safe-area-inset-right)) 20px calc(24px + env(safe-area-inset-left));
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
@@ -143,7 +145,7 @@ button, label, input { touch-action: manipulation; }
   min-height: 100vh;
   display: grid;
   place-items: center;
-  padding: 48px 24px;
+  padding: 48px calc(24px + env(safe-area-inset-right)) 48px calc(24px + env(safe-area-inset-left));
   background: var(--masthead);
   color: #D4D6DC;
 }
@@ -213,7 +215,7 @@ button, label, input { touch-action: manipulation; }
   --column-min-width: 340px;
   max-width: var(--page-width);
   margin: 24px auto 40px;
-  padding: 0 24px;
+  padding: 0 calc(24px + env(safe-area-inset-right)) 0 calc(24px + env(safe-area-inset-left));
   display: grid;
   grid-template-columns: minmax(340px, 1.15fr) minmax(300px, 1fr) minmax(300px, 1fr);
   gap: 20px;
@@ -863,7 +865,7 @@ button, label, input { touch-action: manipulation; }
 .footer {
   max-width: var(--page-width);
   margin: 0 auto 40px;
-  padding: 0 24px;
+  padding: 0 calc(24px + env(safe-area-inset-right)) 0 calc(24px + env(safe-area-inset-left));
   font-size: 13px;
   font-weight: 600;
   color: var(--warn);
@@ -881,7 +883,7 @@ button, label, input { touch-action: manipulation; }
   align-items: center;
   gap: 12px;
   width: max-content;
-  max-width: calc(100vw - 32px);
+  max-width: calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right));
   padding: 8px 8px 8px 16px;
   border-radius: 999px;
   background: var(--ink);
@@ -912,7 +914,7 @@ button, label, input { touch-action: manipulation; }
 .settings-open {
   position: absolute;
   top: 18px;
-  right: 24px;
+  right: calc(24px + env(safe-area-inset-right));
   display: grid;
   place-items: center;
   width: 38px;
@@ -1019,7 +1021,7 @@ button, label, input { touch-action: manipulation; }
 .dev-badge {
   position: absolute;
   top: 6px;
-  left: 24px;
+  left: calc(24px + env(safe-area-inset-left));
   font-size: 10px;
   font-weight: 800;
   letter-spacing: .12em;
@@ -1059,7 +1061,7 @@ button, label, input { touch-action: manipulation; }
     justify-content: flex-end;
     align-items: baseline;
     gap: 10px;
-    padding: 5px 14px;
+    padding: 5px calc(14px + env(safe-area-inset-right)) 5px calc(14px + env(safe-area-inset-left));
     background: var(--masthead);
     border-bottom: 2px solid var(--duck);
     color: #fff;
@@ -1087,7 +1089,7 @@ button, label, input { touch-action: manipulation; }
     z-index: 20;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    padding-bottom: env(safe-area-inset-bottom);
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
     background: var(--masthead);
     border-top: 3px solid var(--duck);
   }
@@ -1107,9 +1109,9 @@ button, label, input { touch-action: manipulation; }
 
   .masthead-inner { flex-direction: column; align-items: flex-start; }
   .tally { align-items: flex-start; text-align: left; }
-  .board { grid-template-columns: 1fr; padding: 0 14px; gap: 14px; }
+  .board { grid-template-columns: 1fr; padding: 0 calc(14px + env(safe-area-inset-right)) 0 calc(14px + env(safe-area-inset-left)); gap: 14px; }
   .column, .column:last-child { grid-template-columns: 1fr; gap: 14px; }
-  .footer { padding: 0 14px; }
+  .footer { padding: 0 calc(14px + env(safe-area-inset-right)) 0 calc(14px + env(safe-area-inset-left)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
