@@ -7,9 +7,11 @@
 //                Research finds patterns cheapest first. The costs climb faster than the
 //                premiums do, so that finds stay as far apart as income grows; climbing as slowly,
 //                each find would pay for the next ever sooner.
-// recipe       — the materials (see materials.js) crafting it takes, and how many one go makes.
-//                A duck wearing an option takes one of it from the storeroom; the plain options
-//                have no recipe and take nothing.
+// recipe       — hats and accessories: the materials (see materials.js) crafting it takes, and
+//                how many one go makes. A duck wearing one takes one of it from the storeroom.
+// paint        — colours: the paint (see materials.js) a duck of it is coated with, one coat a
+//                duck, straight from the paint on hand. The plain options have neither, and take
+//                nothing.
 //
 // A model is built from solids (see ui/solid.js) in the duck's own space: +x where the beak
 // points, +y the duck's left, +z up. Everything is placed against the duck, which the renderer
@@ -42,7 +44,8 @@ import { add, cross, dir, dot, length, scale, sub, turn, unit } from '../vec3.js
  * @property {import('../lang.js').Localized} name
  * @property {number} premium
  * @property {number} researchCost
- * @property {import('./materials.js').Recipe | null} recipe
+ * @property {import('./materials.js').Recipe | null} recipe  null for what is not crafted
+ * @property {string} [paint]  colour options: the material a duck of it is coated with
  * @property {string} [body]   colour options: the vinyl's colour
  * @property {string} [shade]  colour options: its deeper tone, for the side in shadow
  * @property {(duck: DuckAnchor) => Solid[]} [model]  hats and accessories: their solids
@@ -54,7 +57,7 @@ import { add, cross, dir, dot, length, scale, sub, turn, unit } from '../vec3.js
  * @property {import('../lang.js').Localized} label
  * @property {boolean} optional  whether a duck may have none of this kind
  * @property {import('../lang.js').Localized | null} noneLabel  name of "none", for optional kinds
- * @property {import('../lang.js').Localized} stocked  what one of an option is called in the storeroom, from its `name`
+ * @property {import('../lang.js').Localized | null} stocked  what one of a crafted option is called in the storeroom, from its `name`; null for a kind nothing of is crafted
  * @property {'duck' | 'head'} iconFrame  what a picker button shows: the whole duck, or its head and the option
  * @property {StyleOption[]} options  the first option of a non-optional kind is the plain default
  */
@@ -72,12 +75,12 @@ const WHITE = { base: '#FFFFFF', light: '#FFFFFF', dark: '#B4B8C6' };
 /** @type {StyleOption[]} */
 const colours = [
   { id: 'yellow', name: { en: 'Classic yellow', de: 'Klassisch gelb' }, premium: 0, researchCost: 0, recipe: null, body: '#FFD23F', shade: '#F2B705' },
-  { id: 'red', name: { en: 'Cherry red', de: 'Kirschrot' }, premium: 1.5, researchCost: 20, recipe: { uses: { 'red-paint': 1 }, makes: 5 }, body: '#FF6B6B', shade: '#E04848' },
-  { id: 'blue', name: { en: 'Sky blue', de: 'Himmelblau' }, premium: 3.5, researchCost: 70, recipe: { uses: { 'blue-paint': 1 }, makes: 5 }, body: '#5DB8FF', shade: '#2F93E6' },
-  { id: 'mint', name: { en: 'Mint', de: 'Mintgrün' }, premium: 8, researchCost: 100, recipe: { uses: { 'mint-paint': 1 }, makes: 5 }, body: '#62D9A6', shade: '#2FB67F' },
-  { id: 'lavender', name: { en: 'Lavender', de: 'Lavendel' }, premium: 18, researchCost: 750, recipe: { uses: { 'lavender-paint': 1 }, makes: 5 }, body: '#B9A0FF', shade: '#9275F2' },
-  { id: 'midnight', name: { en: 'Midnight', de: 'Mitternachtsblau' }, premium: 42, researchCost: 2600, recipe: { uses: { 'midnight-paint': 1 }, makes: 5 }, body: '#41466A', shade: '#2B2F4D' },
-  { id: 'gold', name: { en: 'Solid gold', de: 'Massives Gold' }, premium: 96, researchCost: 13000, recipe: { uses: { 'gold-paint': 1 }, makes: 5 }, body: '#E6B23C', shade: '#B5821F' },
+  { id: 'red', name: { en: 'Cherry red', de: 'Kirschrot' }, premium: 1.5, researchCost: 20, recipe: null, paint: 'red-paint', body: '#FF6B6B', shade: '#E04848' },
+  { id: 'blue', name: { en: 'Sky blue', de: 'Himmelblau' }, premium: 3.5, researchCost: 70, recipe: null, paint: 'blue-paint', body: '#5DB8FF', shade: '#2F93E6' },
+  { id: 'mint', name: { en: 'Mint', de: 'Mintgrün' }, premium: 8, researchCost: 100, recipe: null, paint: 'mint-paint', body: '#62D9A6', shade: '#2FB67F' },
+  { id: 'lavender', name: { en: 'Lavender', de: 'Lavendel' }, premium: 18, researchCost: 750, recipe: null, paint: 'lavender-paint', body: '#B9A0FF', shade: '#9275F2' },
+  { id: 'midnight', name: { en: 'Midnight', de: 'Mitternachtsblau' }, premium: 42, researchCost: 2600, recipe: null, paint: 'midnight-paint', body: '#41466A', shade: '#2B2F4D' },
+  { id: 'gold', name: { en: 'Solid gold', de: 'Massives Gold' }, premium: 96, researchCost: 13000, recipe: null, paint: 'gold-paint', body: '#E6B23C', shade: '#B5821F' },
 ];
 
 /** @type {StyleOption[]} */
@@ -366,7 +369,7 @@ function shadowRound(duck, at, facing, width) {
 export const styleKinds = [
   {
     id: 'colour', label: { en: 'Colour', de: 'Farbe' }, optional: false, noneLabel: null,
-    stocked: { en: ({ name }) => `${name} coat`, de: ({ name }) => `Anstrich ${name}` },
+    stocked: null,
     iconFrame: 'duck', options: colours,
   },
   {

@@ -87,7 +87,3 @@ export function kindOf(option) {
   return kind;
 }
 
-/** The options of a style a duck takes from the storeroom. @param {DuckStyle} style */
-export function itemsOf(style) {
-  return optionsOf(style).filter(isItem);
-}

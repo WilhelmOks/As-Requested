@@ -9,6 +9,10 @@ import { openRequisitions, pressesIdle, visibleMachines } from '../js/game/deriv
 import { VINYL } from '../js/data/supplies.js';
 import { advance } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
+import { plainStyle } from '../js/game/style.js';
+
+/** A kind's plain choice. @param {string} kindId */
+const plainStyleOf = kindId => plainStyle()[kindId];
 
 const makers = machines.filter(m => m.output?.job === 'make');
 /** @param {string} family */
@@ -18,9 +22,9 @@ const makerOf = family => {
   return maker;
 };
 
-/** The found pattern options crafted from a material, cheapest to find first. @param {string} materialId */
+/** The pattern options painted with or crafted from a material, cheapest to find first. @param {string} materialId */
 const patternsFrom = materialId => styleKinds.flatMap(kind => kind.options)
-  .filter(option => option.recipe && Object.hasOwn(option.recipe.uses, materialId))
+  .filter(option => option.paint === materialId || Object.hasOwn(option.recipe?.uses ?? {}, materialId))
   .sort((a, b) => a.researchCost - b.researchCost);
 
 /** A family with at least two materials that patterns are crafted from, and those two. */
@@ -131,19 +135,21 @@ test('without raw supplies a material machine waits and says so; the standing or
 });
 
 test('the chain runs by itself: presses mould, a material machine makes, a crafting machine crafts, a styling machine dresses', () => {
-  const colour = styleKinds.find(kind => kind.id === 'colour')?.options.find(o => o.recipe);
-  assert.ok(colour?.recipe);
-  const [materialId] = Object.keys(colour.recipe.uses);
-  const material = materials.find(m => m.id === materialId);
-  assert.ok(material);
-  const state = workshopWith([colour.id]);
+  const colour = styleKinds.find(kind => kind.id === 'colour')?.options.find(o => o.paint);
+  const hat = styleKinds.find(kind => kind.id === 'hat')?.options.find(o => o.recipe);
+  assert.ok(colour?.paint && hat?.recipe);
+  const used = [colour.paint, ...Object.keys(hat.recipe.uses)].map(id => materials.find(m => m.id === id));
+  const state = workshopWith([colour.id, hat.id]);
   state.requisitions.push('standing-order', 'supply-order');
   state.funds = 1000;
-  state.owned = { press: 2, crafter: 1, stylist: 1, [makerOf(material.family).id]: 1 };
+  state.owned = { press: 2, crafter: 1, stylist: 1 };
+  for (const material of used) state.owned[makerOf(material.family).id] = 1;
   advance(state, 120);
 
-  assert.ok(state.stockStyled.length > 0, 'no duck was dressed');
-  assert.ok(state.stockStyled.every(duck => duck.style.colour === colour.id));
+  assert.ok(state.stockStyled.some(duck => duck.style.colour === colour.id), 'no duck was painted with paint made by a machine');
+  assert.ok(state.stockStyled.some(duck => duck.style.hat === hat.id), 'no duck got a hat crafted from a made material');
+  assert.ok(state.stockStyled.every(duck => [colour.id, plainStyleOf('colour')].includes(duck.style.colour)
+    && [hat.id, null].includes(duck.style.hat) && duck.style.accessory === null), 'a duck wears what was never made');
   assert.equal(state.stockPlain + state.stockStyled.length, state.ducksMade, 'a duck was lost or made twice');
   assert.equal(state.styledMade, 0, 'nothing was styled by hand');
 });

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createState } from '../js/game/state.js';
 import { advance } from '../js/game/sim.js';
 import { shipDuck } from '../js/game/actions.js';
-import { loadGame, saveGame, SAVE_KEY, UNREADABLE_KEY } from '../js/game/save.js';
+import { loadGame, saveGame, SAVE_FORMAT, SAVE_KEY, UNREADABLE_KEY } from '../js/game/save.js';
 import { hasBegun, shopStock } from '../js/game/derived.js';
 import { plainStyle } from '../js/game/style.js';
 import { styleKinds } from '../js/data/styles.js';
@@ -58,7 +58,7 @@ test('a save from before a supply existed loads with that supply at its starting
   const storage = memoryStorage();
   const old = createState();
   old.supplies = { vinyl: 7 };
-  storage.setItem(SAVE_KEY, JSON.stringify({ format: 1, state: old }));
+  storage.setItem(SAVE_KEY, JSON.stringify({ format: SAVE_FORMAT, state: old }));
   const loaded = loadGame(storage).state;
   assert.equal(loaded.supplies.vinyl, 7);
   for (const id of Object.keys(createState().supplies).filter(id => id !== 'vinyl')) {
@@ -80,7 +80,7 @@ test('a save naming a pattern or material taken out of the game loads without it
     stockStyled: [{ style: { ...plain, colour: 'retired' } }, { style: { ...plain, colour: 'retired', hat } }],
     log: [{ time: 0, id: 'pattern-found', params: { option: 'retired' } }, { time: 0, id: 'pattern-found', params: { option: hat } }],
   };
-  storage.setItem(SAVE_KEY, JSON.stringify({ format: 1, state: old }));
+  storage.setItem(SAVE_KEY, JSON.stringify({ format: SAVE_FORMAT, state: old }));
   const loaded = loadGame(storage).state;
   assert.deepEqual(loaded.patterns, [hat]);
   assert.deepEqual(loaded.storeroom, { [hat]: 2 });
@@ -94,7 +94,7 @@ test('a save naming a pattern or material taken out of the game loads without it
 
 test('a field the game no longer has is dropped on load', () => {
   const storage = memoryStorage();
-  storage.setItem(SAVE_KEY, JSON.stringify({ format: 1, state: { ...createState(), retired: 3 } }));
+  storage.setItem(SAVE_KEY, JSON.stringify({ format: SAVE_FORMAT, state: { ...createState(), retired: 3 } }));
   assert.equal(Object.hasOwn(loadGame(storage).state, 'retired'), false);
 });
 
@@ -102,6 +102,26 @@ test('a save from before a field existed loads with that field at its default', 
   const storage = memoryStorage();
   const old = createState();
   delete old.styledMade;
-  storage.setItem(SAVE_KEY, JSON.stringify({ format: 1, state: old }));
+  storage.setItem(SAVE_KEY, JSON.stringify({ format: SAVE_FORMAT, state: old }));
   assert.equal(loadGame(storage).state.styledMade, 0);
+});
+
+test('a save from when paint was crafted into coats keeps every coat: its tins and the coats in the storeroom become paint on hand', () => {
+  const storage = memoryStorage();
+  const [red, blue] = styleKinds.find(kind => kind.id === 'colour').options.filter(option => option.paint);
+  const hat = styleKinds.find(kind => kind.id === 'hat').options.find(option => option.recipe);
+  const old = {
+    ...createState(),
+    patterns: [red.id, blue.id, hat.id],
+    materials: { [red.paint]: 2 },
+    storeroom: { [red.id]: 3, [blue.id]: 4, [hat.id]: 1 },
+    craftedAt: { [red.id]: 5, [hat.id]: 6 },
+  };
+  storage.setItem(SAVE_KEY, JSON.stringify({ format: 1, state: old }));
+  const loaded = loadGame(storage).state;
+  const crafted = 5; // coats a tin made
+  assert.equal(loaded.materials[red.paint], 2 * crafted + 3);
+  assert.equal(loaded.materials[blue.paint], 4);
+  assert.deepEqual(loaded.storeroom, { [hat.id]: 1 });
+  assert.deepEqual(loaded.craftedAt, { [hat.id]: 6 });
 });

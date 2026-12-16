@@ -1,11 +1,11 @@
 ---
 name: dressing-picks-on-hand
-description: A machine that dresses ducks picks only among extras in the storeroom, and goes plain only when there are none; idle cycles, plain as an equal choice, and switching modes on research all lost
+description: A machine that dresses ducks picks only among extras on hand, and goes plain only when there are none; idle cycles, plain as an equal choice, and switching modes on research all lost
 metadata:
   type: project
 ---
 
-A machine that dresses ducks chooses, for each kind, only among the extras in the storeroom, and
+A machine that dresses ducks chooses, for each kind, only among the extras on hand to wear, and
 takes the plain choice — no extra, or the plain colour — only when there is none of those. So it
 never waits on an extra it picked; with nothing on hand at all it leaves the duck plain and waits.
 How it chooses among them is its mode, set in the machine's picker; the research upgrade opens the

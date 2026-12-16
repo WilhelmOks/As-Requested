@@ -1,8 +1,9 @@
-// What paint, hats and accessories are crafted from (see each style option's `recipe`). Each
-// can be bought ready-made, one at a time, or once the workshop is set up made from raw supplies
-// (see supplies.js) by its own `made` recipe, for less. Paint is mixed the way real pigments
-// are made: reds and yellows from iron, blues and greens from copper, white from lime. Each
-// belongs to a `family`, and the machine that makes that family (see machines.js) makes it.
+// What hats and accessories are crafted from (see each style option's `recipe`), and the paint a
+// duck is coated with (its `paint`), counted in coats, one to a duck. Each can be bought
+// ready-made, one at a time, or once the workshop is set up made from raw supplies (see
+// supplies.js) by its own `made` recipe, for less. Paint is mixed the way real pigments are made:
+// reds and yellows from iron, blues and greens from copper, white from lime. Each belongs to a
+// `family`, and the machine that makes that family (see machines.js) makes it.
 
 import { duckColour, sparkle, tube } from './icon-parts.js';
 
@@ -53,12 +54,12 @@ function paintTin(colourId) {
 
 /** @type {Material[]} */
 export const materials = [
-  { id: 'red-paint', family: 'paint', name: { en: 'Cherry red', de: 'Kirschrot' }, card: 'paints', price: 3, made: { uses: { metal: 2 }, makes: 1 }, icon: paintTin('red') },
-  { id: 'blue-paint', family: 'paint', name: { en: 'Sky blue', de: 'Himmelblau' }, card: 'paints', price: 4, made: { uses: { copper: 1, sand: 1, limestone: 1 }, makes: 1 }, icon: paintTin('blue') },
-  { id: 'mint-paint', family: 'paint', name: { en: 'Mint', de: 'Mintgrün' }, card: 'paints', price: 5, made: { uses: { copper: 1, limestone: 3 }, makes: 1 }, icon: paintTin('mint') },
-  { id: 'lavender-paint', family: 'paint', name: { en: 'Lavender', de: 'Lavendel' }, card: 'paints', price: 8, made: { uses: { metal: 1, copper: 1, limestone: 3 }, makes: 1 }, icon: paintTin('lavender') },
-  { id: 'midnight-paint', family: 'paint', name: { en: 'Midnight', de: 'Mitternachtsblau' }, card: 'paints', price: 11, made: { uses: { metal: 3, copper: 2 }, makes: 1 }, icon: paintTin('midnight') },
-  { id: 'gold-paint', family: 'paint', name: { en: 'Gold', de: 'Gold' }, card: 'paints', price: 20, made: { uses: { copper: 6, metal: 2 }, makes: 1 }, icon: paintTin('gold') },
+  { id: 'red-paint', family: 'paint', name: { en: 'Cherry red', de: 'Kirschrot' }, card: 'paints', price: 0.6, made: { uses: { metal: 2 }, makes: 5 }, icon: paintTin('red') },
+  { id: 'blue-paint', family: 'paint', name: { en: 'Sky blue', de: 'Himmelblau' }, card: 'paints', price: 0.8, made: { uses: { copper: 1, sand: 1, limestone: 1 }, makes: 5 }, icon: paintTin('blue') },
+  { id: 'mint-paint', family: 'paint', name: { en: 'Mint', de: 'Mintgrün' }, card: 'paints', price: 1, made: { uses: { copper: 1, limestone: 3 }, makes: 5 }, icon: paintTin('mint') },
+  { id: 'lavender-paint', family: 'paint', name: { en: 'Lavender', de: 'Lavendel' }, card: 'paints', price: 1.6, made: { uses: { metal: 1, copper: 1, limestone: 3 }, makes: 5 }, icon: paintTin('lavender') },
+  { id: 'midnight-paint', family: 'paint', name: { en: 'Midnight', de: 'Mitternachtsblau' }, card: 'paints', price: 2.2, made: { uses: { metal: 3, copper: 2 }, makes: 5 }, icon: paintTin('midnight') },
+  { id: 'gold-paint', family: 'paint', name: { en: 'Gold', de: 'Gold' }, card: 'paints', price: 4, made: { uses: { copper: 6, metal: 2 }, makes: 5 }, icon: paintTin('gold') },
   { id: 'card', family: 'glass-paper', name: { en: 'Card', de: 'Karton' }, card: 'materials', price: 2, made: { uses: { paper: 3 }, makes: 1 },
     icon: slab(10.5, 2.5, '#DDB47C', '#C39558') },
   { id: 'yarn', family: 'fibre', name: { en: 'Yarn', de: 'Garn' }, card: 'materials', price: 1.5, made: { uses: { 'raw-wool': 2 }, makes: 1 },

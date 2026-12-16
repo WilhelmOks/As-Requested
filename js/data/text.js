@@ -49,6 +49,10 @@ export const text = {
     en: (/** @type {{ item: string }} */ { item }) => `${item} · craft more above`,
     de: (/** @type {{ item: string }} */ { item }) => `${item} · oben nachbasteln`,
   },
+  restockMaterial: {
+    en: (/** @type {{ item: string, card: string }} */ { item, card }) => `${item} · more under ${card}`,
+    de: (/** @type {{ item: string, card: string }} */ { item, card }) => `${item} · Nachschub unter ${card}`,
+  },
   benchNeeds: {
     en: (/** @type {{ list: string }} */ { list }) => `Each duck takes ${list}`,
     de: (/** @type {{ list: string }} */ { list }) => `Jede Ente braucht ${list}`,
@@ -60,6 +64,10 @@ export const text = {
   inStoreroom: {
     en: (/** @type {{ n: number }} */ { n }) => `${count(n)} in the storeroom`,
     de: (/** @type {{ n: number }} */ { n }) => `${count(n)} im Lager`,
+  },
+  paintOnHand: {
+    en: (/** @type {{ n: number }} */ { n }) => `paint for ${count(n)}`,
+    de: (/** @type {{ n: number }} */ { n }) => `Farbe für ${count(n)}`,
   },
   craftGo: {
     en: (/** @type {{ n: number }} */ { n }) => `Craft ${count(n)}`,
@@ -118,7 +126,7 @@ export const text = {
   waitsSupplies: { en: 'waiting for raw supplies', de: 'wartet auf Rohstoffe' },
   waitsMaterials: { en: 'waiting for materials', de: 'wartet auf Materialien' },
   waitsDucks: { en: 'waiting for ducks', de: 'wartet auf Enten' },
-  waitsItems: { en: 'not enough in the storeroom', de: 'nicht genug im Lager' },
+  waitsItems: { en: 'waiting for paint, hats or accessories', de: 'wartet auf Farbe, Hüte oder Accessoires' },
   machineOff: { en: 'switched off', de: 'ausgeschaltet' },
   makeGo: {
     en: (/** @type {{ n: number }} */ { n }) => `Make ${count(n)}`,

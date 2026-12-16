@@ -80,7 +80,7 @@ function itemById(kindId, optionId) {
 }
 
 /**
- * Crafts one go of a found paint, hat or accessory from the materials its recipe uses, into the
+ * Crafts one go of a found hat or accessory from the materials its recipe uses, into the
  * storeroom.
  * @param {GameState} state @param {string} kindId @param {string} optionId
  * @param {boolean} [free]  use no materials

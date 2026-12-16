@@ -5,7 +5,8 @@ import { createState } from '../js/game/state.js';
 import { advance, dressByMachine } from '../js/game/sim.js';
 import { buyMachine, buyRequisition, chooseMachineMode, sellMachine } from '../js/game/actions.js';
 import {
-  isRunning, level, machineById, machineCost, machineMode, machineRate, openModes, openRequisitions, resaleValue, stat,
+  isRunning, level, machineById, machineCost, machineMode, machineRate, needOnHand, openModes, openRequisitions, resaleValue,
+  stat, wornNeed,
 } from '../js/game/derived.js';
 import { isItem, plainStyle } from '../js/game/style.js';
 import { styleKinds } from '../js/data/styles.js';
@@ -27,15 +28,28 @@ function workshop() {
   return state;
 }
 
-/** The first found option of a kind taken from the storeroom, with some of it there. */
+/** The options of a kind a duck takes something to wear, catalog order. */
+const wornOf = kindId => styleKinds.find(k => k.id === kindId).options.filter(option => wornNeed(option));
+
+/** Puts on hand what wearing an option takes, to dress the given number of ducks. */
+function putOnHand(state, option, count) {
+  const need = wornNeed(option);
+  if ('material' in need) state.materials[need.material.id] = count * need.n;
+  else state.storeroom[option.id] = count * need.n;
+}
+
+/** How many ducks what is on hand would dress in an option. */
+const wearable = (state, option) => needOnHand(state, wornNeed(option)) / wornNeed(option).n;
+
+/** The first option of a kind a duck takes something to wear, found and with enough on hand for the given number of ducks. */
 function stock(state, kindId, count) {
-  const option = styleKinds.find(k => k.id === kindId).options.find(isItem);
+  const option = wornOf(kindId)[0];
   state.patterns.push(option.id);
-  state.storeroom[option.id] = count;
+  putOnHand(state, option, count);
   return option;
 }
 
-test('a styling machine dresses plain ducks from the shop in what the storeroom holds, and uses it', () => {
+test('a styling machine dresses plain ducks from the shop in the paint and items on hand, and uses them', () => {
   const state = workshop();
   for (let i = 0; i < 4; i++) buyMachine(state, styler.id, true);
   const hat = stock(state, 'hat', 30);
@@ -52,15 +66,15 @@ test('a styling machine dresses plain ducks from the shop in what the storeroom 
   const wearing = id => state.stockStyled.filter(duck => Object.values(duck.style).includes(id)).length;
   assert.equal(wearing(hat.id), 30, 'every hat went on a duck');
   assert.equal(wearing(colour.id), 30, 'every coat went on a duck');
-  assert.equal(state.storeroom[hat.id], 0);
-  assert.equal(state.storeroom[colour.id], 0);
+  assert.equal(wearable(state, hat), 0);
+  assert.equal(wearable(state, colour), 0);
   assert.equal(state.styledMade, 0, 'a machine does not style by hand');
 });
 
 test('a crafting machine crafts the found items there are fewest of into the storeroom, until the materials run out', () => {
   const state = workshop();
   buyMachine(state, crafter.id, true);
-  const [full, empty] = styleKinds.find(k => k.id === 'colour').options.filter(isItem);
+  const [full, empty] = styleKinds.find(k => k.id === 'hat').options.filter(isItem);
   state.patterns.push(full.id, empty.id);
   state.storeroom[full.id] = 10;
   const goes = 2;
@@ -86,36 +100,36 @@ test('set to the most lucrative, a crafting machine crafts of each kind only the
   state.funds = 1e6;
   assert.ok(buyRequisition(state, openRequisitions(state).find(r => r.flag === 'bestStyle').id));
   chooseMachineMode(state, crafter.id, 'best');
-  const [cheap, dear] = styleKinds.find(k => k.id === 'colour').options.filter(isItem);
-  const hat = styleKinds.find(k => k.id === 'hat').options.find(isItem);
-  state.patterns.push(cheap.id, dear.id, hat.id);
-  // Materials for two goes of the dearer colour, and one of each of the others.
-  for (const [option, goes] of [[cheap, 1], [dear, 2], [hat, 1]]) {
+  const [cheap, dear] = styleKinds.find(k => k.id === 'hat').options.filter(isItem);
+  const other = styleKinds.find(k => k.id === 'accessory').options.find(isItem);
+  state.patterns.push(cheap.id, dear.id, other.id);
+  // Materials for two goes of the dearer hat, and one of each of the others.
+  for (const [option, goes] of [[cheap, 1], [dear, 2], [other, 1]]) {
     for (const [id, n] of Object.entries(option.recipe.uses)) state.materials[id] = (state.materials[id] ?? 0) + n * goes;
   }
   const runs = (/** @type {number} */ n) => advance(state, n / stat(state, crafter.output.stat));
   runs(0.5); // half a run ahead, so rounding never decides whether a run is done
   runs(2);
   assert.equal(state.storeroom[dear.id], dear.recipe.makes);
-  assert.equal(state.storeroom[hat.id], hat.recipe.makes, 'the kinds did not take turns');
+  assert.equal(state.storeroom[other.id], other.recipe.makes, 'the kinds did not take turns');
   runs(1);
   assert.equal(state.storeroom[dear.id], 2 * dear.recipe.makes);
-  assert.equal(state.storeroom[cheap.id] ?? 0, 0, 'crafted a colour that adds less while it could craft a better one');
+  assert.equal(state.storeroom[cheap.id] ?? 0, 0, 'crafted a hat that adds less while it could craft a better one');
   runs(1);
   assert.equal(state.storeroom[cheap.id], cheap.recipe.makes, 'did not craft the best left once the better was out of materials');
 });
 
-test('with nothing in the storeroom a styling machine leaves the plain ducks as they are, crafts nothing, and says why', () => {
+test('with nothing to dress them in a styling machine leaves the plain ducks as they are, crafts nothing, and says why', () => {
   const state = workshop();
   buyMachine(state, styler.id, true);
-  const colour = styleKinds.find(k => k.id === 'colour').options.find(isItem);
-  state.patterns.push(colour.id);
-  state.materials = { ...colour.recipe.uses };
+  const hat = styleKinds.find(k => k.id === 'hat').options.find(isItem);
+  state.patterns.push(hat.id);
+  state.materials = { ...hat.recipe.uses };
   state.stockPlain = 10;
   const report = advance(state, 60);
   assert.equal(state.stockPlain, 10);
   assert.equal(state.stockStyled.length, 0);
-  assert.deepEqual(state.materials, colour.recipe.uses, 'a styling machine crafted');
+  assert.deepEqual(state.materials, hat.recipe.uses, 'a styling machine crafted');
   assert.equal(report.runs[styler.id].done, 0);
   assert.equal(report.runs[styler.id].short, 'items');
 });
@@ -157,36 +171,49 @@ test('with no plain duck in the shop a styling machine waits for the presses, an
   assert.equal(state.stockPlain + state.stockStyled.length, state.ducksMade, 'a duck was lost or made twice');
 });
 
-test('a styling machine takes from the storeroom what there is least of, or set to the most lucrative, what adds most; never plain while there is any', () => {
-  const state = createState();
-  const colours = styleKinds.find(k => k.id === 'colour').options.filter(isItem);
-  const [cheap, dear] = [colours[0], colours.find(o => o.premium > colours[0].premium)];
-  for (const option of [cheap, dear]) state.patterns.push(option.id);
-  state.storeroom = { [cheap.id]: 2, [dear.id]: 5 };
-  assert.equal(dressByMachine(state, 'scarcest').colour, cheap.id);
-  assert.equal(dressByMachine(state, 'best').colour, dear.id);
-  state.storeroom = { [cheap.id]: 5, [dear.id]: 2 };
-  assert.equal(dressByMachine(state, 'scarcest').colour, dear.id);
+test('a styling machine takes of each kind what there is least of on hand, or set to the most lucrative, what adds most; never plain while there is any', () => {
+  for (const kind of styleKinds) {
+    const worn = wornOf(kind.id);
+    const [cheap, dear] = [worn[0], worn.find(o => o.premium > worn[0].premium)];
+    const state = createState();
+    for (const option of [cheap, dear]) state.patterns.push(option.id);
+    /** Puts on hand enough to dress the given numbers of ducks in the cheaper and the dearer option. */
+    const have = (cheapCount, dearCount) => {
+      putOnHand(state, cheap, cheapCount);
+      putOnHand(state, dear, dearCount);
+    };
+    const picked = mode => dressByMachine(state, mode)[kind.id];
+    have(2, 5);
+    assert.equal(picked('scarcest'), cheap.id, kind.id);
+    assert.equal(picked('best'), dear.id, kind.id);
+    have(5, 2);
+    assert.equal(picked('scarcest'), dear.id, kind.id);
 
-  // As many of each: the one crafted longest ago goes first.
-  state.storeroom = { [cheap.id]: 3, [dear.id]: 3 };
-  state.craftedAt = { [cheap.id]: 20, [dear.id]: 10 };
-  assert.equal(dressByMachine(state, 'scarcest').colour, dear.id);
+    // As many of each: the one made or crafted longest ago goes first.
+    have(3, 3);
+    const when = (option, time) => {
+      if (option.paint) state.madeAt[option.paint] = time;
+      else state.craftedAt[option.id] = time;
+    };
+    when(cheap, 20);
+    when(dear, 10);
+    assert.equal(picked('scarcest'), dear.id, `${kind.id}: the one stocked last went first`);
 
-  state.storeroom = { [cheap.id]: 3, [dear.id]: 0 };
-  assert.equal(dressByMachine(state, 'best').colour, cheap.id, 'the best of what is left on hand');
-  state.storeroom = {};
-  assert.equal(dressByMachine(state, 'best').colour, plainStyle().colour);
+    have(3, 0);
+    assert.equal(picked('best'), cheap.id, `${kind.id}: not the best of what is left on hand`);
+    have(0, 0);
+    assert.equal(picked('best'), plainStyle()[kind.id], kind.id);
+  }
 });
 
 test('market research opens a styling machine\'s most lucrative mode, which then dresses every duck in the best on hand', () => {
   const state = workshop();
   buyMachine(state, styler.id, true);
-  const colours = styleKinds.find(k => k.id === 'colour').options.filter(isItem);
+  const colours = wornOf('colour');
   const [cheap, dear] = [colours[0], colours.find(o => o.premium > colours[0].premium)];
   for (const option of [cheap, dear]) {
     state.patterns.push(option.id);
-    state.storeroom[option.id] = 50;
+    putOnHand(state, option, 50);
   }
   const [first] = openModes(state, styler);
   assert.deepEqual(openModes(state, styler).map(mode => mode.id), [first.id], 'more than one mode before research');

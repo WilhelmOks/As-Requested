@@ -9,8 +9,32 @@ import { materials } from '../data/materials.js';
 export const SAVE_KEY = 'as-requested/save';
 /** Where a save that could not be read is kept, so a bug never costs anyone their progress. */
 export const UNREADABLE_KEY = `${SAVE_KEY}/unreadable`;
-/** Raised when the saved shape changes in a way old saves cannot simply be read as. */
-export const SAVE_FORMAT = 1;
+/** Raised when the saved shape changes in a way old saves cannot simply be read as; each older format gets an upgrade below. */
+export const SAVE_FORMAT = 2;
+
+/** How many coats one paint tin of format 1 put on ducks. */
+const COATS_PER_TIN = 5;
+
+/**
+ * What brings a save of each older format to the next one, applied to its saved state before it
+ * is read.
+ * @type {Record<number, (saved: Record<string, any>) => void>}
+ */
+const upgrades = {
+  // Format 1 counted paint in tins, crafted into coats in the storeroom; paint is now counted in
+  // coats and goes onto a duck straight from the paint on hand.
+  1: saved => {
+    const paints = saved.materials ?? {};
+    const coats = saved.storeroom ?? {};
+    for (const option of styleKinds.flatMap(kind => kind.options)) {
+      if (!option.paint) continue;
+      paints[option.paint] = (paints[option.paint] ?? 0) * COATS_PER_TIN + (coats[option.id] ?? 0);
+      delete coats[option.id];
+      delete saved.craftedAt?.[option.id];
+    }
+    saved.materials = paints;
+  },
+};
 
 /**
  * @typedef {Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>} SaveStorage
@@ -40,7 +64,10 @@ export function loadGame(storage) {
   if (raw === null) return { state: null, problem: null };
   try {
     const data = JSON.parse(raw);
-    if (data?.format !== SAVE_FORMAT) throw new Error(`unknown save format ${JSON.stringify(data?.format)}`);
+    if (!Number.isInteger(data?.format) || data.format < 1 || data.format > SAVE_FORMAT) {
+      throw new Error(`unknown save format ${JSON.stringify(data?.format)}`);
+    }
+    for (let format = data.format; format < SAVE_FORMAT; format++) upgrades[format](data.state);
     const state = createState();
     for (const [key, fresh] of Object.entries(state)) {
       if (!Object.hasOwn(data.state, key)) continue;

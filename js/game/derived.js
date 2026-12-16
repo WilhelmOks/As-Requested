@@ -6,7 +6,7 @@ import { requisitions } from '../data/requisitions.js';
 import { supplies, VINYL } from '../data/supplies.js';
 import { materials } from '../data/materials.js';
 import { styleKinds } from '../data/styles.js';
-import { catalogPlace, isItem, itemsOf, plainStyle, premiumOf } from './style.js';
+import { catalogPlace, isItem, optionsOf, plainStyle, premiumOf } from './style.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
 
@@ -215,8 +215,8 @@ export function canMake(state, material) {
 /** The materials some found pattern is crafted from, in catalog order. @param {GameState} state */
 export function materialsInUse(state) {
   const used = new Set(styleKinds.flatMap(kind => kind.options)
-    .filter(option => option.recipe && isKnown(state, option))
-    .flatMap(option => Object.keys(/** @type {Recipe} */ (option.recipe).uses)));
+    .filter(option => isKnown(state, option))
+    .flatMap(option => option.paint ? [option.paint] : Object.keys(option.recipe?.uses ?? {})));
   return materials.filter(material => used.has(material.id));
 }
 
@@ -284,7 +284,7 @@ export function nextMaterial(state, machine) {
 }
 
 /**
- * What a crafting machine crafts next, of the found paints, hats and accessories it has the
+ * What a crafting machine crafts next, of the found hats and accessories it has the
  * materials for: in its mode `scarcest`, the scarcest of them in the storeroom; in its mode `best`,
  * of each kind only the one adding the most, and of those the scarcest, so the kinds take turns.
  * @param {GameState} state @param {string} mode  the id of the machine's mode
@@ -299,13 +299,16 @@ export function nextItem(state, mode) {
 }
 
 /**
- * What a styling machine puts on a duck, of one kind, from the storeroom: in its mode `scarcest`,
- * what there is least of there; in its mode `best`, what adds the most; null with none of the kind there.
+ * What a styling machine puts on a duck, of one kind, from what is on hand: in its mode `scarcest`,
+ * what there is least of; in its mode `best`, what adds the most; null with none of the kind there.
  * @param {GameState} state @param {import('../data/styles.js').StyleKind} kind @param {string} mode  the id of the machine's mode
  */
 export function toWear(state, kind, mode) {
   checkStorageMode(mode);
-  const there = kind.options.filter(option => inStoreroom(state, option) >= 1);
+  const there = kind.options.filter(option => {
+    const need = wornNeed(option);
+    return need !== null && needOnHand(state, need) >= need.n;
+  });
   return mode === 'scarcest' ? scarcestStored(state, there) : mostLucrative(there);
 }
 
@@ -315,12 +318,14 @@ function checkStorageMode(mode) {
 }
 
 /**
- * Of some paints, hats and accessories, the one the storeroom holds fewest of; on a tie, the one
- * crafted longest ago.
+ * Of some colours, hats and accessories, the one there is least of on hand to wear; on a tie, the
+ * one made or crafted longest ago.
  * @param {GameState} state @param {import('../data/styles.js').StyleOption[]} options
  */
 function scarcestStored(state, options) {
-  return scarcest(options, option => inStoreroom(state, option), option => state.craftedAt[option.id]);
+  return scarcest(options,
+    option => needOnHand(state, /** @type {Need} */ (wornNeed(option))),
+    option => option.paint ? state.madeAt[option.paint] : state.craftedAt[option.id]);
 }
 
 /**
@@ -343,9 +348,10 @@ export function neededFrom(state, supply) {
   return madeFrom(supply).filter(material => inUse.includes(material));
 }
 
-/** What one of an option costs crafted from materials bought ready-made. @param {import('../data/styles.js').StyleOption} option */
-export function itemCost(option) {
-  if (!option.recipe) throw new Error(`"${option.id}" is not crafted, so it costs nothing to make.`);
+/** What wearing an option costs, from paint or materials bought ready-made. @param {import('../data/styles.js').StyleOption} option */
+export function wearCost(option) {
+  if (option.paint) return materialById(option.paint).price;
+  if (!option.recipe) throw new Error(`"${option.id}" is neither painted nor crafted, so it costs nothing to wear.`);
   const { uses, makes } = option.recipe;
   return Object.entries(uses).reduce((sum, [id, amount]) => sum + amount * materialById(id).price, 0) / makes;
 }
@@ -366,25 +372,50 @@ export function inStoreroom(state, option) {
 
 /**
  * @typedef {{ supply: import('../data/supplies.js').Supply, n: number }
+ *   | { material: Material, n: number }
  *   | { item: import('../data/styles.js').StyleOption, n: number }} Need
  */
 
 /**
- * What making one duck in a style takes: the vinyl it is moulded from, and from the storeroom one
- * of each paint, hat or accessory it wears.
+ * What making one duck in a style takes: the vinyl it is moulded from, and what wearing each of
+ * its options takes.
  * @param {import('./style.js').DuckStyle} style
  * @returns {Need[]}
  */
 export function duckNeeds(style) {
   return [
     { supply: supplyById(VINYL), n: tuning.vinylPerDuck },
-    ...itemsOf(style).map(item => ({ item, n: 1 })),
+    ...optionsOf(style).map(wornNeed).filter(need => need !== null),
   ];
+}
+
+/**
+ * What a duck wearing an option takes: a coat of its paint, or one of it from the storeroom; null
+ * for an option that takes nothing.
+ * @param {import('../data/styles.js').StyleOption} option
+ * @returns {Need | null}
+ */
+export function wornNeed(option) {
+  if (option.paint) return { material: materialById(option.paint), n: 1 };
+  if (isItem(option)) return { item: option, n: 1 };
+  return null;
 }
 
 /** How much of what a need names is on hand. @param {GameState} state @param {Need} need */
 export function needOnHand(state, need) {
-  return 'supply' in need ? state.supplies[need.supply.id] : inStoreroom(state, need.item);
+  if ('supply' in need) return state.supplies[need.supply.id];
+  if ('material' in need) return onHand(state, need.material);
+  return inStoreroom(state, need.item);
+}
+
+/**
+ * Takes what a need names out of its stock; its taker checks first that there is enough.
+ * @param {GameState} state @param {Need} need
+ */
+export function takeNeed(state, need) {
+  if ('supply' in need) state.supplies[need.supply.id] -= need.n;
+  else if ('material' in need) state.materials[need.material.id] -= need.n;
+  else state.storeroom[need.item.id] -= need.n;
 }
 
 /**

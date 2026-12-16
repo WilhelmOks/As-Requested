@@ -53,6 +53,9 @@ const income = stretchMeter(tuning.incomeSeconds);
  */
 const workloads = new Map();
 
+/** The title of each card a material can be offered in. @type {Record<import('../data/materials.js').Material['card'], import('../lang.js').Localized>} */
+const materialCardTitles = { paints: text.paintsTitle, materials: text.materialsTitle };
+
 /** What each thing a machine can run short of reads as in its status. @type {Record<import('../game/sim.js').Shortage, import('../lang.js').Localized>} */
 const shortageText = {
   vinyl: text.waitsVinyl, supplies: text.waitsSupplies, materials: text.waitsMaterials, ducks: text.waitsDucks, items: text.waitsItems,
@@ -494,12 +497,15 @@ export function createView(state, hooks, folding) {
       if (!blocker.supply.empty) throw new Error(`Supply "${blocker.supply.id}" stops a duck but has no text for running out.`);
       setText(el.shipLabel, tr(blocker.supply.empty));
       setText(el.shipPrice, tr(text.buyMore));
+    } else if ('material' in blocker) {
+      setText(el.shipLabel, tr(text.outOfStock));
+      setText(el.shipPrice, tr(text.restockMaterial, { item: tr(blocker.material.name), card: tr(materialCardTitles[blocker.material.card]) }));
     } else {
       setText(el.shipLabel, tr(text.outOfStock));
       setText(el.shipPrice, tr(text.restock, { item: stockedName(blocker.item) }));
     }
     setText(el.benchNote, tr(text.benchNeeds, { list: list(duckNeeds(state.bench).map(need => tr(text.amountHave, {
-      n: need.n, name: 'supply' in need ? tr(need.supply.name) : stockedName(need.item), have: needOnHand(state, need),
+      n: need.n, name: needName(need), have: needOnHand(state, need),
     }))) }));
   }
 
@@ -1106,7 +1112,16 @@ function buildPickers(container) {
 
 /** What one of an option is called in the storeroom. @param {import('../data/styles.js').StyleOption} option */
 function stockedName(option) {
-  return tr(kindOf(option).stocked, { name: tr(option.name) });
+  const stocked = kindOf(option).stocked;
+  if (!stocked) throw new Error(`"${option.id}" is of a kind nothing of is crafted, so it has no name in the storeroom.`);
+  return tr(stocked, { name: tr(option.name) });
+}
+
+/** What a need is called where the bench lists it. @param {import('../game/derived.js').Need} need */
+function needName(need) {
+  if ('supply' in need) return tr(need.supply.name);
+  if ('material' in need) return tr(need.material.name);
+  return stockedName(need.item);
 }
 
 /**
@@ -1139,6 +1154,7 @@ function soloLook(kind, option) {
 function optionTitle(state, kind, option) {
   if (!option) return noneLabel(kind);
   const parts = [tr(option.name)];
+  if (option.paint) parts.push(tr(text.paintOnHand, { n: onHand(state, materialById(option.paint)) }));
   if (isItem(option)) parts.push(tr(text.inStoreroom, { n: inStoreroom(state, option) }));
   if (option.premium) parts.push(tr(text.optionAdds, { premium: option.premium }));
   return parts.join(' · ');
