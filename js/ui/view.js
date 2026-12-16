@@ -15,7 +15,7 @@ import {
 import {
   batchPrice, boughtRequisitions, canMake, demand, duckNeeds, duckPrice, hasChoice, hasFlag, hasFor, inStoreroom, isKnown, isRunning, level,
   machineMode, openModes,
-  machineCost, materialById, materialsInUse, needOnHand, onHand, openRequisitions,
+  machineCost, materialBatchPrice, materialById, materialsInUse, needOnHand, onHand, openRequisitions,
   hasPresses, pressesIdle, reorders, resaleValue, shipBlocker, shopStock, stat,
   statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPatterns, visibleMachines,
 } from '../game/derived.js';
@@ -900,8 +900,8 @@ export function createView(state, hooks, folding) {
       if (!row) throw new Error(`Row for material "${material.id}" was not built.`);
       setText(/** @type {Element} */ (row.querySelector('[data-amount]')), count(onHand(state, material)));
       const [buy, make] = /** @type {HTMLButtonElement[]} */ ([...row.querySelectorAll('button')]);
-      setText(buy, tr(text.buyBatch, { n: 1, price: material.price }));
-      setDisabled(buy, state.funds < material.price);
+      setText(buy, tr(text.buyBatch, { n: material.batchSize, price: materialBatchPrice(material) }));
+      setDisabled(buy, state.funds < materialBatchPrice(material));
       // The recipe is a line of its own rather than part of the button: a list of any length wraps
       // there, where in a button it would push the card wider.
       const recipe = /** @type {HTMLElement} */ (row.querySelector('[data-recipe]'));

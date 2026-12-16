@@ -8,7 +8,7 @@ import {
 } from '../js/game/actions.js';
 import {
   batchPrice, demand, duckPrice, hasChoice, inStoreroom, isKnown, machineCost, madeFrom, makeCost, materialById,
-  materialsInUse, needOnHand, onHand, wearCost, wornNeed, outputRate, shopStock, suppliesInUse, supplyById, unfoundPatterns,
+  materialBatchPrice, materialsInUse, needOnHand, onHand, wearCost, wornNeed, outputRate, shopStock, suppliesInUse, supplyById, unfoundPatterns,
 } from '../js/game/derived.js';
 import { isItem, plainStyle } from '../js/game/style.js';
 import { styleKinds } from '../js/data/styles.js';
@@ -18,11 +18,12 @@ import { requisitions } from '../js/data/requisitions.js';
 import { supplies, VINYL } from '../js/data/supplies.js';
 import { tuning } from '../js/data/tuning.js';
 
-/** Buys, one at a time, the materials one go of a recipe uses, their price handed over for the purpose. */
+/** Buys, a batch at a time, the materials one go of a recipe uses, their price handed over for the purpose. */
 function buyFor(state, recipe) {
   for (const [id, amount] of Object.entries(recipe.uses)) {
-    for (let i = 0; i < amount; i++) {
-      state.funds += materialById(id).price;
+    const material = materialById(id);
+    while (onHand(state, material) < amount) {
+      state.funds += materialBatchPrice(material);
       assert.ok(buyMaterial(state, id));
     }
   }
@@ -244,6 +245,18 @@ test('a duck takes what it wears from the stock, its paint straight from the pai
   });
 });
 
+test('a material is bought a batch at a time, for what the batch costs', () => {
+  for (const material of materials) {
+    const state = createState();
+    state.funds = materialBatchPrice(material);
+    assert.ok(buyMaterial(state, material.id), material.id);
+    assert.equal(onHand(state, material), material.batchSize, material.id);
+    assert.equal(state.funds, 0, `${material.id} cost other than its batch`);
+    assert.equal(buyMaterial(state, material.id), false, `${material.id} bought with no money`);
+  }
+  assert.ok(materials.some(material => material.batchSize > 1), 'no material comes more than one to a purchase');
+});
+
 test('a pattern must be found before it can be crafted', () => {
   const state = createState();
   const option = unfoundPatterns(state).find(isItem);
@@ -261,6 +274,7 @@ test('every recipe names materials and supplies that exist, in whole numbers', (
   }
   for (const material of materials) {
     assert.ok(whole(material.made), material.id);
+    assert.ok(Number.isInteger(material.batchSize) && material.batchSize >= 1, `${material.id} comes in a batch of ${material.batchSize}`);
     for (const id of Object.keys(material.made.uses)) supplyById(id);
   }
 });
@@ -350,7 +364,7 @@ test('a free purchase is made without the money, and costs nothing even when the
   const workshop = requisitions.find(r => r.id === 'workshop');
   const purchases = [
     ['research', unfoundPatterns(state)[0].researchCost, free => research(state, free)],
-    ['paint', materialById(red.paint).price, free => buyMaterial(state, red.paint, free)],
+    ['paint', materialBatchPrice(materialById(red.paint)), free => buyMaterial(state, red.paint, free)],
     ['vinyl', batchPrice(state, supplyById(VINYL)), free => buySupply(state, VINYL, free)],
     ['press', machineCost(state, press), free => buyMachine(state, press.id, free)],
     ['workshop', workshop.cost, free => buyRequisition(state, workshop.id, free)],

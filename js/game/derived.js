@@ -193,6 +193,11 @@ export function materialById(materialId) {
   return material;
 }
 
+/** What one purchase of a material costs: its whole batch. @param {Material} material */
+export function materialBatchPrice(material) {
+  return material.price * material.batchSize;
+}
+
 /** How much of a material is on hand. @param {GameState} state @param {Material} material */
 export function onHand(state, material) {
   return state.materials[material.id] ?? 0;

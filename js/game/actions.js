@@ -6,7 +6,7 @@ import { requisitions } from '../data/requisitions.js';
 import { OFF } from '../data/machines.js';
 import { isItem, kindById, optionById, isPlain } from './style.js';
 import {
-  batchPrice, canMake, hasFor, inStoreroom, isKnown, level, machineById, machineCost, materialById, onHand, openModes,
+  batchPrice, canMake, hasFor, inStoreroom, isKnown, level, machineById, machineCost, materialBatchPrice, materialById, onHand, openModes,
   resaleValue, shipBlocker, steppedPrice, supplyById, unfoundPatterns,
 } from './derived.js';
 import { addLog } from './log.js';
@@ -95,13 +95,13 @@ export function craftItem(state, kindId, optionId, free = false) {
 }
 
 /**
- * Buys one of a material ready-made.
+ * Buys a batch of a material ready-made.
  * @param {GameState} state @param {string} materialId @param {boolean} [free]  pay nothing
  */
 export function buyMaterial(state, materialId, free = false) {
   const material = materialById(materialId);
-  if (!pay(state, material.price, free)) return false;
-  state.materials[material.id] = onHand(state, material) + 1;
+  if (!pay(state, materialBatchPrice(material), free)) return false;
+  state.materials[material.id] = onHand(state, material) + material.batchSize;
   return true;
 }
 
