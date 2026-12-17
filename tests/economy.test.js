@@ -9,7 +9,7 @@ import {
 } from '../js/game/actions.js';
 import {
   batchPrice, canCraftNow, canMakeNow, demand, duckPrice, hasChoice, inStoreroom, isKnown, machineCost, madeFrom, makeCost, materialById,
-  materialBatchPrice, materialsInUse, needOnHand, onHand, resaleValue, wearCost, wornNeed, outputRate, shopStock, suppliesInUse, supplyById, unfoundPatterns,
+  materialBatchPrice, materialsInUse, needOnHand, onHand, resaleValue, shipBlocker, wearCost, wornNeed, outputRate, shopStock, suppliesInUse, supplyById, unfoundPatterns,
 } from '../js/game/derived.js';
 import { isItem, plainStyle } from '../js/game/style.js';
 import { styleKinds } from '../js/data/styles.js';
@@ -376,6 +376,27 @@ test('every price the player pays is whole dollars', () => {
       if (owned > 0 && machine.output) assert.equal(resaleValue(state, machine), machineCost({ ...state, owned: { ...state.owned, [machine.id]: owned - 1 } }, machine), `${machine.id} sells for what it cost`);
     }
   }
+});
+
+test('shipping by hand reorders the vinyl through the standing order, as the presses do', () => {
+  const state = createState();
+  state.funds = 1e6;
+  const order = requisitions.find(r => r.flag === supplyById(VINYL).orderFlag);
+  assert.ok(order && buyRequisition(state, order.id));
+  state.supplies[VINYL] = 0;
+
+  const before = { funds: state.funds, ducks: state.stockPlain };
+  assert.equal(shipBlocker(state), null, 'the button would show greyed out');
+  assert.ok(shipDuck(state), 'shipped by reordering the vinyl');
+  assert.equal(state.stockPlain, before.ducks + 1, 'a plain duck went to the shop');
+  assert.ok(state.funds < before.funds, 'the vinyl was paid for');
+
+  state.supplies[VINYL] = 0;
+  switchReorder(state, VINYL, false);
+  const funds = state.funds;
+  assert.notEqual(shipBlocker(state), null);
+  assert.equal(shipDuck(state), false, 'nothing is reordered with the order switched off');
+  assert.equal(state.funds, funds, 'and nothing was bought');
 });
 
 test('making by hand reorders the missing supplies through the standing order, as a machine does', () => {

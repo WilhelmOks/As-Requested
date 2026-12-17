@@ -468,12 +468,24 @@ export function takeNeed(state, need) {
 }
 
 /**
- * What stops the bench duck being made: the first of its needs there is too little of; null when
- * nothing does.
+ * What stops the bench duck being made: the first of its needs there is too little of, a raw
+ * supply only when it cannot be reordered; null when nothing does.
  * @param {GameState} state
  */
 export function shipBlocker(state) {
-  return duckNeeds(state.bench).find(need => needOnHand(state, need) < need.n) ?? null;
+  const suppliesShort = !canHaveSupplies(state, duckSupplies(state.bench));
+  return duckNeeds(state.bench)
+    .find(need => needOnHand(state, need) < need.n && (!('supply' in need) || suppliesShort)) ?? null;
+}
+
+/**
+ * The raw supplies a duck of a style is made from, so that what it is short of can be reordered
+ * as for any making.
+ * @param {import('./style.js').DuckStyle} style
+ * @returns {Record<string, number>}  supply id → amount
+ */
+export function duckSupplies(style) {
+  return Object.fromEntries(duckNeeds(style).flatMap(need => 'supply' in need ? [[need.supply.id, need.n]] : []));
 }
 
 /**

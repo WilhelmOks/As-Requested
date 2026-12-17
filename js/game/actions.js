@@ -6,7 +6,7 @@ import { requisitions } from '../data/requisitions.js';
 import { OFF } from '../data/machines.js';
 import { isItem, kindById, optionById, isPlain } from './style.js';
 import {
-  batchPrice, canCraftNow, canMake, canMakeNow, hasFor, inStoreroom, isKnown, level, machineById, machineCost, materialBatchPrice, materialById, onHand, openModes,
+  batchPrice, canCraftNow, canMake, canMakeNow, duckSupplies, hasFor, inStoreroom, isKnown, level, machineById, machineCost, materialBatchPrice, materialById, onHand, openModes,
   resaleValue, runsShort, shipBlocker, steppedPrice, supplyById, unfoundPatterns,
 } from './derived.js';
 import { addLog } from './log.js';
@@ -129,7 +129,7 @@ export function makeMaterial(state, materialId, free = false) {
   if (!canMake(state, material)) return false;
   if (!free) {
     if (!canMakeNow(state, material)) return false;
-    reorderFor(state, material);
+    reorderFor(state, material.made.uses, `"${material.id}"`);
   }
   if (!use(state.supplies, material.made, free)) return false;
   state.materials[material.id] = onHand(state, material) + material.made.makes;
@@ -138,25 +138,29 @@ export function makeMaterial(state, materialId, free = false) {
 }
 
 /**
- * Buys the batches a run of a material is missing from its supplies; whoever asks has checked the
- * money is there, and nothing is bought when they are all on hand.
- * @param {GameState} state @param {import('../data/materials.js').Material} material
+ * Buys the batches that bring raw supplies up to what something is made from; whoever asks has
+ * checked the money is there, and nothing is bought when they are all on hand.
+ * @param {GameState} state @param {Record<string, number>} uses  supply id → amount @param {string} what  what they are for
  */
-function reorderFor(state, material) {
-  for (const [id, amount] of Object.entries(material.made.uses)) {
+function reorderFor(state, uses, what) {
+  for (const [id, amount] of Object.entries(uses)) {
     while (state.supplies[id] < amount) {
-      if (!buySupply(state, id)) throw new Error(`Reordering ${id} for "${material.id}" ran out of money; its caller must check first.`);
+      if (!buySupply(state, id)) throw new Error(`Reordering ${id} for ${what} ran out of money; its caller must check first.`);
     }
   }
 }
 
 /**
  * Finishes the bench duck from its vinyl and, out of the storeroom, what it wears, and puts it
- * up for sale; the next one on the bench is styled the same way.
- * @param {GameState} state @param {boolean} [free]  use no vinyl and nothing from the storeroom
+ * up for sale; the next one on the bench is styled the same way. What is missing of the vinyl the
+ * standing order buys first, as it does for the presses.
+ * @param {GameState} state @param {boolean} [free]  buy nothing, and use no vinyl and nothing from the storeroom
  */
 export function shipDuck(state, free = false) {
-  if (!free && shipBlocker(state)) return false;
+  if (!free) {
+    if (shipBlocker(state)) return false;
+    reorderFor(state, duckSupplies(state.bench), 'the bench duck');
+  }
   produceDuck(state, state.bench, free);
   if (!isPlain(state.bench)) state.styledMade += 1;
   return true;
