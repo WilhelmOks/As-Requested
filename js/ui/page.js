@@ -110,7 +110,7 @@ export const pageMarkup = `
         ${head('till')}
         <p class="till-funds" id="funds" aria-live="off"></p>
         <p class="till-rate" id="rate"></p>
-        <details class="flows">
+        <details class="flows" id="flows-panel">
           <summary data-text="flowsTitle"></summary>
           <div class="flows-table" id="flows"></div>
         </details>
@@ -168,7 +168,7 @@ export const pageMarkup = `
     </div>
   </main>
 
-  <nav class="tabs" data-label="tabs">
+  <nav class="tabs" id="tabs" data-label="tabs">
     <button type="button" class="tab" data-action="tab" data-id="column-bench" aria-controls="column-bench" data-text="tabBench"></button>
     <button type="button" class="tab" data-action="tab" data-id="column-factory" aria-controls="column-factory" data-text="tabFactory"></button>
     <button type="button" class="tab" data-action="tab" data-id="column-office" aria-controls="column-office" data-text="tabOffice"></button>

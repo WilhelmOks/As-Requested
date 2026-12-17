@@ -85,6 +85,9 @@ const hintActions = ['reorder-hint', 'status-hint'];
 export function createView(state, hooks, folding, toastChoice) {
   document.body.innerHTML = pageMarkup;
   fillStaticText();
+  // The money flow starts open where there is room for it, and folded on a phone. The layout says
+  // which: the tabs show only on a phone.
+  /** @type {HTMLDetailsElement} */ (byId('flows-panel')).open = getComputedStyle(byId('tabs')).display === 'none';
 
   const el = {
     taskQuote: byId('task-quote'),
