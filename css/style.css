@@ -817,7 +817,8 @@ button, label, input { touch-action: manipulation; }
 .req-text { font-size: 13px; color: var(--ink-2); }
 .req-effect { margin-top: 2px; font-size: 12.5px; font-weight: 600; color: var(--good); }
 .req-empty { padding: 4px 0; font-size: 13px; color: var(--muted); }
-.research-list { margin-top: 8px; }
+/* A list under another in the same card. */
+.list-after { margin-top: 8px; }
 
 /* Opens the view of what has been done in a card; it stands back from the buttons that spend. */
 .done-open {
@@ -838,7 +839,7 @@ button, label, input { touch-action: manipulation; }
 
 /* What a thing reached step by step, in the list of what has been done, under its name. */
 .done-steps { margin: 2px 0; padding-left: 1.6em; font-size: 13px; color: var(--ink-2); }
-.research-list[hidden] { display: none; }
+.list-after[hidden] { display: none; }
 
 /* ---------- System log ---------- */
 

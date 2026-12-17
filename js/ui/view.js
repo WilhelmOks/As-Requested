@@ -123,6 +123,7 @@ export function createView(state, hooks, folding, toastChoice) {
     machinesCard: byId('machines-card'),
     machines: byId('machines'),
     researchMachines: byId('research-machines'),
+    requisitionMachines: byId('requisition-machines'),
     researchReqs: byId('research-reqs'),
     paintsCard: byId('paints-card'),
     paints: byId('paints'),
@@ -218,25 +219,9 @@ export function createView(state, hooks, folding, toastChoice) {
         </div>`,
       label: cost => tr(text.buyFor, { price: cost }),
     },
-    // Beside research a machine looks like its box, and shows a bare price as research does.
-    research: {
-      container: el.researchMachines,
-      hides: el.researchMachines,
-      markup: m => `
-        <li class="req" data-machine="${m.id}">
-          <div class="req-main">
-            <div class="req-name">${iconSvg(m.icon)}${tr(m.name)} <span class="row-level" data-level></span></div>
-            <div class="req-text" data-about></div>
-            <div class="req-effect" data-effect></div>
-          </div>
-          <div class="row-actions">
-            <button type="button" class="buy" data-action="buy-machine" data-id="${m.id}"></button>
-            <button type="button" class="buy sell" data-action="sell-machine" data-id="${m.id}"></button>
-          </div>
-          ${footMarkup(m)}
-        </li>`,
-      label: money,
-    },
+    // Beside research or the upgrades a machine looks like their boxes, and shows a bare price as they do.
+    research: { container: el.researchMachines, hides: el.researchMachines, markup: boxMarkup, label: priceTag },
+    requisitions: { container: el.requisitionMachines, hides: el.requisitionMachines, markup: boxMarkup, label: priceTag },
   };
 
   const shown = {
@@ -1067,7 +1052,10 @@ export function createView(state, hooks, folding, toastChoice) {
     const open = openRequisitions(state);
     const stray = open.find(r => r.card !== 'requisitions' && r.card !== 'research');
     if (stray) throw new Error(`Requisition "${stray.id}" is offered in card "${stray.card}", which the page does not have.`);
-    drawRequisitions('requisitions', el.requisitions, open.filter(r => r.card === 'requisitions'), tr(text.nothingToRequisition));
+    // The card says it has nothing to offer only while no machine is offered in it either.
+    const machinesHere = visibleMachines(state).some(m => m.card === 'requisitions');
+    drawRequisitions('requisitions', el.requisitions, open.filter(r => r.card === 'requisitions'),
+      machinesHere ? null : tr(text.nothingToRequisition));
     el.researchReqs.hidden = !drawRequisitions('research', el.researchReqs, open.filter(r => r.card === 'research'), null);
   }
 
@@ -1241,6 +1229,26 @@ function textEntry(key) {
 /** @param {{ stat: string, mul: number }} effect */
 function effectLine(effect) {
   return `${change(effect.mul)} ${tr(statLabel(effect.stat))}`;
+}
+
+/**
+ * A machine as a box among research or the upgrades.
+ * @param {import('../data/machines.js').Machine} m
+ */
+function boxMarkup(m) {
+  return `
+        <li class="req" data-machine="${m.id}">
+          <div class="req-main">
+            <div class="req-name">${iconSvg(m.icon)}${tr(m.name)} <span class="row-level" data-level></span></div>
+            <div class="req-text" data-about></div>
+            <div class="req-effect" data-effect></div>
+          </div>
+          <div class="row-actions">
+            <button type="button" class="buy" data-action="buy-machine" data-id="${m.id}"></button>
+            <button type="button" class="buy sell" data-action="sell-machine" data-id="${m.id}"></button>
+          </div>
+          ${footMarkup(m)}
+        </li>`;
 }
 
 /**

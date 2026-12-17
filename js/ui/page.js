@@ -150,14 +150,15 @@ export const pageMarkup = `
           </div>
           <button type="button" class="buy" id="research" data-action="research"></button>
         </div>
-        <ul class="req-list research-list" id="research-machines" hidden></ul>
-        <ul class="req-list research-list" id="research-reqs" hidden></ul>
+        <ul class="req-list list-after" id="research-machines" hidden></ul>
+        <ul class="req-list list-after" id="research-reqs" hidden></ul>
         <button type="button" class="done-open" id="research-done" data-action="done" data-id="research" data-text="researchedSoFar" hidden></button>
       </section>
 
       <section class="card requisitions" data-card="requisitions" aria-labelledby="requisitions-title">
         ${head('requisitions')}
         <ul class="req-list" id="requisitions"></ul>
+        <ul class="req-list list-after" id="requisition-machines" hidden></ul>
         <button type="button" class="done-open" id="requisitions-done" data-action="done" data-id="requisitions" data-text="requisitionedSoFar" hidden></button>
       </section>
 

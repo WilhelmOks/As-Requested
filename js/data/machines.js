@@ -51,7 +51,7 @@ export const OFF = { id: 'off', name: { en: 'Off', de: 'Aus' } };
  * @property {import('../lang.js').Localized} name
  * @property {import('../lang.js').Localized} [text]  what it does; one with stages names the next in its place
  * @property {MachineCost} cost
- * @property {'machines' | 'research'} card
+ * @property {'machines' | 'research' | 'requisitions'} card
  * @property {(state: import('../game/state.js').GameState) => boolean} reveal  must only ever turn true, never back
  * @property {MachineOutput} [output]  a machine at a job can be switched off, and sold
  * @property {MachineMode[]} [modes]  the ways a machine at a job can work, where it has more than
@@ -188,6 +188,72 @@ export const machines = [
     card: 'machines',
     reveal: s => s.requisitions.includes('workshop'),
     output: { stat: 'makingRate', job: 'make', family: 'metal' },
+  },
+  {
+    id: 'curing',
+    name: { en: 'Faster presses', de: 'Schnellere Pressen' },
+    icon: `<path d="M2.5 11 H5 M2 14 H4.5 M2.5 17 H5" stroke-width="1.3"/>
+      <rect x="11.5" y="2.5" width="3" height="2.5" rx=".6" fill="#AEB4BD"/><path d="M13 5 V6.5 M18.6 7.6 L19.8 6.4"/>
+      <circle cx="13" cy="14" r="7.3" fill="#FFFFFF"/><path d="M13 14 L15.8 10.8"/><circle cx="13" cy="14" r=".9" fill="#E8574F" stroke="none"/>`,
+    cost: { money: 120, growth: 2 },
+    card: 'requisitions',
+    reveal: s => (s.owned.press ?? 0) >= 2,
+    effect: { stat: 'pressRate', mul: 1.5 },
+    stages: [
+      {
+        name: { en: 'Faster curing', de: 'Schnellere Aushärtung' },
+        log: {
+          en: 'The vinyl now sets faster. Before, it simply had too much time to think.',
+          de: 'Das Vinyl härtet jetzt schneller aus. Vorher hatte es einfach zu viel Zeit zum Nachdenken.',
+        },
+      },
+      {
+        name: { en: 'Higher pressure', de: 'Höherer Pressdruck' },
+        log: {
+          en: 'Press pressure doubled. The presses groan. I have classed the groaning as normal operating noise.',
+          de: 'Pressdruck verdoppelt. Die Pressen ächzen. Ich habe das Ächzen als Betriebsgeräusch eingestuft.',
+        },
+      },
+      {
+        name: { en: 'No cooling breaks', de: 'Keine Kühlpausen' },
+        log: {
+          en: 'Cooling breaks cut. The ducks now leave the mould warm, like fresh bread. Not edible, though.',
+          de: 'Kühlpausen gestrichen. Die Enten kommen jetzt warm aus der Form, wie frisches Brot. Nur nicht essbar.',
+        },
+      },
+      {
+        name: { en: 'Maintenance while running', de: 'Wartung im Betrieb' },
+        log: {
+          en: 'Maintenance now happens with the presses running. The technicians have got faster. They had to.',
+          de: 'Gewartet wird jetzt bei laufender Presse. Die Techniker sind schneller geworden. Das mussten sie.',
+        },
+      },
+      {
+        name: { en: 'No downtime', de: 'Kein Stillstand' },
+        log: {
+          en: 'The presses never stand still any more. Standing still was classed as a fault and fixed.',
+          de: 'Die Pressen stehen nie mehr still. Stillstand wurde als Fehler eingestuft und behoben.',
+        },
+      },
+      {
+        name: { en: 'Emergency stop bypassed', de: 'Not-Aus überbrückt' },
+        log: {
+          en: 'The emergency stops are bypassed. They kept stopping things.',
+          de: 'Die Not-Aus-Schalter sind überbrückt. Sie haben ständig alles angehalten.',
+        },
+      },
+      {
+        name: { en: 'Beyond the rating', de: 'Über Herstellerangabe' },
+        log: {
+          en: 'The presses now run above the manufacturer\'s rating. The manufacturer was informed and has adjusted the rating.',
+          de: 'Die Pressen laufen jetzt über der Herstellerangabe. Der Hersteller wurde informiert und hat seine Angabe angepasst.',
+        },
+      },
+    ],
+    stageAgainLog: {
+      en: 'Presses sped up again. Physics has lodged an objection; it is under review.',
+      de: 'Pressen nochmals beschleunigt. Die Physik hat Einspruch eingelegt; er wird geprüft.',
+    },
   },
   {
     id: 'marketing',

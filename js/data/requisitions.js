@@ -2,7 +2,7 @@
 // switches on a behaviour (`flag`). `card` is where it is offered: with the requisitions, or with
 // research.
 
-import { duckColour, duckShape, sparkle } from './icon-parts.js';
+import { duckColour, sparkle } from './icon-parts.js';
 import { machines } from './machines.js';
 
 /**
@@ -120,18 +120,6 @@ export const requisitions = [
     flag: 'crafting',
   },
   {
-    id: 'curing',
-    name: { en: 'Faster curing', de: 'Schnellere Aushärtung' },
-    icon: `<path d="M2.5 11 H5 M2 14 H4.5 M2.5 17 H5" stroke-width="1.3"/>
-      <rect x="11.5" y="2.5" width="3" height="2.5" rx=".6" fill="#AEB4BD"/><path d="M13 5 V6.5 M18.6 7.6 L19.8 6.4"/>
-      <circle cx="13" cy="14" r="7.3" fill="#FFFFFF"/><path d="M13 14 L15.8 10.8"/><circle cx="13" cy="14" r=".9" fill="#E8574F" stroke="none"/>`,
-    text: { en: 'The vinyl sets sooner, so presses cycle sooner.', de: 'Das Vinyl härtet schneller aus, also arbeiten die Pressen schneller.' },
-    cost: 120,
-    card: 'requisitions',
-    reveal: s => (s.owned.press ?? 0) >= 2,
-    effects: [{ stat: 'pressRate', mul: 1.5 }],
-  },
-  {
     id: 'supplier',
     name: { en: 'Supplier discount', de: 'Lieferantenrabatt' },
     icon: `<path d="M12.5 3.5 H20.5 V11.5 L11.5 20.5 Q11 21 10.5 20.5 L3.5 13.5 Q3 13 3.5 12.5 Z" fill="#62D9A6"/>
@@ -214,16 +202,6 @@ export const requisitions = [
     card: 'requisitions',
     reveal: s => machines.some(m => m.output?.job === 'make' && (s.owned[m.id] ?? 0) >= 1),
     flag: 'autoSupplies',
-  },
-  {
-    id: 'twin-cavity',
-    name: { en: 'Twin-cavity moulds', de: 'Doppelformen' },
-    icon: `<rect x="2" y="6.5" width="20" height="12.5" rx="2" fill="#AEB4BD"/>${duckShape(6.6, 13.8, 0.85)}${duckShape(15.6, 13.8, 0.85)}`,
-    text: { en: 'Every press cycle moulds a pair.', de: 'Jeder Pressvorgang formt gleich zwei.' },
-    cost: 600,
-    card: 'requisitions',
-    reveal: s => (s.owned.press ?? 0) >= 6,
-    effects: [{ stat: 'pressRate', mul: 2 }],
   },
   {
     id: 'market-research',
