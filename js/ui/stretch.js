@@ -1,6 +1,6 @@
-// A part against a whole over the last stretch of play: money taken against the seconds it came in
-// over, or runs a machine did against the runs it had time for. A single step says little — sales
-// and runs come one at a time — so the stretch evens them out.
+// A part against a whole over the last stretch of play, as the runs a machine did against the runs
+// it had time for. A single step says little — runs come one at a time — so the stretch evens
+// them out.
 
 /**
  * A meter that answers with its parts over its wholes across the last `seconds` of play, or across

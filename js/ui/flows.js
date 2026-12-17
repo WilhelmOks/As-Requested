@@ -77,6 +77,14 @@ export function accountPlace({ kind, id }) {
 const total = flows => flows.reduce((sum, flow) => sum + flow.rate, 0);
 
 /**
+ * Money per second coming in, out of the accounts the breakdown shows: what it gives as income.
+ * @param {{ account: Account, rate: number }[]} all
+ */
+export function incomeOf(all) {
+  return total(all.filter(flow => shownInFlow(flow.account) && INCOME.includes(flow.account.kind)));
+}
+
+/**
  * The breakdown's rows: income, then spending, each with its cards in the order the page shows
  * them and under each its accounts in the order given; last the net. A side with no account is
  * left out, and a side whose money changes hands on one card only lists its accounts with no row

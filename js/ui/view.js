@@ -25,7 +25,8 @@ import { tr } from '../lang.js';
 import { DEV_PASSPHRASE, devMode, devModeSwitchShown, findDevMode } from '../dev.js';
 import { duckSvg } from './duck-art.js';
 import { cardTitles, pageMarkup } from './page.js';
-import { flowRows } from './flows.js';
+import { flowRows, incomeOf } from './flows.js';
+import { cadenceMeter } from './cadence.js';
 import { chooseOneOpen, foldOrOpen } from './folding.js';
 import { toastChoiceFrom, toastChoices } from './toasts.js';
 import { takeBooked } from '../game/ledger.js';
@@ -46,13 +47,11 @@ import { newVersionUp, reloadFresh } from './new-version.js';
  */
 let currentTab = /** @type {string | null} */ (null);
 
-/** What the shop has taken in lately, kept while the page is built again for another language. */
-const income = stretchMeter(tuning.incomeSeconds);
-
 /**
- * The money each account has moved lately, over the same stretch as the income, by the account's
- * kind and id; an account is here from the first money it moves on. Kept like the income.
- * @type {Map<string, { account: import('./flows.js').Account, meter: ReturnType<typeof stretchMeter> }>}
+ * The money each account has moved, by the account's kind and id, timed by when it was paid; an
+ * account is here from the first money it moves on. Kept while the page is built again for another
+ * language.
+ * @type {Map<string, { account: import('./flows.js').Account, meter: ReturnType<typeof cadenceMeter> }>}
  */
 const flows = new Map();
 
@@ -500,8 +499,7 @@ export function createView(state, hooks, folding, toastChoice) {
   /** @param {TickReport | null} report  what the last step did, or null after a click */
   function update(report) {
     if (report) {
-      income.record(report.seconds, report.revenue, report.seconds);
-      recordFlows(report.seconds);
+      recordFlows();
       recordWorkloads(report);
     }
 
@@ -598,23 +596,19 @@ export function createView(state, hooks, folding, toastChoice) {
     setDisabled(craft, !hasFor(state.materials, recipe));
   }
 
-  /**
-   * Counts the money booked since the last step, purchases clicked in between included, against
-   * the step's time. @param {number} seconds
-   */
-  function recordFlows(seconds) {
-    /** @type {Map<string, number>} */
-    const moved = new Map();
+  /** Counts the money booked since the last step, purchases clicked in between included, as paid when the step ended. */
+  function recordFlows() {
     for (const { kind, id, amount } of takeBooked(state)) {
       const key = `${kind}:${id}`;
-      if (!flows.has(key)) flows.set(key, { account: { kind, id }, meter: stretchMeter(tuning.incomeSeconds) });
-      moved.set(key, amount);
+      let flow = flows.get(key);
+      if (!flow) flows.set(key, flow = { account: { kind, id }, meter: cadenceMeter(tuning.flowIntervals) });
+      flow.meter.record(state.time, amount);
     }
-    for (const [key, flow] of flows) flow.meter.record(seconds, moved.get(key) ?? 0, seconds);
   }
 
-  function updateFlows() {
-    const rows = flowRows([...flows.values()].map(flow => ({ account: flow.account, rate: flow.meter.ratio() ?? 0 })));
+  /** @param {{ account: import('./flows.js').Account, rate: number }[]} current */
+  function updateFlows(current) {
+    const rows = flowRows(current);
     const html = rows.map(row => `
       <div class="flow flow-${row.level} flow-depth-${row.depth}"><span>${row.label}</span>${flowAmount(row.rate)}</div>`).join('');
     if (html === shown.flows) return;
@@ -631,10 +625,11 @@ export function createView(state, hooks, folding, toastChoice) {
     if (report) sinceRates += report.seconds;
     if (sinceRates < tuning.rateShownSeconds) return;
     sinceRates = 0;
-    const rate = wholeMoney(income.ratio() ?? 0);
+    const current = [...flows.values()].map(flow => ({ account: flow.account, rate: flow.meter.rate(state.time) }));
+    const rate = wholeMoney(incomeOf(current));
     setText(el.income, tr(text.income, { amount: rate }));
     setText(el.barIncome, tr(text.incomeShort, { amount: rate }));
-    updateFlows();
+    updateFlows(current);
   }
 
   function updateShop() {

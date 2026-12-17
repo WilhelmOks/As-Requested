@@ -48,8 +48,11 @@ export const tuning = {
     limestoneBatchPrice: { base: 10, label: { en: 'limestone price', de: 'Kalkpreis' } },
   },
 
-  /** Seconds of play the till's income per second is averaged over. Longer is steadier and slower to follow a change. */
-  incomeSeconds: 10,
+  /**
+   * How many of an account's latest intervals between payments its money per second is averaged
+   * over. More is steadier and slower to follow a change.
+   */
+  flowIntervals: 3,
 
   /**
    * Seconds of play a figure of money per second stays shown before it is drawn again. Longer is
