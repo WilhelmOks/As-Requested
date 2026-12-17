@@ -315,6 +315,9 @@ test('a machine with stages reaches one per level, and past the last reaches the
     assert.throws(() => stageAt(machine, 0));
   }
   assert.throws(() => stageAt(machines.find(m => !m.stages), 1));
+  for (const machine of machines) {
+    assert.ok(!!machine.text !== !!machine.stages, `${machine.id} should say either what it does or what its stages are`);
+  }
 });
 
 test('each stage a machine reaches is written to the log once, and past the last every level is', () => {

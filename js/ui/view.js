@@ -187,7 +187,7 @@ export function createView(state, hooks, folding) {
         <div class="row" data-machine="${m.id}">
           <div class="row-main">
             <div class="row-title">${iconSvg(m.icon)}${tr(m.name)} <span class="row-level" data-level></span></div>
-            <div class="row-text">${tr(m.text)}</div>
+            <div class="row-text" data-about></div>
             <div class="row-effect" data-effect></div>
           </div>
           <div class="row-actions">
@@ -206,7 +206,7 @@ export function createView(state, hooks, folding) {
         <li class="req" data-machine="${m.id}">
           <div class="req-main">
             <div class="req-name">${iconSvg(m.icon)}${tr(m.name)} <span class="row-level" data-level></span></div>
-            <div class="req-text">${tr(m.text)}</div>
+            <div class="req-text" data-about></div>
             <div class="req-effect" data-effect></div>
           </div>
           <div class="row-actions">
@@ -403,7 +403,7 @@ export function createView(state, hooks, folding) {
       <li class="req">
         <div class="req-main">
           <div class="req-name">${entry.name}</div>
-          <div class="req-text">${entry.text}</div>
+          ${entry.text ? `<div class="req-text">${entry.text}</div>` : ''}
           ${entry.effect ? `<div class="req-effect">${entry.effect}</div>` : ''}
         </div>
       </li>`).join('');
@@ -422,7 +422,8 @@ export function createView(state, hooks, folding) {
   /** The machines owned and the requisitions bought that a card offers. @param {string} card @returns {DoneEntry[]} */
   function doneIn(card) {
     const owned = visibleMachines(state).filter(m => m.card === card && level(state, m.id) > 0).map(m => ({
-      name: `${iconSvg(m.icon)}${tr(m.name)} ${levelLabel(m, level(state, m.id))}`, text: tr(m.text), effect: machineEffect(m, level(state, m.id)),
+      name: `${iconSvg(m.icon)}${tr(m.name)} ${m.stages ? `· ${stageName(m, level(state, m.id))}` : `× ${count(level(state, m.id))}`}`,
+      text: m.stages ? '' : machineAbout(m, level(state, m.id)), effect: machineEffect(m, level(state, m.id)),
     }));
     const bought = boughtRequisitions(state).filter(r => r.card === card).map(r => ({
       name: `${iconSvg(r.icon)}${tr(r.name)}`, text: tr(r.text), effect: r.effects ? r.effects.map(effectLine).join(' · ') : '',
@@ -777,7 +778,9 @@ export function createView(state, hooks, folding) {
       const row = container.querySelector(`[data-machine="${machine.id}"]`);
       if (!row) throw new Error(`Row for machine "${machine.id}" was not built.`);
       const owned = level(state, machine.id);
-      setText(/** @type {Element} */ (row.querySelector('[data-level]')), owned ? levelLabel(machine, owned) : '');
+      // One with stages tells its level by the stage it reaches next, in place of what it does.
+      setText(/** @type {Element} */ (row.querySelector('[data-level]')), owned && !machine.stages ? `× ${count(owned)}` : '');
+      setText(/** @type {Element} */ (row.querySelector('[data-about]')), machineAbout(machine, owned));
       setText(/** @type {Element} */ (row.querySelector('[data-effect]')), machineEffect(machine, owned));
 
       const buy = /** @type {HTMLButtonElement} */ (row.querySelector('[data-action="buy-machine"]'));
@@ -1119,14 +1122,23 @@ function stockedName(option) {
 }
 
 /**
- * What follows a machine's name once one is owned: the stage it has reached, for one with stages,
- * or else how many are owned.
+ * What the stage a machine with stages is at on a level is called.
+ * @param {import('../data/machines.js').Machine} machine @param {number} level  at least one
+ */
+function stageName(machine, level) {
+  const { stage, times } = stageAt(machine, level);
+  return times > 1 ? tr(text.stageAgain, { stage: tr(stage.name), times }) : tr(stage.name);
+}
+
+/**
+ * What a machine's tile says of it: what it does, or for one with stages, the stage buying another
+ * level reaches.
  * @param {import('../data/machines.js').Machine} machine @param {number} owned
  */
-function levelLabel(machine, owned) {
-  if (!machine.stages) return `× ${count(owned)}`;
-  const { stage, times } = stageAt(machine, owned);
-  return `· ${times > 1 ? tr(text.stageAgain, { stage: tr(stage.name), times }) : tr(stage.name)}`;
+function machineAbout(machine, owned) {
+  if (machine.stages) return stageName(machine, owned + 1);
+  if (!machine.text) throw new Error(`Machine "${machine.id}" says neither what it does nor what its stages are.`);
+  return tr(machine.text);
 }
 
 /** What a need is called where the bench lists it. @param {import('../game/derived.js').Need} need */

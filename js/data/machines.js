@@ -41,7 +41,7 @@ export const OFF = { id: 'off', name: { en: 'Off', de: 'Aus' } };
  * @typedef {object} Machine
  * @property {string} id
  * @property {import('../lang.js').Localized} name
- * @property {import('../lang.js').Localized} text
+ * @property {import('../lang.js').Localized} [text]  what it does; one with stages names the next in its place
  * @property {MachineCost} cost
  * @property {'machines' | 'research'} card
  * @property {(state: import('../game/state.js').GameState) => boolean} reveal  must only ever turn true, never back
@@ -179,10 +179,6 @@ export const machines = [
     icon: `<path d="M8.5 14 L9.5 18.5 H11.8 L11 14.5" fill="#AEB4BD"/>
       <path d="M4 9.5 H8.5 L17 5 V19 L8.5 14.5 H4 Q3 14.5 3 13.5 V10.5 Q3 9.5 4 9.5 Z" fill="#FF6B6B"/>
       <path d="M17 5 V19" stroke-width="2.2"/><path d="M19.6 9.5 Q21 12 19.6 14.5 M21 7.2 Q23.2 12 21 16.8" stroke-width="1.3"/>`,
-    text: {
-      en: 'Each campaign goes a little further than the last.',
-      de: 'Jede Kampagne geht ein Stück weiter als die letzte.',
-    },
     cost: { money: 35, growth: 2 },
     card: 'research',
     reveal: s => s.ducksSold >= 25,
