@@ -610,7 +610,7 @@ export function createView(state, hooks, folding, toastChoice) {
   function updateFlows(current) {
     const rows = flowRows(current);
     const html = rows.map(row => `
-      <div class="flow flow-${row.level} flow-depth-${row.depth}"><span>${row.label}</span>${flowAmount(row.rate)}</div>`).join('');
+      <div class="flow flow-${row.level} flow-depth-${row.depth}"><span>${row.label}</span>${flowAmount(row.rate * 60)}</div>`).join('');
     if (html === shown.flows) return;
     shown.flows = html;
     el.flows.innerHTML = html;
@@ -1149,14 +1149,14 @@ export function createView(state, hooks, folding, toastChoice) {
 }
 
 /**
- * Money per second in whole dollars with its sign, as markup; a dash where it rounds to nothing.
- * @param {number} rate
+ * Money moved in whole dollars with its sign, as markup; a dash where it rounds to nothing.
+ * @param {number} amount
  */
-function flowAmount(rate) {
-  if (Math.round(rate) === 0) return '<span class="flow-amount">—</span>';
-  return rate > 0
-    ? `<span class="flow-amount is-in">+${wholeMoney(rate)}</span>`
-    : `<span class="flow-amount is-out">−${wholeMoney(-rate)}</span>`;
+function flowAmount(amount) {
+  if (Math.round(amount) === 0) return '<span class="flow-amount">—</span>';
+  return amount > 0
+    ? `<span class="flow-amount is-in">+${wholeMoney(amount)}</span>`
+    : `<span class="flow-amount is-out">−${wholeMoney(-amount)}</span>`;
 }
 
 /** @param {import('../game/state.js').LogEntry} entry */
