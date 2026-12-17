@@ -185,7 +185,7 @@ export const requisitions = [
       en: 'Vinyl is reordered automatically whenever it runs short, for the presses or for a duck shipped by hand.',
       de: 'Vinyl wird automatisch nachbestellt, sobald es ausgeht, ob den Pressen oder beim Ausliefern von Hand.',
     },
-    cost: 250,
+    cost: 75,
     card: 'requisitions',
     reveal: s => (s.batchesBought[VINYL] ?? 0) >= 10,
     flag: 'autoVinyl',
