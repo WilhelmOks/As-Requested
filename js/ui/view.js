@@ -20,12 +20,12 @@ import {
   statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPatterns, visibleMachines,
 } from '../game/derived.js';
 import { isItem, kindById, kindOf, optionById, optionsOf, plainStyle } from '../game/style.js';
-import { change, clock, count, list, money, percent, wholeMoney } from '../format.js';
+import { change, clock, count, list, money, percent, signedWholeMoney, wholeMoney } from '../format.js';
 import { tr } from '../lang.js';
 import { DEV_PASSPHRASE, devMode, devModeSwitchShown, findDevMode } from '../dev.js';
 import { duckSvg } from './duck-art.js';
 import { cardTitles, pageMarkup } from './page.js';
-import { flowRows, incomeOf } from './flows.js';
+import { flowRows, netOf } from './flows.js';
 import { cadenceMeter } from './cadence.js';
 import { chooseOneOpen, foldOrOpen } from './folding.js';
 import { toastChoiceFrom, toastChoices } from './toasts.js';
@@ -103,9 +103,9 @@ export function createView(state, hooks, folding, toastChoice) {
     shipPrice: byId('ship-price'),
     benchNote: byId('bench-note'),
     funds: byId('funds'),
-    income: byId('income'),
+    rate: byId('rate'),
     barFunds: byId('bar-funds'),
-    barIncome: byId('bar-income'),
+    barRate: byId('bar-rate'),
     demand: byId('demand'),
     price: byId('price'),
     priceDown: /** @type {HTMLButtonElement} */ (byId('price-down')),
@@ -626,9 +626,13 @@ export function createView(state, hooks, folding, toastChoice) {
     if (sinceRates < tuning.rateShownSeconds) return;
     sinceRates = 0;
     const current = [...flows.values()].map(flow => ({ account: flow.account, rate: flow.meter.rate(state.time) }));
-    const rate = wholeMoney(incomeOf(current));
-    setText(el.income, tr(text.income, { amount: rate }));
-    setText(el.barIncome, tr(text.incomeShort, { amount: rate }));
+    const net = netOf(current);
+    const amount = signedWholeMoney(net);
+    const falling = Math.round(net) < 0;
+    setText(el.rate, tr(text.netRate, { amount }));
+    setText(el.barRate, tr(text.netRateShort, { amount }));
+    el.rate.classList.toggle('is-falling', falling);
+    el.barRate.classList.toggle('is-falling', falling);
     updateFlows(current);
   }
 
@@ -1153,10 +1157,9 @@ export function createView(state, hooks, folding, toastChoice) {
  * @param {number} amount
  */
 function flowAmount(amount) {
-  if (Math.round(amount) === 0) return '<span class="flow-amount">—</span>';
-  return amount > 0
-    ? `<span class="flow-amount is-in">+${wholeMoney(amount)}</span>`
-    : `<span class="flow-amount is-out">−${wholeMoney(-amount)}</span>`;
+  const rounded = Math.round(amount);
+  if (rounded === 0) return '<span class="flow-amount">—</span>';
+  return `<span class="flow-amount ${rounded > 0 ? 'is-in' : 'is-out'}">${signedWholeMoney(amount)}</span>`;
 }
 
 /** @param {import('../game/state.js').LogEntry} entry */

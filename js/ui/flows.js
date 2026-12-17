@@ -12,7 +12,7 @@ import { cardTitles } from './page.js';
 
 /**
  * @typedef {object} FlowRow
- * @property {'side' | 'card' | 'account' | 'net'} level
+ * @property {'side' | 'card' | 'account'} level
  * @property {number} depth  how far in it sits under its side, which sits at none
  * @property {string} label
  * @property {number} rate  money per second; below zero where it goes out
@@ -77,19 +77,20 @@ export function accountPlace({ kind, id }) {
 const total = flows => flows.reduce((sum, flow) => sum + flow.rate, 0);
 
 /**
- * Money per second coming in, out of the accounts the breakdown shows: what it gives as income.
+ * Money per second coming in less what goes out, over the accounts the breakdown shows: how fast
+ * the funds grow, or shrink, by themselves.
  * @param {{ account: Account, rate: number }[]} all
  */
-export function incomeOf(all) {
-  return total(all.filter(flow => shownInFlow(flow.account) && INCOME.includes(flow.account.kind)));
+export function netOf(all) {
+  return total(all.filter(flow => shownInFlow(flow.account)));
 }
 
 /**
  * The breakdown's rows: income, then spending, each with its cards in the order the page shows
- * them and under each its accounts in the order given; last the net. A side with no account is
+ * them and under each its accounts in the order given. A side with no account is
  * left out, and a side whose money changes hands on one card only lists its accounts with no row
  * for the card.
- * Accounts it does not show are left out of every sum, the net's too.
+ * Accounts it does not show are left out of every sum.
  * @param {{ account: Account, rate: number }[]} all
  * @returns {FlowRow[]}
  */
@@ -114,6 +115,5 @@ export function flowRows(all) {
       for (const flow of here) rows.push({ level: 'account', depth: cardRows ? 2 : 1, label: flow.name, rate: flow.rate });
     }
   }
-  rows.push({ level: 'net', depth: 0, label: tr(text.flowsNet), rate: total(flows) });
   return rows;
 }

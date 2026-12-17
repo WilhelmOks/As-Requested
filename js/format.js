@@ -55,6 +55,13 @@ export function wholeMoney(n) {
   return Math.abs(n) >= COMPACT_FROM ? f.compactDollars.format(n) : f.wholeDollars.format(Math.round(n));
 }
 
+/** Money in whole dollars, to the nearest, with a plus or a minus before it; none before a round zero. @param {number} n */
+export function signedWholeMoney(n) {
+  const rounded = Math.round(n);
+  if (rounded === 0) return wholeMoney(0);
+  return rounded > 0 ? `+${wholeMoney(rounded)}` : `−${wholeMoney(-rounded)}`;
+}
+
 /** A rate or other fractional amount, without trailing zeros. @param {number} n */
 export function decimal(n) {
   return Math.abs(n) >= COMPACT_FROM ? formats().compact.format(n) : formats().upToTwoPlaces.format(n);

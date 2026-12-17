@@ -85,19 +85,18 @@ export const text = {
   // Shop
   shopTitle: { en: 'Duck shop', de: 'Entenladen' },
   funds: { en: 'Funds', de: 'Kasse' },
-  income: {
-    en: (/** @type {{ amount: string }} */ { amount }) => `+${amount} per second`,
-    de: (/** @type {{ amount: string }} */ { amount }) => `+${amount} pro Sekunde`,
+  netRate: {
+    en: (/** @type {{ amount: string }} */ { amount }) => `${amount} per second`,
+    de: (/** @type {{ amount: string }} */ { amount }) => `${amount} pro Sekunde`,
   },
   flowsTitle: { en: 'Money flow per second', de: 'Geldfluss pro Sekunde' },
   flowsIncome: { en: 'Income', de: 'Einnahmen' },
   flowsSpending: { en: 'Spending', de: 'Ausgaben' },
-  flowsNet: { en: 'Net', de: 'Saldo' },
   plainDucks: { en: 'Plain ducks', de: 'Einfache Enten' },
   styledDucks: { en: 'Styled ducks', de: 'Gestylte Enten' },
-  incomeShort: {
-    en: (/** @type {{ amount: string }} */ { amount }) => `+${amount}/s`,
-    de: (/** @type {{ amount: string }} */ { amount }) => `+${amount}/s`,
+  netRateShort: {
+    en: (/** @type {{ amount: string }} */ { amount }) => `${amount}/s`,
+    de: (/** @type {{ amount: string }} */ { amount }) => `${amount}/s`,
   },
   price: { en: 'Price', de: 'Preis' },
   priceHint: { en: 'per plain duck', de: 'pro einfacher Ente' },

@@ -67,7 +67,7 @@ export const pageMarkup = `
   </header>
 
   <div class="money-bar" aria-live="off">
-    <span class="money-bar-income" id="bar-income"></span>
+    <span class="money-bar-rate" id="bar-rate"></span>
     <span class="money-bar-funds" id="bar-funds"></span>
   </div>
 
@@ -110,7 +110,7 @@ export const pageMarkup = `
       <section class="card till" data-card="till" aria-labelledby="till-title">
         ${head('till')}
         <p class="till-funds" id="funds" aria-live="off"></p>
-        <p class="till-income" id="income"></p>
+        <p class="till-rate" id="rate"></p>
         <details class="flows">
           <summary data-text="flowsTitle"></summary>
           <div class="flows-table" id="flows"></div>

@@ -429,7 +429,7 @@ button, label, input { touch-action: manipulation; }
 
 /* ---------- Till ---------- */
 
-/* What the shop has taken in, and how fast it comes in now. */
+/* What the till holds, and how fast that grows, or shrinks, by itself now. */
 .till-funds {
   margin: 0;
   font-size: 32px;
@@ -437,12 +437,13 @@ button, label, input { touch-action: manipulation; }
   line-height: 1.1;
 }
 
-.till-income {
+.till-rate {
   margin: 4px 0 0;
   font-size: 14px;
   font-weight: 700;
   color: var(--good);
 }
+.till-rate.is-falling { color: var(--warn); }
 
 /* Where the money comes from and where it goes, folded away under the till until asked for: the
    sides, under them the cards, under those each thing, each further in. */
@@ -455,7 +456,6 @@ button, label, input { touch-action: manipulation; }
 .flow-card { font-weight: 600; }
 .flow-depth-1 { padding-left: 12px; }
 .flow-depth-2 { padding-left: 24px; }
-.flow-net { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); font-weight: 700; color: var(--ink); }
 .flow-amount { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .flow-amount.is-in { color: var(--good); }
 .flow-amount.is-out { color: var(--warn); }
@@ -1131,7 +1131,8 @@ button, label, input { touch-action: manipulation; }
     white-space: nowrap;
   }
   .money-bar-funds { font-size: 15px; }
-  .money-bar-income { font-size: 13px; color: #5BD08E; }
+  .money-bar-rate { font-size: 13px; color: #5BD08E; }
+  .money-bar-rate.is-falling { color: #FF9A62; }
 
   /* Pulled past either end, the page shows the colour of the bars at its ends rather than a strip
      of its own; its own colour still fills the screen however little a tab holds. iOS colours what

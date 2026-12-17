@@ -12,7 +12,7 @@ import { takeBooked } from '../js/game/ledger.js';
 import {
   buyMachine, buyMaterial, buyRequisition, buySupply, pickStyle, research, sellMachine, shipDuck, switchReorder,
 } from '../js/game/actions.js';
-import { accountPlace, flowRows, shownInFlow } from '../js/ui/flows.js';
+import { accountPlace, flowRows, netOf, shownInFlow } from '../js/ui/flows.js';
 import { cardTitles, pageMarkup } from '../js/ui/page.js';
 
 test('every bit of money the funds gain or lose is booked against an account', () => {
@@ -95,7 +95,6 @@ test('a side on one card lists its accounts right under it, and sums them, incom
   assert.deepEqual(rows.map(r => [r.level, r.depth, r.rate]), [
     ['side', 0, 4], ['account', 1, 1], ['account', 1, 3],
     ['side', 0, -3], ['account', 1, -2], ['account', 1, -1],
-    ['net', 0, 1],
   ]);
 });
 
@@ -108,7 +107,17 @@ test('what only the player buys or sells stays out of the breakdown and its sums
     { account: { kind: 'requisition', id: requisitions[0].id }, rate: -5 },
     { account: { kind: 'material', id: materials[0].id }, rate: -1 },
   ]);
-  assert.deepEqual(rows.map(r => [r.level, r.rate]), [['side', 4], ['account', 4], ['net', 4]]);
+  assert.deepEqual(rows.map(r => [r.level, r.rate]), [['side', 4], ['account', 4]]);
+});
+
+test('the net is what comes in less what goes out, without what only the player buys or sells', () => {
+  assert.equal(netOf([
+    { account: { kind: 'sale', id: 'plain' }, rate: 4 },
+    { account: { kind: 'sale', id: 'styled' }, rate: 2 },
+    { account: { kind: 'supply', id: VINYL }, rate: -5 },
+    { account: { kind: 'machine', id: 'press' }, rate: -60 },
+    { account: { kind: 'resale', id: 'press' }, rate: 30 },
+  ]), 1);
 });
 
 test('whatever the game buys by itself is shown in the breakdown', () => {
