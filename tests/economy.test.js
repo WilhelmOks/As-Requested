@@ -9,7 +9,7 @@ import {
 } from '../js/game/actions.js';
 import {
   batchPrice, canCraftNow, canMakeNow, demand, duckPrice, hasChoice, inStoreroom, isKnown, machineCost, madeFrom, makeCost, materialById,
-  materialBatchPrice, materialsInUse, needOnHand, onHand, wearCost, wornNeed, outputRate, shopStock, suppliesInUse, supplyById, unfoundPatterns,
+  materialBatchPrice, materialsInUse, needOnHand, onHand, resaleValue, wearCost, wornNeed, outputRate, shopStock, suppliesInUse, supplyById, unfoundPatterns,
 } from '../js/game/derived.js';
 import { isItem, plainStyle } from '../js/game/style.js';
 import { styleKinds } from '../js/data/styles.js';
@@ -235,9 +235,10 @@ test('a duck takes what it wears from the stock, its paint straight from the pai
     }
     assert.equal(craftItem(state, kind.id, option.id), false, `no materials for ${option.id} yet`);
     buyFor(state, option.recipe);
+    const had = Object.keys(option.recipe.uses).map(id => onHand(state, materialById(id)));
     assert.ok(craftItem(state, kind.id, option.id));
     assert.equal(inStoreroom(state, option), option.recipe.makes);
-    for (const id of Object.keys(option.recipe.uses)) assert.equal(onHand(state, materialById(id)), 0, `${id} was used up`);
+    Object.entries(option.recipe.uses).forEach(([id, n], i) => assert.equal(onHand(state, materialById(id)), had[i] - n, `${id} was used`));
   }
   const before = wearing.map(option => needOnHand(state, wornNeed(option)));
   assert.ok(shipDuck(state));
@@ -355,6 +356,26 @@ test('the workshop makes materials from raw supplies, for less than buying them'
   assert.equal(onHand(state, material), material.made.makes);
   assert.equal(state.supplies[supplyId], 0);
   assert.equal(makeMaterial(state, material.id), false, 'too few supplies');
+});
+
+test('every price the player pays is whole dollars', () => {
+  const whole = (/** @type {number} */ price, /** @type {string} */ what) => assert.ok(Number.isInteger(price), `${what} costs ${price}`);
+  for (const material of materials) whole(materialBatchPrice(material), material.id);
+  for (const option of styleKinds.flatMap(k => k.options)) whole(option.researchCost, option.id);
+  for (const requisition of requisitions) whole(requisition.cost, requisition.id);
+  for (let mask = 0; mask < 2 ** requisitions.length; mask++) {
+    const state = createState();
+    state.requisitions = requisitions.filter((_, i) => mask & (1 << i)).map(r => r.id);
+    for (const supply of supplies) whole(batchPrice(state, supply), `${supply.id} with ${state.requisitions.join(', ') || 'no upgrades'}`);
+  }
+  const state = createState();
+  for (const machine of machines) {
+    for (let owned = 0; owned <= 60; owned++) {
+      state.owned[machine.id] = owned;
+      whole(machineCost(state, machine), `${machine.id} number ${owned + 1}`);
+      if (owned > 0 && machine.output) assert.equal(resaleValue(state, machine), machineCost({ ...state, owned: { ...state.owned, [machine.id]: owned - 1 } }, machine), `${machine.id} sells for what it cost`);
+    }
+  }
 });
 
 test('making by hand reorders the missing supplies through the standing order, as a machine does', () => {

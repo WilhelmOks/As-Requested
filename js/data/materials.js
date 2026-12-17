@@ -63,16 +63,16 @@ export const materials = [
   { id: 'gold-paint', family: 'paint', name: { en: 'Gold', de: 'Gold' }, card: 'paints', price: 4, batchSize: 5, made: { uses: { copper: 6, metal: 2 }, makes: 5 }, icon: paintTin('gold') },
   { id: 'card', family: 'glass-paper', name: { en: 'Card', de: 'Karton' }, card: 'materials', price: 2, batchSize: 1, made: { uses: { paper: 3 }, makes: 1 },
     icon: slab(10.5, 2.5, '#DDB47C', '#C39558') },
-  { id: 'yarn', family: 'fibre', name: { en: 'Yarn', de: 'Garn' }, card: 'materials', price: 1.5, batchSize: 1, made: { uses: { 'raw-wool': 2 }, makes: 1 },
+  { id: 'yarn', family: 'fibre', name: { en: 'Yarn', de: 'Garn' }, card: 'materials', price: 1.5, batchSize: 2, made: { uses: { 'raw-wool': 2 }, makes: 1 },
     icon: `<circle cx="12" cy="12.5" r="7.5" fill="#E8737A"/>
       <path d="M6.2 8.8 Q11.5 12.5 16 6.6 M4.8 13 Q12 17.5 19 9.5 M7 18.2 Q13 19 19.4 13.6" stroke="#B9474F" stroke-width="1.1"/>
       <path d="M16.5 18.6 Q19 22 21.5 19.5"/>` },
   { id: 'fabric', family: 'fibre', name: { en: 'Fabric', de: 'Stoff' }, card: 'materials', price: 2, batchSize: 1, made: { uses: { 'raw-wool': 3 }, makes: 1 },
     icon: `<path d="M4 5 H17 L19.5 7 L17 9 L19.5 11 L17 13 L19.5 15 L17 17 L19.5 19 H4 Z" fill="#5DA0EE"/>
       <path d="M7 16.5 V7.5 H14.5" stroke="#DCEBFF" stroke-width="1" stroke-dasharray="1.6 1.4"/>` },
-  { id: 'felt', family: 'fibre', name: { en: 'Felt', de: 'Filz' }, card: 'materials', price: 1.5, batchSize: 1, made: { uses: { 'raw-wool': 2 }, makes: 1 },
+  { id: 'felt', family: 'fibre', name: { en: 'Felt', de: 'Filz' }, card: 'materials', price: 1.5, batchSize: 2, made: { uses: { 'raw-wool': 2 }, makes: 1 },
     icon: slab(14, 2, '#7BCB92', '#4FA56B') + slab(11, 2, '#F4A261', '#D9843F') + slab(8, 2, '#F28CB1', '#D96A94') },
-  { id: 'ribbon', family: 'fibre', name: { en: 'Ribbon', de: 'Band' }, card: 'materials', price: 1.5, batchSize: 1, made: { uses: { 'raw-wool': 1 }, makes: 2 },
+  { id: 'ribbon', family: 'fibre', name: { en: 'Ribbon', de: 'Band' }, card: 'materials', price: 1.5, batchSize: 2, made: { uses: { 'raw-wool': 1 }, makes: 2 },
     icon: tube('M12 13 C9 9.5 8.6 4 12 4 C15.4 4 15 9.5 12 13 L7.5 20.5 M12 13 L16.5 20.5', '#E0475B', 2.4) },
   { id: 'wire', family: 'metal', name: { en: 'Wire', de: 'Draht' }, card: 'materials', price: 1, batchSize: 1, made: { uses: { copper: 1 }, makes: 2 },
     icon: `<rect x="7" y="7" width="10" height="10" fill="#D98C4E"/><path d="M7 9.5 H17 M7 12 H17 M7 14.5 H17" stroke="#A65F2C" stroke-width="1"/>

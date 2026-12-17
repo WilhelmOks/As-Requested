@@ -483,7 +483,16 @@ export function shipBlocker(state) {
  */
 export function resaleValue(state, machine) {
   if (!machine.output) throw new Error(`Machine "${machine.id}" makes nothing, so it cannot be sold.`);
-  return machine.cost.money * machine.cost.growth ** (level(state, machine.id) - 1);
+  return costAt(machine, level(state, machine.id) - 1);
+}
+
+/**
+ * What a machine costs with a number of them owned: its price grows by a factor with each one, and
+ * is rounded to whole dollars, as every price is.
+ * @param {import('../data/machines.js').Machine} machine @param {number} owned
+ */
+function costAt(machine, owned) {
+  return Math.round(machine.cost.money * machine.cost.growth ** owned);
 }
 
 /**
@@ -500,7 +509,7 @@ export function stageAt(machine, owned) {
 
 /** @param {GameState} state @param {import('../data/machines.js').Machine} machine */
 export function machineCost(state, machine) {
-  return machine.cost.money * machine.cost.growth ** level(state, machine.id);
+  return costAt(machine, level(state, machine.id));
 }
 
 /** Whether a duck may wear an option: known from the start, or found by research. @param {GameState} state @param {import('../data/styles.js').StyleOption} option */

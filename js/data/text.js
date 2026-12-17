@@ -1,7 +1,7 @@
 // Text on the page itself, in every language. Text that belongs to one thing in a catalog
 // (a hat's name, a machine's description, a log line) lives on that thing instead.
 
-import { count, decimal, money } from '../format.js';
+import { count, decimal, money, wholeMoney } from '../format.js';
 
 /** @typedef {import('../lang.js').Localized} Localized */
 
@@ -121,8 +121,8 @@ export const text = {
   paintsTitle: { en: 'Paints', de: 'Farben' },
   materialsTitle: { en: 'Materials', de: 'Materialien' },
   sellFor: {
-    en: (/** @type {{ price: number }} */ { price }) => `Sell · ${money(price)}`,
-    de: (/** @type {{ price: number }} */ { price }) => `Verkaufen · ${money(price)}`,
+    en: (/** @type {{ price: number }} */ { price }) => `Sell · ${wholeMoney(price)}`,
+    de: (/** @type {{ price: number }} */ { price }) => `Verkaufen · ${wholeMoney(price)}`,
   },
   researchedSoFar: { en: 'Researched so far', de: 'Bisher erforscht' },
   requisitionedSoFar: { en: 'Upgrades so far', de: 'Bisherige Upgrades' },
@@ -141,8 +141,8 @@ export const text = {
     de: (/** @type {{ n: number }} */ { n }) => `${count(n)} herstellen`,
   },
   buyBatch: {
-    en: (/** @type {{ n: number, price: number }} */ { n, price }) => `Buy ${count(n)} · ${money(price)}`,
-    de: (/** @type {{ n: number, price: number }} */ { n, price }) => `${count(n)} kaufen · ${money(price)}`,
+    en: (/** @type {{ n: number, price: number }} */ { n, price }) => `Buy ${count(n)} · ${wholeMoney(price)}`,
+    de: (/** @type {{ n: number, price: number }} */ { n, price }) => `${count(n)} kaufen · ${wholeMoney(price)}`,
   },
   pressesIdle: { en: 'Presses idle', de: 'Pressen stehen still' },
   reorderSwitch: { en: 'Standing order', de: 'Dauerauftrag' },
@@ -152,8 +152,8 @@ export const text = {
     de: 'Kauft von selbst eine neue Ladung, sobald den Maschinen der Vorrat ausgeht und das Geld reicht. Ausgeschaltet wird dieser Rohstoff nur noch von Hand gekauft.',
   },
   buyFor: {
-    en: (/** @type {{ price: number }} */ { price }) => `Buy · ${money(price)}`,
-    de: (/** @type {{ price: number }} */ { price }) => `Kaufen · ${money(price)}`,
+    en: (/** @type {{ price: number }} */ { price }) => `Buy · ${wholeMoney(price)}`,
+    de: (/** @type {{ price: number }} */ { price }) => `Kaufen · ${wholeMoney(price)}`,
   },
   // The units a machine's rate is counted in.
   ducksPerSecond: { en: 'ducks/s', de: 'Enten/s' },

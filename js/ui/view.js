@@ -1014,7 +1014,7 @@ export function createView(state, hooks, folding, toastChoice) {
     setText(el.researchLeft, next ? tr(text.researchLeft, { n: unfound.length }) : tr(text.researchDone));
     el.research.hidden = !next;
     if (!next) return;
-    setText(el.research, money(next.researchCost));
+    setText(el.research, wholeMoney(next.researchCost));
     setDisabled(el.research, state.funds < next.researchCost);
   }
 
@@ -1044,7 +1044,7 @@ export function createView(state, hooks, folding, toastChoice) {
               <div class="req-text">${tr(r.text)}</div>
               ${r.effects ? `<div class="req-effect">${r.effects.map(effectLine).join(' · ')}</div>` : ''}
             </div>
-            <button type="button" class="buy" data-action="buy-requisition" data-id="${r.id}">${money(r.cost)}</button>
+            <button type="button" class="buy" data-action="buy-requisition" data-id="${r.id}">${wholeMoney(r.cost)}</button>
           </li>`).join('')
         : `<li class="req-empty">${empty}</li>`;
     }
