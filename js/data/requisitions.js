@@ -2,7 +2,7 @@
 // switches on a behaviour (`flag`). `card` is where it is offered: with the requisitions, or with
 // research.
 
-import { duckColour, duckShape, sparkle, tube } from './icon-parts.js';
+import { duckColour, duckShape, sparkle } from './icon-parts.js';
 import { machines } from './machines.js';
 
 /**
@@ -103,17 +103,6 @@ export const requisitions = [
         },
       },
     ],
-  },
-  {
-    id: 'squeak',
-    name: { en: 'Calibrated squeak', de: 'Kalibriertes Quietschen' },
-    icon: `${tube('M8.5 3 V10.5 Q8.5 14 12 14 Q15.5 14 15.5 10.5 V3 M12 14 V21', '#DDE3EA', 1.6)}
-      <path d="M19 6 Q20.5 8 19 10 M5 6 Q3.5 8 5 10 M21 4.2 Q23.2 8 21 11.8 M3 4.2 Q0.8 8 3 11.8" stroke-width="1.3"/>`,
-    text: { en: 'Buyers find the new squeak hard to resist.', de: 'Dem neuen Quietschen kann kaum ein Käufer widerstehen.' },
-    cost: 90,
-    card: 'requisitions',
-    reveal: s => s.ducksSold >= 60,
-    effects: [{ stat: 'demand', mul: 1.25 }],
   },
   {
     id: 'workshop',
