@@ -73,6 +73,7 @@ export const text = {
     en: (/** @type {{ n: number }} */ { n }) => `Craft ${count(n)}`,
     de: (/** @type {{ n: number }} */ { n }) => `${count(n)} basteln`,
   },
+  madeFrom: { en: 'Made from:', de: 'Hergestellt aus:' },
   fromRecipe: {
     en: (/** @type {{ list: string }} */ { list }) => `from ${list}`,
     de: (/** @type {{ list: string }} */ { list }) => `aus ${list}`,

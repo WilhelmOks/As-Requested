@@ -976,7 +976,10 @@ export function createView(state, hooks, folding, toastChoice) {
         <div class="row" data-material="${m.id}">
           <div class="row-main">
             <div class="row-title">${iconSvg(m.icon)}${tr(m.name)} <span class="row-level" data-amount></span></div>
-            <div class="row-text" data-recipe></div>
+            <div class="row-text" data-recipe>
+              ${tr(text.madeFrom)}
+              <ul class="recipe-list">${Object.keys(m.made.uses).map(id => `<li data-supply="${id}"></li>`).join('')}</ul>
+            </div>
           </div>
           <div class="row-actions">
             <button type="button" class="buy" data-action="buy-material" data-id="${m.id}"></button>
@@ -991,12 +994,15 @@ export function createView(state, hooks, folding, toastChoice) {
       const [buy, make] = /** @type {HTMLButtonElement[]} */ ([...row.querySelectorAll('button')]);
       setText(buy, tr(text.buyBatch, { n: material.batchSize, price: materialBatchPrice(material) }));
       setDisabled(buy, state.funds < materialBatchPrice(material));
-      // The recipe is a line of its own rather than part of the button: a list of any length wraps
+      // The recipe is a list of its own rather than part of the button: a list of any length grows
       // there, where in a button it would push the card wider.
       const recipe = /** @type {HTMLElement} */ (row.querySelector('[data-recipe]'));
       make.hidden = recipe.hidden = !canMake(state, material);
-      setText(recipe, tr(text.fromRecipe, { list: list(Object.entries(material.made.uses)
-        .map(([id, n]) => tr(text.amountHave, { n, name: tr(supplyById(id).name), have: state.supplies[id] ?? 0 }))) }));
+      for (const [id, n] of Object.entries(material.made.uses)) {
+        const line = recipe.querySelector(`[data-supply="${id}"]`);
+        if (!line) throw new Error(`Recipe line for "${id}" in "${material.id}" was not built.`);
+        setText(line, tr(text.amountHave, { n, name: tr(supplyById(id).name), have: state.supplies[id] ?? 0 }));
+      }
       setText(make, tr(text.makeGo, { n: material.made.makes }));
       setDisabled(make, !canMakeNow(state, material));
     }
