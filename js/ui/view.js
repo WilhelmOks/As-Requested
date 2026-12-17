@@ -1126,7 +1126,7 @@ function stockedName(option) {
 function levelLabel(machine, owned) {
   if (!machine.stages) return `× ${count(owned)}`;
   const { stage, times } = stageAt(machine, owned);
-  return `· ${times > 1 ? tr(text.stageAgain, { stage: tr(stage), times }) : tr(stage)}`;
+  return `· ${times > 1 ? tr(text.stageAgain, { stage: tr(stage.name), times }) : tr(stage.name)}`;
 }
 
 /** What a need is called where the bench lists it. @param {import('../game/derived.js').Need} need */

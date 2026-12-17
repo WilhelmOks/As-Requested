@@ -32,11 +32,15 @@ const everyText = Object.entries(catalogs).flatMap(([name, catalog]) => localize
 
 /**
  * Parameters for any text: every value asked for is a number, which every builder can format,
- * except an `option`, which names a style option by its id, and a `name`, which is text.
+ * except an `option`, which names a style option by its id, a `machine`, which names one with
+ * stages by its id, and a `name`, which is text.
  */
-const anyParams = new Proxy({}, {
-  get: (_, key) => (key === 'option' ? styleKinds[0].options[0].id : key === 'name' ? 'Name' : 1),
-});
+const named = {
+  option: styleKinds[0].options[0].id,
+  machine: machines.find(machine => machine.stages)?.id,
+  name: 'Name',
+};
+const anyParams = new Proxy({}, { get: (_, key) => (Object.hasOwn(named, key) ? named[key] : 1) });
 
 test('every piece of player text exists in every language, and builds', () => {
   assert.ok(everyText.length > 50, `only found ${everyText.length} texts; is the walk reaching the catalogs?`);

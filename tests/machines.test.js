@@ -14,6 +14,7 @@ import { machines, OFF } from '../js/data/machines.js';
 import { requisitions } from '../js/data/requisitions.js';
 import { VINYL } from '../js/data/supplies.js';
 import { materials } from '../js/data/materials.js';
+import { messages } from '../js/data/messages.js';
 
 /** Every machine at a job, and the one that dresses ducks. */
 const producing = machines.filter(m => m.output);
@@ -304,11 +305,35 @@ test('a machine with stages reaches one per level, and past the last reaches the
   assert.ok(staged.length > 0, 'no machine has stages');
   for (const machine of staged) {
     const { stages } = machine;
-    for (const stage of stages) assert.ok(stage.en && stage.de, `${machine.id} has a stage without a name in both languages`);
+    for (const stage of stages) {
+      for (const part of ['name', 'log']) assert.ok(stage[part]?.en && stage[part]?.de, `${machine.id} has a stage without a ${part} in both languages`);
+    }
+    assert.ok(machine.stageAgainLog?.en && machine.stageAgainLog?.de, `${machine.id} has no line for reaching its last stage again`);
     assert.deepEqual(stageAt(machine, 1), { stage: stages[0], times: 1 });
     assert.deepEqual(stageAt(machine, stages.length), { stage: stages.at(-1), times: 1 });
     assert.deepEqual(stageAt(machine, stages.length + 2), { stage: stages.at(-1), times: 3 });
     assert.throws(() => stageAt(machine, 0));
   }
   assert.throws(() => stageAt(machines.find(m => !m.stages), 1));
+});
+
+test('each stage a machine reaches is written to the log once, and past the last every level is', () => {
+  for (const machine of machines.filter(m => m.stages)) {
+    const state = createState();
+    const past = 2;
+    for (let n = 0; n < machine.stages.length + past; n++) {
+      assert.ok(buyMachine(state, machine.id, true));
+      advance(state, 0.1);
+    }
+    const written = id => state.log.filter(entry => entry.id === id).length;
+    machine.stages.forEach((stage, i) => assert.equal(written(`${machine.id}-stage-${i + 1}`), 1, `${machine.id} stage ${i + 1}`));
+    assert.equal(written('stage-again'), past);
+    for (const entry of state.log) {
+      const message = messages.find(m => m.id === entry.id);
+      for (const language of ['en', 'de']) {
+        const line = typeof message.text[language] === 'function' ? message.text[language](entry.params) : message.text[language];
+        assert.ok(line.length > 0, `${entry.id} reads as nothing in ${language}`);
+      }
+    }
+  }
 });

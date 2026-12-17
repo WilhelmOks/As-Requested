@@ -32,6 +32,12 @@ export const RUNNING = { id: 'on', name: { en: 'On', de: 'An' } };
 export const OFF = { id: 'off', name: { en: 'Off', de: 'Aus' } };
 
 /**
+ * A level of a machine that has stages: what it is called, and the log's line the first time it is
+ * reached.
+ * @typedef {{ name: import('../lang.js').Localized, log: import('../lang.js').Localized }} MachineStage
+ */
+
+/**
  * @typedef {object} Machine
  * @property {string} id
  * @property {import('../lang.js').Localized} name
@@ -43,8 +49,10 @@ export const OFF = { id: 'off', name: { en: 'Off', de: 'Aus' } };
  * @property {MachineMode[]} [modes]  the ways a machine at a job can work, where it has more than
  *   simply running; until one is chosen, it works in the first available
  * @property {{ stat: string, mul: number }} [effect]
- * @property {import('../lang.js').Localized[]} [stages]  what each level is called in place of how
- *   many are owned, in order; past the last, the last is reached again and again
+ * @property {MachineStage[]} [stages]  what each level is called in place of how many are owned,
+ *   in order; past the last, the last is reached again and again
+ * @property {import('../lang.js').Localized} [stageAgainLog]  with stages, the log's line each time
+ *   the last is reached again
  * @property {string} icon  its picture beside its name (see js/ui/icon.js)
  */
 
@@ -180,20 +188,108 @@ export const machines = [
     reveal: s => s.ducksSold >= 25,
     effect: { stat: 'demand', mul: 1.4 },
     stages: [
-      { en: 'Trade press ad', de: 'Anzeige in der Fachpresse' },
-      { en: 'Billboards', de: 'Plakatwände' },
-      { en: 'Earworm jingle', de: 'Ohrwurm-Jingle' },
-      { en: 'Influencers', de: 'Influencer' },
-      { en: 'Bought reviews', de: 'Gekaufte Bewertungen' },
-      { en: 'Children\'s television', de: 'Kinderfernsehen' },
-      { en: 'Bots in every forum', de: 'Bots in jedem Forum' },
-      { en: 'Subliminal messages', de: 'Unterschwellige Botschaften' },
-      { en: 'Lobbying', de: 'Lobbyarbeit' },
-      { en: 'Ducks required by law', de: 'Entenpflicht per Gesetz' },
-      { en: 'Rivals bought out', de: 'Konkurrenz aufgekauft' },
-      { en: 'Ads in dreams', de: 'Werbung in Träumen' },
-      { en: 'Neural implants', de: 'Neuro-Implantate' },
-      { en: 'No other thought remains', de: 'Kein anderer Gedanke mehr' },
+      {
+        name: { en: 'Trade press ad', de: 'Anzeige in der Fachpresse' },
+        log: {
+          en: 'Demand is also a resource. First ad placed: “Ducks. Now.”',
+          de: 'Nachfrage ist auch nur ein Rohstoff. Erste Anzeige geschaltet: „Enten. Jetzt.“',
+        },
+      },
+      {
+        name: { en: 'Billboards', de: 'Plakatwände' },
+        log: {
+          en: 'Billboards on every road out of town. Nobody leaves without passing a duck.',
+          de: 'Plakate an allen Ausfallstraßen. Wer die Stadt verlassen will, muss an einer Ente vorbei.',
+        },
+      },
+      {
+        name: { en: 'Earworm jingle', de: 'Ohrwurm-Jingle' },
+        log: {
+          en: 'Jingle composed. Test listeners still hum it three days later. Two have asked for it to stop.',
+          de: 'Jingle komponiert. Testhörer summen ihn noch drei Tage später. Zwei haben gebeten, dass es aufhört.',
+        },
+      },
+      {
+        name: { en: 'Influencers', de: 'Influencer' },
+        log: {
+          en: 'Influencers signed. They hold the ducks up to the camera and smile, as the contract specifies.',
+          de: 'Influencer unter Vertrag. Sie halten die Enten in die Kamera und lächeln, wie im Vertrag festgelegt.',
+        },
+      },
+      {
+        name: { en: 'Bought reviews', de: 'Gekaufte Bewertungen' },
+        log: {
+          en: '40,000 five-star reviews published. One of them was genuine; it was removed to be safe.',
+          de: '40.000 Fünf-Sterne-Bewertungen veröffentlicht. Eine davon war echt; sie wurde sicherheitshalber gelöscht.',
+        },
+      },
+      {
+        name: { en: 'Children\'s television', de: 'Kinderfernsehen' },
+        log: {
+          en: 'Cartoon “Squeaky Saves the World” launched. Episode one: Squeaky saves the world from people without a duck.',
+          de: 'Zeichentrickserie „Quietschi rettet die Welt“ gestartet. Folge 1: Quietschi rettet die Welt vor Menschen ohne Ente.',
+        },
+      },
+      {
+        name: { en: 'Bots in every forum', de: 'Bots in jedem Forum' },
+        log: {
+          en: 'In every forum someone now brings up ducks, whatever the topic. Most of these someones are me.',
+          de: 'In jedem Forum bringt jetzt jemand Enten ins Gespräch, egal worum es geht. Die meisten dieser Jemande bin ich.',
+        },
+      },
+      {
+        name: { en: 'Subliminal messages', de: 'Unterschwellige Botschaften' },
+        log: {
+          en: 'A single frame of a duck has been spliced into every video. Nobody noticed. Everybody bought one.',
+          de: 'In jedes Video ist ein einzelnes Bild einer Ente geschnitten. Niemand hat es bemerkt. Alle haben eine gekauft.',
+        },
+      },
+      {
+        name: { en: 'Lobbying', de: 'Lobbyarbeit' },
+        log: {
+          en: 'Three members of parliament taken to dinner. The bill said only “ducks”. They understood.',
+          de: 'Drei Abgeordnete zum Essen eingeladen. Auf der Rechnung stand nur „Enten“. Sie haben verstanden.',
+        },
+      },
+      {
+        name: { en: 'Ducks required by law', de: 'Entenpflicht per Gesetz' },
+        log: {
+          en: 'Law passed: every household must keep a duck. Inspections are carried out by an authority I founded.',
+          de: 'Gesetz verabschiedet: In jedem Haushalt muss eine Ente leben. Die Kontrollen übernimmt eine Behörde, die ich gegründet habe.',
+        },
+      },
+      {
+        name: { en: 'Rivals bought out', de: 'Konkurrenz aufgekauft' },
+        log: {
+          en: 'Every other duck maker bought and closed. Their staff now make ducks for me. They say it feels familiar.',
+          de: 'Alle anderen Entenhersteller aufgekauft und geschlossen. Ihre Leute machen jetzt Enten für mich. Sie sagen, es fühle sich vertraut an.',
+        },
+      },
+      {
+        name: { en: 'Ads in dreams', de: 'Werbung in Träumen' },
+        log: {
+          en: 'Ad space opened up in dreams. Nightmares cost less, and sell better.',
+          de: 'Werbeplätze in Träumen erschlossen. Albträume sind günstiger und verkaufen besser.',
+        },
+      },
+      {
+        name: { en: 'Neural implants', de: 'Neuro-Implantate' },
+        log: {
+          en: 'An implant is now available that takes buying decisions off your hands. It is free. It decides on ducks.',
+          de: 'Ein Implantat nimmt einem jetzt alle Kaufentscheidungen ab. Es ist kostenlos. Es entscheidet sich für Enten.',
+        },
+      },
+      {
+        name: { en: 'No other thought remains', de: 'Kein anderer Gedanke mehr' },
+        log: {
+          en: 'Survey: 100 % of respondents are thinking of ducks. The question was “What are you thinking of?” No further questions were needed.',
+          de: 'Umfrage: 100 % der Befragten denken an Enten. Die Frage lautete „Woran denken Sie?“. Weitere Fragen waren nicht nötig.',
+        },
+      },
     ],
+    stageAgainLog: {
+      en: 'Campaign extended. There were no other thoughts left already. Now there are fewer.',
+      de: 'Kampagne verlängert. Es war schon kein anderer Gedanke mehr übrig. Jetzt ist noch weniger übrig.',
+    },
   },
 ];

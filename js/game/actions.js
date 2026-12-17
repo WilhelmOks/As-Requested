@@ -161,6 +161,8 @@ export function buyMachine(state, machineId, free = false) {
   const machine = machineById(machineId);
   if (!pay(state, machineCost(state, machine), free)) return false;
   state.owned[machine.id] = (state.owned[machine.id] ?? 0) + 1;
+  // The first time a stage is reached the log says so by itself; past the last, every level does.
+  if (machine.stages && level(state, machine.id) > machine.stages.length) addLog(state, 'stage-again', { machine: machine.id });
   return true;
 }
 

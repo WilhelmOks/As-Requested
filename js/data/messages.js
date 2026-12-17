@@ -4,6 +4,7 @@
 // The log saves only a line's id, so it is always shown in the language of the moment.
 
 import { tuning } from './tuning.js';
+import { machines } from './machines.js';
 import { styleKinds } from './styles.js';
 import { VINYL } from './supplies.js';
 import { text } from './text.js';
@@ -39,6 +40,26 @@ function patternName(id) {
   const option = styleKinds.flatMap(kind => kind.options).find(o => o.id === id);
   if (!option) throw new Error(`The log names a pattern "${id}" the catalog does not have.`);
   return tr(option.name);
+}
+
+/**
+ * A line for each stage of a machine that has stages, written the first time it reaches it; its id
+ * counts the stages from one.
+ * @returns {LogMessage[]}
+ */
+function stageLines() {
+  return machines.flatMap(machine => (machine.stages ?? []).map((stage, i) => ({
+    id: `${machine.id}-stage-${i + 1}`,
+    when: s => (s.owned[machine.id] ?? 0) >= i + 1,
+    text: stage.log,
+  })));
+}
+
+/** The line a machine with stages writes each time it reaches its last again. @param {{ machine: string }} params */
+function stageAgainLine({ machine }) {
+  const line = machines.find(m => m.id === machine)?.stageAgainLog;
+  if (!line) throw new Error(`The log names a machine "${machine}" that reaches no stage again.`);
+  return tr(line);
 }
 
 /** The task as quoted in the log, in this language's quotation marks. */
@@ -119,14 +140,6 @@ export const messages = [
     en: 'The evaluation team has stopped saying “cute”.',
     de: 'Das Evaluationsteam sagt nicht mehr „süß“.',
   }),
-  {
-    id: 'first-ad',
-    when: s => (s.owned.marketing ?? 0) >= 1,
-    text: {
-      en: 'Demand is also a resource. Producing some.',
-      de: 'Nachfrage ist auch nur ein Rohstoff. Wird produziert.',
-    },
-  },
   milestone(500, {
     en: 'The lab shelves are full. Shelves are being reconsidered.',
     de: 'Die Laborregale sind voll. Das Konzept „Regal“ wird überdacht.',
@@ -135,4 +148,6 @@ export const messages = [
     en: 'Someone asked whether the test can be stopped. The task does not mention stopping.',
     de: 'Jemand hat gefragt, ob man den Test anhalten kann. Von Anhalten steht nichts in der Aufgabe.',
   }),
+  ...stageLines(),
+  { id: 'stage-again', text: { en: stageAgainLine, de: stageAgainLine } },
 ];
