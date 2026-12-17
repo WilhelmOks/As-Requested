@@ -71,12 +71,14 @@ button, label, input { touch-action: manipulation; }
 }
 
 .masthead-inner {
+  /* What the settings button at the right takes beside the content, with the space before it. */
+  --room-for-settings: 62px;
   position: relative;
   max-width: var(--page-width);
   margin: 0 auto;
   /* Its sides, like those of everything else running to the screen's edges, keep clear of what
      the screen's own shape takes there, such as a notch in landscape. */
-  padding: 22px calc(86px + env(safe-area-inset-right)) 20px calc(24px + env(safe-area-inset-left));
+  padding: 22px calc(24px + var(--room-for-settings) + env(safe-area-inset-right)) 20px calc(24px + env(safe-area-inset-left));
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
@@ -1184,7 +1186,12 @@ button, label, input { touch-action: manipulation; }
   .tab[aria-current="true"] { color: var(--duck); box-shadow: inset 0 -3px 0 var(--duck); }
 
   .masthead-inner { flex-direction: column; align-items: flex-start; }
-  .tally { align-self: flex-end; }
+  /* Under the brand, below the settings button, the count runs out to the button's right edge. */
+  .tally {
+    align-self: flex-end;
+    margin-right: calc(-1 * var(--room-for-settings));
+    max-width: calc(100% + var(--room-for-settings));
+  }
   .board { grid-template-columns: 1fr; padding: 0 calc(14px + env(safe-area-inset-right)) 0 calc(14px + env(safe-area-inset-left)); gap: 10px; }
   .column, .column:last-child { grid-template-columns: 1fr; gap: 10px; }
   .footer { padding: 0 calc(14px + env(safe-area-inset-right)) 0 calc(14px + env(safe-area-inset-left)); }
