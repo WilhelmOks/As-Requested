@@ -602,13 +602,6 @@ button, label, input { touch-action: manipulation; }
   color: var(--ink-2);
 }
 
-.shelf-plank {
-  height: 8px;
-  border-radius: 4px;
-  background: linear-gradient(#E4D2AB, #CFB68A);
-  box-shadow: 0 3px 0 #B99E6E;
-}
-
 @keyframes pop-in {
   from { transform: scale(.6); opacity: 0; }
   to { transform: none; opacity: 1; }
