@@ -89,7 +89,7 @@ export const text = {
     en: (/** @type {{ amount: string }} */ { amount }) => `+${amount} per second`,
     de: (/** @type {{ amount: string }} */ { amount }) => `+${amount} pro Sekunde`,
   },
-  flowsTitle: { en: 'Money flow per minute', de: 'Geldfluss pro Minute' },
+  flowsTitle: { en: 'Money flow per second', de: 'Geldfluss pro Sekunde' },
   flowsIncome: { en: 'Income', de: 'Einnahmen' },
   flowsSpending: { en: 'Spending', de: 'Ausgaben' },
   flowsNet: { en: 'Net', de: 'Saldo' },

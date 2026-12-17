@@ -610,7 +610,7 @@ export function createView(state, hooks, folding, toastChoice) {
   function updateFlows(current) {
     const rows = flowRows(current);
     const html = rows.map(row => `
-      <div class="flow flow-${row.level} flow-depth-${row.depth}"><span>${row.label}</span>${flowAmount(row.rate * 60)}</div>`).join('');
+      <div class="flow flow-${row.level} flow-depth-${row.depth}"><span>${row.label}</span>${flowAmount(row.rate)}</div>`).join('');
     if (html === shown.flows) return;
     shown.flows = html;
     el.flows.innerHTML = html;
