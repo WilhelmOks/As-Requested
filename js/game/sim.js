@@ -5,7 +5,7 @@ import { machines } from '../data/machines.js';
 import { messages } from '../data/messages.js';
 import { styleKinds } from '../data/styles.js';
 import { VINYL } from '../data/supplies.js';
-import { buySupply, craftItem, makeMaterial } from './actions.js';
+import { buySupply, craftItem, runMaterial } from './actions.js';
 import {
   demand, duckPrice, isStuck, machineMode, machineRate, nextItem, nextMaterial, reorders, supplyById, toWear,
 } from './derived.js';
@@ -123,7 +123,7 @@ const jobs = {
     for (let done = 0; done < due; done++) {
       const material = nextMaterial(state, machine);
       if (!material) return { done, short: 'supplies' };
-      if (!makeMaterial(state, material.id)) throw new Error(`Machine "${machine.id}" chose "${material.id}" but could not make it.`);
+      if (!runMaterial(state, material.id)) throw new Error(`Machine "${machine.id}" chose "${material.id}" but could not make it.`);
     }
     return { done: due, short: null };
   },

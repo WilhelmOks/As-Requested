@@ -8,7 +8,7 @@ import {
   switchReorder,
 } from '../js/game/actions.js';
 import {
-  batchPrice, canCraftNow, canMakeNow, demand, duckPrice, hasChoice, inStoreroom, isKnown, machineCost, madeFrom, makeCost, materialById,
+  batchPrice, canCraftNow, canMakeByHand, demand, handBatch, duckPrice, hasChoice, inStoreroom, isKnown, machineCost, madeFrom, makeCost, materialById,
   materialBatchPrice, materialsInUse, needOnHand, onHand, resaleValue, shipBlocker, wearCost, wornNeed, outputRate, shopStock, suppliesInUse, supplyById, unfoundPatterns,
 } from '../js/game/derived.js';
 import { isItem, plainStyle } from '../js/game/style.js';
@@ -345,7 +345,7 @@ test('the workshop makes materials from raw supplies, for less than buying them'
 
   const hat = styleKinds.find(k => k.id === 'hat').options.find(isItem);
   const material = materialById(Object.keys(hat.recipe.uses)[0]);
-  const [supplyId, amount] = Object.entries(material.made.uses)[0];
+  const [supplyId, amount] = Object.entries(handBatch(material).uses)[0];
   state.supplies[supplyId] = amount;
   assert.equal(makeMaterial(state, material.id), false, 'nowhere to make it yet');
 
@@ -353,7 +353,7 @@ test('the workshop makes materials from raw supplies, for less than buying them'
   assert.ok(buyRequisition(state, 'workshop'));
   state.funds = 0;
   assert.ok(makeMaterial(state, material.id), 'made with no money');
-  assert.equal(onHand(state, material), material.made.makes);
+  assert.equal(onHand(state, material), material.batchSize, 'as many made by hand as one purchase buys');
   assert.equal(state.supplies[supplyId], 0);
   assert.equal(makeMaterial(state, material.id), false, 'too few supplies');
 });
@@ -410,16 +410,16 @@ test('making by hand reorders the missing supplies through the standing order, a
   for (const id of Object.keys(material.made.uses)) state.supplies[id] = 0;
 
   const before = state.funds;
-  assert.ok(canMakeNow(state, material), 'the button would show greyed out');
+  assert.ok(canMakeByHand(state, material), 'the button would show greyed out');
   assert.ok(makeMaterial(state, material.id), 'made by reordering what was missing');
-  assert.equal(onHand(state, material), material.made.makes);
+  assert.equal(onHand(state, material), material.batchSize);
   assert.ok(state.funds < before, 'the reorder was paid for');
 
   for (const id of Object.keys(material.made.uses)) {
     state.supplies[id] = 0;
     switchReorder(state, id, false);
   }
-  assert.equal(canMakeNow(state, material), false);
+  assert.equal(canMakeByHand(state, material), false);
   assert.equal(makeMaterial(state, material.id), false, 'nothing is reordered with the order switched off');
 });
 
@@ -524,7 +524,7 @@ test('free, crafting and making use nothing up, with or without it there', () =>
   const before = onHand(state, material);
   assert.ok(makeMaterial(state, material.id, true));
   for (const id of Object.keys(material.made.uses)) assert.equal(state.supplies[id], 0, `${id} kept`);
-  assert.equal(onHand(state, material), before + material.made.makes);
+  assert.equal(onHand(state, material), before + material.batchSize);
 });
 
 test('presses turn vinyl into ducks, and stop when it runs out', () => {

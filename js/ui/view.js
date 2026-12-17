@@ -13,14 +13,14 @@ import {
   chooseMachineMode, stepPrice, switchReorder,
 } from '../game/actions.js';
 import {
-  batchPrice, boughtRequisitions, canCraftNow, canMake, canMakeNow, demand, duckNeeds, duckPrice, effectAt, hasChoice, hasFlag, inStoreroom, isKnown, isRunning, level,
+  batchPrice, boughtRequisitions, canCraftNow, canMake, canMakeByHand, demand, duckNeeds, duckPrice, effectAt, hasChoice, hasFlag, inStoreroom, isKnown, isRunning, level,
   machineMode, openModes,
   machineCost, materialBatchPrice, materialById, materialsInUse, needOnHand, onHand, openRequisitions,
-  hasPresses, pressesIdle, reorders, resaleValue, shipBlocker, shopStock, stageAt, stat,
+  handBatch, hasPresses, pressesIdle, reorders, resaleValue, shipBlocker, shopStock, stageAt, stat,
   statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPatterns, visibleMachines,
 } from '../game/derived.js';
 import { isItem, kindById, kindOf, optionById, optionsOf, plainStyle } from '../game/style.js';
-import { change, clock, count, list, money, percent, rateSign, signedRate, wholeMoney } from '../format.js';
+import { change, clock, count, list, money, percent, priceTag, rateSign, signedRate, wholeMoney } from '../format.js';
 import { tr } from '../lang.js';
 import { DEV_PASSPHRASE, devMode, devModeSwitchShown, findDevMode } from '../dev.js';
 import { duckSvg } from './duck-art.js';
@@ -998,13 +998,14 @@ export function createView(state, hooks, folding, toastChoice) {
       // there, where in a button it would push the card wider.
       const recipe = /** @type {HTMLElement} */ (row.querySelector('[data-recipe]'));
       make.hidden = recipe.hidden = !canMake(state, material);
-      for (const [id, n] of Object.entries(material.made.uses)) {
+      const batch = handBatch(material);
+      for (const [id, n] of Object.entries(batch.uses)) {
         const line = recipe.querySelector(`[data-supply="${id}"]`);
         if (!line) throw new Error(`Recipe line for "${id}" in "${material.id}" was not built.`);
         setText(line, tr(text.amountHave, { n, name: tr(supplyById(id).name), have: state.supplies[id] ?? 0 }));
       }
-      setText(make, tr(text.makeGo, { n: material.made.makes }));
-      setDisabled(make, !canMakeNow(state, material));
+      setText(make, tr(text.makeGo, { n: batch.makes }));
+      setDisabled(make, !canMakeByHand(state, material));
     }
   }
 
@@ -1014,7 +1015,7 @@ export function createView(state, hooks, folding, toastChoice) {
     setText(el.researchLeft, next ? tr(text.researchLeft, { n: unfound.length }) : tr(text.researchDone));
     el.research.hidden = !next;
     if (!next) return;
-    setText(el.research, wholeMoney(next.researchCost));
+    setText(el.research, priceTag(next.researchCost));
     setDisabled(el.research, state.funds < next.researchCost);
   }
 
@@ -1044,7 +1045,7 @@ export function createView(state, hooks, folding, toastChoice) {
               <div class="req-text">${tr(r.text)}</div>
               ${r.effects ? `<div class="req-effect">${r.effects.map(effectLine).join(' · ')}</div>` : ''}
             </div>
-            <button type="button" class="buy" data-action="buy-requisition" data-id="${r.id}">${wholeMoney(r.cost)}</button>
+            <button type="button" class="buy" data-action="buy-requisition" data-id="${r.id}">${priceTag(r.cost)}</button>
           </li>`).join('')
         : `<li class="req-empty">${empty}</li>`;
     }

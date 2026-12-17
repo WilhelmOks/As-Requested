@@ -49,6 +49,16 @@ export function money(n) {
   return Math.abs(n) >= COMPACT_FROM ? f.compactDollars.format(n) : f.cents.format(n);
 }
 
+/**
+ * What something costs, exactly as it is charged: in whole dollars when it is a whole amount, to the
+ * cent when it is not, and never rounded to look whole.
+ * @param {number} n
+ */
+export function priceTag(n) {
+  const f = formats();
+  return Math.abs(n) >= COMPACT_FROM ? f.compactDollars.format(n) : Number.isInteger(n) ? f.wholeDollars.format(n) : f.cents.format(n);
+}
+
 /** Money in whole dollars, to the nearest, for an amount whose cents do not matter. @param {number} n */
 export function wholeMoney(n) {
   const f = formats();

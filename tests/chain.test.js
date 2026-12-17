@@ -5,7 +5,7 @@ import { machines } from '../js/data/machines.js';
 import { materials } from '../js/data/materials.js';
 import { styleKinds } from '../js/data/styles.js';
 import { buyRequisition, switchReorder } from '../js/game/actions.js';
-import { openRequisitions, pressesIdle, visibleMachines } from '../js/game/derived.js';
+import { machineRate, openRequisitions, pressesIdle, visibleMachines } from '../js/game/derived.js';
 import { VINYL } from '../js/data/supplies.js';
 import { advance } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
@@ -105,6 +105,21 @@ test('a material used up as fast as it is made does not keep its machine from th
   }
   assert.ok(runs[a.id] > 0 && runs[b.id] > 0, `runs ${JSON.stringify(runs)}: one was never made`);
   assert.ok(Math.abs(runs[a.id] - runs[b.id]) <= 1, `runs ${JSON.stringify(runs)}: not made in turn`);
+});
+
+test('a material machine makes a run by its recipe, not the batch made by hand', () => {
+  const differing = materials.filter(m => m.batchSize !== m.made.makes && patternsFrom(m.id).length > 0);
+  assert.ok(differing.length > 0, 'every material makes by hand what a machine run makes');
+  for (const material of differing) {
+    const maker = makerOf(material.family);
+    const state = workshopWith([patternsFrom(material.id)[0].id]);
+    for (const id of Object.keys(state.supplies)) state.supplies[id] = 10000;
+    state.owned[maker.id] = 1;
+    const report = advance(state, 1.5 / machineRate(state, maker));
+    assert.equal(report.runs[maker.id].done, 1, `${maker.id} did not make exactly one run`);
+    assert.equal(state.materials[material.id], material.made.makes, `${material.id} made per run`);
+    for (const [id, n] of Object.entries(material.made.uses)) assert.equal(state.supplies[id], 10000 - n, `${id} used for a run of ${material.id}`);
+  }
 });
 
 test('without raw supplies a material machine waits and says so; the standing order buys what it lacks while there is money', () => {
