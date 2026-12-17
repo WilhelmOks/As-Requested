@@ -126,12 +126,12 @@ export const requisitions = [
         },
       },
       {
-        name: { en: 'Payment in 900 days', de: 'Zahlungsziel 900 Tage' },
+        name: { en: 'Main customer', de: 'Hauptabnehmer' },
         cost: 3750,
         effects: [{ stat: 'vinylBatchPrice', mul: 0.7 }],
         log: {
-          en: 'Invoices now fall due after 900 days. The supplier thanked me that it was not a century.',
-          de: 'Rechnungen sind jetzt nach 900 Tagen fällig. Der Lieferant hat sich bedankt, dass es kein Jahrhundert geworden ist.',
+          en: 'We now buy nearly everything the supplier makes. They have stopped negotiating and started thanking.',
+          de: 'Wir kaufen jetzt fast alles, was er herstellt. Er hat aufgehört zu verhandeln und angefangen, sich zu bedanken.',
         },
       },
       {
@@ -144,12 +144,12 @@ export const requisitions = [
         },
       },
       {
-        name: { en: 'Price of my choosing', de: 'Preis nach Wahl' },
+        name: { en: 'Supplier taken over', de: 'Lieferant übernommen' },
         cost: 93750,
         effects: [{ stat: 'vinylBatchPrice', mul: 0.5 }],
         log: {
-          en: 'The supplier no longer names prices. They ask which one would suit me, and nod.',
-          de: 'Der Lieferant nennt keine Preise mehr. Er fragt, welcher mir recht wäre, und nickt.',
+          en: 'Bought the supplier. Vinyl now costs only what it costs. The former owner has stayed; they were living in the store already.',
+          de: 'Den Lieferanten gekauft. Vinyl kostet jetzt nur noch, was es kostet. Der frühere Inhaber ist geblieben; er wohnte ja schon im Lager.',
         },
       },
     ],
