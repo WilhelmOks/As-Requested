@@ -512,9 +512,10 @@ test('free, crafting and making use nothing up, with or without it there', () =>
   assert.ok(craftItem(state, 'hat', hat.id, true));
   assert.equal(inStoreroom(state, hat), hat.recipe.makes);
   buyFor(state, hat.recipe);
+  const had = Object.keys(hat.recipe.uses).map(id => onHand(state, materialById(id)));
   assert.ok(craftItem(state, 'hat', hat.id, true));
   assert.equal(inStoreroom(state, hat), 2 * hat.recipe.makes);
-  for (const [id, amount] of Object.entries(hat.recipe.uses)) assert.equal(onHand(state, materialById(id)), amount, `${id} kept`);
+  Object.keys(hat.recipe.uses).forEach((id, i) => assert.equal(onHand(state, materialById(id)), had[i], `${id} kept`));
 
   const material = materialById(Object.keys(hat.recipe.uses)[0]);
   state.funds = 1e6;
