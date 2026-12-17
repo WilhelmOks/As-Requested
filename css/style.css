@@ -1178,7 +1178,7 @@ button, label, input { touch-action: manipulation; }
     overflow-x: auto;
     scrollbar-width: none;
     background: var(--bg);
-    border-top: 2px solid #BFB39A;
+    border-top: 3px solid var(--duck);
   }
   .card-bar::-webkit-scrollbar { display: none; }
   .card-jump {
@@ -1201,7 +1201,6 @@ button, label, input { touch-action: manipulation; }
     grid-auto-columns: 1fr;
     padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
     background: var(--masthead);
-    border-top: 3px solid var(--duck);
   }
   .tab {
     height: var(--tabs-height);
