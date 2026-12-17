@@ -1178,7 +1178,7 @@ button, label, input { touch-action: manipulation; }
     overflow-x: auto;
     scrollbar-width: none;
     background: var(--bg);
-    border-top: 1px solid var(--line);
+    border-top: 2px solid #BFB39A;
   }
   .card-bar::-webkit-scrollbar { display: none; }
   .card-jump {
