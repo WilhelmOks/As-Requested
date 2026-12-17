@@ -7,6 +7,9 @@
   --card-bar-height: 40px;
   /* What the foot of a phone's screen keeps covered: both bars together. */
   --dock-height: calc(var(--tabs-height) + var(--card-bar-height));
+  /* How thick the yellow line is that sets a phone's bars at the top and foot of the screen apart
+     from the page; the same for both. */
+  --bar-line: 3px;
   --bg: #F4F0E6;
   --surface: #FFFFFF;
   --surface-2: #FBF8F1;
@@ -1133,7 +1136,7 @@ button, label, input { touch-action: manipulation; }
     gap: 10px;
     padding: 5px calc(14px + env(safe-area-inset-right)) 5px calc(14px + env(safe-area-inset-left));
     background: var(--masthead);
-    border-bottom: 2px solid var(--duck);
+    border-bottom: var(--bar-line) solid var(--duck);
     color: #fff;
     font-weight: 700;
     white-space: nowrap;
@@ -1178,7 +1181,7 @@ button, label, input { touch-action: manipulation; }
     overflow-x: auto;
     scrollbar-width: none;
     background: var(--bg);
-    border-top: 3px solid var(--duck);
+    border-top: var(--bar-line) solid var(--duck);
   }
   .card-bar::-webkit-scrollbar { display: none; }
   .card-jump {
