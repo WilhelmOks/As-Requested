@@ -16,7 +16,7 @@ import {
   batchPrice, boughtRequisitions, canMake, demand, duckNeeds, duckPrice, hasChoice, hasFlag, hasFor, inStoreroom, isKnown, isRunning, level,
   machineMode, openModes,
   machineCost, materialBatchPrice, materialById, materialsInUse, needOnHand, onHand, openRequisitions,
-  hasPresses, pressesIdle, reorders, resaleValue, shipBlocker, shopStock, stat,
+  hasPresses, pressesIdle, reorders, resaleValue, shipBlocker, shopStock, stageAt, stat,
   statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPatterns, visibleMachines,
 } from '../game/derived.js';
 import { isItem, kindById, kindOf, optionById, optionsOf, plainStyle } from '../game/style.js';
@@ -422,7 +422,7 @@ export function createView(state, hooks, folding) {
   /** The machines owned and the requisitions bought that a card offers. @param {string} card @returns {DoneEntry[]} */
   function doneIn(card) {
     const owned = visibleMachines(state).filter(m => m.card === card && level(state, m.id) > 0).map(m => ({
-      name: `${iconSvg(m.icon)}${tr(m.name)} × ${count(level(state, m.id))}`, text: tr(m.text), effect: machineEffect(m, level(state, m.id)),
+      name: `${iconSvg(m.icon)}${tr(m.name)} ${levelLabel(m, level(state, m.id))}`, text: tr(m.text), effect: machineEffect(m, level(state, m.id)),
     }));
     const bought = boughtRequisitions(state).filter(r => r.card === card).map(r => ({
       name: `${iconSvg(r.icon)}${tr(r.name)}`, text: tr(r.text), effect: r.effects ? r.effects.map(effectLine).join(' · ') : '',
@@ -777,7 +777,7 @@ export function createView(state, hooks, folding) {
       const row = container.querySelector(`[data-machine="${machine.id}"]`);
       if (!row) throw new Error(`Row for machine "${machine.id}" was not built.`);
       const owned = level(state, machine.id);
-      setText(/** @type {Element} */ (row.querySelector('[data-level]')), owned ? `× ${count(owned)}` : '');
+      setText(/** @type {Element} */ (row.querySelector('[data-level]')), owned ? levelLabel(machine, owned) : '');
       setText(/** @type {Element} */ (row.querySelector('[data-effect]')), machineEffect(machine, owned));
 
       const buy = /** @type {HTMLButtonElement} */ (row.querySelector('[data-action="buy-machine"]'));
@@ -1116,6 +1116,17 @@ function stockedName(option) {
   const stocked = kindOf(option).stocked;
   if (!stocked) throw new Error(`"${option.id}" is of a kind nothing of is crafted, so it has no name in the storeroom.`);
   return tr(stocked, { name: tr(option.name) });
+}
+
+/**
+ * What follows a machine's name once one is owned: the stage it has reached, for one with stages,
+ * or else how many are owned.
+ * @param {import('../data/machines.js').Machine} machine @param {number} owned
+ */
+function levelLabel(machine, owned) {
+  if (!machine.stages) return `× ${count(owned)}`;
+  const { stage, times } = stageAt(machine, owned);
+  return `· ${times > 1 ? tr(text.stageAgain, { stage: tr(stage), times }) : tr(stage)}`;
 }
 
 /** What a need is called where the bench lists it. @param {import('../game/derived.js').Need} need */

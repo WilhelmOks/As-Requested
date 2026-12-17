@@ -442,6 +442,18 @@ export function resaleValue(state, machine) {
   return machine.cost.money * machine.cost.growth ** (level(state, machine.id) - 1);
 }
 
+/**
+ * Which of a machine's stages a level is, and how many times it has been reached: past the last
+ * stage, the last is reached again with every level.
+ * @param {import('../data/machines.js').Machine} machine @param {number} owned  at least one
+ */
+export function stageAt(machine, owned) {
+  if (!machine.stages?.length) throw new Error(`Machine "${machine.id}" has no stages.`);
+  if (owned < 1) throw new Error(`Machine "${machine.id}" is at no stage before one is owned.`);
+  const index = Math.min(owned, machine.stages.length) - 1;
+  return { stage: machine.stages[index], times: owned - index };
+}
+
 /** @param {GameState} state @param {import('../data/machines.js').Machine} machine */
 export function machineCost(state, machine) {
   return machine.cost.money * machine.cost.growth ** level(state, machine.id);

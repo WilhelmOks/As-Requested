@@ -43,6 +43,8 @@ export const OFF = { id: 'off', name: { en: 'Off', de: 'Aus' } };
  * @property {MachineMode[]} [modes]  the ways a machine at a job can work, where it has more than
  *   simply running; until one is chosen, it works in the first available
  * @property {{ stat: string, mul: number }} [effect]
+ * @property {import('../lang.js').Localized[]} [stages]  what each level is called in place of how
+ *   many are owned, in order; past the last, the last is reached again and again
  * @property {string} icon  its picture beside its name (see js/ui/icon.js)
  */
 
@@ -170,12 +172,28 @@ export const machines = [
       <path d="M4 9.5 H8.5 L17 5 V19 L8.5 14.5 H4 Q3 14.5 3 13.5 V10.5 Q3 9.5 4 9.5 Z" fill="#FF6B6B"/>
       <path d="M17 5 V19" stroke-width="2.2"/><path d="M19.6 9.5 Q21 12 19.6 14.5 M21 7.2 Q23.2 12 21 16.8" stroke-width="1.3"/>`,
     text: {
-      en: 'A campaign in the trade press. Each one compounds on the last.',
-      de: 'Eine Kampagne in der Fachpresse. Jede baut auf der letzten auf.',
+      en: 'Each campaign goes a little further than the last.',
+      de: 'Jede Kampagne geht ein Stück weiter als die letzte.',
     },
     cost: { money: 35, growth: 2 },
     card: 'research',
     reveal: s => s.ducksSold >= 25,
     effect: { stat: 'demand', mul: 1.4 },
+    stages: [
+      { en: 'Trade press ad', de: 'Anzeige in der Fachpresse' },
+      { en: 'Billboards', de: 'Plakatwände' },
+      { en: 'Earworm jingle', de: 'Ohrwurm-Jingle' },
+      { en: 'Influencers', de: 'Influencer' },
+      { en: 'Bought reviews', de: 'Gekaufte Bewertungen' },
+      { en: 'Children\'s television', de: 'Kinderfernsehen' },
+      { en: 'Bots in every forum', de: 'Bots in jedem Forum' },
+      { en: 'Subliminal messages', de: 'Unterschwellige Botschaften' },
+      { en: 'Lobbying', de: 'Lobbyarbeit' },
+      { en: 'Ducks required by law', de: 'Entenpflicht per Gesetz' },
+      { en: 'Rivals bought out', de: 'Konkurrenz aufgekauft' },
+      { en: 'Ads in dreams', de: 'Werbung in Träumen' },
+      { en: 'Neural implants', de: 'Neuro-Implantate' },
+      { en: 'No other thought remains', de: 'Kein anderer Gedanke mehr' },
+    ],
   },
 ];

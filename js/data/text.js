@@ -161,6 +161,10 @@ export const text = {
     en: (/** @type {{ each: number, unit: string }} */ { each, unit }) => `off (${decimal(each)} ${unit} each)`,
     de: (/** @type {{ each: number, unit: string }} */ { each, unit }) => `aus (je ${decimal(each)} ${unit})`,
   },
+  stageAgain: {
+    en: (/** @type {{ stage: string, times: number }} */ { stage, times }) => `${stage} (${count(times)})`,
+    de: (/** @type {{ stage: string, times: number }} */ { stage, times }) => `${stage} (${count(times)})`,
+  },
   perLevel: {
     en: (/** @type {{ effect: string }} */ { effect }) => `${effect} per level`,
     de: (/** @type {{ effect: string }} */ { effect }) => `${effect} pro Stufe`,

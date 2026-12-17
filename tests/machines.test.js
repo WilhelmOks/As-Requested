@@ -6,7 +6,7 @@ import { advance, dressByMachine } from '../js/game/sim.js';
 import { buyMachine, buyRequisition, chooseMachineMode, sellMachine } from '../js/game/actions.js';
 import {
   isRunning, level, machineById, machineCost, machineMode, machineRate, needOnHand, openModes, openRequisitions, resaleValue,
-  stat, wornNeed,
+  stageAt, stat, wornNeed,
 } from '../js/game/derived.js';
 import { isItem, plainStyle } from '../js/game/style.js';
 import { styleKinds } from '../js/data/styles.js';
@@ -297,4 +297,18 @@ test('a machine that makes nothing cannot be sold', () => {
   assert.throws(() => sellMachine(state, campaign.id));
   assert.throws(() => resaleValue(state, campaign));
   assert.equal(machineById(campaign.id), campaign);
+});
+
+test('a machine with stages reaches one per level, and past the last reaches the last again, counting', () => {
+  const staged = machines.filter(m => m.stages);
+  assert.ok(staged.length > 0, 'no machine has stages');
+  for (const machine of staged) {
+    const { stages } = machine;
+    for (const stage of stages) assert.ok(stage.en && stage.de, `${machine.id} has a stage without a name in both languages`);
+    assert.deepEqual(stageAt(machine, 1), { stage: stages[0], times: 1 });
+    assert.deepEqual(stageAt(machine, stages.length), { stage: stages.at(-1), times: 1 });
+    assert.deepEqual(stageAt(machine, stages.length + 2), { stage: stages.at(-1), times: 3 });
+    assert.throws(() => stageAt(machine, 0));
+  }
+  assert.throws(() => stageAt(machines.find(m => !m.stages), 1));
 });
