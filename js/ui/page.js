@@ -100,7 +100,7 @@ export const pageMarkup = `
         ${head('till')}
         <p class="till-funds" id="funds" aria-live="off"></p>
         <p class="till-rate" id="rate"></p>
-        <details class="flows" id="flows-panel">
+        <details class="flows" id="flows-panel" open>
           <summary data-text="flowsTitle"></summary>
           <div class="flows-table" id="flows"></div>
         </details>
