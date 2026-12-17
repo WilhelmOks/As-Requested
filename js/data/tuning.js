@@ -52,6 +52,12 @@ export const tuning = {
   incomeSeconds: 10,
 
   /**
+   * Seconds of play a figure of money per second stays shown before it is drawn again. Longer is
+   * calmer and slower to follow a change.
+   */
+  rateShownSeconds: 1,
+
+  /**
    * Seconds of play a machine's workload is measured over. Longer is steadier and slower to follow
    * a change; a slow machine needs it long enough to hold several of its runs.
    */

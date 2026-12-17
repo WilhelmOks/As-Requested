@@ -246,6 +246,8 @@ export function createView(state, hooks, folding, toastChoice) {
   let shelfChoice = /** @type {number | null} */ (null);
   /** The explanation open in a bubble, as the action and id of the button that opened it; null for none. */
   let hintFor = /** @type {string | null} */ (null);
+  /** Seconds of play since the figures of money per second were drawn; none have been yet. */
+  let sinceRates = Infinity;
   /** The newest line of the log already offered as a toast; lines older than this view are not news to it. */
   let lastToasted = state.log[0] ?? null;
 
@@ -504,6 +506,7 @@ export function createView(state, hooks, folding, toastChoice) {
     }
 
     setText(el.ducksMade, count(state.ducksMade));
+    updateRates(report);
     el.newVersion.hidden = !newVersionUp();
 
     updateBench();
@@ -619,17 +622,28 @@ export function createView(state, hooks, folding, toastChoice) {
     el.flows.innerHTML = html;
   }
 
+  /**
+   * Draws the figures of money per second, on the first update and then once a stretch of play
+   * has passed since the last time, however often the rest is drawn.
+   * @param {TickReport | null} report
+   */
+  function updateRates(report) {
+    if (report) sinceRates += report.seconds;
+    if (sinceRates < tuning.rateShownSeconds) return;
+    sinceRates = 0;
+    const rate = wholeMoney(income.ratio() ?? 0);
+    setText(el.income, tr(text.income, { amount: rate }));
+    setText(el.barIncome, tr(text.incomeShort, { amount: rate }));
+    updateFlows();
+  }
+
   function updateShop() {
     // The till's card, and on a phone the bar at the top of the screen in its place.
     // The funds round down, so that they never read as more than is held and a price they show
     // cannot be out of reach.
     const funds = wholeMoney(Math.floor(state.funds));
-    const rate = wholeMoney(income.ratio() ?? 0);
     setText(el.funds, funds);
-    setText(el.income, tr(text.income, { amount: rate }));
     setText(el.barFunds, funds);
-    setText(el.barIncome, tr(text.incomeShort, { amount: rate }));
-    updateFlows();
     setText(el.demand, tr(text.perMinute, { n: Math.round(demand(state) * 60) }));
     setText(el.price, money(state.price));
     setDisabled(el.priceDown, steppedPrice(state, -1) === null);
