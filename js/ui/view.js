@@ -51,6 +51,13 @@ import { newVersionUp, reloadFresh } from './new-version.js';
 let currentTab = /** @type {string | null} */ (null);
 
 /**
+ * Where each tab was scrolled to when it was left, so coming back finds it there again; kept, like
+ * the open tab, while the page is built again for another language.
+ * @type {Record<string, number>}
+ */
+const tabScroll = {};
+
+/**
  * The money each account has moved, by the account's kind and id, timed by when it was paid; an
  * account is here from the first money it moves on. Kept while the page is built again for another
  * language.
@@ -1162,16 +1169,13 @@ export function createView(state, hooks, folding, toastChoice) {
     el.saveStatus.classList.add('is-flash');
   }
 
-  // Where each tab was scrolled to when it was left, so coming back finds it there again.
-  /** @type {Record<string, number>} */
-  const tabScroll = {};
   const columns = /** @type {HTMLElement[]} */ ([...document.querySelectorAll('#board > .column')]);
   const tabs = /** @type {HTMLElement[]} */ ([...document.querySelectorAll('.tab')]);
 
   /** Shows one column where the tabs are in use, a phone's width; elsewhere every column shows anyway. @param {string} id */
   function chooseTab(id) {
     if (!columns.some(column => column.id === id)) throw new Error(`No column "${id}" for a tab to show.`);
-    if (currentTab !== null) tabScroll[currentTab] = window.scrollY;
+    tabScroll[openTab()] = window.scrollY;
     currentTab = id;
     drawTabs();
     // The new tab's bar of cards and the room below its last card come first, so the place it
@@ -1180,8 +1184,13 @@ export function createView(state, hooks, folding, toastChoice) {
     window.scrollTo(0, tabScroll[id] ?? 0);
   }
 
+  /** The column a phone shows: the first, until another tab is chosen. */
+  function openTab() {
+    return currentTab ?? columns[0].id;
+  }
+
   function drawTabs() {
-    const shown = currentTab ?? columns[0].id;
+    const shown = openTab();
     for (const column of columns) column.classList.toggle('is-current', column.id === shown);
     for (const tab of tabs) tab.setAttribute('aria-current', String(tab.dataset.id === shown));
   }
