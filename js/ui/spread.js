@@ -1,7 +1,7 @@
 // Laying the board out on a wide screen. The cards are read in the page's order, group after
-// group, and poured down one column after another. A group starts a column of its own, unless
-// carrying it on under the group before is what keeps the board from needing another column or
-// a taller one. Each column is as tall as the window lets it be before the page would scroll;
+// group, and poured down one column after another. A group starts a column of its own wherever
+// the window has room for one, and carries on under the group before only where it would otherwise
+// need more columns than fit side by side, or taller ones. Each column is as tall as the window lets it be before the page would scroll;
 // where the cards do not fit that way, the columns are made just tall enough to hold them all.
 // Where only one column fits, the page's own columns stand as they are.
 
@@ -9,8 +9,7 @@
  * Plans the columns: the cards in order, each column taking them while it stays no taller than
  * the tallest a column may be, and always at least one. That height is `limit` where the cards
  * fit into `columns` columns so, and otherwise the least that fits them. A group starts a new
- * column wherever the cards from it on still fit into the columns left, which are as few as
- * that height allows. Order is kept, reading down each column and then across.
+ * column wherever the cards from it on still fit into the columns left. Order is kept, reading down each column and then across.
  * @template T
  * @param {T[][]} groups  the cards in reading order, group by group
  * @param {(card: T) => number} heightOf
@@ -50,7 +49,6 @@ export function planColumns(groups, heightOf, { limit, columns, gap }) {
     return plan;
   };
   const most = pour(0, limit).length <= columns ? limit : leastFitting();
-  const fewest = pour(0, most).length;
 
   /** @type {T[][]} */
   const plan = [];
@@ -58,7 +56,7 @@ export function planColumns(groups, heightOf, { limit, columns, gap }) {
   cards.forEach((card, i) => {
     if (column.length > 0) {
       const full = height + gap + heightOf(card) > most;
-      const apart = groupStarts.has(i) && pour(i, most).length <= fewest - plan.length - 1;
+      const apart = groupStarts.has(i) && pour(i, most).length <= columns - plan.length - 1;
       if (full || apart) {
         plan.push(column);
         column = [];

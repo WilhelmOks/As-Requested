@@ -30,8 +30,12 @@ test('a group starts a column of its own where that needs no further column', ()
   assert.deepEqual(planGroups([[200], [200], [100, 100]], 300, 3), [[200], [200], [100, 100]]);
 });
 
-test('a group carries on under the one before where that saves a column', () => {
-  assert.deepEqual(planGroups([[300], [100, 100], [100]], 300, 3), [[300], [100, 100, 100]]);
+test('a group starts a column of its own wherever the screen has room for one, though fewer would do', () => {
+  assert.deepEqual(planGroups([[300], [100, 100], [100]], 300, 3), [[300], [100, 100], [100]]);
+});
+
+test('a group carries on under the one before where the screen has no room for another column', () => {
+  assert.deepEqual(planGroups([[300], [100, 100], [100]], 300, 2), [[300], [100, 100, 100]]);
 });
 
 test('a group carries on under the one before where that saves the page from growing taller', () => {
@@ -39,7 +43,7 @@ test('a group carries on under the one before where that saves the page from gro
 });
 
 test('a group may carry on under the last column of a group that runs over into a second one', () => {
-  assert.deepEqual(planGroups([[200, 200], [100], [300]], 300, 4), [[200], [200, 100], [300]]);
+  assert.deepEqual(planGroups([[200, 200], [100], [300]], 300, 3), [[200], [200, 100], [300]]);
 });
 
 test('with room for one column, every card is in it', () => {
