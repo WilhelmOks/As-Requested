@@ -17,7 +17,6 @@ function makeFormats(loc) {
     upToTwoPlaces: new Intl.NumberFormat(loc, { maximumFractionDigits: 2 }),
     compact: new Intl.NumberFormat(loc, { notation: 'compact', compactDisplay: 'long', maximumFractionDigits: 2 }),
     cents: new Intl.NumberFormat(loc, { ...dollars, minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-    wholeDollars: new Intl.NumberFormat(loc, { ...dollars, maximumFractionDigits: 0 }),
     compactDollars: new Intl.NumberFormat(loc, { ...dollars, notation: 'compact', maximumFractionDigits: 2 }),
     percent: new Intl.NumberFormat(loc, { style: 'percent', maximumFractionDigits: 0 }),
     signedPercent: new Intl.NumberFormat(loc, { style: 'percent', maximumFractionDigits: 0, signDisplay: 'always' }),
@@ -40,12 +39,13 @@ export function count(n) {
   return Math.abs(n) >= COMPACT_FROM ? formats().compact.format(n) : formats().whole.format(Math.floor(n));
 }
 
-/** Money: cents while small and not a round amount, whole dollars otherwise. @param {number} n */
+/**
+ * Money, always to the cent, a round amount too, so that an amount keeps its width as it changes.
+ * @param {number} n
+ */
 export function money(n) {
   const f = formats();
-  if (Math.abs(n) >= COMPACT_FROM) return f.compactDollars.format(n);
-  const hasCents = Math.abs(n) < 1000 && Math.round(n * 100) % 100 !== 0;
-  return hasCents ? f.cents.format(n) : f.wholeDollars.format(Math.round(n));
+  return Math.abs(n) >= COMPACT_FROM ? f.compactDollars.format(n) : f.cents.format(n);
 }
 
 /** A rate or other fractional amount, without trailing zeros. @param {number} n */

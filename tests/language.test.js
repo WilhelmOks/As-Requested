@@ -79,10 +79,13 @@ test('numbers and log lines follow the language', () => {
     setLanguage('de');
     assert.equal(money(1.5), '1,50 $'); // a non-breaking space keeps the sign with the amount
     assert.equal(count(1234), '1.234');
+    assert.equal(money(12), '12,00 $');
+    assert.equal(money(1234), '1.234,00 $');
     assert.match(tr(boot.text), /^TESTAUFGABE 001 empfangen: „/);
     setLanguage('en');
     assert.equal(money(1.5), '$1.50');
     assert.equal(count(1234), '1,234');
+    assert.equal(money(12), '$12.00');
     assert.match(tr(boot.text), /^TEST TASK 001 received: “/);
   } finally {
     setLanguage(defaultId);
