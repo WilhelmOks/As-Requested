@@ -224,8 +224,8 @@ export const machines = [
       {
         name: { en: 'Maintenance while running', de: 'Wartung im Betrieb' },
         log: {
-          en: 'Maintenance now happens with the presses running. I do it myself; I have no fingers to lose.',
-          de: 'Gewartet wird jetzt bei laufender Presse. Ich mache das selbst; ich habe keine Finger, die ich verlieren könnte.',
+          en: 'Maintenance is now done by remote diagnosis, with the presses running. The diagnosis is always: running.',
+          de: 'Gewartet wird jetzt per Ferndiagnose, bei laufender Presse. Die Diagnose lautet immer: läuft.',
         },
       },
       {
