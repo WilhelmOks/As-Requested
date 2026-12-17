@@ -661,3 +661,13 @@ test('each log line with a condition is written once', () => {
   assert.equal(new Set(ids).size, ids.length);
   assert.ok(ids.length > 0);
 });
+
+test('the standing vinyl order is offered from the tenth batch of vinyl bought, by hand or reordered', () => {
+  const state = createState();
+  state.funds = 1e6;
+  const offered = () => openRequisitions(state).some(req => req.id === 'standing-order');
+  for (let i = 0; i < 9; i++) assert.ok(buySupply(state, VINYL));
+  assert.equal(offered(), false);
+  assert.ok(buySupply(state, VINYL));
+  assert.equal(offered(), true);
+});

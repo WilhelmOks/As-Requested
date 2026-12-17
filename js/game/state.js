@@ -21,6 +21,7 @@ import { plainStyle } from './style.js';
  * @typedef {object} GameState
  * @property {number} funds
  * @property {Record<string, number>} supplies  supply id → amount
+ * @property {Record<string, number>} batchesBought  supply id → how many batches of it were ever bought
  * @property {number} price  what the shop asks for a plain duck
  * @property {number} ducksMade      the task's own measure, never decreases
  * @property {number} styledMade
@@ -52,6 +53,7 @@ export function createState() {
   return {
     funds: tuning.start.funds,
     supplies: Object.fromEntries(supplies.map(supply => [supply.id, supply.start])),
+    batchesBought: {},
     price: tuning.stats.fairPrice.base,
     ducksMade: 0,
     styledMade: 0,

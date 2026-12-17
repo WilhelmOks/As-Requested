@@ -207,6 +207,7 @@ export function buySupply(state, supplyId, free = false) {
   const supply = supplyById(supplyId);
   if (!pay(state, batchPrice(state, supply), free, 'supply', supply.id)) return false;
   state.supplies[supply.id] += supply.batchSize;
+  state.batchesBought[supply.id] = (state.batchesBought[supply.id] ?? 0) + 1;
   return true;
 }
 

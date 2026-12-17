@@ -4,6 +4,7 @@
 
 import { duckColour, sparkle } from './icon-parts.js';
 import { machines } from './machines.js';
+import { VINYL } from './supplies.js';
 
 /**
  * A delivery truck, its load in the colour of what it brings.
@@ -186,7 +187,7 @@ export const requisitions = [
     },
     cost: 250,
     card: 'requisitions',
-    reveal: s => (s.owned.press ?? 0) >= 4,
+    reveal: s => (s.batchesBought[VINYL] ?? 0) >= 10,
     flag: 'autoVinyl',
   },
   {
