@@ -108,7 +108,7 @@ test('a material used up as fast as it is made does not keep its machine from th
 });
 
 test('a machine that lets each material be switched skips the ones switched off, and says when nothing is left on', () => {
-  const maker = makers.find(m => m.output?.job === 'make' && m.output.switchPerMaterial);
+  const maker = makers.find(m => m.output?.job === 'make' && m.output.materialSwitch);
   assert.ok(maker?.output?.job === 'make', 'no machine lets its materials be switched');
   const family = maker.output.family;
   const [kept, dropped] = materials.filter(m => m.family === family && patternsFrom(m.id).length > 0);
@@ -136,7 +136,7 @@ test('a machine that lets each material be switched skips the ones switched off,
 });
 
 test('a material whose machine does not let each be switched has no switch', () => {
-  const plain = materials.find(m => { const o = makerOf(m.family).output; return o?.job === 'make' && !o.switchPerMaterial; });
+  const plain = materials.find(m => { const o = makerOf(m.family).output; return o?.job === 'make' && !o.materialSwitch; });
   assert.ok(plain, 'every machine lets its materials be switched');
   const state = workshopWith([]);
   state.owned[makerOf(plain.family).id] = 1;

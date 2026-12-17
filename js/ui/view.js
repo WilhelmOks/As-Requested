@@ -15,7 +15,7 @@ import {
 import {
   batchPrice, boughtRequisitions, canCraftNow, canMake, canMakeByHand, demand, duckNeeds, duckPrice, effectAt, hasChoice, hasFlag, hasMakingSwitch, inStoreroom, isKnown, isRunning, level,
   machineMode, openModes,
-  machineCost, machinesMake, materialBatchPrice, materialById, materialsInUse, needOnHand, onHand, openRequisitions,
+  machineCost, machinesMake, materialBatchPrice, materialSwitch, materialById, materialsInUse, needOnHand, onHand, openRequisitions,
   handBatch, hasPresses, pressesIdle, reorders, resaleValue, shipBlocker, shopStock, stageAt, stat,
   statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPatterns, visibleMachines,
 } from '../game/derived.js';
@@ -70,7 +70,7 @@ const shortageText = {
 };
 
 /** The buttons that open an explanation in a bubble, which a tap anywhere else closes. */
-const hintActions = ['reorder-hint', 'status-hint'];
+const hintActions = ['reorder-hint', 'making-hint', 'status-hint'];
 
 /**
  * Builds the page for the state, in the current language. Choosing another language closes this
@@ -301,6 +301,7 @@ export function createView(state, hooks, folding, toastChoice) {
         if (shipDuck(state, free)) benchEntrance = 'is-arriving';
         break;
       case 'reorder-hint':
+      case 'making-hint':
       case 'status-hint': {
         const key = `${action}:${id}`;
         hintFor = hintFor === key ? null : key;
@@ -799,7 +800,7 @@ export function createView(state, hooks, folding, toastChoice) {
           </div>
           <button type="button" class="buy" data-action="buy-supply" data-id="${s.id}"></button>
           <div class="row-foot" data-foot hidden>
-            <span class="reorder" data-reorder hidden>
+            <span class="switch" data-reorder hidden>
               <label class="toggle" title="${tr(text.reorderHint)}">
                 <input type="checkbox" data-action="switch-reorder" data-id="${s.id}"> <span>${tr(text.reorderSwitch)}</span>
               </label>
@@ -991,11 +992,7 @@ export function createView(state, hooks, folding, toastChoice) {
             <button type="button" class="buy" data-action="buy-material" data-id="${m.id}"></button>
             <button type="button" class="buy" data-action="make-material" data-id="${m.id}"></button>
           </div>
-          <div class="row-foot" data-foot hidden>
-            <label class="toggle">
-              <input type="checkbox" data-action="switch-making" data-id="${m.id}"> <span>${tr(text.makingSwitch)}</span>
-            </label>
-          </div>
+          ${makingSwitchMarkup(m)}
         </div>`).join('');
     }
     for (const material of offered) {
@@ -1017,10 +1014,38 @@ export function createView(state, hooks, folding, toastChoice) {
       }
       setText(make, tr(text.makeGo, { n: batch.makes }));
       setDisabled(make, !canMakeByHand(state, material));
-      const foot = /** @type {HTMLElement} */ (row.querySelector('[data-foot]'));
+      if (!materialSwitch(material)) continue;
+      const foot = row.querySelector('[data-foot]');
+      if (!(foot instanceof HTMLElement)) throw new Error(`The switch for material "${material.id}" was not built.`);
       foot.hidden = !hasMakingSwitch(state, material);
       /** @type {HTMLInputElement} */ (foot.querySelector('input')).checked = machinesMake(state, material);
+      // The tooltip a touch screen never shows, opened by a tap on the ? instead.
+      const explained = !foot.hidden && hintFor === `making-hint:${material.id}`;
+      /** @type {HTMLElement} */ (foot.querySelector('[data-hint]')).hidden = !explained;
+      /** @type {HTMLElement} */ (foot.querySelector('[data-action="making-hint"]')).setAttribute('aria-expanded', String(explained));
     }
+  }
+
+  /**
+   * The foot of a material's row with the switch for whether its machine makes it, and the
+   * explanation that comes with it; nothing for a material whose machine has no such switch.
+   * @param {import('../data/materials.js').Material} material
+   */
+  function makingSwitchMarkup(material) {
+    const found = materialSwitch(material);
+    if (!found) return '';
+    const hint = tr(found.hint);
+    return `
+          <div class="row-foot" data-foot hidden>
+            <span class="switch">
+              <label class="toggle" title="${hint}">
+                <input type="checkbox" data-action="switch-making" data-id="${material.id}"> <span>${tr(text.makingSwitch)}</span>
+              </label>
+              <button type="button" class="hint-button" data-action="making-hint" data-id="${material.id}"
+                aria-label="${tr(text.makingAsk)}" aria-expanded="false">?</button>
+            </span>
+            <span class="hint-bubble" role="tooltip" data-hint hidden>${hint}</span>
+          </div>`;
   }
 
   function updateResearch() {

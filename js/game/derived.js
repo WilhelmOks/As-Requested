@@ -353,13 +353,23 @@ export function machineMaking(material) {
 }
 
 /**
- * Whether a material has a switch for whether its machine makes it: that machine lets each of its
- * materials be switched, and there is one of it.
+ * The switch a material's machine puts on it, for whether it makes it; null when its machine has
+ * none.
+ * @param {Material} material
+ * @returns {import('../data/machines.js').MaterialSwitch | null}
+ */
+export function materialSwitch(material) {
+  const output = machineMaking(material).output;
+  return output?.job === 'make' ? output.materialSwitch ?? null : null;
+}
+
+/**
+ * Whether a material shows its switch for whether its machine makes it: that machine has one,
+ * and there is one of the machine.
  * @param {GameState} state @param {Material} material
  */
 export function hasMakingSwitch(state, material) {
-  const machine = machineMaking(material);
-  return machine.output?.job === 'make' && machine.output.switchPerMaterial === true && level(state, machine.id) >= 1;
+  return materialSwitch(material) !== null && level(state, machineMaking(material).id) >= 1;
 }
 
 /**

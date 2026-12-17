@@ -148,6 +148,7 @@ export const text = {
   pressesIdle: { en: 'Presses idle', de: 'Pressen stehen still' },
   reorderSwitch: { en: 'Standing order', de: 'Dauerauftrag' },
   makingSwitch: { en: 'Make automatically', de: 'Automatisch herstellen' },
+  makingAsk: { en: 'What does this switch do?', de: 'Was bewirkt dieser Schalter?' },
   reorderAsk: { en: 'What is a standing order?', de: 'Was ist ein Dauerauftrag?' },
   reorderHint: {
     en: 'Buys another batch by itself whenever the machines run short and the money is there. Switched off, this supply is bought only by hand.',

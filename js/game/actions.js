@@ -7,7 +7,7 @@ import { OFF } from '../data/machines.js';
 import { isItem, kindById, optionById, isPlain } from './style.js';
 import {
   batchPrice, batchesShort, canCraftNow, canHaveSupplies, canMake, duckSupplies, handBatch, hasFor, inStoreroom, isKnown, level, machineById, machineCost,
-  machineMaking, materialBatchPrice, materialById, onHand, openModes,
+  machineMaking, materialBatchPrice, materialSwitch, materialById, onHand, openModes,
   resaleValue, shipBlocker, steppedPrice, supplyById, unfoundPatterns,
 } from './derived.js';
 import { addLog } from './log.js';
@@ -275,9 +275,8 @@ export function switchReorder(state, supplyId, on) {
  */
 export function switchMaking(state, materialId, on) {
   const material = materialById(materialId);
-  const machine = machineMaking(material);
-  if (machine.output?.job !== 'make' || !machine.output.switchPerMaterial) {
-    throw new Error(`Machine "${machine.id}" has no switch for each material, so "${material.id}" cannot be switched off.`);
+  if (!materialSwitch(material)) {
+    throw new Error(`Machine "${machineMaking(material).id}" has no switch for each material, so "${material.id}" cannot be switched off.`);
   }
   state.makeOff = state.makeOff.filter(id => id !== material.id);
   if (!on) state.makeOff.push(material.id);

@@ -13,11 +13,17 @@ import { duckColour, duckShape, tube } from './icon-parts.js';
 /**
  * A machine's job: each level does it as many times per second as `stat` holds. One that moulds
  * makes a plain duck from vinyl; one that dresses puts what the storeroom holds on a plain duck
- * from the shop; one that makes turns raw supplies into a material of its `family`, and with
- * `switchPerMaterial` set the player can switch each of those off for it; one that crafts turns
+ * from the shop; one that makes turns raw supplies into a material of its `family`, and with a
+ * `materialSwitch` the player can switch each of those off for it; one that crafts turns
  * materials into found hats and accessories for the storeroom.
  * @typedef {{ stat: string, job: 'mould' | 'craft' | 'dress' }
- *   | { stat: string, job: 'make', family: string, switchPerMaterial?: boolean }} MachineOutput
+ *   | { stat: string, job: 'make', family: string, materialSwitch?: MaterialSwitch }} MachineOutput
+ */
+
+/**
+ * A switch on each material a machine makes, for whether it makes it.
+ * @typedef {object} MaterialSwitch
+ * @property {import('../lang.js').Localized} hint  what the switch does, shown as its tooltip
  */
 
 /**
@@ -135,7 +141,15 @@ export const machines = [
     cost: { money: 40, growth: 1.2 },
     card: 'machines',
     reveal: s => s.requisitions.includes('workshop'),
-    output: { stat: 'makingRate', job: 'make', family: 'paint', switchPerMaterial: true },
+    output: {
+      stat: 'makingRate', job: 'make', family: 'paint',
+      materialSwitch: {
+        hint: {
+          en: 'While on, the paint mixers mix this paint by themselves, taking turns with the other paints switched on, the scarcest first. Switched off, they leave it out; buying it and making it by hand still work.',
+          de: 'Eingeschaltet mischen die Farbmischer diese Farbe von selbst, im Wechsel mit den anderen eingeschalteten Farben, die knappste zuerst. Ausgeschaltet lassen sie sie aus; kaufen und von Hand herstellen geht weiterhin.',
+        },
+      },
+    },
   },
   {
     id: 'mill',
