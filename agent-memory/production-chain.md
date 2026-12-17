@@ -30,6 +30,9 @@ No rule beyond that balances them.
 - Nothing pauses at a fill level: a machine runs while its supplies last, and the player switches
   it off when things pile up. **Lost:** pausing at a fill level.
 - Raw supplies are reordered by a standing order. **Lost:** buying them only by hand.
+- Making or crafting by hand fills its own gaps as the chain would: missing raw supplies are
+  reordered, and a craft first makes the materials it is short of; its button is greyed out only
+  when that cannot be done. **Lost:** greying a button out only once it has stayed unable a moment.
 
 Do not propose the lost alternatives again. How a dressing machine picks its extras:
 [[dressing-picks-on-hand]].
