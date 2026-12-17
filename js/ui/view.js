@@ -647,7 +647,7 @@ export function createView(state, hooks, folding, toastChoice) {
     setText(el.price, money(state.price));
     setDisabled(el.priceDown, steppedPrice(state, -1) === null);
     setDisabled(el.priceUp, steppedPrice(state, 1) === null);
-    setText(el.fairPrice, money(stat(state, 'fairPrice')));
+    setText(el.fairPrice, tr(text.fairPriceIs, { price: money(stat(state, 'fairPrice')) }));
     setText(el.sold, count(state.ducksSold));
     updateShelf();
   }

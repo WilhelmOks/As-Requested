@@ -107,7 +107,10 @@ export const text = {
     en: (/** @type {{ n: number }} */ { n }) => `${count(n)} / min`,
     de: (/** @type {{ n: number }} */ { n }) => `${count(n)} / Min.`,
   },
-  fairPrice: { en: 'Fair price', de: 'Fairer Preis' },
+  fairPriceIs: {
+    en: (/** @type {{ price: string }} */ { price }) => `Fair price: ${price}`,
+    de: (/** @type {{ price: string }} */ { price }) => `Fairer Preis: ${price}`,
+  },
   sold: { en: 'Sold', de: 'Verkauft' },
   shelfEmpty: { en: 'No ducks waiting', de: 'Keine Enten im Regal' },
 

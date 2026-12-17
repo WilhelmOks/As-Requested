@@ -462,11 +462,12 @@ button, label, input { touch-action: manipulation; }
 
 /* ---------- Shop ---------- */
 
+/* The price and the dial that sets it in one row; under the dial, the price buyers think fair. */
 .price {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto;
   align-items: center;
-  gap: 12px;
+  gap: 2px 12px;
   margin-bottom: 10px;
   padding: 8px 8px 8px 14px;
   border-radius: 14px;
@@ -474,6 +475,7 @@ button, label, input { touch-action: manipulation; }
 }
 
 .price-label { font-weight: 700; }
+.price-fair { grid-column: 2; margin: 0 0 2px; font-size: 12.5px; color: var(--ink-2); text-align: center; }
 .price-hint { margin-left: 4px; font-size: 12.5px; font-weight: 500; color: var(--muted); }
 
 .price-dial {
@@ -510,7 +512,8 @@ button, label, input { touch-action: manipulation; }
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   gap: 8px;
   margin: 0 0 12px;
 }

@@ -93,10 +93,10 @@ export const pageMarkup = `
             <span class="price-value" id="price"></span>
             <button type="button" class="price-step" id="price-up" data-action="price-up" data-label="priceUp">${PLUS}</button>
           </div>
+          <p class="price-fair" id="fair-price"></p>
         </div>
         <dl class="stats">
           <div><dt data-text="buyers"></dt><dd id="demand"></dd></div>
-          <div><dt data-text="fairPrice"></dt><dd id="fair-price"></dd></div>
           <div><dt data-text="sold"></dt><dd id="sold"></dd></div>
         </dl>
         <div class="shelf">
