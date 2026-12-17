@@ -109,8 +109,8 @@ export const requisitions = [
     icon: truck(`<rect x="2.5" y="6" width="12" height="10.5" rx="1" fill="#C99A5E"/>
       <path d="M6.5 6 V16.5 M10.5 6 V16.5" stroke="#8F6634" stroke-width="1"/>`),
     text: {
-      en: 'Raw supplies are reordered automatically whenever a material machine runs short.',
-      de: 'Rohstoffe werden automatisch nachbestellt, sobald sie einer Materialmaschine ausgehen.',
+      en: 'Raw supplies are reordered automatically whenever a material is made and they run short, by a machine or by hand.',
+      de: 'Rohstoffe werden automatisch nachbestellt, sobald sie beim Herstellen eines Materials ausgehen, ob durch eine Maschine oder von Hand.',
     },
     cost: 200,
     card: 'requisitions',

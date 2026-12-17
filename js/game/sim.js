@@ -123,7 +123,6 @@ const jobs = {
     for (let done = 0; done < due; done++) {
       const material = nextMaterial(state, machine);
       if (!material) return { done, short: 'supplies' };
-      reorderFor(state, material);
       if (!makeMaterial(state, material.id)) throw new Error(`Machine "${machine.id}" chose "${material.id}" but could not make it.`);
     }
     return { done: due, short: null };
@@ -170,19 +169,6 @@ function runsDue(state, machine, dt) {
   const due = Math.floor(progress);
   state.progress[machine.id] = progress - due;
   return due;
-}
-
-/**
- * Buys the batches a run of a material is missing from its supplies; whoever asks has checked the
- * money is there, and nothing is bought when they are all on hand.
- * @param {GameState} state @param {import('../data/materials.js').Material} material
- */
-function reorderFor(state, material) {
-  for (const [id, amount] of Object.entries(material.made.uses)) {
-    while (state.supplies[id] < amount) {
-      if (!buySupply(state, id)) throw new Error(`Reordering ${id} for "${material.id}" ran out of money; its caller must check first.`);
-    }
-  }
 }
 
 /**

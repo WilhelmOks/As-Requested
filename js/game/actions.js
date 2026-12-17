@@ -6,8 +6,8 @@ import { requisitions } from '../data/requisitions.js';
 import { OFF } from '../data/machines.js';
 import { isItem, kindById, optionById, isPlain } from './style.js';
 import {
-  batchPrice, canMake, hasFor, inStoreroom, isKnown, level, machineById, machineCost, materialBatchPrice, materialById, onHand, openModes,
-  resaleValue, shipBlocker, steppedPrice, supplyById, unfoundPatterns,
+  batchPrice, canCraftNow, canMake, canMakeNow, hasFor, inStoreroom, isKnown, level, machineById, machineCost, materialBatchPrice, materialById, onHand, openModes,
+  resaleValue, runsShort, shipBlocker, steppedPrice, supplyById, unfoundPatterns,
 } from './derived.js';
 import { addLog } from './log.js';
 import { book } from './ledger.js';
@@ -84,14 +84,25 @@ function itemById(kindId, optionId) {
 
 /**
  * Crafts one go of a found hat or accessory from the materials its recipe uses, into the
- * storeroom.
+ * storeroom; what it is short of is made first, where it can be.
  * @param {GameState} state @param {string} kindId @param {string} optionId
- * @param {boolean} [free]  use no materials
+ * @param {boolean} [free]  make nothing and use no materials
  */
 export function craftItem(state, kindId, optionId, free = false) {
   const option = itemById(kindId, optionId);
   const recipe = /** @type {import('../data/materials.js').Recipe} */ (option.recipe);
-  if (!isKnown(state, option) || !use(state.materials, recipe, free)) return false;
+  if (!isKnown(state, option)) return false;
+  if (!free) {
+    if (!canCraftNow(state, recipe)) return false;
+    // The materials it is short of are made first, their supplies reordered as for any making. A
+    // machine only picks what it has the materials for, so for one this makes nothing.
+    for (const [id, amount] of Object.entries(recipe.uses)) {
+      for (let run = runsShort(state, materialById(id), amount); run > 0; run--) {
+        if (!makeMaterial(state, id)) throw new Error(`Crafting "${option.id}" could not make the ${id} it was found able to.`);
+      }
+    }
+  }
+  if (!use(state.materials, recipe, free)) return false;
   state.storeroom[option.id] = inStoreroom(state, option) + recipe.makes;
   state.craftedAt[option.id] = state.time;
   return true;
@@ -109,15 +120,34 @@ export function buyMaterial(state, materialId, free = false) {
 }
 
 /**
- * Makes one go of a material from raw supplies; only once the workshop that uses them is set up.
- * @param {GameState} state @param {string} materialId @param {boolean} [free]  use no supplies
+ * Makes one go of a material from raw supplies, once the workshop that uses them is set up. What
+ * is missing of them the standing order buys first, for a click as for a machine.
+ * @param {GameState} state @param {string} materialId @param {boolean} [free]  buy nothing and use no supplies
  */
 export function makeMaterial(state, materialId, free = false) {
   const material = materialById(materialId);
-  if (!canMake(state, material) || !use(state.supplies, material.made, free)) return false;
+  if (!canMake(state, material)) return false;
+  if (!free) {
+    if (!canMakeNow(state, material)) return false;
+    reorderFor(state, material);
+  }
+  if (!use(state.supplies, material.made, free)) return false;
   state.materials[material.id] = onHand(state, material) + material.made.makes;
   state.madeAt[material.id] = state.time;
   return true;
+}
+
+/**
+ * Buys the batches a run of a material is missing from its supplies; whoever asks has checked the
+ * money is there, and nothing is bought when they are all on hand.
+ * @param {GameState} state @param {import('../data/materials.js').Material} material
+ */
+function reorderFor(state, material) {
+  for (const [id, amount] of Object.entries(material.made.uses)) {
+    while (state.supplies[id] < amount) {
+      if (!buySupply(state, id)) throw new Error(`Reordering ${id} for "${material.id}" ran out of money; its caller must check first.`);
+    }
+  }
 }
 
 /**

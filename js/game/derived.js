@@ -244,12 +244,12 @@ export function neededInFamily(state, family) {
 }
 
 /**
- * What the batches would cost that bring the supplies up to one run of a material; nothing when
- * they are all on hand.
- * @param {GameState} state @param {Material} material
+ * What the batches would cost that bring the supplies up to these amounts; nothing when they are
+ * all on hand.
+ * @param {GameState} state @param {Record<string, number>} uses  supply id → amount
  */
-export function reorderCost(state, material) {
-  return Object.entries(material.made.uses).reduce((sum, [id, amount]) => {
+function reorderCost(state, uses) {
+  return Object.entries(uses).reduce((sum, [id, amount]) => {
     const supply = supplyById(id);
     const batches = Math.ceil(Math.max(0, amount - state.supplies[id]) / supply.batchSize);
     return sum + batches * batchPrice(state, supply);
@@ -257,14 +257,49 @@ export function reorderCost(state, material) {
 }
 
 /**
- * Whether a material machine could make a run of a material now: every supply it is missing is
- * reordered, and there is the money to buy them; nothing is missing when they are all on hand.
+ * Whether raw supplies can be had in these amounts now: every one short of them is reordered, and
+ * there is the money to buy what is short; nothing is short when they are all on hand.
+ * @param {GameState} state @param {Record<string, number>} uses  supply id → amount
+ */
+function canHaveSupplies(state, uses) {
+  return Object.entries(uses).every(([id, amount]) => state.supplies[id] >= amount || reorders(state, supplyById(id)))
+    && state.funds >= reorderCost(state, uses);
+}
+
+/**
+ * Whether a run of a material can be made now, by hand or by a machine alike, from raw supplies on
+ * hand or reordered.
  * @param {GameState} state @param {Material} material
  */
-export function machineCanMake(state, material) {
-  return Object.entries(material.made.uses)
-    .every(([id, amount]) => state.supplies[id] >= amount || reorders(state, supplyById(id)))
-    && state.funds >= reorderCost(state, material);
+export function canMakeNow(state, material) {
+  return canHaveSupplies(state, material.made.uses);
+}
+
+/**
+ * How many runs of a material it takes to bring what is on hand up to an amount; none when there
+ * is that much already.
+ * @param {GameState} state @param {Material} material @param {number} amount
+ */
+export function runsShort(state, material, amount) {
+  return Math.ceil(Math.max(0, amount - onHand(state, material)) / material.made.makes);
+}
+
+/**
+ * Whether a recipe can be crafted by hand now: the materials it is short of can be made, in as many
+ * runs as each takes, from raw supplies on hand or reordered.
+ * @param {GameState} state @param {Recipe} recipe
+ */
+export function canCraftNow(state, recipe) {
+  /** @type {Record<string, number>} */
+  const supplies = {};
+  for (const [id, amount] of Object.entries(recipe.uses)) {
+    const material = materialById(id);
+    const runs = runsShort(state, material, amount);
+    if (runs === 0) continue;
+    if (!canMake(state, material)) return false;
+    for (const [supply, n] of Object.entries(material.made.uses)) supplies[supply] = (supplies[supply] ?? 0) + runs * n;
+  }
+  return canHaveSupplies(state, supplies);
 }
 
 /**
@@ -293,7 +328,7 @@ function scarcest(candidates, have, madeAt) {
 export function nextMaterial(state, machine) {
   const output = machine.output;
   if (output?.job !== 'make') throw new Error(`Machine "${machine.id}" makes no materials.`);
-  const candidates = neededInFamily(state, output.family).filter(material => machineCanMake(state, material));
+  const candidates = neededInFamily(state, output.family).filter(material => canMakeNow(state, material));
   return scarcest(candidates, material => onHand(state, material), material => state.madeAt[material.id]);
 }
 

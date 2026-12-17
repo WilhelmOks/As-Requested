@@ -5,9 +5,10 @@ import { createState } from '../js/game/state.js';
 import { advance } from '../js/game/sim.js';
 import {
   buyMachine, buyMaterial, buyRequisition, buySupply, craftItem, makeMaterial, pickStyle, research, shipDuck, stepPrice,
+  switchReorder,
 } from '../js/game/actions.js';
 import {
-  batchPrice, demand, duckPrice, hasChoice, inStoreroom, isKnown, machineCost, madeFrom, makeCost, materialById,
+  batchPrice, canCraftNow, canMakeNow, demand, duckPrice, hasChoice, inStoreroom, isKnown, machineCost, madeFrom, makeCost, materialById,
   materialBatchPrice, materialsInUse, needOnHand, onHand, wearCost, wornNeed, outputRate, shopStock, suppliesInUse, supplyById, unfoundPatterns,
 } from '../js/game/derived.js';
 import { isItem, plainStyle } from '../js/game/style.js';
@@ -354,6 +355,61 @@ test('the workshop makes materials from raw supplies, for less than buying them'
   assert.equal(onHand(state, material), material.made.makes);
   assert.equal(state.supplies[supplyId], 0);
   assert.equal(makeMaterial(state, material.id), false, 'too few supplies');
+});
+
+test('making by hand reorders the missing supplies through the standing order, as a machine does', () => {
+  const state = createState();
+  state.funds = 1e6;
+  assert.ok(buyRequisition(state, 'workshop'));
+  const order = requisitions.find(r => r.flag === supplies.find(s => s.id !== VINYL)?.orderFlag);
+  assert.ok(order && buyRequisition(state, order.id));
+  const material = materials.find(m => Object.keys(m.made.uses).every(id => supplyById(id).orderFlag === order.flag));
+  assert.ok(material, 'no material is made from supplies the standing order covers');
+  for (const id of Object.keys(material.made.uses)) state.supplies[id] = 0;
+
+  const before = state.funds;
+  assert.ok(canMakeNow(state, material), 'the button would show greyed out');
+  assert.ok(makeMaterial(state, material.id), 'made by reordering what was missing');
+  assert.equal(onHand(state, material), material.made.makes);
+  assert.ok(state.funds < before, 'the reorder was paid for');
+
+  for (const id of Object.keys(material.made.uses)) {
+    state.supplies[id] = 0;
+    switchReorder(state, id, false);
+  }
+  assert.equal(canMakeNow(state, material), false);
+  assert.equal(makeMaterial(state, material.id), false, 'nothing is reordered with the order switched off');
+});
+
+test('crafting by hand makes the materials it is short of first, their supplies reordered', () => {
+  const state = createState();
+  state.funds = 1e6;
+  assert.ok(buyRequisition(state, 'workshop'));
+  const order = requisitions.find(r => r.flag === supplies.find(s => s.id !== VINYL)?.orderFlag);
+  assert.ok(order && buyRequisition(state, order.id));
+  const item = styleKinds.flatMap(k => k.options).find(o => isItem(o) && Object.keys(o.recipe.uses)
+    .every(id => Object.keys(materialById(id).made.uses).every(s => supplyById(s).orderFlag === order.flag)));
+  assert.ok(item, 'no crafted extra is made only from supplies the standing order covers');
+  const kind = styleKinds.find(k => k.options.includes(item));
+  state.patterns.push(item.id);
+  for (const id of Object.keys(item.recipe.uses)) state.materials[id] = 0;
+  for (const supply of supplies) state.supplies[supply.id] = 0;
+
+  const before = state.funds;
+  assert.ok(canCraftNow(state, item.recipe), 'the button would show greyed out');
+  assert.ok(craftItem(state, kind.id, item.id), 'crafted from materials made on the spot');
+  assert.equal(inStoreroom(state, item), item.recipe.makes);
+  assert.ok(state.funds < before, 'the supplies were paid for');
+
+  for (const id of Object.keys(item.recipe.uses)) state.materials[id] = 0;
+  for (const supply of supplies) {
+    state.supplies[supply.id] = 0;
+    switchReorder(state, supply.id, false);
+  }
+  const funds = state.funds;
+  assert.equal(canCraftNow(state, item.recipe), false);
+  assert.equal(craftItem(state, kind.id, item.id), false, 'nothing can be made with the orders switched off');
+  assert.equal(state.funds, funds, 'and nothing was bought on the way');
 });
 
 test('a free purchase is made without the money, and costs nothing even when there is money', () => {

@@ -13,7 +13,7 @@ import {
   chooseMachineMode, stepPrice, switchReorder,
 } from '../game/actions.js';
 import {
-  batchPrice, boughtRequisitions, canMake, demand, duckNeeds, duckPrice, effectAt, hasChoice, hasFlag, hasFor, inStoreroom, isKnown, isRunning, level,
+  batchPrice, boughtRequisitions, canCraftNow, canMake, canMakeNow, demand, duckNeeds, duckPrice, effectAt, hasChoice, hasFlag, inStoreroom, isKnown, isRunning, level,
   machineMode, openModes,
   machineCost, materialBatchPrice, materialById, materialsInUse, needOnHand, onHand, openRequisitions,
   hasPresses, pressesIdle, reorders, resaleValue, shipBlocker, shopStock, stageAt, stat,
@@ -593,7 +593,7 @@ export function createView(state, hooks, folding, toastChoice) {
     })) }));
     setAttr(craft, 'data-option', option.id);
     setText(craft, tr(text.craftGo, { n: recipe.makes }));
-    setDisabled(craft, !hasFor(state.materials, recipe));
+    setDisabled(craft, !canCraftNow(state, recipe));
   }
 
   /** Counts the money booked since the last step, purchases clicked in between included, as paid when the step ended. */
@@ -998,7 +998,7 @@ export function createView(state, hooks, folding, toastChoice) {
       setText(recipe, tr(text.fromRecipe, { list: list(Object.entries(material.made.uses)
         .map(([id, n]) => tr(text.amountHave, { n, name: tr(supplyById(id).name), have: state.supplies[id] ?? 0 }))) }));
       setText(make, tr(text.makeGo, { n: material.made.makes }));
-      setDisabled(make, !hasFor(state.supplies, material.made));
+      setDisabled(make, !canMakeNow(state, material));
     }
   }
 
