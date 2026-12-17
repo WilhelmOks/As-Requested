@@ -20,7 +20,7 @@ import {
   statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPatterns, visibleMachines,
 } from '../game/derived.js';
 import { isItem, kindById, kindOf, optionById, optionsOf, plainStyle } from '../game/style.js';
-import { change, clock, count, list, money, percent } from '../format.js';
+import { change, clock, count, list, money, percent, wholeMoney } from '../format.js';
 import { tr } from '../lang.js';
 import { DEV_PASSPHRASE, devMode, devModeSwitchShown, findDevMode } from '../dev.js';
 import { duckSvg } from './duck-art.js';
@@ -621,7 +621,7 @@ export function createView(state, hooks, folding, toastChoice) {
 
   function updateShop() {
     // The till's card, and on a phone the bar at the top of the screen in its place.
-    const funds = money(state.funds);
+    const funds = wholeMoney(state.funds);
     const rate = money(income.ratio() ?? 0);
     setText(el.funds, funds);
     setText(el.income, tr(text.income, { amount: rate }));

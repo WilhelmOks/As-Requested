@@ -10,7 +10,7 @@ import { messages } from '../js/data/messages.js';
 import { tuning } from '../js/data/tuning.js';
 import { text } from '../js/data/text.js';
 import { pickLanguage, setLanguage, tr } from '../js/lang.js';
-import { count, money } from '../js/format.js';
+import { count, money, wholeMoney } from '../js/format.js';
 import { pageMarkup } from '../js/ui/page.js';
 
 const ids = languages.map(lang => lang.id);
@@ -86,6 +86,7 @@ test('numbers and log lines follow the language', () => {
     assert.equal(money(1.5), '$1.50');
     assert.equal(count(1234), '1,234');
     assert.equal(money(12), '$12.00');
+    assert.equal(wholeMoney(11.99), '$11');
     assert.match(tr(boot.text), /^TEST TASK 001 received: “/);
   } finally {
     setLanguage(defaultId);

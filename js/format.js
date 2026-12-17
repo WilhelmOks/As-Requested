@@ -17,6 +17,7 @@ function makeFormats(loc) {
     upToTwoPlaces: new Intl.NumberFormat(loc, { maximumFractionDigits: 2 }),
     compact: new Intl.NumberFormat(loc, { notation: 'compact', compactDisplay: 'long', maximumFractionDigits: 2 }),
     cents: new Intl.NumberFormat(loc, { ...dollars, minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+    wholeDollars: new Intl.NumberFormat(loc, { ...dollars, maximumFractionDigits: 0 }),
     compactDollars: new Intl.NumberFormat(loc, { ...dollars, notation: 'compact', maximumFractionDigits: 2 }),
     percent: new Intl.NumberFormat(loc, { style: 'percent', maximumFractionDigits: 0 }),
     signedPercent: new Intl.NumberFormat(loc, { style: 'percent', maximumFractionDigits: 0, signDisplay: 'always' }),
@@ -46,6 +47,16 @@ export function count(n) {
 export function money(n) {
   const f = formats();
   return Math.abs(n) >= COMPACT_FROM ? f.compactDollars.format(n) : f.cents.format(n);
+}
+
+/**
+ * Money in whole dollars, for an amount whose cents do not matter. Rounded down, so that what is
+ * held never reads as more than it is: a price it shows cannot then be out of reach.
+ * @param {number} n
+ */
+export function wholeMoney(n) {
+  const f = formats();
+  return Math.abs(n) >= COMPACT_FROM ? f.compactDollars.format(n) : f.wholeDollars.format(Math.floor(n));
 }
 
 /** A rate or other fractional amount, without trailing zeros. @param {number} n */
