@@ -24,8 +24,8 @@ No rule beyond that balances them.
 - Materials are made automatically by one machine per material family, the families coarse:
   related materials share a machine. **Lost:** one generic machine that makes every material,
   and a finer split with more machines.
-- A material machine makes, within its family, the scarcest material a found extra needs; the
-  player does not choose. **Lost:** a choice per machine.
+- A material machine makes, within its family, the scarcest material a found extra needs, less any
+  the player switched off, a switch only where asked for. **Lost:** a choice per machine; switches for every family.
 - Every machine is bought with money at a rising price. **Lost:** building machines from parts.
 - Nothing pauses at a fill level: a machine runs while its supplies last, and the player switches
   it off when things pile up. **Lost:** pausing at a fill level.
