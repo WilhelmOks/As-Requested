@@ -621,8 +621,10 @@ export function createView(state, hooks, folding, toastChoice) {
 
   function updateShop() {
     // The till's card, and on a phone the bar at the top of the screen in its place.
-    const funds = wholeMoney(state.funds);
-    const rate = money(income.ratio() ?? 0);
+    // The funds round down, so that they never read as more than is held and a price they show
+    // cannot be out of reach.
+    const funds = wholeMoney(Math.floor(state.funds));
+    const rate = wholeMoney(income.ratio() ?? 0);
     setText(el.funds, funds);
     setText(el.income, tr(text.income, { amount: rate }));
     setText(el.barFunds, funds);
@@ -1138,14 +1140,14 @@ export function createView(state, hooks, folding, toastChoice) {
 }
 
 /**
- * Money per second with its sign, as markup; a dash where it comes to less than the cent money is
- * shown to. @param {number} rate
+ * Money per second in whole dollars with its sign, as markup; a dash where it rounds to nothing.
+ * @param {number} rate
  */
 function flowAmount(rate) {
-  if (Math.round(rate * 100) === 0) return '<span class="flow-amount">—</span>';
+  if (Math.round(rate) === 0) return '<span class="flow-amount">—</span>';
   return rate > 0
-    ? `<span class="flow-amount is-in">+${money(rate)}</span>`
-    : `<span class="flow-amount is-out">−${money(-rate)}</span>`;
+    ? `<span class="flow-amount is-in">+${wholeMoney(rate)}</span>`
+    : `<span class="flow-amount is-out">−${wholeMoney(-rate)}</span>`;
 }
 
 /** @param {import('../game/state.js').LogEntry} entry */

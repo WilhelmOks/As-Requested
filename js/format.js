@@ -49,14 +49,10 @@ export function money(n) {
   return Math.abs(n) >= COMPACT_FROM ? f.compactDollars.format(n) : f.cents.format(n);
 }
 
-/**
- * Money in whole dollars, for an amount whose cents do not matter. Rounded down, so that what is
- * held never reads as more than it is: a price it shows cannot then be out of reach.
- * @param {number} n
- */
+/** Money in whole dollars, to the nearest, for an amount whose cents do not matter. @param {number} n */
 export function wholeMoney(n) {
   const f = formats();
-  return Math.abs(n) >= COMPACT_FROM ? f.compactDollars.format(n) : f.wholeDollars.format(Math.floor(n));
+  return Math.abs(n) >= COMPACT_FROM ? f.compactDollars.format(n) : f.wholeDollars.format(Math.round(n));
 }
 
 /** A rate or other fractional amount, without trailing zeros. @param {number} n */

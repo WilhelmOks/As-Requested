@@ -86,7 +86,8 @@ test('numbers and log lines follow the language', () => {
     assert.equal(money(1.5), '$1.50');
     assert.equal(count(1234), '1,234');
     assert.equal(money(12), '$12.00');
-    assert.equal(wholeMoney(11.99), '$11');
+    assert.equal(wholeMoney(11.49), '$11');
+    assert.equal(wholeMoney(11.5), '$12');
     assert.match(tr(boot.text), /^TEST TASK 001 received: “/);
   } finally {
     setLanguage(defaultId);
