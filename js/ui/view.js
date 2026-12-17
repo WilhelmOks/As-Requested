@@ -20,7 +20,7 @@ import {
   statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPatterns, visibleMachines,
 } from '../game/derived.js';
 import { isItem, kindById, kindOf, optionById, optionsOf, plainStyle } from '../game/style.js';
-import { change, clock, count, list, money, percent, signedWholeMoney, wholeMoney } from '../format.js';
+import { change, clock, count, list, money, percent, rateSign, signedRate, wholeMoney } from '../format.js';
 import { tr } from '../lang.js';
 import { DEV_PASSPHRASE, devMode, devModeSwitchShown, findDevMode } from '../dev.js';
 import { duckSvg } from './duck-art.js';
@@ -627,8 +627,8 @@ export function createView(state, hooks, folding, toastChoice) {
     sinceRates = 0;
     const current = [...flows.values()].map(flow => ({ account: flow.account, rate: flow.meter.rate(state.time) }));
     const net = netOf(current);
-    const amount = signedWholeMoney(net);
-    const falling = Math.round(net) < 0;
+    const amount = signedRate(net);
+    const falling = rateSign(net) < 0;
     setText(el.rate, tr(text.netRate, { amount }));
     setText(el.barRate, tr(text.netRateShort, { amount }));
     el.rate.classList.toggle('is-falling', falling);
@@ -1152,14 +1152,11 @@ export function createView(state, hooks, folding, toastChoice) {
   return { update, saved, close, openSettings, toast };
 }
 
-/**
- * Money moved in whole dollars with its sign, as markup; a dash where it rounds to nothing.
- * @param {number} amount
- */
+/** Money moved per second with its sign, as markup; a dash where it shows as none. @param {number} amount */
 function flowAmount(amount) {
-  const rounded = Math.round(amount);
-  if (rounded === 0) return '<span class="flow-amount">—</span>';
-  return `<span class="flow-amount ${rounded > 0 ? 'is-in' : 'is-out'}">${signedWholeMoney(amount)}</span>`;
+  const sign = rateSign(amount);
+  if (sign === 0) return '<span class="flow-amount">—</span>';
+  return `<span class="flow-amount ${sign > 0 ? 'is-in' : 'is-out'}">${signedRate(amount)}</span>`;
 }
 
 /** @param {import('../game/state.js').LogEntry} entry */

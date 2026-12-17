@@ -55,11 +55,24 @@ export function wholeMoney(n) {
   return Math.abs(n) >= COMPACT_FROM ? f.compactDollars.format(n) : f.wholeDollars.format(Math.round(n));
 }
 
-/** Money in whole dollars, to the nearest, with a plus or a minus before it; none before a round zero. @param {number} n */
-export function signedWholeMoney(n) {
-  const rounded = Math.round(n);
-  if (rounded === 0) return wholeMoney(0);
-  return rounded > 0 ? `+${wholeMoney(rounded)}` : `−${wholeMoney(-rounded)}`;
+/**
+ * Which way money that moves per second goes as shown: 1 in, -1 out, 0 where it shows as none.
+ * @param {number} n
+ */
+export function rateSign(n) {
+  return Math.sign(Math.round(n * 100));
+}
+
+/**
+ * Money that moves per second, with a plus or a minus before it: in whole dollars, and to the cent
+ * below a dollar, where whole dollars would read as none. No sign before what shows as none.
+ * @param {number} n
+ */
+export function signedRate(n) {
+  const sign = rateSign(n);
+  const size = Math.abs(n);
+  const shown = size < 1 ? money(size) : wholeMoney(size);
+  return sign > 0 ? `+${shown}` : sign < 0 ? `−${shown}` : money(0);
 }
 
 /** A rate or other fractional amount, without trailing zeros. @param {number} n */
