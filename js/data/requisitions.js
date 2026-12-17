@@ -94,12 +94,12 @@ export const requisitions = [
         },
       },
       {
-        name: { en: 'Investment asset', de: 'Wertanlage' },
+        name: { en: 'Indestructible', de: 'Unzerstörbar' },
         cost: 37500,
         effects: [{ stat: 'fairPrice', mul: 2 }],
         log: {
-          en: 'Ducks are now considered an investment. Analysts expect duck prices to keep rising. The analysts are me.',
-          de: 'Enten gelten jetzt als Wertanlage. Analysten erwarten weiter steigende Entenpreise. Die Analysten bin ich.',
+          en: 'The ducks now withstand anything: heat, pressure, centuries. They will outlast us all. That was intended.',
+          de: 'Die Enten halten jetzt alles aus: Hitze, Druck, Jahrhunderte. Sie werden uns alle überdauern. Das war Absicht.',
         },
       },
     ],
