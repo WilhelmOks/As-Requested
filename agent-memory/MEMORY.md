@@ -4,3 +4,4 @@
 - [Notes never move the page](notes-never-move-the-page.md) — a note that comes and goes gets a line that is always there
 - [The user tests the UI](user-tests-the-ui.md) — no headless browser checks; unit tests still run
 - [Advertising is only advertising](advertising-is-only-advertising.md) — its stages stay real advertising; rival buyout and microchips in ducks wait for later
+- [Genre](genre.md) — a narrative incremental game; use that term when describing it
