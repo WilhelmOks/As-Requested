@@ -24,8 +24,9 @@ const CHEVRON = `<svg class="chevron" viewBox="-6 -6 12 12" aria-hidden="true"><
  * @type {Record<string, string>}
  */
 export const cardTitles = {
-  bench: 'benchTitle', shop: 'shopTitle', till: 'funds',
-  supplies: 'suppliesTitle', paints: 'paintsTitle', materials: 'materialsTitle', machines: 'machinesTitle',
+  shop: 'shopTitle', till: 'funds',
+  supplies: 'suppliesTitle', paints: 'paintsTitle', materials: 'materialsTitle',
+  bench: 'benchTitle', machines: 'machinesTitle',
   research: 'researchTitle', requisitions: 'requisitionsTitle', log: 'logTitle',
 };
 
@@ -72,18 +73,7 @@ export const pageMarkup = `
   </div>
 
   <main class="board" id="board">
-    <div class="column" id="column-bench">
-      <section class="card bench" data-card="bench" aria-labelledby="bench-title">
-        ${head('bench')}
-        <div class="bench-stage" id="bench-stage"></div>
-        <div class="pickers" id="pickers"></div>
-        <button type="button" class="ship" id="ship" data-action="ship">
-          <span class="ship-label" id="ship-label"></span>
-          <span class="ship-price" id="ship-price"></span>
-        </button>
-        <p class="bench-note" id="bench-note"></p>
-      </section>
-
+    <div class="column" id="column-shop">
       <section class="card shop" data-card="shop" aria-labelledby="shop-title">
         ${head('shop')}
         <div class="price">
@@ -117,7 +107,7 @@ export const pageMarkup = `
       </section>
     </div>
 
-    <div class="column" id="column-factory">
+    <div class="column" id="column-storage">
       <section class="card supplies" data-card="supplies" aria-labelledby="supplies-title">
         ${head('supplies')}
         <div id="supplies"></div>
@@ -131,6 +121,20 @@ export const pageMarkup = `
       <section class="card materials" id="materials-card" data-card="materials" aria-labelledby="materials-title" hidden>
         ${head('materials')}
         <div id="materials"></div>
+      </section>
+
+    </div>
+
+    <div class="column" id="column-factory" data-start>
+      <section class="card bench" data-card="bench" aria-labelledby="bench-title">
+        ${head('bench')}
+        <div class="bench-stage" id="bench-stage"></div>
+        <div class="pickers" id="pickers"></div>
+        <button type="button" class="ship" id="ship" data-action="ship">
+          <span class="ship-label" id="ship-label"></span>
+          <span class="ship-price" id="ship-price"></span>
+        </button>
+        <p class="bench-note" id="bench-note"></p>
       </section>
 
       <section class="card machines" id="machines-card" data-card="machines" aria-labelledby="machines-title" hidden>
@@ -175,7 +179,8 @@ export const pageMarkup = `
         `<button type="button" class="card-jump" data-action="jump" data-id="${card}" data-text="${title}" hidden></button>`).join('')}
     </nav>
     <nav class="tabs" id="tabs" data-label="tabs">
-      <button type="button" class="tab" data-action="tab" data-id="column-bench" aria-controls="column-bench" data-text="tabBench"></button>
+      <button type="button" class="tab" data-action="tab" data-id="column-shop" aria-controls="column-shop" data-text="tabShop"></button>
+      <button type="button" class="tab" data-action="tab" data-id="column-storage" aria-controls="column-storage" data-text="tabStorage"></button>
       <button type="button" class="tab" data-action="tab" data-id="column-factory" aria-controls="column-factory" data-text="tabFactory"></button>
       <button type="button" class="tab" data-action="tab" data-id="column-office" aria-controls="column-office" data-text="tabOffice"></button>
     </nav>

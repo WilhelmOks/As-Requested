@@ -84,7 +84,7 @@ export const text = {
   },
 
   // Shop
-  shopTitle: { en: 'Duck shop', de: 'Entenladen' },
+  shopTitle: { en: 'Sales', de: 'Verkauf' },
   funds: { en: 'Funds', de: 'Kasse' },
   netRate: {
     en: (/** @type {{ amount: string }} */ { amount }) => `${amount} per second`,
@@ -236,7 +236,8 @@ export const text = {
   settings: { en: 'Settings', de: 'Einstellungen' },
   tabs: { en: 'Sections', de: 'Bereiche' },
   cardBar: { en: 'Cards', de: 'Kacheln' },
-  tabBench: { en: 'Bench', de: 'Werkbank' },
+  tabShop: { en: 'Shop', de: 'Laden' },
+  tabStorage: { en: 'Storage', de: 'Lager' },
   tabFactory: { en: 'Factory', de: 'Fabrik' },
   tabOffice: { en: 'Office', de: 'Büro' },
   close: { en: 'Close', de: 'Schließen' },

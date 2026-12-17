@@ -46,7 +46,7 @@ import { newVersionUp, reloadFresh } from './new-version.js';
 
 /**
  * The column a phone shows, by its id, kept while the page is built again for another language;
- * null for the first.
+ * null for the one the page starts on.
  */
 let currentTab = /** @type {string | null} */ (null);
 
@@ -1184,9 +1184,13 @@ export function createView(state, hooks, folding, toastChoice) {
     window.scrollTo(0, tabScroll[id] ?? 0);
   }
 
-  /** The column a phone shows: the first, until another tab is chosen. */
+  // The page marks the column a phone starts on.
+  const startTab = columns.find(column => 'start' in column.dataset);
+  if (!startTab) throw new Error('No column is marked data-start for a phone to open first.');
+
+  /** The column a phone shows: the one it starts on, until a tab is chosen. */
   function openTab() {
-    return currentTab ?? columns[0].id;
+    return currentTab ?? /** @type {HTMLElement} */ (startTab).id;
   }
 
   function drawTabs() {
