@@ -9,7 +9,7 @@ import {
 } from '../js/game/actions.js';
 import {
   batchPrice, canCraftNow, canMakeByHand, demand, handBatch, duckPrice, hasChoice, inStoreroom, isKnown, machineCost, madeFrom, makeCost, materialById,
-  materialBatchPrice, materialsInUse, needOnHand, onHand, openRequisitions, resaleValue, shipBlocker, wearCost, wornNeed, outputRate, shopStock, suppliesInUse, supplyById, unfoundPatterns,
+  materialBatchPrice, materialsInUse, needOnHand, onHand, openRequisitions, resaleValue, shipBlocker, stat, wearCost, wornNeed, outputRate, shopStock, suppliesInUse, supplyById, unfoundPatterns,
 } from '../js/game/derived.js';
 import { isItem, plainStyle } from '../js/game/style.js';
 import { styleKinds } from '../js/data/styles.js';
@@ -359,26 +359,27 @@ test('the workshop makes materials from raw supplies, for less than buying them'
 });
 
 test('an upgrade with stages is bought one stage after another, each costing its own and replacing what the one before did', () => {
-  const staged = requisitions.find(r => r.stages);
-  assert.ok(staged?.stages, 'no upgrade has stages');
-  const state = createState();
-  state.time = 1;
-  const stat = staged.stages[0].effects[0].stat;
-  const supply = supplies.find(s => s.priceStat === stat);
-  assert.ok(supply, `no supply priced by ${stat}`);
-  const base = batchPrice(state, supply);
-  staged.stages.forEach((stage, i) => {
-    assert.ok(openRequisitions({ ...state, ducksMade: 1e9 }).includes(staged), `stage ${i + 1} is not on offer`);
-    state.funds = stage.cost;
-    assert.ok(buyRequisition(state, staged.id), `stage ${i + 1} was not bought`);
-    assert.equal(state.funds, 0, `stage ${i + 1} cost something else`);
-    assert.equal(batchPrice(state, supply), base * stage.effects[0].mul, `stage ${i + 1} does not replace the one before`);
-    advance(state, 0.1);
-    assert.ok(state.log.some(entry => entry.id === `${staged.id}-stage-${i + 1}`), `stage ${i + 1} wrote nothing to the log`);
-  });
-  state.funds = 1e9;
-  assert.equal(buyRequisition(state, staged.id), false, 'bought past the last stage');
-  assert.equal(openRequisitions({ ...state, ducksMade: 1e9 }).includes(staged), false, 'still on offer past the last stage');
+  const allStaged = requisitions.filter(r => r.stages);
+  assert.ok(allStaged.length > 0, 'no upgrade has stages');
+  for (const staged of allStaged) {
+    const state = createState();
+    state.time = 1;
+    const statId = staged.stages[0].effects[0].stat;
+    const base = stat(state, statId);
+    staged.stages.forEach((stage, i) => {
+      const at = `${staged.id} stage ${i + 1}`;
+      assert.ok(openRequisitions({ ...state, ducksMade: 1e9 }).includes(staged), `${at} is not on offer`);
+      state.funds = stage.cost;
+      assert.ok(buyRequisition(state, staged.id), `${at} was not bought`);
+      assert.equal(state.funds, 0, `${at} cost something else`);
+      assert.equal(stat(state, statId), base * stage.effects[0].mul, `${at} does not replace the one before`);
+      advance(state, 0.1);
+      assert.ok(state.log.some(entry => entry.id === `${staged.id}-stage-${i + 1}`), `${at} wrote nothing to the log`);
+    });
+    state.funds = 1e9;
+    assert.equal(buyRequisition(state, staged.id), false, `${staged.id} bought past the last stage`);
+    assert.equal(openRequisitions({ ...state, ducksMade: 1e9 }).includes(staged), false, `${staged.id} still on offer past the last stage`);
+  }
 });
 
 test('every price the player pays is whole dollars', () => {

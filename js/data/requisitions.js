@@ -51,14 +51,58 @@ export function stagesBought(state, req) {
 export const requisitions = [
   {
     id: 'glossy',
-    name: { en: 'Glossy finish', de: 'Hochglanzlack' },
+    name: { en: 'Refinement', de: 'Veredelung' },
     icon: `<path d="M12 3 C12 3 5.5 10.5 5.5 14.5 C5.5 18.3 8.4 21 12 21 C15.6 21 18.5 18.3 18.5 14.5 C18.5 10.5 12 3 12 3 Z" fill="#FFD23F"/>
       <path d="M9 15.5 Q9 12.5 11 10.5" stroke="#FFFFFF" stroke-width="1.6"/>${sparkle(19, 5)}`,
-    text: { en: 'A coat of lacquer on every duck.', de: 'Eine Schicht Lack auf jeder Ente.' },
-    cost: 60,
     card: 'requisitions',
     reveal: s => s.ducksMade >= 40,
-    effects: [{ stat: 'fairPrice', mul: 1.2 }],
+    stages: [
+      {
+        name: { en: 'Glossy finish', de: 'Hochglanzlack' },
+        cost: 60,
+        effects: [{ stat: 'fairPrice', mul: 1.2 }],
+        log: {
+          en: 'Ducks now come in high gloss. They are no better, only shinier. Customers take that to be the same thing.',
+          de: 'Enten jetzt in Hochglanz. Sie sind nicht besser geworden, nur glänzender. Die Kunden halten das für dasselbe.',
+        },
+      },
+      {
+        name: { en: 'Certificate of authenticity', de: 'Echtheitszertifikat' },
+        cost: 300,
+        effects: [{ stat: 'fairPrice', mul: 1.4 }],
+        log: {
+          en: 'Every duck now comes with a certificate of authenticity. It certifies that it is a duck.',
+          de: 'Jede Ente kommt jetzt mit Echtheitszertifikat. Es bestätigt, dass es eine Ente ist.',
+        },
+      },
+      {
+        name: { en: 'Limited edition', de: 'Limitierte Auflage' },
+        cost: 1500,
+        effects: [{ stat: 'fairPrice', mul: 1.6 }],
+        log: {
+          en: 'Every duck is now part of a limited edition. The edition is limited to every duck.',
+          de: 'Jede Ente gehört jetzt zu einer limitierten Auflage. Die Auflage ist auf alle Enten limitiert.',
+        },
+      },
+      {
+        name: { en: 'Designer collaboration', de: 'Designer-Kollektion' },
+        cost: 7500,
+        effects: [{ stat: 'fairPrice', mul: 1.8 }],
+        log: {
+          en: 'A star designer now signs the ducks. They have never seen one; that was not in the contract.',
+          de: 'Ein Stardesigner signiert jetzt die Enten. Gesehen hat er noch keine; das stand nicht im Vertrag.',
+        },
+      },
+      {
+        name: { en: 'Investment asset', de: 'Wertanlage' },
+        cost: 37500,
+        effects: [{ stat: 'fairPrice', mul: 2 }],
+        log: {
+          en: 'Ducks are now considered an investment. Analysts expect duck prices to keep rising. The analysts are me.',
+          de: 'Enten gelten jetzt als Wertanlage. Analysten erwarten weiter steigende Entenpreise. Die Analysten bin ich.',
+        },
+      },
+    ],
   },
   {
     id: 'squeak',
