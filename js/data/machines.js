@@ -195,10 +195,10 @@ export const machines = [
     icon: `<path d="M2.5 11 H5 M2 14 H4.5 M2.5 17 H5" stroke-width="1.3"/>
       <rect x="11.5" y="2.5" width="3" height="2.5" rx=".6" fill="#AEB4BD"/><path d="M13 5 V6.5 M18.6 7.6 L19.8 6.4"/>
       <circle cx="13" cy="14" r="7.3" fill="#FFFFFF"/><path d="M13 14 L15.8 10.8"/><circle cx="13" cy="14" r=".9" fill="#E8574F" stroke="none"/>`,
-    cost: { money: 120, growth: 2 },
+    cost: { money: 120, growth: 3 },
     card: 'requisitions',
     reveal: s => (s.owned.press ?? 0) >= 2,
-    effect: { stat: 'pressRate', mul: 1.5 },
+    effect: { stat: 'pressRate', mul: 1.3 },
     stages: [
       {
         name: { en: 'Faster curing', de: 'Schnellere Aushärtung' },
