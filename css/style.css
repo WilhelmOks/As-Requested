@@ -1170,21 +1170,20 @@ button, label, input { touch-action: manipulation; }
     position: fixed;
     inset: auto 0 0 0;
     z-index: 20;
-    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-    background: var(--masthead);
-    border-top: 3px solid var(--duck);
   }
-  /* The cards' buttons share the bar's width while they fit in it, and scroll sideways once not. */
+  /* The cards' buttons share the bar's width while they fit in it, and scroll sideways once not.
+     The bar is in the page's own colour, apart from the dark tabs beneath it. */
   .card-bar {
     position: relative;
     display: flex;
     align-items: center;
     gap: 4px;
     height: var(--card-bar-height);
-    padding: 0 8px;
+    padding: 0 calc(8px + env(safe-area-inset-right)) 0 calc(8px + env(safe-area-inset-left));
     overflow-x: auto;
     scrollbar-width: none;
-    border-bottom: 1px solid rgba(255, 255, 255, .08);
+    background: var(--bg);
+    border-top: 1px solid var(--line);
   }
   .card-bar::-webkit-scrollbar { display: none; }
   .card-jump {
@@ -1193,17 +1192,20 @@ button, label, input { touch-action: manipulation; }
     border: 0;
     border-radius: 999px;
     background: none;
-    color: #A9ACB4;
+    color: var(--muted);
     font: inherit;
     font-size: 12.5px;
     font-weight: 700;
     white-space: nowrap;
     cursor: pointer;
   }
-  .card-jump[aria-current="true"] { background: rgba(255, 255, 255, .12); color: #fff; }
+  .card-jump[aria-current="true"] { background: rgba(30, 32, 37, .08); color: var(--ink); }
   .tabs {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background: var(--masthead);
+    border-top: 3px solid var(--duck);
   }
   .tab {
     height: var(--tabs-height);
