@@ -6,7 +6,8 @@ import { requisitions } from '../data/requisitions.js';
 import { OFF } from '../data/machines.js';
 import { isItem, kindById, optionById, isPlain } from './style.js';
 import {
-  batchPrice, batchesShort, canCraftNow, canHaveSupplies, canMake, duckSupplies, handBatch, hasFor, inStoreroom, isKnown, level, machineById, machineCost, materialBatchPrice, materialById, onHand, openModes,
+  batchPrice, batchesShort, canCraftNow, canHaveSupplies, canMake, duckSupplies, handBatch, hasFor, inStoreroom, isKnown, level, machineById, machineCost,
+  machineMaking, materialBatchPrice, materialById, onHand, openModes,
   resaleValue, shipBlocker, steppedPrice, supplyById, unfoundPatterns,
 } from './derived.js';
 import { addLog } from './log.js';
@@ -264,6 +265,22 @@ export function switchReorder(state, supplyId, on) {
   const supply = supplyById(supplyId);
   state.reorderOff = state.reorderOff.filter(id => id !== supply.id);
   if (!on) state.reorderOff.push(supply.id);
+  return true;
+}
+
+/**
+ * Switches whether the machines make a material; only one whose machine lets each of its materials
+ * be switched has the switch.
+ * @param {GameState} state @param {string} materialId @param {boolean} on
+ */
+export function switchMaking(state, materialId, on) {
+  const material = materialById(materialId);
+  const machine = machineMaking(material);
+  if (machine.output?.job !== 'make' || !machine.output.switchPerMaterial) {
+    throw new Error(`Machine "${machine.id}" has no switch for each material, so "${material.id}" cannot be switched off.`);
+  }
+  state.makeOff = state.makeOff.filter(id => id !== material.id);
+  if (!on) state.makeOff.push(material.id);
   return true;
 }
 

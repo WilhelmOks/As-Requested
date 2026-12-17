@@ -10,12 +10,12 @@ import { tuning } from '../data/tuning.js';
 import { machines, OFF } from '../data/machines.js';
 import {
   buyMachine, buyMaterial, buyRequisition, buySupply, craftItem, makeMaterial, pickStyle, research, sellMachine, shipDuck,
-  chooseMachineMode, stepPrice, switchReorder,
+  chooseMachineMode, stepPrice, switchMaking, switchReorder,
 } from '../game/actions.js';
 import {
-  batchPrice, boughtRequisitions, canCraftNow, canMake, canMakeByHand, demand, duckNeeds, duckPrice, effectAt, hasChoice, hasFlag, inStoreroom, isKnown, isRunning, level,
+  batchPrice, boughtRequisitions, canCraftNow, canMake, canMakeByHand, demand, duckNeeds, duckPrice, effectAt, hasChoice, hasFlag, hasMakingSwitch, inStoreroom, isKnown, isRunning, level,
   machineMode, openModes,
-  machineCost, materialBatchPrice, materialById, materialsInUse, needOnHand, onHand, openRequisitions,
+  machineCost, machinesMake, materialBatchPrice, materialById, materialsInUse, needOnHand, onHand, openRequisitions,
   handBatch, hasPresses, pressesIdle, reorders, resaleValue, shipBlocker, shopStock, stageAt, stat,
   statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPatterns, visibleMachines,
 } from '../game/derived.js';
@@ -66,7 +66,7 @@ const workloads = new Map();
 
 /** What each thing a machine can run short of reads as in its status. @type {Record<import('../game/sim.js').Shortage, import('../lang.js').Localized>} */
 const shortageText = {
-  vinyl: text.waitsVinyl, supplies: text.waitsSupplies, materials: text.waitsMaterials, ducks: text.waitsDucks, items: text.waitsItems,
+  vinyl: text.waitsVinyl, supplies: text.waitsSupplies, chosen: text.waitsChosen, materials: text.waitsMaterials, ducks: text.waitsDucks, items: text.waitsItems,
 };
 
 /** The buttons that open an explanation in a bubble, which a tap anywhere else closes. */
@@ -331,6 +331,9 @@ export function createView(state, hooks, folding, toastChoice) {
         break;
       case 'switch-reorder':
         switchReorder(state, /** @type {string} */ (id), /** @type {HTMLInputElement} */ (target).checked);
+        break;
+      case 'switch-making':
+        switchMaking(state, /** @type {string} */ (id), /** @type {HTMLInputElement} */ (target).checked);
         break;
       case 'buy-material':
         buyMaterial(state, /** @type {string} */ (id), free);
@@ -988,6 +991,11 @@ export function createView(state, hooks, folding, toastChoice) {
             <button type="button" class="buy" data-action="buy-material" data-id="${m.id}"></button>
             <button type="button" class="buy" data-action="make-material" data-id="${m.id}"></button>
           </div>
+          <div class="row-foot" data-foot hidden>
+            <label class="toggle">
+              <input type="checkbox" data-action="switch-making" data-id="${m.id}"> <span>${tr(text.makingSwitch)}</span>
+            </label>
+          </div>
         </div>`).join('');
     }
     for (const material of offered) {
@@ -1009,6 +1017,9 @@ export function createView(state, hooks, folding, toastChoice) {
       }
       setText(make, tr(text.makeGo, { n: batch.makes }));
       setDisabled(make, !canMakeByHand(state, material));
+      const foot = /** @type {HTMLElement} */ (row.querySelector('[data-foot]'));
+      foot.hidden = !hasMakingSwitch(state, material);
+      /** @type {HTMLInputElement} */ (foot.querySelector('input')).checked = machinesMake(state, material);
     }
   }
 

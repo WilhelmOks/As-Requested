@@ -13,9 +13,11 @@ import { duckColour, duckShape, tube } from './icon-parts.js';
 /**
  * A machine's job: each level does it as many times per second as `stat` holds. One that moulds
  * makes a plain duck from vinyl; one that dresses puts what the storeroom holds on a plain duck
- * from the shop; one that makes turns raw supplies into a material of its `family`; one that
- * crafts turns materials into found hats and accessories for the storeroom.
- * @typedef {{ stat: string, job: 'mould' | 'craft' | 'dress' } | { stat: string, job: 'make', family: string }} MachineOutput
+ * from the shop; one that makes turns raw supplies into a material of its `family`, and with
+ * `switchPerMaterial` set the player can switch each of those off for it; one that crafts turns
+ * materials into found hats and accessories for the storeroom.
+ * @typedef {{ stat: string, job: 'mould' | 'craft' | 'dress' }
+ *   | { stat: string, job: 'make', family: string, switchPerMaterial?: boolean }} MachineOutput
  */
 
 /**
@@ -133,7 +135,7 @@ export const machines = [
     cost: { money: 40, growth: 1.2 },
     card: 'machines',
     reveal: s => s.requisitions.includes('workshop'),
-    output: { stat: 'makingRate', job: 'make', family: 'paint' },
+    output: { stat: 'makingRate', job: 'make', family: 'paint', switchPerMaterial: true },
   },
   {
     id: 'mill',

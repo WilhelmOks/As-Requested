@@ -343,14 +343,51 @@ function scarcest(candidates, have, madeAt) {
 }
 
 /**
- * What a material machine makes next: the scarcest of what its family's patterns need and it
- * could make now.
+ * The machine that makes a material's family.
+ * @param {Material} material
+ */
+export function machineMaking(material) {
+  const machine = machines.find(m => m.output?.job === 'make' && m.output.family === material.family);
+  if (!machine) throw new Error(`No machine makes the ${material.family} family of "${material.id}".`);
+  return machine;
+}
+
+/**
+ * Whether a material has a switch for whether its machine makes it: that machine lets each of its
+ * materials be switched, and there is one of it.
+ * @param {GameState} state @param {Material} material
+ */
+export function hasMakingSwitch(state, material) {
+  const machine = machineMaking(material);
+  return machine.output?.job === 'make' && machine.output.switchPerMaterial === true && level(state, machine.id) >= 1;
+}
+
+/**
+ * Whether the machines make a material, as far as the player has a say: not switched off. Every
+ * machine's pick asks here.
+ * @param {GameState} state @param {Material} material
+ */
+export function machinesMake(state, material) {
+  return !state.makeOff.includes(material.id);
+}
+
+/**
+ * What a material machine may make: what its family's found patterns need, less what the player
+ * has switched off.
+ * @param {GameState} state @param {import('../data/machines.js').Machine} machine
+ */
+export function mayMake(state, machine) {
+  const output = machine.output;
+  if (output?.job !== 'make') throw new Error(`Machine "${machine.id}" makes no materials.`);
+  return neededInFamily(state, output.family).filter(material => machinesMake(state, material));
+}
+
+/**
+ * What a material machine makes next: the scarcest of what it may make and could make now.
  * @param {GameState} state @param {import('../data/machines.js').Machine} machine
  */
 export function nextMaterial(state, machine) {
-  const output = machine.output;
-  if (output?.job !== 'make') throw new Error(`Machine "${machine.id}" makes no materials.`);
-  const candidates = neededInFamily(state, output.family).filter(material => canRun(state, material));
+  const candidates = mayMake(state, machine).filter(material => canRun(state, material));
   return scarcest(candidates, material => onHand(state, material), material => state.madeAt[material.id]);
 }
 

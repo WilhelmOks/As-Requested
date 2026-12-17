@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { machines } from '../js/data/machines.js';
 import { materials } from '../js/data/materials.js';
 import { styleKinds } from '../js/data/styles.js';
-import { buyRequisition, switchReorder } from '../js/game/actions.js';
-import { machineRate, openRequisitions, pressesIdle, visibleMachines } from '../js/game/derived.js';
+import { buyRequisition, switchMaking, switchReorder } from '../js/game/actions.js';
+import { hasMakingSwitch, machineRate, machinesMake, openRequisitions, pressesIdle, visibleMachines } from '../js/game/derived.js';
 import { VINYL } from '../js/data/supplies.js';
 import { advance } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
@@ -105,6 +105,43 @@ test('a material used up as fast as it is made does not keep its machine from th
   }
   assert.ok(runs[a.id] > 0 && runs[b.id] > 0, `runs ${JSON.stringify(runs)}: one was never made`);
   assert.ok(Math.abs(runs[a.id] - runs[b.id]) <= 1, `runs ${JSON.stringify(runs)}: not made in turn`);
+});
+
+test('a machine that lets each material be switched skips the ones switched off, and says when nothing is left on', () => {
+  const maker = makers.find(m => m.output?.job === 'make' && m.output.switchPerMaterial);
+  assert.ok(maker?.output?.job === 'make', 'no machine lets its materials be switched');
+  const family = maker.output.family;
+  const [kept, dropped] = materials.filter(m => m.family === family && patternsFrom(m.id).length > 0);
+  assert.ok(kept && dropped, `the ${family} family has fewer than two materials patterns use`);
+  const state = workshopWith([patternsFrom(kept.id)[0].id, patternsFrom(dropped.id)[0].id]);
+  for (const id of Object.keys(state.supplies)) state.supplies[id] = 10000;
+
+  assert.equal(hasMakingSwitch(state, dropped), false, 'a switch before there is a machine to switch');
+  state.owned[maker.id] = 1;
+  assert.equal(hasMakingSwitch(state, dropped), true);
+  assert.equal(machinesMake(state, dropped), true, 'switched off to begin with');
+  assert.ok(switchMaking(state, dropped.id, false));
+  advance(state, 60);
+  assert.ok((state.materials[kept.id] ?? 0) > 0, `${kept.id} was not made`);
+  assert.equal(state.materials[dropped.id] ?? 0, 0, `${dropped.id} was made while switched off`);
+
+  assert.ok(switchMaking(state, kept.id, false));
+  const report = advance(state, 30);
+  assert.equal(report.runs[maker.id].done, 0);
+  assert.equal(report.runs[maker.id].short, 'chosen', 'does not say everything is switched off');
+
+  assert.ok(switchMaking(state, dropped.id, true));
+  advance(state, 30);
+  assert.ok((state.materials[dropped.id] ?? 0) > 0, `${dropped.id} was not made once switched on again`);
+});
+
+test('a material whose machine does not let each be switched has no switch', () => {
+  const plain = materials.find(m => { const o = makerOf(m.family).output; return o?.job === 'make' && !o.switchPerMaterial; });
+  assert.ok(plain, 'every machine lets its materials be switched');
+  const state = workshopWith([]);
+  state.owned[makerOf(plain.family).id] = 1;
+  assert.equal(hasMakingSwitch(state, plain), false);
+  assert.throws(() => switchMaking(state, plain.id, false));
 });
 
 test('a material machine makes a run by its recipe, not the batch made by hand', () => {

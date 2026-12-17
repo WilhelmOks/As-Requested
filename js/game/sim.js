@@ -7,7 +7,7 @@ import { styleKinds } from '../data/styles.js';
 import { VINYL } from '../data/supplies.js';
 import { buySupply, craftItem, runMaterial } from './actions.js';
 import {
-  demand, duckPrice, isStuck, machineMode, machineRate, nextItem, nextMaterial, reorders, supplyById, toWear,
+  demand, duckPrice, isStuck, machineMode, machineRate, mayMake, nextItem, nextMaterial, reorders, supplyById, toWear,
 } from './derived.js';
 import { isPlain, kindOf, plainStyle } from './style.js';
 import { dressDuck, produceDuck } from './produce.js';
@@ -36,9 +36,10 @@ import { book } from './ledger.js';
  */
 
 /**
- * What a machine can run short of: vinyl to mould, raw supplies to make materials from, materials
- * to craft from, plain ducks or a storeroom with anything in it to dress them.
- * @typedef {'vinyl' | 'supplies' | 'materials' | 'ducks' | 'items'} Shortage
+ * What a machine can run short of: vinyl to mould, raw supplies to make materials from or anything
+ * switched on to make, materials to craft from, plain ducks or a storeroom with anything in it to
+ * dress them.
+ * @typedef {'vinyl' | 'supplies' | 'chosen' | 'materials' | 'ducks' | 'items'} Shortage
  */
 
 /**
@@ -122,7 +123,7 @@ const jobs = {
   make(state, machine, due) {
     for (let done = 0; done < due; done++) {
       const material = nextMaterial(state, machine);
-      if (!material) return { done, short: 'supplies' };
+      if (!material) return { done, short: mayMake(state, machine).length > 0 ? 'supplies' : 'chosen' };
       if (!runMaterial(state, material.id)) throw new Error(`Machine "${machine.id}" chose "${material.id}" but could not make it.`);
     }
     return { done: due, short: null };

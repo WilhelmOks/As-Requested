@@ -133,6 +133,7 @@ export const text = {
   },
   waitsVinyl: { en: 'waiting for vinyl', de: 'wartet auf Vinyl' },
   waitsSupplies: { en: 'waiting for raw supplies', de: 'wartet auf Rohstoffe' },
+  waitsChosen: { en: 'everything switched off', de: 'alles ausgeschaltet' },
   waitsMaterials: { en: 'waiting for materials', de: 'wartet auf Materialien' },
   waitsDucks: { en: 'waiting for ducks', de: 'wartet auf Enten' },
   waitsItems: { en: 'waiting for paint, hats or accessories', de: 'wartet auf Farbe, Hüte oder Accessoires' },
@@ -146,6 +147,7 @@ export const text = {
   },
   pressesIdle: { en: 'Presses idle', de: 'Pressen stehen still' },
   reorderSwitch: { en: 'Standing order', de: 'Dauerauftrag' },
+  makingSwitch: { en: 'Make automatically', de: 'Automatisch herstellen' },
   reorderAsk: { en: 'What is a standing order?', de: 'Was ist ein Dauerauftrag?' },
   reorderHint: {
     en: 'Buys another batch by itself whenever the machines run short and the money is there. Switched off, this supply is bought only by hand.',
