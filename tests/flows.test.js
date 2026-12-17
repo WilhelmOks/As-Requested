@@ -107,7 +107,11 @@ test('what only the player buys or sells stays out of the breakdown and its sums
     { account: { kind: 'requisition', id: requisitions[0].id }, rate: -5 },
     { account: { kind: 'material', id: materials[0].id }, rate: -1 },
   ]);
-  assert.deepEqual(rows.map(r => [r.level, r.rate]), [['side', 4], ['account', 4]]);
+  assert.deepEqual(rows.map(r => [r.level, r.rate]), [['side', 4], ['account', 4], ['side', 0]]);
+});
+
+test('with nothing booked yet the breakdown still shows both sides, so it never looks folded', () => {
+  assert.deepEqual(flowRows([]).map(r => [r.level, r.rate]), [['side', 0], ['side', 0]]);
 });
 
 test('the net is what comes in less what goes out, without what only the player buys or sells', () => {

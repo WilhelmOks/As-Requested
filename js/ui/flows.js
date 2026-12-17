@@ -87,9 +87,9 @@ export function netOf(all) {
 
 /**
  * The breakdown's rows: income, then spending, each with its cards in the order the page shows
- * them and under each its accounts in the order given. A side with no account is
- * left out, and a side whose money changes hands on one card only lists its accounts with no row
- * for the card.
+ * them and under each its accounts in the order given. Both sides are always there, one with no
+ * account too, so that the breakdown is never empty while nothing has been booked yet; a side
+ * whose money changes hands on one card only lists its accounts with no row for the card.
  * Accounts it does not show are left out of every sum.
  * @param {{ account: Account, rate: number }[]} all
  * @returns {FlowRow[]}
@@ -101,7 +101,6 @@ export function flowRows(all) {
   const rows = [];
   for (const [income, title] of /** @type {const} */ ([[true, text.flowsIncome], [false, text.flowsSpending]])) {
     const side = flows.filter(f => INCOME.includes(f.account.kind) === income).map(f => ({ ...f, ...accountPlace(f.account) }));
-    if (!side.length) continue;
     rows.push({ level: 'side', depth: 0, label: tr(title), rate: total(side) });
     const cards = [...new Set(side.map(f => f.card))];
     for (const card of cards) {
