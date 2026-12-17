@@ -71,4 +71,10 @@ export const tuning = {
 
   /** System log entries kept (and saved). Older ones drop off the end. */
   logLength: 60,
+
+  /**
+   * Seconds a line the log writes on its own stays up as a toast. Longer leaves more time to read
+   * it, and more of them up at once.
+   */
+  toastSeconds: 8,
 };

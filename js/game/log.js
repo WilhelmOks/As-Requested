@@ -6,9 +6,12 @@ import { messages } from '../data/messages.js';
  * @param {import('./state.js').GameState} state
  * @param {string} id  a message in data/messages.js
  * @param {object} [params]  values the message's text is built from
+ * @returns {import('./state.js').LogEntry} the line written
  */
 export function addLog(state, id, params) {
   if (!messages.some(message => message.id === id)) throw new Error(`There is no log message "${id}".`);
-  state.log.unshift(params ? { time: state.time, id, params } : { time: state.time, id });
+  const entry = params ? { time: state.time, id, params } : { time: state.time, id };
+  state.log.unshift(entry);
   if (state.log.length > tuning.logLength) state.log.length = tuning.logLength;
+  return entry;
 }

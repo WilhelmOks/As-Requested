@@ -235,6 +235,14 @@ export const text = {
     en: 'Keep only one group open: opening one folds the others away.',
     de: 'Immer nur eine Gruppe aufgeklappt: Öffnet man eine, klappen die anderen zu.',
   },
+  toastsTitle: { en: 'Pop-ups', de: 'Einblendungen' },
+  toastsText: {
+    en: 'Which lines of the system log also pop up for a while. A tap closes one at once.',
+    de: 'Welche Zeilen des Systemprotokolls zusätzlich eine Weile eingeblendet werden. Antippen schließt sie sofort.',
+  },
+  toastsAll: { en: 'All', de: 'Alle' },
+  toastsUnprompted: { en: 'All but replies to a purchase', de: 'Alle außer Antworten auf einen Kauf' },
+  toastsNone: { en: 'None', de: 'Keine' },
   devModeTitle: { en: 'Developer mode', de: 'Entwicklermodus' },
   devModeText: {
     en: 'Shift+click presses greyed-out buttons too, for free: it costs no money and uses up no material.',

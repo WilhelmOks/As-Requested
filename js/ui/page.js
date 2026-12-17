@@ -164,6 +164,8 @@ export const pageMarkup = `
     <button type="button" data-action="reload" data-text="reload"></button>
   </div>
 
+  <div class="toasts" id="toasts"></div>
+
   <dialog class="sheet" id="settings" aria-labelledby="settings-title">
     <header class="sheet-head">
       <h2 id="settings-title" data-text="settings"></h2>
@@ -187,6 +189,11 @@ export const pageMarkup = `
           <input type="checkbox" id="one-open" data-action="one-open">
           <span data-text="oneOpenText"></span>
         </label>
+      </section>
+      <section class="setting">
+        <h3 id="toasts-title" data-text="toastsTitle"></h3>
+        <p data-text="toastsText"></p>
+        <div class="toast-choices" id="toast-choices" role="radiogroup" aria-labelledby="toasts-title"></div>
       </section>
       <section class="setting" id="install-setting" hidden>
         <h3 data-text="installTitle"></h3>

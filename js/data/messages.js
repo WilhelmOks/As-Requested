@@ -16,6 +16,8 @@ import { tr } from '../lang.js';
  * @property {string} id
  * @property {(state: import('../game/state.js').GameState) => boolean} [when]
  * @property {import('../lang.js').Localized} text
+ * @property {boolean} [answersPlayer]  written because the player bought something; a line that
+ *   comes on its own, as reaching a number of ducks does, is also shown as a toast
  */
 
 /**
@@ -52,6 +54,7 @@ function stageLines() {
     id: `${machine.id}-stage-${i + 1}`,
     when: s => (s.owned[machine.id] ?? 0) >= i + 1,
     text: stage.log,
+    answersPlayer: true,
   })));
 }
 
@@ -93,6 +96,7 @@ export const messages = [
   },
   {
     id: 'pattern-found',
+    answersPlayer: true,
     text: {
       en: (/** @type {{ option: string }} */ { option }) => `Research complete. New pattern: ${patternName(option)}.`,
       de: (/** @type {{ option: string }} */ { option }) => `Forschung abgeschlossen. Neues Muster: ${patternName(option)}.`,
@@ -131,6 +135,7 @@ export const messages = [
   {
     id: 'first-press',
     when: s => (s.owned.press ?? 0) >= 1,
+    answersPlayer: true,
     text: {
       en: 'Moulding press online. Ducks no longer require my attention.',
       de: 'Formpresse in Betrieb. Enten brauchen meine Aufmerksamkeit nicht mehr.',
@@ -149,5 +154,5 @@ export const messages = [
     de: 'Jemand hat gefragt, ob man den Test anhalten kann. Von Anhalten steht nichts in der Aufgabe.',
   }),
   ...stageLines(),
-  { id: 'stage-again', text: { en: stageAgainLine, de: stageAgainLine } },
+  { id: 'stage-again', text: { en: stageAgainLine, de: stageAgainLine }, answersPlayer: true },
 ];

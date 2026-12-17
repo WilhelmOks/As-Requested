@@ -10,6 +10,7 @@ import { addLog } from './game/log.js';
 import { pickLanguage, setLanguage, tr } from './lang.js';
 import { setDevMode } from './dev.js';
 import { createView } from './ui/view.js';
+import { toastChoiceFrom } from './ui/toasts.js';
 import { showBriefing } from './ui/briefing.js';
 import { listenForInstall } from './ui/install.js';
 import { watchForNewVersion } from './ui/new-version.js';
@@ -27,6 +28,9 @@ const FOLDED_KEY = 'as-requested/folded';
 /** Where the player's choice to keep one card open at a time is kept; it outlives a reset too. */
 const ONE_OPEN_KEY = 'as-requested/one-open';
 
+/** Where the player's choice of which log lines come up as toasts is kept; it outlives a reset too. */
+const TOASTS_KEY = 'as-requested/toasts';
+
 const storage = openStorage();
 const devModeChoice = storage?.getItem(DEV_MODE_KEY);
 if (devModeChoice) setDevMode(devModeChoice === 'on');
@@ -39,9 +43,11 @@ let folding = {
   oneOpen: storage?.getItem(ONE_OPEN_KEY) === 'on',
 };
 
+let toastChoice = toastChoiceFrom(storage?.getItem(TOASTS_KEY));
+
 const loaded = storage ? loadGame(storage) : { state: null, problem: null };
 const state = loaded.state ?? createState();
-if (loaded.problem) addLog(state, 'save-unreadable', { reason: loaded.problem, key: UNREADABLE_KEY });
+const unreadable = loaded.problem ? addLog(state, 'save-unreadable', { reason: loaded.problem, key: UNREADABLE_KEY }) : null;
 
 listenForInstall();
 watchForNewVersion();
@@ -63,6 +69,8 @@ else showBriefing(begin, rememberLanguage);
 /** Builds the page and sets time running; a new test does this once its task is accepted. */
 function begin() {
   view = openView();
+  // Written before there was a page, it comes up as soon as there is one.
+  if (unreadable) view.toast(unreadable);
   last = performance.now();
   timer = window.setInterval(tick, tuning.tickSeconds * 1000);
   document.addEventListener('visibilitychange', saveWhenHidden);
@@ -94,7 +102,7 @@ function save() {
 }
 
 function openView() {
-  const opened = createView(state, { reset, chooseLanguage, chooseDevMode, chooseFolding }, folding);
+  const opened = createView(state, { reset, chooseLanguage, chooseDevMode, chooseFolding, chooseToasts }, folding, toastChoice);
   if (!storage) opened.saved(tr(text.storageRefused));
   return opened;
 }
@@ -119,6 +127,12 @@ function chooseFolding(next) {
   folding = next;
   storage?.setItem(FOLDED_KEY, next.folded.join(','));
   storage?.setItem(ONE_OPEN_KEY, next.oneOpen ? 'on' : 'off');
+}
+
+/** @param {string} id */
+function chooseToasts(id) {
+  toastChoice = toastChoiceFrom(id);
+  storage?.setItem(TOASTS_KEY, id);
 }
 
 /** Uses the language the player picked, and keeps the choice for their next visit. @param {string} id */

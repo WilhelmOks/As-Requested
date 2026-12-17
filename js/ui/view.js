@@ -26,6 +26,7 @@ import { DEV_PASSPHRASE, devMode, devModeSwitchShown, findDevMode } from '../dev
 import { duckSvg } from './duck-art.js';
 import { pageMarkup } from './page.js';
 import { chooseOneOpen, foldOrOpen } from './folding.js';
+import { toastChoiceFrom, toastChoices } from './toasts.js';
 import { spreadBoard } from './spread.js';
 import { stretchMeter } from './stretch.js';
 import { iconSvg } from './icon.js';
@@ -69,10 +70,12 @@ const hintActions = ['reorder-hint', 'status-hint'];
  * view and builds a new one, so everything drawn here follows the choice.
  * @param {GameState} state
  * @param {{ reset: () => void, chooseLanguage: (id: string) => void, chooseDevMode: (on: boolean) => void,
- *   chooseFolding: (folding: Folding) => void }} hooks
+ *   chooseFolding: (folding: Folding) => void, chooseToasts: (id: string) => void }} hooks
  * @param {Folding} folding  which cards start folded, kept by the caller across views
+ * @param {import('./toasts.js').ToastChoice} toastChoice  which log lines come up as toasts, kept
+ *   by the caller too
  */
-export function createView(state, hooks, folding) {
+export function createView(state, hooks, folding, toastChoice) {
   document.body.innerHTML = pageMarkup;
   fillStaticText();
 
@@ -118,6 +121,8 @@ export function createView(state, hooks, folding) {
     researchLeft: byId('research-left'),
     requisitions: byId('requisitions'),
     log: byId('log'),
+    toasts: byId('toasts'),
+    toastChoices: byId('toast-choices'),
     saveStatus: byId('save-status'),
     saveProblem: byId('save-problem'),
     newVersion: byId('new-version'),
@@ -232,6 +237,8 @@ export function createView(state, hooks, folding) {
   let shelfChoice = /** @type {number | null} */ (null);
   /** The explanation open in a bubble, as the action and id of the button that opened it; null for none. */
   let hintFor = /** @type {string | null} */ (null);
+  /** The newest line of the log already offered as a toast; lines older than this view are not news to it. */
+  let lastToasted = state.log[0] ?? null;
 
   const listening = new AbortController();
   document.addEventListener('click', event => {
@@ -343,6 +350,14 @@ export function createView(state, hooks, folding) {
       case 'tab':
         chooseTab(/** @type {string} */ (id));
         break;
+      case 'toast':
+        target.remove();
+        break;
+      case 'toasts':
+        toastChoice = toastChoiceFrom(/** @type {HTMLInputElement} */ (target).value);
+        hooks.chooseToasts(toastChoice.id);
+        drawToastChoices();
+        break;
       case 'done':
         openDone(/** @type {string} */ (id));
         break;
@@ -386,6 +401,10 @@ export function createView(state, hooks, folding) {
     folding = next;
     hooks.chooseFolding(next);
     drawFolding();
+  }
+
+  function drawToastChoices() {
+    for (const input of el.toastChoices.querySelectorAll('input')) input.checked = input.value === toastChoice.id;
   }
 
   function drawFolding() {
@@ -487,6 +506,7 @@ export function createView(state, hooks, folding) {
     updateRequisitions();
     for (const view of Object.values(doneViews)) view.button.hidden = view.entries().length === 0;
     updateLog();
+    toastNewLines();
   }
 
   function updateBench() {
@@ -986,16 +1006,43 @@ export function createView(state, hooks, folding) {
     if (key === shown.log) return;
     shown.log = key;
     el.log.replaceChildren(...state.log.map(entry => {
-      const message = messages.find(m => m.id === entry.id);
-      if (!message) throw new Error(`The log holds an unknown message "${entry.id}".`);
       const item = document.createElement('li');
       const time = document.createElement('time');
       time.textContent = clock(entry.time);
       const line = document.createElement('span');
-      line.textContent = tr(message.text, entry.params);
+      line.textContent = tr(messageOf(entry).text, entry.params);
       item.append(time, line);
       return item;
     }));
+  }
+
+  /** Offers each line written since the last look as a toast, oldest first. */
+  function toastNewLines() {
+    const written = [];
+    for (const entry of state.log) {
+      if (entry === lastToasted) break;
+      written.push(entry);
+    }
+    lastToasted = state.log[0] ?? null;
+    for (const entry of written.reverse()) toast(entry);
+  }
+
+  /**
+   * Shows a line the log wrote as a toast as well, where the player's choice has it, until it
+   * fades or is tapped away.
+   * @param {import('../game/state.js').LogEntry} entry
+   */
+  function toast(entry) {
+    const message = messageOf(entry);
+    if (!toastChoice.shows(message)) return;
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'toast';
+    item.dataset.action = 'toast';
+    item.textContent = tr(message.text, entry.params);
+    item.style.setProperty('--life', `${tuning.toastSeconds}s`);
+    el.toasts.append(item);
+    window.setTimeout(() => item.remove(), tuning.toastSeconds * 1000);
   }
 
   /** @param {string | null} problem  why saving failed, or null when it worked */
@@ -1040,12 +1087,26 @@ export function createView(state, hooks, folding) {
     listening.abort();
   }
 
+  el.toastChoices.innerHTML = toastChoices.map(choice => `
+    <label class="toggle">
+      <input type="radio" name="toasts" value="${choice.id}" data-action="toasts">
+      <span>${tr(choice.label)}</span>
+    </label>`).join('');
+
   showDevMode();
   drawFolding();
+  drawToastChoices();
   drawTabs();
   update(null);
   spreadBoard(byId('board'), listening.signal);
-  return { update, saved, close, openSettings };
+  return { update, saved, close, openSettings, toast };
+}
+
+/** @param {import('../game/state.js').LogEntry} entry */
+function messageOf(entry) {
+  const message = messages.find(m => m.id === entry.id);
+  if (!message) throw new Error(`The log holds an unknown message "${entry.id}".`);
+  return message;
 }
 
 /** Text the page's markup names by key: `data-text` sets the content, `data-label` the accessible name. */
