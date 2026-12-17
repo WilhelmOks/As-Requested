@@ -822,6 +822,9 @@ button, label, input { touch-action: manipulation; }
 }
 .done-open:hover { border-color: #D6CCB3; color: var(--ink); }
 .done-open[hidden] { display: none; }
+
+/* What a thing reached step by step, in the list of what has been done, under its name. */
+.done-steps { margin: 2px 0; padding-left: 1.6em; font-size: 13px; color: var(--ink-2); }
 .research-list[hidden] { display: none; }
 
 /* ---------- System log ---------- */

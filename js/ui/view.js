@@ -163,7 +163,10 @@ export function createView(state, hooks, folding) {
    * @property {import('../lang.js').Localized} title
    * @property {() => DoneEntry[]} entries
    */
-  /** @typedef {{ name: string, text: string, effect: string }} DoneEntry  its name is markup, with an icon where the thing has one */
+  /**
+   * @typedef {{ name: string, text: string, effect: string, list?: string[] }} DoneEntry  its name is
+   *   markup, with an icon where the thing has one; `list` is listed under its text, in order
+   */
   /** @type {Record<string, DoneView>} */
   const doneViews = {
     research: { button: byId('research-done'), title: text.researchedSoFar, entries: researched },
@@ -404,6 +407,7 @@ export function createView(state, hooks, folding) {
         <div class="req-main">
           <div class="req-name">${entry.name}</div>
           ${entry.text ? `<div class="req-text">${entry.text}</div>` : ''}
+          ${entry.list?.length ? `<ol class="done-steps">${entry.list.map(line => `<li>${line}</li>`).join('')}</ol>` : ''}
           ${entry.effect ? `<div class="req-effect">${entry.effect}</div>` : ''}
         </div>
       </li>`).join('');
@@ -421,10 +425,13 @@ export function createView(state, hooks, folding) {
 
   /** The machines owned and the requisitions bought that a card offers. @param {string} card @returns {DoneEntry[]} */
   function doneIn(card) {
-    const owned = visibleMachines(state).filter(m => m.card === card && level(state, m.id) > 0).map(m => ({
-      name: `${iconSvg(m.icon)}${tr(m.name)} ${m.stages ? `· ${stageName(m, level(state, m.id))}` : `× ${count(level(state, m.id))}`}`,
-      text: m.stages ? '' : machineAbout(m, level(state, m.id)), effect: machineEffect(m, level(state, m.id), 'done'),
-    }));
+    const owned = visibleMachines(state).filter(m => m.card === card && level(state, m.id) > 0).map(m => {
+      const owned = level(state, m.id);
+      const effect = machineEffect(m, owned, 'done');
+      // One with stages lists every stage it has reached in place of a count and what it does.
+      if (m.stages) return { name: `${iconSvg(m.icon)}${tr(m.name)}`, text: '', list: stagesReached(m, owned), effect };
+      return { name: `${iconSvg(m.icon)}${tr(m.name)} × ${count(owned)}`, text: machineAbout(m, owned), effect };
+    });
     const bought = boughtRequisitions(state).filter(r => r.card === card).map(r => ({
       name: `${iconSvg(r.icon)}${tr(r.name)}`, text: tr(r.text), effect: r.effects ? r.effects.map(effectLine).join(' · ') : '',
     }));
@@ -1136,6 +1143,17 @@ function stockedName(option) {
 function stageName(machine, level) {
   const { stage, times } = stageAt(machine, level);
   return times > 1 ? tr(text.stageAgain, { stage: tr(stage.name), times }) : tr(stage.name);
+}
+
+/**
+ * The stages a machine with stages has reached, in order; the last says how often it was reached,
+ * where it was reached again.
+ * @param {import('../data/machines.js').Machine} machine @param {number} owned  at least one
+ */
+function stagesReached(machine, owned) {
+  if (!machine.stages) throw new Error(`Machine "${machine.id}" has no stages.`);
+  const reached = Math.min(owned, machine.stages.length);
+  return Array.from({ length: reached }, (_, i) => stageName(machine, i + 1 === reached ? owned : i + 1));
 }
 
 /**
