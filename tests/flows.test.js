@@ -85,23 +85,23 @@ test('every account has a place on a card of the page', () => {
   }
 });
 
-test('the breakdown sums each card and side, income first, cards in page order', () => {
+test('the breakdown sums each card and side, income first', () => {
   const rows = flowRows([
     { account: { kind: 'supply', id: VINYL }, rate: -2 },
     { account: { kind: 'supply', id: supplies[1].id }, rate: -1 },
-    { account: { kind: 'resale', id: 'press' }, rate: 3 },
     { account: { kind: 'sale', id: 'plain' }, rate: 4 },
   ]);
   assert.deepEqual(rows.map(r => [r.level, r.depth, r.rate]), [
-    ['side', 0, 7], ['card', 1, 4], ['account', 2, 4], ['card', 1, 3], ['account', 2, 3],
+    ['side', 0, 4], ['account', 1, 4],
     ['side', 0, -3], ['card', 1, -3], ['account', 2, -2], ['account', 2, -1],
-    ['net', 0, 4],
+    ['net', 0, 1],
   ]);
 });
 
-test('purchases only the player makes stay out of the breakdown and its sums', () => {
+test('what only the player buys or sells stays out of the breakdown and its sums', () => {
   const rows = flowRows([
     { account: { kind: 'sale', id: 'plain' }, rate: 4 },
+    { account: { kind: 'resale', id: 'press' }, rate: 30 },
     { account: { kind: 'machine', id: 'press' }, rate: -60 },
     { account: { kind: 'pattern', id: 'red' }, rate: -2 },
     { account: { kind: 'requisition', id: requisitions[0].id }, rate: -5 },

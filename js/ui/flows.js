@@ -25,14 +25,15 @@ const saleNames = { plain: text.plainDucks, styled: text.styledDucks };
 const INCOME = ['sale', 'resale'];
 
 /**
- * The kinds of purchase only the player makes, never the game by itself. As a rate per second
- * each would show as no more than a spike, so the breakdown leaves them out.
+ * The kinds of account only the player moves money through, buying or selling, never the game by
+ * itself. As a rate per second each would show as no more than a spike, so the breakdown leaves
+ * them out.
  */
-const BOUGHT_BY_HAND = ['material', 'machine', 'pattern', 'requisition'];
+const BY_HAND = ['resale', 'material', 'machine', 'pattern', 'requisition'];
 
 /** Whether the breakdown shows an account's money. @param {Account} account */
 export function shownInFlow(account) {
-  return !BOUGHT_BY_HAND.includes(account.kind);
+  return !BY_HAND.includes(account.kind);
 }
 
 /**
