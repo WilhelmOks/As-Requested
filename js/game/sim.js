@@ -12,6 +12,7 @@ import {
 import { isPlain, kindOf, plainStyle } from './style.js';
 import { dressDuck, produceDuck } from './produce.js';
 import { addLog } from './log.js';
+import { book } from './ledger.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
 
@@ -209,13 +210,16 @@ function serveBuyers(state, dt) {
   if (buyers === 0) return { sold: 0, revenue: 0 };
 
   // Styled ducks sit at the front of the shelf and go first; buyers who find nothing leave.
-  let revenue = 0;
+  let styledRevenue = 0;
   const styled = state.stockStyled.splice(0, buyers);
-  for (const duck of styled) revenue += duckPrice(state, duck.style);
+  for (const duck of styled) styledRevenue += duckPrice(state, duck.style);
   const plain = Math.min(buyers - styled.length, state.stockPlain);
   state.stockPlain -= plain;
-  revenue += plain * duckPrice(state, plainStyle());
+  const plainRevenue = plain * duckPrice(state, plainStyle());
+  if (styled.length) book(state, 'sale', 'styled', styledRevenue);
+  if (plain) book(state, 'sale', 'plain', plainRevenue);
 
+  const revenue = styledRevenue + plainRevenue;
   const sold = styled.length + plain;
   state.ducksSold += sold;
   state.funds += revenue;

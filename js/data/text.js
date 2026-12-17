@@ -89,6 +89,12 @@ export const text = {
     en: (/** @type {{ amount: string }} */ { amount }) => `+${amount} per second`,
     de: (/** @type {{ amount: string }} */ { amount }) => `+${amount} pro Sekunde`,
   },
+  flowsTitle: { en: 'Money flow per second', de: 'Geldfluss pro Sekunde' },
+  flowsIncome: { en: 'Income', de: 'Einnahmen' },
+  flowsSpending: { en: 'Spending', de: 'Ausgaben' },
+  flowsNet: { en: 'Net', de: 'Saldo' },
+  plainDucks: { en: 'Plain ducks', de: 'Einfache Enten' },
+  styledDucks: { en: 'Styled ducks', de: 'Gestylte Enten' },
   incomeShort: {
     en: (/** @type {{ amount: string }} */ { amount }) => `+${amount}/s`,
     de: (/** @type {{ amount: string }} */ { amount }) => `+${amount}/s`,

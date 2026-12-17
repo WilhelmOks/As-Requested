@@ -1,0 +1,94 @@
+// The till's breakdown of where the money comes from and where it goes: each account under the
+// card its money changes hands on, and the cards under income or spending.
+
+import { text } from '../data/text.js';
+import { styleKinds } from '../data/styles.js';
+import { requisitions } from '../data/requisitions.js';
+import { machineById, materialById, supplyById } from '../game/derived.js';
+import { tr } from '../lang.js';
+import { cardTitles } from './page.js';
+
+/** @typedef {{ kind: import('../game/ledger.js').AccountKind, id: string }} Account */
+
+/**
+ * @typedef {object} FlowRow
+ * @property {'side' | 'card' | 'account' | 'net'} level
+ * @property {string} label
+ * @property {number} rate  money per second; below zero where it goes out
+ */
+
+/** What the ducks of each sale account are called. @type {Record<string, import('../lang.js').Localized>} */
+const saleNames = { plain: text.plainDucks, styled: text.styledDucks };
+
+/** The kinds of account money comes in by; every other kind is spending. */
+const INCOME = ['sale', 'resale'];
+
+/**
+ * The card an account's money changes hands on, and what the account is called.
+ * @param {Account} account
+ * @returns {{ card: string, name: string }}
+ */
+export function accountPlace({ kind, id }) {
+  switch (kind) {
+    case 'sale': {
+      const name = saleNames[id];
+      if (!name) throw new Error(`No name for ducks sold as "${id}".`);
+      return { card: 'shop', name: tr(name) };
+    }
+    case 'resale':
+    case 'machine': {
+      const machine = machineById(id);
+      return { card: machine.card, name: tr(machine.name) };
+    }
+    case 'supply':
+      return { card: 'supplies', name: tr(supplyById(id).name) };
+    case 'material': {
+      const material = materialById(id);
+      return { card: material.card, name: tr(material.name) };
+    }
+    case 'pattern': {
+      const option = styleKinds.flatMap(k => k.options).find(o => o.id === id);
+      if (!option) throw new Error(`No pattern "${id}" to name in the breakdown.`);
+      return { card: 'research', name: tr(option.name) };
+    }
+    case 'requisition': {
+      const req = requisitions.find(r => r.id === id);
+      if (!req) throw new Error(`No requisition "${id}" to name in the breakdown.`);
+      return { card: req.card, name: tr(req.name) };
+    }
+  }
+  throw new Error(`No place in the breakdown for an account of kind "${kind}".`);
+}
+
+/** @param {{ rate: number }[]} flows */
+const total = flows => flows.reduce((sum, flow) => sum + flow.rate, 0);
+
+/**
+ * The breakdown's rows: income, then spending, each with its cards in the order the page shows
+ * them and under each its accounts in the order given; last the net. A side with no account is
+ * left out.
+ * @param {{ account: Account, rate: number }[]} flows
+ * @returns {FlowRow[]}
+ */
+export function flowRows(flows) {
+  const pageOrder = Object.keys(cardTitles);
+  /** @type {FlowRow[]} */
+  const rows = [];
+  for (const [income, title] of /** @type {const} */ ([[true, text.flowsIncome], [false, text.flowsSpending]])) {
+    const side = flows.filter(f => INCOME.includes(f.account.kind) === income).map(f => ({ ...f, ...accountPlace(f.account) }));
+    if (!side.length) continue;
+    rows.push({ level: 'side', label: tr(title), rate: total(side) });
+    const cards = [...new Set(side.map(f => f.card))];
+    for (const card of cards) {
+      if (!pageOrder.includes(card)) throw new Error(`No card "${card}" on the page to group the breakdown by.`);
+    }
+    cards.sort((a, b) => pageOrder.indexOf(a) - pageOrder.indexOf(b));
+    for (const card of cards) {
+      const here = side.filter(f => f.card === card);
+      rows.push({ level: 'card', label: tr(text[cardTitles[card]]), rate: total(here) });
+      for (const flow of here) rows.push({ level: 'account', label: flow.name, rate: flow.rate });
+    }
+  }
+  rows.push({ level: 'net', label: tr(text.flowsNet), rate: total(flows) });
+  return rows;
+}

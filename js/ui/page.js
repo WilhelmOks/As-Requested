@@ -19,14 +19,28 @@ const PLUS = sign('M-5 0H5M0 -5V5');
 const CHEVRON = `<svg class="chevron" viewBox="-6 -6 12 12" aria-hidden="true"><path d="M-4 -2L0 2L4 -2"/></svg>`;
 
 /**
+ * Each card's title, as the text.js entry it shows, by the card's name in its `data-card`; in the
+ * order the page reads.
+ * @type {Record<string, string>}
+ */
+export const cardTitles = {
+  bench: 'benchTitle', shop: 'shopTitle', till: 'funds',
+  supplies: 'suppliesTitle', paints: 'paintsTitle', materials: 'materialsTitle', machines: 'machinesTitle',
+  research: 'researchTitle', requisitions: 'requisitionsTitle', log: 'logTitle',
+};
+
+/**
  * A card's heading, which is also the button that folds the card away and opens it again.
  * @param {string} card  the card's name in its `data-card`, which its folding is kept under
- * @param {string} title  the text.js entry it shows
  */
-const head = (card, title) => `
+const head = card => {
+  const title = cardTitles[card];
+  if (!title) throw new Error(`Card "${card}" has no title.`);
+  return `
   <header class="card-head">
     <h2 id="${card}-title"><button type="button" class="fold" data-action="fold" data-id="${card}" aria-expanded="true"><span data-text="${title}"></span>${CHEVRON}</button></h2>
   </header>`;
+};
 
 /** A cog: teeth all the way round a ring. */
 const GEAR = `<svg class="gear" viewBox="-12 -12 24 24" aria-hidden="true">
@@ -60,7 +74,7 @@ export const pageMarkup = `
   <main class="board" id="board">
     <div class="column" id="column-bench">
       <section class="card bench" data-card="bench" aria-labelledby="bench-title">
-        ${head('bench', 'benchTitle')}
+        ${head('bench')}
         <div class="bench-stage" id="bench-stage"></div>
         <div class="pickers" id="pickers"></div>
         <button type="button" class="ship" id="ship" data-action="ship">
@@ -71,7 +85,7 @@ export const pageMarkup = `
       </section>
 
       <section class="card shop" data-card="shop" aria-labelledby="shop-title">
-        ${head('shop', 'shopTitle')}
+        ${head('shop')}
         <div class="price">
           <div class="price-label"><span data-text="price"></span> <span class="price-hint" data-text="priceHint"></span></div>
           <div class="price-dial">
@@ -94,37 +108,41 @@ export const pageMarkup = `
       </section>
 
       <section class="card till" data-card="till" aria-labelledby="till-title">
-        ${head('till', 'funds')}
+        ${head('till')}
         <p class="till-funds" id="funds" aria-live="off"></p>
         <p class="till-income" id="income"></p>
+        <details class="flows">
+          <summary data-text="flowsTitle"></summary>
+          <div class="flows-table" id="flows"></div>
+        </details>
       </section>
     </div>
 
     <div class="column" id="column-factory">
       <section class="card supplies" data-card="supplies" aria-labelledby="supplies-title">
-        ${head('supplies', 'suppliesTitle')}
+        ${head('supplies')}
         <div id="supplies"></div>
       </section>
 
       <section class="card paints" id="paints-card" data-card="paints" aria-labelledby="paints-title" hidden>
-        ${head('paints', 'paintsTitle')}
+        ${head('paints')}
         <div id="paints"></div>
       </section>
 
       <section class="card materials" id="materials-card" data-card="materials" aria-labelledby="materials-title" hidden>
-        ${head('materials', 'materialsTitle')}
+        ${head('materials')}
         <div id="materials"></div>
       </section>
 
       <section class="card machines" id="machines-card" data-card="machines" aria-labelledby="machines-title" hidden>
-        ${head('machines', 'machinesTitle')}
+        ${head('machines')}
         <div id="machines"></div>
       </section>
     </div>
 
     <div class="column" id="column-office">
       <section class="card research" data-card="research" aria-labelledby="research-title">
-        ${head('research', 'researchTitle')}
+        ${head('research')}
         <div class="req">
           <div class="req-main">
             <div class="req-name" data-text="researchName"></div>
@@ -139,13 +157,13 @@ export const pageMarkup = `
       </section>
 
       <section class="card requisitions" data-card="requisitions" aria-labelledby="requisitions-title">
-        ${head('requisitions', 'requisitionsTitle')}
+        ${head('requisitions')}
         <ul class="req-list" id="requisitions"></ul>
         <button type="button" class="done-open" id="requisitions-done" data-action="done" data-id="requisitions" data-text="requisitionedSoFar" hidden></button>
       </section>
 
       <section class="card console" data-card="log" aria-labelledby="log-title">
-        ${head('log', 'logTitle')}
+        ${head('log')}
         <ol class="log" id="log" aria-live="polite"></ol>
       </section>
     </div>

@@ -10,6 +10,7 @@ import {
   resaleValue, shipBlocker, steppedPrice, supplyById, unfoundPatterns,
 } from './derived.js';
 import { addLog } from './log.js';
+import { book } from './ledger.js';
 import { produceDuck } from './produce.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
@@ -18,11 +19,13 @@ import { produceDuck } from './produce.js';
  * Pays a price out of the funds if they hold it, and says whether the purchase goes ahead; a free
  * one takes nothing. Every purchase pays here, as its last check, since asking is paying.
  * @param {GameState} state @param {number} price @param {boolean} free
+ * @param {import('./ledger.js').AccountKind} kind @param {string} id  what is bought, to book it against
  */
-function pay(state, price, free) {
+function pay(state, price, free, kind, id) {
   if (free) return true;
   if (state.funds < price) return false;
   state.funds -= price;
+  book(state, kind, id, -price);
   return true;
 }
 
@@ -62,7 +65,7 @@ export function pickStyle(state, kindId, optionId) {
  */
 export function research(state, free = false) {
   const next = unfoundPatterns(state)[0];
-  if (!next || !pay(state, next.researchCost, free)) return false;
+  if (!next || !pay(state, next.researchCost, free, 'pattern', next.id)) return false;
   state.patterns.push(next.id);
   addLog(state, 'pattern-found', { option: next.id });
   return true;
@@ -100,7 +103,7 @@ export function craftItem(state, kindId, optionId, free = false) {
  */
 export function buyMaterial(state, materialId, free = false) {
   const material = materialById(materialId);
-  if (!pay(state, materialBatchPrice(material), free)) return false;
+  if (!pay(state, materialBatchPrice(material), free, 'material', material.id)) return false;
   state.materials[material.id] = onHand(state, material) + material.batchSize;
   return true;
 }
@@ -148,7 +151,7 @@ export function stepPrice(state, direction) {
  */
 export function buySupply(state, supplyId, free = false) {
   const supply = supplyById(supplyId);
-  if (!pay(state, batchPrice(state, supply), free)) return false;
+  if (!pay(state, batchPrice(state, supply), free, 'supply', supply.id)) return false;
   state.supplies[supply.id] += supply.batchSize;
   return true;
 }
@@ -159,7 +162,7 @@ export function buySupply(state, supplyId, free = false) {
  */
 export function buyMachine(state, machineId, free = false) {
   const machine = machineById(machineId);
-  if (!pay(state, machineCost(state, machine), free)) return false;
+  if (!pay(state, machineCost(state, machine), free, 'machine', machine.id)) return false;
   state.owned[machine.id] = (state.owned[machine.id] ?? 0) + 1;
   // The first time a stage is reached the log says so by itself; past the last, every level does.
   if (machine.stages && level(state, machine.id) > machine.stages.length) addLog(state, 'stage-again', { machine: machine.id });
@@ -175,7 +178,9 @@ export function sellMachine(state, machineId) {
   const machine = machineById(machineId);
   if (!machine.output) throw new Error(`Machine "${machine.id}" makes nothing, so it cannot be sold.`);
   if (level(state, machine.id) === 0) return false;
-  state.funds += resaleValue(state, machine);
+  const value = resaleValue(state, machine);
+  state.funds += value;
+  book(state, 'resale', machine.id, value);
   state.owned[machine.id] -= 1;
   return true;
 }
@@ -213,7 +218,7 @@ export function switchReorder(state, supplyId, on) {
 export function buyRequisition(state, requisitionId, free = false) {
   const req = requisitions.find(r => r.id === requisitionId);
   if (!req) throw new Error(`Unknown requisition "${requisitionId}".`);
-  if (state.requisitions.includes(req.id) || !pay(state, req.cost, free)) return false;
+  if (state.requisitions.includes(req.id) || !pay(state, req.cost, free, 'requisition', req.id)) return false;
   state.requisitions.push(req.id);
   return true;
 }

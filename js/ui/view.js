@@ -24,9 +24,11 @@ import { change, clock, count, list, money, percent } from '../format.js';
 import { tr } from '../lang.js';
 import { DEV_PASSPHRASE, devMode, devModeSwitchShown, findDevMode } from '../dev.js';
 import { duckSvg } from './duck-art.js';
-import { pageMarkup } from './page.js';
+import { cardTitles, pageMarkup } from './page.js';
+import { flowRows } from './flows.js';
 import { chooseOneOpen, foldOrOpen } from './folding.js';
 import { toastChoiceFrom, toastChoices } from './toasts.js';
+import { takeBooked } from '../game/ledger.js';
 import { spreadBoard } from './spread.js';
 import { stretchMeter } from './stretch.js';
 import { iconSvg } from './icon.js';
@@ -48,6 +50,13 @@ let currentTab = /** @type {string | null} */ (null);
 const income = stretchMeter(tuning.incomeSeconds);
 
 /**
+ * The money each account has moved lately, over the same stretch as the income, by the account's
+ * kind and id; an account is here from the first money it moves on. Kept like the income.
+ * @type {Map<string, { account: import('./flows.js').Account, meter: ReturnType<typeof stretchMeter> }>}
+ */
+const flows = new Map();
+
+/**
  * How fully each machine has worked lately, and what it last ran short of, kept while the page is
  * built again for another language.
  * @type {Map<string, { meter: ReturnType<typeof stretchMeter>, short: import('../game/sim.js').Shortage | null }>}
@@ -55,7 +64,6 @@ const income = stretchMeter(tuning.incomeSeconds);
 const workloads = new Map();
 
 /** The title of each card a material can be offered in. @type {Record<import('../data/materials.js').Material['card'], import('../lang.js').Localized>} */
-const materialCardTitles = { paints: text.paintsTitle, materials: text.materialsTitle };
 
 /** What each thing a machine can run short of reads as in its status. @type {Record<import('../game/sim.js').Shortage, import('../lang.js').Localized>} */
 const shortageText = {
@@ -122,6 +130,7 @@ export function createView(state, hooks, folding, toastChoice) {
     requisitions: byId('requisitions'),
     log: byId('log'),
     toasts: byId('toasts'),
+    flows: byId('flows'),
     toastChoices: byId('toast-choices'),
     saveStatus: byId('save-status'),
     saveProblem: byId('save-problem'),
@@ -230,7 +239,7 @@ export function createView(state, hooks, folding, toastChoice) {
   const shown = {
     bench: null, shelf: null, supplies: null, machines: /** @type {Record<string, string>} */ ({}),
     materials: /** @type {Record<string, string>} */ ({}),
-    requisitions: /** @type {Record<string, string>} */ ({}), log: null,
+    requisitions: /** @type {Record<string, string>} */ ({}), log: null, flows: null,
   };
   let benchEntrance = '';
   /** The catalog place of the look tapped on the shelf, whose line shows under it; null for none. */
@@ -490,6 +499,7 @@ export function createView(state, hooks, folding, toastChoice) {
   function update(report) {
     if (report) {
       income.record(report.seconds, report.revenue, report.seconds);
+      recordFlows(report.seconds);
       recordWorkloads(report);
     }
 
@@ -527,7 +537,7 @@ export function createView(state, hooks, folding, toastChoice) {
       setText(el.shipPrice, tr(text.buyMore));
     } else if ('material' in blocker) {
       setText(el.shipLabel, tr(text.outOfStock));
-      setText(el.shipPrice, tr(text.restockMaterial, { item: tr(blocker.material.name), card: tr(materialCardTitles[blocker.material.card]) }));
+      setText(el.shipPrice, tr(text.restockMaterial, { item: tr(blocker.material.name), card: tr(text[cardTitles[blocker.material.card]]) }));
     } else {
       setText(el.shipLabel, tr(text.outOfStock));
       setText(el.shipPrice, tr(text.restock, { item: stockedName(blocker.item) }));
@@ -585,6 +595,30 @@ export function createView(state, hooks, folding, toastChoice) {
     setDisabled(craft, !hasFor(state.materials, recipe));
   }
 
+  /**
+   * Counts the money booked since the last step, purchases clicked in between included, against
+   * the step's time. @param {number} seconds
+   */
+  function recordFlows(seconds) {
+    /** @type {Map<string, number>} */
+    const moved = new Map();
+    for (const { kind, id, amount } of takeBooked(state)) {
+      const key = `${kind}:${id}`;
+      if (!flows.has(key)) flows.set(key, { account: { kind, id }, meter: stretchMeter(tuning.incomeSeconds) });
+      moved.set(key, amount);
+    }
+    for (const [key, flow] of flows) flow.meter.record(seconds, moved.get(key) ?? 0, seconds);
+  }
+
+  function updateFlows() {
+    const rows = flowRows([...flows.values()].map(flow => ({ account: flow.account, rate: flow.meter.ratio() ?? 0 })));
+    const html = rows.map(row => `
+      <div class="flow flow-${row.level}"><span>${row.label}</span>${flowAmount(row.rate)}</div>`).join('');
+    if (html === shown.flows) return;
+    shown.flows = html;
+    el.flows.innerHTML = html;
+  }
+
   function updateShop() {
     // The till's card, and on a phone the bar at the top of the screen in its place.
     const funds = money(state.funds);
@@ -593,6 +627,7 @@ export function createView(state, hooks, folding, toastChoice) {
     setText(el.income, tr(text.income, { amount: rate }));
     setText(el.barFunds, funds);
     setText(el.barIncome, tr(text.incomeShort, { amount: rate }));
+    updateFlows();
     setText(el.demand, tr(text.perMinute, { n: Math.round(demand(state) * 60) }));
     setText(el.price, money(state.price));
     setDisabled(el.priceDown, steppedPrice(state, -1) === null);
@@ -1100,6 +1135,17 @@ export function createView(state, hooks, folding, toastChoice) {
   update(null);
   spreadBoard(byId('board'), listening.signal);
   return { update, saved, close, openSettings, toast };
+}
+
+/**
+ * Money per second with its sign, as markup; a dash where it comes to less than the cent money is
+ * shown to. @param {number} rate
+ */
+function flowAmount(rate) {
+  if (Math.round(rate * 100) === 0) return '<span class="flow-amount">—</span>';
+  return rate > 0
+    ? `<span class="flow-amount is-in">+${money(rate)}</span>`
+    : `<span class="flow-amount is-out">−${money(-rate)}</span>`;
 }
 
 /** @param {import('../game/state.js').LogEntry} entry */
