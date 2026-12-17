@@ -459,7 +459,7 @@ export function createView(state, hooks, folding, toastChoice) {
       const effect = machineEffect(m, owned, 'done');
       // One with stages lists every stage it has reached in place of a count and what it does.
       if (m.stages) return { name: `${iconSvg(m.icon)}${tr(m.name)}`, text: '', list: stagesReached(m, owned), effect };
-      return { name: `${iconSvg(m.icon)}${tr(m.name)} × ${count(owned)}`, text: machineAbout(m, owned), effect };
+      return { name: `${iconSvg(m.icon)}${tr(m.name)} ${count(owned)}`, text: machineAbout(m, owned), effect };
     });
     const bought = boughtRequisitions(state).filter(r => r.card === card).map(r => ({
       name: `${iconSvg(r.icon)}${tr(r.name)}`, text: tr(r.text), effect: r.effects ? r.effects.map(effectLine).join(' · ') : '',
@@ -856,7 +856,7 @@ export function createView(state, hooks, folding, toastChoice) {
       if (!row) throw new Error(`Row for machine "${machine.id}" was not built.`);
       const owned = level(state, machine.id);
       // One with stages tells its level by the stage it reaches next, in place of what it does.
-      setText(/** @type {Element} */ (row.querySelector('[data-level]')), owned && !machine.stages ? `× ${count(owned)}` : '');
+      setText(/** @type {Element} */ (row.querySelector('[data-level]')), owned && !machine.stages ? count(owned) : '');
       setText(/** @type {Element} */ (row.querySelector('[data-about]')), machineAbout(machine, owned));
       setText(/** @type {Element} */ (row.querySelector('[data-effect]')), machineEffect(machine, owned));
 
