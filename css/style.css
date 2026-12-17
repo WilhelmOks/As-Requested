@@ -452,8 +452,9 @@ button, label, input { touch-action: manipulation; }
 .flow { display: flex; justify-content: space-between; gap: 12px; }
 .flow-side { margin-top: 6px; font-weight: 700; color: var(--ink); }
 .flow-side:first-child { margin-top: 0; }
-.flow-card { padding-left: 12px; font-weight: 600; }
-.flow-account { padding-left: 24px; }
+.flow-card { font-weight: 600; }
+.flow-depth-1 { padding-left: 12px; }
+.flow-depth-2 { padding-left: 24px; }
 .flow-net { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); font-weight: 700; color: var(--ink); }
 .flow-amount { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .flow-amount.is-in { color: var(--good); }

@@ -13,6 +13,7 @@ import { cardTitles } from './page.js';
 /**
  * @typedef {object} FlowRow
  * @property {'side' | 'card' | 'account' | 'net'} level
+ * @property {number} depth  how far in it sits under its side, which sits at none
  * @property {string} label
  * @property {number} rate  money per second; below zero where it goes out
  */
@@ -66,7 +67,7 @@ const total = flows => flows.reduce((sum, flow) => sum + flow.rate, 0);
 /**
  * The breakdown's rows: income, then spending, each with its cards in the order the page shows
  * them and under each its accounts in the order given; last the net. A side with no account is
- * left out.
+ * left out, and income coming in on one card only lists its accounts with no row for the card.
  * @param {{ account: Account, rate: number }[]} flows
  * @returns {FlowRow[]}
  */
@@ -77,18 +78,19 @@ export function flowRows(flows) {
   for (const [income, title] of /** @type {const} */ ([[true, text.flowsIncome], [false, text.flowsSpending]])) {
     const side = flows.filter(f => INCOME.includes(f.account.kind) === income).map(f => ({ ...f, ...accountPlace(f.account) }));
     if (!side.length) continue;
-    rows.push({ level: 'side', label: tr(title), rate: total(side) });
+    rows.push({ level: 'side', depth: 0, label: tr(title), rate: total(side) });
     const cards = [...new Set(side.map(f => f.card))];
     for (const card of cards) {
       if (!pageOrder.includes(card)) throw new Error(`No card "${card}" on the page to group the breakdown by.`);
     }
     cards.sort((a, b) => pageOrder.indexOf(a) - pageOrder.indexOf(b));
+    const cardRows = !(income && cards.length === 1);
     for (const card of cards) {
       const here = side.filter(f => f.card === card);
-      rows.push({ level: 'card', label: tr(text[cardTitles[card]]), rate: total(here) });
-      for (const flow of here) rows.push({ level: 'account', label: flow.name, rate: flow.rate });
+      if (cardRows) rows.push({ level: 'card', depth: 1, label: tr(text[cardTitles[card]]), rate: total(here) });
+      for (const flow of here) rows.push({ level: 'account', depth: cardRows ? 2 : 1, label: flow.name, rate: flow.rate });
     }
   }
-  rows.push({ level: 'net', label: tr(text.flowsNet), rate: total(flows) });
+  rows.push({ level: 'net', depth: 0, label: tr(text.flowsNet), rate: total(flows) });
   return rows;
 }

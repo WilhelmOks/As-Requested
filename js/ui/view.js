@@ -616,7 +616,7 @@ export function createView(state, hooks, folding, toastChoice) {
   function updateFlows() {
     const rows = flowRows([...flows.values()].map(flow => ({ account: flow.account, rate: flow.meter.ratio() ?? 0 })));
     const html = rows.map(row => `
-      <div class="flow flow-${row.level}"><span>${row.label}</span>${flowAmount(row.rate)}</div>`).join('');
+      <div class="flow flow-${row.level} flow-depth-${row.depth}"><span>${row.label}</span>${flowAmount(row.rate)}</div>`).join('');
     if (html === shown.flows) return;
     shown.flows = html;
     el.flows.innerHTML = html;
