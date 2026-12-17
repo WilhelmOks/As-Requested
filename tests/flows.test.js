@@ -12,7 +12,7 @@ import { takeBooked } from '../js/game/ledger.js';
 import {
   buyMachine, buyMaterial, buyRequisition, buySupply, pickStyle, research, sellMachine, shipDuck, switchReorder,
 } from '../js/game/actions.js';
-import { accountPlace, flowRows } from '../js/ui/flows.js';
+import { accountPlace, flowRows, shownInFlow } from '../js/ui/flows.js';
 import { cardTitles, pageMarkup } from '../js/ui/page.js';
 
 test('every bit of money the funds gain or lose is booked against an account', () => {
@@ -87,16 +87,47 @@ test('every account has a place on a card of the page', () => {
 
 test('the breakdown sums each card and side, income first, cards in page order', () => {
   const rows = flowRows([
-    { account: { kind: 'machine', id: 'press' }, rate: -2 },
-    { account: { kind: 'supply', id: VINYL }, rate: -1 },
-    { account: { kind: 'sale', id: 'plain' }, rate: 4 },
+    { account: { kind: 'supply', id: VINYL }, rate: -2 },
+    { account: { kind: 'supply', id: supplies[1].id }, rate: -1 },
     { account: { kind: 'resale', id: 'press' }, rate: 3 },
+    { account: { kind: 'sale', id: 'plain' }, rate: 4 },
   ]);
   assert.deepEqual(rows.map(r => [r.level, r.depth, r.rate]), [
     ['side', 0, 7], ['card', 1, 4], ['account', 2, 4], ['card', 1, 3], ['account', 2, 3],
-    ['side', 0, -3], ['card', 1, -1], ['account', 2, -1], ['card', 1, -2], ['account', 2, -2],
+    ['side', 0, -3], ['card', 1, -3], ['account', 2, -2], ['account', 2, -1],
     ['net', 0, 4],
   ]);
+});
+
+test('purchases only the player makes stay out of the breakdown and its sums', () => {
+  const rows = flowRows([
+    { account: { kind: 'sale', id: 'plain' }, rate: 4 },
+    { account: { kind: 'machine', id: 'press' }, rate: -60 },
+    { account: { kind: 'pattern', id: 'red' }, rate: -2 },
+    { account: { kind: 'requisition', id: requisitions[0].id }, rate: -5 },
+    { account: { kind: 'material', id: materials[0].id }, rate: -1 },
+  ]);
+  assert.deepEqual(rows.map(r => [r.level, r.rate]), [['side', 4], ['account', 4], ['net', 4]]);
+});
+
+test('whatever the game buys by itself is shown in the breakdown', () => {
+  const state = createState();
+  state.funds = 100000;
+  buyMachine(state, 'press', true);
+  const order = requisitions.find(r => r.flag && r.flag === supplies.find(sup => sup.id === VINYL)?.orderFlag);
+  assert.ok(order, 'no upgrade sets up a standing order for vinyl');
+  buyRequisition(state, order.id, true);
+  switchReorder(state, VINYL, true);
+  state.supplies[VINYL] = 0; // so that the standing order has to buy
+  takeBooked(state);
+  /** @type {import('../js/game/ledger.js').Booking[]} */
+  const booked = [];
+  for (let i = 0; i < 600; i++) {
+    advance(state, 0.1);
+    booked.push(...takeBooked(state));
+  }
+  assert.ok(booked.some(b => b.kind === 'supply'), 'the game bought no supplies by itself, so this test checks nothing');
+  for (const b of booked) assert.ok(shownInFlow(b), `the game books "${b.kind}" by itself, but the breakdown leaves it out`);
 });
 
 test('income on one card only lists its accounts right under it', () => {

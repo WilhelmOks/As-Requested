@@ -25,6 +25,17 @@ const saleNames = { plain: text.plainDucks, styled: text.styledDucks };
 const INCOME = ['sale', 'resale'];
 
 /**
+ * The kinds of purchase only the player makes, never the game by itself. As a rate per second
+ * each would show as no more than a spike, so the breakdown leaves them out.
+ */
+const BOUGHT_BY_HAND = ['material', 'machine', 'pattern', 'requisition'];
+
+/** Whether the breakdown shows an account's money. @param {Account} account */
+export function shownInFlow(account) {
+  return !BOUGHT_BY_HAND.includes(account.kind);
+}
+
+/**
  * The card an account's money changes hands on, and what the account is called.
  * @param {Account} account
  * @returns {{ card: string, name: string }}
@@ -68,10 +79,12 @@ const total = flows => flows.reduce((sum, flow) => sum + flow.rate, 0);
  * The breakdown's rows: income, then spending, each with its cards in the order the page shows
  * them and under each its accounts in the order given; last the net. A side with no account is
  * left out, and income coming in on one card only lists its accounts with no row for the card.
- * @param {{ account: Account, rate: number }[]} flows
+ * Accounts it does not show are left out of every sum, the net's too.
+ * @param {{ account: Account, rate: number }[]} all
  * @returns {FlowRow[]}
  */
-export function flowRows(flows) {
+export function flowRows(all) {
+  const flows = all.filter(flow => shownInFlow(flow.account));
   const pageOrder = Object.keys(cardTitles);
   /** @type {FlowRow[]} */
   const rows = [];
