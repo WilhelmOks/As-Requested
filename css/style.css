@@ -3,6 +3,10 @@
   --page-width: 1280px;
   /* How tall the tabs at the foot of a phone's screen stand, above the edge the phone keeps clear. */
   --tabs-height: 56px;
+  /* How tall the bar of cards above those tabs stands. */
+  --card-bar-height: 40px;
+  /* What the foot of a phone's screen keeps covered: both bars together. */
+  --dock-height: calc(var(--tabs-height) + var(--card-bar-height));
   --bg: #F4F0E6;
   --surface: #FFFFFF;
   --surface-2: #FBF8F1;
@@ -1115,8 +1119,9 @@ button, label, input { touch-action: manipulation; }
   .column:last-child { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; align-items: start; }
 }
 
-/* Tabs at the foot of a phone's screen, one for each column; elsewhere every column shows at once. */
-.tabs { display: none; }
+/* Tabs at the foot of a phone's screen, one for each column, and above them a bar to jump to each
+   card in the open one; elsewhere every column shows at once. */
+.tabs, .card-bar { display: none; }
 
 /* On a phone the funds stay in sight at the top of the screen, whichever tab is open: one slim
    line, so it takes as little of the screen as it can. */
@@ -1149,27 +1154,56 @@ button, label, input { touch-action: manipulation; }
   html { background: var(--masthead); }
   body {
     min-height: 100vh;
-    padding-bottom: calc(var(--tabs-height) + env(safe-area-inset-bottom));
+    padding-bottom: calc(var(--dock-height) + env(safe-area-inset-bottom));
     background: linear-gradient(var(--bg), var(--bg));
   }
-  .new-version { bottom: calc(var(--tabs-height) + env(safe-area-inset-bottom) + 12px); }
+  .new-version { bottom: calc(var(--dock-height) + env(safe-area-inset-bottom) + 12px); }
   .toasts {
     right: calc(14px + env(safe-area-inset-right));
-    bottom: calc(var(--tabs-height) + env(safe-area-inset-bottom) + 12px);
+    bottom: calc(var(--dock-height) + env(safe-area-inset-bottom) + 12px);
     left: calc(14px + env(safe-area-inset-left));
     width: auto;
     align-items: stretch;
   }
   .board > .column:not(.is-current) { display: none; }
-  .tabs {
+  .dock {
     position: fixed;
     inset: auto 0 0 0;
     z-index: 20;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
     padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
     background: var(--masthead);
     border-top: 3px solid var(--duck);
+  }
+  /* The cards' buttons share the bar's width while they fit in it, and scroll sideways once not. */
+  .card-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: var(--card-bar-height);
+    padding: 0 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-bottom: 1px solid rgba(255, 255, 255, .08);
+  }
+  .card-bar::-webkit-scrollbar { display: none; }
+  .card-jump {
+    flex: 1 0 auto;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: #A9ACB4;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .card-jump[aria-current="true"] { background: rgba(255, 255, 255, .12); color: #fff; }
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
   }
   .tab {
     height: var(--tabs-height);

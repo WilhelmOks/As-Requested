@@ -66,7 +66,7 @@ export const pageMarkup = `
     </div>
   </header>
 
-  <div class="money-bar" aria-live="off">
+  <div class="money-bar" id="money-bar" aria-live="off">
     <span class="money-bar-rate" id="bar-rate"></span>
     <span class="money-bar-funds" id="bar-funds"></span>
   </div>
@@ -169,11 +169,17 @@ export const pageMarkup = `
     </div>
   </main>
 
-  <nav class="tabs" id="tabs" data-label="tabs">
-    <button type="button" class="tab" data-action="tab" data-id="column-bench" aria-controls="column-bench" data-text="tabBench"></button>
-    <button type="button" class="tab" data-action="tab" data-id="column-factory" aria-controls="column-factory" data-text="tabFactory"></button>
-    <button type="button" class="tab" data-action="tab" data-id="column-office" aria-controls="column-office" data-text="tabOffice"></button>
-  </nav>
+  <div class="dock">
+    <nav class="card-bar" id="card-bar" data-label="cardBar">
+      ${Object.entries(cardTitles).map(([card, title]) =>
+        `<button type="button" class="card-jump" data-action="jump" data-id="${card}" data-text="${title}" hidden></button>`).join('')}
+    </nav>
+    <nav class="tabs" id="tabs" data-label="tabs">
+      <button type="button" class="tab" data-action="tab" data-id="column-bench" aria-controls="column-bench" data-text="tabBench"></button>
+      <button type="button" class="tab" data-action="tab" data-id="column-factory" aria-controls="column-factory" data-text="tabFactory"></button>
+      <button type="button" class="tab" data-action="tab" data-id="column-office" aria-controls="column-office" data-text="tabOffice"></button>
+    </nav>
+  </div>
 
   <footer class="footer" id="save-problem" hidden></footer>
 

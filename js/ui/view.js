@@ -31,6 +31,7 @@ import { cadenceMeter } from './cadence.js';
 import { chooseOneOpen, foldOrOpen } from './folding.js';
 import { toastChoiceFrom, toastChoices } from './toasts.js';
 import { takeBooked } from '../game/ledger.js';
+import { followCards } from './card-bar.js';
 import { fitToWidth } from './fit.js';
 import { spreadBoard } from './spread.js';
 import { stretchMeter } from './stretch.js';
@@ -354,6 +355,10 @@ export function createView(state, hooks, folding, toastChoice) {
         break;
       case 'tab':
         chooseTab(/** @type {string} */ (id));
+        break;
+      case 'jump':
+        if (folding.folded.includes(/** @type {string} */ (id))) refold(foldOrOpen(folding, /** @type {string} */ (id), cardNames));
+        cardBar.jump(/** @type {string} */ (id));
         break;
       case 'toast':
         target.remove();
@@ -1169,6 +1174,9 @@ export function createView(state, hooks, folding, toastChoice) {
     if (currentTab !== null) tabScroll[currentTab] = window.scrollY;
     currentTab = id;
     drawTabs();
+    // The new tab's bar of cards and the room below its last card come first, so the place it
+    // was left at can be scrolled back to.
+    cardBar.refresh();
     window.scrollTo(0, tabScroll[id] ?? 0);
   }
 
@@ -1196,6 +1204,7 @@ export function createView(state, hooks, folding, toastChoice) {
   update(null);
   spreadBoard(byId('board'), listening.signal);
   fitToWidth(el.ducksMade, listening.signal);
+  const cardBar = followCards({ bar: byId('card-bar'), board: byId('board'), topBar: byId('money-bar'), signal: listening.signal });
   return { update, saved, close, openSettings, toast };
 }
 
