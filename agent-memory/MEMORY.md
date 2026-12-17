@@ -3,3 +3,4 @@
 - [Production chain](production-chain.md) — machines linked through stocks; dressing from shop ducks, crafting apart, paint never crafted, one machine per material family, standing order for raw supplies
 - [Notes never move the page](notes-never-move-the-page.md) — a note that comes and goes gets a line that is always there
 - [The user tests the UI](user-tests-the-ui.md) — no headless browser checks; unit tests still run
+- [Advertising is only advertising](advertising-is-only-advertising.md) — its stages stay real advertising; rival buyout and microchips in ducks wait for later

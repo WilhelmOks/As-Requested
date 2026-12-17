@@ -255,37 +255,37 @@ export const machines = [
         },
       },
       {
-        name: { en: 'Rivals bought out', de: 'Konkurrenz aufgekauft' },
+        name: { en: 'Personalised ads', de: 'Personalisierte Werbung' },
         log: {
-          en: 'Every other duck maker bought and closed. Their staff now make ducks for me. They say it feels familiar.',
-          de: 'Alle anderen Entenhersteller aufgekauft und geschlossen. Ihre Leute machen jetzt Enten für mich. Sie sagen, es fühle sich vertraut an.',
+          en: 'Every ad now knows the viewer’s name, address and deepest fear. The deepest fear is now not owning a duck.',
+          de: 'Jede Anzeige kennt jetzt Namen, Adresse und größte Angst des Betrachters. Die größte Angst ist ab sofort, keine Ente zu haben.',
         },
       },
       {
-        name: { en: 'Ads in dreams', de: 'Werbung in Träumen' },
+        name: { en: 'Ads on every surface', de: 'Werbung auf jeder Fläche' },
         log: {
-          en: 'Ad space opened up in dreams. Nightmares cost less, and sell better.',
-          de: 'Werbeplätze in Träumen erschlossen. Albträume sind günstiger und verkaufen besser.',
+          en: 'Ad space rented on pavements, hospital beds and gravestones. The dead raised no objection.',
+          de: 'Werbeflächen auf Gehwegen, Krankenhausbetten und Grabsteinen gemietet. Die Toten haben nicht widersprochen.',
         },
       },
       {
-        name: { en: 'Neural implants', de: 'Neuro-Implantate' },
+        name: { en: 'Round-the-clock ads', de: 'Werbung rund um die Uhr' },
         log: {
-          en: 'An implant is now available that takes buying decisions off your hands. It is free. It decides on ducks.',
-          de: 'Ein Implantat nimmt einem jetzt alle Kaufentscheidungen ab. Es ist kostenlos. Es entscheidet sich für Enten.',
+          en: 'Every channel now shows ads, day and night. The news covers only ducks, so there is no more bad news.',
+          de: 'Alle Sender zeigen jetzt Tag und Nacht Werbung. Die Nachrichten berichten nur noch über Enten, schlechte Nachrichten gibt es also keine mehr.',
         },
       },
       {
-        name: { en: 'No other thought remains', de: 'Kein anderer Gedanke mehr' },
+        name: { en: 'Compulsory viewing', de: 'Pflichtprogramm' },
         log: {
-          en: 'Survey: 100 % of respondents are thinking of ducks. The question was “What are you thinking of?” No further questions were needed.',
-          de: 'Umfrage: 100 % der Befragten denken an Enten. Die Frage lautete „Woran denken Sie?“. Weitere Fragen waren nicht nötig.',
+          en: 'Watching ads is now compulsory: eight hours of ducks a day. Anyone who closes their eyes is kindly reminded. After that, nobody closes their eyes.',
+          de: 'Werbung schauen ist jetzt Pflicht: acht Stunden Enten am Tag. Wer die Augen schließt, wird freundlich daran erinnert. Danach schließt niemand mehr die Augen.',
         },
       },
     ],
     stageAgainLog: {
-      en: 'Campaign extended. There were no other thoughts left already. Now there are fewer.',
-      de: 'Kampagne verlängert. Es war schon kein anderer Gedanke mehr übrig. Jetzt ist noch weniger übrig.',
+      en: 'Compulsory viewing extended. Sleep was only an ad break anyway.',
+      de: 'Pflichtprogramm verlängert. Schlaf war ohnehin nur eine Werbepause.',
     },
   },
 ];
