@@ -85,15 +85,16 @@ test('every account has a place on a card of the page', () => {
   }
 });
 
-test('the breakdown sums each card and side, income first', () => {
+test('a side on one card lists its accounts right under it, and sums them, income first', () => {
   const rows = flowRows([
     { account: { kind: 'supply', id: VINYL }, rate: -2 },
+    { account: { kind: 'sale', id: 'plain' }, rate: 1 },
+    { account: { kind: 'sale', id: 'styled' }, rate: 3 },
     { account: { kind: 'supply', id: supplies[1].id }, rate: -1 },
-    { account: { kind: 'sale', id: 'plain' }, rate: 4 },
   ]);
   assert.deepEqual(rows.map(r => [r.level, r.depth, r.rate]), [
-    ['side', 0, 4], ['account', 1, 4],
-    ['side', 0, -3], ['card', 1, -3], ['account', 2, -2], ['account', 2, -1],
+    ['side', 0, 4], ['account', 1, 1], ['account', 1, 3],
+    ['side', 0, -3], ['account', 1, -2], ['account', 1, -1],
     ['net', 0, 1],
   ]);
 });
@@ -128,19 +129,6 @@ test('whatever the game buys by itself is shown in the breakdown', () => {
   }
   assert.ok(booked.some(b => b.kind === 'supply'), 'the game bought no supplies by itself, so this test checks nothing');
   for (const b of booked) assert.ok(shownInFlow(b), `the game books "${b.kind}" by itself, but the breakdown leaves it out`);
-});
-
-test('income on one card only lists its accounts right under it', () => {
-  const rows = flowRows([
-    { account: { kind: 'sale', id: 'plain' }, rate: 1 },
-    { account: { kind: 'sale', id: 'styled' }, rate: 2 },
-    { account: { kind: 'supply', id: VINYL }, rate: -1 },
-  ]);
-  assert.deepEqual(rows.map(r => [r.level, r.depth, r.rate]), [
-    ['side', 0, 3], ['account', 1, 1], ['account', 1, 2],
-    ['side', 0, -1], ['card', 1, -1], ['account', 2, -1],
-    ['net', 0, 2],
-  ]);
 });
 
 test('the card titles are listed in the order the page shows the cards', () => {

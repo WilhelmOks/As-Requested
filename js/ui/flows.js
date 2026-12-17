@@ -79,7 +79,8 @@ const total = flows => flows.reduce((sum, flow) => sum + flow.rate, 0);
 /**
  * The breakdown's rows: income, then spending, each with its cards in the order the page shows
  * them and under each its accounts in the order given; last the net. A side with no account is
- * left out, and income coming in on one card only lists its accounts with no row for the card.
+ * left out, and a side whose money changes hands on one card only lists its accounts with no row
+ * for the card.
  * Accounts it does not show are left out of every sum, the net's too.
  * @param {{ account: Account, rate: number }[]} all
  * @returns {FlowRow[]}
@@ -98,7 +99,7 @@ export function flowRows(all) {
       if (!pageOrder.includes(card)) throw new Error(`No card "${card}" on the page to group the breakdown by.`);
     }
     cards.sort((a, b) => pageOrder.indexOf(a) - pageOrder.indexOf(b));
-    const cardRows = !(income && cards.length === 1);
+    const cardRows = cards.length > 1;
     for (const card of cards) {
       const here = side.filter(f => f.card === card);
       if (cardRows) rows.push({ level: 'card', depth: 1, label: tr(text[cardTitles[card]]), rate: total(here) });
