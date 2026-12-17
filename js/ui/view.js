@@ -130,6 +130,7 @@ export function createView(state, hooks, folding, toastChoice) {
     materialsCard: byId('materials-card'),
     materials: byId('materials'),
     research: /** @type {HTMLButtonElement} */ (byId('research')),
+    researchBox: byId('research-box'),
     researchLeft: byId('research-left'),
     requisitions: byId('requisitions'),
     log: byId('log'),
@@ -1041,9 +1042,10 @@ export function createView(state, hooks, folding, toastChoice) {
   function updateResearch() {
     const unfound = unfoundPatterns(state);
     const next = unfound[0];
-    setText(el.researchLeft, next ? tr(text.researchLeft, { n: unfound.length }) : tr(text.researchDone));
-    el.research.hidden = !next;
+    // With every pattern found there is nothing left to research, and the box goes.
+    el.researchBox.hidden = !next;
     if (!next) return;
+    setText(el.researchLeft, tr(text.researchLeft, { n: unfound.length }));
     setText(el.research, priceTag(next.researchCost));
     setDisabled(el.research, state.funds < next.researchCost);
   }

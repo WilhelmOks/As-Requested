@@ -199,7 +199,6 @@ export const text = {
     en: (/** @type {{ n: number }} */ { n }) => `${count(n)} ${n === 1 ? 'pattern' : 'patterns'} left to find`,
     de: (/** @type {{ n: number }} */ { n }) => `Noch ${count(n)} Muster zu finden`,
   },
-  researchDone: { en: 'Every pattern has been found.', de: 'Alle Muster sind gefunden.' },
 
   // Requisitions and log
   requisitionsTitle: { en: 'Upgrades', de: 'Upgrades' },

@@ -142,7 +142,7 @@ export const pageMarkup = `
     <div class="column" id="column-office">
       <section class="card research" data-card="research" aria-labelledby="research-title">
         ${head('research')}
-        <div class="req">
+        <div class="req research-box" id="research-box">
           <div class="req-main">
             <div class="req-name" data-text="researchName"></div>
             <div class="req-text" data-text="researchText"></div>
