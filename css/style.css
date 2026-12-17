@@ -1152,9 +1152,11 @@ button, label, input { touch-action: manipulation; }
   html { background: var(--masthead); }
   body {
     min-height: 100vh;
-    padding-bottom: calc(var(--dock-height) + env(safe-area-inset-bottom));
     background: linear-gradient(var(--bg), var(--bg));
   }
+  /* Room at the foot of the page for the bars fixed over it, only where the page has them: the
+     briefing before it has none, and in the masthead's colour would end in a light strip. */
+  body:has(.dock) { padding-bottom: calc(var(--dock-height) + env(safe-area-inset-bottom)); }
   .new-version { bottom: calc(var(--dock-height) + env(safe-area-inset-bottom) + 12px); }
   .toasts {
     right: calc(14px + env(safe-area-inset-right));
