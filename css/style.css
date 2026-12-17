@@ -7,8 +7,8 @@
   --card-bar-height: 40px;
   /* What the foot of a phone's screen keeps covered: both bars together. */
   --dock-height: calc(var(--tabs-height) + var(--card-bar-height));
-  /* How thick the yellow line is that sets a phone's bars at the top and foot of the screen apart
-     from the page; the same for both. */
+  /* How thick the yellow lines are that set the masthead and a phone's bars at the top and foot of
+     the screen apart from the page; the same for all. */
   --bar-line: 3px;
   --bg: #F4F0E6;
   --surface: #FFFFFF;
@@ -74,7 +74,7 @@ button, label, input { touch-action: manipulation; }
 .masthead {
   background: var(--masthead);
   color: #fff;
-  border-bottom: 4px solid var(--duck);
+  border-bottom: var(--bar-line) solid var(--duck);
 }
 
 .masthead-inner {
