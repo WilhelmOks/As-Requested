@@ -31,6 +31,7 @@ import { cadenceMeter } from './cadence.js';
 import { chooseOneOpen, foldOrOpen } from './folding.js';
 import { toastChoiceFrom, toastChoices } from './toasts.js';
 import { takeBooked } from '../game/ledger.js';
+import { fitToWidth } from './fit.js';
 import { spreadBoard } from './spread.js';
 import { stretchMeter } from './stretch.js';
 import { iconSvg } from './icon.js';
@@ -1194,6 +1195,7 @@ export function createView(state, hooks, folding, toastChoice) {
   drawTabs();
   update(null);
   spreadBoard(byId('board'), listening.signal);
+  fitToWidth(el.ducksMade, listening.signal);
   return { update, saved, close, openSettings, toast };
 }
 

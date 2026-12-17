@@ -113,8 +113,15 @@ button, label, input { touch-action: manipulation; }
   vertical-align: 2px;
 }
 
-/* The count the whole game is measured by, its label beneath it. */
+/* The brand takes the room the count leaves it, wrapping as far as its words let it before the
+   count has to give way. */
+.brand { flex: 1 1 0; }
+
+/* The count the whole game is measured by, its label beneath it. Where the masthead has no more
+   room for it, it is narrower than its number, whose font the script then makes smaller to fit. */
 .tally {
+  min-width: 0;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
