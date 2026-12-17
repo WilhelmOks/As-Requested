@@ -39,9 +39,18 @@ export function stat(state, statId) {
     for (const effect of req.effects ?? []) if (effect.stat === statId) value *= effect.mul;
   }
   for (const machine of machines) {
-    if (machine.effect?.stat === statId) value *= machine.effect.mul ** level(state, machine.id);
+    if (machine.effect?.stat === statId) value *= effectAt(machine, level(state, machine.id));
   }
   return value;
+}
+
+/**
+ * What a machine's effect multiplies its stat by at a level: its multiplier once for every level.
+ * @param {import('../data/machines.js').Machine} machine @param {number} owned
+ */
+export function effectAt(machine, owned) {
+  if (!machine.effect) throw new Error(`Machine "${machine.id}" has no effect.`);
+  return machine.effect.mul ** owned;
 }
 
 /** @param {GameState} state @param {string} flag */

@@ -13,7 +13,7 @@ import {
   chooseMachineMode, stepPrice, switchReorder,
 } from '../game/actions.js';
 import {
-  batchPrice, boughtRequisitions, canMake, demand, duckNeeds, duckPrice, hasChoice, hasFlag, hasFor, inStoreroom, isKnown, isRunning, level,
+  batchPrice, boughtRequisitions, canMake, demand, duckNeeds, duckPrice, effectAt, hasChoice, hasFlag, hasFor, inStoreroom, isKnown, isRunning, level,
   machineMode, openModes,
   machineCost, materialBatchPrice, materialById, materialsInUse, needOnHand, onHand, openRequisitions,
   hasPresses, pressesIdle, reorders, resaleValue, shipBlocker, shopStock, stageAt, stat,
@@ -423,7 +423,7 @@ export function createView(state, hooks, folding) {
   function doneIn(card) {
     const owned = visibleMachines(state).filter(m => m.card === card && level(state, m.id) > 0).map(m => ({
       name: `${iconSvg(m.icon)}${tr(m.name)} ${m.stages ? `· ${stageName(m, level(state, m.id))}` : `× ${count(level(state, m.id))}`}`,
-      text: m.stages ? '' : machineAbout(m, level(state, m.id)), effect: machineEffect(m, level(state, m.id)),
+      text: m.stages ? '' : machineAbout(m, level(state, m.id)), effect: machineEffect(m, level(state, m.id), 'done'),
     }));
     const bought = boughtRequisitions(state).filter(r => r.card === card).map(r => ({
       name: `${iconSvg(r.icon)}${tr(r.name)}`, text: tr(r.text), effect: r.effects ? r.effects.map(effectLine).join(' · ') : '',
@@ -851,8 +851,12 @@ export function createView(state, hooks, folding) {
     setText(bubble, line);
   }
 
-  /** @param {import('../data/machines.js').Machine} machine @param {number} owned */
-  function machineEffect(machine, owned) {
+  /**
+   * @param {import('../data/machines.js').Machine} machine @param {number} owned
+   * @param {'offer' | 'done'} [where]  on its tile, what each level does; in the list of what has
+   *   been done, how often that applied and what it comes to in all
+   */
+  function machineEffect(machine, owned, where = 'offer') {
     const parts = [];
     if (machine.output) {
       // A machine that makes or crafts counts its runs, each of which may yield several; the others
@@ -864,7 +868,11 @@ export function createView(state, hooks, folding) {
       else if (!isRunning(state, machine)) parts.push(tr(text.rateOff, { each, unit }));
       else parts.push(tr(text.rateTotal, { total: each * owned, each, unit }));
     }
-    if (machine.effect) parts.push(tr(text.perLevel, { effect: effectLine(machine.effect) }));
+    if (machine.effect && where === 'offer') parts.push(tr(text.perLevel, { effect: effectLine(machine.effect) }));
+    if (machine.effect && where === 'done') {
+      const total = effectLine({ ...machine.effect, mul: effectAt(machine, owned) });
+      parts.push(tr(text.appliedSoFar, { effect: effectLine(machine.effect), n: owned, total }));
+    }
     return parts.join(' · ');
   }
 

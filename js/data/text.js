@@ -169,6 +169,12 @@ export const text = {
     en: (/** @type {{ effect: string }} */ { effect }) => `${effect} per level`,
     de: (/** @type {{ effect: string }} */ { effect }) => `${effect} pro Stufe`,
   },
+  appliedSoFar: {
+    en: (/** @type {{ effect: string, n: number, total: string }} */ { effect, n, total }) =>
+      `${effect} ${n === 1 ? 'once' : `${count(n)} times`} · ${total} in all`,
+    de: (/** @type {{ effect: string, n: number, total: string }} */ { effect, n, total }) =>
+      `${n === 1 ? 'einmal' : `${count(n)}-mal`} ${effect} · insgesamt ${total}`,
+  },
 
   // Research
   researchTitle: { en: 'Research', de: 'Forschung' },
