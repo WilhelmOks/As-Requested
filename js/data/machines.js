@@ -145,8 +145,8 @@ export const machines = [
       stat: 'makingRate', job: 'make', family: 'paint',
       materialSwitch: {
         hint: {
-          en: 'While on, the paint mixers mix this paint by themselves, taking turns with the other paints switched on, the scarcest first. Switched off, they leave it out; buying it and making it by hand still work.',
-          de: 'Eingeschaltet mischen die Farbmischer diese Farbe von selbst, im Wechsel mit den anderen eingeschalteten Farben, die knappste zuerst. Ausgeschaltet lassen sie sie aus; kaufen und von Hand herstellen geht weiterhin.',
+          en: 'The paint mixers make this paint by themselves.',
+          de: 'Die Farbmischer stellen diese Farbe von selbst her.',
         },
       },
     },

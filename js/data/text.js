@@ -151,8 +151,8 @@ export const text = {
   makingAsk: { en: 'What does this switch do?', de: 'Was bewirkt dieser Schalter?' },
   reorderAsk: { en: 'What is a standing order?', de: 'Was ist ein Dauerauftrag?' },
   reorderHint: {
-    en: 'Buys another batch by itself whenever the machines run short and the money is there. Switched off, this supply is bought only by hand.',
-    de: 'Kauft von selbst eine neue Ladung, sobald den Maschinen der Vorrat ausgeht und das Geld reicht. Ausgeschaltet wird dieser Rohstoff nur noch von Hand gekauft.',
+    en: 'Buys more by itself when it runs out.',
+    de: 'Kauft von selbst nach, wenn er ausgeht.',
   },
   buyFor: {
     en: (/** @type {{ price: number }} */ { price }) => `Buy · ${priceTag(price)}`,
