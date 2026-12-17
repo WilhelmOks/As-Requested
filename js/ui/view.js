@@ -21,7 +21,7 @@ import {
   statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPatterns, visibleMachines,
 } from '../game/derived.js';
 import { isItem, kindById, kindOf, optionById, optionsOf, plainStyle } from '../game/style.js';
-import { change, clock, count, list, money, percent, priceTag, rateSign, signedRate, wholeMoney } from '../format.js';
+import { change, clock, count, fullCount, list, money, percent, priceTag, rateSign, signedRate, wholeMoney } from '../format.js';
 import { tr } from '../lang.js';
 import { DEV_PASSPHRASE, devMode, devModeSwitchShown, findDevMode } from '../dev.js';
 import { duckSvg } from './duck-art.js';
@@ -501,7 +501,7 @@ export function createView(state, hooks, folding, toastChoice) {
       recordWorkloads(report);
     }
 
-    setText(el.ducksMade, count(state.ducksMade));
+    setText(el.ducksMade, fullCount(state.ducksMade));
     updateRates(report);
     el.newVersion.hidden = !newVersionUp();
 

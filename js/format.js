@@ -40,6 +40,11 @@ export function count(n) {
   return Math.abs(n) >= COMPACT_FROM ? formats().compact.format(n) : formats().whole.format(Math.floor(n));
 }
 
+/** A count written out with every digit, however large: "1.234.567". @param {number} n */
+export function fullCount(n) {
+  return formats().whole.format(Math.floor(n));
+}
+
 /**
  * Money, always to the cent, a round amount too, so that an amount keeps its width as it changes.
  * @param {number} n
