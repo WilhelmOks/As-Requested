@@ -9,7 +9,7 @@ import {
 } from '../js/game/actions.js';
 import {
   batchPrice, canCraftNow, canMakeByHand, demand, handBatch, duckPrice, hasChoice, inStoreroom, isKnown, machineCost, madeFrom, makeCost, materialById,
-  materialBatchPrice, materialsInUse, needOnHand, onHand, resaleValue, shipBlocker, wearCost, wornNeed, outputRate, shopStock, suppliesInUse, supplyById, unfoundPatterns,
+  materialBatchPrice, materialsInUse, needOnHand, onHand, openRequisitions, resaleValue, shipBlocker, wearCost, wornNeed, outputRate, shopStock, suppliesInUse, supplyById, unfoundPatterns,
 } from '../js/game/derived.js';
 import { isItem, plainStyle } from '../js/game/style.js';
 import { styleKinds } from '../js/data/styles.js';
@@ -358,15 +358,47 @@ test('the workshop makes materials from raw supplies, for less than buying them'
   assert.equal(makeMaterial(state, material.id), false, 'too few supplies');
 });
 
+test('an upgrade with stages is bought one stage after another, each costing its own and replacing what the one before did', () => {
+  const staged = requisitions.find(r => r.stages);
+  assert.ok(staged?.stages, 'no upgrade has stages');
+  const state = createState();
+  state.time = 1;
+  const stat = staged.stages[0].effects[0].stat;
+  const supply = supplies.find(s => s.priceStat === stat);
+  assert.ok(supply, `no supply priced by ${stat}`);
+  const base = batchPrice(state, supply);
+  staged.stages.forEach((stage, i) => {
+    assert.ok(openRequisitions({ ...state, ducksMade: 1e9 }).includes(staged), `stage ${i + 1} is not on offer`);
+    state.funds = stage.cost;
+    assert.ok(buyRequisition(state, staged.id), `stage ${i + 1} was not bought`);
+    assert.equal(state.funds, 0, `stage ${i + 1} cost something else`);
+    assert.equal(batchPrice(state, supply), base * stage.effects[0].mul, `stage ${i + 1} does not replace the one before`);
+    advance(state, 0.1);
+    assert.ok(state.log.some(entry => entry.id === `${staged.id}-stage-${i + 1}`), `stage ${i + 1} wrote nothing to the log`);
+  });
+  state.funds = 1e9;
+  assert.equal(buyRequisition(state, staged.id), false, 'bought past the last stage');
+  assert.equal(openRequisitions({ ...state, ducksMade: 1e9 }).includes(staged), false, 'still on offer past the last stage');
+});
+
 test('every price the player pays is whole dollars', () => {
   const whole = (/** @type {number} */ price, /** @type {string} */ what) => assert.ok(Number.isInteger(price), `${what} costs ${price}`);
   for (const material of materials) whole(materialBatchPrice(material), material.id);
   for (const option of styleKinds.flatMap(k => k.options)) whole(option.researchCost, option.id);
-  for (const requisition of requisitions) whole(requisition.cost, requisition.id);
-  for (let mask = 0; mask < 2 ** requisitions.length; mask++) {
+  for (const requisition of requisitions) {
+    for (const cost of requisition.stages ? requisition.stages.map(stage => stage.cost) : [requisition.cost]) whole(cost, requisition.id);
+  }
+  // Every mix of upgrades bought, each one with stages at every stage it can be at.
+  /** @type {string[][]} */
+  let mixes = [[]];
+  for (const requisition of requisitions) {
+    const most = requisition.stages?.length ?? 1;
+    mixes = mixes.flatMap(mix => Array.from({ length: most + 1 }, (_, n) => [...mix, ...Array(n).fill(requisition.id)]));
+  }
+  for (const mix of mixes) {
     const state = createState();
-    state.requisitions = requisitions.filter((_, i) => mask & (1 << i)).map(r => r.id);
-    for (const supply of supplies) whole(batchPrice(state, supply), `${supply.id} with ${state.requisitions.join(', ') || 'no upgrades'}`);
+    state.requisitions = mix;
+    for (const supply of supplies) whole(batchPrice(state, supply), `${supply.id} with ${mix.join(', ') || 'no upgrades'}`);
   }
   const state = createState();
   for (const machine of machines) {

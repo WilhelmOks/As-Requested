@@ -5,6 +5,7 @@
 import { styleKinds } from '../data/styles.js';
 import { messages } from '../data/messages.js';
 import { VINYL } from '../data/supplies.js';
+import { stagesBought } from '../data/requisitions.js';
 import { text } from '../data/text.js';
 import { tuning } from '../data/tuning.js';
 import { machines, OFF } from '../data/machines.js';
@@ -16,7 +17,7 @@ import {
   batchPrice, boughtRequisitions, canCraftNow, canMake, canMakeByHand, demand, duckNeeds, duckPrice, effectAt, hasChoice, hasFlag, hasMakingSwitch, inStoreroom, isKnown, isRunning, level,
   machineMode, openModes,
   machineCost, machinesMake, materialBatchPrice, materialSwitch, materialById, materialsInUse, needOnHand, onHand, openRequisitions,
-  handBatch, hasPresses, pressesIdle, reorders, resaleValue, shipBlocker, shopStock, stageAt, stat,
+  handBatch, hasPresses, nextStage, pressesIdle, reorders, requisitionCost, requisitionEffects, resaleValue, shipBlocker, shopStock, stageAt, stat,
   statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPatterns, visibleMachines,
 } from '../game/derived.js';
 import { isItem, kindById, kindOf, optionById, optionsOf, plainStyle } from '../game/style.js';
@@ -468,9 +469,13 @@ export function createView(state, hooks, folding, toastChoice) {
       if (m.stages) return { name: `${iconSvg(m.icon)}${tr(m.name)}`, text: '', list: stagesReached(m, owned), effect };
       return { name: `${iconSvg(m.icon)}${tr(m.name)} ${count(owned)}`, text: machineAbout(m, owned), effect };
     });
-    const bought = boughtRequisitions(state).filter(r => r.card === card).map(r => ({
-      name: `${iconSvg(r.icon)}${tr(r.name)}`, text: tr(r.text), effect: r.effects ? r.effects.map(effectLine).join(' · ') : '',
-    }));
+    const bought = boughtRequisitions(state).filter(r => r.card === card).map(r => {
+      const name = `${iconSvg(r.icon)}${tr(r.name)}`;
+      const effect = requisitionEffects(state, r).map(effectLine).join(' · ');
+      // One with stages lists every stage it has bought in place of what it does.
+      if (r.stages) return { name, text: '', list: r.stages.slice(0, stagesBought(state, r)).map(stage => tr(stage.name)), effect };
+      return { name, text: requisitionAbout(state, r), effect };
+    });
     return [...owned, ...bought];
   }
 
@@ -1073,25 +1078,29 @@ export function createView(state, hooks, folding, toastChoice) {
    * @param {string | null} empty  what the list says while it has none; null leaves it empty
    */
   function drawRequisitions(card, container, offered, empty) {
-    const key = offered.map(r => r.id).join();
+    // A stage bought redraws the row, for the next stage it offers.
+    const key = offered.map(r => `${r.id}:${stagesBought(state, r)}`).join();
     if (key !== shown.requisitions[card]) {
       shown.requisitions[card] = key;
       container.innerHTML = offered.length || empty === null
-        ? offered.map(r => `
+        ? offered.map(r => {
+          const effects = r.stages ? nextStage(state, r)?.effects : r.effects;
+          return `
           <li class="req" data-requisition="${r.id}">
             <div class="req-main">
               <div class="req-name">${iconSvg(r.icon)}${tr(r.name)}</div>
-              <div class="req-text">${tr(r.text)}</div>
-              ${r.effects ? `<div class="req-effect">${r.effects.map(effectLine).join(' · ')}</div>` : ''}
+              <div class="req-text">${requisitionAbout(state, r)}</div>
+              ${effects ? `<div class="req-effect">${effects.map(effectLine).join(' · ')}</div>` : ''}
             </div>
-            <button type="button" class="buy" data-action="buy-requisition" data-id="${r.id}">${priceTag(r.cost)}</button>
-          </li>`).join('')
+            <button type="button" class="buy" data-action="buy-requisition" data-id="${r.id}">${priceTag(requisitionCost(state, r))}</button>
+          </li>`;
+        }).join('')
         : `<li class="req-empty">${empty}</li>`;
     }
     for (const req of offered) {
       const button = container.querySelector(`[data-requisition="${req.id}"] button`);
       if (!(button instanceof HTMLButtonElement)) throw new Error(`Row for requisition "${req.id}" was not built.`);
-      setDisabled(button, state.funds < req.cost);
+      setDisabled(button, state.funds < requisitionCost(state, req));
     }
     return offered.length > 0;
   }
@@ -1318,6 +1327,21 @@ function stagesReached(machine, owned) {
   if (!machine.stages) throw new Error(`Machine "${machine.id}" has no stages.`);
   const reached = Math.min(owned, machine.stages.length);
   return Array.from({ length: reached }, (_, i) => stageName(machine, i + 1 === reached ? owned : i + 1));
+}
+
+/**
+ * What a requisition's tile says of it: what it does, or for one with stages, the stage buying it
+ * next reaches.
+ * @param {GameState} state @param {import('../data/requisitions.js').Requisition} req
+ */
+function requisitionAbout(state, req) {
+  if (req.stages) {
+    const stage = nextStage(state, req);
+    if (!stage) throw new Error(`Requisition "${req.id}" is bought to its last stage and offers none.`);
+    return tr(stage.name);
+  }
+  if (!req.text) throw new Error(`Requisition "${req.id}" says neither what it does nor what its stages are.`);
+  return tr(req.text);
 }
 
 /**

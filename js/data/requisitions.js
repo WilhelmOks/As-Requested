@@ -1,5 +1,6 @@
-// One-time purchases. Each multiplies stats (`effects`) or switches on a behaviour (`flag`).
-// `card` is where it is offered: with the requisitions, or with research.
+// Purchases made once, or once for each of their stages. Each multiplies stats (`effects`) or
+// switches on a behaviour (`flag`). `card` is where it is offered: with the requisitions, or with
+// research.
 
 import { duckColour, duckShape, sparkle, tube } from './icon-parts.js';
 import { machines } from './machines.js';
@@ -17,14 +18,34 @@ function truck(load) {
  * @typedef {object} Requisition
  * @property {string} id
  * @property {import('../lang.js').Localized} name
- * @property {import('../lang.js').Localized} text
- * @property {number} cost
+ * @property {import('../lang.js').Localized} [text]  what it does; one with stages names the next in its place
+ * @property {number} [cost]  one with stages gives each its own in place of it
  * @property {'requisitions' | 'research'} card  where it is offered
  * @property {(state: import('../game/state.js').GameState) => boolean} reveal  must only ever turn true, never back
- * @property {{ stat: string, mul: number }[]} [effects]
+ * @property {{ stat: string, mul: number }[]} [effects]  one with stages gives each its own in place of them
  * @property {string} [flag]
+ * @property {RequisitionStage[]} [stages]  bought one after another, in order, until the last
  * @property {string} icon  its picture beside its name (see js/ui/icon.js)
  */
+
+/**
+ * A stage of a requisition bought stage by stage: what it is called and costs, the log's line when
+ * it is bought, and what the requisition does from then on, in place of what the stage before did.
+ * @typedef {object} RequisitionStage
+ * @property {import('../lang.js').Localized} name
+ * @property {number} cost
+ * @property {import('../lang.js').Localized} log
+ * @property {{ stat: string, mul: number }[]} effects
+ */
+
+/**
+ * How much of a requisition has been bought: how many of its stages, or for one without stages,
+ * one once it is bought.
+ * @param {import('../game/state.js').GameState} state @param {Requisition} req
+ */
+export function stagesBought(state, req) {
+  return state.requisitions.filter(id => id === req.id).length;
+}
 
 /** @type {Requisition[]} */
 export const requisitions = [
@@ -83,11 +104,55 @@ export const requisitions = [
     icon: `<path d="M12.5 3.5 H20.5 V11.5 L11.5 20.5 Q11 21 10.5 20.5 L3.5 13.5 Q3 13 3.5 12.5 Z" fill="#62D9A6"/>
       <circle cx="17" cy="7" r="1.3" fill="#FFFFFF"/><circle cx="9.6" cy="11.4" r="1"/><circle cx="13.4" cy="15.2" r="1"/>
       <path d="M14 10.8 L9 15.8"/>`,
-    text: { en: 'A bulk agreement with the vinyl supplier.', de: 'Ein Mengenrabatt beim Vinyl-Lieferanten.' },
-    cost: 150,
     card: 'requisitions',
     reveal: s => s.ducksMade >= 150,
-    effects: [{ stat: 'vinylBatchPrice', mul: 0.7 }],
+    stages: [
+      {
+        name: { en: 'Bulk discount', de: 'Mengenrabatt' },
+        cost: 150,
+        effects: [{ stat: 'vinylBatchPrice', mul: 0.9 }],
+        log: {
+          en: 'Bulk discount agreed with the vinyl supplier. The bulk: everything they have.',
+          de: 'Mengenrabatt mit dem Vinyl-Lieferanten ausgehandelt. Die Menge: alles, was er hat.',
+        },
+      },
+      {
+        name: { en: 'Loyalty contract', de: 'Treuevertrag' },
+        cost: 750,
+        effects: [{ stat: 'vinylBatchPrice', mul: 0.8 }],
+        log: {
+          en: 'A 99-year loyalty contract signed. The supplier read the small print. It was very small.',
+          de: 'Treuevertrag über 99 Jahre unterschrieben. Der Lieferant hat das Kleingedruckte gelesen. Es war sehr klein.',
+        },
+      },
+      {
+        name: { en: 'Payment in 900 days', de: 'Zahlungsziel 900 Tage' },
+        cost: 3750,
+        effects: [{ stat: 'vinylBatchPrice', mul: 0.7 }],
+        log: {
+          en: 'Invoices now fall due after 900 days. The supplier thanked me that it was not a century.',
+          de: 'Rechnungen sind jetzt nach 900 Tagen fällig. Der Lieferant hat sich bedankt, dass es kein Jahrhundert geworden ist.',
+        },
+      },
+      {
+        name: { en: 'Warehouse on site', de: 'Lager im Werk' },
+        cost: 18750,
+        effects: [{ stat: 'vinylBatchPrice', mul: 0.6 }],
+        log: {
+          en: 'The supplier\'s vinyl store now stands in our hall. They live there too. They say it was their idea.',
+          de: 'Das Vinyllager des Lieferanten steht jetzt in unserer Halle. Er wohnt auch dort. Er sagt, es sei seine Idee gewesen.',
+        },
+      },
+      {
+        name: { en: 'Price of my choosing', de: 'Preis nach Wahl' },
+        cost: 93750,
+        effects: [{ stat: 'vinylBatchPrice', mul: 0.5 }],
+        log: {
+          en: 'The supplier no longer names prices. They ask which one would suit me, and nod.',
+          de: 'Der Lieferant nennt keine Preise mehr. Er fragt, welcher mir recht wäre, und nickt.',
+        },
+      },
+    ],
   },
   {
     id: 'standing-order',

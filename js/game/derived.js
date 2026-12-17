@@ -2,7 +2,7 @@
 
 import { tuning } from '../data/tuning.js';
 import { machines, RUNNING } from '../data/machines.js';
-import { requisitions } from '../data/requisitions.js';
+import { requisitions, stagesBought } from '../data/requisitions.js';
 import { supplies, VINYL } from '../data/supplies.js';
 import { materials } from '../data/materials.js';
 import { styleKinds } from '../data/styles.js';
@@ -28,15 +28,14 @@ export function statLabel(statId) {
 }
 
 /**
- * A stat's base value multiplied by every requisition bought and every machine level owned.
+ * A stat's base value multiplied by what every requisition bought does and every machine level owned.
  * @param {GameState} state
  * @param {string} statId
  */
 export function stat(state, statId) {
   let value = statDef(statId).base;
   for (const req of requisitions) {
-    if (!state.requisitions.includes(req.id)) continue;
-    for (const effect of req.effects ?? []) if (effect.stat === statId) value *= effect.mul;
+    for (const effect of requisitionEffects(state, req)) if (effect.stat === statId) value *= effect.mul;
   }
   for (const machine of machines) {
     if (machine.effect?.stat === statId) value *= effectAt(machine, level(state, machine.id));
@@ -630,14 +629,44 @@ export function hasBegun(state) {
   return state.time > 0;
 }
 
-/** Requisitions already bought, in the order the catalog lists them. @param {GameState} state */
+/** Requisitions already bought, one with stages from its first, in the order the catalog lists them. @param {GameState} state */
 export function boughtRequisitions(state) {
-  return requisitions.filter(req => state.requisitions.includes(req.id));
+  return requisitions.filter(req => stagesBought(state, req) > 0);
 }
 
-/** Requisitions on offer: revealed and not yet bought. @param {GameState} state */
+/** Requisitions on offer: revealed, and not bought, or for one with stages not to its last. @param {GameState} state */
 export function openRequisitions(state) {
-  return requisitions.filter(req => !state.requisitions.includes(req.id) && req.reveal(state));
+  return requisitions.filter(req => stagesBought(state, req) < (req.stages?.length ?? 1) && req.reveal(state));
+}
+
+/**
+ * The stage of a requisition buying it next reaches; null for one without stages, and for one
+ * bought to its last.
+ * @param {GameState} state @param {import('../data/requisitions.js').Requisition} req
+ */
+export function nextStage(state, req) {
+  return req.stages?.[stagesBought(state, req)] ?? null;
+}
+
+/**
+ * What buying a requisition next costs: its cost, or that of the stage it reaches next.
+ * @param {GameState} state @param {import('../data/requisitions.js').Requisition} req
+ */
+export function requisitionCost(state, req) {
+  const cost = req.stages ? nextStage(state, req)?.cost : req.cost;
+  if (cost === undefined) throw new Error(`Requisition "${req.id}" has nothing left to buy, or no cost.`);
+  return cost;
+}
+
+/**
+ * What a requisition does now: nothing before it is bought, then its effects, or for one with
+ * stages those of the last stage bought, which replace the ones before.
+ * @param {GameState} state @param {import('../data/requisitions.js').Requisition} req
+ */
+export function requisitionEffects(state, req) {
+  const bought = stagesBought(state, req);
+  if (bought === 0) return [];
+  return req.stages ? req.stages[bought - 1].effects : req.effects ?? [];
 }
 
 /** Whether there are presses that could stand idle: any owned, switched on or not. @param {GameState} state */

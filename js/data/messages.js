@@ -5,6 +5,7 @@
 
 import { tuning } from './tuning.js';
 import { machines } from './machines.js';
+import { requisitions, stagesBought } from './requisitions.js';
 import { styleKinds } from './styles.js';
 import { VINYL } from './supplies.js';
 import { text } from './text.js';
@@ -45,17 +46,25 @@ function patternName(id) {
 }
 
 /**
- * A line for each stage of a machine that has stages, written the first time it reaches it; its id
- * counts the stages from one.
+ * A line for each stage of a machine or a requisition that has stages, written the first time it
+ * reaches it; its id counts the stages from one.
  * @returns {LogMessage[]}
  */
 function stageLines() {
-  return machines.flatMap(machine => (machine.stages ?? []).map((stage, i) => ({
-    id: `${machine.id}-stage-${i + 1}`,
-    when: s => (s.owned[machine.id] ?? 0) >= i + 1,
-    text: stage.log,
-    answersPlayer: true,
-  })));
+  return [
+    ...machines.flatMap(machine => (machine.stages ?? []).map((stage, i) => ({
+      id: `${machine.id}-stage-${i + 1}`,
+      when: (/** @type {import('../game/state.js').GameState} */ s) => (s.owned[machine.id] ?? 0) >= i + 1,
+      text: stage.log,
+      answersPlayer: true,
+    }))),
+    ...requisitions.flatMap(req => (req.stages ?? []).map((stage, i) => ({
+      id: `${req.id}-stage-${i + 1}`,
+      when: (/** @type {import('../game/state.js').GameState} */ s) => stagesBought(s, req) >= i + 1,
+      text: stage.log,
+      answersPlayer: true,
+    }))),
+  ];
 }
 
 /** The line a machine with stages writes each time it reaches its last again. @param {{ machine: string }} params */
