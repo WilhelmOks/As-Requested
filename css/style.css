@@ -2,7 +2,7 @@
   /* How wide the page's content may grow; a board spread over more columns widens it. */
   --page-width: 1280px;
   /* How tall the tabs at the foot of a phone's screen stand, above the edge the phone keeps clear. */
-  --tabs-height: 56px;
+  --tabs-height: 44px;
   /* How tall the bar of cards above those tabs stands. */
   --card-bar-height: 40px;
   /* What the foot of a phone's screen keeps covered: both bars together. */
