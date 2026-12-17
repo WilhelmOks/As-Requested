@@ -67,30 +67,30 @@ export const requisitions = [
         },
       },
       {
-        name: { en: 'Certificate of authenticity', de: 'Echtheitszertifikat' },
+        name: { en: 'Odourless', de: 'Geruchsneutral' },
         cost: 300,
         effects: [{ stat: 'fairPrice', mul: 1.4 }],
         log: {
-          en: 'Every duck now comes with a certificate of authenticity. It certifies that it is a duck.',
-          de: 'Jede Ente kommt jetzt mit Echtheitszertifikat. Es bestätigt, dass es eine Ente ist.',
+          en: 'The ducks no longer smell of vinyl. The smell has not gone; it lives in the hall now.',
+          de: 'Die Enten riechen nicht mehr nach Vinyl. Der Geruch ist nicht weg; er wohnt jetzt in der Halle.',
         },
       },
       {
-        name: { en: 'Limited edition', de: 'Limitierte Auflage' },
+        name: { en: 'Balanced', de: 'Austariert' },
         cost: 1500,
         effects: [{ stat: 'fairPrice', mul: 1.6 }],
         log: {
-          en: 'Every duck is now part of a limited edition. The edition is limited to every duck.',
-          de: 'Jede Ente gehört jetzt zu einer limitierten Auflage. Die Auflage ist auf alle Enten limitiert.',
+          en: 'Every duck now floats upright in any swell. Tested in a storm I did not cause for the purpose.',
+          de: 'Jede Ente schwimmt jetzt aufrecht, bei jedem Wellengang. Getestet in einem Sturm, den ich dafür nicht verursacht habe.',
         },
       },
       {
-        name: { en: 'Designer collaboration', de: 'Designer-Kollektion' },
+        name: { en: 'Tuned squeak', de: 'Gestimmtes Quietschen' },
         cost: 7500,
         effects: [{ stat: 'fairPrice', mul: 1.8 }],
         log: {
-          en: 'A star designer now signs the ducks. They have never seen one; that was not in the contract.',
-          de: 'Ein Stardesigner signiert jetzt die Enten. Gesehen hat er noch keine; das stand nicht im Vertrag.',
+          en: 'Every squeak is now tuned to concert A. Ducks that are off are moulded again. None are off any more.',
+          de: 'Jedes Quietschen ist jetzt auf Kammerton a gestimmt. Enten, die danebenliegen, werden neu gegossen. Es liegen keine mehr daneben.',
         },
       },
       {
