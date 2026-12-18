@@ -1,6 +1,7 @@
 // Things bought again and again, each one raising a level. A machine either works at a
 // job (`output`) or multiplies a stat once per level (`effect`), or both. `card` is where it is
-// offered: with the machines, or with research.
+// offered: with the machines, or, for one that improves rather than works, with research or the
+// upgrades, by the rule in requisitions.js.
 
 import { duckColour, duckShape, tube } from './icon-parts.js';
 
@@ -263,7 +264,7 @@ export const machines = [
       <path d="M4 9.5 H8.5 L17 5 V19 L8.5 14.5 H4 Q3 14.5 3 13.5 V10.5 Q3 9.5 4 9.5 Z" fill="#FF6B6B"/>
       <path d="M17 5 V19" stroke-width="2.2"/><path d="M19.6 9.5 Q21 12 19.6 14.5 M21 7.2 Q23.2 12 21 16.8" stroke-width="1.3"/>`,
     cost: { money: 35, growth: 2 },
-    card: 'research',
+    card: 'requisitions',
     reveal: s => s.ducksSold >= 25,
     effect: { stat: 'demand', mul: 1.4 },
     stages: [
