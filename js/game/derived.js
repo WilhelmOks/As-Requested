@@ -114,12 +114,12 @@ export function machineRate(state, machine) {
 }
 
 /**
- * What one run of a machine makes, as a multiple of what the recipe makes: its yield stat, for a
- * machine that has one.
+ * What one run of a machine gets out of what it uses, as a multiple of what it otherwise would:
+ * its yield stat, for a machine that has one.
  * @param {GameState} state @param {import('../data/machines.js').Machine} machine
  */
 export function runYield(state, machine) {
-  return machine.output?.job === 'make' && machine.output.yieldStat ? stat(state, machine.output.yieldStat) : 1;
+  return machine.output?.yieldStat ? stat(state, machine.output.yieldStat) : 1;
 }
 
 /**
@@ -506,11 +506,12 @@ export function inStoreroom(state, option) {
  * What making one duck in a style takes: the vinyl it is moulded from, and what wearing each of
  * its options takes.
  * @param {import('./style.js').DuckStyle} style
+ * @param {number} [vinyl]  the vinyl it is moulded from, where a press's yield makes it less
  * @returns {Need[]}
  */
-export function duckNeeds(style) {
+export function duckNeeds(style, vinyl = tuning.vinylPerDuck) {
   return [
-    { supply: supplyById(VINYL), n: tuning.vinylPerDuck },
+    { supply: supplyById(VINYL), n: vinyl },
     ...optionsOf(style).map(wornNeed).filter(need => need !== null),
   ];
 }

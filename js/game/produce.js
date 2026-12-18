@@ -10,10 +10,11 @@ import { isPlain } from './style.js';
  * @param {import('./state.js').GameState} state
  * @param {import('./style.js').DuckStyle} style
  * @param {boolean} [free]
+ * @param {number} [vinyl]  the vinyl it is moulded from, where a press's yield makes it less than a duck's worth
  */
-export function produceDuck(state, style, free = false) {
+export function produceDuck(state, style, free = false, vinyl) {
   if (!free) {
-    const needs = duckNeeds(style);
+    const needs = duckNeeds(style, vinyl);
     if (needs.some(need => needOnHand(state, need) < need.n)) {
       throw new Error('A duck was made without what it needs; its maker must check first.');
     }

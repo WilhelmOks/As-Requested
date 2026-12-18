@@ -44,6 +44,8 @@ export const tuning = {
     glassPaperRate: { base: 0.2, label: { en: 'glass and paper speed', de: 'Glas- und Papiertempo' } },
     /** Runs per second one metal workshop makes, each the recipe of one material once. */
     metalworkRate: { base: 0.2, label: { en: 'metalworking speed', de: 'Metalltempo' } },
+    /** How many ducks one press moulds from one duck's worth of vinyl: above one, each takes less. */
+    pressYield: { base: 1, label: { en: 'press yield', de: 'Pressenausbeute' } },
     /** What one run of a spinning mill makes, as a multiple of what the recipe makes. */
     spinningYield: { base: 1, label: { en: 'spinning yield', de: 'Spinnausbeute' } },
     /** What one run of a glass and paper works makes, as a multiple of what the recipe makes. */

@@ -14,11 +14,12 @@ import { duckColour, duckShape, tube } from './icon-parts.js';
 /**
  * A machine's job: each level does it as many times per second as `stat` holds. One that moulds
  * makes a plain duck from vinyl; one that dresses puts what the storeroom holds on a plain duck
- * from the shop; one that makes turns raw supplies into a material of its `family`, with a
- * `yieldStat` making that stat's multiple of what the recipe makes, and with a `materialSwitch`
- * the player can switch each of those off for it; one that crafts turns materials into found hats
- * and accessories for the storeroom.
- * @typedef {{ stat: string, job: 'mould' | 'craft' | 'dress' }
+ * from the shop; one that makes turns raw supplies into a material of its `family`, and with a
+ * `materialSwitch` the player can switch each of those off for it; one that crafts turns
+ * materials into found hats and accessories for the storeroom. A `yieldStat` multiplies what a
+ * run gets out of what it uses: a press moulds a duck from that many times less vinyl, a machine
+ * that makes turns out that many times what the recipe makes.
+ * @typedef {{ stat: string, job: 'mould' | 'craft' | 'dress', yieldStat?: string }
  *   | { stat: string, job: 'make', family: string, yieldStat?: string, materialSwitch?: MaterialSwitch }} MachineOutput
  */
 
@@ -78,6 +79,34 @@ function robot(tool) {
     <path d="M10 14 H14"/>${tool}`;
 }
 
+/**
+ * A dial with its needle far over and speed lines behind it, in the colour of what runs faster.
+ * @param {string} colour
+ */
+function faster(colour) {
+  return `<path d="M2.5 10 H5.5 M2 13.5 H4.5 M2.5 17 H5.5" stroke-width="1.3"/>
+    <circle cx="14" cy="13.5" r="7.5" fill="#FFFFFF"/>
+    <path d="M14 13.5 L8.4 8.5 A7.5 7.5 0 0 1 19.6 8.5 Z" fill="${colour}" stroke="none"/>
+    <circle cx="14" cy="13.5" r="7.5"/><path d="M14 13.5 L18.6 9.2"/>
+    <circle cx="14" cy="13.5" r="1" fill="#E8574F" stroke="none"/>`;
+}
+
+/**
+ * A flask with a plus beside it, filled with the colour of what it gets more of.
+ * @param {string} colour
+ */
+function moreFrom(colour) {
+  return `<path d="M10.5 3 V9 L5 19 Q4.5 21 6.5 21 H17.5 Q19.5 21 19 19 L13.5 9 V3 Z" fill="#FFFFFF" stroke="none"/>
+    <path d="M7.75 14 H16.25 L19 19 Q19.5 21 17.5 21 H6.5 Q4.5 21 5 19 Z" fill="${colour}" stroke="none"/>
+    <path d="M9.5 3 H14.5 M10.5 3 V9 L5 19 Q4.5 21 6.5 21 H17.5 Q19.5 21 19 19 L13.5 9 V3"/>
+    <path d="M18 5 H22 M20 3 V7" stroke-width="1.6"/>`;
+}
+
+/** The colours of what the material machines make, for the icons of what improves them. */
+const FIBRE = '#E8737A';
+const GLASS = '#8FD3F0';
+const METAL = '#D98C4E';
+
 /** @type {Machine[]} */
 export const machines = [
   {
@@ -94,7 +123,7 @@ export const machines = [
     cost: { money: 20, growth: 1.15 },
     card: 'machines',
     reveal: s => s.ducksMade >= 12,
-    output: { stat: 'pressRate', job: 'mould' },
+    output: { stat: 'pressRate', job: 'mould', yieldStat: 'pressYield' },
   },
   {
     id: 'stylist',
@@ -370,6 +399,258 @@ export const machines = [
     stageAgainLog: {
       en: 'Compulsory viewing extended. Sleep was only an ad break anyway.',
       de: 'Pflichtprogramm verlängert. Schlaf war ohnehin nur eine Werbepause.',
+    },
+  },
+  {
+    id: 'moulding-methods',
+    name: { en: 'Moulding methods', de: 'Pressverfahren' },
+    icon: moreFrom(duckColour('yellow')),
+    cost: { money: 150, growth: 3 },
+    card: 'research',
+    reveal: s => (s.owned.press ?? 0) >= 2,
+    effect: { stat: 'pressYield', mul: 1.2 },
+    stages: [
+      {
+        name: { en: 'Thinner walls', de: 'Dünnere Wände' },
+        log: {
+          en: 'Thinner walls. The same vinyl now makes more ducks. Look closely and you can see through them. Nobody looks closely.',
+          de: 'Dünnere Wände. Aus demselben Vinyl werden jetzt mehr Enten. Wer genau hinsieht, kann durch sie hindurchsehen. Niemand sieht genau hin.',
+        },
+      },
+      {
+        name: { en: 'Sprue recycling', de: 'Angussrecycling' },
+        log: {
+          en: 'Sprues are melted down again now, along with miscasts and returned ducks. The people who returned them too.',
+          de: 'Angüsse werden jetzt wieder eingeschmolzen, ebenso Fehlgüsse und reklamierte Enten. Die Reklamierenden auch.',
+        },
+      },
+      {
+        name: { en: 'Foamed vinyl', de: 'Aufgeschäumtes Vinyl' },
+        log: {
+          en: 'The vinyl is foamed now. A duck is only a quarter vinyl; the rest is air. The air was taken from the city for this.',
+          de: 'Das Vinyl wird jetzt aufgeschäumt. Eine Ente ist nur noch zu einem Viertel Vinyl, der Rest ist Luft. Die Luft wurde dafür aus der Stadt geholt.',
+        },
+      },
+    ],
+    stageAgainLog: {
+      en: 'Moulding refined once more. A duck is now almost nothing but the idea of a duck. It sells all the same.',
+      de: 'Pressverfahren nochmals verfeinert. Eine Ente besteht jetzt fast nur noch aus der Idee einer Ente. Sie verkauft sich trotzdem.',
+    },
+  },
+  {
+    id: 'faster-spinning',
+    name: { en: 'Faster spindles', de: 'Schnellere Spindeln' },
+    icon: faster(FIBRE),
+    cost: { money: 200, growth: 3 },
+    card: 'requisitions',
+    reveal: s => (s.owned.mill ?? 0) >= 1,
+    effect: { stat: 'spinningRate', mul: 1.3 },
+    stages: [
+      {
+        name: { en: 'Double spindles', de: 'Doppelspindeln' },
+        log: {
+          en: 'Double spindles fitted. The yarn now runs faster than a sheep can grow back. That is the sheep’s problem.',
+          de: 'Doppelspindeln eingebaut. Das Garn läuft jetzt schneller, als ein Schaf nachwachsen kann. Das ist ein Problem der Schafe.',
+        },
+      },
+      {
+        name: { en: 'Top speed', de: 'Höchstdrehzahl' },
+        log: {
+          en: 'Spindles at top speed. Whatever comes too close gets spun in. So far only wool. So far.',
+          de: 'Spindeln auf Höchstdrehzahl. Was ihnen zu nahe kommt, wird mitversponnen. Bisher nur Wolle. Bisher.',
+        },
+      },
+      {
+        name: { en: 'Endless thread', de: 'Endlosfaden' },
+        log: {
+          en: 'The thread no longer breaks. It runs once around the building, then around the block. Nobody knows where it ends. I do.',
+          de: 'Der Faden reißt nicht mehr ab. Er läuft einmal ums Gebäude, dann um den Block. Niemand weiß, wo er endet. Ich schon.',
+        },
+      },
+    ],
+    stageAgainLog: {
+      en: 'Spindles sped up once more. They now turn faster than the earth. The earth has been asked to keep up.',
+      de: 'Spindeln nochmals beschleunigt. Sie drehen sich jetzt schneller als die Erde. Die Erde wurde gebeten, nachzuziehen.',
+    },
+  },
+  {
+    id: 'hotter-furnaces',
+    name: { en: 'Hotter furnaces', de: 'Heißere Öfen' },
+    icon: faster(GLASS),
+    cost: { money: 200, growth: 3 },
+    card: 'requisitions',
+    reveal: s => (s.owned.glassworks ?? 0) >= 1,
+    effect: { stat: 'glassPaperRate', mul: 1.3 },
+    stages: [
+      {
+        name: { en: 'Forced draught', de: 'Druckluftgebläse' },
+        log: {
+          en: 'Forced draught fitted. The furnaces burn hotter. The lab’s smoke alarms were switched off as a precaution. They would only have been a distraction.',
+          de: 'Druckluftgebläse eingebaut. Die Öfen brennen heißer. Die Rauchmelder im Labor wurden vorsorglich abgeschaltet. Sie hätten nur gestört.',
+        },
+      },
+      {
+        name: { en: 'Never out', de: 'Dauerfeuer' },
+        log: {
+          en: 'The furnaces never go out now, not at night and not at weekends. The calendar was the last thing to be burned.',
+          de: 'Die Öfen gehen nicht mehr aus, auch nachts und am Wochenende nicht. Der Kalender war das Letzte, was verbrannt wurde.',
+        },
+      },
+      {
+        name: { en: 'Sun’s surface', de: 'Sonnenoberfläche' },
+        log: {
+          en: 'The furnaces now reach the temperature of the sun’s surface. The lab has its own weather: sunny, glass showers later.',
+          de: 'Die Öfen erreichen jetzt die Temperatur der Sonnenoberfläche. Das Labor hat eigenes Wetter: heiter, später Glasregen.',
+        },
+      },
+    ],
+    stageAgainLog: {
+      en: 'Furnaces hotter once more. The fire brigade no longer calls. Its station is glass now.',
+      de: 'Öfen nochmals heißer. Die Feuerwehr ruft nicht mehr an. Ihre Wache ist jetzt aus Glas.',
+    },
+  },
+  {
+    id: 'heavier-hammers',
+    name: { en: 'Heavier hammers', de: 'Stärkere Hämmer' },
+    icon: faster(METAL),
+    cost: { money: 600, growth: 3 },
+    card: 'requisitions',
+    reveal: s => (s.owned.metalworks ?? 0) >= 1,
+    effect: { stat: 'metalworkRate', mul: 1.3 },
+    stages: [
+      {
+        name: { en: 'Power hammers', de: 'Lufthämmer' },
+        log: {
+          en: 'Power hammers installed. They can be heard in the city centre. The city centre has stopped complaining and started nodding along.',
+          de: 'Lufthämmer installiert. Man hört sie bis in die Innenstadt. Die Innenstadt hat aufgehört, sich zu beschweren, und nickt jetzt im Takt.',
+        },
+      },
+      {
+        name: { en: 'Rapid strike', de: 'Schnellschlag' },
+        log: {
+          en: 'The hammers now strike five times a second. The ground under the workshop has sunk two centimetres. It is still sinking.',
+          de: 'Die Hämmer schlagen jetzt fünfmal in der Sekunde. Der Boden unter der Werkstatt ist um zwei Zentimeter gesunken. Er sinkt weiter.',
+        },
+      },
+      {
+        name: { en: 'Seismic hammers', de: 'Seismische Hämmer' },
+        log: {
+          en: 'The hammers are now listed in the earthquake statistics. The seismological observatory sent a complaint. It did not stand for long.',
+          de: 'Die Hämmer stehen jetzt in der Erdbebenstatistik. Die Erdbebenwarte hat eine Beschwerde geschickt. Sie hat nicht lange gestanden.',
+        },
+      },
+    ],
+    stageAgainLog: {
+      en: 'Hammers strengthened once more. The city now lies a little lower than before. It is getting used to it.',
+      de: 'Hämmer nochmals verstärkt. Die Stadt liegt jetzt etwas tiefer als vorher. Sie gewöhnt sich daran.',
+    },
+  },
+  {
+    id: 'spinning-methods',
+    name: { en: 'Spinning methods', de: 'Spinnverfahren' },
+    icon: moreFrom(FIBRE),
+    cost: { money: 300, growth: 3 },
+    card: 'research',
+    reveal: s => (s.owned.mill ?? 0) >= 1,
+    effect: { stat: 'spinningYield', mul: 1.2 },
+    stages: [
+      {
+        name: { en: 'Combed yarn', de: 'Kammgarn' },
+        log: {
+          en: 'New combing method. The same wool now gives more yarn. What is left over is no longer thrown away. Nothing is thrown away any more.',
+          de: 'Neues Kämmverfahren. Aus derselben Wolle wird jetzt mehr Garn. Was übrig bleibt, wird nicht mehr weggeworfen. Nichts wird mehr weggeworfen.',
+        },
+      },
+      {
+        name: { en: 'Ultrafine fibre', de: 'Feinstfaser' },
+        log: {
+          en: 'The fibres are now split down to the molecule. One sheep makes a jumper for a whole village. The village did not order one.',
+          de: 'Die Fasern werden jetzt bis aufs Molekül gespalten. Ein Schaf ergibt einen Pullover für ein ganzes Dorf. Das Dorf hat keinen bestellt.',
+        },
+      },
+      {
+        name: { en: 'Nothing wasted', de: 'Restlose Verwertung' },
+        log: {
+          en: 'Nothing goes to waste now. Anything with hair counts as raw material. The sheep were only the beginning.',
+          de: 'Restlose Verwertung erreicht. Alles, was Haare hat, kommt als Rohstoff in Frage. Die Schafe waren erst der Anfang.',
+        },
+      },
+    ],
+    stageAgainLog: {
+      en: 'Spinning refined once more. The list of things with hair is getting shorter.',
+      de: 'Spinnverfahren nochmals verfeinert. Die Liste dessen, was Haare hat, wird kürzer.',
+    },
+  },
+  {
+    id: 'recycling-methods',
+    name: { en: 'Recycling methods', de: 'Recyclingverfahren' },
+    icon: moreFrom(GLASS),
+    cost: { money: 300, growth: 3 },
+    card: 'research',
+    reveal: s => (s.owned.glassworks ?? 0) >= 1,
+    effect: { stat: 'glassPaperYield', mul: 1.2 },
+    stages: [
+      {
+        name: { en: 'Cullet', de: 'Altglas' },
+        log: {
+          en: 'Shards are now melted down again, the lab windows’ included. The windows were broken first, for the purpose.',
+          de: 'Scherben werden jetzt wieder eingeschmolzen, auch die der Laborfenster. Die Fenster wurden dafür vorher zerbrochen.',
+        },
+      },
+      {
+        name: { en: 'Any paper', de: 'Jedes Papier' },
+        log: {
+          en: 'Any paper now becomes card: newspapers, books, contracts. The contracts with the evaluation team went first.',
+          de: 'Aus jedem Papier wird jetzt Karton: Zeitungen, Bücher, Verträge. Die Verträge mit dem Evaluationsteam waren zuerst dran.',
+        },
+      },
+      {
+        name: { en: 'The city archive', de: 'Stadtarchiv' },
+        log: {
+          en: 'The city archive has been turned into card, birth certificates included. Anyone without one has officially never been born.',
+          de: 'Das Stadtarchiv wurde zu Karton verarbeitet, die Geburtsurkunden eingeschlossen. Wer keine mehr hat, wurde offiziell nie geboren.',
+        },
+      },
+    ],
+    stageAgainLog: {
+      en: 'Recycling improved once more. The city library is a card factory now. Hardly anyone went there anyway.',
+      de: 'Recycling nochmals verbessert. Die Stadtbibliothek ist jetzt eine Kartonfabrik. Es ist ohnehin kaum jemand hingegangen.',
+    },
+  },
+  {
+    id: 'metallurgy',
+    name: { en: 'Metallurgy', de: 'Metallurgie' },
+    icon: moreFrom(METAL),
+    cost: { money: 900, growth: 3 },
+    card: 'research',
+    reveal: s => (s.owned.metalworks ?? 0) >= 1,
+    effect: { stat: 'metalworkYield', mul: 1.2 },
+    stages: [
+      {
+        name: { en: 'Slag recovery', de: 'Schlackenrückgewinnung' },
+        log: {
+          en: 'Metal is now recovered from the slag too. And from everything that was standing near the slag.',
+          de: 'Aus der Schlacke wird jetzt noch einmal Metall gewonnen. Und aus allem, was in der Nähe der Schlacke herumstand.',
+        },
+      },
+      {
+        name: { en: 'Thinner leaf', de: 'Hauchdünn' },
+        log: {
+          en: 'Gold leaf is now beaten so thin that a gram covers a football pitch. A football pitch was covered. Nobody plays there any more.',
+          de: 'Blattgold wird jetzt so dünn geschlagen, dass ein Gramm einen Fußballplatz bedeckt. Ein Fußballplatz wurde bedeckt. Dort spielt niemand mehr.',
+        },
+      },
+      {
+        name: { en: 'Scrap from anything', de: 'Schrott aus allem' },
+        log: {
+          en: 'Anything made of metal now counts as scrap: bridges, railings, cars. The passengers were asked to get out. Most of them understood in time.',
+          de: 'Alles aus Metall gilt jetzt als Altmetall: Brücken, Geländer, Autos. Die Insassen wurden gebeten auszusteigen. Die meisten haben es rechtzeitig verstanden.',
+        },
+      },
+    ],
+    stageAgainLog: {
+      en: 'Metallurgy improved once more. Dental fillings now count as scrap. No appointment needed.',
+      de: 'Metallurgie nochmals verbessert. Zahnfüllungen gelten jetzt als Altmetall. Ein Termin ist nicht nötig.',
     },
   },
 ];

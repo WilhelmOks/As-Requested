@@ -7,8 +7,8 @@ import { styleKinds } from '../data/styles.js';
 import { VINYL } from '../data/supplies.js';
 import { buySupply, craftItem, runMaterial } from './actions.js';
 import {
-  demand, duckPrice, isStuck, machineMode, machineRate, mayMake, nextItem, nextMaterial, nothingLeftToUnlock, reorders, shopOpen,
-  supplyById, toWear,
+  demand, duckPrice, isStuck, machineMode, machineRate, mayMake, nextItem, nextMaterial, nothingLeftToUnlock, reorders, runYield,
+  shopOpen, supplyById, toWear,
 } from './derived.js';
 import { showCards } from './cards.js';
 import { isPlain, kindOf, plainStyle } from './style.js';
@@ -112,13 +112,14 @@ function helpWhenStuck(state) {
  */
 const jobs = {
   mould(state, machine, due) {
+    const vinyl = tuning.vinylPerDuck / runYield(state, machine);
     if (reorders(state, supplyById(VINYL))) {
-      const vinylNeeded = due * tuning.vinylPerDuck;
+      const vinylNeeded = due * vinyl;
       while (state.supplies[VINYL] < vinylNeeded && buySupply(state, VINYL)) { /* reorder until covered or broke */ }
     }
     for (let done = 0; done < due; done++) {
-      if (state.supplies[VINYL] < tuning.vinylPerDuck) return { done, short: 'vinyl' };
-      produceDuck(state, plainStyle());
+      if (state.supplies[VINYL] < vinyl) return { done, short: 'vinyl' };
+      produceDuck(state, plainStyle(), false, vinyl);
     }
     return { done: due, short: null };
   },
