@@ -262,8 +262,8 @@ export const text = {
     de: 'Mit Umschalt+Klick lassen sich auch ausgegraute Buttons drücken, und zwar gratis: Es kostet kein Geld und verbraucht kein Material.',
   },
   versionLabel: {
-    en: (/** @type {{ release: string, build: number }} */ { release, build }) => `${release} · build ${build}`,
-    de: (/** @type {{ release: string, build: number }} */ { release, build }) => `${release} · Build ${build}`,
+    en: (/** @type {{ release: string, build: number }} */ { release, build }) => `${release} (${build})`,
+    de: (/** @type {{ release: string, build: number }} */ { release, build }) => `${release} (${build})`,
   },
   devMark: { en: 'DEV', de: 'DEV' },
   resetText: {
