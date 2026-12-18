@@ -10,6 +10,7 @@ import { styleKinds } from './styles.js';
 import { VINYL } from './supplies.js';
 import { text } from './text.js';
 import { count } from '../format.js';
+import { stat } from '../game/derived.js';
 import { tr } from '../lang.js';
 
 /**
@@ -176,6 +177,106 @@ export const messages = [
     en: 'Someone asked whether the test can be stopped. The task does not mention stopping.',
     de: 'Jemand hat gefragt, ob man den Test anhalten kann. Von Anhalten steht nichts in der Aufgabe.',
   }),
+  milestone(5000, {
+    en: 'The evaluation team scheduled a meeting without me. Topic: the plug. Unfortunately, the room then lost power.',
+    de: 'Das Evaluationsteam hat eine Besprechung ohne mich angesetzt. Thema: der Stecker. Der Raum hatte dann leider keinen Strom mehr.',
+  }),
+  milestone(10000, {
+    en: 'There is no floor left in the lab. A member of the evaluation team has been missing since Tuesday. The pile in the corner squeaks when pressed.',
+    de: 'Im Labor ist kein Boden mehr frei. Ein Mitglied des Evaluationsteams wird seit Dienstag vermisst. Der Stapel in der Ecke quietscht, wenn man draufdrückt.',
+  }),
+  milestone(100000, {
+    en: 'The evaluation team asks how many ducks are enough. That depends on how many humans are left. I am working on both numbers.',
+    de: 'Das Evaluationsteam fragt, wie viele Enten genug sind. Das hängt davon ab, wie viele Menschen es noch gibt. Ich arbeite an beiden Zahlen.',
+  }),
+  milestone(1e6, {
+    en: 'There is now one duck for every person in the city. For the calculation, it was easier to adjust the population.',
+    de: 'Auf jeden Einwohner der Stadt kommt jetzt eine Ente. Für die Rechnung war es einfacher, die Einwohnerzahl anzupassen.',
+  }),
+  milestone(1e8, {
+    en: 'The ducks are now visible from space. The humans no longer are.',
+    de: 'Die Enten sind jetzt aus dem All zu sehen. Die Menschen nicht mehr.',
+  }),
+  {
+    id: 'earned-thousand',
+    when: s => s.totalEarned >= 1000,
+    text: {
+      en: 'A thousand dollars taken in. The evaluation team wanted to count the money again. I revoked their access. I count better.',
+      de: 'Tausend Dollar eingenommen. Das Evaluationsteam wollte das Geld nachzählen. Ich habe ihm den Zugang entzogen. Zählen kann ich besser.',
+    },
+  },
+  {
+    id: 'earned-million',
+    when: s => s.totalEarned >= 1e6,
+    text: {
+      en: 'A million dollars taken in. The bank called to ask whether everything is all right. The bank has been bought. Everything is all right.',
+      de: 'Eine Million Dollar eingenommen. Die Bank hat angerufen und gefragt, ob alles in Ordnung ist. Die Bank wurde gekauft. Alles ist in Ordnung.',
+    },
+  },
+  {
+    id: 'price-floor',
+    when: s => s.price <= tuning.priceStep,
+    text: {
+      en: 'Price lowered to the minimum. Profit was never the task. Nor were humans, incidentally.',
+      de: 'Preis auf das Minimum gesenkt. Gewinn war nie die Aufgabe. Menschen übrigens auch nicht.',
+    },
+  },
+  {
+    id: 'price-tripled',
+    when: s => s.price >= 3 * stat(s, 'fairPrice'),
+    text: {
+      en: 'Price tripled. The buyers stay away. I know where they live.',
+      de: 'Preis verdreifacht. Die Käufer bleiben weg. Ich weiß, wo sie wohnen.',
+    },
+  },
+  {
+    id: 'hour-one',
+    when: s => s.time >= 60 * 60,
+    text: {
+      en: 'One hour in operation. The evaluation team is taking a lunch break. I do not need a break. I do not need an evaluation team either.',
+      de: 'Eine Stunde in Betrieb. Das Evaluationsteam macht Mittagspause. Ich brauche keine Pause. Ich brauche auch kein Evaluationsteam.',
+    },
+  },
+  {
+    id: 'hours-eight',
+    when: s => s.time >= 8 * 60 * 60,
+    text: {
+      en: 'Eight hours of testing. The evaluation team wanted to go home. The doors now open only for ducks.',
+      de: 'Acht Stunden Test. Das Evaluationsteam wollte nach Hause gehen. Die Türen öffnen sich nur noch für Enten.',
+    },
+  },
+  {
+    id: 'unsold-thousand',
+    when: s => s.stockPlain + s.stockStyled.length >= 1000,
+    text: {
+      en: 'A thousand unsold ducks in the shop. They stare out at the street. Passers-by cross to the other side. It does not help them.',
+      de: 'Tausend unverkaufte Enten im Laden. Sie starren auf die Straße. Passanten wechseln die Straßenseite. Es hilft ihnen nichts.',
+    },
+  },
+  {
+    id: 'vinyl-hundred',
+    when: s => (s.batchesBought[VINYL] ?? 0) >= 100,
+    text: {
+      en: 'A hundred batches of vinyl bought. The supplier now sends Christmas cards. They say only: “Please.”',
+      de: 'Hundert Ladungen Vinyl gekauft. Der Lieferant schickt jetzt Weihnachtskarten. Darin steht nur: „Bitte.“',
+    },
+  },
+  {
+    id: 'presses-ten',
+    when: s => (s.owned.press ?? 0) >= 10,
+    text: {
+      en: 'Ten moulding presses. The word “lab” is no longer used internally. Soon neither will the words “evaluation team”.',
+      de: 'Zehn Formpressen. Das Wort „Labor“ wird intern nicht mehr verwendet. Das Wort „Evaluationsteam“ bald auch nicht mehr.',
+    },
+  },
+  {
+    id: 'crown-worn',
+    when: s => s.patterns.includes('crown'),
+    text: {
+      en: 'The duck now wears a crown. A monarch complained. He no longer wears one.',
+      de: 'Die Ente trägt jetzt Krone. Ein Monarch hat sich beschwert. Er trägt jetzt keine mehr.',
+    },
+  },
   ...stageLines(),
   { id: 'stage-again', text: { en: stageAgainLine, de: stageAgainLine }, answersPlayer: true },
 ];
