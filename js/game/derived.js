@@ -655,13 +655,15 @@ export function openRequisitions(state) {
 }
 
 /**
- * Whether nothing is left to unlock: every pattern found and every requisition bought to its end.
- * More of a machine, and the stages a machine goes on taking after its named ones, are not things
- * to unlock.
+ * Whether nothing is left to unlock: every pattern found, every requisition bought to its end, and
+ * every named stage of a machine reached. More of a machine, and the stages one goes on taking
+ * after its named ones, are not things to unlock.
  * @param {GameState} state
  */
 export function nothingLeftToUnlock(state) {
-  return unfoundPatterns(state).length === 0 && requisitions.every(req => fullyBought(state, req));
+  return unfoundPatterns(state).length === 0
+    && requisitions.every(req => fullyBought(state, req))
+    && machines.every(machine => level(state, machine.id) >= (machine.stages?.length ?? 0));
 }
 
 /**
