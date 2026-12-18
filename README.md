@@ -24,7 +24,10 @@ then open <http://localhost:8000>. GitHub Pages serves the repository root as-is
 `.nojekyll` file stops Pages from running Jekyll over it).
 
 Every commit counts the build number in `js/data/version.js` up, through the hook in `.githooks/`.
-Switch it on once in each clone (a test fails until it is):
+The same hook notes in `tests/saved-ids.json` every name a save can hold that the game has gained,
+so that a test fails should one be renamed or removed later: a save holding it would load without
+complaint and lose what it held. `tools/saved-ids.mjs` says what to do then. Switch the hook on
+once in each clone (a test fails until it is):
 
 ```
 git config core.hooksPath .githooks
