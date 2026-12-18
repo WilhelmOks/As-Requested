@@ -23,6 +23,13 @@ python -m http.server 8000
 then open <http://localhost:8000>. GitHub Pages serves the repository root as-is (the
 `.nojekyll` file stops Pages from running Jekyll over it).
 
+Every commit counts the build number in `js/data/version.js` up, through the hook in `.githooks/`.
+Switch it on once in each clone (a test fails until it is):
+
+```
+git config core.hooksPath .githooks
+```
+
 ## Tests
 
 ```

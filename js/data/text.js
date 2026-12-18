@@ -261,7 +261,11 @@ export const text = {
     en: 'Shift+click presses greyed-out buttons too, for free: it costs no money and uses up no material.',
     de: 'Mit Umschalt+Klick lassen sich auch ausgegraute Buttons drücken, und zwar gratis: Es kostet kein Geld und verbraucht kein Material.',
   },
-  devBadge: { en: 'DEV', de: 'DEV' },
+  versionLabel: {
+    en: (/** @type {{ release: string, build: number }} */ { release, build }) => `${release} · build ${build}`,
+    de: (/** @type {{ release: string, build: number }} */ { release, build }) => `${release} · Build ${build}`,
+  },
+  devMark: { en: 'DEV', de: 'DEV' },
   resetText: {
     en: 'Erases all progress in this browser and starts the test again from nothing.',
     de: 'Löscht den gesamten Fortschritt in diesem Browser und beginnt den Test von vorn.',

@@ -1093,21 +1093,19 @@ button, label, input { touch-action: manipulation; }
 .toggle { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-2); cursor: pointer; }
 .toggle input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--ink); cursor: pointer; }
 
-/* Above everything else on the page while developer mode is on. */
-/* A quiet mark in the masthead's top corner that developer mode is on, taking no room of its own. */
-.dev-badge {
+/* The version that runs, and whether developer mode is on: quiet, in the masthead's top corner,
+   taking no room of its own. */
+.version-label {
   position: absolute;
   top: 6px;
   left: calc(24px + env(safe-area-inset-left));
   font-size: 10px;
-  font-weight: 800;
-  letter-spacing: .12em;
-  color: var(--alarm);
-  opacity: .6;
+  font-weight: 600;
+  letter-spacing: .06em;
+  color: #A9ACB4;
+  opacity: .7;
   pointer-events: none;
 }
-
-.dev-badge[hidden] { display: none; }
 
 .settings-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .quiet { border: 1.5px solid var(--line); background: none; color: var(--ink); }

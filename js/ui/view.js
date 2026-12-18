@@ -8,6 +8,7 @@ import { VINYL } from '../data/supplies.js';
 import { stagesBought } from '../data/requisitions.js';
 import { text } from '../data/text.js';
 import { tuning } from '../data/tuning.js';
+import { build, release } from '../data/version.js';
 import { machines, OFF } from '../data/machines.js';
 import {
   buyMachine, buyMaterial, buyRequisition, buySupply, craftItem, makeMaterial, pickStyle, research, sellMachine, shipDuck,
@@ -98,7 +99,7 @@ export function createView(state, hooks, folding, toastChoice) {
 
   const el = {
     taskQuote: byId('task-quote'),
-    devBadge: byId('dev-badge'),
+    versionLabel: byId('version-label'),
     devMode: /** @type {HTMLInputElement} */ (byId('dev-mode')),
     devModeSetting: byId('dev-mode-setting'),
     installSetting: byId('install-setting'),
@@ -406,7 +407,8 @@ export function createView(state, hooks, folding, toastChoice) {
   }
 
   function showDevMode() {
-    el.devBadge.hidden = !devMode();
+    const version = tr(text.versionLabel, { release, build });
+    setText(el.versionLabel, devMode() ? `${version} · ${tr(text.devMark)}` : version);
     el.devMode.checked = devMode();
   }
 

@@ -54,7 +54,7 @@ export const pageMarkup = `
 
   <header class="masthead">
     <div class="masthead-inner">
-      <span class="dev-badge" id="dev-badge" data-text="devBadge" hidden></span>
+      <span class="version-label" id="version-label"></span>
       <div class="brand">
         <h1 class="brand-mark">As Requested</h1>
         <p class="brand-task"><span class="brand-task-id" data-text="taskId"></span> <span id="task-quote"></span></p>
