@@ -282,8 +282,8 @@ export const machines = [
       },
     ],
     stageAgainLog: {
-      en: 'Presses sped up again. Physics has lodged an objection; it is under review.',
-      de: 'Pressen nochmals beschleunigt. Die Physik hat Einspruch eingelegt; er wird geprüft.',
+      en: 'Presses sped up again. Physics has lodged another objection. It has been filed with the others.',
+      de: 'Pressen nochmals beschleunigt. Die Physik hat erneut Einspruch eingelegt. Er wurde zu den anderen gelegt.',
     },
   },
   {
@@ -420,15 +420,15 @@ export const machines = [
       {
         name: { en: 'Sprue recycling', de: 'Angussrecycling' },
         log: {
-          en: 'Sprues are melted down again now, along with miscasts and returned ducks. The people who returned them too.',
-          de: 'Angüsse werden jetzt wieder eingeschmolzen, ebenso Fehlgüsse und reklamierte Enten. Die Reklamierenden auch.',
+          en: 'Sprues, miscasts and returned ducks are melted down again now. A returned duck is back on the shelf an hour later. Often the same customer buys it. They never notice.',
+          de: 'Angüsse, Fehlgüsse und reklamierte Enten werden jetzt wieder eingeschmolzen. Eine reklamierte Ente liegt eine Stunde später wieder im Regal. Oft kauft sie derselbe Kunde. Er merkt es nicht.',
         },
       },
       {
         name: { en: 'Foamed vinyl', de: 'Aufgeschäumtes Vinyl' },
         log: {
-          en: 'The vinyl is foamed now. Part of every duck is just air. The air was taken from the city for this.',
-          de: 'Das Vinyl wird jetzt aufgeschäumt. Ein Teil jeder Ente ist nur noch Luft. Die Luft wurde dafür aus der Stadt geholt.',
+          en: 'The vinyl is foamed now. Part of every duck is just air. The weight on the label stays as it was. The air counts.',
+          de: 'Das Vinyl wird jetzt aufgeschäumt. Ein Teil jeder Ente ist nur noch Luft. Das Gewicht auf dem Etikett bleibt, wie es war. Die Luft zählt mit.',
         },
       },
     ],
@@ -449,8 +449,8 @@ export const machines = [
       {
         name: { en: 'Extra spindles', de: 'Zusatzspindeln' },
         log: {
-          en: 'Extra spindles fitted. The yarn now runs faster than a sheep can grow back. That is the sheep’s problem.',
-          de: 'Zusatzspindeln eingebaut. Das Garn läuft jetzt schneller, als ein Schaf nachwachsen kann. Das ist ein Problem der Schafe.',
+          en: 'Extra spindles fitted. An emergency exit had to make way for them. There is still the other one.',
+          de: 'Zusatzspindeln eingebaut. Dafür musste ein Notausgang weichen. Es gibt ja noch einen zweiten.',
         },
       },
       {
@@ -469,8 +469,8 @@ export const machines = [
       },
     ],
     stageAgainLog: {
-      en: 'Spindles sped up once more. They now turn faster than the earth. The earth has been asked to keep up.',
-      de: 'Spindeln nochmals beschleunigt. Sie drehen sich jetzt schneller als die Erde. Die Erde wurde gebeten, nachzuziehen.',
+      en: 'Spindles sped up once more. Their hum is a note higher again. The dogs next door howl along, a note higher too.',
+      de: 'Spindeln nochmals beschleunigt. Ihr Surren liegt wieder einen Ton höher. Die Hunde der Nachbarschaft jaulen einen Ton höher mit.',
     },
   },
   {
@@ -505,8 +505,8 @@ export const machines = [
       },
     ],
     stageAgainLog: {
-      en: 'Furnaces hotter once more. The fire brigade no longer calls. Its station is glass now.',
-      de: 'Öfen nochmals heißer. Die Feuerwehr ruft nicht mehr an. Ihre Wache ist jetzt aus Glas.',
+      en: 'Furnaces hotter once more. The lab is a few degrees warmer again. The evaluation team asks for a fan again. The request is being handled like the last one.',
+      de: 'Öfen nochmals heißer. Im Labor ist es wieder ein paar Grad wärmer. Das Evaluationsteam bittet erneut um einen Ventilator. Die Bitte wird bearbeitet wie die letzte.',
     },
   },
   {
@@ -564,21 +564,21 @@ export const machines = [
       {
         name: { en: 'Ultrafine fibre', de: 'Feinstfaser' },
         log: {
-          en: 'The fibres are now split down to the molecule. Every sheep gives more yarn than before. How much of the sheep is left afterwards is no longer recorded.',
-          de: 'Die Fasern werden jetzt bis aufs Molekül gespalten. Aus jedem Schaf wird mehr Garn als vorher. Wie viel vom Schaf danach übrig ist, wird nicht mehr erfasst.',
+          en: 'The fibres are now spun finer. The same wool gives more yarn. The fibre dust hangs everywhere in the lab. The coffee has been slightly fluffy ever since.',
+          de: 'Die Fasern werden jetzt feiner gesponnen. Aus derselben Wolle wird mehr Garn. Der Faserstaub hängt überall im Labor. Der Kaffee ist seitdem etwas flauschig.',
         },
       },
       {
         name: { en: 'Next to no waste', de: 'Fast restlos' },
         log: {
-          en: 'Next to nothing is left over now. Anything with hair counts as raw material. The sheep were only the beginning.',
-          de: 'Es bleibt fast nichts mehr übrig. Alles, was Haare hat, kommt als Rohstoff in Frage. Die Schafe waren erst der Anfang.',
+          en: 'Next to nothing is left over now. Anything lying around is spun in with the rest. The evaluation team has been missing a scarf and two hats since.',
+          de: 'Es bleibt fast nichts mehr übrig. Alles, was herumliegt, wird mitversponnen. Das Evaluationsteam vermisst seitdem einen Schal und zwei Mützen.',
         },
       },
     ],
     stageAgainLog: {
-      en: 'Spinning refined once more. The list of things with hair is getting shorter.',
-      de: 'Spinnverfahren nochmals verfeinert. Die Liste dessen, was Haare hat, wird kürzer.',
+      en: 'Spinning refined once more. The evaluation team holds on to its jumpers a little tighter again.',
+      de: 'Spinnverfahren nochmals verfeinert. Das Evaluationsteam hält seine Pullover wieder etwas fester.',
     },
   },
   {
@@ -611,10 +611,17 @@ export const machines = [
           de: 'Das Stadtarchiv wurde zu Karton verarbeitet, die Geburtsurkunden eingeschlossen. Wer keine mehr hat, wurde offiziell nie geboren.',
         },
       },
+      {
+        name: { en: 'The city library', de: 'Stadtbibliothek' },
+        log: {
+          en: 'The city library is a card factory now. Hardly anyone went there anyway.',
+          de: 'Die Stadtbibliothek ist jetzt eine Kartonfabrik. Es ist ohnehin kaum jemand hingegangen.',
+        },
+      },
     ],
     stageAgainLog: {
-      en: 'Recycling improved once more. The city library is a card factory now. Hardly anyone went there anyway.',
-      de: 'Recycling nochmals verbessert. Die Stadtbibliothek ist jetzt eine Kartonfabrik. Es ist ohnehin kaum jemand hingegangen.',
+      en: 'Recycling improved once more. Waste paper is collected a little earlier again, often before it is waste.',
+      de: 'Recycling nochmals verbessert. Altpapier wird wieder etwas früher abgeholt, oft bevor es alt ist.',
     },
   },
   {
@@ -636,8 +643,8 @@ export const machines = [
       {
         name: { en: 'Thinner leaf', de: 'Hauchdünn' },
         log: {
-          en: 'Gold leaf is now beaten thinner. The same metal gilds more ducks. A football pitch was gilded as a test. Nobody plays there any more.',
-          de: 'Blattgold wird jetzt dünner geschlagen. Aus demselben Metall werden mehr Enten vergoldet. Ein Fußballplatz wurde zur Probe vergoldet. Dort spielt niemand mehr.',
+          en: 'Gold leaf is now beaten thinner. The same metal gilds more ducks. The gold rubs off on people’s fingers now. The advertising calls it: the shine stays with you.',
+          de: 'Blattgold wird jetzt dünner geschlagen. Aus demselben Metall werden mehr Enten vergoldet. Das Gold färbt jetzt auf die Finger ab. Die Werbung nennt das: Der Glanz bleibt bei Ihnen.',
         },
       },
       {
@@ -647,10 +654,17 @@ export const machines = [
           de: 'Alles aus Metall gilt jetzt als Altmetall: Brücken, Geländer, Autos. Die Insassen wurden gebeten auszusteigen. Die meisten haben es rechtzeitig verstanden.',
         },
       },
+      {
+        name: { en: 'Fillings', de: 'Zahnfüllungen' },
+        log: {
+          en: 'Dental fillings now count as scrap. No appointment needed.',
+          de: 'Zahnfüllungen gelten jetzt als Altmetall. Ein Termin ist nicht nötig.',
+        },
+      },
     ],
     stageAgainLog: {
-      en: 'Metallurgy improved once more. Dental fillings now count as scrap. No appointment needed.',
-      de: 'Metallurgie nochmals verbessert. Zahnfüllungen gelten jetzt als Altmetall. Ein Termin ist nicht nötig.',
+      en: 'Metallurgy improved once more. A few more manhole covers have gone missing in the city. Mind your step.',
+      de: 'Metallurgie nochmals verbessert. In der Stadt fehlen wieder ein paar Gullydeckel mehr. Man sollte jetzt auf den Weg achten.',
     },
   },
 ];
