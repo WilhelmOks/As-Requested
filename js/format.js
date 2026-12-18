@@ -3,7 +3,7 @@
 
 import { locale } from './lang.js';
 
-/** From here up, counts and money are written short: "1.23 million", "1,23 Mio. $". */
+/** From here up, counts and money are written short: "1.23M", "1,23 Mio.", "1,23 Mio. $". */
 const COMPACT_FROM = 1e6;
 
 /** @type {Map<string, ReturnType<typeof makeFormats>>} */
@@ -15,7 +15,7 @@ function makeFormats(loc) {
   return {
     whole: new Intl.NumberFormat(loc, { maximumFractionDigits: 0 }),
     upToTwoPlaces: new Intl.NumberFormat(loc, { maximumFractionDigits: 2 }),
-    compact: new Intl.NumberFormat(loc, { notation: 'compact', compactDisplay: 'long', maximumFractionDigits: 2 }),
+    compact: new Intl.NumberFormat(loc, { notation: 'compact', maximumFractionDigits: 2 }),
     cents: new Intl.NumberFormat(loc, { ...dollars, minimumFractionDigits: 2, maximumFractionDigits: 2 }),
     wholeDollars: new Intl.NumberFormat(loc, { ...dollars, maximumFractionDigits: 0 }),
     compactDollars: new Intl.NumberFormat(loc, { ...dollars, notation: 'compact', maximumFractionDigits: 2 }),
