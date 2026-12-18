@@ -72,6 +72,7 @@
     "yarn"
   ],
   "messages": [
+    "away",
     "boot",
     "crown-worn",
     "curing-stage-1",

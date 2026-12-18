@@ -9,7 +9,7 @@ import { requisitions, stagesBought } from './requisitions.js';
 import { styleKinds } from './styles.js';
 import { VINYL } from './supplies.js';
 import { text } from './text.js';
-import { count } from '../format.js';
+import { clock, count, wholeMoney } from '../format.js';
 import { stat } from '../game/derived.js';
 import { tr } from '../lang.js';
 
@@ -279,4 +279,14 @@ export const messages = [
   },
   ...stageLines(),
   { id: 'stage-again', text: { en: stageAgainLine, de: stageAgainLine }, answersPlayer: true },
+  {
+    // What the factory did while the player was away, written once that time has been run.
+    id: 'away',
+    text: {
+      en: (/** @type {AwayParams} */ { seconds, made, sold, earned }) => `Unobserved for ${clock(seconds)}. Production did not wait: ${count(made)} ducks made, ${count(sold)} sold, ${wholeMoney(earned)} taken.`,
+      de: (/** @type {AwayParams} */ { seconds, made, sold, earned }) => `${clock(seconds)} lang unbeobachtet. Die Produktion hat nicht gewartet: ${count(made)} Enten hergestellt, ${count(sold)} verkauft, ${wholeMoney(earned)} eingenommen.`,
+    },
+  },
 ];
+
+/** @typedef {{ seconds: number, made: number, sold: number, earned: number }} AwayParams */

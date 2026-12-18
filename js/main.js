@@ -7,6 +7,7 @@ import { advance } from './game/sim.js';
 import { hasBegun } from './game/derived.js';
 import { clearSave, loadGame, saveGame, UNREADABLE_KEY } from './game/save.js';
 import { addLog } from './game/log.js';
+import { logTimeAway, wentAway } from './game/away.js';
 import { pickLanguage, setLanguage, tr } from './lang.js';
 import { setDevMode } from './dev.js';
 import { createView } from './ui/view.js';
@@ -60,6 +61,14 @@ let owed = 0;
 // A clock put back since the save owes nothing.
 if (runsOffline && loaded.asOf !== null) owed = Math.max(0, (Date.now() - loaded.asOf) / 1000);
 
+/**
+ * What the game stood at when the player went away — closed it, or put it out of sight — until
+ * they are back and the time they were away has been run and summed up in the log; null while
+ * they are here.
+ * @type {import('./game/away.js').AwayStart | null}
+ */
+let away = owed > 0 ? wentAway(state) : null;
+
 listenForInstall();
 watchForNewVersion();
 
@@ -85,6 +94,7 @@ function begin() {
   last = performance.now();
   timer = window.setInterval(tick, tuning.tickSeconds * 1000);
   document.addEventListener('visibilitychange', saveWhenHidden);
+  document.addEventListener('visibilitychange', noteAway);
   window.addEventListener('pagehide', save);
 }
 
@@ -95,7 +105,12 @@ function tick() {
   owed += seconds;
   const run = Math.min(owed, tuning.catchUpSeconds);
   owed -= run;
-  view.update(advance(state, run));
+  const report = advance(state, run);
+  if (away && owed === 0 && document.visibilityState === 'visible') {
+    logTimeAway(state, away);
+    away = null;
+  }
+  view.update(report);
   view.catchingUp(owed);
   sinceSave += seconds;
   if (sinceSave >= tuning.autosaveSeconds) save();
@@ -103,6 +118,14 @@ function tick() {
 
 function saveWhenHidden() {
   if (document.visibilityState === 'hidden') save();
+}
+
+/**
+ * Notes the moment the player puts the game out of sight. Where they were away already — it was
+ * opened onto time still being caught up — the earlier moment stands.
+ */
+function noteAway() {
+  if (document.visibilityState === 'hidden' && !away) away = wentAway(state);
 }
 
 function save() {
@@ -179,6 +202,7 @@ function reset() {
   // Nothing may write the old game back on the way out.
   window.clearInterval(timer);
   document.removeEventListener('visibilitychange', saveWhenHidden);
+  document.removeEventListener('visibilitychange', noteAway);
   window.removeEventListener('pagehide', save);
   if (storage) clearSave(storage);
   location.reload();

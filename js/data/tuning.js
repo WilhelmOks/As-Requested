@@ -102,6 +102,13 @@ export const tuning = {
    */
   catchUpSeconds: 600,
 
+  /**
+   * Game seconds the player must have been away — the game closed or out of sight — for the log to
+   * sum up what was done meanwhile. A shorter absence passes without a line; lower brings one
+   * after briefer breaks.
+   */
+  awaySeconds: 300,
+
   /** System log entries kept (and saved). Older ones drop off the end. */
   logLength: 60,
 
