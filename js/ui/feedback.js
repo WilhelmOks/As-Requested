@@ -1,5 +1,5 @@
 // The feedback form: what the player writes, the screenshots they add and their save, sent to the
-// relay that files them as an issue (relay/feedback-worker.js).
+// relay that files them as an issue (relay/feedback.gs).
 
 import { feedbackKinds, relayUrl, screenshotMaxSide, screenshotQuality } from '../data/feedback.js';
 import { text } from '../data/text.js';
@@ -43,7 +43,9 @@ export function feedbackForm(state, signal) {
       const kind = /** @type {HTMLInputElement | null} */ (kinds.querySelector('input:checked'));
       const response = await fetch(relayUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        // Sent as plain text, the browser sends it straight away rather than asking the relay
+        // first whether it may, a question Apps Script cannot answer.
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           kind: kind?.value ?? feedbackKinds[0].id,
           text: words.value,
@@ -53,8 +55,10 @@ export function feedbackForm(state, signal) {
           save: saveText(state, Date.now()),
         }),
       });
-      const answer = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(answer.error ?? `HTTP ${response.status}`);
+      // The relay says in its answer whether the report was filed; anything else, such as a
+      // page about an error of the host's, means it was not.
+      const answer = await response.json().catch(() => null);
+      if (answer?.ok !== true) throw new Error(answer?.error ?? `the relay gave no answer (HTTP ${response.status})`);
       words.value = '';
       shots.value = '';
       say(tr(text.feedbackSent), 'is-done');

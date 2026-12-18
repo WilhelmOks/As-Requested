@@ -291,8 +291,8 @@ export const text = {
   feedbackName: { en: 'Your name (optional)', de: 'Dein Name (freiwillig)' },
   feedbackShots: { en: 'Screenshots (optional)', de: 'Screenshots (freiwillig)' },
   feedbackSaveNote: {
-    en: 'Your save is sent along, so that a bug can be played back.',
-    de: 'Dein Spielstand wird mitgeschickt, damit sich ein Fehler nachstellen lässt.',
+    en: 'Your save is sent along, so that a bug can be played back. Reports can be read by anyone, with the name, screenshots and save.',
+    de: 'Dein Spielstand wird mitgeschickt, damit sich ein Fehler nachstellen lässt. Meldungen sind öffentlich lesbar, samt Name, Screenshots und Spielstand.',
   },
   feedbackSend: { en: 'Send', de: 'Senden' },
   feedbackSending: { en: 'Sending…', de: 'Wird gesendet …' },

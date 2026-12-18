@@ -1,36 +1,49 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
 
-import worker from '../relay/feedback-worker.js';
 import { errorKind, feedbackKinds } from '../js/data/feedback.js';
 
-const env = { GITHUB_TOKEN: 'test-token', REPO: 'owner/feedback', ALLOWED_ORIGIN: 'https://owner.github.io' };
+const script = readFileSync(new URL('../relay/feedback.gs', import.meta.url), 'utf8');
 
 /**
- * Stands in for GitHub's API: answers as GitHub does, and records every call made to it.
- * @returns {{ calls: { method: string, url: string, payload: any }[] }}
+ * Runs the relay script as Apps Script would, with Google's services and GitHub's API stood in
+ * for: GitHub answers as it does, and every call made to it is recorded.
+ * @param {{ properties?: Record<string, string>, refuse?: string }} [options]  refuse: GitHub
+ *   turns every call down with this message
  */
-function fakeGitHub() {
+function relay({ properties = { GITHUB_TOKEN: 'test-token', REPO: 'owner/feedback' }, refuse } = {}) {
+  /** @type {{ method: string, url: string, payload: any }[]} */
   const calls = [];
-  globalThis.fetch = async (url, init) => {
-    const payload = JSON.parse(init.body);
-    calls.push({ method: init.method, url: String(url), payload });
-    if (init.method === 'PUT') {
-      const path = String(url).split('/contents/')[1];
-      return Response.json({ content: { html_url: `https://github.com/owner/feedback/blob/main/${path}` } }, { status: 201 });
-    }
-    return Response.json({ number: 7 }, { status: 201 });
-  };
-  return { calls };
-}
-
-/** @param {object} report @param {string} [origin] */
-function send(report, origin = env.ALLOWED_ORIGIN) {
-  return worker.fetch(new Request('https://relay.test/', {
-    method: 'POST',
-    headers: { Origin: origin, 'Content-Type': 'application/json' },
-    body: JSON.stringify(report),
-  }), env);
+  const context = vm.createContext({
+    PropertiesService: { getScriptProperties: () => ({ getProperty: key => properties[key] ?? null }) },
+    Utilities: {
+      getUuid: () => '12345678-aaaa-bbbb-cccc-dddddddddddd',
+      Charset: { UTF_8: 'utf8' },
+      base64Encode: (text, charset) => Buffer.from(text, charset).toString('base64'),
+    },
+    UrlFetchApp: {
+      fetch: (url, options) => {
+        calls.push({ method: options.method, url, payload: JSON.parse(options.payload) });
+        const reply = (status, body) => ({ getResponseCode: () => status, getContentText: () => JSON.stringify(body) });
+        if (refuse) return reply(401, { message: refuse });
+        if (options.method === 'put') {
+          const path = url.split('/contents/')[1];
+          return reply(201, { content: { html_url: `https://github.com/owner/feedback/blob/main/${path}` } });
+        }
+        return reply(201, { number: 7 });
+      },
+    },
+    ContentService: {
+      MimeType: { JSON: 'json' },
+      createTextOutput: content => ({ setMimeType: () => ({ content }) }),
+    },
+  });
+  vm.runInContext(script, context);
+  /** @param {object} report */
+  const send = report => JSON.parse(context.doPost({ postData: { contents: JSON.stringify(report) } }).content);
+  return { send, calls };
 }
 
 const report = {
@@ -38,23 +51,20 @@ const report = {
   text: 'The presses stop\nafter the second one is bought.',
   name: 'Kim',
   context: { Version: 'alpha (210)', Language: 'de' },
-  screenshots: [{ type: 'image/jpeg', data: btoa('picture') }],
+  screenshots: [{ type: 'image/jpeg', data: Buffer.from('picture').toString('base64') }],
   save: '{"format":3,"state":{}}',
 };
 
-test('a report becomes an issue under its label, linking its screenshot and save stored in the repository', async () => {
-  const { calls } = fakeGitHub();
-  const response = await send(report);
-  assert.equal(response.status, 201);
-  assert.deepEqual(await response.json(), { number: 7 });
-  assert.equal(response.headers.get('Access-Control-Allow-Origin'), env.ALLOWED_ORIGIN);
+test('a report becomes an issue under its label, linking its screenshot and save stored in the repository', () => {
+  const { send, calls } = relay();
+  assert.deepEqual(send(report), { ok: true, number: 7 });
 
-  const stored = calls.filter(call => call.method === 'PUT');
+  const stored = calls.filter(call => call.method === 'put');
   assert.equal(stored.length, 2, 'the screenshot and the save are stored');
   assert.ok(stored.every(call => call.url.startsWith('https://api.github.com/repos/owner/feedback/contents/reports/')));
-  assert.equal(atob(stored[1].payload.content), report.save);
+  assert.equal(Buffer.from(stored[1].payload.content, 'base64').toString('utf8'), report.save);
 
-  const issue = calls.find(call => call.method === 'POST');
+  const issue = calls.find(call => call.method === 'post');
   assert.equal(issue?.url, 'https://api.github.com/repos/owner/feedback/issues');
   assert.deepEqual(issue.payload.labels, ['bug']);
   assert.equal(issue.payload.title, 'The presses stop');
@@ -66,34 +76,34 @@ test('a report becomes an issue under its label, linking its screenshot and save
   assert.match(issue.payload.body, /— Kim/);
 });
 
-test('a save with letters outside ASCII is stored as the same text', async () => {
-  const { calls } = fakeGitHub();
+test('a save with letters outside ASCII is stored as the same text', () => {
+  const { send, calls } = relay();
   const save = '{"note":"Größe — ✓"}';
-  await send({ ...report, screenshots: [], save });
-  const stored = calls.find(call => call.method === 'PUT');
-  const bytes = Uint8Array.from(atob(stored.payload.content), c => c.charCodeAt(0));
-  assert.equal(new TextDecoder().decode(bytes), save);
+  send({ ...report, screenshots: [], save });
+  const stored = calls.find(call => call.method === 'put');
+  assert.equal(Buffer.from(stored.payload.content, 'base64').toString('utf8'), save);
 });
 
-test('a report of a kind the relay does not know, from elsewhere, or saying nothing is refused and files nothing', async () => {
-  const { calls } = fakeGitHub();
-  assert.equal((await send({ ...report, kind: 'praise' })).status, 400);
-  assert.equal((await send({ ...report, text: '  ' })).status, 400);
-  assert.equal((await send(report, 'https://elsewhere.test')).status, 403);
+test('a report of a kind the relay does not know, or saying nothing, is refused and files nothing', () => {
+  const { send, calls } = relay();
+  assert.equal(send({ ...report, kind: 'praise' }).ok, false);
+  assert.equal(send({ ...report, text: '  ' }).ok, false);
   assert.equal(calls.length, 0);
 });
 
-test('every kind of report the game offers is one the relay files, errors included', async () => {
+test('every kind of report the game offers is one the relay files, errors included', () => {
   for (const kind of feedbackKinds) {
-    fakeGitHub();
-    assert.equal((await send({ ...report, kind: kind.id })).status, 201, `the relay refuses "${kind.id}"`);
+    assert.equal(relay().send({ ...report, kind: kind.id }).ok, true, `the relay refuses "${kind.id}"`);
   }
   assert.ok(feedbackKinds.some(kind => kind.id === errorKind), 'errors are reported as a kind the form offers');
 });
 
-test('GitHub refusing is passed back to the game in words', async () => {
-  globalThis.fetch = async () => Response.json({ message: 'Bad credentials' }, { status: 401 });
-  const response = await send(report);
-  assert.equal(response.status, 502);
-  assert.match((await response.json()).error, /Bad credentials/);
+test('GitHub refusing, or a setting missing, is passed back to the game in words', () => {
+  const refused = relay({ refuse: 'Bad credentials' }).send(report);
+  assert.equal(refused.ok, false);
+  assert.match(refused.error, /Bad credentials/);
+
+  const unset = relay({ properties: { REPO: 'owner/feedback' } }).send(report);
+  assert.equal(unset.ok, false);
+  assert.match(unset.error, /GITHUB_TOKEN/);
 });

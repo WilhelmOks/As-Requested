@@ -2,8 +2,8 @@
 // shrunk on the way.
 
 /**
- * Where reports are sent: the relay in relay/feedback-worker.js, at the address its host gives
- * it. Empty until the relay is set up (relay/README.md says how); sending then fails saying so.
+ * Where reports are sent: the relay in relay/feedback.gs, at the address Google gives it as a web
+ * app. Empty until the relay is set up (relay/README.md says how); sending then fails saying so.
  */
 export const relayUrl = '';
 
