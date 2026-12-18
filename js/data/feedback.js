@@ -5,7 +5,7 @@
  * Where reports are sent: the relay in relay/feedback.gs, at the address Google gives it as a web
  * app. Empty until the relay is set up (relay/README.md says how); sending then fails saying so.
  */
-export const relayUrl = '';
+export const relayUrl = 'https://script.google.com/macros/s/AKfycbyO_y3NYS2t7LNL0fIWtemRuNR-sPRih-MjDXIFqQRqC_PkZrvA8qMjwBI4AlK6NaQv/exec';
 
 /**
  * The kinds of report the form offers, first chosen to begin with. The relay files each under a
