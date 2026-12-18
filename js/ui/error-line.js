@@ -7,6 +7,12 @@ import { text } from '../data/text.js';
 import { tr } from '../lang.js';
 import { build, release } from '../data/version.js';
 
+/**
+ * Sent to the window when the player asks to report the error in sight; its detail is the line's
+ * text. The game's feedback form, where there is one, opens on it.
+ */
+export const REPORT_ERROR = 'as-requested:report-error';
+
 /** The line in sight, if any. @type {HTMLElement | null} */
 let line = null;
 
@@ -46,24 +52,39 @@ function show(words, bare) {
   if (line?.isConnected) return;
   let said;
   let closeLabel;
+  let reportLabel;
   try {
     said = words();
     closeLabel = tr(text.close);
+    reportLabel = tr(text.errorReport);
   } catch {
     said = `${bare} · ${release} (${build})`;
     closeLabel = '×';
+    reportLabel = null;
   }
   line = document.createElement('div');
   line.className = 'error-line';
   line.setAttribute('role', 'alert');
   const say = document.createElement('span');
   say.textContent = said;
+  line.append(say);
+  // Only a game that is running has a form to report it in.
+  if (reportLabel && document.getElementById('feedback')) {
+    const report = document.createElement('button');
+    report.type = 'button';
+    report.className = 'error-report';
+    report.textContent = reportLabel;
+    const detail = said;
+    report.addEventListener('click', () => window.dispatchEvent(new CustomEvent(REPORT_ERROR, { detail })));
+    line.append(report);
+  }
   const close = document.createElement('button');
   close.type = 'button';
+  close.className = 'error-close';
   close.textContent = '×';
   close.setAttribute('aria-label', closeLabel);
   close.addEventListener('click', () => line?.remove());
-  line.append(say, close);
+  line.append(close);
   document.body.append(line);
 }
 

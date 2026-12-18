@@ -202,6 +202,11 @@ export const pageMarkup = `
     </header>
     <div class="sheet-body" id="settings-main">
       <section class="setting">
+        <h3 data-text="feedbackTitle"></h3>
+        <p data-text="feedbackIntro"></p>
+        <button type="button" class="quiet" data-action="feedback" data-text="feedbackOpen"></button>
+      </section>
+      <section class="setting">
         <h3 data-text="language"></h3>
         <div class="languages" id="languages" role="group" data-label="language"></div>
       </section>
@@ -255,6 +260,31 @@ export const pageMarkup = `
         <button type="button" class="danger" data-action="reset" data-text="resetConfirm"></button>
       </div>
     </div>
+  </dialog>
+
+  <dialog class="sheet" id="feedback" aria-labelledby="feedback-title">
+    <header class="sheet-head">
+      <h2 id="feedback-title" data-text="feedbackTitle"></h2>
+      <button type="button" class="sheet-close" data-action="feedback-close" data-label="close">×</button>
+    </header>
+    <form class="sheet-body" id="feedback-form">
+      <div class="feedback-kinds" id="feedback-kinds" role="radiogroup" data-label="feedbackKind"></div>
+      <label class="feedback-field">
+        <span data-text="feedbackTextLabel"></span>
+        <textarea id="feedback-text" rows="6" required></textarea>
+      </label>
+      <label class="feedback-field">
+        <span data-text="feedbackName"></span>
+        <input type="text" id="feedback-name" autocomplete="name">
+      </label>
+      <label class="feedback-field">
+        <span data-text="feedbackShots"></span>
+        <input type="file" id="feedback-shots" accept="image/*" multiple>
+      </label>
+      <p class="feedback-note" data-text="feedbackSaveNote"></p>
+      <button type="submit" class="feedback-send" id="feedback-send" data-text="feedbackSend"></button>
+      <p class="feedback-status" id="feedback-status" role="status"></p>
+    </form>
   </dialog>
 
   <dialog class="sheet catch-up" id="catch-up" aria-labelledby="catch-up-title">

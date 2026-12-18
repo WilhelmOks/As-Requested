@@ -41,6 +41,9 @@ import { iconSvg } from './icon.js';
 import { install, installWay } from './install.js';
 import { languageButtons } from './language-picker.js';
 import { newVersionUp, reloadFresh } from './new-version.js';
+import { feedbackForm } from './feedback.js';
+import { errorKind } from '../data/feedback.js';
+import { REPORT_ERROR } from './error-line.js';
 
 /** @typedef {import('../game/state.js').GameState} GameState */
 /** @typedef {import('../game/sim.js').TickReport} TickReport */
@@ -270,6 +273,12 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
   let lastToasted = state.log[0] ?? null;
 
   const listening = new AbortController();
+  const feedback = feedbackForm(state, listening.signal);
+  // Reporting the error in the error line opens the form as a bug, the error written in already.
+  window.addEventListener(REPORT_ERROR, event => {
+    const error = /** @type {CustomEvent<string>} */ (event).detail;
+    feedback.open({ kind: errorKind, text: tr(text.feedbackFromError, { error }) });
+  }, { signal: listening.signal });
   document.addEventListener('click', event => {
     const target = /** @type {HTMLElement | null} */ (
       event.target instanceof Element ? event.target.closest('[data-action]') : null);
@@ -372,6 +381,13 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
         break;
       case 'settings':
         openSettings();
+        break;
+      case 'feedback':
+        el.settings.close();
+        feedback.open();
+        break;
+      case 'feedback-close':
+        feedback.close();
         break;
       case 'settings-close':
         el.settings.close();

@@ -953,7 +953,18 @@ button, label, input { touch-action: manipulation; }
   overflow-wrap: anywhere;
   transform: translateX(-50%);
 }
-.error-line button {
+.error-line .error-report {
+  flex: none;
+  padding: 2px 10px;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.error-line .error-close {
   flex: none;
   padding: 0 6px;
   border: 0;
@@ -1086,6 +1097,44 @@ button, label, input { touch-action: manipulation; }
 
 .sheet-body { padding: 8px 22px 22px; }
 
+/* ---------- Feedback ---------- */
+
+.feedback-kinds { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 4px 0 14px; }
+
+.feedback-field {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+/* Set at a phone's own reading size, so that typing in them does not zoom the page. */
+.feedback-field textarea,
+.feedback-field input[type="text"] {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.4;
+  resize: vertical;
+}
+
+.feedback-field input[type="file"] { font-size: 13px; }
+
+.feedback-note { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+
+.feedback-send:disabled { opacity: .6; cursor: default; filter: none; }
+
+/* A line that is always there, so a message coming into it moves nothing. */
+.feedback-status { min-height: 1.4em; margin: 10px 0 0; font-size: 13px; }
+.feedback-status.is-done { color: var(--good); font-weight: 600; }
+.feedback-status.is-warning { color: var(--warn); font-weight: 600; }
+
 /* ---------- Catching up on time spent away ---------- */
 
 .catch-up p { margin: 0 0 12px; line-height: 1.5; }
@@ -1122,7 +1171,7 @@ button, label, input { touch-action: manipulation; }
 .report-stats dt { color: var(--muted); }
 .report-stats dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
 
-.report-go {
+.report-go, .feedback-send {
   width: 100%;
   padding: 12px 22px;
   border: 0;
@@ -1133,7 +1182,7 @@ button, label, input { touch-action: manipulation; }
   font-weight: 800;
   cursor: pointer;
 }
-.report-go:hover { filter: brightness(1.08); }
+.report-go:hover, .feedback-send:hover { filter: brightness(1.08); }
 
 /* ---------- Settings ---------- */
 

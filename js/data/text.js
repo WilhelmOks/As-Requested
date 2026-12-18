@@ -280,6 +280,32 @@ export const text = {
     de: (/** @type {{ release: string, build: number }} */ { release, build }) => `${release} (${build})`,
   },
   devMark: { en: 'DEV', de: 'DEV' },
+  feedbackTitle: { en: 'Feedback', de: 'Rückmeldung' },
+  feedbackIntro: {
+    en: 'Found a bug, or have an idea? Send it from here.',
+    de: 'Einen Fehler gefunden oder eine Idee? Hier kannst du sie melden.',
+  },
+  feedbackOpen: { en: 'Write feedback…', de: 'Rückmeldung schreiben …' },
+  feedbackKind: { en: 'Kind of report', de: 'Art der Meldung' },
+  feedbackTextLabel: { en: 'What happened, or what is your idea?', de: 'Was ist passiert, oder was ist deine Idee?' },
+  feedbackName: { en: 'Your name (optional)', de: 'Dein Name (freiwillig)' },
+  feedbackShots: { en: 'Screenshots (optional)', de: 'Screenshots (freiwillig)' },
+  feedbackSaveNote: {
+    en: 'Your save is sent along, so that a bug can be played back.',
+    de: 'Dein Spielstand wird mitgeschickt, damit sich ein Fehler nachstellen lässt.',
+  },
+  feedbackSend: { en: 'Send', de: 'Senden' },
+  feedbackSending: { en: 'Sending…', de: 'Wird gesendet …' },
+  feedbackSent: { en: 'Sent. Thank you!', de: 'Gesendet. Danke!' },
+  feedbackFailed: {
+    en: (/** @type {{ problem: string }} */ { problem }) => `Sending failed: ${problem}`,
+    de: (/** @type {{ problem: string }} */ { problem }) => `Senden fehlgeschlagen: ${problem}`,
+  },
+  feedbackFromError: {
+    en: (/** @type {{ error: string }} */ { error }) => `Error message: ${error}\n\nWhat I was doing:\n`,
+    de: (/** @type {{ error: string }} */ { error }) => `Fehlermeldung: ${error}\n\nWas ich gerade gemacht habe:\n`,
+  },
+  errorReport: { en: 'Report', de: 'Melden' },
   offlineTitle: { en: 'While you are away', de: 'Während du weg bist' },
   offlineText: {
     en: 'The factory keeps running while the game is closed, and catches up when it is opened again.',

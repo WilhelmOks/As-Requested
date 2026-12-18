@@ -52,7 +52,15 @@ const upgrades = {
  *   Date.now() counts them: what time spent away is measured from when it is loaded again
  */
 export function saveGame(state, storage, asOf) {
-  storage.setItem(SAVE_KEY, JSON.stringify({ format: SAVE_FORMAT, asOf, state }));
+  storage.setItem(SAVE_KEY, saveText(state, asOf));
+}
+
+/**
+ * The game as a save holds it, as text: what is kept, and what goes with a report.
+ * @param {import('./state.js').GameState} state @param {number} asOf  as saveGame takes it
+ */
+export function saveText(state, asOf) {
+  return JSON.stringify({ format: SAVE_FORMAT, asOf, state });
 }
 
 /**
