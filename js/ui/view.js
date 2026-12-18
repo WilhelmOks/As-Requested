@@ -99,7 +99,7 @@ const hintActions = ['reorder-hint', 'making-hint', 'status-hint'];
  * @param {GameState} state
  * @param {{ reset: () => void, chooseLanguage: (id: string) => void, chooseDevMode: (on: boolean) => void,
  *   chooseFolding: (folding: Folding) => void, chooseToasts: (id: string) => void,
- *   chooseOffline: (on: boolean) => void }} hooks
+ *   chooseOffline: (on: boolean) => void, stopCatchingUp: () => void }} hooks
  * @param {Folding} folding  which cards start folded, kept by the caller across views
  * @param {import('./toasts.js').ToastChoice} toastChoice  which log lines come up as toasts, kept
  *   by the caller too
@@ -295,7 +295,7 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
     update(null);
   }, { signal: listening.signal });
 
-  // Catching up closes by itself once it is done, not before.
+  // Catching up closes once it is done, or when its button stops it; Escape does neither.
   el.catchUp.addEventListener('cancel', event => event.preventDefault(), { signal: listening.signal });
 
   // The letters typed since the settings opened, as many as the passphrase has.
@@ -419,6 +419,10 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
         break;
       case 'offline':
         hooks.chooseOffline(el.offline.checked);
+        break;
+      case 'catch-up-stop':
+        hooks.stopCatchingUp();
+        el.catchUp.close();
         break;
       case 'language':
         hooks.chooseLanguage(/** @type {string} */ (id));

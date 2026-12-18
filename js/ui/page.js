@@ -265,6 +265,7 @@ export const pageMarkup = `
       <p data-text="catchUpText"></p>
       <progress class="catch-up-bar" id="catch-up-bar"></progress>
       <p class="catch-up-left" id="catch-up-left"></p>
+      <button type="button" class="quiet catch-up-stop" data-action="catch-up-stop" data-text="catchUpStop"></button>
     </div>
   </dialog>
 

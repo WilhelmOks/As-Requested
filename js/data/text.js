@@ -290,6 +290,7 @@ export const text = {
     en: 'The factory kept running while nobody was watching. I am working out how far it got.',
     de: 'Die Fabrik lief weiter, während niemand zusah. Ich rechne nach, wie weit sie gekommen ist.',
   },
+  catchUpStop: { en: 'Stop here and play on', de: 'Hier abbrechen und weiterspielen' },
   catchUpLeft: {
     en: (/** @type {{ left: string }} */ { left }) => `${left} still to go`,
     de: (/** @type {{ left: string }} */ { left }) => `Noch ${left} nachzuholen`,

@@ -1104,6 +1104,11 @@ button, label, input { touch-action: manipulation; }
   font-variant-numeric: tabular-nums;
 }
 
+.catch-up-stop {
+  width: 100%;
+  margin-top: 18px;
+}
+
 /* ---------- Report, once nothing is left to unlock ---------- */
 
 .report p { margin: 0 0 12px; line-height: 1.5; }

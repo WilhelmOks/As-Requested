@@ -118,7 +118,8 @@ function save() {
 }
 
 function openView() {
-  const opened = createView(state, { reset, chooseLanguage, chooseDevMode, chooseFolding, chooseToasts, chooseOffline }, folding, toastChoice, runsOffline);
+  const hooks = { reset, chooseLanguage, chooseDevMode, chooseFolding, chooseToasts, chooseOffline, stopCatchingUp };
+  const opened = createView(state, hooks, folding, toastChoice, runsOffline);
   if (!storage) opened.saved(tr(text.storageRefused));
   return opened;
 }
@@ -149,6 +150,11 @@ function chooseFolding(next) {
 function chooseToasts(id) {
   toastChoice = toastChoiceFrom(id);
   storage?.setItem(TOASTS_KEY, id);
+}
+
+/** Lets go of the time still owed: the game plays on from as far as it has caught up, and the next save is as of now. */
+function stopCatchingUp() {
+  owed = 0;
 }
 
 /** Takes effect the next time the game is opened, which is when time spent away is run. @param {boolean} on */
