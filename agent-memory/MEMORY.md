@@ -7,3 +7,4 @@
 - [Genre](genre.md) — a narrative incremental game; use that term when describing it
 - [Game text voice](game-text-voice.md) — bodiless AI narrator; dark but plausible; no killing early; repeat lines must be repeatable
 - [No new accounts](no-new-accounts.md) — build on the GitHub and Google accounts the user has; a sign-up elsewhere is a cost to name first
+- [Keep testers' saves](keep-testers-saves.md) — every update keeps saves; a rename loads silently and loses progress, so it needs an upgrade step
