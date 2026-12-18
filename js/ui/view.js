@@ -98,12 +98,15 @@ const hintActions = ['reorder-hint', 'making-hint', 'status-hint'];
  * view and builds a new one, so everything drawn here follows the choice.
  * @param {GameState} state
  * @param {{ reset: () => void, chooseLanguage: (id: string) => void, chooseDevMode: (on: boolean) => void,
- *   chooseFolding: (folding: Folding) => void, chooseToasts: (id: string) => void }} hooks
+ *   chooseFolding: (folding: Folding) => void, chooseToasts: (id: string) => void,
+ *   chooseOffline: (on: boolean) => void }} hooks
  * @param {Folding} folding  which cards start folded, kept by the caller across views
  * @param {import('./toasts.js').ToastChoice} toastChoice  which log lines come up as toasts, kept
  *   by the caller too
+ * @param {boolean} runsOffline  whether the factory runs on while the game is closed, kept by the
+ *   caller too
  */
-export function createView(state, hooks, folding, toastChoice) {
+export function createView(state, hooks, folding, toastChoice, runsOffline) {
   document.body.innerHTML = pageMarkup;
   fillStaticText();
 
@@ -116,6 +119,7 @@ export function createView(state, hooks, folding, toastChoice) {
     installButton: byId('install-button'),
     installShare: byId('install-share'),
     oneOpen: /** @type {HTMLInputElement} */ (byId('one-open')),
+    offline: /** @type {HTMLInputElement} */ (byId('offline')),
     ducksMade: byId('ducks-made'),
     moneyBar: byId('money-bar'),
     tabs: byId('tabs'),
@@ -170,6 +174,9 @@ export function createView(state, hooks, folding, toastChoice) {
     report: /** @type {HTMLDialogElement} */ (byId('report')),
     reportDucks: byId('report-ducks'),
     reportTime: byId('report-time'),
+    catchUp: /** @type {HTMLDialogElement} */ (byId('catch-up')),
+    catchUpBar: /** @type {HTMLProgressElement} */ (byId('catch-up-bar')),
+    catchUpLeft: byId('catch-up-left'),
   };
 
   el.taskQuote.textContent = tr(text.quote, { s: tr(text.task) });
@@ -287,6 +294,9 @@ export function createView(state, hooks, folding, toastChoice) {
     act(event.target, false);
     update(null);
   }, { signal: listening.signal });
+
+  // Catching up closes by itself once it is done, not before.
+  el.catchUp.addEventListener('cancel', event => event.preventDefault(), { signal: listening.signal });
 
   // The letters typed since the settings opened, as many as the passphrase has.
   let typed = '';
@@ -407,6 +417,9 @@ export function createView(state, hooks, folding, toastChoice) {
       case 'one-open':
         refold(chooseOneOpen(folding, el.oneOpen.checked, cardNames, cards.filter(c => !c.card.hidden).map(c => c.name)));
         break;
+      case 'offline':
+        hooks.chooseOffline(el.offline.checked);
+        break;
       case 'language':
         hooks.chooseLanguage(/** @type {string} */ (id));
         break;
@@ -455,6 +468,28 @@ export function createView(state, hooks, folding, toastChoice) {
     setText(el.reportDucks, fullCount(state.ducksMade));
     setText(el.reportTime, clock(state.time));
     if (!el.report.open) el.report.showModal();
+  }
+
+  /** How much game time was owed when the catching up in sight began; what its bar counts towards. */
+  let catchUpFrom = 0;
+
+  /**
+   * Shows how much time the game is still catching up on while that takes longer than one tick,
+   * and closes again once it has caught up.
+   * @param {number} behind  game seconds still to run
+   */
+  function catchingUp(behind) {
+    if (behind === 0) {
+      if (el.catchUp.open) el.catchUp.close();
+      return;
+    }
+    if (!el.catchUp.open) {
+      catchUpFrom = behind;
+      el.catchUp.showModal();
+    }
+    el.catchUpBar.max = catchUpFrom;
+    el.catchUpBar.value = catchUpFrom - behind;
+    setText(el.catchUpLeft, tr(text.catchUpLeft, { left: clock(behind) }));
   }
 
   /** Opens the view of what has been done in a card. @param {string} card */
@@ -1274,12 +1309,13 @@ export function createView(state, hooks, folding, toastChoice) {
   showDevMode();
   drawFolding();
   drawToastChoices();
+  el.offline.checked = runsOffline;
   drawTabs();
   update(null);
   spreadBoard(byId('board'), listening.signal);
   fitToWidth(el.ducksMade, listening.signal);
   const cardBar = followCards({ bar: byId('card-bar'), board: byId('board'), topBar: byId('money-bar'), signal: listening.signal });
-  return { update, saved, close, openSettings, toast };
+  return { update, saved, close, openSettings, toast, catchingUp };
 }
 
 /** Money moved per second with its sign, as markup; a dash where it shows as none. @param {number} amount */

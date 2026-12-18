@@ -24,26 +24,38 @@ test('progress survives a save and a reload', () => {
   const state = createState();
   for (let i = 0; i < 5; i++) shipDuck(state);
   advance(state, 30);
-  saveGame(state, storage);
+  saveGame(state, storage, 0);
 
   const { state: loaded, problem } = loadGame(storage);
   assert.equal(problem, null);
   assert.deepEqual(loaded, state);
 });
 
+test('a save says what moment its game was run up to, and one written before saves said so says none', () => {
+  const storage = memoryStorage();
+  const asOf = Date.UTC(2026, 0, 1);
+  saveGame(createState(), storage, asOf);
+  assert.equal(loadGame(storage).asOf, asOf);
+
+  storage.setItem(SAVE_KEY, JSON.stringify({ format: SAVE_FORMAT, state: createState() }));
+  const older = loadGame(storage);
+  assert.equal(older.problem, null);
+  assert.equal(older.asOf, null);
+});
+
 test('a new test has not begun, and once time has run it has, through a save and a reload', () => {
   const storage = memoryStorage();
   const state = createState();
-  saveGame(state, storage);
+  saveGame(state, storage, 0);
   assert.equal(hasBegun(/** @type {any} */ (loadGame(storage).state)), false);
 
   advance(state, 0.1);
-  saveGame(state, storage);
+  saveGame(state, storage, 0);
   assert.equal(hasBegun(/** @type {any} */ (loadGame(storage).state)), true);
 });
 
 test('no save means a new game without complaint', () => {
-  assert.deepEqual(loadGame(memoryStorage()), { state: null, problem: null });
+  assert.deepEqual(loadGame(memoryStorage()), { state: null, asOf: null, problem: null });
 });
 
 test('an unreadable save is reported and kept, not silently replaced', () => {

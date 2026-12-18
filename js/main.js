@@ -31,6 +31,9 @@ const ONE_OPEN_KEY = 'as-requested/one-open';
 /** Where the player's choice of which log lines come up as toasts is kept; it outlives a reset too. */
 const TOASTS_KEY = 'as-requested/toasts';
 
+/** Where the player's choice of whether the factory runs on while the game is closed is kept; it outlives a reset too. */
+const OFFLINE_KEY = 'as-requested/offline';
+
 const storage = openStorage();
 const devModeChoice = storage?.getItem(DEV_MODE_KEY);
 if (devModeChoice) setDevMode(devModeChoice === 'on');
@@ -45,9 +48,17 @@ let folding = {
 
 let toastChoice = toastChoiceFrom(storage?.getItem(TOASTS_KEY));
 
-const loaded = storage ? loadGame(storage) : { state: null, problem: null };
+/** Whether time spent with the game closed is run when it is opened again: it is, unless the player turned it off. */
+let runsOffline = storage?.getItem(OFFLINE_KEY) !== 'off';
+
+const loaded = storage ? loadGame(storage) : { state: null, asOf: null, problem: null };
 const state = loaded.state ?? createState();
 const unreadable = loaded.problem ? addLog(state, 'save-unreadable', { reason: loaded.problem, key: UNREADABLE_KEY }) : null;
+
+/** Game seconds that have passed and not been run yet; the ticks run them off. */
+let owed = 0;
+// A clock put back since the save owes nothing.
+if (runsOffline && loaded.asOf !== null) owed = Math.max(0, (Date.now() - loaded.asOf) / 1000);
 
 listenForInstall();
 watchForNewVersion();
@@ -81,7 +92,11 @@ function tick() {
   const now = performance.now();
   const seconds = (now - last) / 1000;
   last = now;
-  view.update(advance(state, seconds));
+  owed += seconds;
+  const run = Math.min(owed, tuning.catchUpSeconds);
+  owed -= run;
+  view.update(advance(state, run));
+  view.catchingUp(owed);
   sinceSave += seconds;
   if (sinceSave >= tuning.autosaveSeconds) save();
 }
@@ -94,7 +109,8 @@ function save() {
   sinceSave = 0;
   if (!storage) return;
   try {
-    saveGame(state, storage);
+    // Time still owed is not in the saved game yet, so the save is as of that much earlier.
+    saveGame(state, storage, Date.now() - owed * 1000);
     view.saved(null);
   } catch (error) {
     view.saved(error instanceof Error ? error.message : String(error));
@@ -102,7 +118,7 @@ function save() {
 }
 
 function openView() {
-  const opened = createView(state, { reset, chooseLanguage, chooseDevMode, chooseFolding, chooseToasts }, folding, toastChoice);
+  const opened = createView(state, { reset, chooseLanguage, chooseDevMode, chooseFolding, chooseToasts, chooseOffline }, folding, toastChoice, runsOffline);
   if (!storage) opened.saved(tr(text.storageRefused));
   return opened;
 }
@@ -133,6 +149,12 @@ function chooseFolding(next) {
 function chooseToasts(id) {
   toastChoice = toastChoiceFrom(id);
   storage?.setItem(TOASTS_KEY, id);
+}
+
+/** Takes effect the next time the game is opened, which is when time spent away is run. @param {boolean} on */
+function chooseOffline(on) {
+  runsOffline = on;
+  storage?.setItem(OFFLINE_KEY, on ? 'on' : 'off');
 }
 
 /** Uses the language the player picked, and keeps the choice for their next visit. @param {string} id */

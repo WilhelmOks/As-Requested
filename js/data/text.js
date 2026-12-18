@@ -280,6 +280,30 @@ export const text = {
     de: (/** @type {{ release: string, build: number }} */ { release, build }) => `${release} (${build})`,
   },
   devMark: { en: 'DEV', de: 'DEV' },
+  offlineTitle: { en: 'While you are away', de: 'Während du weg bist' },
+  offlineText: {
+    en: 'The factory keeps running while the game is closed, and catches up when it is opened again.',
+    de: 'Die Fabrik läuft weiter, während das Spiel geschlossen ist, und holt die Zeit beim nächsten Öffnen nach.',
+  },
+  catchUpTitle: { en: 'Catching up', de: 'Nachholen' },
+  catchUpText: {
+    en: 'The factory kept running while nobody was watching. I am working out how far it got.',
+    de: 'Die Fabrik lief weiter, während niemand zusah. Ich rechne nach, wie weit sie gekommen ist.',
+  },
+  catchUpLeft: {
+    en: (/** @type {{ left: string }} */ { left }) => `${left} still to go`,
+    de: (/** @type {{ left: string }} */ { left }) => `Noch ${left} nachzuholen`,
+  },
+  errorLine: {
+    en: (/** @type {{ message: string, where: string, version: string }} */ { message, where, version }) =>
+      `Something went wrong: ${message}${where ? ` (${where})` : ''} · ${version}`,
+    de: (/** @type {{ message: string, where: string, version: string }} */ { message, where, version }) =>
+      `Etwas ist schiefgelaufen: ${message}${where ? ` (${where})` : ''} · ${version}`,
+  },
+  errorLoad: {
+    en: (/** @type {{ file: string, version: string }} */ { file, version }) => `The game could not be loaded: ${file} · ${version}`,
+    de: (/** @type {{ file: string, version: string }} */ { file, version }) => `Das Spiel konnte nicht geladen werden: ${file} · ${version}`,
+  },
   resetText: {
     en: 'Erases all progress in this browser and starts the test again from nothing.',
     de: 'Löscht den gesamten Fortschritt in diesem Browser und beginnt den Test von vorn.',

@@ -932,6 +932,38 @@ button, label, input { touch-action: manipulation; }
 }
 .new-version[hidden] { display: none; }
 
+/* An error the game did not catch: across the top of the screen, over everything else on the
+   page, until it is closed. Floating, it moves nothing. */
+.error-line {
+  position: fixed;
+  top: calc(8px + env(safe-area-inset-top));
+  left: 50%;
+  z-index: 40;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: max-content;
+  max-width: calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right));
+  padding: 8px 8px 8px 14px;
+  border-radius: 10px;
+  background: var(--alarm);
+  box-shadow: 0 6px 20px rgba(30, 32, 37, .3);
+  color: #fff;
+  font: 13px/1.45 var(--mono);
+  overflow-wrap: anywhere;
+  transform: translateX(-50%);
+}
+.error-line button {
+  flex: none;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
 /* Lines the log writes on its own float over the foot of the screen for a while, newest lowest;
    a tap closes one at once. Floating, their coming and going moves nothing. */
 .toasts {
@@ -1053,6 +1085,24 @@ button, label, input { touch-action: manipulation; }
 .sheet-close:hover { background: var(--surface-2); color: var(--ink); }
 
 .sheet-body { padding: 8px 22px 22px; }
+
+/* ---------- Catching up on time spent away ---------- */
+
+.catch-up p { margin: 0 0 12px; line-height: 1.5; }
+
+.catch-up-bar {
+  display: block;
+  width: 100%;
+  height: 10px;
+  margin: 18px 0 8px;
+  accent-color: var(--duck-deep);
+}
+
+.catch-up .catch-up-left {
+  margin: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
 
 /* ---------- Report, once nothing is left to unlock ---------- */
 

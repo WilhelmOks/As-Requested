@@ -48,9 +48,11 @@ const upgrades = {
 /**
  * @param {import('./state.js').GameState} state
  * @param {SaveStorage} storage
+ * @param {number} asOf  the moment the game has been run up to, in milliseconds since 1970 as
+ *   Date.now() counts them: what time spent away is measured from when it is loaded again
  */
-export function saveGame(state, storage) {
-  storage.setItem(SAVE_KEY, JSON.stringify({ format: SAVE_FORMAT, state }));
+export function saveGame(state, storage, asOf) {
+  storage.setItem(SAVE_KEY, JSON.stringify({ format: SAVE_FORMAT, asOf, state }));
 }
 
 /**
@@ -59,14 +61,15 @@ export function saveGame(state, storage) {
  * no longer has, and log lines whose message no longer exists, are dropped, and so is whatever
  * names a style option or material taken out of the catalogs (see forgetRemoved).
  * @param {SaveStorage} storage
- * @returns {{ state: import('./state.js').GameState | null, problem: string | null }}
+ * @returns {{ state: import('./state.js').GameState | null, asOf: number | null, problem: string | null }}
  *   `state` is null when there is no save or it could not be read; `problem` is then why it
  *   could not be read, or null when there simply was none. The unreadable save is kept under
- *   UNREADABLE_KEY.
+ *   UNREADABLE_KEY. `asOf` is the moment the saved game had been run up to (see saveGame), or
+ *   null where a save written before saves said so has none.
  */
 export function loadGame(storage) {
   const raw = storage.getItem(SAVE_KEY);
-  if (raw === null) return { state: null, problem: null };
+  if (raw === null) return { state: null, asOf: null, problem: null };
   try {
     const data = JSON.parse(raw);
     if (!Number.isInteger(data?.format) || data.format < 1 || data.format > SAVE_FORMAT) {
@@ -81,10 +84,10 @@ export function loadGame(storage) {
     }
     state.log = state.log.filter(entry => messages.some(message => message.id === entry.id));
     forgetRemoved(state);
-    return { state, problem: null };
+    return { state, asOf: Number.isFinite(data.asOf) ? data.asOf : null, problem: null };
   } catch (error) {
     storage.setItem(UNREADABLE_KEY, raw);
-    return { state: null, problem: error instanceof Error ? error.message : String(error) };
+    return { state: null, asOf: null, problem: error instanceof Error ? error.message : String(error) };
   }
 }
 

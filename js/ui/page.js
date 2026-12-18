@@ -220,6 +220,13 @@ export const pageMarkup = `
         </label>
       </section>
       <section class="setting">
+        <h3 data-text="offlineTitle"></h3>
+        <label class="toggle">
+          <input type="checkbox" id="offline" data-action="offline">
+          <span data-text="offlineText"></span>
+        </label>
+      </section>
+      <section class="setting">
         <h3 id="toasts-title" data-text="toastsTitle"></h3>
         <p data-text="toastsText"></p>
         <div class="toast-choices" id="toast-choices" role="radiogroup" aria-labelledby="toasts-title"></div>
@@ -247,6 +254,17 @@ export const pageMarkup = `
           aria-describedby="reset-confirm-title reset-warning"></button>
         <button type="button" class="danger" data-action="reset" data-text="resetConfirm"></button>
       </div>
+    </div>
+  </dialog>
+
+  <dialog class="sheet catch-up" id="catch-up" aria-labelledby="catch-up-title">
+    <header class="sheet-head">
+      <h2 id="catch-up-title" data-text="catchUpTitle"></h2>
+    </header>
+    <div class="sheet-body">
+      <p data-text="catchUpText"></p>
+      <progress class="catch-up-bar" id="catch-up-bar"></progress>
+      <p class="catch-up-left" id="catch-up-left"></p>
     </div>
   </dialog>
 

@@ -95,6 +95,13 @@ export const tuning = {
   /** Simulation step length in seconds. The simulation is step-length independent; this only sets UI smoothness. */
   tickSeconds: 0.1,
 
+  /**
+   * Game seconds one tick runs at most. Time owed for longer, such as hours spent away, is run off
+   * a slice per tick, so the page keeps answering while it catches up: larger catches up sooner
+   * and leaves the page less time between slices.
+   */
+  catchUpSeconds: 600,
+
   /** System log entries kept (and saved). Older ones drop off the end. */
   logLength: 60,
 
