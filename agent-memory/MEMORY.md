@@ -6,3 +6,4 @@
 - [Advertising is only advertising](advertising-is-only-advertising.md) — its stages stay real advertising; rival buyout and microchips in ducks wait for later
 - [Genre](genre.md) — a narrative incremental game; use that term when describing it
 - [Game text voice](game-text-voice.md) — bodiless AI narrator; dark but plausible; no killing early; repeat lines must be repeatable
+- [No new accounts](no-new-accounts.md) — build on the GitHub and Google accounts the user has; a sign-up elsewhere is a cost to name first
