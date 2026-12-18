@@ -74,11 +74,9 @@ function file(report, label, env) {
   const text = report.text.trim();
   const firstLine = text.split('\n')[0];
   const title = firstLine.length > MAX_TITLE ? `${firstLine.slice(0, MAX_TITLE - 1)}…` : firstLine;
-  const name = (report.name || '').trim();
   const rows = Object.entries(report.context || {}).map(([key, value]) => `| ${cell(key)} | ${cell(value)} |`);
   const body = [
     text,
-    name ? `\n— ${name}` : '',
     '\n| | |\n|---|---|',
     ...rows,
     shots.length ? `\n**Screenshots**\n\n${shots.map((url, i) => `[![Screenshot ${i + 1}](${url}?raw=true)](${url})`).join('\n\n')}` : '',

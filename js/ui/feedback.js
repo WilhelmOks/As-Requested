@@ -18,7 +18,6 @@ export function feedbackForm(state, signal) {
   const form = /** @type {HTMLFormElement} */ (find('feedback-form'));
   const kinds = find('feedback-kinds');
   const words = /** @type {HTMLTextAreaElement} */ (find('feedback-text'));
-  const name = /** @type {HTMLInputElement} */ (find('feedback-name'));
   const shots = /** @type {HTMLInputElement} */ (find('feedback-shots'));
   const send = /** @type {HTMLButtonElement} */ (find('feedback-send'));
   const status = find('feedback-status');
@@ -49,7 +48,6 @@ export function feedbackForm(state, signal) {
         body: JSON.stringify({
           kind: kind?.value ?? feedbackKinds[0].id,
           text: words.value,
-          name: name.value,
           context: context(state),
           screenshots,
           save: saveText(state, Date.now()),

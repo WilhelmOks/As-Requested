@@ -1109,9 +1109,8 @@ button, label, input { touch-action: manipulation; }
   color: var(--ink-2);
 }
 
-/* Set at a phone's own reading size, so that typing in them does not zoom the page. */
-.feedback-field textarea,
-.feedback-field input[type="text"] {
+/* Set at a phone's own reading size, so that typing in it does not zoom the page. */
+.feedback-field textarea {
   width: 100%;
   padding: 8px 10px;
   border: 1.5px solid var(--line);

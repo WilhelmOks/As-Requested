@@ -274,10 +274,6 @@ export const pageMarkup = `
         <textarea id="feedback-text" rows="6" required></textarea>
       </label>
       <label class="feedback-field">
-        <span data-text="feedbackName"></span>
-        <input type="text" id="feedback-name" autocomplete="name">
-      </label>
-      <label class="feedback-field">
         <span data-text="feedbackShots"></span>
         <input type="file" id="feedback-shots" accept="image/*" multiple>
       </label>

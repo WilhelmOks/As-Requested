@@ -288,11 +288,10 @@ export const text = {
   feedbackOpen: { en: 'Write feedback…', de: 'Rückmeldung schreiben …' },
   feedbackKind: { en: 'Kind of report', de: 'Art der Meldung' },
   feedbackTextLabel: { en: 'What happened, or what is your idea?', de: 'Was ist passiert, oder was ist deine Idee?' },
-  feedbackName: { en: 'Your name (optional)', de: 'Dein Name (freiwillig)' },
   feedbackShots: { en: 'Screenshots (optional)', de: 'Screenshots (freiwillig)' },
   feedbackSaveNote: {
-    en: 'Your save is sent along, so that a bug can be played back. Reports can be read by anyone, with their screenshots and save, and your name if you give one.',
-    de: 'Dein Spielstand wird mitgeschickt, damit sich ein Fehler nachstellen lässt. Meldungen sind öffentlich lesbar, mit Screenshots und Spielstand, und mit deinem Namen, falls du einen angibst.',
+    en: 'Your save is sent along, so that a bug can be played back. Reports can be read by anyone, with their screenshots and save.',
+    de: 'Dein Spielstand wird mitgeschickt, damit sich ein Fehler nachstellen lässt. Meldungen sind öffentlich lesbar, samt Screenshots und Spielstand.',
   },
   feedbackSend: { en: 'Send', de: 'Senden' },
   feedbackSending: { en: 'Sending…', de: 'Wird gesendet …' },

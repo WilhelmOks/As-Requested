@@ -49,7 +49,6 @@ function relay({ properties = { GITHUB_TOKEN: 'test-token', REPO: 'owner/feedbac
 const report = {
   kind: 'bug',
   text: 'The presses stop\nafter the second one is bought.',
-  name: 'Kim',
   context: { Version: 'alpha (210)', Language: 'de' },
   screenshots: [{ type: 'image/jpeg', data: Buffer.from('picture').toString('base64') }],
   save: '{"format":3,"state":{}}',
@@ -73,7 +72,6 @@ test('a report becomes an issue under its label, linking its screenshot and save
     assert.ok(issue.payload.body.includes(path), `the issue links ${path}`);
   }
   assert.match(issue.payload.body, /\| Version \| alpha \(210\) \|/);
-  assert.match(issue.payload.body, /— Kim/);
 });
 
 test('a save with letters outside ASCII is stored as the same text', () => {
