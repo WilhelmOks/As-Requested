@@ -7,6 +7,9 @@ export const tuning = {
     funds: 0,
   },
 
+  /** Ducks made before the evaluation team sets up the shop; until then nobody comes to buy. */
+  shopOpensAfter: 5,
+
   /** Vinyl one duck consumes, by hand or by press. */
   vinylPerDuck: 1,
 

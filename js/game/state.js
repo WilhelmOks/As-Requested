@@ -44,6 +44,7 @@ import { plainStyle } from './style.js';
  * @property {Record<string, number>} storeroom  style option id → how many of its paint, hat or accessory are on hand
  * @property {Record<string, number>} craftedAt  style option id → the game time its paint, hat or accessory was last crafted
  * @property {string[]} firedMessages
+ * @property {string[]} cardsShown  cards that wait for something before they first show, once shown, by name
  * @property {LogEntry[]} log  newest first
  * @property {number} time  game seconds played
  */
@@ -76,6 +77,7 @@ export function createState() {
     storeroom: {},
     craftedAt: {},
     firedMessages: [],
+    cardsShown: [],
     log: [],
     time: 0,
   };

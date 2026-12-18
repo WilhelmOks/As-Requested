@@ -112,6 +112,13 @@ export const messages = [
     },
   },
   {
+    id: 'shop-opens',
+    text: {
+      en: 'The ducks are piling up in the lab. The evaluation team has set up a small shop so they go somewhere.',
+      de: 'Die Enten stapeln sich im Labor. Das Evaluationsteam hat einen kleinen Laden eingerichtet, damit sie irgendwohin kommen.',
+    },
+  },
+  {
     id: 'first-duck',
     when: s => s.ducksMade >= 1,
     text: { en: 'First duck complete. The task is underway.', de: 'Erste Ente fertig. Die Aufgabe läuft.' },

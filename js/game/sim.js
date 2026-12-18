@@ -7,8 +7,9 @@ import { styleKinds } from '../data/styles.js';
 import { VINYL } from '../data/supplies.js';
 import { buySupply, craftItem, runMaterial } from './actions.js';
 import {
-  demand, duckPrice, isStuck, machineMode, machineRate, mayMake, nextItem, nextMaterial, reorders, supplyById, toWear,
+  demand, duckPrice, isStuck, machineMode, machineRate, mayMake, nextItem, nextMaterial, reorders, shopOpen, supplyById, toWear,
 } from './derived.js';
+import { showCards } from './cards.js';
 import { isPlain, kindOf, plainStyle } from './style.js';
 import { dressDuck, produceDuck } from './produce.js';
 import { addLog } from './log.js';
@@ -81,8 +82,8 @@ export function tick(state, dt) {
   state.time += dt;
   const runs = runMachines(state, dt);
   const { sold, revenue } = serveBuyers(state, dt);
-  // The team answers what the log has just noticed, so its line comes after.
-  const logged = [...checkMessages(state), ...helpWhenStuck(state)];
+  // The team answers what the log has just noticed, so its lines come after.
+  const logged = [...checkMessages(state), ...helpWhenStuck(state), ...openShop(state)];
   return { seconds: dt, runs, sold, revenue, logged };
 }
 
@@ -189,8 +190,20 @@ export function dressByMachine(state, mode) {
   return style;
 }
 
+/**
+ * Shows the cards whose time has come; the shop's opening is the team's doing, so the log says so.
+ * @param {GameState} state
+ * @returns {string[]} the line it logs, if the shop opened
+ */
+function openShop(state) {
+  if (!showCards(state).includes('shop')) return [];
+  addLog(state, 'shop-opens');
+  return ['shop-opens'];
+}
+
 /** @param {GameState} state @param {number} dt */
 function serveBuyers(state, dt) {
+  if (!shopOpen(state)) return { sold: 0, revenue: 0 };
   state.buyerProgress += demand(state) * dt;
   const buyers = Math.floor(state.buyerProgress);
   state.buyerProgress -= buyers;

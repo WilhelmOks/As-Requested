@@ -22,6 +22,7 @@ import {
   statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPatterns, visibleMachines,
 } from '../game/derived.js';
 import { isItem, kindById, kindOf, optionById, optionsOf, plainStyle } from '../game/style.js';
+import { waitingCards } from '../game/cards.js';
 import { change, clock, count, fullCount, list, money, percent, priceTag, rateSign, signedRate, wholeMoney } from '../format.js';
 import { tr } from '../lang.js';
 import { DEV_PASSPHRASE, devMode, devModeSwitchShown, findDevMode } from '../dev.js';
@@ -57,6 +58,14 @@ let currentTab = /** @type {string | null} */ (null);
  * @type {Record<string, number>}
  */
 const tabScroll = {};
+
+/**
+ * The tabs the player has had in sight: those the page opened with, those chosen since, and on a
+ * wide screen, where every column is in sight, all there are. A tab shown but not yet seen is
+ * marked new. Null until the page is first drawn; kept, like the open tab, while it is built again.
+ * @type {Set<string> | null}
+ */
+let seenTabs = null;
 
 /**
  * The money each account has moved, by the account's kind and id, timed by when it was paid; an
@@ -107,6 +116,8 @@ export function createView(state, hooks, folding, toastChoice) {
     installShare: byId('install-share'),
     oneOpen: /** @type {HTMLInputElement} */ (byId('one-open')),
     ducksMade: byId('ducks-made'),
+    moneyBar: byId('money-bar'),
+    tabs: byId('tabs'),
     benchStage: byId('bench-stage'),
     pickers: byId('pickers'),
     ship: /** @type {HTMLButtonElement} */ (byId('ship')),
@@ -528,6 +539,24 @@ export function createView(state, hooks, folding, toastChoice) {
     for (const view of Object.values(doneViews)) view.button.hidden = view.entries().length === 0;
     updateLog();
     toastNewLines();
+    updateTabs();
+  }
+
+  /** Shows the cards whose time has come, and the tabs that have a card to show. */
+  function updateTabs() {
+    for (const { name, card } of cards) if (waitingCards.includes(name)) card.hidden = !state.cardsShown.includes(name);
+    // There is no money to show before the first sale, any more than a till.
+    el.moneyBar.hidden = !state.cardsShown.includes('till');
+    for (const tab of tabs) {
+      const column = byId(/** @type {string} */ (tab.dataset.id));
+      tab.hidden = [...column.children].every(card => /** @type {HTMLElement} */ (card).hidden);
+    }
+    const showing = tabs.filter(tab => !tab.hidden).map(tab => /** @type {string} */ (tab.dataset.id));
+    if (seenTabs === null) seenTabs = new Set(showing);
+    else if (showing.some(id => !seenTabs?.has(id)) && getComputedStyle(el.tabs).display === 'none') {
+      for (const id of showing) seenTabs.add(id);
+    }
+    drawTabs();
   }
 
   function updateBench() {
@@ -1176,6 +1205,7 @@ export function createView(state, hooks, folding, toastChoice) {
     if (!columns.some(column => column.id === id)) throw new Error(`No column "${id}" for a tab to show.`);
     tabScroll[openTab()] = window.scrollY;
     currentTab = id;
+    seenTabs?.add(id);
     drawTabs();
     // The new tab's bar of cards and the room below its last card come first, so the place it
     // was left at can be scrolled back to.
@@ -1195,7 +1225,10 @@ export function createView(state, hooks, folding, toastChoice) {
   function drawTabs() {
     const shown = openTab();
     for (const column of columns) column.classList.toggle('is-current', column.id === shown);
-    for (const tab of tabs) tab.setAttribute('aria-current', String(tab.dataset.id === shown));
+    for (const tab of tabs) {
+      tab.setAttribute('aria-current', String(tab.dataset.id === shown));
+      tab.classList.toggle('is-new', !tab.hidden && seenTabs !== null && !seenTabs.has(/** @type {string} */ (tab.dataset.id)));
+    }
   }
 
   /** Stops this view answering clicks, for when another takes over the page. */

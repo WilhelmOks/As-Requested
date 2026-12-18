@@ -624,6 +624,11 @@ export function visibleMachines(state) {
     && (machine.output?.job !== 'make' || neededInFamily(state, machine.output.family).length > 0));
 }
 
+/** Whether the shop is open: until it is, nobody comes to buy. @param {GameState} state */
+export function shopOpen(state) {
+  return state.ducksMade >= tuning.shopOpensAfter;
+}
+
 /** Whether the test has begun: time runs only once the task has been accepted. @param {GameState} state */
 export function hasBegun(state) {
   return state.time > 0;

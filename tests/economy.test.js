@@ -19,6 +19,13 @@ import { requisitions } from '../js/data/requisitions.js';
 import { supplies, VINYL } from '../js/data/supplies.js';
 import { tuning } from '../js/data/tuning.js';
 
+/** A fresh test with the shop already open, for what happens once ducks sell. */
+function withShop() {
+  const state = createState();
+  state.ducksMade = tuning.shopOpensAfter;
+  return state;
+}
+
 /** Buys, a batch at a time, the materials one go of a recipe uses, their price handed over for the purpose. */
 function buyFor(state, recipe) {
   for (const [id, amount] of Object.entries(recipe.uses)) {
@@ -59,7 +66,7 @@ function secondsForBuyers(state, buyers) {
 }
 
 test('a duck shipped by hand is sold to the next buyer and pays its price', () => {
-  const state = createState();
+  const state = withShop();
   shipDuck(state);
   advance(state, secondsForBuyers(state, 1));
   assert.equal(state.ducksSold, 1);
@@ -85,11 +92,11 @@ test('a kind offers a choice once research has found something for it', () => {
 });
 
 test('a styled duck earns more than a plain one, by more than what it wears cost', () => {
-  const plain = createState();
+  const plain = withShop();
   shipDuck(plain);
   advance(plain, secondsForBuyers(plain, 1));
 
-  const styled = createState();
+  const styled = withShop();
   const wearing = styleKinds.map(kind => stocked(styled, kind.id));
   for (const option of wearing) pickStyle(styled, styleKinds.find(k => k.options.includes(option)).id, option.id);
   assert.equal(styled.funds, 0);
@@ -137,7 +144,7 @@ test('the shop lists each look once, with how many wear it, the plain duck first
 });
 
 test('buyers take styled ducks before plain ones', () => {
-  const state = createState();
+  const state = withShop();
   shipDuck(state);
   shipDuck(state);
   pickStyle(state, 'hat', stocked(state, 'hat').id);
@@ -156,8 +163,8 @@ test('buyers who find nothing leave: a long empty spell does not bank a rush', (
 });
 
 test('a cheaper duck finds more buyers', () => {
-  const cheap = createState();
-  const dear = createState();
+  const cheap = withShop();
+  const dear = withShop();
   for (let i = 0; i < 6; i++) {
     assert.ok(stepPrice(cheap, -1));
     assert.ok(stepPrice(dear, 1));
@@ -170,13 +177,13 @@ test('a cheaper duck finds more buyers', () => {
 });
 
 test('a duck sells for the price the shop asks', () => {
-  const state = createState();
+  const state = withShop();
   for (let i = 0; i < 4; i++) stepPrice(state, 1);
   shipDuck(state);
   advance(state, secondsForBuyers(state, 1));
   assert.equal(state.ducksSold, 1);
   assert.equal(state.funds, state.price);
-  assert.ok(state.price > createState().price);
+  assert.ok(state.price > withShop().price);
 });
 
 test('the price can be lowered only so far, and never to nothing', () => {
@@ -571,7 +578,7 @@ test('presses turn vinyl into ducks, and stop when it runs out', () => {
 });
 
 test('a standing vinyl order keeps presses running on what the ducks earn', () => {
-  const state = createState();
+  const state = withShop();
   state.funds = 1e6;
   for (let i = 0; i < 4; i++) buyMachine(state, 'press');
   assert.ok(buyRequisition(state, 'standing-order'));
@@ -636,8 +643,8 @@ test('ducks that never sell do not earn vinyl from the team', () => {
 
 test('one long step plays out like the same time in short steps', () => {
   // Starting broke on a standing order: the presses only run on money the gap itself earns.
-  const watched = createState();
-  const background = createState();
+  const watched = withShop();
+  const background = withShop();
   for (const state of [watched, background]) {
     state.funds = 1e6;
     for (let i = 0; i < 4; i++) buyMachine(state, 'press');

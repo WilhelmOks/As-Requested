@@ -5,12 +5,13 @@ import { isPlain, plainStyle } from './style.js';
 import { messages } from '../data/messages.js';
 import { styleKinds } from '../data/styles.js';
 import { materials } from '../data/materials.js';
+import { waitingCards } from './cards.js';
 
 export const SAVE_KEY = 'as-requested/save';
 /** Where a save that could not be read is kept, so a bug never costs anyone their progress. */
 export const UNREADABLE_KEY = `${SAVE_KEY}/unreadable`;
 /** Raised when the saved shape changes in a way old saves cannot simply be read as; each older format gets an upgrade below. */
-export const SAVE_FORMAT = 2;
+export const SAVE_FORMAT = 3;
 
 /** How many coats one paint tin of format 1 put on ducks. */
 const COATS_PER_TIN = 5;
@@ -33,6 +34,10 @@ const upgrades = {
       delete saved.craftedAt?.[option.id];
     }
     saved.materials = paints;
+  },
+  // Format 2 had every card in sight from the start, so a game saved then has seen them all.
+  2: saved => {
+    saved.cardsShown = [...waitingCards];
   },
 };
 

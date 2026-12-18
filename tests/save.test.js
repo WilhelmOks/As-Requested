@@ -8,6 +8,7 @@ import { loadGame, saveGame, SAVE_FORMAT, SAVE_KEY, UNREADABLE_KEY } from '../js
 import { hasBegun, shopStock } from '../js/game/derived.js';
 import { plainStyle } from '../js/game/style.js';
 import { styleKinds } from '../js/data/styles.js';
+import { waitingCards } from '../js/game/cards.js';
 
 function memoryStorage() {
   const items = new Map();
@@ -124,4 +125,15 @@ test('a save from when paint was crafted into coats keeps every coat: its tins a
   assert.equal(loaded.materials[blue.paint], 4);
   assert.deepEqual(loaded.storeroom, { [hat.id]: 1 });
   assert.deepEqual(loaded.craftedAt, { [hat.id]: 6 });
+});
+
+test('a game saved before cards waited to show keeps them all in sight, with no shop opening in its log', () => {
+  const storage = memoryStorage();
+  const old = { ...createState(), ducksMade: 200, funds: 0 };
+  delete old.cardsShown;
+  storage.setItem(SAVE_KEY, JSON.stringify({ format: 2, state: old }));
+  const loaded = loadGame(storage).state;
+  advance(loaded, 1);
+  assert.deepEqual([...loaded.cardsShown].sort(), [...waitingCards].sort());
+  assert.equal(loaded.log.some(line => line.id === 'shop-opens'), false);
 });
