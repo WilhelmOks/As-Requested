@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { createState } from '../js/game/state.js';
-import { advance, dressByMachine } from '../js/game/sim.js';
+import { advance, dressByMachine, tick } from '../js/game/sim.js';
 import { buyMachine, buyRequisition, chooseMachineMode, sellMachine } from '../js/game/actions.js';
 import {
   isRunning, level, machineById, machineCost, machineMode, machineRate, needOnHand, openModes, openRequisitions, resaleValue,
@@ -15,6 +15,7 @@ import { requisitions } from '../js/data/requisitions.js';
 import { VINYL } from '../js/data/supplies.js';
 import { materials } from '../js/data/materials.js';
 import { messages } from '../js/data/messages.js';
+import { tuning } from '../js/data/tuning.js';
 
 /** Every machine at a job, and the one that dresses ducks. */
 const producing = machines.filter(m => m.output);
@@ -170,6 +171,25 @@ test('with no plain duck in the shop a styling machine waits for the presses, an
   advance(state, 60);
   assert.ok(state.stockStyled.length > 0, 'nothing the presses moulded was dressed');
   assert.equal(state.stockPlain + state.stockStyled.length, state.ducksMade, 'a duck was lost or made twice');
+});
+
+test('a duck dressed in a step is still on the shelf when the step ends, however many buyers come', () => {
+  const state = workshop();
+  state.ducksMade = tuning.shopOpensAfter;
+  state.price = stat(state, 'fairPrice') / 4;
+  buyMachine(state, styler.id, true);
+  stock(state, 'colour', 1000);
+  state.stockPlain = 1000;
+  let dressed = 0;
+  let sold = 0;
+  for (let step = 0; step < 600; step++) {
+    const before = state.ducksSold;
+    const done = tick(state, tuning.tickSeconds).runs[styler.id]?.done ?? 0;
+    sold += state.ducksSold - before;
+    dressed += done;
+    assert.ok(state.stockStyled.length >= done, `a duck dressed in step ${step + 1} was sold before the shelf could show it`);
+  }
+  assert.ok(dressed > 0 && sold > dressed, 'the fixture has buyers enough to take every duck as soon as it may');
 });
 
 test('a styling machine takes of each kind what there is least of on hand, or set to the most lucrative, what adds most; never plain while there is any', () => {

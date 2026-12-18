@@ -1,4 +1,4 @@
-// Time passing: machines make ducks, buyers buy, the log notices milestones.
+// Time passing: buyers buy, machines make ducks, the log notices milestones.
 
 import { tuning } from '../data/tuning.js';
 import { machines } from '../data/machines.js';
@@ -81,8 +81,10 @@ export function advance(state, seconds) {
  */
 export function tick(state, dt) {
   state.time += dt;
-  const runs = runMachines(state, dt);
+  // Buyers take what stood on the shelf as the step began, so a duck the machines put there
+  // stays at least until the shelf has been shown with it.
   const { sold, revenue } = serveBuyers(state, dt);
+  const runs = runMachines(state, dt);
   // The team answers what the log has just noticed, so its lines come after.
   const logged = [...checkMessages(state), ...helpWhenStuck(state), ...openShop(state), ...reportEnd(state)];
   return { seconds: dt, runs, sold, revenue, logged };
