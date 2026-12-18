@@ -250,6 +250,22 @@ export const pageMarkup = `
     </div>
   </dialog>
 
+  <dialog class="sheet report" id="report" aria-labelledby="report-title">
+    <header class="sheet-head">
+      <h2 id="report-title" data-text="reportTitle"></h2>
+      <button type="button" class="sheet-close" data-action="report-close" data-label="close">×</button>
+    </header>
+    <div class="sheet-body">
+      <p data-text="reportTeam"></p>
+      <p data-text="reportEarly"></p>
+      <dl class="report-stats">
+        <dt data-text="reportDucks"></dt><dd id="report-ducks"></dd>
+        <dt data-text="reportTime"></dt><dd id="report-time"></dd>
+      </dl>
+      <button type="button" class="report-go" data-action="report-close" data-text="keepProducing"></button>
+    </div>
+  </dialog>
+
   <dialog class="sheet" id="done" aria-labelledby="done-title">
     <header class="sheet-head">
       <h2 id="done-title"></h2>

@@ -2,13 +2,13 @@
 // an ordinary state and returns false; naming something that does not exist is a wiring error
 // and throws.
 
-import { requisitions, stagesBought } from '../data/requisitions.js';
+import { requisitions } from '../data/requisitions.js';
 import { OFF } from '../data/machines.js';
 import { isItem, kindById, optionById, isPlain } from './style.js';
 import {
   batchPrice, batchesShort, canCraftNow, canHaveSupplies, canMake, duckSupplies, handBatch, hasFor, inStoreroom, isKnown, level, machineById, machineCost,
   machineMaking, materialBatchPrice, materialSwitch, requisitionCost, materialById, onHand, openModes,
-  resaleValue, shipBlocker, steppedPrice, supplyById, unfoundPatterns,
+  resaleValue, shipBlocker, steppedPrice, supplyById, unfoundPatterns, fullyBought,
 } from './derived.js';
 import { addLog } from './log.js';
 import { book } from './ledger.js';
@@ -288,7 +288,7 @@ export function switchMaking(state, materialId, on) {
 export function buyRequisition(state, requisitionId, free = false) {
   const req = requisitions.find(r => r.id === requisitionId);
   if (!req) throw new Error(`Unknown requisition "${requisitionId}".`);
-  if (stagesBought(state, req) >= (req.stages?.length ?? 1)) return false;
+  if (fullyBought(state, req)) return false;
   if (!pay(state, requisitionCost(state, req), free, 'requisition', req.id)) return false;
   // One with stages is listed once for each stage bought.
   state.requisitions.push(req.id);

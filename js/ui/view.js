@@ -167,6 +167,9 @@ export function createView(state, hooks, folding, toastChoice) {
     done: /** @type {HTMLDialogElement} */ (byId('done')),
     doneTitle: byId('done-title'),
     doneList: byId('done-list'),
+    report: /** @type {HTMLDialogElement} */ (byId('report')),
+    reportDucks: byId('report-ducks'),
+    reportTime: byId('report-time'),
   };
 
   el.taskQuote.textContent = tr(text.quote, { s: tr(text.task) });
@@ -388,6 +391,9 @@ export function createView(state, hooks, folding, toastChoice) {
       case 'done':
         openDone(/** @type {string} */ (id));
         break;
+      case 'report-close':
+        el.report.close();
+        break;
       case 'done-close':
         el.done.close();
         break;
@@ -442,6 +448,13 @@ export function createView(state, hooks, folding, toastChoice) {
       button.setAttribute('aria-expanded', String(!folded));
     }
     el.oneOpen.checked = folding.oneOpen;
+  }
+
+  /** Opens the report the evaluation team gives once nothing is left to unlock. */
+  function openReport() {
+    setText(el.reportDucks, fullCount(state.ducksMade));
+    setText(el.reportTime, clock(state.time));
+    if (!el.report.open) el.report.showModal();
   }
 
   /** Opens the view of what has been done in a card. @param {string} card */
@@ -540,6 +553,7 @@ export function createView(state, hooks, folding, toastChoice) {
     for (const view of Object.values(doneViews)) view.button.hidden = view.entries().length === 0;
     updateLog();
     toastNewLines();
+    if (report?.logged.includes('phase-complete')) openReport();
     updateTabs();
   }
 

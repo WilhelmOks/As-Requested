@@ -45,6 +45,8 @@ import { plainStyle } from './style.js';
  * @property {Record<string, number>} craftedAt  style option id → the game time its paint, hat or accessory was last crafted
  * @property {string[]} firedMessages
  * @property {string[]} cardsShown  cards that wait for something before they first show, once shown, by name
+ * @property {boolean} endReported  whether the end of what there is to unlock has been reported; cleared while
+ *   anything is left, so what a later version adds is reported again once it is all unlocked
  * @property {LogEntry[]} log  newest first
  * @property {number} time  game seconds played
  */
@@ -78,6 +80,7 @@ export function createState() {
     craftedAt: {},
     firedMessages: [],
     cardsShown: [],
+    endReported: false,
     log: [],
     time: 0,
   };

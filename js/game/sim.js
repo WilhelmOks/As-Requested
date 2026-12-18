@@ -7,7 +7,8 @@ import { styleKinds } from '../data/styles.js';
 import { VINYL } from '../data/supplies.js';
 import { buySupply, craftItem, runMaterial } from './actions.js';
 import {
-  demand, duckPrice, isStuck, machineMode, machineRate, mayMake, nextItem, nextMaterial, reorders, shopOpen, supplyById, toWear,
+  demand, duckPrice, isStuck, machineMode, machineRate, mayMake, nextItem, nextMaterial, nothingLeftToUnlock, reorders, shopOpen,
+  supplyById, toWear,
 } from './derived.js';
 import { showCards } from './cards.js';
 import { isPlain, kindOf, plainStyle } from './style.js';
@@ -83,7 +84,7 @@ export function tick(state, dt) {
   const runs = runMachines(state, dt);
   const { sold, revenue } = serveBuyers(state, dt);
   // The team answers what the log has just noticed, so its lines come after.
-  const logged = [...checkMessages(state), ...helpWhenStuck(state), ...openShop(state)];
+  const logged = [...checkMessages(state), ...helpWhenStuck(state), ...openShop(state), ...reportEnd(state)];
   return { seconds: dt, runs, sold, revenue, logged };
 }
 
@@ -199,6 +200,23 @@ function openShop(state) {
   if (!showCards(state).includes('shop')) return [];
   addLog(state, 'shop-opens');
   return ['shop-opens'];
+}
+
+/**
+ * The team closes the test phase once nothing is left to unlock, and again at the end of whatever
+ * a later version adds.
+ * @param {GameState} state
+ * @returns {string[]} the line it logs, if it closed the phase just now
+ */
+function reportEnd(state) {
+  if (!nothingLeftToUnlock(state)) {
+    state.endReported = false;
+    return [];
+  }
+  if (state.endReported) return [];
+  state.endReported = true;
+  addLog(state, 'phase-complete');
+  return ['phase-complete'];
 }
 
 /** @param {GameState} state @param {number} dt */

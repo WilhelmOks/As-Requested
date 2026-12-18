@@ -36,6 +36,20 @@ export const text = {
   briefingNothingElse: { en: 'Nothing else is written there.', de: 'Mehr steht dort nicht.' },
   acceptTask: { en: 'Accept the task', de: 'Aufgabe annehmen' },
 
+  // Report, once nothing is left to unlock
+  reportTitle: { en: 'Test phase complete', de: 'Testphase abgeschlossen' },
+  reportTeam: {
+    en: 'The evaluation team closes this phase of the test. Anything further has yet to be written into the test protocol.',
+    de: 'Das Evaluationsteam schließt diese Phase des Tests ab. Alles Weitere muss erst noch ins Testprotokoll geschrieben werden.',
+  },
+  reportEarly: {
+    en: 'This is an early version of the game, and you have unlocked everything in it. More will be added in later versions. Your progress is kept, so you can carry on from here.',
+    de: 'Dies ist eine frühe Version des Spiels, und du hast alles darin freigeschaltet. Weitere Inhalte kommen in späteren Versionen dazu. Dein Fortschritt bleibt erhalten, du kannst also hier weitermachen.',
+  },
+  reportDucks: { en: 'Ducks produced', de: 'Enten produziert' },
+  reportTime: { en: 'Test time', de: 'Testdauer' },
+  keepProducing: { en: 'Keep producing', de: 'Weiterproduzieren' },
+
   // Workbench
   benchTitle: { en: 'Workbench', de: 'Werkbank' },
   shipDuck: { en: 'Ship duck', de: 'Ente ausliefern' },

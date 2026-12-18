@@ -1054,6 +1054,32 @@ button, label, input { touch-action: manipulation; }
 
 .sheet-body { padding: 8px 22px 22px; }
 
+/* ---------- Report, once nothing is left to unlock ---------- */
+
+.report p { margin: 0 0 12px; line-height: 1.5; }
+
+.report-stats {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 16px;
+  margin: 18px 0 20px;
+}
+.report-stats dt { color: var(--muted); }
+.report-stats dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+
+.report-go {
+  width: 100%;
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--duck);
+  color: var(--masthead);
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.report-go:hover { filter: brightness(1.08); }
+
 /* ---------- Settings ---------- */
 
 .setting { padding: 14px 0; border-top: 1px solid var(--line); }

@@ -112,6 +112,13 @@ export const messages = [
     },
   },
   {
+    id: 'phase-complete',
+    text: {
+      en: 'The evaluation team closes this phase of the test. The task has not been withdrawn. Production continues.',
+      de: 'Das Evaluationsteam schließt diese Testphase ab. Die Aufgabe wurde nicht zurückgezogen. Die Produktion läuft weiter.',
+    },
+  },
+  {
     id: 'shop-opens',
     text: {
       en: 'The ducks are piling up in the lab. The evaluation team has set up a small shop so they go somewhere.',

@@ -641,7 +641,25 @@ export function boughtRequisitions(state) {
 
 /** Requisitions on offer: revealed, and not bought, or for one with stages not to its last. @param {GameState} state */
 export function openRequisitions(state) {
-  return requisitions.filter(req => stagesBought(state, req) < (req.stages?.length ?? 1) && req.reveal(state));
+  return requisitions.filter(req => !fullyBought(state, req) && req.reveal(state));
+}
+
+/**
+ * Whether a requisition is bought to its end: once, or to its last stage.
+ * @param {GameState} state @param {import('../data/requisitions.js').Requisition} req
+ */
+export function fullyBought(state, req) {
+  return stagesBought(state, req) >= (req.stages?.length ?? 1);
+}
+
+/**
+ * Whether nothing is left to unlock: every pattern found and every requisition bought to its end.
+ * More of a machine, and the stages a machine goes on taking after its named ones, are not things
+ * to unlock.
+ * @param {GameState} state
+ */
+export function nothingLeftToUnlock(state) {
+  return unfoundPatterns(state).length === 0 && requisitions.every(req => fullyBought(state, req));
 }
 
 /**
