@@ -256,6 +256,19 @@ export const text = {
   tabOffice: { en: 'Office', de: 'Büro' },
   close: { en: 'Close', de: 'Schließen' },
   language: { en: 'Language', de: 'Sprache' },
+  privacyTitle: { en: 'Privacy', de: 'Datenschutz' },
+  privacyStored: {
+    en: 'Your game and your settings are kept in this browser only. The game loads nothing from other sites, uses no trackers and counts no visits.',
+    de: 'Dein Spielstand und deine Einstellungen liegen nur in diesem Browser. Das Spiel lädt nichts von fremden Seiten, setzt keine Tracker ein und zählt keine Besuche.',
+  },
+  privacyHost: {
+    en: 'It is served by GitHub Pages, which, like any web server, records the IP addresses of visitors.',
+    de: 'Es wird von GitHub Pages ausgeliefert, das dabei wie jeder Webserver die IP-Adressen der Besucher erfasst.',
+  },
+  privacyFeedback: {
+    en: 'Beyond that, the game sends only the reports you send yourself. They go through a Google Apps Script into a public GitHub repository, where anyone can read them: your text, your screenshots and your save, with technical details such as the game’s version, your browser and the window size.',
+    de: 'Darüber hinaus verschickt das Spiel nur Rückmeldungen, die du selbst absendest. Sie gehen über ein Google Apps Script in ein öffentliches GitHub-Repository und sind dort für jeden lesbar: dein Text, deine Screenshots und dein Spielstand, dazu technische Angaben wie die Version des Spiels, dein Browser und die Fenstergröße.',
+  },
   resetTitle: { en: 'Start over', de: 'Neu anfangen' },
   foldTitle: { en: 'Groups', de: 'Gruppen' },
   oneOpenText: {

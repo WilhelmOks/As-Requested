@@ -246,6 +246,12 @@ export const pageMarkup = `
         <p class="save-status" id="save-status" data-text="saveAuto"></p>
       </section>
       <section class="setting">
+        <h3 data-text="privacyTitle"></h3>
+        <p data-text="privacyStored"></p>
+        <p data-text="privacyHost"></p>
+        <p data-text="privacyFeedback"></p>
+      </section>
+      <section class="setting">
         <h3 data-text="resetTitle"></h3>
         <p data-text="resetText"></p>
         <button type="button" class="quiet-danger" data-action="reset-ask" data-text="resetAsk"></button>
