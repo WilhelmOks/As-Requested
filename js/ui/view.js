@@ -60,12 +60,13 @@ let currentTab = /** @type {string | null} */ (null);
 const tabScroll = {};
 
 /**
- * The tabs the player has had in sight: those the page opened with, those chosen since, and on a
- * wide screen, where every column is in sight, all there are. A tab shown but not yet seen is
- * marked new. Null until the page is first drawn; kept, like the open tab, while it is built again.
+ * What the player has had in sight of what the tabs offer (see offersIn): all there was when the
+ * page was first drawn, and since then what was in the open tab, or on a wide screen, where every
+ * column is in sight, in any. A tab offering something not yet seen is marked new. Null until the
+ * page is first drawn; kept, like the open tab, while it is built again.
  * @type {Set<string> | null}
  */
-let seenTabs = null;
+let seenOffers = null;
 
 /**
  * The money each account has moved, by the account's kind and id, timed by when it was paid; an
@@ -542,7 +543,7 @@ export function createView(state, hooks, folding, toastChoice) {
     updateTabs();
   }
 
-  /** Shows the cards whose time has come, and the tabs that have a card to show. */
+  /** Shows the cards whose time has come, and the tabs that have a card to show, marking those with something new. */
   function updateTabs() {
     for (const { name, card } of cards) if (waitingCards.includes(name)) card.hidden = !state.cardsShown.includes(name);
     // There is no money to show before the first sale, any more than a till.
@@ -551,12 +552,29 @@ export function createView(state, hooks, folding, toastChoice) {
       const column = byId(/** @type {string} */ (tab.dataset.id));
       tab.hidden = [...column.children].every(card => /** @type {HTMLElement} */ (card).hidden);
     }
-    const showing = tabs.filter(tab => !tab.hidden).map(tab => /** @type {string} */ (tab.dataset.id));
-    if (seenTabs === null) seenTabs = new Set(showing);
-    else if (showing.some(id => !seenTabs?.has(id)) && getComputedStyle(el.tabs).display === 'none') {
-      for (const id of showing) seenTabs.add(id);
-    }
-    drawTabs();
+    markNewTabs();
+  }
+
+  /**
+   * What a column offers, each by a name that stays the same while it is offered: its cards in
+   * sight, and what can be bought, made or researched in them.
+   * @param {HTMLElement} column
+   */
+  function offersIn(column) {
+    return /** @type {HTMLElement[]} */ ([...column.querySelectorAll('[data-card], .buy:not(.sell)')])
+      .filter(node => !node.closest('[hidden]'))
+      .map(node => (node.dataset.card ? `card:${node.dataset.card}` : `${node.dataset.action}:${node.dataset.id ?? ''}`));
+  }
+
+  /** Takes what is in sight as seen, and marks each tab that offers something not yet seen. */
+  function markNewTabs() {
+    const offers = tabs.map(tab => offersIn(byId(/** @type {string} */ (tab.dataset.id))));
+    const seen = (seenOffers ??= new Set(offers.flat()));
+    const everyInSight = getComputedStyle(el.tabs).display === 'none';
+    tabs.forEach((tab, i) => {
+      if (everyInSight || tab.dataset.id === openTab()) for (const offer of offers[i]) seen.add(offer);
+      tab.classList.toggle('is-new', !tab.hidden && offers[i].some(offer => !seen.has(offer)));
+    });
   }
 
   function updateBench() {
@@ -1205,8 +1223,8 @@ export function createView(state, hooks, folding, toastChoice) {
     if (!columns.some(column => column.id === id)) throw new Error(`No column "${id}" for a tab to show.`);
     tabScroll[openTab()] = window.scrollY;
     currentTab = id;
-    seenTabs?.add(id);
     drawTabs();
+    markNewTabs();
     // The new tab's bar of cards and the room below its last card come first, so the place it
     // was left at can be scrolled back to.
     cardBar.refresh();
@@ -1225,10 +1243,7 @@ export function createView(state, hooks, folding, toastChoice) {
   function drawTabs() {
     const shown = openTab();
     for (const column of columns) column.classList.toggle('is-current', column.id === shown);
-    for (const tab of tabs) {
-      tab.setAttribute('aria-current', String(tab.dataset.id === shown));
-      tab.classList.toggle('is-new', !tab.hidden && seenTabs !== null && !seenTabs.has(/** @type {string} */ (tab.dataset.id)));
-    }
+    for (const tab of tabs) tab.setAttribute('aria-current', String(tab.dataset.id === shown));
   }
 
   /** Stops this view answering clicks, for when another takes over the page. */
