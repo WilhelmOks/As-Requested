@@ -13,11 +13,12 @@ import { duckColour, duckShape, tube } from './icon-parts.js';
 /**
  * A machine's job: each level does it as many times per second as `stat` holds. One that moulds
  * makes a plain duck from vinyl; one that dresses puts what the storeroom holds on a plain duck
- * from the shop; one that makes turns raw supplies into a material of its `family`, and with a
- * `materialSwitch` the player can switch each of those off for it; one that crafts turns
- * materials into found hats and accessories for the storeroom.
+ * from the shop; one that makes turns raw supplies into a material of its `family`, with a
+ * `yieldStat` making that stat's multiple of what the recipe makes, and with a `materialSwitch`
+ * the player can switch each of those off for it; one that crafts turns materials into found hats
+ * and accessories for the storeroom.
  * @typedef {{ stat: string, job: 'mould' | 'craft' | 'dress' }
- *   | { stat: string, job: 'make', family: string, materialSwitch?: MaterialSwitch }} MachineOutput
+ *   | { stat: string, job: 'make', family: string, yieldStat?: string, materialSwitch?: MaterialSwitch }} MachineOutput
  */
 
 /**
@@ -142,7 +143,7 @@ export const machines = [
     card: 'machines',
     reveal: s => s.requisitions.includes('workshop'),
     output: {
-      stat: 'makingRate', job: 'make', family: 'paint',
+      stat: 'mixingRate', job: 'make', family: 'paint',
       materialSwitch: {
         hint: {
           en: 'The paint mixers make this paint by themselves.',
@@ -161,7 +162,7 @@ export const machines = [
     cost: { money: 60, growth: 1.2 },
     card: 'machines',
     reveal: s => s.requisitions.includes('workshop'),
-    output: { stat: 'makingRate', job: 'make', family: 'fibre' },
+    output: { stat: 'spinningRate', job: 'make', family: 'fibre', yieldStat: 'spinningYield' },
   },
   {
     id: 'glassworks',
@@ -175,7 +176,7 @@ export const machines = [
     cost: { money: 40, growth: 1.2 },
     card: 'machines',
     reveal: s => s.requisitions.includes('workshop'),
-    output: { stat: 'makingRate', job: 'make', family: 'glass-paper' },
+    output: { stat: 'glassPaperRate', job: 'make', family: 'glass-paper', yieldStat: 'glassPaperYield' },
   },
   {
     id: 'metalworks',
@@ -187,7 +188,7 @@ export const machines = [
     cost: { money: 300, growth: 1.2 },
     card: 'machines',
     reveal: s => s.requisitions.includes('workshop'),
-    output: { stat: 'makingRate', job: 'make', family: 'metal' },
+    output: { stat: 'metalworkRate', job: 'make', family: 'metal', yieldStat: 'metalworkYield' },
   },
   {
     id: 'curing',

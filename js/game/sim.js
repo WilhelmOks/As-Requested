@@ -126,7 +126,7 @@ const jobs = {
     for (let done = 0; done < due; done++) {
       const material = nextMaterial(state, machine);
       if (!material) return { done, short: mayMake(state, machine).length > 0 ? 'supplies' : 'chosen' };
-      if (!runMaterial(state, material.id)) throw new Error(`Machine "${machine.id}" chose "${material.id}" but could not make it.`);
+      if (!runMaterial(state, machine, material.id)) throw new Error(`Machine "${machine.id}" chose "${material.id}" but could not make it.`);
     }
     return { done: due, short: null };
   },

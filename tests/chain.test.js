@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { machines } from '../js/data/machines.js';
+import { requisitions } from '../js/data/requisitions.js';
 import { materials } from '../js/data/materials.js';
 import { styleKinds } from '../js/data/styles.js';
 import { buyRequisition, switchMaking, switchReorder } from '../js/game/actions.js';
@@ -250,4 +251,54 @@ test('with the vinyl order switched off the presses stand idle once the vinyl is
   assert.equal(pressesIdle(state), false);
   advance(state, 10);
   assert.ok(state.ducksMade > made, 'the presses did not start again');
+});
+
+/** The requisitions whose first stage multiplies a stat of a material machine's, with that machine. @param {'stat' | 'yieldStat'} which */
+function improving(which) {
+  return requisitions.flatMap(req => {
+    const statId = req.stages?.[0].effects[0]?.stat;
+    if (!statId) return [];
+    const maker = makers.find(m => m.output?.job === 'make' && m.output[which] === statId);
+    return maker ? [{ req, maker, mul: req.stages[0].effects[0].mul }] : [];
+  });
+}
+
+/** A workshop with one of a material machine, a pattern found that needs one of its materials, and raw supplies aplenty. */
+function oneMakerAt(maker) {
+  const material = materials.find(m => m.family === maker.output.family && patternsFrom(m.id).length > 0);
+  assert.ok(material, `nothing found needs what ${maker.id} makes`);
+  const state = workshopWith([patternsFrom(material.id)[0].id]);
+  for (const id of Object.keys(state.supplies)) state.supplies[id] = 1e6;
+  state.owned[maker.id] = 1;
+  return { state, material };
+}
+
+test('an upgrade to a material machine\'s speed has it make more runs in the same time, and leaves the other machines as they were', () => {
+  const upgrades = improving('stat');
+  assert.ok(upgrades.length > 0, 'no upgrade speeds up a material machine');
+  for (const { req, maker, mul } of upgrades) {
+    const plain = oneMakerAt(maker).state;
+    const upgraded = oneMakerAt(maker).state;
+    const others = makers.filter(m => m !== maker).map(m => [m, machineRate({ ...upgraded, owned: { [m.id]: 1 } }, m)]);
+    assert.ok(buyRequisition(upgraded, req.id, true));
+    const runs = (/** @type {typeof plain} */ state) => advance(state, 600).runs[maker.id].done;
+    const [before, after] = [runs(plain), runs(upgraded)];
+    assert.ok(Math.abs(after - before * mul) <= 1, `${req.id}: ${before} runs became ${after}, not ×${mul}`);
+    for (const [other, rate] of others) {
+      assert.equal(machineRate({ ...upgraded, owned: { [other.id]: 1 } }, other), rate, `${req.id} changed ${other.id}`);
+    }
+  }
+});
+
+test('research into a material machine\'s yield has each run make more from the same raw supplies', () => {
+  const research = improving('yieldStat');
+  assert.ok(research.length > 0, 'no research raises what a material machine makes');
+  for (const { req, maker, mul } of research) {
+    const { state, material } = oneMakerAt(maker);
+    assert.ok(buyRequisition(state, req.id, true));
+    const report = advance(state, 1.5 / machineRate(state, maker));
+    assert.equal(report.runs[maker.id].done, 1, `${maker.id} did not make exactly one run`);
+    assert.equal(state.materials[material.id], material.made.makes * mul, `${req.id}: ${material.id} made per run`);
+    for (const [id, n] of Object.entries(material.made.uses)) assert.equal(state.supplies[id], 1e6 - n, `${req.id}: ${id} used for a run`);
+  }
 });

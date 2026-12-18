@@ -373,9 +373,11 @@ test('an upgrade with stages is bought one stage after another, each costing its
     state.time = 1;
     const statId = staged.stages[0].effects[0].stat;
     const base = stat(state, statId);
+    // As far along as anything waits for: many ducks made, and one of every machine owned.
+    const farAlong = () => ({ ...state, ducksMade: 1e9, owned: Object.fromEntries(machines.map(m => [m.id, 1])) });
     staged.stages.forEach((stage, i) => {
       const at = `${staged.id} stage ${i + 1}`;
-      assert.ok(openRequisitions({ ...state, ducksMade: 1e9 }).includes(staged), `${at} is not on offer`);
+      assert.ok(openRequisitions(farAlong()).includes(staged), `${at} is not on offer`);
       state.funds = stage.cost;
       assert.ok(buyRequisition(state, staged.id), `${at} was not bought`);
       assert.equal(state.funds, 0, `${at} cost something else`);
@@ -385,7 +387,7 @@ test('an upgrade with stages is bought one stage after another, each costing its
     });
     state.funds = 1e9;
     assert.equal(buyRequisition(state, staged.id), false, `${staged.id} bought past the last stage`);
-    assert.equal(openRequisitions({ ...state, ducksMade: 1e9 }).includes(staged), false, `${staged.id} still on offer past the last stage`);
+    assert.equal(openRequisitions(farAlong()).includes(staged), false, `${staged.id} still on offer past the last stage`);
   }
 });
 

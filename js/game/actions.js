@@ -8,7 +8,7 @@ import { isItem, kindById, optionById, isPlain } from './style.js';
 import {
   batchPrice, batchesShort, canCraftNow, canHaveSupplies, canMake, duckSupplies, handBatch, hasFor, inStoreroom, isKnown, level, machineById, machineCost,
   machineMaking, materialBatchPrice, materialSwitch, requisitionCost, materialById, onHand, openModes,
-  resaleValue, shipBlocker, steppedPrice, supplyById, unfoundPatterns, fullyBought,
+  resaleValue, runYield, shipBlocker, steppedPrice, supplyById, unfoundPatterns, fullyBought,
 } from './derived.js';
 import { addLog } from './log.js';
 import { book } from './ledger.js';
@@ -131,12 +131,14 @@ export function makeMaterial(state, materialId, free = false) {
 }
 
 /**
- * Makes one machine's run of a material from raw supplies.
- * @param {GameState} state @param {string} materialId
+ * Makes one machine's run of a material from raw supplies: what the recipe uses, and what it makes
+ * times the machine's yield.
+ * @param {GameState} state @param {import('../data/machines.js').Machine} machine @param {string} materialId
  */
-export function runMaterial(state, materialId) {
+export function runMaterial(state, machine, materialId) {
   const material = materialById(materialId);
-  return makeFrom(state, material, material.made, false);
+  const { uses, makes } = material.made;
+  return makeFrom(state, material, { uses, makes: makes * runYield(state, machine) }, false);
 }
 
 /**

@@ -114,6 +114,15 @@ export function machineRate(state, machine) {
 }
 
 /**
+ * What one run of a machine makes, as a multiple of what the recipe makes: its yield stat, for a
+ * machine that has one.
+ * @param {GameState} state @param {import('../data/machines.js').Machine} machine
+ */
+export function runYield(state, machine) {
+  return machine.output?.job === 'make' && machine.output.yieldStat ? stat(state, machine.output.yieldStat) : 1;
+}
+
+/**
  * Runs per second from every machine at one job.
  * @param {GameState} state @param {import('../data/machines.js').MachineOutput['job']} job
  */

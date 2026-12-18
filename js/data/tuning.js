@@ -36,8 +36,20 @@ export const tuning = {
     stylingRate: { base: 0.25, label: { en: 'styling speed', de: 'Stylingtempo' } },
     /** Runs per second one crafting robot makes, each the recipe of one hat or accessory once. */
     craftingRate: { base: 0.25, label: { en: 'crafting speed', de: 'Basteltempo' } },
-    /** Runs per second one material machine makes, each the recipe of one material once. */
-    makingRate: { base: 0.2, label: { en: 'making speed', de: 'Herstelltempo' } },
+    /** Runs per second one paint mixer makes, each the recipe of one paint once. */
+    mixingRate: { base: 0.2, label: { en: 'mixing speed', de: 'Mischtempo' } },
+    /** Runs per second one spinning mill makes, each the recipe of one material once. */
+    spinningRate: { base: 0.2, label: { en: 'spinning speed', de: 'Spinntempo' } },
+    /** Runs per second one glass and paper works makes, each the recipe of one material once. */
+    glassPaperRate: { base: 0.2, label: { en: 'glass and paper speed', de: 'Glas- und Papiertempo' } },
+    /** Runs per second one metal workshop makes, each the recipe of one material once. */
+    metalworkRate: { base: 0.2, label: { en: 'metalworking speed', de: 'Metalltempo' } },
+    /** What one run of a spinning mill makes, as a multiple of what the recipe makes. */
+    spinningYield: { base: 1, label: { en: 'spinning yield', de: 'Spinnausbeute' } },
+    /** What one run of a glass and paper works makes, as a multiple of what the recipe makes. */
+    glassPaperYield: { base: 1, label: { en: 'glass and paper yield', de: 'Glas- und Papierausbeute' } },
+    /** What one run of a metal workshop makes, as a multiple of what the recipe makes. */
+    metalworkYield: { base: 1, label: { en: 'metalworking yield', de: 'Metallausbeute' } },
     /** The plain-duck price at which buyers arrive at the `demand` rate. A new shop's price starts here. */
     fairPrice: { base: 1, label: { en: 'fair price', de: 'fairer Preis' } },
     /** Cost of one batch of vinyl. */
