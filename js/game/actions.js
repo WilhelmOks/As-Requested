@@ -2,13 +2,13 @@
 // an ordinary state and returns false; naming something that does not exist is a wiring error
 // and throws.
 
-import { requisitions } from '../data/requisitions.js';
+import { fullyBought, requisitions } from '../data/requisitions.js';
 import { OFF } from '../data/machines.js';
 import { isItem, kindById, optionById, isPlain } from './style.js';
 import {
   batchPrice, batchesShort, canCraftNow, canHaveSupplies, canMake, duckSupplies, handBatch, hasFor, inStoreroom, isKnown, level, machineById, machineCost,
   machineMaking, materialBatchPrice, materialSwitch, requisitionCost, materialById, onHand, openModes,
-  resaleValue, runYield, shipBlocker, steppedPrice, supplyById, unfoundPatterns, fullyBought,
+  resaleValue, runYield, shipBlocker, steppedPrice, supplyById, unfoundPatterns,
 } from './derived.js';
 import { addLog } from './log.js';
 import { book } from './ledger.js';

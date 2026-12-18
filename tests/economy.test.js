@@ -373,8 +373,12 @@ test('an upgrade with stages is bought one stage after another, each costing its
     state.time = 1;
     const statId = staged.stages[0].effects[0].stat;
     const base = stat(state, statId);
-    // As far along as anything waits for: many ducks made, and one of every machine owned.
-    const farAlong = () => ({ ...state, ducksMade: 1e9, owned: Object.fromEntries(machines.map(m => [m.id, 1])) });
+    // As far along as anything waits for: many ducks made, one of every machine owned, and every
+    // other upgrade bought to its end.
+    const others = requisitions.filter(r => r !== staged).flatMap(r => Array(r.stages?.length ?? 1).fill(r.id));
+    const farAlong = () => ({
+      ...state, ducksMade: 1e9, owned: Object.fromEntries(machines.map(m => [m.id, 1])), requisitions: [...state.requisitions, ...others],
+    });
     staged.stages.forEach((stage, i) => {
       const at = `${staged.id} stage ${i + 1}`;
       assert.ok(openRequisitions(farAlong()).includes(staged), `${at} is not on offer`);
@@ -388,6 +392,24 @@ test('an upgrade with stages is bought one stage after another, each costing its
     state.funds = 1e9;
     assert.equal(buyRequisition(state, staged.id), false, `${staged.id} bought past the last stage`);
     assert.equal(openRequisitions(farAlong()).includes(staged), false, `${staged.id} still on offer past the last stage`);
+  }
+});
+
+test('price psychology is on offer only once refinement is finished, and raises the fair price further from there', () => {
+  const refinement = requisitions.find(r => r.id === 'glossy');
+  const psychology = requisitions.find(r => r.id === 'price-psychology');
+  const state = createState();
+  state.ducksMade = 1e9;
+  for (const _ of refinement.stages) {
+    assert.equal(openRequisitions(state).includes(psychology), false, 'on offer before refinement is finished');
+    buyRequisition(state, refinement.id, true);
+  }
+  assert.ok(openRequisitions(state).includes(psychology), 'not on offer once refinement is finished');
+
+  for (const _ of psychology.stages) {
+    const before = stat(state, 'fairPrice');
+    buyRequisition(state, psychology.id, true);
+    assert.ok(stat(state, 'fairPrice') > before, 'a stage does not raise the fair price');
   }
 });
 

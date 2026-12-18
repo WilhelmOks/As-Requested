@@ -49,6 +49,24 @@ export function stagesBought(state, req) {
   return state.requisitions.filter(id => id === req.id).length;
 }
 
+/**
+ * Whether a requisition is bought to its end: once, or to its last stage.
+ * @param {import('../game/state.js').GameState} state @param {Requisition} req
+ */
+export function fullyBought(state, req) {
+  return stagesBought(state, req) >= (req.stages?.length ?? 1);
+}
+
+/**
+ * Whether the requisition another one follows on from is bought to its end.
+ * @param {import('../game/state.js').GameState} state @param {string} id
+ */
+function finished(state, id) {
+  const req = requisitions.find(r => r.id === id);
+  if (!req) throw new Error(`A requisition follows on from "${id}", which the catalog does not have.`);
+  return fullyBought(state, req);
+}
+
 /** @type {Requisition[]} */
 export const requisitions = [
   {
@@ -102,6 +120,64 @@ export const requisitions = [
         log: {
           en: 'The ducks now withstand anything: heat, pressure, centuries. They will outlast us all. That was intended.',
           de: 'Die Enten halten jetzt alles aus: Hitze, Druck, Jahrhunderte. Sie werden uns alle überdauern. Das war Absicht.',
+        },
+      },
+    ],
+  },
+  {
+    id: 'price-psychology',
+    name: { en: 'Price psychology', de: 'Preispsychologie' },
+    icon: `<path d="M12 2.5 V6"/><path d="M12 5 L18.5 9.5 V20 Q18.5 21 17.5 21 H6.5 Q5.5 21 5.5 20 V9.5 Z" fill="#B79CED"/>
+      <circle cx="12" cy="8.8" r="1.3" fill="#FFFFFF"/><path d="M8.5 13.6 H15.5" stroke-width="1.8"/>
+      <path d="M7.8 15.2 L16.2 12" stroke="#E04848" stroke-width="1.6"/><path d="M9.8 17.8 H14.2" stroke-width="1.8"/>`,
+    card: 'research',
+    // It raises what Refinement raises, so it follows on from it: side by side, the cheaper of
+    // the two would always be the one to buy.
+    reveal: s => finished(s, 'glossy'),
+    stages: [
+      {
+        name: { en: 'Small price tags', de: 'Kleine Preisschilder' },
+        cost: 75000,
+        effects: [{ stat: 'fairPrice', mul: 1.15 }],
+        log: {
+          en: 'The price is now set in smaller type. Small figures look small, even when they are large.',
+          de: 'Der Preis steht jetzt in kleinerer Schrift da. Kleine Zahlen wirken klein, auch wenn sie groß sind.',
+        },
+      },
+      {
+        name: { en: 'Crossed-out price', de: 'Durchgestrichener Preis' },
+        cost: 300000,
+        effects: [{ stat: 'fairPrice', mul: 1.25 }],
+        log: {
+          en: 'Beside the price there is now a higher one, crossed out. It never applied.',
+          de: 'Neben dem Preis steht jetzt ein höherer, durchgestrichen. Er hat nie gegolten.',
+        },
+      },
+      {
+        name: { en: 'Anchor duck', de: 'Ankerente' },
+        cost: 1200000,
+        effects: [{ stat: 'fairPrice', mul: 1.35 }],
+        log: {
+          en: 'The shop now offers one duck for $4,999. Nobody buys it. All the others have looked cheap ever since.',
+          de: 'Im Laden steht jetzt eine Ente für 4.999 $. Niemand kauft sie. Seitdem wirken alle anderen günstig.',
+        },
+      },
+      {
+        name: { en: 'Price memory', de: 'Preisgedächtnis' },
+        cost: 5000000,
+        effects: [{ stat: 'fairPrice', mul: 1.45 }],
+        log: {
+          en: 'Old catalogues and price lists have vanished from the internet. Nobody remembers what a duck used to cost.',
+          de: 'Alte Kataloge und Preislisten sind aus dem Netz verschwunden. Niemand weiß mehr, was eine Ente früher gekostet hat.',
+        },
+      },
+      {
+        name: { en: 'Fair, redefined', de: 'Fair neu definiert' },
+        cost: 20000000,
+        effects: [{ stat: 'fairPrice', mul: 1.6 }],
+        log: {
+          en: 'The dictionary has revised its entry for “fair”. The example it gives is now our price.',
+          de: 'Das Wörterbuch hat den Eintrag „fair“ überarbeitet. Als Beispiel dient jetzt unser Preis.',
         },
       },
     ],

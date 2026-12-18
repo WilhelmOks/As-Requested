@@ -2,7 +2,7 @@
 
 import { tuning } from '../data/tuning.js';
 import { machines, RUNNING } from '../data/machines.js';
-import { requisitions, stagesBought } from '../data/requisitions.js';
+import { fullyBought, requisitions, stagesBought } from '../data/requisitions.js';
 import { supplies, VINYL } from '../data/supplies.js';
 import { materials } from '../data/materials.js';
 import { styleKinds } from '../data/styles.js';
@@ -652,14 +652,6 @@ export function boughtRequisitions(state) {
 /** Requisitions on offer: revealed, and not bought, or for one with stages not to its last. @param {GameState} state */
 export function openRequisitions(state) {
   return requisitions.filter(req => !fullyBought(state, req) && req.reveal(state));
-}
-
-/**
- * Whether a requisition is bought to its end: once, or to its last stage.
- * @param {GameState} state @param {import('../data/requisitions.js').Requisition} req
- */
-export function fullyBought(state, req) {
-  return stagesBought(state, req) >= (req.stages?.length ?? 1);
 }
 
 /**
