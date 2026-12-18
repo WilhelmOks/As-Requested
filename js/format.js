@@ -105,9 +105,9 @@ export function percent(fraction) {
   return formats().percent.format(fraction);
 }
 
-/** A multiplier as the change it makes: "+20%", "-30%", "+100%" for a doubling, or "×3" once it more than doubles. @param {number} mul */
+/** A multiplier as the change it makes, in percent however large: "+20%", "-30%", "+100%" for a doubling, "+250%". @param {number} mul */
 export function change(mul) {
-  return mul > 2 ? `×${formats().upToTwoPlaces.format(mul)}` : formats().signedPercent.format(mul - 1);
+  return formats().signedPercent.format(mul - 1);
 }
 
 /** Elapsed game time as m:ss or h:mm:ss. @param {number} seconds */

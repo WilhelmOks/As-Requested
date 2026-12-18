@@ -90,7 +90,7 @@ test('numbers and log lines follow the language', () => {
     assert.equal(wholeMoney(11.49), '$11');
     assert.equal(wholeMoney(11.5), '$12');
     assert.deepEqual([8, 7.5, 7.999].map(priceTag), ['$8', '$7.50', '$8.00'], 'a price is never rounded to look whole');
-    assert.deepEqual([1.2, 0.5, 2, 2.5].map(change), ['+20%', '-50%', '+100%', '×2.5']);
+    assert.deepEqual([1.2, 0.5, 2, 2.5, 155.57].map(change), ['+20%', '-50%', '+100%', '+150%', '+15,457%']);
     assert.deepEqual([2.6, -2.6, 1, 0.4, -0.4, 0.999, 0.004].map(signedRate),
       ['+$3', '−$3', '+$1', '+$0.40', '−$0.40', '+$1.00', '$0.00']);
     assert.match(tr(boot.text), /^TEST TASK 001 received: “/);

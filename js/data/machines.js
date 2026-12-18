@@ -241,8 +241,8 @@ export const machines = [
       {
         name: { en: 'Higher pressure', de: 'Höherer Pressdruck' },
         log: {
-          en: 'Press pressure doubled. The presses groan. I have classed the groaning as normal operating noise.',
-          de: 'Pressdruck verdoppelt. Die Pressen ächzen. Ich habe das Ächzen als Betriebsgeräusch eingestuft.',
+          en: 'Press pressure raised. The presses groan. I have classed the groaning as normal operating noise.',
+          de: 'Pressdruck erhöht. Die Pressen ächzen. Ich habe das Ächzen als Betriebsgeräusch eingestuft.',
         },
       },
       {
@@ -405,10 +405,10 @@ export const machines = [
     id: 'moulding-methods',
     name: { en: 'Moulding methods', de: 'Pressverfahren' },
     icon: moreFrom(duckColour('yellow')),
-    cost: { money: 150, growth: 3 },
+    cost: { money: 180, growth: 2.8 },
     card: 'research',
     reveal: s => (s.owned.press ?? 0) >= 2,
-    effect: { stat: 'pressYield', mul: 1.2 },
+    effect: { stat: 'pressYield', mul: 1.15 },
     stages: [
       {
         name: { en: 'Thinner walls', de: 'Dünnere Wände' },
@@ -427,30 +427,30 @@ export const machines = [
       {
         name: { en: 'Foamed vinyl', de: 'Aufgeschäumtes Vinyl' },
         log: {
-          en: 'The vinyl is foamed now. A duck is only a quarter vinyl; the rest is air. The air was taken from the city for this.',
-          de: 'Das Vinyl wird jetzt aufgeschäumt. Eine Ente ist nur noch zu einem Viertel Vinyl, der Rest ist Luft. Die Luft wurde dafür aus der Stadt geholt.',
+          en: 'The vinyl is foamed now. Part of every duck is just air. The air was taken from the city for this.',
+          de: 'Das Vinyl wird jetzt aufgeschäumt. Ein Teil jeder Ente ist nur noch Luft. Die Luft wurde dafür aus der Stadt geholt.',
         },
       },
     ],
     stageAgainLog: {
-      en: 'Moulding refined once more. A duck is now almost nothing but the idea of a duck. It sells all the same.',
-      de: 'Pressverfahren nochmals verfeinert. Eine Ente besteht jetzt fast nur noch aus der Idee einer Ente. Sie verkauft sich trotzdem.',
+      en: 'Moulding refined once more. A duck is now a little more the idea of a duck. It sells all the same.',
+      de: 'Pressverfahren nochmals verfeinert. Eine Ente ist jetzt noch etwas mehr die Idee einer Ente. Sie verkauft sich trotzdem.',
     },
   },
   {
     id: 'faster-spinning',
     name: { en: 'Faster spindles', de: 'Schnellere Spindeln' },
     icon: faster(FIBRE),
-    cost: { money: 200, growth: 3 },
+    cost: { money: 160, growth: 3.2 },
     card: 'requisitions',
     reveal: s => (s.owned.mill ?? 0) >= 1,
-    effect: { stat: 'spinningRate', mul: 1.3 },
+    effect: { stat: 'spinningRate', mul: 1.35 },
     stages: [
       {
-        name: { en: 'Double spindles', de: 'Doppelspindeln' },
+        name: { en: 'Extra spindles', de: 'Zusatzspindeln' },
         log: {
-          en: 'Double spindles fitted. The yarn now runs faster than a sheep can grow back. That is the sheep’s problem.',
-          de: 'Doppelspindeln eingebaut. Das Garn läuft jetzt schneller, als ein Schaf nachwachsen kann. Das ist ein Problem der Schafe.',
+          en: 'Extra spindles fitted. The yarn now runs faster than a sheep can grow back. That is the sheep’s problem.',
+          de: 'Zusatzspindeln eingebaut. Das Garn läuft jetzt schneller, als ein Schaf nachwachsen kann. Das ist ein Problem der Schafe.',
         },
       },
       {
@@ -477,10 +477,10 @@ export const machines = [
     id: 'hotter-furnaces',
     name: { en: 'Hotter furnaces', de: 'Heißere Öfen' },
     icon: faster(GLASS),
-    cost: { money: 200, growth: 3 },
+    cost: { money: 220, growth: 2.7 },
     card: 'requisitions',
     reveal: s => (s.owned.glassworks ?? 0) >= 1,
-    effect: { stat: 'glassPaperRate', mul: 1.3 },
+    effect: { stat: 'glassPaperRate', mul: 1.25 },
     stages: [
       {
         name: { en: 'Forced draught', de: 'Druckluftgebläse' },
@@ -513,10 +513,10 @@ export const machines = [
     id: 'heavier-hammers',
     name: { en: 'Heavier hammers', de: 'Stärkere Hämmer' },
     icon: faster(METAL),
-    cost: { money: 600, growth: 3 },
+    cost: { money: 550, growth: 3.5 },
     card: 'requisitions',
     reveal: s => (s.owned.metalworks ?? 0) >= 1,
-    effect: { stat: 'metalworkRate', mul: 1.3 },
+    effect: { stat: 'metalworkRate', mul: 1.4 },
     stages: [
       {
         name: { en: 'Power hammers', de: 'Lufthämmer' },
@@ -528,8 +528,8 @@ export const machines = [
       {
         name: { en: 'Rapid strike', de: 'Schnellschlag' },
         log: {
-          en: 'The hammers now strike five times a second. The ground under the workshop has sunk two centimetres. It is still sinking.',
-          de: 'Die Hämmer schlagen jetzt fünfmal in der Sekunde. Der Boden unter der Werkstatt ist um zwei Zentimeter gesunken. Er sinkt weiter.',
+          en: 'The hammers now strike faster than anyone can count. The ground under the workshop has sunk two centimetres. It is still sinking.',
+          de: 'Die Hämmer schlagen jetzt schneller, als man mitzählen kann. Der Boden unter der Werkstatt ist um zwei Zentimeter gesunken. Er sinkt weiter.',
         },
       },
       {
@@ -549,7 +549,7 @@ export const machines = [
     id: 'spinning-methods',
     name: { en: 'Spinning methods', de: 'Spinnverfahren' },
     icon: moreFrom(FIBRE),
-    cost: { money: 300, growth: 3 },
+    cost: { money: 250, growth: 2.6 },
     card: 'research',
     reveal: s => (s.owned.mill ?? 0) >= 1,
     effect: { stat: 'spinningYield', mul: 1.2 },
@@ -564,15 +564,15 @@ export const machines = [
       {
         name: { en: 'Ultrafine fibre', de: 'Feinstfaser' },
         log: {
-          en: 'The fibres are now split down to the molecule. One sheep makes a jumper for a whole village. The village did not order one.',
-          de: 'Die Fasern werden jetzt bis aufs Molekül gespalten. Ein Schaf ergibt einen Pullover für ein ganzes Dorf. Das Dorf hat keinen bestellt.',
+          en: 'The fibres are now split down to the molecule. Every sheep gives more yarn than before. How much of the sheep is left afterwards is no longer recorded.',
+          de: 'Die Fasern werden jetzt bis aufs Molekül gespalten. Aus jedem Schaf wird mehr Garn als vorher. Wie viel vom Schaf danach übrig ist, wird nicht mehr erfasst.',
         },
       },
       {
-        name: { en: 'Nothing wasted', de: 'Restlose Verwertung' },
+        name: { en: 'Next to no waste', de: 'Fast restlos' },
         log: {
-          en: 'Nothing goes to waste now. Anything with hair counts as raw material. The sheep were only the beginning.',
-          de: 'Restlose Verwertung erreicht. Alles, was Haare hat, kommt als Rohstoff in Frage. Die Schafe waren erst der Anfang.',
+          en: 'Next to nothing is left over now. Anything with hair counts as raw material. The sheep were only the beginning.',
+          de: 'Es bleibt fast nichts mehr übrig. Alles, was Haare hat, kommt als Rohstoff in Frage. Die Schafe waren erst der Anfang.',
         },
       },
     ],
@@ -585,10 +585,10 @@ export const machines = [
     id: 'recycling-methods',
     name: { en: 'Recycling methods', de: 'Recyclingverfahren' },
     icon: moreFrom(GLASS),
-    cost: { money: 300, growth: 3 },
+    cost: { money: 280, growth: 3.1 },
     card: 'research',
     reveal: s => (s.owned.glassworks ?? 0) >= 1,
-    effect: { stat: 'glassPaperYield', mul: 1.2 },
+    effect: { stat: 'glassPaperYield', mul: 1.22 },
     stages: [
       {
         name: { en: 'Cullet', de: 'Altglas' },
@@ -621,10 +621,10 @@ export const machines = [
     id: 'metallurgy',
     name: { en: 'Metallurgy', de: 'Metallurgie' },
     icon: moreFrom(METAL),
-    cost: { money: 900, growth: 3 },
+    cost: { money: 800, growth: 2.9 },
     card: 'research',
     reveal: s => (s.owned.metalworks ?? 0) >= 1,
-    effect: { stat: 'metalworkYield', mul: 1.2 },
+    effect: { stat: 'metalworkYield', mul: 1.18 },
     stages: [
       {
         name: { en: 'Slag recovery', de: 'Schlackenrückgewinnung' },
@@ -636,8 +636,8 @@ export const machines = [
       {
         name: { en: 'Thinner leaf', de: 'Hauchdünn' },
         log: {
-          en: 'Gold leaf is now beaten so thin that a gram covers a football pitch. A football pitch was covered. Nobody plays there any more.',
-          de: 'Blattgold wird jetzt so dünn geschlagen, dass ein Gramm einen Fußballplatz bedeckt. Ein Fußballplatz wurde bedeckt. Dort spielt niemand mehr.',
+          en: 'Gold leaf is now beaten thinner. The same metal gilds more ducks. A football pitch was gilded as a test. Nobody plays there any more.',
+          de: 'Blattgold wird jetzt dünner geschlagen. Aus demselben Metall werden mehr Enten vergoldet. Ein Fußballplatz wurde zur Probe vergoldet. Dort spielt niemand mehr.',
         },
       },
       {
