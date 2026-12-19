@@ -18,7 +18,7 @@ import {
   batchPrice, benchLacks, boughtRequisitions, canMakeByHand, demand, duckNeeds, duckPrice, effectAt, hasChoice, hasFlag, hasWorkshop, isKnown, isRunning, level,
   machineMode, openModes,
   machineCost, materialBatchPrice, materialsInUse, needed, needOnHand, onHand, openRequisitions, optionNeeds,
-  handBatch, hasPresses, nextStage, pressesIdle, reorders, requisitionCost, requisitionEffects, resaleValue, shipBlocker, shopStock, stageAt, stat,
+  handBatch, hasPresses, nextStage, pressesIdle, reorders, requisitionCost, requisitionEffects, resaleValue, shipBlocker, shopOpen, shopStock, stageAt, stat,
   statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPatterns, visibleMachines,
 } from '../game/derived.js';
 import { kindById, optionById, optionsOf, plainStyle } from '../game/style.js';
@@ -637,7 +637,7 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
     setDisabled(el.ship, blocker !== null);
     if (!blocker) {
       setText(el.shipLabel, tr(text.shipDuck));
-      setText(el.shipPrice, tr(text.sellsFor, { price: duckPrice(state, state.bench) }));
+      setText(el.shipPrice, shopOpen(state) ? tr(text.sellsFor, { price: duckPrice(state, state.bench) }) : tr(text.noBuyersYet));
     } else if ('supply' in blocker && blocker.supply.empty) {
       setText(el.shipLabel, tr(blocker.supply.empty));
       setText(el.shipPrice, tr(text.buyMore));

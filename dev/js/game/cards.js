@@ -1,24 +1,23 @@
-// Which of the page's cards the player has been shown. A card named here shows the first time it
-// has something to offer, and stays from then on, so nothing the player has met goes away again.
+// Which of the page's cards the player has been shown. A card named here shows once its time has
+// come, and stays from then on, so nothing the player has met goes away again.
 // A card not named here shows from the start, or whenever it has anything in it, as its own list
 // decides.
 
-import { VINYL } from '../data/supplies.js';
-import {
-  batchPrice, boughtRequisitions, openRequisitions, shopOpen, supplyById, unfoundPatterns, visibleMachines,
-} from './derived.js';
+import { boughtRequisitions, openRequisitions, shopOpen, unfoundPatterns, visibleMachines } from './derived.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
 
 /**
  * What each card waits for before it first shows, by its name on the page: something the player
- * can do in it, or has done.
+ * can do in it, has done, or is to save up for.
  * @type {Record<string, (state: GameState) => boolean>}
  */
 const firstShown = {
   shop: shopOpen,
   till: s => s.ducksSold > 0,
-  supplies: s => s.funds >= batchPrice(s, supplyById(VINYL)) || Object.keys(s.batchesBought).length > 0,
+  // Before there is the money for any: the bench sends the player here when the vinyl runs out, and
+  // what more of it costs is the first thing to save up for.
+  supplies: shopOpen,
   research: s => {
     const next = unfoundPatterns(s)[0];
     return (next !== undefined && s.funds >= next.researchCost)
