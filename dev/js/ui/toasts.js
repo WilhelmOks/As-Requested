@@ -29,7 +29,7 @@ export const toastChoices = [
 /** How long toasts may stay, in the order the settings offer it. @type {ToastStay[]} */
 export const toastStays = [
   { id: 'shorter', label: text.toastStaysShorter, patience: 1 },
-  { id: 'longer', label: text.toastStaysLonger, patience: 2 },
+  { id: 'longer', label: text.toastStaysLonger, patience: 1.5 },
   { id: 'until-closed', label: text.toastStaysUntilClosed, patience: Infinity },
 ];
 
