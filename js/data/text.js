@@ -267,12 +267,19 @@ export const text = {
   },
   toastsTitle: { en: 'Pop-ups', de: 'Einblendungen' },
   toastsText: {
-    en: 'Which lines of the system log also pop up for a while. The × closes one at once.',
-    de: 'Welche Zeilen des Systemprotokolls zusätzlich eine Weile eingeblendet werden. Das × schließt sie sofort.',
+    en: 'Which lines of the system log also pop up. The × closes one at once.',
+    de: 'Welche Zeilen des Systemprotokolls zusätzlich eingeblendet werden. Das × schließt sie sofort.',
   },
   toastsAll: { en: 'All', de: 'Alle' },
   toastsUnprompted: { en: 'All but replies to a purchase', de: 'Alle außer Antworten auf einen Kauf' },
   toastsNone: { en: 'None', de: 'Keine' },
+  toastStaysText: {
+    en: 'How long they stay. Long texts stay longer than short ones.',
+    de: 'Wie lange sie zu sehen sind. Lange Texte bleiben länger als kurze.',
+  },
+  toastStaysShorter: { en: 'Shorter', de: 'Kürzer' },
+  toastStaysLonger: { en: 'Longer', de: 'Länger' },
+  toastStaysUntilClosed: { en: 'Until you close them', de: 'Bis du sie schließt' },
   devModeTitle: { en: 'Developer mode', de: 'Entwicklermodus' },
   devModeText: {
     en: 'Shift+click presses greyed-out buttons too, for free: it costs no money and uses up no material.',

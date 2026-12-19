@@ -239,6 +239,8 @@ export const pageMarkup = `
         <h3 id="toasts-title" data-text="toastsTitle"></h3>
         <p data-text="toastsText"></p>
         <div class="toast-choices" id="toast-choices" role="radiogroup" aria-labelledby="toasts-title"></div>
+        <p id="toast-stays-text" data-text="toastStaysText"></p>
+        <div class="toast-choices" id="toast-stays" role="radiogroup" aria-labelledby="toast-stays-text"></div>
       </section>
       <section class="setting" id="install-setting" hidden>
         <h3 data-text="installTitle"></h3>

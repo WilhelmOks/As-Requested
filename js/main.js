@@ -12,7 +12,7 @@ import { pickLanguage, setLanguage, tr } from './lang.js';
 import { setDevMode } from './dev.js';
 import { storageFor } from './storage.js';
 import { createView } from './ui/view.js';
-import { toastChoiceFrom } from './ui/toasts.js';
+import { toastChoiceFrom, toastStayFrom } from './ui/toasts.js';
 import { showBriefing } from './ui/briefing.js';
 import { listenForInstall } from './ui/install.js';
 import { watchForNewVersion } from './ui/new-version.js';
@@ -33,6 +33,9 @@ const ONE_OPEN_KEY = 'as-requested/one-open';
 /** Where the player's choice of which log lines come up as toasts is kept; it outlives a reset too. */
 const TOASTS_KEY = 'as-requested/toasts';
 
+/** Where the player's choice of how long a toast stays up is kept; it outlives a reset too. */
+const TOAST_STAY_KEY = 'as-requested/toast-stay';
+
 /** Where the player's choice of whether the factory runs on while the game is closed is kept; it outlives a reset too. */
 const OFFLINE_KEY = 'as-requested/offline';
 
@@ -49,6 +52,7 @@ let folding = {
 };
 
 let toastChoice = toastChoiceFrom(storage?.getItem(TOASTS_KEY));
+let toastStay = toastStayFrom(storage?.getItem(TOAST_STAY_KEY));
 
 /** Whether time spent with the game closed is run when it is opened again: it is, unless the player turned it off. */
 let runsOffline = storage?.getItem(OFFLINE_KEY) !== 'off';
@@ -142,8 +146,10 @@ function save() {
 }
 
 function openView() {
-  const hooks = { reset, chooseLanguage, chooseDevMode, chooseFolding, chooseToasts, chooseOffline, stopCatchingUp };
-  const opened = createView(state, hooks, folding, toastChoice, runsOffline);
+  const hooks = {
+    reset, chooseLanguage, chooseDevMode, chooseFolding, chooseToasts, chooseToastStay, chooseOffline, stopCatchingUp,
+  };
+  const opened = createView(state, hooks, folding, toastChoice, toastStay, runsOffline);
   if (!storage) opened.saved(tr(text.storageRefused));
   return opened;
 }
@@ -174,6 +180,12 @@ function chooseFolding(next) {
 function chooseToasts(id) {
   toastChoice = toastChoiceFrom(id);
   storage?.setItem(TOASTS_KEY, id);
+}
+
+/** @param {string} id */
+function chooseToastStay(id) {
+  toastStay = toastStayFrom(id);
+  storage?.setItem(TOAST_STAY_KEY, id);
 }
 
 /** Lets go of the time still owed: the game plays on from as far as it has caught up, and the next save is as of now. */

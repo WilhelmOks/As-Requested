@@ -113,8 +113,15 @@ export const tuning = {
   logLength: 60,
 
   /**
-   * Seconds a line the log writes on its own stays up as a toast. Longer leaves more time to read
-   * it, and more of them up at once.
+   * Seconds a toast stays up before its text counts for anything: the time to notice it and look
+   * over. More helps the short ones most.
    */
-  toastSeconds: 8,
+  toastNoticeSeconds: 2,
+
+  /**
+   * Letters of a toast's text a quick reader gets through in a second. Lower keeps the long ones up
+   * for longer, and so more of them at once; how much slower a player reads is theirs to choose in
+   * the settings.
+   */
+  toastLettersPerSecond: 20,
 };
