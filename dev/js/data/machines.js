@@ -115,7 +115,7 @@ export const machines = [
     },
     cost: { money: 20, growth: 1.15 },
     card: 'machines',
-    reveal: s => s.ducksMade >= 12,
+    reveal: s => s.ducksMade >= 20,
     output: { stat: 'pressRate', job: 'mould', yieldStat: 'pressYield' },
   },
   {
