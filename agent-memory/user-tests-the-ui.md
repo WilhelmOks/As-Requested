@@ -9,4 +9,4 @@ Do not verify UI work by driving a headless browser: no probes, screenshots or s
 
 **Why:** the user asked for the routine headless checks to stop and to test themselves.
 
-**How to apply:** finish the change, run the unit tests, commit, push, hand over. Decided for checking finished work; whether a headless run is welcome for diagnosing a bug they report is open — ask first.
+**How to apply:** finish the change, run the unit tests, commit, put it up ([[develop-on-dev]]), hand over. Decided for checking finished work; whether a headless run is welcome for diagnosing a bug they report is open — ask first.
