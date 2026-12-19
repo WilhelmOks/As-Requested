@@ -7,6 +7,8 @@
 - [Advertising is only advertising](advertising-is-only-advertising.md) — its stages stay real advertising; rival buyout and microchips in ducks wait for later
 - [Genre](genre.md) — a narrative incremental game; use that term when describing it
 - [Game text voice](game-text-voice.md) — bodiless AI narrator; dark but plausible; no killing early; repeat lines must be repeatable
+- [The AI explains itself](the-ai-explains-itself.md) — new players are guided by the AI's own plan; no tutorial, no evaluation team explaining
+- [Pop-ups stay at the foot](pop-ups-stay-at-the-foot.md) — on a phone too, closed only by their small ×
 - [No new accounts](no-new-accounts.md) — build on the GitHub and Google accounts the user has; a sign-up elsewhere is a cost to name first
 - [Keep testers' saves](keep-testers-saves.md) — every update keeps saves; a rename loads silently and loses progress, so it needs an upgrade step
 - [No Impressum](no-impressum.md) — shared publicly without one, knowingly; do not propose an Impressum or an address again

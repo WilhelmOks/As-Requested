@@ -259,8 +259,8 @@ export const requisitions = [
     icon: truck(`<rect x="2.5" y="6" width="12" height="10.5" rx="1" fill="#E9DFC7"/>
       ${[[5.6, 12.8], [9.2, 12.8], [12.6, 12.8], [7.4, 9.6], [11, 9.6]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.5" fill="${duckColour('yellow')}"/>`).join('')}`),
     text: {
-      en: 'Vinyl is reordered automatically whenever it runs short, for the presses or for a duck shipped by hand.',
-      de: 'Vinyl wird automatisch nachbestellt, sobald es ausgeht, ob den Pressen oder beim Ausliefern von Hand.',
+      en: 'Vinyl is reordered automatically whenever it runs short, for the presses or for a duck made by hand.',
+      de: 'Vinyl wird automatisch nachbestellt, sobald es ausgeht, ob den Pressen oder beim Herstellen von Hand.',
     },
     cost: 75,
     card: 'requisitions',

@@ -19,10 +19,11 @@ import {
   machineMode, openModes,
   machineCost, materialBatchPrice, materialsInUse, needed, needOnHand, onHand, openRequisitions, optionNeeds,
   handBatch, hasPresses, nextStage, pressesIdle, reorders, requisitionCost, requisitionEffects, resaleValue, shipBlocker, shopOpen, shopStock, stageAt, stat,
-  statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPatterns, visibleMachines,
+  statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPatterns, unsoldDucks, visibleMachines,
 } from '../game/derived.js';
 import { kindById, optionById, optionsOf, plainStyle } from '../game/style.js';
 import { waitingCards } from '../game/cards.js';
+import { nextStep } from '../game/plan.js';
 import { change, clock, count, fullCount, list, money, percent, priceTag, rateSign, signedRate, wholeMoney } from '../format.js';
 import { tr } from '../lang.js';
 import { DEV_PASSPHRASE, devMode, devModeSwitchShown, findDevMode } from '../dev.js';
@@ -63,13 +64,19 @@ let currentTab = /** @type {string | null} */ (null);
 const tabScroll = {};
 
 /**
- * What the player has had in sight of what the tabs offer (see offersIn): all there was when the
- * page was first drawn, and since then what was in the open tab, or on a wide screen, where every
- * column is in sight, in any. A tab offering something not yet seen is marked new. Null until the
- * page is first drawn; kept, like the open tab, while it is built again.
+ * Everything the cards have offered so far (see offersIn), so that what comes after it is known to
+ * be new. Null until the page is first drawn, whose offers are not news; kept, like the open tab,
+ * while the page is built again.
  * @type {Set<string> | null}
  */
-let seenOffers = null;
+let knownOffers = null;
+
+/**
+ * The cards something new has come to, by name, until the player touches the card, jumps to it or
+ * leaves its tab after having been there. Kept like the offers themselves.
+ * @type {Set<string>}
+ */
+const newCards = new Set();
 
 /**
  * The money each account has moved, by the account's kind and id, timed by when it was paid; an
@@ -113,6 +120,7 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
 
   const el = {
     taskQuote: byId('task-quote'),
+    nextStep: byId('next-step'),
     versionLabel: byId('version-label'),
     devMode: /** @type {HTMLInputElement} */ (byId('dev-mode')),
     devModeSetting: byId('dev-mode-setting'),
@@ -129,6 +137,7 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
     ship: /** @type {HTMLButtonElement} */ (byId('ship')),
     shipLabel: byId('ship-label'),
     shipPrice: byId('ship-price'),
+    benchStock: byId('bench-stock'),
     benchNote: byId('bench-note'),
     funds: byId('funds'),
     rate: byId('rate'),
@@ -269,6 +278,8 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
   document.addEventListener('click', event => {
     const target = /** @type {HTMLElement | null} */ (
       event.target instanceof Element ? event.target.closest('[data-action]') : null);
+    const touched = event.target instanceof Element ? event.target.closest('[data-card]') : null;
+    if (touched instanceof HTMLElement) newCards.delete(/** @type {string} */ (touched.dataset.card));
     // An open explanation behaves as a tooltip does: a tap anywhere but on a button that opens one
     // closes it.
     const closesHint = hintFor !== null && !hintActions.includes(target?.dataset.action ?? '');
@@ -385,10 +396,14 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
       case 'jump':
         if (folding.folded.includes(/** @type {string} */ (id))) refold(foldOrOpen(folding, /** @type {string} */ (id), cardNames));
         cardBar.jump(/** @type {string} */ (id));
+        newCards.delete(/** @type {string} */ (id));
         break;
-      case 'toast':
-        target.remove();
+      case 'toast': {
+        const toast = target.closest('.toast');
+        if (!toast) throw new Error('A button to close a toast is not in one.');
+        toast.remove();
         break;
+      }
       case 'toasts':
         toastChoice = toastChoiceFrom(/** @type {HTMLInputElement} */ (target).value);
         hooks.chooseToasts(toastChoice.id);
@@ -574,6 +589,7 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
     }
 
     setText(el.ducksMade, fullCount(state.ducksMade));
+    setText(el.nextStep, tr(nextStep(state).text, state));
     updateRates(report);
     el.newVersion.hidden = !newVersionUp();
 
@@ -598,32 +614,51 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
     // There is no money to show before the first sale, any more than a till.
     el.moneyBar.hidden = !state.cardsShown.includes('till');
     for (const tab of tabs) {
-      const column = byId(/** @type {string} */ (tab.dataset.id));
-      tab.hidden = [...column.children].every(card => /** @type {HTMLElement} */ (card).hidden);
+      const empty = cardsOf(tab).every(({ card }) => card.hidden);
+      // One that was not there before moves as it comes, to be noticed.
+      if (tab.hidden && !empty) tab.classList.add('is-arriving');
+      tab.hidden = empty;
     }
-    markNewTabs();
+    markNew();
+  }
+
+  /** The cards a tab shows. @param {HTMLElement} tab */
+  function cardsOf(tab) {
+    return cards.filter(({ card }) => card.parentElement?.id === tab.dataset.id);
   }
 
   /**
-   * What a column offers, each by a name that stays the same while it is offered: its cards in
-   * sight, and what can be bought, made or researched in them.
-   * @param {HTMLElement} column
+   * What a card offers, each by a name that stays the same while it is offered: the card itself,
+   * and what can be bought, made or researched in it; nothing while it is not there.
+   * @param {HTMLElement} card
    */
-  function offersIn(column) {
-    return /** @type {HTMLElement[]} */ ([...column.querySelectorAll('[data-card], .buy:not(.sell)')])
-      .filter(node => !node.closest('[hidden]'))
-      .map(node => (node.dataset.card ? `card:${node.dataset.card}` : `${node.dataset.action}:${node.dataset.id ?? ''}`));
+  function offersIn(card) {
+    if (card.hidden) return [];
+    const buttons = /** @type {HTMLElement[]} */ ([...card.querySelectorAll('.buy:not(.sell)')]);
+    return [`card:${card.dataset.card}`, ...buttons.filter(button => !button.closest('[hidden]'))
+      .map(button => `${button.dataset.action}:${button.dataset.id ?? ''}`)];
   }
 
-  /** Takes what is in sight as seen, and marks each tab that offers something not yet seen. */
-  function markNewTabs() {
-    const offers = tabs.map(tab => offersIn(byId(/** @type {string} */ (tab.dataset.id))));
-    const seen = (seenOffers ??= new Set(offers.flat()));
+  /**
+   * Marks the button of each card something new has come to, and each tab with such a card other
+   * than the open one. On a wide screen, where every card is in sight, nothing counts as new.
+   */
+  function markNew() {
     const everyInSight = getComputedStyle(el.tabs).display === 'none';
-    tabs.forEach((tab, i) => {
-      if (everyInSight || tab.dataset.id === openTab()) for (const offer of offers[i]) seen.add(offer);
-      tab.classList.toggle('is-new', !tab.hidden && offers[i].some(offer => !seen.has(offer)));
-    });
+    const first = knownOffers === null;
+    const known = (knownOffers ??= new Set());
+    for (const { name, card } of cards) {
+      for (const offer of offersIn(card)) {
+        if (known.has(offer)) continue;
+        known.add(offer);
+        if (!first) newCards.add(name);
+      }
+    }
+    if (everyInSight) newCards.clear();
+    for (const button of jumps) button.classList.toggle('is-new', newCards.has(/** @type {string} */ (button.dataset.id)));
+    for (const tab of tabs) {
+      tab.classList.toggle('is-new', tab.dataset.id !== openTab() && cardsOf(tab).some(({ name }) => newCards.has(name)));
+    }
   }
 
   function updateBench() {
@@ -636,7 +671,7 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
     const blocker = shipBlocker(state);
     setDisabled(el.ship, blocker !== null);
     if (!blocker) {
-      setText(el.shipLabel, tr(text.shipDuck));
+      setText(el.shipLabel, tr(text.makeDuck));
       setText(el.shipPrice, shopOpen(state) ? tr(text.sellsFor, { price: duckPrice(state, state.bench) }) : tr(text.noBuyersYet));
     } else if ('supply' in blocker && blocker.supply.empty) {
       setText(el.shipLabel, tr(blocker.supply.empty));
@@ -645,6 +680,9 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
       setText(el.shipLabel, tr(text.outOfStock));
       setText(el.shipPrice, tr(text.restock, { item: tr(needed(blocker).name), card: tr('supply' in blocker ? text.suppliesTitle : text.materialsTitle) }));
     }
+    // Where a duck goes once it is made: up with each one made, down with each one sold, also where
+    // the shop itself is in another tab.
+    setText(el.benchStock, tr(shopOpen(state) ? text.inShop : text.inLab, { n: unsoldDucks(state) }));
     // Only what every duck takes: what it wears is listed where that is chosen.
     setText(el.benchNote, tr(text.benchNeeds, { list: needList(state, duckNeeds(plainStyle())) }));
   }
@@ -1164,17 +1202,21 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
 
   /**
    * Shows a line the log wrote as a toast as well, where the player's choice has it, until it
-   * fades or is tapped away.
+   * fades or its × is tapped. Its heading names where the line can be read later: the log's card,
+   * and on a phone, the tab that card is in.
    * @param {import('../game/state.js').LogEntry} entry
    */
   function toast(entry) {
     const message = messageOf(entry);
     if (!toastChoice.shows(message)) return;
-    const item = document.createElement('button');
-    item.type = 'button';
+    const item = document.createElement('div');
     item.className = 'toast';
-    item.dataset.action = 'toast';
-    item.textContent = tr(message.text, entry.params);
+    item.innerHTML = `
+      <div class="toast-head">
+        <span><span class="toast-tab">${logTab} › </span>${tr(text.logTitle)}</span>
+        <button type="button" class="toast-close" data-action="toast" aria-label="${tr(text.close)}">×</button>
+      </div>`;
+    item.append(tr(message.text, entry.params));
     item.style.setProperty('--life', `${tuning.toastSeconds}s`);
     el.toasts.append(item);
     window.setTimeout(() => item.remove(), tuning.toastSeconds * 1000);
@@ -1198,14 +1240,20 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
 
   const columns = /** @type {HTMLElement[]} */ ([...document.querySelectorAll('#board > .column')]);
   const tabs = /** @type {HTMLElement[]} */ ([...document.querySelectorAll('.tab')]);
+  const jumps = /** @type {HTMLElement[]} */ ([...document.querySelectorAll('.card-jump')]);
+  /** What the tab the log is in is called. */
+  const logTab = tabs.find(tab => cardsOf(tab).some(({ name }) => name === 'log'))?.querySelector('[data-text]')?.textContent;
+  if (!logTab) throw new Error('The log is in no tab.');
 
   /** Shows one column where the tabs are in use, a phone's width; elsewhere every column shows anyway. @param {string} id */
   function chooseTab(id) {
     if (!columns.some(column => column.id === id)) throw new Error(`No column "${id}" for a tab to show.`);
-    tabScroll[openTab()] = window.scrollY;
+    const left = openTab();
+    tabScroll[left] = window.scrollY;
+    if (left !== id) for (const { name, card } of cards) if (card.parentElement?.id === left) newCards.delete(name);
     currentTab = id;
     drawTabs();
-    markNewTabs();
+    markNew();
     // The new tab's bar of cards and the room below its last card come first, so the place it
     // was left at can be scrolled back to.
     cardBar.refresh();
