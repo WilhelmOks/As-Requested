@@ -6,7 +6,7 @@ import { fullyBought, requisitions } from '../data/requisitions.js';
 import { OFF } from '../data/machines.js';
 import { kindById, optionById, isPlain } from './style.js';
 import {
-  batchPrice, batchesShort, canHaveSupplies, duckNeeds, handBatch, hasFor, hasWorkshop, isKnown, level, machineById,
+  batchPrice, batchesShort, canHaveSupplies, duckNeeds, handBatch, hasFor, hasWorkshop, isKnown, isPrice, level, machineById,
   machineCost, materialBatchPrice, requisitionCost, materialById, onHand, openModes,
   resaleValue, runYield, shipBlocker, steppedPrice, supplyById, unfoundPatterns,
 } from './derived.js';
@@ -177,8 +177,16 @@ export function shipDuck(state, free = false) {
 export function stepPrice(state, direction) {
   if (direction !== 1 && direction !== -1) throw new Error(`A price step goes up (1) or down (-1), not ${direction}.`);
   const next = steppedPrice(state, direction);
-  if (next === null) return false;
-  state.price = next;
+  return next !== null && setPrice(state, next);
+}
+
+/**
+ * Sets the shop's price, for every duck it sells.
+ * @param {GameState} state @param {number} percent  of the fair price
+ */
+export function setPrice(state, percent) {
+  if (!isPrice(percent)) throw new Error(`The shop cannot ask ${percent} percent of the fair price.`);
+  state.pricePercent = percent;
   return true;
 }
 

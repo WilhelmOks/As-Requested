@@ -45,7 +45,7 @@ export const fields = {
   funds: [],
   supplies: ['supplies'],
   batchesBought: ['supplies'],
-  price: [],
+  pricePercent: [],
   ducksMade: [],
   styledMade: [],
   ducksSold: [],

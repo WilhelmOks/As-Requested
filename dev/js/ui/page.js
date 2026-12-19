@@ -6,6 +6,8 @@
 //
 // `data-text` names the text.js entry an element shows, `data-label` its accessible name.
 
+import { SLIDER_STEPS } from './price-slider.js';
+
 /**
  * A sign drawn as strokes through its own middle, so it sits in the middle of its button; a
  * font's minus and plus sit on its line of text instead.
@@ -86,12 +88,13 @@ export const pageMarkup = `
         ${head('shop')}
         <div class="price">
           <div class="price-label"><span data-text="price"></span> <span class="price-hint" data-text="priceHint"></span></div>
+          <span class="price-value" id="price"></span>
           <div class="price-dial">
             <button type="button" class="price-step" id="price-down" data-action="price-down" data-label="priceDown">${MINUS}</button>
-            <span class="price-value" id="price"></span>
+            <span class="price-track"><input type="range" class="price-slider" id="price-slider" min="0" max="${SLIDER_STEPS}" step="1" data-label="price"></span>
             <button type="button" class="price-step" id="price-up" data-action="price-up" data-label="priceUp">${PLUS}</button>
           </div>
-          <p class="price-fair" id="fair-price"></p>
+          <p class="price-plain" id="plain-price"></p>
         </div>
         <dl class="stats">
           <div><dt data-text="buyers"></dt><dd id="demand"></dd></div>
