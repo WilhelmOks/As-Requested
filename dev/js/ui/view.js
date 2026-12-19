@@ -72,8 +72,8 @@ const tabScroll = {};
 let knownOffers = null;
 
 /**
- * The cards something new has come to, by name, until the player touches the card, jumps to it or
- * leaves its tab after having been there. Kept like the offers themselves.
+ * The cards something new has come to, by name, until the player touches the card, moves the mouse
+ * on it, jumps to it or leaves its tab after having been there. Kept like the offers themselves.
  * @type {Set<string>}
  */
 const newCards = new Set();
@@ -278,8 +278,7 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
   document.addEventListener('click', event => {
     const target = /** @type {HTMLElement | null} */ (
       event.target instanceof Element ? event.target.closest('[data-action]') : null);
-    const touched = event.target instanceof Element ? event.target.closest('[data-card]') : null;
-    if (touched instanceof HTMLElement) newCards.delete(/** @type {string} */ (touched.dataset.card));
+    meetCard(event.target);
     // An open explanation behaves as a tooltip does: a tap anywhere but on a button that opens one
     // closes it.
     const closesHint = hintFor !== null && !hintActions.includes(target?.dataset.action ?? '');
@@ -295,6 +294,11 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
     act(target, free);
     // A language choice replaces this view, and the new one has drawn itself already.
     if (!listening.signal.aborted) update(null);
+  }, { signal: listening.signal });
+  // Only a mouse that moves has been to a card: one at rest where a card comes up has not.
+  document.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'mouse' || (event.movementX === 0 && event.movementY === 0)) return;
+    if (meetCard(event.target)) markNew();
   }, { signal: listening.signal });
   document.addEventListener('change', event => {
     if (!(event.target instanceof HTMLSelectElement) || !event.target.dataset.action) return;
@@ -640,11 +644,19 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
   }
 
   /**
-   * Marks the button of each card something new has come to, and each tab with such a card other
-   * than the open one. On a wide screen, where every card is in sight, nothing counts as new.
+   * Takes what is new in the card around an element as met, and says whether anything was.
+   * @param {EventTarget | null} target
+   */
+  function meetCard(target) {
+    const card = target instanceof Element ? target.closest('[data-card]') : null;
+    return card instanceof HTMLElement && newCards.delete(/** @type {string} */ (card.dataset.card));
+  }
+
+  /**
+   * Marks each card something new has come to: on a phone its button, and its tab while that is
+   * not the open one; on a wide screen, which has neither, the card itself.
    */
   function markNew() {
-    const everyInSight = getComputedStyle(el.tabs).display === 'none';
     const first = knownOffers === null;
     const known = (knownOffers ??= new Set());
     for (const { name, card } of cards) {
@@ -654,7 +666,8 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
         if (!first) newCards.add(name);
       }
     }
-    if (everyInSight) newCards.clear();
+    const everyInSight = getComputedStyle(el.tabs).display === 'none';
+    for (const { name, card } of cards) card.classList.toggle('is-new', everyInSight && newCards.has(name));
     for (const button of jumps) button.classList.toggle('is-new', newCards.has(/** @type {string} */ (button.dataset.id)));
     for (const tab of tabs) {
       tab.classList.toggle('is-new', tab.dataset.id !== openTab() && cardsOf(tab).some(({ name }) => newCards.has(name)));
