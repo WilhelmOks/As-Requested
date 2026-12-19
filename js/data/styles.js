@@ -57,7 +57,7 @@ import { add, cross, dir, dot, length, scale, sub, turn, unit } from '../vec3.js
  * @property {string} id         key of this kind in a duck's style
  * @property {import('../lang.js').Localized} label
  * @property {boolean} optional  whether a duck may have none of this kind
- * @property {import('../lang.js').Localized | null} noneLabel  name of "none", for optional kinds
+ * @property {import('../lang.js').Localized | null} noneLabel  name of "none", read after the kind's own, for optional kinds
  * @property {'duck' | 'head'} iconFrame  what a picker button shows: the whole duck, or its head and the option
  * @property {StyleOption[]} options  the first option of a non-optional kind is the plain default
  */
@@ -372,7 +372,7 @@ export const styleKinds = [
     iconFrame: 'duck', options: colours,
   },
   {
-    id: 'hat', label: { en: 'Hat', de: 'Hut' }, optional: true, noneLabel: { en: 'No hat', de: 'Kein Hut' },
+    id: 'hat', label: { en: 'Hat', de: 'Hut' }, optional: true, noneLabel: { en: 'None', de: 'Keiner' },
     iconFrame: 'head', options: hats,
   },
   {
