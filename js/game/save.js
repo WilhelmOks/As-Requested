@@ -7,12 +7,13 @@ import { styleKinds } from '../data/styles.js';
 import { materials } from '../data/materials.js';
 import { waitingCards } from './cards.js';
 import { addLog } from './log.js';
+import { shopOpen } from './derived.js';
 
 export const SAVE_KEY = 'as-requested/save';
 /** Where a save that could not be read is kept, so a bug never costs anyone their progress. */
 export const UNREADABLE_KEY = `${SAVE_KEY}/unreadable`;
 /** Raised when the saved shape changes in a way old saves cannot simply be read as; each older format gets an upgrade below. */
-export const SAVE_FORMAT = 5;
+export const SAVE_FORMAT = 6;
 
 /** How many coats one paint tin of format 1 put on ducks. */
 const COATS_PER_TIN = 5;
@@ -96,6 +97,15 @@ const upgrades = {
     }
     const { n, refund } = giveBack(saved, MIXER);
     if (kept || n > 0) addLog(/** @type {import('./state.js').GameState} */ (saved), 'mixers-returned', { n, refund });
+  },
+  // Format 5 had a price in dollars that left out what a duck's extras add, so that with a few of
+  // them it hardly mattered where it stood. Taken over as it was, it could cut the price of them all
+  // to next to nothing, so the new one starts out fair.
+  5: saved => {
+    delete saved.price;
+    const state = /** @type {import('./state.js').GameState} */ (saved);
+    state.pricePercent = createState().pricePercent;
+    if (shopOpen(state)) addLog(state, 'price-in-percent');
   },
 };
 

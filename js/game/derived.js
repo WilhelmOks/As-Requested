@@ -55,18 +55,22 @@ export const hasFlag = steadyFor((/** @type {GameState} */ state, /** @type {str
 
 /** Buyers per second at the shop's current price. @param {GameState} state */
 export function demand(state) {
-  return stat(state, 'demand') * (stat(state, 'fairPrice') / state.price) ** tuning.priceElasticity;
+  return stat(state, 'demand') * (100 / state.pricePercent) ** tuning.priceElasticity;
 }
 
 /**
- * The price one step up (+1) or down (−1), or null where that would go below the lowest price.
+ * The price one percent up (+1) or down (−1), or null where it can be taken no further that way.
  * @param {GameState} state
  * @param {1 | -1} direction
  */
 export function steppedPrice(state, direction) {
-  const step = tuning.priceStep;
-  const next = Math.round((state.price + direction * step) / step) * step;
-  return next >= step ? next : null;
+  const next = state.pricePercent + direction;
+  return isPrice(next) ? next : null;
+}
+
+/** Whether the shop's price can be set to this many percent of the fair one. @param {number} percent */
+export function isPrice(percent) {
+  return Number.isInteger(percent) && percent >= tuning.pricePercent.lowest && percent <= tuning.pricePercent.highest;
 }
 
 /** @param {string} machineId */
@@ -126,9 +130,15 @@ export function outputRate(state, job) {
   return machines.reduce((rate, machine) => rate + (machine.output?.job === job ? machineRate(state, machine) : 0), 0);
 }
 
-/** The shop's price, plus whatever the duck's style adds. @param {GameState} state @param {import('./style.js').DuckStyle} style */
+/**
+ * What the shop asks for a duck, to the cent: its price in percent of what the duck is worth to
+ * buyers, which is what a plain one is and whatever its style adds.
+ * The price holds for what the style adds as well: extras sold at a fixed sum come to outweigh the
+ * duck, and from then on it hardly matters what the shop asks.
+ * @param {GameState} state @param {import('./style.js').DuckStyle} style
+ */
 export function duckPrice(state, style) {
-  return state.price + premiumOf(style);
+  return Math.round((stat(state, 'fairPrice') + premiumOf(style)) * state.pricePercent) / 100;
 }
 
 /** @param {string} supplyId */

@@ -44,7 +44,7 @@ function workshopWith(patterns) {
   const state = createState();
   state.requisitions.push('workshop');
   state.patterns.push(...patterns);
-  state.price = 1e9; // nothing sells, so the shop keeps what is made
+  state.pricePercent = 1e9; // nothing sells, so the shop keeps what is made
   return state;
 }
 
@@ -254,7 +254,7 @@ test('with the vinyl order switched off the presses stand idle once the vinyl is
   const state = createState();
   state.requisitions.push('standing-order');
   state.funds = 1e6;
-  state.price = 1e9;
+  state.pricePercent = 1e9;
   state.stockPlain = 1; // a duck in the shop, so the team sees no need to hand over vinyl
   state.owned.press = 2;
   switchReorder(state, VINYL, false);
@@ -326,7 +326,7 @@ test('research into the presses\' yield has them mould the same ducks from less 
   const ducks = 10;
   const used = (/** @type {boolean} */ researched) => {
     const state = createState();
-    state.price = 1e9; // nothing sells, so the shop keeps what is made
+    state.pricePercent = 1e9; // nothing sells, so the shop keeps what is made
     state.owned[press.id] = 1;
     if (researched) assert.ok(buyMachine(state, improver.id, true));
     const before = state.supplies[VINYL];

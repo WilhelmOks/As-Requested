@@ -17,8 +17,12 @@ export const tuning = {
   /** Vinyl one duck consumes, by hand or by press. */
   vinylPerDuck: 1,
 
-  /** How far one press of the price buttons moves the shop's price. The price never drops below one step. */
-  priceStep: 0.05,
+  /**
+   * How far the shop's price can be taken from the fair one, in percent of it. The fair price is in
+   * the middle of the slider while the two ends are as many times below it as above. Wider lets more
+   * ducks, or more buyers, be made up for by the price alone.
+   */
+  pricePercent: { lowest: 10, highest: 1000 },
 
   /**
    * How strongly buyers react to the price. Above one, a cut brings in more money from more
@@ -52,7 +56,7 @@ export const tuning = {
     glassPaperYield: { base: 1, label: { en: 'glass and paper yield', de: 'Glas- und Papierausbeute' } },
     /** What one run of a metal workshop makes, as a multiple of what the recipe makes. */
     metalworkYield: { base: 1, label: { en: 'metalworking yield', de: 'Metallausbeute' } },
-    /** The plain-duck price at which buyers arrive at the `demand` rate. A new shop's price starts here. */
+    /** What buyers think a plain duck is worth; what it wears comes on top. Asked for that, they arrive at the `demand` rate. */
     fairPrice: { base: 1, label: { en: 'fair price', de: 'fairer Preis' } },
     /** Cost of one batch of vinyl. */
     vinylBatchPrice: { base: 10, label: { en: 'vinyl price', de: 'Vinylpreis' } },

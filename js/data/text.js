@@ -113,7 +113,7 @@ export const text = {
     de: (/** @type {{ amount: string }} */ { amount }) => `${amount}/s`,
   },
   price: { en: 'Price', de: 'Preis' },
-  priceHint: { en: 'per plain duck', de: 'pro einfacher Ente' },
+  priceHint: { en: 'extras included, 100% is fair', de: 'samt Extras, 100 % ist fair' },
   priceDown: { en: 'Lower the price', de: 'Preis senken' },
   priceUp: { en: 'Raise the price', de: 'Preis erhöhen' },
   buyers: { en: 'Buyers', de: 'Käufer' },
@@ -121,9 +121,9 @@ export const text = {
     en: (/** @type {{ n: number }} */ { n }) => `${count(n)} / min`,
     de: (/** @type {{ n: number }} */ { n }) => `${count(n)} / Min.`,
   },
-  fairPriceIs: {
-    en: (/** @type {{ price: string }} */ { price }) => `Fair price: ${price}`,
-    de: (/** @type {{ price: string }} */ { price }) => `Fairer Preis: ${price}`,
+  plainDuckCosts: {
+    en: (/** @type {{ price: number, fair: number }} */ { price, fair }) => `Plain duck: ${money(price)} (fair: ${money(fair)})`,
+    de: (/** @type {{ price: number, fair: number }} */ { price, fair }) => `Einfache Ente: ${money(price)} (fair: ${money(fair)})`,
   },
   sold: { en: 'Sold', de: 'Verkauft' },
   shelfEmpty: { en: 'No ducks waiting', de: 'Keine Enten im Regal' },

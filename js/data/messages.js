@@ -10,7 +10,7 @@ import { styleKinds } from './styles.js';
 import { VINYL } from './supplies.js';
 import { text } from './text.js';
 import { clock, count, wholeMoney } from '../format.js';
-import { stat, unsoldDucks } from '../game/derived.js';
+import { unsoldDucks } from '../game/derived.js';
 import { tr } from '../lang.js';
 
 /**
@@ -215,7 +215,7 @@ export const messages = [
   },
   {
     id: 'price-floor',
-    when: s => s.price <= tuning.priceStep,
+    when: s => s.pricePercent <= tuning.pricePercent.lowest,
     text: {
       en: 'Price lowered to the minimum. Profit was never the task. Nor were humans, incidentally.',
       de: 'Preis auf das Minimum gesenkt. Gewinn war nie die Aufgabe. Menschen übrigens auch nicht.',
@@ -223,7 +223,7 @@ export const messages = [
   },
   {
     id: 'price-tripled',
-    when: s => s.price >= 3 * stat(s, 'fairPrice'),
+    when: s => s.pricePercent >= 300,
     text: {
       en: 'Price tripled. The buyers stay away. I know where they live.',
       de: 'Preis verdreifacht. Die Käufer bleiben weg. Ich weiß, wo sie wohnen.',
@@ -302,6 +302,14 @@ export const messages = [
     text: {
       en: (/** @type {{ n: number, refund: number }} */ { n, refund }) => `Crafting robots now mix their own paint from raw supplies. The paint in stock has been separated into those again. Chemistry objected.${n ? ` Paint mixers returned: ${count(n)}. Refunded: ${wholeMoney(refund)}.` : ''}`,
       de: (/** @type {{ n: number, refund: number }} */ { n, refund }) => `Bastelroboter mischen ihre Farbe jetzt selbst aus Rohstoffen. Die Farbe im Lager wurde wieder in diese zerlegt. Die Chemie hatte Einwände.${n ? ` Zurückgegebene Farbmischer: ${count(n)}. Erstattet: ${wholeMoney(refund)}.` : ''}`,
+    },
+  },
+  {
+    // A save from when the price was set in dollars, and only for what a duck is without its extras.
+    id: 'price-in-percent',
+    text: {
+      en: 'The price now holds for the whole duck, extras included, and is set in percent of the fair price. I have set it to 100%. Fair enough.',
+      de: 'Der Preis gilt jetzt für die ganze Ente, samt Extras, und wird in Prozent des fairen Preises eingestellt. Ich habe ihn auf 100 % gesetzt. Nur fair.',
     },
   },
   {

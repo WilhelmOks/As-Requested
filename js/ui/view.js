@@ -12,7 +12,7 @@ import { build, release } from '../data/version.js';
 import { machines, OFF } from '../data/machines.js';
 import {
   buyMachine, buyMaterial, buyRequisition, buySupply, makeMaterial, pickStyle, research, sellMachine, shipDuck,
-  chooseMachineMode, stepPrice, switchReorder,
+  chooseMachineMode, setPrice, stepPrice, switchReorder,
 } from '../game/actions.js';
 import {
   batchPrice, benchLacks, boughtRequisitions, canMakeByHand, demand, duckNeeds, duckPrice, effectAt, hasChoice, hasFlag, hasWorkshop, isKnown, isRunning, level,
@@ -36,6 +36,7 @@ import { toastChoiceFrom, toastChoices, toastSeconds, toastStayFrom, toastStays 
 import { takeBooked } from '../game/ledger.js';
 import { followCards } from './card-bar.js';
 import { fitToWidth } from './fit.js';
+import { percentAt, stepOf } from './price-slider.js';
 import { spreadBoard } from './spread.js';
 import { stretchMeter } from './stretch.js';
 import { iconSvg } from './icon.js';
@@ -150,7 +151,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     price: byId('price'),
     priceDown: /** @type {HTMLButtonElement} */ (byId('price-down')),
     priceUp: /** @type {HTMLButtonElement} */ (byId('price-up')),
-    fairPrice: byId('fair-price'),
+    priceSlider: /** @type {HTMLInputElement} */ (byId('price-slider')),
+    plainPrice: byId('plain-price'),
     sold: byId('sold'),
     shelf: byId('shelf'),
     shelfEmpty: byId('shelf-empty'),
@@ -303,6 +305,10 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   document.addEventListener('pointermove', event => {
     if (event.pointerType !== 'mouse' || (event.movementX === 0 && event.movementY === 0)) return;
     if (meetCard(event.target)) markNew();
+  }, { signal: listening.signal });
+  el.priceSlider.addEventListener('input', () => {
+    setPrice(state, percentAt(Number(el.priceSlider.value)));
+    update(null);
   }, { signal: listening.signal });
   document.addEventListener('change', event => {
     if (!(event.target instanceof HTMLSelectElement) || !event.target.dataset.action) return;
@@ -781,10 +787,14 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     setText(el.funds, funds);
     setText(el.barFunds, funds);
     setText(el.demand, tr(text.perMinute, { n: Math.round(demand(state) * 60) }));
-    setText(el.price, money(state.price));
+    const asked = percent(state.pricePercent / 100);
+    setText(el.price, asked);
+    // Left where it is while it stands for the price there is, since several places on it can.
+    if (percentAt(Number(el.priceSlider.value)) !== state.pricePercent) el.priceSlider.value = String(stepOf(state.pricePercent));
+    setAttr(el.priceSlider, 'aria-valuetext', asked);
     setDisabled(el.priceDown, steppedPrice(state, -1) === null);
     setDisabled(el.priceUp, steppedPrice(state, 1) === null);
-    setText(el.fairPrice, tr(text.fairPriceIs, { price: money(stat(state, 'fairPrice')) }));
+    setText(el.plainPrice, tr(text.plainDuckCosts, { price: duckPrice(state, plainStyle()), fair: stat(state, 'fairPrice') }));
     setText(el.sold, count(state.ducksSold));
     updateShelf();
   }
@@ -797,7 +807,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     const stock = shopStock(state);
     const chosen = stock.find(look => look.place === shelfChoice);
     if (!chosen) shelfChoice = null;
-    const key = `${stock.map(look => `${look.place}×${look.n}`).join()}/${state.price}/${shelfChoice}`;
+    const key = `${stock.map(look => `${look.place}×${look.n}`).join()}/${state.pricePercent}/${stat(state, 'fairPrice')}/${shelfChoice}`;
     if (key === shown.shelf) return;
     shown.shelf = key;
 
