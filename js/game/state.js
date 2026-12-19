@@ -41,8 +41,7 @@ import { plainStyle } from './style.js';
  * @property {string[]} patterns      style option ids found by research
  * @property {Record<string, number>} materials  material id → amount on hand
  * @property {Record<string, number>} madeAt  material id → the game time it was last made
- * @property {Record<string, number>} storeroom  style option id → how many of its paint, hat or accessory are on hand
- * @property {Record<string, number>} craftedAt  style option id → the game time its paint, hat or accessory was last crafted
+ * @property {string[]} lastWorn  ids of the style options the styling machines have put on a duck, the one longest ago first
  * @property {string[]} firedMessages
  * @property {string[]} cardsShown  cards that wait for something before they first show, once shown, by name
  * @property {boolean} endReported  whether the end of what there is to unlock has been reported; cleared while
@@ -76,8 +75,7 @@ export function createState() {
     patterns: [],
     materials: {},
     madeAt: {},
-    storeroom: {},
-    craftedAt: {},
+    lastWorn: [],
     firedMessages: [],
     cardsShown: [],
     endReported: false,

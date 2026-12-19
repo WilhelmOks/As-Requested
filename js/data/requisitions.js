@@ -289,8 +289,8 @@ export const requisitions = [
       <rect x="11.5" y="12.5" width="2.8" height="8" fill="#FF6B6B"/>
       <path d="M19.4 12.4 L22 15" stroke-width="2.6"/><circle cx="16.5" cy="9.3" r="4.3" fill="#EAF5FF"/>`,
     text: {
-      en: 'Styling and crafting robots learn what sells: they can be set to the most lucrative things rather than just any.',
-      de: 'Stylingroboter und Bastelroboter lernen, was sich verkauft: Sie lassen sich auf das Lukrativste einstellen, statt irgendwas zu nehmen.',
+      en: 'Styling robots learn what sells: they can be set to the most lucrative things rather than just any.',
+      de: 'Stylingroboter lernen, was sich verkauft: Sie lassen sich auf das Lukrativste einstellen, statt irgendwas zu nehmen.',
     },
     cost: 200,
     card: 'research',

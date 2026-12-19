@@ -4,9 +4,9 @@
 
 import { fullyBought, requisitions } from '../data/requisitions.js';
 import { OFF } from '../data/machines.js';
-import { isItem, kindById, optionById, isPlain } from './style.js';
+import { kindById, optionById, isPlain } from './style.js';
 import {
-  batchPrice, batchesShort, canCraftNow, canHaveSupplies, canMake, duckSupplies, handBatch, hasFor, inStoreroom, isKnown, level, machineById, machineCost,
+  batchPrice, batchesShort, canHaveSupplies, canMake, duckNeeds, handBatch, hasFor, isKnown, level, machineById, machineCost,
   machineMaking, materialBatchPrice, materialSwitch, requisitionCost, materialById, onHand, openModes,
   resaleValue, runYield, shipBlocker, steppedPrice, supplyById, unfoundPatterns,
 } from './derived.js';
@@ -31,14 +31,14 @@ function pay(state, price, free, kind, id) {
 }
 
 /**
- * Takes what a recipe uses out of a stock if it holds it, and says whether the making goes ahead;
- * a free one takes nothing. Like `pay`, ask it last.
- * @param {Record<string, number>} stock @param {import('../data/materials.js').Recipe} recipe @param {boolean} free
+ * Takes amounts by id out of a stock if it holds them, and says whether the making goes ahead; a
+ * free one takes nothing. Like `pay`, ask it last.
+ * @param {Record<string, number>} stock @param {Record<string, number>} uses @param {boolean} free
  */
-function use(stock, recipe, free) {
+function use(stock, uses, free) {
   if (free) return true;
-  if (!hasFor(stock, recipe)) return false;
-  for (const [id, amount] of Object.entries(recipe.uses)) stock[id] -= amount;
+  if (!hasFor(stock, uses)) return false;
+  for (const [id, amount] of Object.entries(uses)) stock[id] -= amount;
   return true;
 }
 
@@ -69,43 +69,6 @@ export function research(state, free = false) {
   if (!next || !pay(state, next.researchCost, free, 'pattern', next.id)) return false;
   state.patterns.push(next.id);
   addLog(state, 'pattern-found', { option: next.id });
-  return true;
-}
-
-/**
- * An option a duck can take from the storeroom, by its ids. Naming one that is not such a thing
- * is a wiring error.
- * @param {string} kindId @param {string} optionId
- */
-function itemById(kindId, optionId) {
-  const option = optionById(kindId, optionId);
-  if (!isItem(option)) throw new Error(`${kindId} "${optionId}" is not crafted, so there is none to stock.`);
-  return option;
-}
-
-/**
- * Crafts one go of a found hat or accessory from the materials its recipe uses, into the
- * storeroom; what it is short of is made first, where it can be.
- * @param {GameState} state @param {string} kindId @param {string} optionId
- * @param {boolean} [free]  make nothing and use no materials
- */
-export function craftItem(state, kindId, optionId, free = false) {
-  const option = itemById(kindId, optionId);
-  const recipe = /** @type {import('../data/materials.js').Recipe} */ (option.recipe);
-  if (!isKnown(state, option)) return false;
-  if (!free) {
-    if (!canCraftNow(state, recipe)) return false;
-    // The materials it is short of are made first, their supplies reordered as for any making. A
-    // machine only picks what it has the materials for, so for one this makes nothing.
-    for (const [id, amount] of Object.entries(recipe.uses)) {
-      for (let batch = batchesShort(state, materialById(id), amount); batch > 0; batch--) {
-        if (!makeMaterial(state, id)) throw new Error(`Crafting "${option.id}" could not make the ${id} it was found able to.`);
-      }
-    }
-  }
-  if (!use(state.materials, recipe, free)) return false;
-  state.storeroom[option.id] = inStoreroom(state, option) + recipe.makes;
-  state.craftedAt[option.id] = state.time;
   return true;
 }
 
@@ -153,7 +116,7 @@ function makeFrom(state, material, recipe, free) {
     if (!canHaveSupplies(state, recipe.uses)) return false;
     reorderFor(state, recipe.uses, `"${material.id}"`);
   }
-  if (!use(state.supplies, recipe, free)) return false;
+  if (!use(state.supplies, recipe.uses, free)) return false;
   state.materials[material.id] = onHand(state, material) + recipe.makes;
   state.madeAt[material.id] = state.time;
   return true;
@@ -173,15 +136,24 @@ function reorderFor(state, uses, what) {
 }
 
 /**
- * Finishes the bench duck from its vinyl and, out of the storeroom, what it wears, and puts it
- * up for sale; the next one on the bench is styled the same way. What is missing of the vinyl the
- * standing order buys first, as it does for the presses.
- * @param {GameState} state @param {boolean} [free]  buy nothing, and use no vinyl and nothing from the storeroom
+ * Finishes the bench duck from its vinyl and the paint and materials for what it wears, and puts it
+ * up for sale; the next one on the bench is styled the same way. The materials there are too few of
+ * are made first, where they can be, and missing raw supplies the standing order buys, as it does
+ * for the machines.
+ * @param {GameState} state @param {boolean} [free]  buy and make nothing, and use nothing up
  */
 export function shipDuck(state, free = false) {
   if (!free) {
     if (shipBlocker(state)) return false;
-    reorderFor(state, duckSupplies(state.bench), 'the bench duck');
+    for (const need of duckNeeds(state.bench)) {
+      if ('supply' in need) {
+        reorderFor(state, { [need.supply.id]: need.n }, 'the bench duck');
+        continue;
+      }
+      for (let batch = batchesShort(state, need.material, need.n); batch > 0; batch--) {
+        if (!makeMaterial(state, need.material.id)) throw new Error(`The bench duck was found to have its ${need.material.id}, which could not be made.`);
+      }
+    }
   }
   produceDuck(state, state.bench, free);
   if (!isPlain(state.bench)) state.styledMade += 1;

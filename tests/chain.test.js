@@ -24,7 +24,7 @@ const makerOf = family => {
 
 /** The pattern options painted with or crafted from a material, cheapest to find first. @param {string} materialId */
 const patternsFrom = materialId => styleKinds.flatMap(kind => kind.options)
-  .filter(option => option.paint === materialId || Object.hasOwn(option.recipe?.uses ?? {}, materialId))
+  .filter(option => option.paint === materialId || Object.hasOwn(option.uses ?? {}, materialId))
   .sort((a, b) => a.researchCost - b.researchCost);
 
 /** A family with at least two materials that patterns are crafted from, and those two. */
@@ -186,15 +186,15 @@ test('without raw supplies a material machine waits and says so; the standing or
   assert.equal(report.runs[maker.id].short, 'supplies', 'does not say it waits with no supplies and no money');
 });
 
-test('the chain runs by itself: presses mould, a material machine makes, a crafting machine crafts, a styling machine dresses', () => {
+test('the chain runs by itself: presses mould, the material machines make, a styling machine crafts and dresses', () => {
   const colour = styleKinds.find(kind => kind.id === 'colour')?.options.find(o => o.paint);
-  const hat = styleKinds.find(kind => kind.id === 'hat')?.options.find(o => o.recipe);
-  assert.ok(colour?.paint && hat?.recipe);
-  const used = [colour.paint, ...Object.keys(hat.recipe.uses)].map(id => materials.find(m => m.id === id));
+  const hat = styleKinds.find(kind => kind.id === 'hat')?.options.find(o => o.uses);
+  assert.ok(colour?.paint && hat?.uses);
+  const used = [colour.paint, ...Object.keys(hat.uses)].map(id => materials.find(m => m.id === id));
   const state = workshopWith([colour.id, hat.id]);
   state.requisitions.push('standing-order', 'supply-order');
   state.funds = 1000;
-  state.owned = { press: 2, crafter: 1, stylist: 1 };
+  state.owned = { press: 2, stylist: 1 };
   for (const material of used) state.owned[makerOf(material.family).id] = 1;
   advance(state, 120);
 

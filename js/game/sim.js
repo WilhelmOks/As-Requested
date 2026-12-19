@@ -5,13 +5,13 @@ import { machines } from '../data/machines.js';
 import { messages } from '../data/messages.js';
 import { styleKinds } from '../data/styles.js';
 import { VINYL } from '../data/supplies.js';
-import { buySupply, craftItem, runMaterial } from './actions.js';
+import { buySupply, runMaterial } from './actions.js';
 import {
-  demand, duckPrice, isStuck, machineMode, machineRate, mayMake, nextItem, nextMaterial, nothingLeftToUnlock, reorders, runYield,
-  shopOpen, supplyById, toWear,
+  demand, duckPrice, isStuck, machineMode, machineRate, mayMake, nextMaterial, nothingLeftToUnlock, reorders, runYield,
+  shopOpen, supplyById, toWear, wearUses,
 } from './derived.js';
 import { showCards } from './cards.js';
-import { isPlain, kindOf, plainStyle } from './style.js';
+import { isPlain, plainStyle } from './style.js';
 import { dressDuck, produceDuck } from './produce.js';
 import { addLog } from './log.js';
 import { book } from './ledger.js';
@@ -39,9 +39,8 @@ import { book } from './ledger.js';
 
 /**
  * What a machine can run short of: vinyl to mould, raw supplies to make materials from or anything
- * switched on to make, materials to craft from, plain ducks or a storeroom with anything in it to
- * dress them.
- * @typedef {'vinyl' | 'supplies' | 'chosen' | 'materials' | 'ducks' | 'items'} Shortage
+ * switched on to make, plain ducks to dress, or paint and materials to dress them in.
+ * @typedef {'vinyl' | 'supplies' | 'chosen' | 'ducks' | 'materials'} Shortage
  */
 
 /**
@@ -133,19 +132,11 @@ const jobs = {
     }
     return { done: due, short: null };
   },
-  craft(state, machine, due) {
-    for (let done = 0; done < due; done++) {
-      const item = nextItem(state, machineMode(state, machine).id);
-      if (!item) return { done, short: 'materials' };
-      if (!craftItem(state, kindOf(item).id, item.id)) throw new Error(`Machine "${machine.id}" chose "${item.id}" but could not craft it.`);
-    }
-    return { done: due, short: null };
-  },
   dress(state, machine, due) {
     for (let done = 0; done < due; done++) {
       if (state.stockPlain === 0) return { done, short: 'ducks' };
       const style = dressByMachine(state, machineMode(state, machine).id);
-      if (isPlain(style)) return { done, short: 'items' };
+      if (isPlain(style)) return { done, short: 'materials' };
       dressDuck(state, style);
     }
     return { done: due, short: null };
@@ -178,8 +169,8 @@ function runsDue(state, machine, dt) {
 }
 
 /**
- * Picks the style a styling machine gives its next duck: of each kind what toWear says, and plain
- * where it says nothing.
+ * Picks the style a styling machine gives its next duck: of each kind in the catalog's order what
+ * toWear says, from the materials the kinds before it leave, and plain where it says nothing.
  * @param {GameState} state
  * @param {string} mode  the id of the machine's mode
  * @returns {import('./style.js').DuckStyle}
@@ -187,9 +178,12 @@ function runsDue(state, machine, dt) {
 export function dressByMachine(state, mode) {
   /** @type {import('./style.js').DuckStyle} */
   const style = plainStyle();
+  const left = { ...state.materials };
   for (const kind of styleKinds) {
-    const pick = toWear(state, kind, mode);
-    if (pick) style[kind.id] = pick.id;
+    const pick = toWear(state, kind, mode, left);
+    if (!pick) continue;
+    style[kind.id] = pick.id;
+    for (const [id, n] of Object.entries(wearUses(pick) ?? {})) left[id] -= n;
   }
   return style;
 }

@@ -1,4 +1,4 @@
-// What hats and accessories are crafted from (see each style option's `recipe`), and the paint a
+// What hats and accessories are crafted from (see what each style option `uses`), and the paint a
 // duck is coated with (its `paint`), counted in coats, one to a duck. Each can be bought
 // ready-made, a `batchSize` at a time, or once the workshop is set up made from raw supplies (see
 // supplies.js) by its own `made` recipe, for less. Paint is mixed the way real pigments are made:
@@ -8,10 +8,10 @@
 import { duckColour, sparkle, tube } from './icon-parts.js';
 
 /**
- * What one go of making something takes, and how much it makes: one thing can need several
- * inputs, or several units of one, and one go can make several.
+ * What one go of making a material takes, and how much it makes: one can need several inputs, or
+ * several units of one, and one go can make several.
  * @typedef {object} Recipe
- * @property {Record<string, number>} uses  amounts by id: materials for a style option, raw supplies for a material
+ * @property {Record<string, number>} uses  raw supplies, amounts by id
  * @property {number} makes
  */
 
@@ -61,7 +61,7 @@ export const materials = [
   { id: 'lavender-paint', family: 'paint', name: { en: 'Lavender', de: 'Lavendel' }, card: 'paints', price: 1.6, batchSize: 5, made: { uses: { metal: 1, copper: 1, limestone: 3 }, makes: 5 }, icon: paintTin('lavender') },
   { id: 'midnight-paint', family: 'paint', name: { en: 'Midnight', de: 'Mitternachtsblau' }, card: 'paints', price: 2.2, batchSize: 5, made: { uses: { metal: 3, copper: 2 }, makes: 5 }, icon: paintTin('midnight') },
   { id: 'gold-paint', family: 'paint', name: { en: 'Gold', de: 'Gold' }, card: 'paints', price: 4, batchSize: 5, made: { uses: { copper: 6, metal: 2 }, makes: 5 }, icon: paintTin('gold') },
-  { id: 'card', family: 'glass-paper', name: { en: 'Card', de: 'Karton' }, card: 'materials', price: 2, batchSize: 5, made: { uses: { paper: 3 }, makes: 1 },
+  { id: 'card', family: 'glass-paper', name: { en: 'Card', de: 'Karton' }, card: 'materials', price: 1.4, batchSize: 5, made: { uses: { paper: 2 }, makes: 1 },
     icon: slab(10.5, 2.5, '#DDB47C', '#C39558') },
   { id: 'yarn', family: 'fibre', name: { en: 'Yarn', de: 'Garn' }, card: 'materials', price: 1.6, batchSize: 5, made: { uses: { 'raw-wool': 2 }, makes: 1 },
     icon: `<circle cx="12" cy="12.5" r="7.5" fill="#E8737A"/>
@@ -72,7 +72,7 @@ export const materials = [
       <path d="M7 16.5 V7.5 H14.5" stroke="#DCEBFF" stroke-width="1" stroke-dasharray="1.6 1.4"/>` },
   { id: 'felt', family: 'fibre', name: { en: 'Felt', de: 'Filz' }, card: 'materials', price: 1.6, batchSize: 5, made: { uses: { 'raw-wool': 2 }, makes: 1 },
     icon: slab(14, 2, '#7BCB92', '#4FA56B') + slab(11, 2, '#F4A261', '#D9843F') + slab(8, 2, '#F28CB1', '#D96A94') },
-  { id: 'ribbon', family: 'fibre', name: { en: 'Ribbon', de: 'Band' }, card: 'materials', price: 1.6, batchSize: 5, made: { uses: { 'raw-wool': 1 }, makes: 2 },
+  { id: 'ribbon', family: 'fibre', name: { en: 'Ribbon', de: 'Band' }, card: 'materials', price: 1.4, batchSize: 5, made: { uses: { 'raw-wool': 1 }, makes: 2 },
     icon: tube('M12 13 C9 9.5 8.6 4 12 4 C15.4 4 15 9.5 12 13 L7.5 20.5 M12 13 L16.5 20.5', '#E0475B', 2.4) },
   { id: 'wire', family: 'metal', name: { en: 'Wire', de: 'Draht' }, card: 'materials', price: 1, batchSize: 5, made: { uses: { copper: 1 }, makes: 2 },
     icon: `<rect x="7" y="7" width="10" height="10" fill="#D98C4E"/><path d="M7 9.5 H17 M7 12 H17 M7 14.5 H17" stroke="#A65F2C" stroke-width="1"/>

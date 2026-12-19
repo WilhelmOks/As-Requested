@@ -59,10 +59,6 @@ export const text = {
   },
   buyMore: { en: 'buy more under Supplies', de: 'Nachschub gibt es unter Rohstoffe' },
   outOfStock: { en: 'Out of stock', de: 'Nicht vorrätig' },
-  restock: {
-    en: (/** @type {{ item: string }} */ { item }) => `${item} · craft more above`,
-    de: (/** @type {{ item: string }} */ { item }) => `${item} · oben nachbasteln`,
-  },
   restockMaterial: {
     en: (/** @type {{ item: string, card: string }} */ { item, card }) => `${item} · more under ${card}`,
     de: (/** @type {{ item: string, card: string }} */ { item, card }) => `${item} · Nachschub unter ${card}`,
@@ -75,17 +71,9 @@ export const text = {
     en: (/** @type {{ n: number, name: string, have: number }} */ { n, name, have }) => `${count(n)} ${name} (${count(have)} on hand)`,
     de: (/** @type {{ n: number, name: string, have: number }} */ { n, name, have }) => `${count(n)} ${name} (${count(have)} da)`,
   },
-  inStoreroom: {
-    en: (/** @type {{ n: number }} */ { n }) => `${count(n)} in the storeroom`,
-    de: (/** @type {{ n: number }} */ { n }) => `${count(n)} im Lager`,
-  },
   paintOnHand: {
     en: (/** @type {{ n: number }} */ { n }) => `paint for ${count(n)}`,
     de: (/** @type {{ n: number }} */ { n }) => `Farbe für ${count(n)}`,
-  },
-  craftGo: {
-    en: (/** @type {{ n: number }} */ { n }) => `Craft ${count(n)}`,
-    de: (/** @type {{ n: number }} */ { n }) => `${count(n)} basteln`,
   },
   madeFrom: { en: 'Made from:', de: 'Hergestellt aus:' },
   fromRecipe: {
@@ -148,9 +136,8 @@ export const text = {
   waitsVinyl: { en: 'waiting for vinyl', de: 'wartet auf Vinyl' },
   waitsSupplies: { en: 'waiting for raw supplies', de: 'wartet auf Rohstoffe' },
   waitsChosen: { en: 'everything switched off', de: 'alles ausgeschaltet' },
-  waitsMaterials: { en: 'waiting for materials', de: 'wartet auf Materialien' },
   waitsDucks: { en: 'waiting for ducks', de: 'wartet auf Enten' },
-  waitsItems: { en: 'waiting for paint, hats or accessories', de: 'wartet auf Farbe, Hüte oder Accessoires' },
+  waitsMaterials: { en: 'waiting for paint or materials', de: 'wartet auf Farbe oder Materialien' },
   makeGo: {
     en: (/** @type {{ n: number }} */ { n }) => `Make ${count(n)}`,
     de: (/** @type {{ n: number }} */ { n }) => `${count(n)} herstellen`,

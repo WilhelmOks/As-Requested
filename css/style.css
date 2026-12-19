@@ -389,21 +389,6 @@ button, label, input { touch-action: manipulation; }
 
 .option-none svg { opacity: .5; }
 
-.picker-stock {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 6px 8px;
-  font-size: 13px;
-}
-
-.picker-stock[hidden] { display: none; }
-.picker-stock-count { flex: 1 1 auto; font-weight: 600; }
-.picker-stock-needs { color: var(--muted); font-size: 12.5px; text-align: right; }
-.picker-stock .buy { padding: 5px 10px; font-size: 12.5px; }
-.picker-stock .buy[hidden] { display: none; }
-
 .ship {
   width: 100%;
   margin-top: 6px;

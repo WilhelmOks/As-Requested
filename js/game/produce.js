@@ -1,8 +1,8 @@
 // Making a duck, by hand or by press, and dressing one waiting in the shop: what it takes comes
 // out of the stock, and it goes up for sale.
 
-import { duckNeeds, needOnHand, takeNeed } from './derived.js';
-import { isPlain } from './style.js';
+import { duckNeeds, needOnHand, takeNeed, wearUses } from './derived.js';
+import { isPlain, optionsOf } from './style.js';
 
 /**
  * Makes a duck in a style and puts it up for sale. A free one uses nothing; otherwise everything
@@ -26,9 +26,10 @@ export function produceDuck(state, style, free = false, vinyl) {
 }
 
 /**
- * Dresses a plain duck waiting in the shop: its paint and what it wears come out of the stock, and it goes
- * back up for sale in its style. It is the same duck, so no duck is counted as made. A plain duck
- * and everything the style takes must be on hand, which its dresser checks first.
+ * Dresses a plain duck waiting in the shop: the paint and materials for what it wears come out of
+ * the stock, what it wears goes to the back of the turns, and it goes back up for sale in its
+ * style. It is the same duck, so no duck is counted as made. A plain duck and everything the style
+ * takes must be on hand, which its dresser checks first.
  * @param {import('./state.js').GameState} state
  * @param {import('./style.js').DuckStyle} style
  */
@@ -38,6 +39,8 @@ export function dressDuck(state, style) {
     throw new Error('A duck was dressed without a plain duck, a style, or what it wears; its dresser must check first.');
   }
   for (const need of wears) takeNeed(state, need);
+  const worn = optionsOf(style).filter(wearUses).map(option => option.id);
+  state.lastWorn = [...state.lastWorn.filter(id => !worn.includes(id)), ...worn];
   state.stockPlain -= 1;
   state.stockStyled.push({ style: { ...style } });
 }

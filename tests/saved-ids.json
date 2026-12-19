@@ -11,12 +11,12 @@
     "bench",
     "buyerProgress",
     "cardsShown",
-    "craftedAt",
     "ducksMade",
     "ducksSold",
     "endReported",
     "firedMessages",
     "funds",
+    "lastWorn",
     "log",
     "machineModes",
     "madeAt",
@@ -30,7 +30,6 @@
     "requisitions",
     "stockPlain",
     "stockStyled",
-    "storeroom",
     "styledMade",
     "supplies",
     "switchedOff",
@@ -38,7 +37,6 @@
     "totalEarned"
   ],
   "machines": [
-    "crafter",
     "curing",
     "faster-spinning",
     "glassworks",
@@ -74,6 +72,7 @@
   "messages": [
     "away",
     "boot",
+    "crafters-returned",
     "crown-worn",
     "curing-stage-1",
     "curing-stage-2",
@@ -165,15 +164,13 @@
     "vinyl-hundred"
   ],
   "modes": [
-    "crafter/best",
-    "crafter/scarcest",
     "glassworks/on",
     "metalworks/on",
     "mill/on",
     "mixer/on",
     "press/on",
     "stylist/best",
-    "stylist/scarcest"
+    "stylist/turns"
   ],
   "requisitions": [
     "glossy/1",

@@ -11,17 +11,17 @@ import { tuning } from '../data/tuning.js';
 import { build, release } from '../data/version.js';
 import { machines, OFF } from '../data/machines.js';
 import {
-  buyMachine, buyMaterial, buyRequisition, buySupply, craftItem, makeMaterial, pickStyle, research, sellMachine, shipDuck,
+  buyMachine, buyMaterial, buyRequisition, buySupply, makeMaterial, pickStyle, research, sellMachine, shipDuck,
   chooseMachineMode, stepPrice, switchMaking, switchReorder,
 } from '../game/actions.js';
 import {
-  batchPrice, boughtRequisitions, canCraftNow, canMake, canMakeByHand, demand, duckNeeds, duckPrice, effectAt, hasChoice, hasFlag, hasMakingSwitch, inStoreroom, isKnown, isRunning, level,
+  batchPrice, boughtRequisitions, canMake, canMakeByHand, demand, duckNeeds, duckPrice, effectAt, hasChoice, hasFlag, hasMakingSwitch, isKnown, isRunning, level,
   machineMode, openModes,
   machineCost, machinesMake, materialBatchPrice, materialSwitch, materialById, materialsInUse, needOnHand, onHand, openRequisitions,
   handBatch, hasPresses, nextStage, pressesIdle, reorders, requisitionCost, requisitionEffects, resaleValue, shipBlocker, shopStock, stageAt, stat,
   statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPatterns, visibleMachines,
 } from '../game/derived.js';
-import { isItem, kindById, kindOf, optionById, optionsOf, plainStyle } from '../game/style.js';
+import { kindById, optionById, optionsOf, plainStyle } from '../game/style.js';
 import { waitingCards } from '../game/cards.js';
 import { change, clock, count, fullCount, list, money, percent, priceTag, rateSign, signedRate, wholeMoney } from '../format.js';
 import { tr } from '../lang.js';
@@ -90,7 +90,7 @@ const workloads = new Map();
 
 /** What each thing a machine can run short of reads as in its status. @type {Record<import('../game/sim.js').Shortage, import('../lang.js').Localized>} */
 const shortageText = {
-  vinyl: text.waitsVinyl, supplies: text.waitsSupplies, chosen: text.waitsChosen, materials: text.waitsMaterials, ducks: text.waitsDucks, items: text.waitsItems,
+  vinyl: text.waitsVinyl, supplies: text.waitsSupplies, chosen: text.waitsChosen, materials: text.waitsMaterials, ducks: text.waitsDucks,
 };
 
 /** The buttons that open an explanation in a bubble, which a tap anywhere else closes. */
@@ -369,9 +369,6 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
         break;
       case 'make-material':
         makeMaterial(state, /** @type {string} */ (id), free);
-        break;
-      case 'craft-item':
-        craftItem(state, /** @type {string} */ (kind), /** @type {string} */ (option), free);
         break;
       case 'research':
         research(state, free);
@@ -662,15 +659,12 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
       if (!blocker.supply.empty) throw new Error(`Supply "${blocker.supply.id}" stops a duck but has no text for running out.`);
       setText(el.shipLabel, tr(blocker.supply.empty));
       setText(el.shipPrice, tr(text.buyMore));
-    } else if ('material' in blocker) {
-      setText(el.shipLabel, tr(text.outOfStock));
-      setText(el.shipPrice, tr(text.restockMaterial, { item: tr(blocker.material.name), card: tr(text[cardTitles[blocker.material.card]]) }));
     } else {
       setText(el.shipLabel, tr(text.outOfStock));
-      setText(el.shipPrice, tr(text.restock, { item: stockedName(blocker.item) }));
+      setText(el.shipPrice, tr(text.restockMaterial, { item: tr(blocker.material.name), card: tr(text[cardTitles[blocker.material.card]]) }));
     }
     setText(el.benchNote, tr(text.benchNeeds, { list: list(duckNeeds(state.bench).map(need => tr(text.amountHave, {
-      n: need.n, name: needName(need), have: needOnHand(state, need),
+      n: need.n, name: tr('supply' in need ? need.supply.name : need.material.name), have: needOnHand(state, need),
     }))) }));
   }
 
@@ -694,32 +688,7 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
       setText(value, option
         ? `${tr(option.name)}${option.premium ? ` · +${money(option.premium)}` : ''}`
         : noneLabel(kind));
-      updateStock(kind, option);
     }
-  }
-
-  /**
-   * The storeroom line under a picker: how many of its chosen option are on hand, what crafting
-   * more takes and how much of that there is; hidden while the choice is one nothing is taken
-   * from the storeroom for.
-   * @param {import('../data/styles.js').StyleKind} kind
-   * @param {import('../data/styles.js').StyleOption | null} option
-   */
-  function updateStock(kind, option) {
-    const row = /** @type {HTMLElement | null} */ (el.pickers.querySelector(`[data-picker-stock="${kind.id}"]`));
-    if (!row) throw new Error(`Storeroom line for "${kind.id}" was not built.`);
-    row.hidden = !option?.recipe;
-    if (!option?.recipe) return;
-    const recipe = option.recipe;
-    const [countLine, needs, craft] = /** @type {[HTMLElement, HTMLElement, HTMLButtonElement]} */ ([...row.children]);
-    setText(countLine, tr(text.inStoreroom, { n: inStoreroom(state, option) }));
-    setText(needs, tr(text.fromRecipe, { list: list(Object.entries(recipe.uses).map(([id, n]) => {
-      const material = materialById(id);
-      return tr(text.amountHave, { n, name: tr(material.name), have: onHand(state, material) });
-    })) }));
-    setAttr(craft, 'data-option', option.id);
-    setText(craft, tr(text.craftGo, { n: recipe.makes }));
-    setDisabled(craft, !canCraftNow(state, recipe));
   }
 
   /** Counts the money booked since the last step, purchases clicked in between included, as paid when the step ended. */
@@ -1062,9 +1031,9 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
   function machineEffect(machine, owned, where = 'offer') {
     const parts = [];
     if (machine.output) {
-      // A machine that makes or crafts counts its runs, each of which may yield several; the others
+      // A machine that makes counts its runs, each of which may yield several; the others
       // count the ducks they work on.
-      const runs = machine.output.job === 'make' || machine.output.job === 'craft';
+      const runs = machine.output.job === 'make';
       const unit = tr(runs ? text.runsPerSecond : text.ducksPerSecond);
       const each = stat(state, machine.output.stat);
       if (!owned) parts.push(tr(text.rateEach, { each, unit }));
@@ -1445,19 +1414,7 @@ function buildPickers(container) {
         ${kind.optional ? optionButton(kind, null) : ''}
         ${kind.options.map(option => optionButton(kind, option)).join('')}
       </div>
-      <div class="picker-stock" data-picker-stock="${kind.id}" hidden>
-        <span class="picker-stock-count"></span>
-        <span class="picker-stock-needs"></span>
-        <button type="button" class="buy" data-action="craft-item" data-kind="${kind.id}"></button>
-      </div>
     </div>`).join('');
-}
-
-/** What one of an option is called in the storeroom. @param {import('../data/styles.js').StyleOption} option */
-function stockedName(option) {
-  const stocked = kindOf(option).stocked;
-  if (!stocked) throw new Error(`"${option.id}" is of a kind nothing of is crafted, so it has no name in the storeroom.`);
-  return tr(stocked, { name: tr(option.name) });
 }
 
 /**
@@ -1506,13 +1463,6 @@ function machineAbout(machine, owned) {
   return tr(machine.text);
 }
 
-/** What a need is called where the bench lists it. @param {import('../game/derived.js').Need} need */
-function needName(need) {
-  if ('supply' in need) return tr(need.supply.name);
-  if ('material' in need) return tr(need.material.name);
-  return stockedName(need.item);
-}
-
 /**
  * @param {import('../data/styles.js').StyleKind} kind
  * @param {import('../data/styles.js').StyleOption | null} option  null for "none"
@@ -1544,7 +1494,12 @@ function optionTitle(state, kind, option) {
   if (!option) return noneLabel(kind);
   const parts = [tr(option.name)];
   if (option.paint) parts.push(tr(text.paintOnHand, { n: onHand(state, materialById(option.paint)) }));
-  if (isItem(option)) parts.push(tr(text.inStoreroom, { n: inStoreroom(state, option) }));
+  if (option.uses) {
+    parts.push(tr(text.fromRecipe, { list: list(Object.entries(option.uses).map(([id, n]) => {
+      const material = materialById(id);
+      return tr(text.amountHave, { n, name: tr(material.name), have: onHand(state, material) });
+    })) }));
+  }
   if (option.premium) parts.push(tr(text.optionAdds, { premium: option.premium }));
   return parts.join(' · ');
 }

@@ -6,15 +6,19 @@ import { messages } from '../data/messages.js';
 import { styleKinds } from '../data/styles.js';
 import { materials } from '../data/materials.js';
 import { waitingCards } from './cards.js';
+import { addLog } from './log.js';
 
 export const SAVE_KEY = 'as-requested/save';
 /** Where a save that could not be read is kept, so a bug never costs anyone their progress. */
 export const UNREADABLE_KEY = `${SAVE_KEY}/unreadable`;
 /** Raised when the saved shape changes in a way old saves cannot simply be read as; each older format gets an upgrade below. */
-export const SAVE_FORMAT = 3;
+export const SAVE_FORMAT = 4;
 
 /** How many coats one paint tin of format 1 put on ducks. */
 const COATS_PER_TIN = 5;
+
+/** The crafting robot of format 3: its id, and what it cost, each one `growth` times the one before. */
+const CRAFTER = { id: 'crafter', money: 50, growth: 1.2 };
 
 /**
  * What brings a save of each older format to the next one, applied to its saved state before it
@@ -38,6 +42,32 @@ const upgrades = {
   // Format 2 had every card in sight from the start, so a game saved then has seen them all.
   2: saved => {
     saved.cardsShown = [...waitingCards];
+  },
+  // Format 3 had crafting robots fill a storeroom with the hats and accessories the styling robots
+  // put on; these now craft them onto the duck. What was stored becomes the materials it takes, and
+  // the crafting robots are paid back.
+  3: saved => {
+    const materialsOnHand = (saved.materials ??= {});
+    for (const option of styleKinds.flatMap(kind => kind.options)) {
+      const stored = saved.storeroom?.[option.id] ?? 0;
+      for (const [id, n] of Object.entries(option.uses ?? {})) {
+        if (stored > 0) materialsOnHand[id] = (materialsOnHand[id] ?? 0) + stored * n;
+      }
+    }
+    delete saved.storeroom;
+    delete saved.craftedAt;
+
+    const robots = saved.owned?.[CRAFTER.id] ?? 0;
+    let refund = 0;
+    for (let i = 0; i < robots; i++) refund += Math.round(CRAFTER.money * CRAFTER.growth ** i);
+    saved.funds += refund;
+    delete saved.owned?.[CRAFTER.id];
+    delete saved.progress?.[CRAFTER.id];
+    delete saved.machineModes?.[CRAFTER.id];
+    if (saved.switchedOff) saved.switchedOff = saved.switchedOff.filter((/** @type {string} */ id) => id !== CRAFTER.id);
+    // Without a storeroom to count, the styling robots' way to vary is to take turns.
+    if (saved.machineModes?.stylist === 'scarcest') saved.machineModes.stylist = 'turns';
+    if (robots > 0) addLog(/** @type {import('./state.js').GameState} */ (saved), 'crafters-returned', { n: robots, refund });
   },
 };
 
@@ -111,8 +141,7 @@ function forgetRemoved(state) {
   /** @param {Record<string, number>} record @param {Set<string>} known */
   const keep = (record, known) => Object.fromEntries(Object.entries(record).filter(([id]) => known.has(id)));
   state.patterns = state.patterns.filter(id => options.has(id));
-  state.storeroom = keep(state.storeroom, options);
-  state.craftedAt = keep(state.craftedAt, options);
+  state.lastWorn = state.lastWorn.filter(id => options.has(id));
   state.materials = keep(state.materials, made);
   state.madeAt = keep(state.madeAt, made);
   state.bench = withoutRemoved(state.bench);

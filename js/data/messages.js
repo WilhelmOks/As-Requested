@@ -280,6 +280,14 @@ export const messages = [
   ...stageLines(),
   { id: 'stage-again', text: { en: stageAgainLine, de: stageAgainLine }, answersPlayer: true },
   {
+    // Written once into a game saved when crafting was a robot's job of its own, as it is loaded.
+    id: 'crafters-returned',
+    text: {
+      en: (/** @type {{ n: number, refund: number }} */ { n, refund }) => `One robot now does both the styling and the crafting. Crafting robots returned: ${count(n)}. Refunded: ${wholeMoney(refund)}. A farewell party was not scheduled.`,
+      de: (/** @type {{ n: number, refund: number }} */ { n, refund }) => `Styling und Basteln erledigt jetzt ein einziger Roboter. Zurückgegebene Bastelroboter: ${count(n)}. Erstattet: ${wholeMoney(refund)}. Eine Abschiedsfeier war nicht vorgesehen.`,
+    },
+  },
+  {
     // What the factory did while the player was away, written once that time has been run.
     id: 'away',
     text: {

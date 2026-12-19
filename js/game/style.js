@@ -71,19 +71,3 @@ export function catalogPlace(style) {
 export function premiumOf(style) {
   return optionsOf(style).reduce((sum, option) => sum + option.premium, 0);
 }
-
-/**
- * Whether a duck wearing an option takes one of it from the storeroom: everything crafted does.
- * @param {import('../data/styles.js').StyleOption} option
- */
-export function isItem(option) {
-  return option.recipe !== null;
-}
-
-/** The kind an option belongs to. @param {import('../data/styles.js').StyleOption} option */
-export function kindOf(option) {
-  const kind = styleKinds.find(k => k.options.includes(option));
-  if (!kind) throw new Error(`"${option.id}" belongs to no style kind.`);
-  return kind;
-}
-

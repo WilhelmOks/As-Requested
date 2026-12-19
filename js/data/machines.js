@@ -13,13 +13,13 @@ import { duckColour, duckShape, tube } from './icon-parts.js';
 
 /**
  * A machine's job: each level does it as many times per second as `stat` holds. One that moulds
- * makes a plain duck from vinyl; one that dresses puts what the storeroom holds on a plain duck
- * from the shop; one that makes turns raw supplies into a material of its `family`, and with a
- * `materialSwitch` the player can switch each of those off for it; one that crafts turns
- * materials into found hats and accessories for the storeroom. A `yieldStat` multiplies what a
- * run gets out of what it uses: a press moulds a duck from that many times less vinyl, a machine
- * that makes turns out that many times what the recipe makes.
- * @typedef {{ stat: string, job: 'mould' | 'craft' | 'dress', yieldStat?: string }
+ * makes a plain duck from vinyl; one that dresses takes a plain duck from the shop, paints it and
+ * crafts it a hat and an accessory from the materials on hand; one that makes turns raw supplies
+ * into a material of its `family`, and with a `materialSwitch` the player can switch each of those
+ * off for it. A `yieldStat` multiplies what a run gets out of what it uses: a press moulds a duck
+ * from that many times less vinyl, a machine that makes turns out that many times what the recipe
+ * makes.
+ * @typedef {{ stat: string, job: 'mould' | 'dress', yieldStat?: string }
  *   | { stat: string, job: 'make', family: string, yieldStat?: string, materialSwitch?: MaterialSwitch }} MachineOutput
  */
 
@@ -131,33 +131,15 @@ export const machines = [
     icon: robot(`<path d="M7.5 17.5 L12 19.6 L7.5 21.7 Z" fill="#9275F2"/><path d="M16.5 17.5 L12 19.6 L16.5 21.7 Z" fill="#9275F2"/>
       <circle cx="12" cy="19.6" r="1.2" fill="#B9A0FF"/>`),
     text: {
-      en: 'Takes plain ducks from the shop and dresses them in whatever paint, hats and accessories there are.',
-      de: 'Nimmt einfache Enten aus dem Laden und kleidet sie in das, was an Farben, Hüten und Accessoires da ist.',
+      en: 'Takes plain ducks from the shop, paints them, and crafts them hats and accessories from materials.',
+      de: 'Nimmt einfache Enten aus dem Laden, bemalt sie und bastelt ihnen Hüte und Accessoires aus Materialien.',
     },
     cost: { money: 50, growth: 1.2 },
     card: 'machines',
     reveal: s => s.requisitions.includes('workshop'),
     output: { stat: 'stylingRate', job: 'dress' },
     modes: [
-      { id: 'scarcest', name: { en: 'Scarcest first', de: 'Knappstes zuerst' } },
-      { id: 'best', name: { en: 'Most lucrative', de: 'Lukrativst' }, flag: 'bestStyle' },
-    ],
-  },
-  {
-    id: 'crafter',
-    name: { en: 'Crafting robot', de: 'Bastelroboter' },
-    icon: robot(`${tube('M14 19 L22 12.5', '#DDE3EA', 1.3)}${tube('M15.5 21 L20.5 11.5', '#DDE3EA', 1.3)}
-      <circle cx="13.2" cy="19.7" r="1.5" fill="#E8574F"/><circle cx="14.9" cy="21.6" r="1.5" fill="#E8574F"/>`),
-    text: {
-      en: 'Crafts found hats and accessories from materials, for the storeroom.',
-      de: 'Bastelt aus Materialien gefundene Hüte und Accessoires fürs Lager.',
-    },
-    cost: { money: 50, growth: 1.2 },
-    card: 'machines',
-    reveal: s => s.requisitions.includes('workshop'),
-    output: { stat: 'craftingRate', job: 'craft' },
-    modes: [
-      { id: 'scarcest', name: { en: 'Scarcest first', de: 'Knappstes zuerst' } },
+      { id: 'turns', name: { en: 'In turn', de: 'Abwechselnd' } },
       { id: 'best', name: { en: 'Most lucrative', de: 'Lukrativst' }, flag: 'bestStyle' },
     ],
   },
