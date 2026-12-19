@@ -1,12 +1,13 @@
-// Noticing that a newer version of the game has been put up while this one runs. The host stamps
-// every file it serves with the time the site was last put up, so the page now and then asks for
-// that stamp and compares it with the one it was loaded with. Reloading then fetches the page's
-// files past the browser's cache first, or the reload could bring back the old version from it.
+// Noticing that a newer version of the game has been put up while this one runs. The page now and
+// then asks for the file that holds the build number, and compares the number in it with its own.
+// The time the host stamps on its files would not do: it changes whenever anything on the site is
+// put up, the game or not. Reloading then fetches the page's files past the browser's cache first,
+// or the reload could bring back the old version from it.
 
 import { tuning } from '../data/tuning.js';
+import { build } from '../data/version.js';
 
-/** When the page that runs was put up, as the host stamped it. */
-const loadedAt = new Date(document.lastModified).getTime();
+const versionUrl = new URL('../data/version.js', import.meta.url).href;
 
 let newerUp = false;
 let warned = false;
@@ -27,25 +28,33 @@ export function newVersionUp() {
 export async function reloadFresh() {
   const own = performance.getEntriesByType('resource').map(entry => entry.name)
     .filter(url => new URL(url).origin === location.origin);
-  await Promise.allSettled([pageUrl(), ...own].map(url => fetch(url, { cache: 'reload' })));
+  await Promise.allSettled([...new Set([pageUrl(), ...own])].map(url => fetch(url, { cache: 'reload' })));
   location.reload();
 }
 
 async function check() {
   if (newerUp || document.visibilityState !== 'visible') return;
-  let response;
+  let source;
   try {
-    response = await fetch(pageUrl(), { method: 'HEAD', cache: 'no-store' });
+    const response = await fetch(versionUrl, { cache: 'no-store' });
+    if (!response.ok) return; // the host is having trouble: there is simply nothing to know yet
+    source = await response.text();
   } catch {
-    return; // offline, or the host out of reach: there is simply nothing to know yet
+    return; // offline, or the host out of reach: the same
   }
-  const stamp = response.headers.get('Last-Modified');
-  if (!stamp) {
-    if (!warned) console.warn('The host sends no Last-Modified, so a newer version of the game cannot be noticed.');
+  const up = buildIn(source);
+  if (up === null) {
+    if (!warned) console.warn(`${versionUrl} holds no build number, so a newer version of the game cannot be noticed.`);
     warned = true;
     return;
   }
-  if (Date.parse(stamp) > loadedAt) newerUp = true;
+  if (up > build) newerUp = true;
+}
+
+/** The build number in the text of js/data/version.js; null when there is none. @param {string} source */
+export function buildIn(source) {
+  const found = /^export const build = (\d+);/m.exec(source);
+  return found ? Number(found[1]) : null;
 }
 
 function pageUrl() {
