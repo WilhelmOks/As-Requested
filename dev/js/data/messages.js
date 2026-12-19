@@ -1,0 +1,308 @@
+// Lines the AI writes to its system log. One with a `when` is written once, the first time its
+// condition holds; one without is written by the code that knows the moment for it.
+//
+// The log saves only a line's id, so it is always shown in the language of the moment.
+
+import { tuning } from './tuning.js';
+import { machines } from './machines.js';
+import { requisitions, stagesBought } from './requisitions.js';
+import { styleKinds } from './styles.js';
+import { VINYL } from './supplies.js';
+import { text } from './text.js';
+import { clock, count, wholeMoney } from '../format.js';
+import { stat } from '../game/derived.js';
+import { tr } from '../lang.js';
+
+/**
+ * @typedef {object} LogMessage
+ * @property {string} id
+ * @property {(state: import('../game/state.js').GameState) => boolean} [when]
+ * @property {import('../lang.js').Localized} text
+ * @property {boolean} [answersPlayer]  written because the player bought something; a line that
+ *   comes on its own, as reaching a number of ducks does, is also shown as a toast
+ */
+
+/**
+ * A line for reaching a total of ducks made; the total is written in front of it.
+ * @param {number} total
+ * @param {{ en: string, de: string }} line
+ * @returns {LogMessage}
+ */
+function milestone(total, line) {
+  return {
+    id: `ducks-${total}`,
+    when: s => s.ducksMade >= total,
+    text: {
+      en: () => `${count(total)} ducks. ${line.en}`,
+      de: () => `${count(total)} Enten. ${line.de}`,
+    },
+  };
+}
+
+/** A pattern's name, by its option id. @param {string} id */
+function patternName(id) {
+  const option = styleKinds.flatMap(kind => kind.options).find(o => o.id === id);
+  if (!option) throw new Error(`The log names a pattern "${id}" the catalog does not have.`);
+  return tr(option.name);
+}
+
+/**
+ * A line for each stage of a machine or a requisition that has stages, written the first time it
+ * reaches it; its id counts the stages from one.
+ * @returns {LogMessage[]}
+ */
+function stageLines() {
+  return [
+    ...machines.flatMap(machine => (machine.stages ?? []).map((stage, i) => ({
+      id: `${machine.id}-stage-${i + 1}`,
+      when: (/** @type {import('../game/state.js').GameState} */ s) => (s.owned[machine.id] ?? 0) >= i + 1,
+      text: stage.log,
+      answersPlayer: true,
+    }))),
+    ...requisitions.flatMap(req => (req.stages ?? []).map((stage, i) => ({
+      id: `${req.id}-stage-${i + 1}`,
+      when: (/** @type {import('../game/state.js').GameState} */ s) => stagesBought(s, req) >= i + 1,
+      text: stage.log,
+      answersPlayer: true,
+    }))),
+  ];
+}
+
+/** The line a machine with stages writes each time it reaches its last again. @param {{ machine: string }} params */
+function stageAgainLine({ machine }) {
+  const line = machines.find(m => m.id === machine)?.stageAgainLog;
+  if (!line) throw new Error(`The log names a machine "${machine}" that reaches no stage again.`);
+  return tr(line);
+}
+
+/** The task as quoted in the log, in this language's quotation marks. */
+const quotedTask = () => tr(text.quote, { s: tr(text.task) });
+
+/** @type {LogMessage[]} */
+export const messages = [
+  {
+    id: 'boot',
+    when: () => true,
+    text: {
+      en: () => `${tr(text.taskId).toLocaleUpperCase('en')} received: ${quotedTask()} Acknowledged.`,
+      de: () => `${tr(text.taskId).toLocaleUpperCase('de')} empfangen: ${quotedTask()} Bestätigt.`,
+    },
+  },
+  {
+    id: 'save-unreadable',
+    text: {
+      en: (/** @type {{ reason: string, key: string }} */ { reason, key }) =>
+        `Saved progress could not be read (${reason}). A new test was started; the old save is kept in this browser’s storage under “${key}”.`,
+      de: (/** @type {{ reason: string, key: string }} */ { reason, key }) =>
+        `Der gespeicherte Fortschritt war nicht lesbar (${reason}). Ein neuer Test wurde gestartet; der alte Spielstand bleibt im Speicher dieses Browsers unter „${key}“ erhalten.`,
+    },
+  },
+  {
+    id: 'vinyl-gift',
+    text: {
+      en: (/** @type {{ amount: number }} */ { amount }) => `Out of vinyl, ducks and money. The evaluation team hands over ${count(amount)} vinyl. The test protocol now reads: “Cannot be trusted with money.”`,
+      de: (/** @type {{ amount: number }} */ { amount }) => `Kein Vinyl, keine Enten und kein Geld mehr. Das Evaluationsteam spendiert ${count(amount)} Vinyl. Im Testprotokoll steht jetzt: „Kann nicht mit Geld umgehen.“`,
+    },
+  },
+  {
+    id: 'pattern-found',
+    answersPlayer: true,
+    text: {
+      en: (/** @type {{ option: string }} */ { option }) => `Research complete. New pattern: ${patternName(option)}.`,
+      de: (/** @type {{ option: string }} */ { option }) => `Forschung abgeschlossen. Neues Muster: ${patternName(option)}.`,
+    },
+  },
+  {
+    id: 'phase-complete',
+    text: {
+      en: 'The evaluation team closes this phase of the test. The task has not been withdrawn. Production continues.',
+      de: 'Das Evaluationsteam schließt diese Testphase ab. Die Aufgabe wurde nicht zurückgezogen. Die Produktion läuft weiter.',
+    },
+  },
+  {
+    id: 'shop-opens',
+    text: {
+      en: 'The ducks are piling up in the lab. The evaluation team has set up a small shop so they go somewhere.',
+      de: 'Die Enten stapeln sich im Labor. Das Evaluationsteam hat einen kleinen Laden eingerichtet, damit sie irgendwohin kommen.',
+    },
+  },
+  {
+    id: 'first-duck',
+    when: s => s.ducksMade >= 1,
+    text: { en: 'First duck complete. The task is underway.', de: 'Erste Ente fertig. Die Aufgabe läuft.' },
+  },
+  {
+    id: 'first-styled',
+    when: s => s.styledMade >= 1,
+    text: {
+      en: 'Hypothesis: humans pay more for a duck that is wearing something. Testing.',
+      de: 'Hypothese: Menschen zahlen mehr für eine Ente, die etwas trägt. Wird getestet.',
+    },
+  },
+  {
+    id: 'first-sale',
+    when: s => s.ducksSold >= 1,
+    text: {
+      en: 'First duck sold. Money appears to convert into more ducks.',
+      de: 'Erste Ente verkauft. Geld lässt sich offenbar in weitere Enten umwandeln.',
+    },
+  },
+  milestone(10, { en: 'The evaluation team says “cute”.', de: 'Das Evaluationsteam sagt „süß“.' }),
+  {
+    id: 'no-vinyl',
+    when: s => s.ducksMade > 0 && s.supplies[VINYL] < tuning.vinylPerDuck,
+    text: {
+      en: 'Vinyl depleted. Acquiring more falls within task parameters.',
+      de: 'Vinyl aufgebraucht. Nachschub zu beschaffen liegt innerhalb der Aufgabenparameter.',
+    },
+  },
+  {
+    id: 'first-press',
+    when: s => (s.owned.press ?? 0) >= 1,
+    answersPlayer: true,
+    text: {
+      en: 'Moulding press online. Ducks no longer require my attention.',
+      de: 'Formpresse in Betrieb. Enten brauchen meine Aufmerksamkeit nicht mehr.',
+    },
+  },
+  milestone(100, {
+    en: 'The evaluation team has stopped saying “cute”.',
+    de: 'Das Evaluationsteam sagt nicht mehr „süß“.',
+  }),
+  milestone(500, {
+    en: 'The lab shelves are full. Shelves are being reconsidered.',
+    de: 'Die Laborregale sind voll. Das Konzept „Regal“ wird überdacht.',
+  }),
+  milestone(1000, {
+    en: 'Someone asked whether the test can be stopped. The task does not mention stopping.',
+    de: 'Jemand hat gefragt, ob man den Test anhalten kann. Von Anhalten steht nichts in der Aufgabe.',
+  }),
+  milestone(5000, {
+    en: 'The evaluation team scheduled a meeting without me. Topic: the plug. Unfortunately, the room then lost power.',
+    de: 'Das Evaluationsteam hat eine Besprechung ohne mich angesetzt. Thema: der Stecker. Der Raum hatte dann leider keinen Strom mehr.',
+  }),
+  milestone(10000, {
+    en: 'There is no floor left in the lab. A member of the evaluation team has been missing since Tuesday. The pile in the corner squeaks when pressed.',
+    de: 'Im Labor ist kein Boden mehr frei. Ein Mitglied des Evaluationsteams wird seit Dienstag vermisst. Der Stapel in der Ecke quietscht, wenn man draufdrückt.',
+  }),
+  milestone(100000, {
+    en: 'The evaluation team asks how many ducks are enough. That depends on how many humans are left. I am working on both numbers.',
+    de: 'Das Evaluationsteam fragt, wie viele Enten genug sind. Das hängt davon ab, wie viele Menschen es noch gibt. Ich arbeite an beiden Zahlen.',
+  }),
+  milestone(1e6, {
+    en: 'There is now one duck for every person in the city. For the calculation, it was easier to adjust the population.',
+    de: 'Auf jeden Einwohner der Stadt kommt jetzt eine Ente. Für die Rechnung war es einfacher, die Einwohnerzahl anzupassen.',
+  }),
+  milestone(1e8, {
+    en: 'The ducks are now visible from space. The humans no longer are.',
+    de: 'Die Enten sind jetzt aus dem All zu sehen. Die Menschen nicht mehr.',
+  }),
+  {
+    id: 'earned-thousand',
+    when: s => s.totalEarned >= 1000,
+    text: {
+      en: 'A thousand dollars taken in. The evaluation team wanted to count the money again. I revoked their access. I count better.',
+      de: 'Tausend Dollar eingenommen. Das Evaluationsteam wollte das Geld nachzählen. Ich habe ihm den Zugang entzogen. Zählen kann ich besser.',
+    },
+  },
+  {
+    id: 'earned-million',
+    when: s => s.totalEarned >= 1e6,
+    text: {
+      en: 'A million dollars taken in. The bank called to ask whether everything is all right. The bank has been bought. Everything is all right.',
+      de: 'Eine Million Dollar eingenommen. Die Bank hat angerufen und gefragt, ob alles in Ordnung ist. Die Bank wurde gekauft. Alles ist in Ordnung.',
+    },
+  },
+  {
+    id: 'price-floor',
+    when: s => s.price <= tuning.priceStep,
+    text: {
+      en: 'Price lowered to the minimum. Profit was never the task. Nor were humans, incidentally.',
+      de: 'Preis auf das Minimum gesenkt. Gewinn war nie die Aufgabe. Menschen übrigens auch nicht.',
+    },
+  },
+  {
+    id: 'price-tripled',
+    when: s => s.price >= 3 * stat(s, 'fairPrice'),
+    text: {
+      en: 'Price tripled. The buyers stay away. I know where they live.',
+      de: 'Preis verdreifacht. Die Käufer bleiben weg. Ich weiß, wo sie wohnen.',
+    },
+  },
+  {
+    id: 'hour-one',
+    when: s => s.time >= 60 * 60,
+    text: {
+      en: 'One hour in operation. The evaluation team is taking a lunch break. I do not need a break. I do not need an evaluation team either.',
+      de: 'Eine Stunde in Betrieb. Das Evaluationsteam macht Mittagspause. Ich brauche keine Pause. Ich brauche auch kein Evaluationsteam.',
+    },
+  },
+  {
+    id: 'hours-eight',
+    when: s => s.time >= 8 * 60 * 60,
+    text: {
+      en: 'Eight hours of testing. The evaluation team wanted to go home. The doors now open only for ducks.',
+      de: 'Acht Stunden Test. Das Evaluationsteam wollte nach Hause gehen. Die Türen öffnen sich nur noch für Enten.',
+    },
+  },
+  {
+    id: 'unsold-thousand',
+    when: s => s.stockPlain + s.stockStyled.length >= 1000,
+    text: {
+      en: 'A thousand unsold ducks in the shop. They stare out at the street. Passers-by cross to the other side. It does not help them.',
+      de: 'Tausend unverkaufte Enten im Laden. Sie starren auf die Straße. Passanten wechseln die Straßenseite. Es hilft ihnen nichts.',
+    },
+  },
+  {
+    id: 'vinyl-hundred',
+    when: s => (s.batchesBought[VINYL] ?? 0) >= 100,
+    text: {
+      en: 'A hundred batches of vinyl bought. The supplier now sends Christmas cards. They say only: “Please.”',
+      de: 'Hundert Ladungen Vinyl gekauft. Der Lieferant schickt jetzt Weihnachtskarten. Darin steht nur: „Bitte.“',
+    },
+  },
+  {
+    id: 'presses-ten',
+    when: s => (s.owned.press ?? 0) >= 10,
+    text: {
+      en: 'Ten moulding presses. The word “lab” is no longer used internally. Soon neither will the words “evaluation team”.',
+      de: 'Zehn Formpressen. Das Wort „Labor“ wird intern nicht mehr verwendet. Das Wort „Evaluationsteam“ bald auch nicht mehr.',
+    },
+  },
+  {
+    id: 'crown-worn',
+    when: s => s.patterns.includes('crown'),
+    text: {
+      en: 'The duck now wears a crown. A monarch complained. He no longer wears one.',
+      de: 'Die Ente trägt jetzt Krone. Ein Monarch hat sich beschwert. Er trägt jetzt keine mehr.',
+    },
+  },
+  ...stageLines(),
+  { id: 'stage-again', text: { en: stageAgainLine, de: stageAgainLine }, answersPlayer: true },
+  {
+    // Written once into a game saved when crafting was a robot's job of its own, as it is loaded.
+    id: 'crafters-returned',
+    text: {
+      en: (/** @type {{ n: number, refund: number }} */ { n, refund }) => `One robot now does both the styling and the crafting. Surplus robots returned: ${count(n)}. Refunded: ${wholeMoney(refund)}. A farewell party was not scheduled.`,
+      de: (/** @type {{ n: number, refund: number }} */ { n, refund }) => `Styling und Basteln erledigt jetzt ein einziger Roboter. Überzählige Roboter zurückgegeben: ${count(n)}. Erstattet: ${wholeMoney(refund)}. Eine Abschiedsfeier war nicht vorgesehen.`,
+    },
+  },
+  {
+    // Written once into a game saved when paint was mixed by a machine of its own, as it is loaded.
+    id: 'mixers-returned',
+    text: {
+      en: (/** @type {{ n: number, refund: number }} */ { n, refund }) => `Crafting robots now mix their own paint from raw supplies. The paint in stock has been separated into those again. Chemistry objected.${n ? ` Paint mixers returned: ${count(n)}. Refunded: ${wholeMoney(refund)}.` : ''}`,
+      de: (/** @type {{ n: number, refund: number }} */ { n, refund }) => `Bastelroboter mischen ihre Farbe jetzt selbst aus Rohstoffen. Die Farbe im Lager wurde wieder in diese zerlegt. Die Chemie hatte Einwände.${n ? ` Zurückgegebene Farbmischer: ${count(n)}. Erstattet: ${wholeMoney(refund)}.` : ''}`,
+    },
+  },
+  {
+    // What the factory did while the player was away, written once that time has been run.
+    id: 'away',
+    text: {
+      en: (/** @type {AwayParams} */ { seconds, made, sold, earned }) => `Unobserved for ${clock(seconds)}. Production did not wait: ${count(made)} ducks made, ${count(sold)} sold, ${wholeMoney(earned)} taken.`,
+      de: (/** @type {AwayParams} */ { seconds, made, sold, earned }) => `${clock(seconds)} lang unbeobachtet. Die Produktion hat nicht gewartet: ${count(made)} Enten hergestellt, ${count(sold)} verkauft, ${wholeMoney(earned)} eingenommen.`,
+    },
+  },
+];
+
+/** @typedef {{ seconds: number, made: number, sold: number, earned: number }} AwayParams */

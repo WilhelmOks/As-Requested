@@ -1,0 +1,26 @@
+#!/bin/sh
+# Every commit is a new version of the game: count its build number up and take that into the
+# commit. Git runs this once a clone has been told where the hooks are:
+#   git config core.hooksPath .githooks
+
+file=js/data/version.js
+build=$(sed -n 's/^export const build = \([0-9][0-9]*\);.*$/\1/p' "$file")
+if [ -z "$build" ]; then
+  echo "pre-commit: no 'export const build = <number>;' line in $file to count up" >&2
+  exit 1
+fi
+next=$((build + 1))
+sed -i "s/^export const build = $build;/export const build = $next;/" "$file"
+if ! grep -q "^export const build = $next;" "$file"; then
+  echo "pre-commit: could not count the build number in $file up to $next" >&2
+  exit 1
+fi
+git add "$file"
+
+# Note every name the game has gained, so that tests/saved-ids.test.js notices it should one be
+# renamed or removed later (tools/saved-ids.mjs says why).
+if ! node tools/saved-ids.mjs; then
+  echo "pre-commit: could not bring tests/saved-ids.json up to date" >&2
+  exit 1
+fi
+git add tests/saved-ids.json

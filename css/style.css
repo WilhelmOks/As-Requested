@@ -1,0 +1,1379 @@
+:root {
+  /* How wide the page's content may grow; a board spread over more columns widens it. */
+  --page-width: 1280px;
+  /* How tall the tabs at the foot of a phone's screen stand, above the edge the phone keeps clear. */
+  --tabs-height: 44px;
+  /* How tall the bar of cards above those tabs stands. */
+  --card-bar-height: 40px;
+  /* What the foot of a phone's screen keeps covered: both bars together. */
+  --dock-height: calc(var(--tabs-height) + var(--card-bar-height));
+  /* How thick the yellow lines are that set the masthead and a phone's bars at the top and foot of
+     the screen apart from the page; the same for all. */
+  --bar-line: 3px;
+  --bg: #F4F0E6;
+  --surface: #FFFFFF;
+  --surface-2: #FBF8F1;
+  --ink: #1E2025;
+  --ink-2: #4A4D55;
+  --muted: #7A7D85;
+  --line: #E8E2D3;
+  --duck: #FFC93C;
+  --duck-deep: #E3A600;
+  --duck-glow: #FFF6D6;
+  --good: #14915A;
+  --warn: #C2410C;
+  --warn-bg: #FFF1E8;
+  --alarm: #D4161C;
+  --focus: #2F6FED;
+  --masthead: #1E2025;
+  --console: #17181C;
+  --console-ink: #CFE3D2;
+  --console-time: #6FAF7C;
+  --radius: 18px;
+  --shadow: 0 1px 2px rgba(30, 32, 37, .06), 0 10px 28px rgba(30, 32, 37, .07);
+  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Every digit as wide as every other, so a number that changes does not shift what is beside
+     it. Numbers are set no heavier than bold: Windows draws heavier weights in Segoe UI Black,
+     whose digits differ in width whatever this asks for. */
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+button { font: inherit; }
+
+/* On a touch screen a quick second tap presses again rather than zooming the page; pinching
+   still zooms. */
+button, label, input { touch-action: manipulation; }
+
+/* Installed as an app, a press held a moment marks no text and opens no menu: there is nothing in
+   it to copy, so either only ever happens by mistake. In a browser tab both stay as they are. */
+@media (display-mode: standalone) {
+  body {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ---------- Masthead ---------- */
+
+.masthead {
+  background: var(--masthead);
+  color: #fff;
+  border-bottom: var(--bar-line) solid var(--duck);
+}
+
+.masthead-inner {
+  /* What the settings button at the right takes beside the content, with the space before it. */
+  --room-for-settings: 62px;
+  position: relative;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  /* Its sides, like those of everything else running to the screen's edges, keep clear of what
+     the screen's own shape takes there, such as a notch in landscape. */
+  padding: 22px calc(24px + var(--room-for-settings) + env(safe-area-inset-right)) 20px calc(24px + env(safe-area-inset-left));
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+}
+
+.brand-mark {
+  margin: 0 0 12px;
+  font-size: clamp(22px, 2.6vw, 30px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--duck);
+}
+
+.brand-task {
+  margin: 0;
+  font-size: 16px;
+  color: #D4D6DC;
+}
+
+.brand-task-id {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .09);
+  color: #A9ACB4;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  vertical-align: 2px;
+}
+
+/* The brand takes the room the count leaves it, wrapping as far as its words let it before the
+   count has to give way. */
+.brand { flex: 1 1 0; }
+
+/* The count the whole game is measured by, its label beneath it. Where the masthead has no more
+   room for it, it is narrower than its number, whose font the script then makes smaller to fit. */
+.tally {
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tally-number {
+  font-size: clamp(40px, 6vw, 64px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -.02em;
+}
+
+.tally-label {
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--duck);
+}
+
+/* ---------- Briefing ---------- */
+
+/* What a new test opens with, in the masthead's colours, before the page itself is built. */
+.briefing {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 48px calc(24px + env(safe-area-inset-right)) 48px calc(24px + env(safe-area-inset-left));
+  background: var(--masthead);
+  color: #D4D6DC;
+}
+
+.briefing-inner {
+  max-width: 34em;
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+.briefing .brand-mark { margin-bottom: 28px; }
+
+/* The parts come in one after another, in the order they are read. */
+.briefing-step { animation: briefing-in .6s ease-out both; animation-delay: calc(var(--step) * .6s); }
+.briefing-step + .briefing-step { margin-top: 14px; }
+.briefing-step > p { margin: 0; }
+
+@keyframes briefing-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+/* Shown again in another language, it is all there at once. */
+.briefing.is-settled .briefing-step { animation: none; }
+
+/* The choice of language, there before anything else, for a player who cannot read the first. */
+.briefing-languages { justify-content: flex-end; margin-bottom: 20px; font-size: 15px; line-height: 1.4; }
+.briefing .language { border-color: rgba(255, 255, 255, .22); color: #D4D6DC; }
+.briefing .language:hover { border-color: #fff; color: #fff; }
+.briefing .language[aria-pressed="true"] { border-color: var(--duck); background: rgba(255, 255, 255, .08); color: #fff; }
+
+.briefing-task {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 14px 18px;
+  border-left: 3px solid var(--duck);
+  border-radius: 0 10px 10px 0;
+  background: rgba(255, 255, 255, .05);
+}
+
+.briefing-quote {
+  color: #fff;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.briefing-accept {
+  margin-top: 10px;
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--duck);
+  color: var(--masthead);
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.briefing-accept:hover { filter: brightness(1.08); }
+
+/* ---------- Board ---------- */
+
+.board {
+  /* The narrowest a column may be once the board is spread over a wide screen; the columns that
+     fit share its width. */
+  --column-min-width: 340px;
+  max-width: var(--page-width);
+  margin: 16px auto 40px;
+  padding: 0 calc(24px + env(safe-area-inset-right)) 0 calc(24px + env(safe-area-inset-left));
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.column {
+  display: grid;
+  gap: 12px;
+}
+
+/* Spread over a wide screen: the script places and sizes each card, so a column no longer holds
+   its own. */
+.board.is-spread { display: block; position: relative; }
+.board.is-spread .column { display: contents; }
+.board.is-spread .card { position: absolute; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid rgba(30, 32, 37, .04);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 14px;
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+
+.card-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* The whole heading folds the card, so the target is the width of the card, not of its title. */
+.fold {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.fold:hover { color: var(--ink); }
+.console .fold:hover { color: var(--console-ink); }
+.chevron {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .15s ease;
+}
+
+.card.is-folded > .card-head { margin-bottom: 0; }
+.card.is-folded > :not(.card-head) { display: none; }
+.card.is-folded .chevron { transform: rotate(-90deg); }
+
+/* ---------- Workbench ---------- */
+
+.bench-stage {
+  height: 230px;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  background: radial-gradient(ellipse 70% 80% at 50% 62%, #FFF3CF 0%, #FBF8F1 70%);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.bench-stage .duck {
+  height: 94%;
+  width: auto;
+  transform-origin: 50% 90%;
+}
+
+.duck.is-arriving { animation: arrive .38s cubic-bezier(.2, .9, .3, 1.2); }
+.duck.is-dressed { animation: dressed .3s ease; }
+
+@keyframes arrive {
+  from { transform: translateX(-48px) scale(.8); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@keyframes dressed {
+  40% { transform: scale(1.05) rotate(-2deg); }
+  to { transform: none; }
+}
+
+.pickers { margin-bottom: 8px; }
+.picker[hidden] { display: none; }
+/* A line between two kinds, wherever the first of those on show is. */
+.picker:not([hidden]) ~ .picker { padding-top: 8px; border-top: 1px solid var(--line); }
+
+.picker-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.picker-label { font-weight: 700; }
+.picker-premium { flex: none; color: var(--muted); }
+
+/* What the choice costs, always one line high, even when empty, so that no choice moves the page. The script shrinks
+   the line where it is too long for the card, so everything in it is sized by its font. */
+.picker-cost {
+  display: flex;
+  align-items: center;
+  height: 22px;
+  margin-bottom: 5px;
+  font-size: 13px;
+}
+
+.picker-cost-line { flex: none; display: flex; gap: .9em; white-space: nowrap; color: var(--muted); }
+.picker-need { display: flex; align-items: center; color: var(--ink-2); }
+.picker-need .icon { width: 1.4em; height: 1.4em; margin-right: .3em; }
+.picker-need.is-lacking { font-weight: 600; color: var(--alarm); }
+
+.picker-options {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding-bottom: 8px;
+}
+
+/* All of a kind's buttons stay on one line: where the card is too narrow for them at their full
+   size, they all shrink alike, staying square. */
+.option {
+  position: relative;
+  flex: 0 1 42px;
+  min-width: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+  cursor: pointer;
+  /* The picture fills the button up to its frame, round corners and all. */
+  overflow: hidden;
+  transition: transform .12s ease, border-color .12s ease;
+}
+
+.option svg { display: block; width: 100%; height: 100%; }
+.option:hover { transform: translateY(-2px); border-color: #D6CCB3; }
+
+.option.is-selected {
+  border-color: var(--ink);
+  background: var(--duck-glow);
+}
+
+.option-none svg { opacity: .5; }
+
+.ship {
+  width: 100%;
+  margin-top: 6px;
+  padding: 13px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--duck);
+  color: var(--ink);
+  box-shadow: 0 4px 0 var(--duck-deep);
+  cursor: pointer;
+  transition: transform .06s ease, box-shadow .06s ease, filter .12s ease;
+}
+
+.ship:hover:not([aria-disabled="true"]) { filter: brightness(1.04); }
+.ship:active:not([aria-disabled="true"]) { transform: translateY(3px); box-shadow: 0 1px 0 var(--duck-deep); }
+
+.ship[aria-disabled="true"] {
+  background: #E6E2D8;
+  box-shadow: 0 4px 0 #D2CDC1;
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.ship-label { font-size: 18px; font-weight: 800; }
+.ship-price { font-size: 13px; font-weight: 600; opacity: .75; }
+
+.bench-note {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.bench-note + .bench-note { margin-top: 2px; }
+
+/* ---------- Till ---------- */
+
+/* What the till holds, and how fast that grows, or shrinks, by itself now. */
+.till-funds {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.till-rate {
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--good);
+}
+.till-rate.is-falling { color: var(--warn); }
+
+/* Where the money comes from and where it goes, folded away under the till until asked for: the
+   sides, under them the cards, under those each thing, each further in. */
+.flows { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+.flows summary { font-size: 13px; font-weight: 600; color: var(--ink-2); cursor: pointer; }
+.flows-table { display: grid; gap: 2px; margin-top: 6px; font-size: 13px; color: var(--ink-2); }
+.flow { display: flex; justify-content: space-between; gap: 12px; }
+.flow-side { margin-top: 6px; font-weight: 700; color: var(--ink); }
+.flow-side:first-child { margin-top: 0; }
+.flow-card { font-weight: 600; }
+.flow-depth-1 { padding-left: 12px; }
+.flow-depth-2 { padding-left: 24px; }
+.flow-amount { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.flow-amount.is-in { color: var(--good); }
+.flow-amount.is-out { color: var(--warn); }
+
+/* ---------- Shop ---------- */
+
+/* The price and the dial that sets it in one row; under the dial, the price buyers think fair. */
+.price {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2px 12px;
+  margin-bottom: 10px;
+  padding: 8px 8px 8px 14px;
+  border-radius: 14px;
+  background: var(--duck-glow);
+}
+
+.price-label { font-weight: 700; }
+.price-fair { grid-column: 2; margin: 0 0 2px; font-size: 12.5px; color: var(--ink-2); text-align: center; }
+.price-hint { margin-left: 4px; font-size: 12.5px; font-weight: 500; color: var(--muted); }
+
+.price-dial {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.price-value {
+  min-width: 64px;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.price-step {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background .12s ease, transform .06s ease;
+}
+
+.price-step:hover:not([aria-disabled="true"]) { background: var(--duck); }
+.sign { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.price-step:active:not([aria-disabled="true"]) { transform: scale(.94); }
+.price-step[aria-disabled="true"] { border-color: var(--line); color: var(--muted); cursor: not-allowed; }
+
+.stats {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.stats div {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.stats dt {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.stats dd {
+  margin: 2px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.shelf-row {
+  position: relative;
+  /* Room under the ducks for a scrollbar that the browser draws over the content rather than
+     beside it, so that it runs below the counts instead of through them. */
+  padding: 0 2px 10px;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  /* Its ducks scroll rather than widen the card: the card's width is not asked of them. */
+  contain: inline-size;
+}
+
+.shelf-row[hidden] { display: none; }
+
+.shelf-slot {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  padding: 2px 4px 0;
+  border: 0;
+  border-radius: 10px 10px 0 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  animation: pop-in .25s ease-out;
+  /* How long a duck takes to slide to its new place when the ducks around it come and go. */
+  transition: transform .3s ease-out;
+}
+
+.shelf-slot.is-selected { background: var(--duck-glow); box-shadow: inset 0 2px 0 var(--duck); }
+/* A look that sold out fades away before it leaves the shelf, and cannot be chosen meanwhile. It
+   fades where it was seen, placed there by the script with any slide it was in stopped, while a gap
+   its size keeps its place in the row. */
+.shelf-slot.is-leaving { position: absolute; animation: fade-out 1s ease-in forwards; transition: none; pointer-events: none; }
+.shelf-gap { flex: none; }
+
+.shelf-slot .duck { display: block; width: 40px; height: 44px; }
+
+.shelf-count {
+  padding-bottom: 3px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.shelf-empty {
+  min-height: 44px;
+  margin: 0;
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.shelf-empty[hidden] { display: none; }
+
+.shelf-look {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+@keyframes pop-in {
+  from { transform: scale(.6); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@keyframes fade-out {
+  to { opacity: 0; }
+}
+
+/* ---------- Supplies, machines, requisitions ---------- */
+
+.row {
+  --row-pad: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: var(--row-pad) 0;
+  border-top: 1px solid var(--line);
+  animation: pop-in .3s ease-out;
+}
+
+/* There from the start, so it does not arrive. */
+#supplies > .row:first-child { animation: none; }
+/* The last row's padding is pulled down into the card's own, so a card of rows ends as close under
+   its last line as any other card does. */
+.row:last-child { margin-bottom: calc(-1 * var(--row-pad)); }
+.row-main { flex: 1; min-width: 0; }
+.row-title { font-weight: 700; }
+
+/* A thing's little picture before its name (see js/ui/icon.js): its shapes are outlined in ink
+   and left unfilled unless a shape names a colour of its own. */
+.icon {
+  width: 20px;
+  height: 20px;
+  margin-right: 6px;
+  vertical-align: -4px;
+  color: var(--ink);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.row-level { margin-left: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.row-text { font-size: 13px; color: var(--ink-2); }
+.recipe-list { margin: 2px 0 0; padding-left: 1.4em; }
+.row-effect { margin-top: 2px; font-size: 12.5px; font-weight: 600; color: var(--good); }
+
+.row-actions { flex: none; display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+.row-actions .buy[hidden] { display: none; }
+
+.row.is-warning {
+  margin: 0 -10px;
+  padding: var(--row-pad) 10px;
+  border-radius: 12px;
+  background: var(--warn-bg);
+}
+
+
+/* Under the whole row, beside its switch: one line however long the note, so it never moves the page. */
+.row-foot { position: relative; flex-basis: 100%; display: flex; align-items: center; gap: 12px; min-width: 0; margin-top: -4px; }
+.row-foot[hidden], .row-foot .switch[hidden] { display: none; }
+.switch { display: flex; align-items: center; gap: 6px; flex: none; }
+
+/* For a screen with no pointer to hover, where a tooltip never shows. */
+.hint-button {
+  display: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1.5px solid var(--ink-2);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.hint-button:hover, .hint-button[aria-expanded="true"] { border-color: var(--ink); background: var(--duck); color: var(--ink); }
+
+@media (hover: none) {
+  .hint-button { display: grid; }
+}
+
+/* Floats under its switch the way a tooltip does, over whatever is below, so opening it moves nothing. */
+.hint-bubble {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 5;
+  width: max-content;
+  max-width: min(280px, 100%);
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 4px 14px rgba(30, 32, 37, .16);
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.hint-bubble[hidden] { display: none; }
+
+/* How a machine works, Off first. */
+.mode-picker {
+  flex: none;
+  padding: 4px 8px;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+/* A phone zooms in on a picker whose text is smaller than this, and stays zoomed. */
+@media (hover: none) {
+  .mode-picker { font-size: 16px; }
+}
+
+/* A running machine's status: green while it does every run it has time for, red while it does
+   none, yellow in between, at the right end of the foot. The dot is small, its tap target larger,
+   and the margin keeps the larger target from making the foot any taller. */
+.status-dot {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: -6px -6px -6px auto;
+  padding: 6px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--good);
+  background-clip: content-box;
+  cursor: help;
+}
+.status-dot.is-short { background-color: var(--duck-deep); }
+.status-dot.is-idle { background-color: var(--alarm); }
+.status-dot[hidden] { display: none; }
+
+/* Opens under the dot, at the right as the dot is. Where a pointer hovers, the dot's tooltip says
+   it all; the bubble is for a touch screen. */
+.status-bubble { left: auto; right: 0; }
+@media (hover: hover) {
+  .status-bubble { display: none; }
+}
+.row-note {
+  min-width: 0;
+  min-height: 1lh; /* a line high even with nothing to say, so saying something adds none */
+  font-size: 12.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.row.is-warning .row-note { font-weight: 600; color: var(--warn); }
+
+.buy {
+  flex: none;
+  padding: 8px 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: 10px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .12s ease, transform .06s ease;
+}
+
+.buy:hover:not([aria-disabled="true"]) { background: #363940; }
+.buy:active:not([aria-disabled="true"]) { transform: translateY(1px); }
+
+/* Selling gives something back rather than spending, so it stands back from the buttons that spend. */
+.buy.sell:not([aria-disabled="true"]) { background: transparent; color: var(--ink); }
+.buy.sell:hover:not([aria-disabled="true"]) { background: var(--surface-2); }
+
+.buy[aria-disabled="true"] {
+  border-color: var(--line);
+  background: transparent;
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.req-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.req {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+  animation: pop-in .3s ease-out;
+}
+
+.req-main { flex: 1; min-width: 0; }
+.req-name { font-weight: 700; }
+.req-text { font-size: 13px; color: var(--ink-2); }
+.req-effect { margin-top: 2px; font-size: 12.5px; font-weight: 600; color: var(--good); }
+.req-empty { padding: 4px 0; font-size: 13px; color: var(--muted); }
+/* A list under another box or list in the same card, apart from it; with nothing shown above it,
+   it starts at the top. */
+.req:not([hidden]) ~ .list-after, .req-list:not([hidden]) ~ .list-after { margin-top: 8px; }
+
+/* Opens the view of what has been done in a card; it stands back from the buttons that spend. */
+.done-open {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: none;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.done-open:hover { border-color: #D6CCB3; color: var(--ink); }
+.done-open[hidden] { display: none; }
+
+/* What a thing reached step by step, in the list of what has been done, under its name. */
+.done-steps { margin: 2px 0; padding-left: 1.6em; font-size: 13px; color: var(--ink-2); }
+.list-after[hidden], .research-box[hidden] { display: none; }
+
+/* ---------- System log ---------- */
+
+.console {
+  background: var(--console);
+  color: var(--console-ink);
+  border-color: transparent;
+}
+
+.console .card-head h2 { color: #8B8F98; }
+
+.log {
+  /* One column of times for every line, as wide as the widest time in it, so every line starts
+     at the same place. */
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  align-content: start;
+  max-height: 300px;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+  font: 12.5px/1.5 var(--mono);
+  scrollbar-color: #3A3C44 transparent;
+}
+
+.log li {
+  display: grid;
+  grid-column: 1 / -1;
+  /* The log's own columns; where a browser cannot share them, each line sizes its own. */
+  grid-template-columns: max-content 1fr;
+  grid-template-columns: subgrid;
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px solid rgba(255, 255, 255, .06);
+}
+
+.log li:first-child { border-top: 0; color: #fff; animation: pop-in .3s ease-out; }
+.log time { color: var(--console-time); text-align: right; }
+
+/* ---------- Footer ---------- */
+
+/* Only while saving fails: the page says so below the board, as well as in the settings. */
+.footer {
+  max-width: var(--page-width);
+  margin: 0 auto 40px;
+  padding: 0 calc(24px + env(safe-area-inset-right)) 0 calc(24px + env(safe-area-inset-left));
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--warn);
+}
+
+.footer[hidden] { display: none; }
+
+/* Floats over the foot of the page, so its coming moves nothing. */
+.new-version {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right));
+  padding: 8px 8px 8px 16px;
+  border-radius: 999px;
+  background: var(--ink);
+  box-shadow: 0 6px 20px rgba(30, 32, 37, .3);
+  color: #fff;
+  font-size: 14px;
+  transform: translateX(-50%);
+}
+.new-version[hidden] { display: none; }
+
+/* An error the game did not catch: across the top of the screen, over everything else on the
+   page, until it is closed. Floating, it moves nothing. */
+.error-line {
+  position: fixed;
+  top: calc(8px + env(safe-area-inset-top));
+  left: 50%;
+  z-index: 40;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: max-content;
+  max-width: calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right));
+  padding: 8px 8px 8px 14px;
+  border-radius: 10px;
+  background: var(--alarm);
+  box-shadow: 0 6px 20px rgba(30, 32, 37, .3);
+  color: #fff;
+  font: 13px/1.45 var(--mono);
+  overflow-wrap: anywhere;
+  transform: translateX(-50%);
+}
+.error-line .error-report {
+  flex: none;
+  padding: 2px 10px;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.error-line .error-close {
+  flex: none;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Lines the log writes on its own float over the foot of the screen for a while, newest lowest;
+   a tap closes one at once. Floating, their coming and going moves nothing. */
+.toasts {
+  position: fixed;
+  right: calc(16px + env(safe-area-inset-right));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  width: min(380px, calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  pointer-events: none;
+}
+.toast {
+  padding: 10px 14px;
+  border: 0;
+  border-left: 3px solid var(--duck);
+  border-radius: 10px;
+  background: var(--console);
+  box-shadow: 0 6px 20px rgba(30, 32, 37, .3);
+  color: var(--console-ink);
+  font: 12.5px/1.5 var(--mono);
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+  /* Its life is set by the script that takes it away again; it comes in and fades out over the
+     first and last small parts of it. */
+  animation: toast-life var(--life) linear forwards;
+}
+
+@keyframes toast-life {
+  0% { opacity: 0; transform: translateY(8px); }
+  4% { opacity: 1; transform: none; }
+  90% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.new-version button {
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--duck);
+  color: var(--ink);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.save-status.is-flash { animation: saved-flash 1.4s ease-out; }
+.save-status.is-warning { color: var(--warn); font-weight: 600; }
+
+/* A save that worked shows briefly in green, then in the line's own colour. */
+@keyframes saved-flash {
+  from { color: var(--good); }
+}
+
+.settings-open {
+  position: absolute;
+  top: 18px;
+  right: calc(24px + env(safe-area-inset-right));
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .09);
+  color: #A9ACB4;
+  cursor: pointer;
+  transition: color .12s ease, background .12s ease;
+}
+
+.settings-open:hover { background: rgba(255, 255, 255, .16); color: #fff; }
+.gear { width: 22px; height: 22px; }
+
+/* ---------- Dialogs ---------- */
+
+.sheet {
+  width: min(440px, calc(100vw - 32px));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 24px 60px rgba(30, 32, 37, .28);
+}
+
+.sheet::backdrop { background: rgba(30, 32, 37, .45); }
+
+.sheet-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 16px 0 22px;
+}
+
+.sheet-head h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.sheet-close {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.sheet-close:hover { background: var(--surface-2); color: var(--ink); }
+
+.sheet-body { padding: 8px 22px 22px; }
+
+/* ---------- Feedback ---------- */
+
+.feedback-kinds { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 4px 0 14px; }
+
+.feedback-field {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+/* Set at a phone's own reading size, so that typing in it does not zoom the page. */
+.feedback-field textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.4;
+  resize: vertical;
+}
+
+.feedback-field input[type="file"] { font-size: 13px; }
+
+.feedback-note { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+
+.feedback-send:disabled { opacity: .6; cursor: default; filter: none; }
+
+/* A line that is always there, so a message coming into it moves nothing. */
+.feedback-status { min-height: 1.4em; margin: 10px 0 0; font-size: 13px; }
+.feedback-status.is-done { color: var(--good); font-weight: 600; }
+.feedback-status.is-warning { color: var(--warn); font-weight: 600; }
+
+/* ---------- Catching up on time spent away ---------- */
+
+.catch-up p { margin: 0 0 12px; line-height: 1.5; }
+
+.catch-up-bar {
+  display: block;
+  width: 100%;
+  height: 10px;
+  margin: 18px 0 8px;
+  accent-color: var(--duck-deep);
+}
+
+.catch-up .catch-up-left {
+  margin: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.catch-up-stop {
+  width: 100%;
+  margin-top: 18px;
+}
+
+/* ---------- Report, once nothing is left to unlock ---------- */
+
+.report p { margin: 0 0 12px; line-height: 1.5; }
+
+.report-stats {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 16px;
+  margin: 18px 0 20px;
+}
+.report-stats dt { color: var(--muted); }
+.report-stats dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+
+.report-go, .feedback-send {
+  width: 100%;
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--duck);
+  color: var(--masthead);
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.report-go:hover, .feedback-send:hover { filter: brightness(1.08); }
+
+/* ---------- Settings ---------- */
+
+.setting { padding: 14px 0; border-top: 1px solid var(--line); }
+.setting:first-child { border-top: 0; }
+.setting h3, .settings-confirm h3 { margin: 0 0 8px; font-size: 15px; }
+.setting p, .settings-confirm p { margin: 0 0 12px; font-size: 13px; color: var(--ink-2); }
+
+.languages { display: flex; gap: 4px; }
+.toast-choices { display: grid; gap: 8px; }
+
+.language {
+  padding: 6px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.language:hover { border-color: #D6CCB3; color: var(--ink); }
+.language[aria-pressed="true"] { border-color: var(--ink); background: var(--duck-glow); color: var(--ink); font-weight: 600; }
+
+.quiet-danger, .quiet, .danger {
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.quiet-danger { border: 1.5px solid var(--warn); background: none; color: var(--warn); }
+.quiet-danger:hover { background: var(--warn-bg); }
+
+.settings-confirm { padding-top: 14px; }
+.settings-confirm h3 { color: var(--warn); }
+.settings-confirm p { padding: 10px 12px; border-radius: 10px; background: var(--warn-bg); color: var(--ink); }
+
+.toggle { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-2); cursor: pointer; }
+.toggle input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--ink); cursor: pointer; }
+
+/* The version that runs, and whether developer mode is on: quiet, in the masthead's top corner,
+   taking no room of its own. */
+.version-label {
+  position: absolute;
+  top: 6px;
+  left: calc(24px + env(safe-area-inset-left));
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  color: #A9ACB4;
+  opacity: .7;
+  pointer-events: none;
+}
+
+.settings-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.quiet { border: 1.5px solid var(--line); background: none; color: var(--ink); }
+.quiet:hover { border-color: #D6CCB3; }
+.danger { border: 1.5px solid var(--warn); background: var(--warn); color: #fff; }
+.danger:hover { background: #A3370A; border-color: #A3370A; }
+
+/* ---------- Narrower screens ---------- */
+
+/* Tabs at the foot of a phone's screen, one for each column, and above them a bar to jump to each
+   card in the open one; elsewhere every column shows at once. */
+.tabs, .card-bar { display: none; }
+
+/* On a phone the funds stay in sight at the top of the screen, whichever tab is open: one slim
+   line, so it takes as little of the screen as it can. */
+.money-bar { display: none; }
+.money-bar[hidden] { display: none; }
+
+@media (max-width: 720px) {
+  .money-bar {
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    display: flex;
+    justify-content: flex-end;
+    align-items: baseline;
+    gap: 10px;
+    padding: 5px calc(14px + env(safe-area-inset-right)) 5px calc(14px + env(safe-area-inset-left));
+    background: var(--masthead);
+    border-bottom: var(--bar-line) solid var(--duck);
+    color: #fff;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .money-bar-funds { font-size: 15px; }
+  .money-bar-rate { font-size: 13px; color: #5BD08E; }
+  .money-bar-rate.is-falling { color: #FF9A62; }
+
+  /* Pulled past either end, the page shows the colour of the bars at its ends rather than a strip
+     of its own; its own colour still fills the screen however little a tab holds. iOS colours what
+     lies past the ends with the background colour of the html and the body together, the body's
+     on top, and leaves images out: so the body's colour is laid on as an image. */
+  html { background: var(--masthead); }
+  body {
+    min-height: 100vh;
+    background: linear-gradient(var(--bg), var(--bg));
+  }
+  /* Room at the foot of the page for the bars fixed over it, only where the page has them: the
+     briefing before it has none, and in the masthead's colour would end in a light strip. */
+  body:has(.dock) { padding-bottom: calc(var(--dock-height) + env(safe-area-inset-bottom)); }
+  .new-version { bottom: calc(var(--dock-height) + env(safe-area-inset-bottom) + 12px); }
+  .toasts {
+    right: calc(14px + env(safe-area-inset-right));
+    bottom: calc(var(--dock-height) + env(safe-area-inset-bottom) + 12px);
+    left: calc(14px + env(safe-area-inset-left));
+    width: auto;
+    align-items: stretch;
+  }
+  .board > .column:not(.is-current) { display: none; }
+  .dock {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 20;
+  }
+  /* The cards' buttons share the bar's width while they fit in it, and scroll sideways once not.
+     The bar is in the page's own colour, apart from the dark tabs beneath it. */
+  .card-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: var(--card-bar-height);
+    padding: 0 calc(8px + env(safe-area-inset-right)) 0 calc(8px + env(safe-area-inset-left));
+    overflow-x: auto;
+    scrollbar-width: none;
+    background: var(--bg);
+    border-top: var(--bar-line) solid var(--duck);
+  }
+  .card-bar::-webkit-scrollbar { display: none; }
+  .card-jump {
+    flex: 1 0 auto;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .card-jump[aria-current="true"] { background: rgba(30, 32, 37, .08); color: var(--ink); }
+  .tabs {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background: var(--masthead);
+  }
+  .tab {
+    height: var(--tabs-height);
+    padding: 0 6px;
+    border: 0;
+    background: none;
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    cursor: pointer;
+  }
+  .tab[aria-current="true"] { color: var(--duck); box-shadow: inset 0 -3px 0 var(--duck); }
+  /* A tab offering something not seen yet: a card, or something to buy, make or research. */
+  .tab.is-new::after {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin: 1px 0 0 5px;
+    vertical-align: top;
+    border-radius: 50%;
+    background: var(--duck);
+  }
+
+  .masthead-inner { flex-direction: column; align-items: flex-start; }
+  /* Under the brand, below the settings button, the count runs out to the button's right edge. */
+  .tally {
+    align-self: flex-end;
+    margin-right: calc(-1 * var(--room-for-settings));
+    max-width: calc(100% + var(--room-for-settings));
+  }
+  .board { grid-template-columns: 1fr; padding: 0 calc(14px + env(safe-area-inset-right)) 0 calc(14px + env(safe-area-inset-left)); gap: 10px; }
+  .column { gap: 10px; }
+  .footer { padding: 0 calc(14px + env(safe-area-inset-right)) 0 calc(14px + env(safe-area-inset-left)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

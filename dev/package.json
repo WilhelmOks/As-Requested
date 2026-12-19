@@ -1,0 +1,9 @@
+{
+  "name": "as-requested",
+  "private": true,
+  "description": "An incremental browser game about an AI asked to make rubber ducks.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

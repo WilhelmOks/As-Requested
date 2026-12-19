@@ -1,0 +1,324 @@
+// The page's markup. It lives with the scripts rather than in index.html because a reload
+// fetches index.html afresh but may take the scripts from the browser's cache, for as long as
+// the host lets it keep them. Markup in index.html could then be newer than the scripts that
+// fill it, and an element they look for would be missing. Kept here, the markup is always as
+// old as the scripts.
+//
+// `data-text` names the text.js entry an element shows, `data-label` its accessible name.
+
+/**
+ * A sign drawn as strokes through its own middle, so it sits in the middle of its button; a
+ * font's minus and plus sit on its line of text instead.
+ * @param {string} path
+ */
+const sign = path => `<svg class="sign" viewBox="-6 -6 12 12" aria-hidden="true"><path d="${path}"/></svg>`;
+const MINUS = sign('M-5 0H5');
+const PLUS = sign('M-5 0H5M0 -5V5');
+
+/** Points down while its card is open, and sideways while it is folded. */
+const CHEVRON = `<svg class="chevron" viewBox="-6 -6 12 12" aria-hidden="true"><path d="M-4 -2L0 2L4 -2"/></svg>`;
+
+/**
+ * Each card's title, as the text.js entry it shows, by the card's name in its `data-card`; in the
+ * order the page reads.
+ * @type {Record<string, string>}
+ */
+export const cardTitles = {
+  shop: 'shopTitle', till: 'funds',
+  supplies: 'suppliesTitle', materials: 'materialsTitle',
+  bench: 'benchTitle', machines: 'machinesTitle',
+  research: 'researchTitle', requisitions: 'requisitionsTitle', log: 'logTitle',
+};
+
+/**
+ * A card's heading, which is also the button that folds the card away and opens it again.
+ * @param {string} card  the card's name in its `data-card`, which its folding is kept under
+ */
+const head = card => {
+  const title = cardTitles[card];
+  if (!title) throw new Error(`Card "${card}" has no title.`);
+  return `
+  <header class="card-head">
+    <h2 id="${card}-title"><button type="button" class="fold" data-action="fold" data-id="${card}" aria-expanded="true"><span data-text="${title}"></span>${CHEVRON}</button></h2>
+  </header>`;
+};
+
+/** A cog: teeth all the way round a ring. */
+const GEAR = `<svg class="gear" viewBox="-12 -12 24 24" aria-hidden="true">
+  <circle r="5.5" fill="none" stroke="currentColor" stroke-width="4"/>
+  ${[0, 45, 90, 135, 180, 225, 270, 315].map(deg =>
+    `<rect x="-2.2" y="-11" width="4.4" height="5" rx="1" fill="currentColor" transform="rotate(${deg})"/>`).join('')}
+</svg>`;
+
+export const pageMarkup = `
+
+  <header class="masthead">
+    <div class="masthead-inner">
+      <span class="version-label" id="version-label"></span>
+      <div class="brand">
+        <h1 class="brand-mark">As Requested</h1>
+        <p class="brand-task"><span class="brand-task-id" data-text="taskId"></span> <span id="task-quote"></span></p>
+      </div>
+      <div class="tally" aria-live="off">
+        <span class="tally-number" id="ducks-made">0</span>
+        <span class="tally-label" data-text="tallyLabel"></span>
+      </div>
+      <button type="button" class="settings-open" data-action="settings" data-label="settings">${GEAR}</button>
+    </div>
+  </header>
+
+  <div class="money-bar" id="money-bar" aria-live="off">
+    <span class="money-bar-rate" id="bar-rate"></span>
+    <span class="money-bar-funds" id="bar-funds"></span>
+  </div>
+
+  <main class="board" id="board">
+    <div class="column" id="column-shop">
+      <section class="card shop" data-card="shop" aria-labelledby="shop-title">
+        ${head('shop')}
+        <div class="price">
+          <div class="price-label"><span data-text="price"></span> <span class="price-hint" data-text="priceHint"></span></div>
+          <div class="price-dial">
+            <button type="button" class="price-step" id="price-down" data-action="price-down" data-label="priceDown">${MINUS}</button>
+            <span class="price-value" id="price"></span>
+            <button type="button" class="price-step" id="price-up" data-action="price-up" data-label="priceUp">${PLUS}</button>
+          </div>
+          <p class="price-fair" id="fair-price"></p>
+        </div>
+        <dl class="stats">
+          <div><dt data-text="buyers"></dt><dd id="demand"></dd></div>
+          <div><dt data-text="sold"></dt><dd id="sold"></dd></div>
+        </dl>
+        <div class="shelf">
+          <div class="shelf-row" id="shelf"></div>
+          <p class="shelf-empty" id="shelf-empty" data-text="shelfEmpty"></p>
+          <p class="shelf-look" id="shelf-look" hidden></p>
+        </div>
+      </section>
+
+      <section class="card till" data-card="till" aria-labelledby="till-title">
+        ${head('till')}
+        <p class="till-funds" id="funds" aria-live="off"></p>
+        <p class="till-rate" id="rate"></p>
+        <details class="flows" id="flows-panel" open>
+          <summary data-text="flowsTitle"></summary>
+          <div class="flows-table" id="flows"></div>
+        </details>
+      </section>
+    </div>
+
+    <div class="column" id="column-storage">
+      <section class="card supplies" data-card="supplies" aria-labelledby="supplies-title">
+        ${head('supplies')}
+        <div id="supplies"></div>
+      </section>
+
+      <section class="card materials" id="materials-card" data-card="materials" aria-labelledby="materials-title" hidden>
+        ${head('materials')}
+        <div id="materials"></div>
+      </section>
+
+    </div>
+
+    <div class="column" id="column-factory" data-start>
+      <section class="card bench" data-card="bench" aria-labelledby="bench-title">
+        ${head('bench')}
+        <div class="bench-stage" id="bench-stage"></div>
+        <div class="pickers" id="pickers"></div>
+        <button type="button" class="ship" id="ship" data-action="ship">
+          <span class="ship-label" id="ship-label"></span>
+          <span class="ship-price" id="ship-price"></span>
+        </button>
+        <p class="bench-note" id="bench-note"></p>
+      </section>
+
+      <section class="card machines" id="machines-card" data-card="machines" aria-labelledby="machines-title" hidden>
+        ${head('machines')}
+        <div id="machines"></div>
+      </section>
+    </div>
+
+    <div class="column" id="column-office">
+      <section class="card research" data-card="research" aria-labelledby="research-title">
+        ${head('research')}
+        <div class="req research-box" id="research-box">
+          <div class="req-main">
+            <div class="req-name" data-text="researchName"></div>
+            <div class="req-text" data-text="researchText"></div>
+            <div class="req-effect" id="research-left"></div>
+          </div>
+          <button type="button" class="buy" id="research" data-action="research"></button>
+        </div>
+        <ul class="req-list list-after" id="research-machines" hidden></ul>
+        <ul class="req-list list-after" id="research-reqs" hidden></ul>
+        <button type="button" class="done-open" id="research-done" data-action="done" data-id="research" data-text="researchedSoFar" hidden></button>
+      </section>
+
+      <section class="card requisitions" data-card="requisitions" aria-labelledby="requisitions-title">
+        ${head('requisitions')}
+        <ul class="req-list" id="requisitions"></ul>
+        <ul class="req-list list-after" id="requisition-machines" hidden></ul>
+        <button type="button" class="done-open" id="requisitions-done" data-action="done" data-id="requisitions" data-text="requisitionedSoFar" hidden></button>
+      </section>
+
+      <section class="card console" data-card="log" aria-labelledby="log-title">
+        ${head('log')}
+        <ol class="log" id="log" aria-live="polite"></ol>
+      </section>
+    </div>
+  </main>
+
+  <div class="dock">
+    <nav class="card-bar" id="card-bar" data-label="cardBar">
+      ${Object.entries(cardTitles).map(([card, title]) =>
+        `<button type="button" class="card-jump" data-action="jump" data-id="${card}" data-text="${title}" hidden></button>`).join('')}
+    </nav>
+    <nav class="tabs" id="tabs" data-label="tabs">
+      <button type="button" class="tab" data-action="tab" data-id="column-shop" aria-controls="column-shop" data-text="tabShop"></button>
+      <button type="button" class="tab" data-action="tab" data-id="column-storage" aria-controls="column-storage" data-text="tabStorage"></button>
+      <button type="button" class="tab" data-action="tab" data-id="column-factory" aria-controls="column-factory" data-text="tabFactory"></button>
+      <button type="button" class="tab" data-action="tab" data-id="column-office" aria-controls="column-office" data-text="tabOffice"></button>
+    </nav>
+  </div>
+
+  <footer class="footer" id="save-problem" hidden></footer>
+
+  <div class="new-version" id="new-version" role="status" hidden>
+    <span data-text="newVersion"></span>
+    <button type="button" data-action="reload" data-text="reload"></button>
+  </div>
+
+  <div class="toasts" id="toasts"></div>
+
+  <dialog class="sheet" id="settings" aria-labelledby="settings-title">
+    <header class="sheet-head">
+      <h2 id="settings-title" data-text="settings"></h2>
+      <button type="button" class="sheet-close" data-action="settings-close" data-label="close">×</button>
+    </header>
+    <div class="sheet-body" id="settings-main">
+      <section class="setting">
+        <h3 data-text="feedbackTitle"></h3>
+        <p data-text="feedbackIntro"></p>
+        <button type="button" class="quiet" data-action="feedback" data-text="feedbackOpen"></button>
+      </section>
+      <section class="setting">
+        <h3 data-text="language"></h3>
+        <div class="languages" id="languages" role="group" data-label="language"></div>
+      </section>
+      <section class="setting" id="dev-mode-setting" hidden>
+        <h3 data-text="devModeTitle"></h3>
+        <label class="toggle">
+          <input type="checkbox" id="dev-mode" data-action="dev-mode">
+          <span data-text="devModeText"></span>
+        </label>
+      </section>
+      <section class="setting">
+        <h3 data-text="foldTitle"></h3>
+        <label class="toggle">
+          <input type="checkbox" id="one-open" data-action="one-open">
+          <span data-text="oneOpenText"></span>
+        </label>
+      </section>
+      <section class="setting">
+        <h3 data-text="offlineTitle"></h3>
+        <label class="toggle">
+          <input type="checkbox" id="offline" data-action="offline">
+          <span data-text="offlineText"></span>
+        </label>
+      </section>
+      <section class="setting">
+        <h3 id="toasts-title" data-text="toastsTitle"></h3>
+        <p data-text="toastsText"></p>
+        <div class="toast-choices" id="toast-choices" role="radiogroup" aria-labelledby="toasts-title"></div>
+      </section>
+      <section class="setting" id="install-setting" hidden>
+        <h3 data-text="installTitle"></h3>
+        <button type="button" class="quiet" id="install-button" data-action="install" data-text="installButton" hidden></button>
+        <p id="install-share" data-text="installShare" hidden></p>
+      </section>
+      <section class="setting">
+        <h3 data-text="saveTitle"></h3>
+        <p class="save-status" id="save-status" data-text="saveAuto"></p>
+      </section>
+      <section class="setting">
+        <h3 data-text="privacyTitle"></h3>
+        <p data-text="privacyStored"></p>
+        <p data-text="privacyHost"></p>
+        <p data-text="privacyFeedback"></p>
+      </section>
+      <section class="setting">
+        <h3 data-text="resetTitle"></h3>
+        <p data-text="resetText"></p>
+        <button type="button" class="quiet-danger" data-action="reset-ask" data-text="resetAsk"></button>
+      </section>
+    </div>
+    <div class="sheet-body settings-confirm" id="settings-confirm" hidden>
+      <h3 id="reset-confirm-title" data-text="resetConfirmTitle"></h3>
+      <p id="reset-warning" data-text="resetWarning"></p>
+      <div class="settings-actions">
+        <button type="button" class="quiet" id="reset-cancel" data-action="reset-cancel" data-text="cancel"
+          aria-describedby="reset-confirm-title reset-warning"></button>
+        <button type="button" class="danger" data-action="reset" data-text="resetConfirm"></button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="sheet" id="feedback" aria-labelledby="feedback-title">
+    <header class="sheet-head">
+      <h2 id="feedback-title" data-text="feedbackTitle"></h2>
+      <button type="button" class="sheet-close" data-action="feedback-close" data-label="close">×</button>
+    </header>
+    <form class="sheet-body" id="feedback-form">
+      <div class="feedback-kinds" id="feedback-kinds" role="radiogroup" data-label="feedbackKind"></div>
+      <label class="feedback-field">
+        <span data-text="feedbackTextLabel"></span>
+        <textarea id="feedback-text" rows="6" required></textarea>
+      </label>
+      <label class="feedback-field">
+        <span data-text="feedbackShots"></span>
+        <input type="file" id="feedback-shots" accept="image/*" multiple>
+      </label>
+      <p class="feedback-note" data-text="feedbackSaveNote"></p>
+      <button type="submit" class="feedback-send" id="feedback-send" data-text="feedbackSend"></button>
+      <p class="feedback-status" id="feedback-status" role="status"></p>
+    </form>
+  </dialog>
+
+  <dialog class="sheet catch-up" id="catch-up" aria-labelledby="catch-up-title">
+    <header class="sheet-head">
+      <h2 id="catch-up-title" data-text="catchUpTitle"></h2>
+    </header>
+    <div class="sheet-body">
+      <p data-text="catchUpText"></p>
+      <progress class="catch-up-bar" id="catch-up-bar"></progress>
+      <p class="catch-up-left" id="catch-up-left"></p>
+      <button type="button" class="quiet catch-up-stop" data-action="catch-up-stop" data-text="catchUpStop"></button>
+    </div>
+  </dialog>
+
+  <dialog class="sheet report" id="report" aria-labelledby="report-title">
+    <header class="sheet-head">
+      <h2 id="report-title" data-text="reportTitle"></h2>
+      <button type="button" class="sheet-close" data-action="report-close" data-label="close">×</button>
+    </header>
+    <div class="sheet-body">
+      <p data-text="reportTeam"></p>
+      <p data-text="reportEarly"></p>
+      <dl class="report-stats">
+        <dt data-text="reportDucks"></dt><dd id="report-ducks"></dd>
+        <dt data-text="reportTime"></dt><dd id="report-time"></dd>
+      </dl>
+      <button type="button" class="report-go" data-action="report-close" data-text="keepProducing"></button>
+    </div>
+  </dialog>
+
+  <dialog class="sheet" id="done" aria-labelledby="done-title">
+    <header class="sheet-head">
+      <h2 id="done-title"></h2>
+      <button type="button" class="sheet-close" data-action="done-close" data-label="close">×</button>
+    </header>
+    <div class="sheet-body">
+      <ul class="req-list" id="done-list"></ul>
+    </div>
+  </dialog>
+`;

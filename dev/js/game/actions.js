@@ -1,0 +1,264 @@
+// What the player can do. Each action returns whether it happened: not affording something is
+// an ordinary state and returns false; naming something that does not exist is a wiring error
+// and throws.
+
+import { fullyBought, requisitions } from '../data/requisitions.js';
+import { OFF } from '../data/machines.js';
+import { kindById, optionById, isPlain } from './style.js';
+import {
+  batchPrice, batchesShort, canHaveSupplies, duckNeeds, handBatch, hasFor, hasWorkshop, isKnown, level, machineById,
+  machineCost, materialBatchPrice, requisitionCost, materialById, onHand, openModes,
+  resaleValue, runYield, shipBlocker, steppedPrice, supplyById, unfoundPatterns,
+} from './derived.js';
+import { addLog } from './log.js';
+import { book } from './ledger.js';
+import { produceDuck } from './produce.js';
+
+/** @typedef {import('./state.js').GameState} GameState */
+
+/**
+ * Pays a price out of the funds if they hold it, and says whether the purchase goes ahead; a free
+ * one takes nothing. Every purchase pays here, as its last check, since asking is paying.
+ * @param {GameState} state @param {number} price @param {boolean} free
+ * @param {import('./ledger.js').AccountKind} kind @param {string} id  what is bought, to book it against
+ */
+function pay(state, price, free, kind, id) {
+  if (free) return true;
+  if (state.funds < price) return false;
+  state.funds -= price;
+  book(state, kind, id, -price);
+  return true;
+}
+
+/**
+ * Takes amounts by id out of a stock if it holds them, and says whether the making goes ahead; a
+ * free one takes nothing. Like `pay`, ask it last.
+ * @param {Record<string, number>} stock @param {Record<string, number>} uses @param {boolean} free
+ */
+function use(stock, uses, free) {
+  if (free) return true;
+  if (!hasFor(stock, uses)) return false;
+  for (const [id, amount] of Object.entries(uses)) stock[id] -= amount;
+  return true;
+}
+
+/**
+ * Puts an option on the bench duck, or takes that kind off with `null`.
+ * @param {GameState} state
+ * @param {string} kindId
+ * @param {string | null} optionId
+ */
+export function pickStyle(state, kindId, optionId) {
+  const kind = kindById(kindId);
+  if (optionId === null) {
+    if (!kind.optional) throw new Error(`A duck must have a ${kindId}.`);
+  } else if (!isKnown(state, optionById(kindId, optionId))) {
+    return false;
+  }
+  state.bench[kindId] = optionId;
+  return true;
+}
+
+/**
+ * Pays for research, which finds the next pattern there is to find. Which one it will be is not
+ * shown until it is found.
+ * @param {GameState} state @param {boolean} [free]  pay nothing
+ */
+export function research(state, free = false) {
+  const next = unfoundPatterns(state)[0];
+  if (!next || !pay(state, next.researchCost, free, 'pattern', next.id)) return false;
+  state.patterns.push(next.id);
+  addLog(state, 'pattern-found', { option: next.id });
+  return true;
+}
+
+/**
+ * Buys a batch of a material ready-made.
+ * @param {GameState} state @param {string} materialId @param {boolean} [free]  pay nothing
+ */
+export function buyMaterial(state, materialId, free = false) {
+  const material = materialById(materialId);
+  if (!pay(state, materialBatchPrice(material), free, 'material', material.id)) return false;
+  state.materials[material.id] = onHand(state, material) + material.batchSize;
+  return true;
+}
+
+/**
+ * Makes a batch of a material by hand from raw supplies, as many as one purchase buys, once the
+ * workshop that uses them is set up.
+ * @param {GameState} state @param {string} materialId @param {boolean} [free]  buy nothing and use no supplies
+ */
+export function makeMaterial(state, materialId, free = false) {
+  const material = materialById(materialId);
+  return makeFrom(state, material, handBatch(material), free);
+}
+
+/**
+ * Makes one machine's run of a material from raw supplies: what the recipe uses, and what it makes
+ * times the machine's yield.
+ * @param {GameState} state @param {import('../data/machines.js').Machine} machine @param {string} materialId
+ */
+export function runMaterial(state, machine, materialId) {
+  const material = materialById(materialId);
+  const { uses, makes } = material.made;
+  return makeFrom(state, material, { uses, makes: makes * runYield(state, machine) }, false);
+}
+
+/**
+ * Makes a material from raw supplies by a recipe, once the workshop that uses them is set up. What
+ * is missing of them the standing order buys first, for a click as for a machine.
+ * @param {GameState} state @param {import('../data/materials.js').Material} material
+ * @param {import('../data/materials.js').Recipe} recipe @param {boolean} free  buy nothing and use no supplies
+ */
+function makeFrom(state, material, recipe, free) {
+  if (!hasWorkshop(state)) return false;
+  if (!free) {
+    if (!canHaveSupplies(state, recipe.uses)) return false;
+    reorderFor(state, recipe.uses, `"${material.id}"`);
+  }
+  if (!use(state.supplies, recipe.uses, free)) return false;
+  state.materials[material.id] = onHand(state, material) + recipe.makes;
+  state.madeAt[material.id] = state.time;
+  return true;
+}
+
+/**
+ * Buys the batches that bring raw supplies up to what something is made from; whoever asks has
+ * checked the money is there, and nothing is bought when they are all on hand.
+ * @param {GameState} state @param {Record<string, number>} uses  supply id → amount @param {string} what  what they are for
+ */
+function reorderFor(state, uses, what) {
+  for (const [id, amount] of Object.entries(uses)) {
+    while (state.supplies[id] < amount) {
+      if (!buySupply(state, id)) throw new Error(`Reordering ${id} for ${what} ran out of money; its caller must check first.`);
+    }
+  }
+}
+
+/**
+ * Buys the batches that bring raw supplies up to what some needs take of them; whoever asks has
+ * checked the money is there.
+ * @param {GameState} state @param {import('./derived.js').Need[]} needs @param {string} what  what they are for
+ */
+export function reorderNeeds(state, needs, what) {
+  for (const need of needs) if ('supply' in need) reorderFor(state, { [need.supply.id]: need.n }, what);
+}
+
+/**
+ * Finishes the bench duck from its vinyl, the raw supplies its paint is mixed from and the materials
+ * for what else it wears, and puts it up for sale; the next one on the bench is styled the same way.
+ * The materials there are too few of are made first, where they can be, and missing raw supplies the
+ * standing order buys, as it does for the machines.
+ * @param {GameState} state @param {boolean} [free]  buy and make nothing, and use nothing up
+ */
+export function shipDuck(state, free = false) {
+  if (!free) {
+    if (shipBlocker(state)) return false;
+    const needs = duckNeeds(state.bench);
+    for (const need of needs) {
+      if ('supply' in need) continue;
+      for (let batch = batchesShort(state, need.material, need.n); batch > 0; batch--) {
+        if (!makeMaterial(state, need.material.id)) throw new Error(`The bench duck was found to have its ${need.material.id}, which could not be made.`);
+      }
+    }
+    // Only now, since making the materials may have used up what the paint is mixed from.
+    reorderNeeds(state, needs, 'the bench duck');
+  }
+  produceDuck(state, state.bench, free);
+  if (!isPlain(state.bench)) state.styledMade += 1;
+  return true;
+}
+
+/**
+ * Moves the shop's price one step: up with 1, down with -1.
+ * @param {GameState} state
+ * @param {1 | -1} direction
+ */
+export function stepPrice(state, direction) {
+  if (direction !== 1 && direction !== -1) throw new Error(`A price step goes up (1) or down (-1), not ${direction}.`);
+  const next = steppedPrice(state, direction);
+  if (next === null) return false;
+  state.price = next;
+  return true;
+}
+
+/**
+ * Buys one batch of a supply.
+ * @param {GameState} state @param {string} supplyId @param {boolean} [free]  pay nothing
+ */
+export function buySupply(state, supplyId, free = false) {
+  const supply = supplyById(supplyId);
+  if (!pay(state, batchPrice(state, supply), free, 'supply', supply.id)) return false;
+  state.supplies[supply.id] += supply.batchSize;
+  state.batchesBought[supply.id] = (state.batchesBought[supply.id] ?? 0) + 1;
+  return true;
+}
+
+/**
+ * Buys the next level of a machine.
+ * @param {GameState} state @param {string} machineId @param {boolean} [free]  pay nothing
+ */
+export function buyMachine(state, machineId, free = false) {
+  const machine = machineById(machineId);
+  if (!pay(state, machineCost(state, machine), free, 'machine', machine.id)) return false;
+  state.owned[machine.id] = (state.owned[machine.id] ?? 0) + 1;
+  // The first time a stage is reached the log says so by itself; past the last, every level does.
+  if (machine.stages && level(state, machine.id) > machine.stages.length) addLog(state, 'stage-again', { machine: machine.id });
+  return true;
+}
+
+/**
+ * Sells one level of a machine at a job for just what it cost, so that buying it and selling it
+ * again comes to nothing; there must be one to sell.
+ * @param {GameState} state @param {string} machineId
+ */
+export function sellMachine(state, machineId) {
+  const machine = machineById(machineId);
+  if (!machine.output) throw new Error(`Machine "${machine.id}" makes nothing, so it cannot be sold.`);
+  if (level(state, machine.id) === 0) return false;
+  const value = resaleValue(state, machine);
+  state.funds += value;
+  book(state, 'resale', machine.id, value);
+  state.owned[machine.id] -= 1;
+  return true;
+}
+
+/**
+ * Sets a machine at a job, every level of it together, to Off or to one of its open modes.
+ * @param {GameState} state @param {string} machineId
+ * @param {string} modeId  OFF's, or that of one of the machine's open modes
+ */
+export function chooseMachineMode(state, machineId, modeId) {
+  const machine = machineById(machineId);
+  if (!machine.output) throw new Error(`Machine "${machine.id}" makes nothing, so it cannot be switched.`);
+  if (modeId !== OFF.id && !openModes(state, machine).some(mode => mode.id === modeId)) {
+    throw new Error(`Machine "${machine.id}" has no open mode "${modeId}".`);
+  }
+  state.switchedOff = state.switchedOff.filter(id => id !== machine.id);
+  if (modeId === OFF.id) state.switchedOff.push(machine.id);
+  else state.machineModes[machine.id] = modeId;
+  return true;
+}
+
+/**
+ * Switches the standing order for one supply on or off; it reorders only once bought, and only
+ * while switched on.
+ * @param {GameState} state @param {string} supplyId @param {boolean} on
+ */
+export function switchReorder(state, supplyId, on) {
+  const supply = supplyById(supplyId);
+  state.reorderOff = state.reorderOff.filter(id => id !== supply.id);
+  if (!on) state.reorderOff.push(supply.id);
+  return true;
+}
+
+/** @param {GameState} state @param {string} requisitionId @param {boolean} [free]  pay nothing */
+export function buyRequisition(state, requisitionId, free = false) {
+  const req = requisitions.find(r => r.id === requisitionId);
+  if (!req) throw new Error(`Unknown requisition "${requisitionId}".`);
+  if (fullyBought(state, req)) return false;
+  if (!pay(state, requisitionCost(state, req), free, 'requisition', req.id)) return false;
+  // One with stages is listed once for each stage bought.
+  state.requisitions.push(req.id);
+  return true;
+}

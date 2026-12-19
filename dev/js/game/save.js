@@ -1,0 +1,227 @@
+// Progress in the browser's storage. The storage is passed in, so tests can hand over a stand-in.
+
+import { createState } from './state.js';
+import { isPlain, plainStyle } from './style.js';
+import { messages } from '../data/messages.js';
+import { styleKinds } from '../data/styles.js';
+import { materials } from '../data/materials.js';
+import { waitingCards } from './cards.js';
+import { addLog } from './log.js';
+
+export const SAVE_KEY = 'as-requested/save';
+/** Where a save that could not be read is kept, so a bug never costs anyone their progress. */
+export const UNREADABLE_KEY = `${SAVE_KEY}/unreadable`;
+/** Raised when the saved shape changes in a way old saves cannot simply be read as; each older format gets an upgrade below. */
+export const SAVE_FORMAT = 5;
+
+/** How many coats one paint tin of format 1 put on ducks. */
+const COATS_PER_TIN = 5;
+
+/**
+ * The paints of format 4 and before: the colour each was for, the id it was kept under, and the raw
+ * supplies a coat of it becomes, which are what painting one duck took instead.
+ */
+const PAINTS = [
+  { colour: 'red', id: 'red-paint', uses: { metal: 1 } },
+  { colour: 'blue', id: 'blue-paint', uses: { copper: 1, sand: 1, limestone: 1 } },
+  { colour: 'mint', id: 'mint-paint', uses: { copper: 1, limestone: 3 } },
+  { colour: 'lavender', id: 'lavender-paint', uses: { metal: 1, copper: 1, limestone: 3 } },
+  { colour: 'midnight', id: 'midnight-paint', uses: { metal: 3, copper: 2 } },
+  { colour: 'gold', id: 'gold-paint', uses: { copper: 6, metal: 2 } },
+];
+
+/**
+ * A machine the game no longer has: its id, and what it cost, each one `growth` times the one before.
+ * @typedef {{ id: string, money: number, growth: number }} RetiredMachine
+ */
+
+/** The crafting robot of format 3. @type {RetiredMachine} */
+const CRAFTER = { id: 'crafter', money: 50, growth: 1.2 };
+/** The paint mixer of format 4. @type {RetiredMachine} */
+const MIXER = { id: 'mixer', money: 40, growth: 1.2 };
+
+/**
+ * What brings a save of each older format to the next one, applied to its saved state before it
+ * is read.
+ * @type {Record<number, (saved: Record<string, any>) => void>}
+ */
+const upgrades = {
+  // Format 1 counted paint in tins, crafted into coats in the storeroom; paint is now counted in
+  // coats and goes onto a duck straight from the paint on hand.
+  1: saved => {
+    const paints = saved.materials ?? {};
+    const coats = saved.storeroom ?? {};
+    for (const { colour, id } of PAINTS) {
+      paints[id] = (paints[id] ?? 0) * COATS_PER_TIN + (coats[colour] ?? 0);
+      delete coats[colour];
+      delete saved.craftedAt?.[colour];
+    }
+    saved.materials = paints;
+  },
+  // Format 2 had every card in sight from the start, so a game saved then has seen them all.
+  2: saved => {
+    saved.cardsShown = [...waitingCards];
+  },
+  // Format 3 had crafting robots fill a storeroom with the hats and accessories the dressing robots
+  // put on; these now craft them onto the duck. What was stored becomes the materials it takes, and
+  // the crafting robots are paid back.
+  3: saved => {
+    const materialsOnHand = (saved.materials ??= {});
+    for (const option of styleKinds.flatMap(kind => kind.options)) {
+      const stored = saved.storeroom?.[option.id] ?? 0;
+      for (const [id, n] of Object.entries(option.uses ?? {})) {
+        if (stored > 0) materialsOnHand[id] = (materialsOnHand[id] ?? 0) + stored * n;
+      }
+    }
+    delete saved.storeroom;
+    delete saved.craftedAt;
+
+    const { n, refund } = giveBack(saved, CRAFTER);
+    // Without a storeroom to count, the dressing robots' way to vary is to take turns.
+    if (saved.machineModes?.stylist === 'scarcest') saved.machineModes.stylist = 'turns';
+    if (n > 0) addLog(/** @type {import('./state.js').GameState} */ (saved), 'crafters-returned', { n, refund });
+  },
+  // Format 4 kept paint, bought or made by paint mixers; the dressing robots now mix it for the duck
+  // it goes on. What was kept becomes the raw supplies for as many ducks, and the paint mixers are
+  // paid back.
+  4: saved => {
+    const raw = (saved.supplies ??= {});
+    let kept = false;
+    for (const { id, uses } of PAINTS) {
+      const coats = saved.materials?.[id] ?? 0;
+      delete saved.materials?.[id];
+      if (coats === 0) continue;
+      kept = true;
+      for (const [supply, each] of Object.entries(uses)) raw[supply] = (raw[supply] ?? 0) + coats * each;
+    }
+    const { n, refund } = giveBack(saved, MIXER);
+    if (kept || n > 0) addLog(/** @type {import('./state.js').GameState} */ (saved), 'mixers-returned', { n, refund });
+  },
+};
+
+/**
+ * Takes a machine the game no longer has out of a save and pays back what its levels cost.
+ * @param {Record<string, any>} saved @param {RetiredMachine} machine
+ * @returns {{ n: number, refund: number }}  how many there were, and what was paid back for them
+ */
+function giveBack(saved, { id, money, growth }) {
+  const n = saved.owned?.[id] ?? 0;
+  let refund = 0;
+  for (let i = 0; i < n; i++) refund += Math.round(money * growth ** i);
+  saved.funds += refund;
+  delete saved.owned?.[id];
+  delete saved.progress?.[id];
+  delete saved.machineModes?.[id];
+  if (saved.switchedOff) saved.switchedOff = saved.switchedOff.filter((/** @type {string} */ other) => other !== id);
+  return { n, refund };
+}
+
+/**
+ * @typedef {Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>} SaveStorage
+ */
+
+/**
+ * @param {import('./state.js').GameState} state
+ * @param {SaveStorage} storage
+ * @param {number} asOf  the moment the game has been run up to, in milliseconds since 1970 as
+ *   Date.now() counts them: what time spent away is measured from when it is loaded again
+ */
+export function saveGame(state, storage, asOf) {
+  storage.setItem(SAVE_KEY, saveText(state, asOf));
+}
+
+/**
+ * The game as a save holds it, as text: what is kept, and what goes with a report.
+ * @param {import('./state.js').GameState} state @param {number} asOf  as saveGame takes it
+ */
+export function saveText(state, asOf) {
+  return JSON.stringify({ format: SAVE_FORMAT, asOf, state });
+}
+
+/**
+ * Reads the save. Fields added to the game since the save was written start at their defaults,
+ * and so do entries added to a field that is a record, such as a new supply; fields the game
+ * no longer has, and log lines whose message no longer exists, are dropped, and so is whatever
+ * names a style option or material taken out of the catalogs (see forgetRemoved).
+ * @param {SaveStorage} storage
+ * @returns {{ state: import('./state.js').GameState | null, asOf: number | null, problem: string | null }}
+ *   `state` is null when there is no save or it could not be read; `problem` is then why it
+ *   could not be read, or null when there simply was none. The unreadable save is kept under
+ *   UNREADABLE_KEY. `asOf` is the moment the saved game had been run up to (see saveGame), or
+ *   null where a save written before saves said so has none.
+ */
+export function loadGame(storage) {
+  const raw = storage.getItem(SAVE_KEY);
+  if (raw === null) return { state: null, asOf: null, problem: null };
+  try {
+    const data = JSON.parse(raw);
+    if (!Number.isInteger(data?.format) || data.format < 1 || data.format > SAVE_FORMAT) {
+      throw new Error(`unknown save format ${JSON.stringify(data?.format)}`);
+    }
+    for (let format = data.format; format < SAVE_FORMAT; format++) upgrades[format](data.state);
+    const state = createState();
+    for (const [key, fresh] of Object.entries(state)) {
+      if (!Object.hasOwn(data.state, key)) continue;
+      const saved = data.state[key];
+      /** @type {Record<string, unknown>} */ (state)[key] = isRecord(fresh) && isRecord(saved) ? { ...fresh, ...saved } : saved;
+    }
+    state.log = state.log.filter(entry => messages.some(message => message.id === entry.id));
+    forgetRemoved(state);
+    return { state, asOf: Number.isFinite(data.asOf) ? data.asOf : null, problem: null };
+  } catch (error) {
+    storage.setItem(UNREADABLE_KEY, raw);
+    return { state: null, asOf: null, problem: error instanceof Error ? error.message : String(error) };
+  }
+}
+
+/**
+ * Forgets what the catalogs no longer have: style options taken out, and materials. A duck on the
+ * shelf or the bench wearing such an option goes without it, and one left wearing nothing goes
+ * back among the plain ducks; found patterns, stocks and log lines that name one are dropped.
+ * @param {import('./state.js').GameState} state
+ */
+function forgetRemoved(state) {
+  const options = new Set(styleKinds.flatMap(kind => kind.options.map(option => option.id)));
+  const made = new Set(materials.map(material => material.id));
+  /** @param {Record<string, number>} record @param {Set<string>} known */
+  const keep = (record, known) => Object.fromEntries(Object.entries(record).filter(([id]) => known.has(id)));
+  state.patterns = state.patterns.filter(id => options.has(id));
+  state.lastWorn = state.lastWorn.filter(id => options.has(id));
+  state.materials = keep(state.materials, made);
+  state.madeAt = keep(state.madeAt, made);
+  state.bench = withoutRemoved(state.bench);
+  const styled = [];
+  for (const duck of state.stockStyled) {
+    const style = withoutRemoved(duck.style);
+    if (isPlain(style)) state.stockPlain += 1;
+    else styled.push({ ...duck, style });
+  }
+  state.stockStyled = styled;
+  // A log line names a style option by its `option`.
+  state.log = state.log.filter(entry => {
+    const named = /** @type {{ option?: unknown } | undefined} */ (entry.params)?.option;
+    return typeof named !== 'string' || options.has(named);
+  });
+}
+
+/**
+ * A style with each option the catalog no longer has swapped for its kind's plain choice.
+ * @param {import('./style.js').DuckStyle} style @returns {import('./style.js').DuckStyle}
+ */
+function withoutRemoved(style) {
+  const plain = plainStyle();
+  return Object.fromEntries(styleKinds.map(kind => {
+    const id = style[kind.id];
+    return [kind.id, id && kind.options.some(option => option.id === id) ? id : plain[kind.id]];
+  }));
+}
+
+/** @param {unknown} value @returns {value is Record<string, unknown>} */
+function isRecord(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+/** @param {SaveStorage} storage */
+export function clearSave(storage) {
+  storage.removeItem(SAVE_KEY);
+}

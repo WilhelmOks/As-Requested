@@ -1,0 +1,232 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+import { createState } from '../js/game/state.js';
+import { advance } from '../js/game/sim.js';
+import { shipDuck } from '../js/game/actions.js';
+import { loadGame, saveGame, SAVE_FORMAT, SAVE_KEY, UNREADABLE_KEY } from '../js/game/save.js';
+import { hasBegun, machineById, machineMode, shopStock } from '../js/game/derived.js';
+import { plainStyle } from '../js/game/style.js';
+import { styleKinds } from '../js/data/styles.js';
+import { waitingCards } from '../js/game/cards.js';
+
+function memoryStorage() {
+  const items = new Map();
+  return {
+    getItem: key => (items.has(key) ? items.get(key) : null),
+    setItem: (key, value) => items.set(key, String(value)),
+    removeItem: key => items.delete(key),
+  };
+}
+
+test('progress survives a save and a reload', () => {
+  const storage = memoryStorage();
+  const state = createState();
+  for (let i = 0; i < 5; i++) shipDuck(state);
+  advance(state, 30);
+  saveGame(state, storage, 0);
+
+  const { state: loaded, problem } = loadGame(storage);
+  assert.equal(problem, null);
+  assert.deepEqual(loaded, state);
+});
+
+test('a save says what moment its game was run up to, and one written before saves said so says none', () => {
+  const storage = memoryStorage();
+  const asOf = Date.UTC(2026, 0, 1);
+  saveGame(createState(), storage, asOf);
+  assert.equal(loadGame(storage).asOf, asOf);
+
+  storage.setItem(SAVE_KEY, JSON.stringify({ format: SAVE_FORMAT, state: createState() }));
+  const older = loadGame(storage);
+  assert.equal(older.problem, null);
+  assert.equal(older.asOf, null);
+});
+
+test('a new test has not begun, and once time has run it has, through a save and a reload', () => {
+  const storage = memoryStorage();
+  const state = createState();
+  saveGame(state, storage, 0);
+  assert.equal(hasBegun(/** @type {any} */ (loadGame(storage).state)), false);
+
+  advance(state, 0.1);
+  saveGame(state, storage, 0);
+  assert.equal(hasBegun(/** @type {any} */ (loadGame(storage).state)), true);
+});
+
+test('no save means a new game without complaint', () => {
+  assert.deepEqual(loadGame(memoryStorage()), { state: null, asOf: null, problem: null });
+});
+
+test('an unreadable save is reported and kept, not silently replaced', () => {
+  const storage = memoryStorage();
+  storage.setItem(SAVE_KEY, '{ not json');
+  const { state, problem } = loadGame(storage);
+  assert.equal(state, null);
+  assert.ok(problem, 'the reason should be reported');
+  assert.equal(storage.getItem(UNREADABLE_KEY), '{ not json');
+});
+
+test('a save from before a supply existed loads with that supply at its starting amount', () => {
+  const storage = memoryStorage();
+  const old = createState();
+  old.supplies = { vinyl: 7 };
+  storage.setItem(SAVE_KEY, JSON.stringify({ format: SAVE_FORMAT, state: old }));
+  const loaded = loadGame(storage).state;
+  assert.equal(loaded.supplies.vinyl, 7);
+  for (const id of Object.keys(createState().supplies).filter(id => id !== 'vinyl')) {
+    assert.equal(loaded.supplies[id], createState().supplies[id], id);
+  }
+});
+
+test('a save naming a pattern or material taken out of the game loads without it, and a duck wearing it goes without', () => {
+  const storage = memoryStorage();
+  const plain = plainStyle();
+  const hat = styleKinds.find(kind => kind.id === 'hat').options[0].id;
+  const old = {
+    ...createState(),
+    patterns: ['retired', hat],
+    lastWorn: ['retired', hat],
+    materials: { 'retired-paint': 4 },
+    bench: { ...plain, colour: 'retired' },
+    stockPlain: 1,
+    stockStyled: [{ style: { ...plain, colour: 'retired' } }, { style: { ...plain, colour: 'retired', hat } }],
+    log: [{ time: 0, id: 'pattern-found', params: { option: 'retired' } }, { time: 0, id: 'pattern-found', params: { option: hat } }],
+  };
+  storage.setItem(SAVE_KEY, JSON.stringify({ format: SAVE_FORMAT, state: old }));
+  const loaded = loadGame(storage).state;
+  assert.deepEqual(loaded.patterns, [hat]);
+  assert.deepEqual(loaded.lastWorn, [hat]);
+  assert.deepEqual(loaded.materials, {});
+  assert.deepEqual(loaded.bench, plain);
+  assert.equal(loaded.stockPlain, 2, 'the duck that wore only what is gone is not back among the plain ones');
+  assert.deepEqual(loaded.stockStyled.map(duck => duck.style), [{ ...plain, hat }]);
+  assert.deepEqual(loaded.log.map(entry => entry.params.option), [hat]);
+  assert.equal(shopStock(loaded).reduce((sum, look) => sum + look.n, 0), 3, 'the shop lost a duck');
+});
+
+test('a field the game no longer has is dropped on load', () => {
+  const storage = memoryStorage();
+  storage.setItem(SAVE_KEY, JSON.stringify({ format: SAVE_FORMAT, state: { ...createState(), retired: 3 } }));
+  assert.equal(Object.hasOwn(loadGame(storage).state, 'retired'), false);
+});
+
+test('a save from before a field existed loads with that field at its default', () => {
+  const storage = memoryStorage();
+  const old = createState();
+  delete old.styledMade;
+  storage.setItem(SAVE_KEY, JSON.stringify({ format: SAVE_FORMAT, state: old }));
+  assert.equal(loadGame(storage).state.styledMade, 0);
+});
+
+test('a save from when paint was crafted into coats can still paint a duck with every one, its tins and the coats in the storeroom alike', () => {
+  const storage = memoryStorage();
+  const hat = styleKinds.find(kind => kind.id === 'hat').options.find(option => option.uses);
+  const old = {
+    ...createState(),
+    patterns: ['red', 'blue', hat.id],
+    materials: { 'red-paint': 2 },
+    storeroom: { red: 3, blue: 4, [hat.id]: 1 },
+    craftedAt: { red: 5, [hat.id]: 6 },
+  };
+  storage.setItem(SAVE_KEY, JSON.stringify({ format: 1, state: old }));
+  const loaded = loadGame(storage).state;
+  const red = 2 * 5 + 3; // a tin made five coats
+  assert.equal(loaded.supplies.metal, red);
+  for (const id of ['copper', 'sand', 'limestone']) assert.equal(loaded.supplies[id], 4, `${id} for the coats of blue`);
+  assert.deepEqual(loaded.materials, hat.uses, 'the materials for the hat in the storeroom, and no paint');
+});
+
+test('a save from when paint was kept gets raw supplies to paint as many ducks with, and its paint mixers are paid back', () => {
+  const storage = memoryStorage();
+  const old = {
+    ...createState(),
+    funds: 10,
+    supplies: { ...createState().supplies, metal: 7 },
+    materials: { 'red-paint': 10, 'gold-paint': 5, card: 2 },
+    madeAt: { 'red-paint': 4, card: 3 },
+    makeOff: ['gold-paint'],
+    owned: { stylist: 2, mixer: 3 },
+    progress: { mixer: 0.5, stylist: 0.25 },
+    switchedOff: ['mixer'],
+    machineModes: { mixer: 'on', stylist: 'best' },
+    requisitions: ['workshop', 'market-research'],
+  };
+  storage.setItem(SAVE_KEY, JSON.stringify({ format: 4, state: old }));
+  const { state: loaded, problem } = loadGame(storage);
+  assert.equal(problem, null);
+  assert.equal(loaded.supplies.metal, 7 + 10 * 1 + 5 * 2);
+  assert.equal(loaded.supplies.copper, 5 * 6);
+  assert.deepEqual([loaded.materials, loaded.madeAt], [{ card: 2 }, { card: 3 }]);
+  const paid = 40 + 48 + 58; // what the three cost, each a fifth more than the one before, in whole dollars
+  assert.equal(loaded.funds, 10 + paid);
+  assert.deepEqual([loaded.owned, loaded.progress, loaded.switchedOff, loaded.machineModes],
+    [{ stylist: 2 }, { stylist: 0.25 }, [], { stylist: 'best' }]);
+  assert.deepEqual(loaded.log.map(line => [line.id, line.params]), [['mixers-returned', { n: 3, refund: paid }]]);
+
+  // Once only: the same game saved and loaded again is as it was.
+  saveGame(loaded, storage, 0);
+  assert.deepEqual(loadGame(storage).state, loaded);
+});
+
+test('a save with neither paint nor a paint mixer is told nothing of either', () => {
+  const storage = memoryStorage();
+  storage.setItem(SAVE_KEY, JSON.stringify({ format: 4, state: { ...createState(), materials: { 'red-paint': 0, card: 1 }, funds: 7 } }));
+  const loaded = loadGame(storage).state;
+  assert.deepEqual([loaded.funds, loaded.log, loaded.materials], [7, [], { card: 1 }]);
+});
+
+test('a game saved before cards waited to show keeps them all in sight, with no shop opening in its log', () => {
+  const storage = memoryStorage();
+  const old = { ...createState(), ducksMade: 200, funds: 0 };
+  delete old.cardsShown;
+  storage.setItem(SAVE_KEY, JSON.stringify({ format: 2, state: old }));
+  const loaded = loadGame(storage).state;
+  advance(loaded, 1);
+  assert.deepEqual([...loaded.cardsShown].sort(), [...waitingCards].sort());
+  assert.equal(loaded.log.some(line => line.id === 'shop-opens'), false);
+});
+
+test('a save from when crafting was a robot of its own keeps what it was worth: stored extras become their materials, the robots are paid back', () => {
+  const storage = memoryStorage();
+  const hat = styleKinds.find(kind => kind.id === 'hat').options.findLast(option => option.uses);
+  const robots = 3;
+  const paid = 50 + 60 + 72; // what the three cost, each a fifth more than the one before
+  const { lastWorn, ...before } = createState();
+  const old = {
+    ...before,
+    funds: 10,
+    patterns: [hat.id],
+    materials: Object.fromEntries(Object.keys(hat.uses).map(id => [id, 1])),
+    storeroom: { [hat.id]: 4 },
+    craftedAt: { [hat.id]: 6 },
+    owned: { press: 2, stylist: 2, crafter: robots },
+    progress: { crafter: 0.5, stylist: 0.25 },
+    switchedOff: ['crafter', 'press'],
+    machineModes: { crafter: 'best', stylist: 'scarcest' },
+  };
+  storage.setItem(SAVE_KEY, JSON.stringify({ format: 3, state: old }));
+  const { state: loaded, problem } = loadGame(storage);
+  assert.equal(problem, null);
+  for (const [id, n] of Object.entries(hat.uses)) assert.equal(loaded.materials[id], 1 + 4 * n, `${id} for the hats in the storeroom`);
+  assert.equal(loaded.funds, 10 + paid);
+  assert.deepEqual(loaded.owned, { press: 2, stylist: 2 });
+  assert.deepEqual(loaded.switchedOff, ['press']);
+  assert.deepEqual(loaded.progress, { stylist: 0.25 });
+  assert.equal(machineMode(loaded, machineById('stylist')).id, 'turns');
+  assert.deepEqual(loaded.log.map(line => [line.id, line.params]), [['crafters-returned', { n: robots, refund: paid }]]);
+
+  // Once only: the same game saved and loaded again is as it was.
+  saveGame(loaded, storage, 0);
+  assert.deepEqual(loadGame(storage).state, loaded);
+});
+
+test('a save without a machine that only crafts is told nothing of one, and a robot that dresses set to the most lucrative stays so', () => {
+  const storage = memoryStorage();
+  const old = { ...createState(), owned: { stylist: 1 }, machineModes: { stylist: 'best' }, requisitions: ['market-research'], funds: 7 };
+  storage.setItem(SAVE_KEY, JSON.stringify({ format: 3, state: old }));
+  const loaded = loadGame(storage).state;
+  assert.equal(loaded.funds, 7);
+  assert.deepEqual(loaded.log, []);
+  assert.equal(machineMode(loaded, machineById('stylist')).id, 'best');
+});

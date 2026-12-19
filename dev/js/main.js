@@ -1,0 +1,222 @@
+// Boot: load or start a game, run time forward, keep the page drawn and the progress saved.
+
+import { tuning } from './data/tuning.js';
+import { text } from './data/text.js';
+import { createState } from './game/state.js';
+import { advance } from './game/sim.js';
+import { hasBegun } from './game/derived.js';
+import { clearSave, loadGame, saveGame, UNREADABLE_KEY } from './game/save.js';
+import { addLog } from './game/log.js';
+import { logTimeAway, wentAway } from './game/away.js';
+import { pickLanguage, setLanguage, tr } from './lang.js';
+import { setDevMode } from './dev.js';
+import { storageFor } from './storage.js';
+import { createView } from './ui/view.js';
+import { toastChoiceFrom } from './ui/toasts.js';
+import { showBriefing } from './ui/briefing.js';
+import { listenForInstall } from './ui/install.js';
+import { watchForNewVersion } from './ui/new-version.js';
+import { duckIconHref } from './ui/duck-art.js';
+
+/** Where the player's own choice of language is kept; it outlives a reset of the test. */
+const LANGUAGE_KEY = 'as-requested/language';
+
+/** Where the player's choice of developer mode is kept; like the language, it outlives a reset. */
+const DEV_MODE_KEY = 'as-requested/dev-mode';
+
+/** Where the cards the player folded are kept; like the language, they outlive a reset. */
+const FOLDED_KEY = 'as-requested/folded';
+
+/** Where the player's choice to keep one card open at a time is kept; it outlives a reset too. */
+const ONE_OPEN_KEY = 'as-requested/one-open';
+
+/** Where the player's choice of which log lines come up as toasts is kept; it outlives a reset too. */
+const TOASTS_KEY = 'as-requested/toasts';
+
+/** Where the player's choice of whether the factory runs on while the game is closed is kept; it outlives a reset too. */
+const OFFLINE_KEY = 'as-requested/offline';
+
+const storage = openStorage();
+const devModeChoice = storage?.getItem(DEV_MODE_KEY);
+if (devModeChoice) setDevMode(devModeChoice === 'on');
+const chosen = storage?.getItem(LANGUAGE_KEY);
+useLanguage(pickLanguage([...(chosen ? [chosen] : []), ...(navigator.languages ?? [navigator.language])]));
+
+/** @type {import('./ui/folding.js').Folding} */
+let folding = {
+  folded: (storage?.getItem(FOLDED_KEY) ?? '').split(',').filter(Boolean),
+  oneOpen: storage?.getItem(ONE_OPEN_KEY) === 'on',
+};
+
+let toastChoice = toastChoiceFrom(storage?.getItem(TOASTS_KEY));
+
+/** Whether time spent with the game closed is run when it is opened again: it is, unless the player turned it off. */
+let runsOffline = storage?.getItem(OFFLINE_KEY) !== 'off';
+
+const loaded = storage ? loadGame(storage) : { state: null, asOf: null, problem: null };
+const state = loaded.state ?? createState();
+const unreadable = loaded.problem ? addLog(state, 'save-unreadable', { reason: loaded.problem, key: UNREADABLE_KEY }) : null;
+
+/** Game seconds that have passed and not been run yet; the ticks run them off. */
+let owed = 0;
+// A clock put back since the save owes nothing.
+if (runsOffline && loaded.asOf !== null) owed = Math.max(0, (Date.now() - loaded.asOf) / 1000);
+
+/**
+ * What the game stood at when the player went away — closed it, or put it out of sight — until
+ * they are back and the time they were away has been run and summed up in the log; null while
+ * they are here.
+ * @type {import('./game/away.js').AwayStart | null}
+ */
+let away = owed > 0 ? wentAway(state) : null;
+
+listenForInstall();
+watchForNewVersion();
+
+const favicon = document.getElementById('favicon');
+if (favicon instanceof HTMLLinkElement) {
+  favicon.href = duckIconHref();
+}
+
+/** @type {ReturnType<typeof createView>} */
+let view;
+let last = 0;
+let sinceSave = 0;
+let timer = 0;
+
+if (hasBegun(state)) begin();
+else showBriefing(begin, rememberLanguage);
+
+/** Builds the page and sets time running; a new test does this once its task is accepted. */
+function begin() {
+  view = openView();
+  // Written before there was a page, it comes up as soon as there is one.
+  if (unreadable) view.toast(unreadable);
+  last = performance.now();
+  timer = window.setInterval(tick, tuning.tickSeconds * 1000);
+  document.addEventListener('visibilitychange', saveWhenHidden);
+  document.addEventListener('visibilitychange', noteAway);
+  window.addEventListener('pagehide', save);
+}
+
+function tick() {
+  const now = performance.now();
+  const seconds = (now - last) / 1000;
+  last = now;
+  owed += seconds;
+  const run = Math.min(owed, tuning.catchUpSeconds);
+  owed -= run;
+  const report = advance(state, run);
+  if (away && owed === 0 && document.visibilityState === 'visible') {
+    logTimeAway(state, away);
+    away = null;
+  }
+  view.update(report);
+  view.catchingUp(owed);
+  sinceSave += seconds;
+  if (sinceSave >= tuning.autosaveSeconds) save();
+}
+
+function saveWhenHidden() {
+  if (document.visibilityState === 'hidden') save();
+}
+
+/**
+ * Notes the moment the player puts the game out of sight. Where they were away already — it was
+ * opened onto time still being caught up — the earlier moment stands.
+ */
+function noteAway() {
+  if (document.visibilityState === 'hidden' && !away) away = wentAway(state);
+}
+
+function save() {
+  sinceSave = 0;
+  if (!storage) return;
+  try {
+    // Time still owed is not in the saved game yet, so the save is as of that much earlier.
+    saveGame(state, storage, Date.now() - owed * 1000);
+    view.saved(null);
+  } catch (error) {
+    view.saved(error instanceof Error ? error.message : String(error));
+  }
+}
+
+function openView() {
+  const hooks = { reset, chooseLanguage, chooseDevMode, chooseFolding, chooseToasts, chooseOffline, stopCatchingUp };
+  const opened = createView(state, hooks, folding, toastChoice, runsOffline);
+  if (!storage) opened.saved(tr(text.storageRefused));
+  return opened;
+}
+
+/** @param {string} id */
+function chooseLanguage(id) {
+  rememberLanguage(id);
+  view.close();
+  view = openView();
+  // The language is chosen in the settings, which the new view keeps open.
+  view.openSettings();
+}
+
+/** @param {boolean} on */
+function chooseDevMode(on) {
+  setDevMode(on);
+  storage?.setItem(DEV_MODE_KEY, on ? 'on' : 'off');
+}
+
+/** @param {import('./ui/folding.js').Folding} next */
+function chooseFolding(next) {
+  folding = next;
+  storage?.setItem(FOLDED_KEY, next.folded.join(','));
+  storage?.setItem(ONE_OPEN_KEY, next.oneOpen ? 'on' : 'off');
+}
+
+/** @param {string} id */
+function chooseToasts(id) {
+  toastChoice = toastChoiceFrom(id);
+  storage?.setItem(TOASTS_KEY, id);
+}
+
+/** Lets go of the time still owed: the game plays on from as far as it has caught up, and the next save is as of now. */
+function stopCatchingUp() {
+  owed = 0;
+}
+
+/** Takes effect the next time the game is opened, which is when time spent away is run. @param {boolean} on */
+function chooseOffline(on) {
+  runsOffline = on;
+  storage?.setItem(OFFLINE_KEY, on ? 'on' : 'off');
+}
+
+/** Uses the language the player picked, and keeps the choice for their next visit. @param {string} id */
+function rememberLanguage(id) {
+  useLanguage(id);
+  storage?.setItem(LANGUAGE_KEY, id);
+}
+
+/** @param {string} id */
+function useLanguage(id) {
+  setLanguage(id);
+  document.documentElement.lang = id;
+}
+
+function reset() {
+  // Nothing may write the old game back on the way out.
+  window.clearInterval(timer);
+  document.removeEventListener('visibilitychange', saveWhenHidden);
+  document.removeEventListener('visibilitychange', noteAway);
+  window.removeEventListener('pagehide', save);
+  if (storage) clearSave(storage);
+  location.reload();
+}
+
+/** The browser's storage, or null where the browser refuses it (some privacy modes). */
+function openStorage() {
+  try {
+    const probe = 'as-requested/probe';
+    localStorage.setItem(probe, probe);
+    localStorage.removeItem(probe);
+    return storageFor(localStorage, location.pathname);
+  } catch {
+    return null;
+  }
+}

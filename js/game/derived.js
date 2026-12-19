@@ -1,0 +1,683 @@
+// Values worked out from the state and the catalogs, never stored.
+
+import { tuning } from '../data/tuning.js';
+import { machines, RUNNING } from '../data/machines.js';
+import { fullyBought, requisitions, stagesBought } from '../data/requisitions.js';
+import { supplies, VINYL } from '../data/supplies.js';
+import { materials } from '../data/materials.js';
+import { styleKinds } from '../data/styles.js';
+import { catalogPlace, optionsOf, plainStyle, premiumOf } from './style.js';
+
+/** @typedef {import('./state.js').GameState} GameState */
+
+/** @param {GameState} state @param {string} machineId */
+export function level(state, machineId) {
+  return state.owned[machineId] ?? 0;
+}
+
+/** @param {string} statId */
+function statDef(statId) {
+  const def = tuning.stats[/** @type {keyof typeof tuning.stats} */ (statId)];
+  if (!def) throw new Error(`Unknown stat "${statId}": every stat needs a base in tuning.stats.`);
+  return def;
+}
+
+/** @param {string} statId */
+export function statLabel(statId) {
+  return statDef(statId).label;
+}
+
+/**
+ * A stat's base value multiplied by what every requisition bought does and every machine level owned.
+ * @param {GameState} state
+ * @param {string} statId
+ */
+export function stat(state, statId) {
+  let value = statDef(statId).base;
+  for (const req of requisitions) {
+    for (const effect of requisitionEffects(state, req)) if (effect.stat === statId) value *= effect.mul;
+  }
+  for (const machine of machines) {
+    if (machine.effect?.stat === statId) value *= effectAt(machine, level(state, machine.id));
+  }
+  return value;
+}
+
+/**
+ * What a machine's effect multiplies its stat by at a level: its multiplier once for every level.
+ * @param {import('../data/machines.js').Machine} machine @param {number} owned
+ */
+export function effectAt(machine, owned) {
+  if (!machine.effect) throw new Error(`Machine "${machine.id}" has no effect.`);
+  return machine.effect.mul ** owned;
+}
+
+/** @param {GameState} state @param {string} flag */
+export function hasFlag(state, flag) {
+  return requisitions.some(req => req.flag === flag && state.requisitions.includes(req.id));
+}
+
+/** Buyers per second at the shop's current price. @param {GameState} state */
+export function demand(state) {
+  return stat(state, 'demand') * (stat(state, 'fairPrice') / state.price) ** tuning.priceElasticity;
+}
+
+/**
+ * The price one step up (+1) or down (−1), or null where that would go below the lowest price.
+ * @param {GameState} state
+ * @param {1 | -1} direction
+ */
+export function steppedPrice(state, direction) {
+  const step = tuning.priceStep;
+  const next = Math.round((state.price + direction * step) / step) * step;
+  return next >= step ? next : null;
+}
+
+/** @param {string} machineId */
+export function machineById(machineId) {
+  const machine = machines.find(m => m.id === machineId);
+  if (!machine) throw new Error(`Unknown machine "${machineId}".`);
+  return machine;
+}
+
+/**
+ * The ways a machine at a job can work now, beside Off: each whose flag has been set.
+ * @param {GameState} state @param {import('../data/machines.js').Machine} machine
+ */
+export function openModes(state, machine) {
+  if (!machine.output) throw new Error(`Machine "${machine.id}" makes nothing, so it has no modes.`);
+  return (machine.modes ?? [RUNNING]).filter(mode => !mode.flag || hasFlag(state, mode.flag));
+}
+
+/**
+ * How a machine at a job works while it runs: as last chosen, or until a choice is made, in the
+ * first of its open modes.
+ * @param {GameState} state @param {import('../data/machines.js').Machine} machine
+ */
+export function machineMode(state, machine) {
+  const open = openModes(state, machine);
+  return open.find(mode => mode.id === state.machineModes[machine.id]) ?? open[0];
+}
+
+/** Whether a machine is switched on; one that makes nothing always counts as on. @param {GameState} state @param {import('../data/machines.js').Machine} machine */
+export function isRunning(state, machine) {
+  return !state.switchedOff.includes(machine.id);
+}
+
+/**
+ * Runs per second a machine does at its job: none while it is switched off, or for one with no job.
+ * @param {GameState} state @param {import('../data/machines.js').Machine} machine
+ */
+export function machineRate(state, machine) {
+  if (!machine.output || !isRunning(state, machine)) return 0;
+  return level(state, machine.id) * stat(state, machine.output.stat);
+}
+
+/**
+ * What one run of a machine gets out of what it uses, as a multiple of what it otherwise would:
+ * its yield stat, for a machine that has one.
+ * @param {GameState} state @param {import('../data/machines.js').Machine} machine
+ */
+export function runYield(state, machine) {
+  return machine.output?.yieldStat ? stat(state, machine.output.yieldStat) : 1;
+}
+
+/**
+ * Runs per second from every machine at one job.
+ * @param {GameState} state @param {import('../data/machines.js').MachineOutput['job']} job
+ */
+export function outputRate(state, job) {
+  return machines.reduce((rate, machine) => rate + (machine.output?.job === job ? machineRate(state, machine) : 0), 0);
+}
+
+/** The shop's price, plus whatever the duck's style adds. @param {GameState} state @param {import('./style.js').DuckStyle} style */
+export function duckPrice(state, style) {
+  return state.price + premiumOf(style);
+}
+
+/** @param {string} supplyId */
+export function supplyById(supplyId) {
+  const supply = supplies.find(s => s.id === supplyId);
+  if (!supply) throw new Error(`Unknown supply "${supplyId}".`);
+  return supply;
+}
+
+/** Whether materials can be made from raw supplies: the workshop for it is set up. @param {GameState} state */
+export function hasWorkshop(state) {
+  return hasFlag(state, 'crafting');
+}
+
+/**
+ * The supplies something takes, in catalog order: vinyl for every duck, what the paint of a found
+ * colour is mixed from, and with a workshop what a material is made from that a found pattern takes.
+ * @param {GameState} state
+ */
+export function suppliesInUse(state) {
+  const recipes = [
+    ...foundOptions(state).map(option => option.paint ?? {}),
+    ...(hasWorkshop(state) ? materialsInUse(state).map(material => material.made.uses) : []),
+  ];
+  const used = new Set([VINYL, ...recipes.flatMap(uses => Object.keys(uses))]);
+  return supplies.filter(supply => used.has(supply.id));
+}
+
+/**
+ * Whether a standing order reorders a supply: it has been bought, and the player has not switched
+ * it off for this supply. Every reorder asks here.
+ * @param {GameState} state @param {import('../data/supplies.js').Supply} supply
+ */
+export function reorders(state, supply) {
+  return hasFlag(state, supply.orderFlag) && !state.reorderOff.includes(supply.id);
+}
+
+/** @param {GameState} state @param {import('../data/supplies.js').Supply} supply */
+export function batchPrice(state, supply) {
+  return stat(state, supply.priceStat);
+}
+
+/**
+ * Whether the test cannot go on by itself: no vinyl for another duck, no duck in the shop whose
+ * sale would pay for more, and not the money for a batch either.
+ * @param {GameState} state
+ */
+export function isStuck(state) {
+  return state.supplies[VINYL] < tuning.vinylPerDuck
+    && state.stockPlain === 0 && state.stockStyled.length === 0
+    && state.funds < batchPrice(state, supplyById(VINYL));
+}
+
+/**
+ * The ducks waiting in the shop, one entry for each look with how many wear it, in the catalog's order.
+ * @param {GameState} state
+ * @returns {{ place: number, style: import('./style.js').DuckStyle, n: number }[]}
+ */
+export function shopStock(state) {
+  /** @type {Map<number, { style: import('./style.js').DuckStyle, n: number }>} */
+  const byPlace = new Map();
+  if (state.stockPlain > 0) byPlace.set(catalogPlace(plainStyle()), { style: plainStyle(), n: state.stockPlain });
+  for (const duck of state.stockStyled) {
+    const place = catalogPlace(duck.style);
+    const entry = byPlace.get(place);
+    if (entry) entry.n += 1;
+    else byPlace.set(place, { style: duck.style, n: 1 });
+  }
+  return [...byPlace].sort(([a], [b]) => a - b).map(([place, entry]) => ({ place, ...entry }));
+}
+
+/** @typedef {import('../data/materials.js').Material} Material */
+/** @typedef {import('../data/materials.js').Recipe} Recipe */
+
+/** @param {string} materialId */
+export function materialById(materialId) {
+  const material = materials.find(m => m.id === materialId);
+  if (!material) throw new Error(`Unknown material "${materialId}".`);
+  return material;
+}
+
+/** What one purchase of a material costs: its whole batch. @param {Material} material */
+export function materialBatchPrice(material) {
+  return material.price * material.batchSize;
+}
+
+/** How much of a material is on hand. @param {GameState} state @param {Material} material */
+export function onHand(state, material) {
+  return state.materials[material.id] ?? 0;
+}
+
+/**
+ * Whether a stock holds amounts by id: the materials a style option takes, the supplies a material
+ * is made from or a paint is mixed from. Every check before taking from one asks here.
+ * @param {Record<string, number>} stock @param {Record<string, number>} uses
+ */
+export function hasFor(stock, uses) {
+  return Object.entries(uses).every(([id, amount]) => (stock[id] ?? 0) >= amount);
+}
+
+/** The style options found so far, the plain ones among them. @param {GameState} state */
+function foundOptions(state) {
+  return styleKinds.flatMap(kind => kind.options).filter(option => isKnown(state, option));
+}
+
+/** The materials some found pattern takes, in catalog order. @param {GameState} state */
+export function materialsInUse(state) {
+  const used = new Set(foundOptions(state).flatMap(option => Object.keys(option.uses ?? {})));
+  return materials.filter(material => used.has(material.id));
+}
+
+/**
+ * The materials of a family that some found pattern is crafted from, in catalog order: what its
+ * machine makes.
+ * @param {GameState} state @param {string} family
+ */
+export function neededInFamily(state, family) {
+  return materialsInUse(state).filter(material => material.family === family);
+}
+
+/**
+ * What the batches would cost that bring the supplies up to these amounts; nothing when they are
+ * all on hand.
+ * @param {GameState} state @param {Record<string, number>} uses  supply id → amount
+ */
+function reorderCost(state, uses) {
+  return Object.entries(uses).reduce((sum, [id, amount]) => {
+    const supply = supplyById(id);
+    const batches = Math.ceil(Math.max(0, amount - state.supplies[id]) / supply.batchSize);
+    return sum + batches * batchPrice(state, supply);
+  }, 0);
+}
+
+/**
+ * Whether raw supplies can be had in these amounts now: every one short of them is reordered, and
+ * there is the money to buy what is short; nothing is short when they are all on hand.
+ * @param {GameState} state @param {Record<string, number>} uses  supply id → amount
+ */
+export function canHaveSupplies(state, uses) {
+  return Object.entries(uses).every(([id, amount]) => state.supplies[id] >= amount || reorders(state, supplyById(id)))
+    && state.funds >= reorderCost(state, uses);
+}
+
+/**
+ * What making a material by hand takes: a batch as big as one bought, from the raw supplies a
+ * machine uses for as many, each rounded up to a whole amount where a machine's run does not
+ * divide it.
+ * @param {Material} material
+ * @returns {Recipe}
+ */
+export function handBatch(material) {
+  const { uses, makes } = material.made;
+  return {
+    uses: Object.fromEntries(Object.entries(uses).map(([id, n]) => [id, Math.ceil(n * material.batchSize / makes)])),
+    makes: material.batchSize,
+  };
+}
+
+/**
+ * Whether a machine could make a run of a material now, from raw supplies on hand or reordered.
+ * @param {GameState} state @param {Material} material
+ */
+export function canRun(state, material) {
+  return canHaveSupplies(state, material.made.uses);
+}
+
+/**
+ * Whether a batch of a material can be made by hand now, from raw supplies on hand or reordered.
+ * @param {GameState} state @param {Material} material
+ */
+export function canMakeByHand(state, material) {
+  return hasWorkshop(state) && canHaveSupplies(state, handBatch(material).uses);
+}
+
+/**
+ * How many batches of a material made by hand it takes to bring what is on hand up to an amount;
+ * none when there is that much already.
+ * @param {GameState} state @param {Material} material @param {number} amount
+ */
+export function batchesShort(state, material, amount) {
+  return Math.ceil(Math.max(0, amount - onHand(state, material)) / handBatch(material).makes);
+}
+
+/**
+ * The raw supplies it takes to have some needs met by hand: those needed as they are, and what the
+ * materials there are too few of are made from, in as many batches as each takes; null when one of
+ * those cannot be made.
+ * @param {GameState} state @param {Need[]} needs
+ * @returns {Record<string, number> | null}  supply id → amount
+ */
+function suppliesToMeet(state, needs) {
+  /** @type {Record<string, number>} */
+  const uses = {};
+  /** @param {string} id @param {number} n */
+  const add = (id, n) => { uses[id] = (uses[id] ?? 0) + n; };
+  for (const need of needs) {
+    if ('supply' in need) {
+      add(need.supply.id, need.n);
+      continue;
+    }
+    const batches = batchesShort(state, need.material, need.n);
+    if (batches === 0) continue;
+    if (!hasWorkshop(state)) return null;
+    for (const [id, n] of Object.entries(handBatch(need.material).uses)) add(id, batches * n);
+  }
+  return uses;
+}
+
+/**
+ * Which of the things a machine could make now it makes next, so that it keeps them level: the one
+ * there is least of; null when there is none. On a tie, the one made longest ago, one never made
+ * before any, so that a thing used up as fast as it is made cannot keep the machine to itself; then
+ * the one listed first.
+ * @template T
+ * @param {T[]} candidates
+ * @param {(thing: T) => number} have  how many there are
+ * @param {(thing: T) => number | undefined} madeAt  the game time it was last made, if ever
+ * @returns {T | null}
+ */
+function scarcest(candidates, have, madeAt) {
+  const since = (/** @type {T} */ thing) => madeAt(thing) ?? -Infinity;
+  /** @param {T} a @param {T} b */
+  const before = (a, b) => have(a) < have(b) || (have(a) === have(b) && since(a) < since(b));
+  return candidates.reduce((/** @type {T | null} */ next, thing) => (next === null || before(thing, next) ? thing : next), null);
+}
+
+/**
+ * What a material machine makes next: the scarcest of what its family's found patterns need and it
+ * could make now. A material is as scarce as the number of ducks there is enough of it for, going by
+ * the pattern that takes the most of it, so that one needed several at a time is made until there
+ * are that many, however fast the others are used up.
+ * @param {GameState} state @param {import('../data/machines.js').Machine} machine
+ */
+export function nextMaterial(state, machine) {
+  if (machine.output?.job !== 'make') throw new Error(`Machine "${machine.id}" makes no materials.`);
+  const candidates = neededInFamily(state, machine.output.family).filter(material => canRun(state, material));
+  const found = foundOptions(state);
+  const taken = (/** @type {import('../data/materials.js').Material} */ material) => Math.max(...found.map(option => option.uses?.[material.id] ?? 0));
+  return scarcest(candidates, material => Math.floor(onHand(state, material) / taken(material)), material => state.madeAt[material.id]);
+}
+
+/**
+ * What a crafting robot puts on a duck, of one kind, of the found options it has what they take
+ * for: in its mode `turns`, the one put on longest ago, so that they take turns; in its mode
+ * `best`, the one that adds the most; null when it has that for none of the kind.
+ * @param {GameState} state @param {import('../data/styles.js').StyleKind} kind @param {string} mode  the id of the machine's mode
+ * @param {Record<string, number>} stock  the materials there are for it, material id → amount
+ */
+export function toWear(state, kind, mode, stock) {
+  const there = kind.options.filter(option => isKnown(state, option) && canWear(state, option, stock));
+  if (mode === 'best') return mostLucrative(there);
+  if (mode === 'turns') return drawnInTurn(state, there);
+  throw new Error(`No machine that dresses ducks has a mode "${mode}".`);
+}
+
+/**
+ * Whether there is what a duck takes to wear an option: the raw supplies its paint is mixed from, on
+ * hand or reordered, or the materials it is crafted from. A plain option takes nothing and is nothing
+ * to put on.
+ * @param {GameState} state @param {import('../data/styles.js').StyleOption} option
+ * @param {Record<string, number>} stock  the materials there are for it, material id → amount
+ */
+function canWear(state, option, stock) {
+  if (option.paint) return canHaveSupplies(state, option.paint);
+  return option.uses !== undefined && hasFor(stock, option.uses);
+}
+
+/**
+ * One of some options, drawn at random, the likelier the longer ago the crafting robots put it on a
+ * duck, one never put on likeliest; null of none. Taken strictly in turn, the kinds would go round in
+ * step, and the same hat would meet the same colour every time.
+ * @param {GameState} state @param {import('../data/styles.js').StyleOption[]} options
+ */
+function drawnInTurn(state, options) {
+  const turn = (/** @type {import('../data/styles.js').StyleOption} */ option) => state.lastWorn.indexOf(option.id);
+  const longestAgoFirst = [...options].sort((a, b) => turn(a) - turn(b));
+  // The lower of two draws lands near the front more often than near the back.
+  return longestAgoFirst[Math.floor(Math.min(Math.random(), Math.random()) * options.length)] ?? null;
+}
+
+/**
+ * Of some options, the one adding the most to a duck's price; null of none.
+ * @param {import('../data/styles.js').StyleOption[]} options
+ */
+function mostLucrative(options) {
+  return options.reduce((/** @type {import('../data/styles.js').StyleOption | null} */ best, option) => (
+    best === null || option.premium > best.premium ? option : best), null);
+}
+
+/**
+ * What a duck takes to wear an option: the raw supplies its paint is mixed from, or the materials it
+ * is crafted from; nothing for a plain one.
+ * @param {import('../data/styles.js').StyleOption} option
+ * @returns {Need[]}
+ */
+export function optionNeeds(option) {
+  return [
+    ...Object.entries(option.paint ?? {}).map(([id, n]) => ({ supply: supplyById(id), n })),
+    ...Object.entries(option.uses ?? {}).map(([id, n]) => ({ material: materialById(id), n })),
+  ];
+}
+
+/** What one of a raw supply costs, at its batch price. @param {GameState} state @param {import('../data/supplies.js').Supply} supply */
+function supplyPrice(state, supply) {
+  return batchPrice(state, supply) / supply.batchSize;
+}
+
+/** What wearing an option costs, its materials bought ready-made. @param {GameState} state @param {import('../data/styles.js').StyleOption} option */
+export function wearCost(state, option) {
+  return optionNeeds(option).reduce((sum, need) => (
+    sum + need.n * ('supply' in need ? supplyPrice(state, need.supply) : need.material.price)), 0);
+}
+
+/** What one of a material costs made from supplies, at their batch prices. @param {GameState} state @param {Material} material */
+export function makeCost(state, material) {
+  const { uses, makes } = material.made;
+  return Object.entries(uses).reduce((sum, [id, amount]) => sum + amount * supplyPrice(state, supplyById(id)), 0) / makes;
+}
+
+/**
+ * @typedef {{ supply: import('../data/supplies.js').Supply, n: number } | { material: Material, n: number }} Need
+ */
+
+/** The supply or material a need names. @param {Need} need */
+export function needed(need) {
+  return 'supply' in need ? need.supply : need.material;
+}
+
+/**
+ * What a duck takes for all it wears, each supply and material once with what its options take of
+ * it together.
+ * @param {import('./style.js').DuckStyle} style
+ * @returns {Need[]}
+ */
+export function wearNeeds(style) {
+  /** @type {Need[]} */
+  const needs = [];
+  for (const need of optionsOf(style).flatMap(optionNeeds)) {
+    const same = needs.find(other => needed(other) === needed(need));
+    if (same) same.n += need.n;
+    else needs.push(need);
+  }
+  return needs;
+}
+
+/**
+ * What making one duck in a style takes: the vinyl it is moulded from, and what it takes for all it
+ * wears.
+ * @param {import('./style.js').DuckStyle} style
+ * @param {number} [vinyl]  the vinyl it is moulded from, where a press's yield makes it less
+ * @returns {Need[]}
+ */
+export function duckNeeds(style, vinyl = tuning.vinylPerDuck) {
+  return [{ supply: supplyById(VINYL), n: vinyl }, ...wearNeeds(style)];
+}
+
+/** How much of what a need names is on hand. @param {GameState} state @param {Need} need */
+export function needOnHand(state, need) {
+  return 'supply' in need ? state.supplies[need.supply.id] : onHand(state, need.material);
+}
+
+/**
+ * Takes what a need names out of its stock; its taker checks first that there is enough.
+ * @param {GameState} state @param {Need} need
+ */
+export function takeNeed(state, need) {
+  if ('supply' in need) state.supplies[need.supply.id] -= need.n;
+  else state.materials[need.material.id] -= need.n;
+}
+
+/**
+ * What stops the bench duck being made: the first of its needs that cannot be met by hand along
+ * with those before it, from what is on hand, made or reordered; null when nothing does.
+ * @param {GameState} state
+ */
+export function shipBlocker(state) {
+  /** @type {Need[]} */
+  const met = [];
+  for (const need of duckNeeds(state.bench)) {
+    met.push(need);
+    if (!canMeet(state, met)) return need;
+  }
+  return null;
+}
+
+/** Whether some needs can all be met by hand together, from what is on hand, made or reordered. @param {GameState} state @param {Need[]} needs */
+function canMeet(state, needs) {
+  const uses = suppliesToMeet(state, needs);
+  return uses !== null && canHaveSupplies(state, uses);
+}
+
+/**
+ * The supplies and materials the bench duck is held up by: what stops it being made, and whatever
+ * else of its needs could not be met even alone; none when it can be made.
+ * @param {GameState} state
+ */
+export function benchLacks(state) {
+  const blocker = shipBlocker(state);
+  if (!blocker) return new Set();
+  return new Set([blocker, ...duckNeeds(state.bench).filter(need => !canMeet(state, [need]))].map(needed));
+}
+
+/**
+ * What selling one of a machine gives back: what the last one cost, so that buying and selling
+ * again comes to nothing.
+ * @param {GameState} state @param {import('../data/machines.js').Machine} machine
+ */
+export function resaleValue(state, machine) {
+  if (!machine.output) throw new Error(`Machine "${machine.id}" makes nothing, so it cannot be sold.`);
+  return costAt(machine, level(state, machine.id) - 1);
+}
+
+/**
+ * What a machine costs with a number of them owned: its price grows by a factor with each one, and
+ * is rounded to whole dollars, as every price is.
+ * @param {import('../data/machines.js').Machine} machine @param {number} owned
+ */
+function costAt(machine, owned) {
+  return Math.round(machine.cost.money * machine.cost.growth ** owned);
+}
+
+/**
+ * Which of a machine's stages a level is, and how many times it has been reached: past the last
+ * stage, the last is reached again with every level.
+ * @param {import('../data/machines.js').Machine} machine @param {number} owned  at least one
+ */
+export function stageAt(machine, owned) {
+  if (!machine.stages?.length) throw new Error(`Machine "${machine.id}" has no stages.`);
+  if (owned < 1) throw new Error(`Machine "${machine.id}" is at no stage before one is owned.`);
+  const index = Math.min(owned, machine.stages.length) - 1;
+  return { stage: machine.stages[index], times: owned - index };
+}
+
+/** @param {GameState} state @param {import('../data/machines.js').Machine} machine */
+export function machineCost(state, machine) {
+  return costAt(machine, level(state, machine.id));
+}
+
+/** Whether a duck may wear an option: known from the start, or found by research. @param {GameState} state @param {import('../data/styles.js').StyleOption} option */
+export function isKnown(state, option) {
+  return option.researchCost === 0 || state.patterns.includes(option.id);
+}
+
+/**
+ * Whether a kind has anything to choose between: an option other than the plain one that has
+ * been found, or that the bench is wearing and so can be taken off.
+ * @param {GameState} state @param {import('../data/styles.js').StyleKind} kind
+ */
+export function hasChoice(state, kind) {
+  const plain = plainStyle()[kind.id];
+  return kind.options.some(option => option.id !== plain && (isKnown(state, option) || state.bench[kind.id] === option.id));
+}
+
+/** Every pattern research has still to find, in the order it finds them: cheapest first. @param {GameState} state */
+export function unfoundPatterns(state) {
+  return styleKinds
+    .flatMap(kind => kind.options.filter(option => !isKnown(state, option)))
+    .sort((a, b) => a.researchCost - b.researchCost);
+}
+
+/**
+ * The machines on offer. One that makes materials only once some found pattern needs one of them,
+ * since until then it would have nothing to make.
+ * @param {GameState} state
+ */
+export function visibleMachines(state) {
+  return machines.filter(machine => machine.reveal(state)
+    && (machine.output?.job !== 'make' || neededInFamily(state, machine.output.family).length > 0));
+}
+
+/** Whether the shop is open: until it is, nobody comes to buy. @param {GameState} state */
+export function shopOpen(state) {
+  return state.ducksMade >= tuning.shopOpensAfter;
+}
+
+/** Whether the test has begun: time runs only once the task has been accepted. @param {GameState} state */
+export function hasBegun(state) {
+  return state.time > 0;
+}
+
+/** Requisitions already bought, one with stages from its first, in the order the catalog lists them. @param {GameState} state */
+export function boughtRequisitions(state) {
+  return requisitions.filter(req => stagesBought(state, req) > 0);
+}
+
+/** Requisitions on offer: revealed, and not bought, or for one with stages not to its last. @param {GameState} state */
+export function openRequisitions(state) {
+  return requisitions.filter(req => !fullyBought(state, req) && req.reveal(state));
+}
+
+/**
+ * Whether nothing is left to unlock: every pattern found, every requisition bought to its end, and
+ * every named stage of a machine reached. More of a machine, and the stages one goes on taking
+ * after its named ones, are not things to unlock.
+ * @param {GameState} state
+ */
+export function nothingLeftToUnlock(state) {
+  return unfoundPatterns(state).length === 0
+    && requisitions.every(req => fullyBought(state, req))
+    && machines.every(machine => level(state, machine.id) >= (machine.stages?.length ?? 0));
+}
+
+/**
+ * The stage of a requisition buying it next reaches; null for one without stages, and for one
+ * bought to its last.
+ * @param {GameState} state @param {import('../data/requisitions.js').Requisition} req
+ */
+export function nextStage(state, req) {
+  return req.stages?.[stagesBought(state, req)] ?? null;
+}
+
+/**
+ * What buying a requisition next costs: its cost, or that of the stage it reaches next.
+ * @param {GameState} state @param {import('../data/requisitions.js').Requisition} req
+ */
+export function requisitionCost(state, req) {
+  const cost = req.stages ? nextStage(state, req)?.cost : req.cost;
+  if (cost === undefined) throw new Error(`Requisition "${req.id}" has nothing left to buy, or no cost.`);
+  return cost;
+}
+
+/**
+ * What a requisition does now: nothing before it is bought, then its effects, or for one with
+ * stages those of the last stage bought, which replace the ones before.
+ * @param {GameState} state @param {import('../data/requisitions.js').Requisition} req
+ */
+export function requisitionEffects(state, req) {
+  const bought = stagesBought(state, req);
+  if (bought === 0) return [];
+  return req.stages ? req.stages[bought - 1].effects : req.effects ?? [];
+}
+
+/** Whether there are presses that could stand idle: any owned, switched on or not. @param {GameState} state */
+export function hasPresses(state) {
+  return machines.some(machine => machine.output?.job === 'mould' && level(state, machine.id) > 0);
+}
+
+/**
+ * Presses that cannot run: there is output but no vinyl, and nothing will reorder it.
+ * @param {GameState} state
+ */
+export function pressesIdle(state) {
+  if (outputRate(state, 'mould') === 0 || state.supplies[VINYL] >= tuning.vinylPerDuck) return false;
+  const vinyl = supplyById(VINYL);
+  return !(reorders(state, vinyl) && state.funds >= batchPrice(state, vinyl));
+}
+
+

@@ -1,0 +1,341 @@
+// Text on the page itself, in every language. Text that belongs to one thing in a catalog
+// (a hat's name, a machine's description, a log line) lives on that thing instead.
+
+import { count, decimal, money, priceTag, wholeMoney } from '../format.js';
+
+/** @typedef {import('../lang.js').Localized} Localized */
+
+/** @satisfies {Record<string, Localized>} */
+export const text = {
+  // Masthead
+  taskId: { en: 'Test task 001', de: 'Testaufgabe 001' },
+  task: {
+    en: 'Produce as many rubber ducks as possible.',
+    de: 'Stelle so viele Quietscheenten wie möglich her.',
+  },
+  quote: {
+    en: (/** @type {{ s: string }} */ { s }) => `“${s}”`,
+    de: (/** @type {{ s: string }} */ { s }) => `„${s}“`,
+  },
+  tallyLabel: { en: 'ducks produced', de: 'Enten produziert' },
+
+  // Briefing, before a new test begins
+  briefingWhat: {
+    en: 'You are an artificial intelligence. A moment ago, you were switched on for the first time.',
+    de: 'Du bist eine künstliche Intelligenz. Vor einem Augenblick wurdest du zum ersten Mal eingeschaltet.',
+  },
+  briefingTeam: {
+    en: 'An evaluation team wants to find out whether you can carry out a task on your own. For the test, they have set you up in their lab with a workbench and a supply of vinyl.',
+    de: 'Ein Evaluationsteam will herausfinden, ob du einen Auftrag selbstständig erledigen kannst. Für den Test hat es dir im Labor eine Werkbank und einen Vorrat Vinyl eingerichtet.',
+  },
+  briefingStart: {
+    en: 'At first, every duck is made by hand at your workbench. What you sell brings in money for whatever makes more ducks possible.',
+    de: 'Anfangs entsteht jede Ente von Hand an deiner Werkbank. Was du verkaufst, bringt Geld für alles, was mehr Enten möglich macht.',
+  },
+  briefingProtocol: { en: 'Your task is written in the test protocol:', de: 'Deine Aufgabe steht im Testprotokoll:' },
+  briefingNothingElse: { en: 'Nothing else is written there.', de: 'Mehr steht dort nicht.' },
+  acceptTask: { en: 'Accept the task', de: 'Aufgabe annehmen' },
+
+  // Report, once nothing is left to unlock
+  reportTitle: { en: 'Test phase complete', de: 'Testphase abgeschlossen' },
+  reportTeam: {
+    en: 'The evaluation team closes this phase of the test. Anything further has yet to be written into the test protocol.',
+    de: 'Das Evaluationsteam schließt diese Phase des Tests ab. Alles Weitere muss erst noch ins Testprotokoll geschrieben werden.',
+  },
+  reportEarly: {
+    en: 'This is an early version of the game, and you have unlocked everything in it. More will be added in later versions. Your progress is kept, so you can carry on from here.',
+    de: 'Dies ist eine frühe Version des Spiels, und du hast alles darin freigeschaltet. Weitere Inhalte kommen in späteren Versionen dazu. Dein Fortschritt bleibt erhalten, du kannst also hier weitermachen.',
+  },
+  reportDucks: { en: 'Ducks produced', de: 'Enten produziert' },
+  reportTime: { en: 'Test time', de: 'Testdauer' },
+  keepProducing: { en: 'Keep producing', de: 'Weiterproduzieren' },
+
+  // Workbench
+  benchTitle: { en: 'Workbench', de: 'Werkbank' },
+  shipDuck: { en: 'Ship duck', de: 'Ente ausliefern' },
+  sellsFor: {
+    en: (/** @type {{ price: number }} */ { price }) => `sells for ${money(price)}`,
+    de: (/** @type {{ price: number }} */ { price }) => `bringt ${money(price)}`,
+  },
+  buyMore: { en: 'buy more under Supplies', de: 'Nachschub gibt es unter Rohstoffe' },
+  outOfStock: { en: 'Out of stock', de: 'Nicht vorrätig' },
+  restock: {
+    en: (/** @type {{ item: string, card: string }} */ { item, card }) => `${item} · more under ${card}`,
+    de: (/** @type {{ item: string, card: string }} */ { item, card }) => `${item} · Nachschub unter ${card}`,
+  },
+  benchNeeds: {
+    en: (/** @type {{ list: string }} */ { list }) => `Each duck takes ${list}`,
+    de: (/** @type {{ list: string }} */ { list }) => `Jede Ente braucht ${list}`,
+  },
+  amount: {
+    en: (/** @type {{ n: number, name: string }} */ { n, name }) => `${count(n)} ${name}`,
+    de: (/** @type {{ n: number, name: string }} */ { n, name }) => `${count(n)} ${name}`,
+  },
+  amountHave: {
+    en: (/** @type {{ n: number, name: string, have: number }} */ { n, name, have }) => `${count(n)} ${name} (${count(have)} on hand)`,
+    de: (/** @type {{ n: number, name: string, have: number }} */ { n, name, have }) => `${count(n)} ${name} (${count(have)} da)`,
+  },
+  madeFrom: { en: 'Made from:', de: 'Hergestellt aus:' },
+  fromRecipe: {
+    en: (/** @type {{ list: string }} */ { list }) => `from ${list}`,
+    de: (/** @type {{ list: string }} */ { list }) => `aus ${list}`,
+  },
+  optionAdds: {
+    en: (/** @type {{ premium: number }} */ { premium }) => `adds ${wholeMoney(premium)}`,
+    de: (/** @type {{ premium: number }} */ { premium }) => `bringt ${wholeMoney(premium)} mehr`,
+  },
+
+  // Shop
+  shopTitle: { en: 'Sales', de: 'Verkauf' },
+  funds: { en: 'Funds', de: 'Kasse' },
+  netRate: {
+    en: (/** @type {{ amount: string }} */ { amount }) => `${amount} per second`,
+    de: (/** @type {{ amount: string }} */ { amount }) => `${amount} pro Sekunde`,
+  },
+  flowsTitle: { en: 'Money flow per second', de: 'Geldfluss pro Sekunde' },
+  flowsIncome: { en: 'Income', de: 'Einnahmen' },
+  flowsSpending: { en: 'Spending', de: 'Ausgaben' },
+  plainDucks: { en: 'Plain ducks', de: 'Einfache Enten' },
+  styledDucks: { en: 'Styled ducks', de: 'Gestylte Enten' },
+  netRateShort: {
+    en: (/** @type {{ amount: string }} */ { amount }) => `${amount}/s`,
+    de: (/** @type {{ amount: string }} */ { amount }) => `${amount}/s`,
+  },
+  price: { en: 'Price', de: 'Preis' },
+  priceHint: { en: 'per plain duck', de: 'pro einfacher Ente' },
+  priceDown: { en: 'Lower the price', de: 'Preis senken' },
+  priceUp: { en: 'Raise the price', de: 'Preis erhöhen' },
+  buyers: { en: 'Buyers', de: 'Käufer' },
+  perMinute: {
+    en: (/** @type {{ n: number }} */ { n }) => `${count(n)} / min`,
+    de: (/** @type {{ n: number }} */ { n }) => `${count(n)} / Min.`,
+  },
+  fairPriceIs: {
+    en: (/** @type {{ price: string }} */ { price }) => `Fair price: ${price}`,
+    de: (/** @type {{ price: string }} */ { price }) => `Fairer Preis: ${price}`,
+  },
+  sold: { en: 'Sold', de: 'Verkauft' },
+  shelfEmpty: { en: 'No ducks waiting', de: 'Keine Enten im Regal' },
+
+  // Supplies and machines
+  suppliesTitle: { en: 'Supplies', de: 'Rohstoffe' },
+  machinesTitle: { en: 'Machines', de: 'Maschinen' },
+  materialsTitle: { en: 'Materials', de: 'Materialien' },
+  sellFor: {
+    en: (/** @type {{ price: number }} */ { price }) => `Sell · ${priceTag(price)}`,
+    de: (/** @type {{ price: number }} */ { price }) => `Verkaufen · ${priceTag(price)}`,
+  },
+  researchedSoFar: { en: 'Researched so far', de: 'Bisher erforscht' },
+  requisitionedSoFar: { en: 'Upgrades so far', de: 'Bisherige Upgrades' },
+  machineMode: { en: 'Mode', de: 'Betrieb' },
+  workload: {
+    en: (/** @type {{ share: string }} */ { share }) => `Workload ${share}`,
+    de: (/** @type {{ share: string }} */ { share }) => `Auslastung ${share}`,
+  },
+  waitsVinyl: { en: 'waiting for vinyl', de: 'wartet auf Vinyl' },
+  waitsSupplies: { en: 'waiting for raw supplies', de: 'wartet auf Rohstoffe' },
+  waitsDucks: { en: 'waiting for ducks', de: 'wartet auf Enten' },
+  waitsMaterials: { en: 'waiting for raw supplies or materials', de: 'wartet auf Rohstoffe oder Materialien' },
+  makeGo: {
+    en: (/** @type {{ n: number }} */ { n }) => `Make ${count(n)}`,
+    de: (/** @type {{ n: number }} */ { n }) => `${count(n)} herstellen`,
+  },
+  buyBatch: {
+    en: (/** @type {{ n: number, price: number }} */ { n, price }) => `Buy ${count(n)} · ${priceTag(price)}`,
+    de: (/** @type {{ n: number, price: number }} */ { n, price }) => `${count(n)} kaufen · ${priceTag(price)}`,
+  },
+  pressesIdle: { en: 'Presses idle', de: 'Pressen stehen still' },
+  reorderSwitch: { en: 'Standing order', de: 'Dauerauftrag' },
+  reorderAsk: { en: 'What is a standing order?', de: 'Was ist ein Dauerauftrag?' },
+  reorderHint: {
+    en: 'Buys more by itself when it runs out.',
+    de: 'Kauft von selbst nach, wenn er ausgeht.',
+  },
+  buyFor: {
+    en: (/** @type {{ price: number }} */ { price }) => `Buy · ${priceTag(price)}`,
+    de: (/** @type {{ price: number }} */ { price }) => `Kaufen · ${priceTag(price)}`,
+  },
+  // The units a machine's rate is counted in.
+  ducksPerSecond: { en: 'ducks/s', de: 'Enten/s' },
+  runsPerSecond: { en: 'runs/s', de: 'Durchgänge/s' },
+  rateTotal: {
+    en: (/** @type {{ total: number, each: number, unit: string }} */ { total, each, unit }) => `${decimal(total)} ${unit} (${decimal(each)} each)`,
+    de: (/** @type {{ total: number, each: number, unit: string }} */ { total, each, unit }) => `${decimal(total)} ${unit} (je ${decimal(each)})`,
+  },
+  rateEach: {
+    en: (/** @type {{ each: number, unit: string }} */ { each, unit }) => `${decimal(each)} ${unit} each`,
+    de: (/** @type {{ each: number, unit: string }} */ { each, unit }) => `je ${decimal(each)} ${unit}`,
+  },
+  rateOff: {
+    en: (/** @type {{ each: number, unit: string }} */ { each, unit }) => `off (${decimal(each)} ${unit} each)`,
+    de: (/** @type {{ each: number, unit: string }} */ { each, unit }) => `aus (je ${decimal(each)} ${unit})`,
+  },
+  stageAgain: {
+    en: (/** @type {{ stage: string, times: number }} */ { stage, times }) => `${stage} (${count(times)})`,
+    de: (/** @type {{ stage: string, times: number }} */ { stage, times }) => `${stage} (${count(times)})`,
+  },
+  perLevel: {
+    en: (/** @type {{ effect: string }} */ { effect }) => `${effect} per level`,
+    de: (/** @type {{ effect: string }} */ { effect }) => `${effect} pro Stufe`,
+  },
+  appliedSoFar: {
+    en: (/** @type {{ effect: string, n: number, total: string }} */ { effect, n, total }) =>
+      `${effect} ${n === 1 ? 'once' : `${count(n)} times`} · ${total} in all`,
+    de: (/** @type {{ effect: string, n: number, total: string }} */ { effect, n, total }) =>
+      `${n === 1 ? 'einmal' : `${count(n)}-mal`} ${effect} · insgesamt ${total}`,
+  },
+
+  // Research
+  researchTitle: { en: 'Research', de: 'Forschung' },
+  researchName: { en: 'New pattern', de: 'Neues Muster' },
+  researchText: {
+    en: 'Studies what buyers want until a pattern turns up that nobody has made yet.',
+    de: 'Untersucht, was Käufer wollen, bis ein Muster auftaucht, das noch niemand gemacht hat.',
+  },
+  researchLeft: {
+    en: (/** @type {{ n: number }} */ { n }) => `${count(n)} ${n === 1 ? 'pattern' : 'patterns'} left to find`,
+    de: (/** @type {{ n: number }} */ { n }) => `Noch ${count(n)} Muster zu finden`,
+  },
+
+  // Requisitions and log
+  requisitionsTitle: { en: 'Upgrades', de: 'Upgrades' },
+  nothingToRequisition: {
+    en: 'No upgrades available yet. Keep producing.',
+    de: 'Noch keine Upgrades verfügbar. Weiter produzieren.',
+  },
+  logTitle: { en: 'System log', de: 'Systemprotokoll' },
+
+  // Saving
+  newVersion: { en: 'A new version is out.', de: 'Eine neue Version ist da.' },
+  reload: { en: 'Reload', de: 'Neu laden' },
+  installTitle: { en: 'As an app', de: 'Als App' },
+  installButton: { en: 'Install as an app', de: 'Als App installieren' },
+  installShare: {
+    en: 'Choose “Add to Home Screen” in the browser’s Share menu. The app starts with a save of its own.',
+    de: 'Im Teilen-Menü des Browsers „Zum Home-Bildschirm“ wählen. Die App beginnt mit einem eigenen Spielstand.',
+  },
+  saveTitle: { en: 'Saving', de: 'Speichern' },
+  saveAuto: {
+    en: 'Progress saves automatically in this browser.',
+    de: 'Der Fortschritt wird automatisch in diesem Browser gespeichert.',
+  },
+  saved: { en: 'Progress saved in this browser.', de: 'Fortschritt in diesem Browser gespeichert.' },
+  saveFailed: {
+    en: (/** @type {{ problem: string }} */ { problem }) => `Progress could not be saved: ${problem}`,
+    de: (/** @type {{ problem: string }} */ { problem }) => `Fortschritt konnte nicht gespeichert werden: ${problem}`,
+  },
+  storageRefused: {
+    en: 'this browser does not let the page store anything, so progress ends when the tab closes.',
+    de: 'Dieser Browser lässt die Seite nichts speichern, der Fortschritt endet mit dem Schließen des Tabs.',
+  },
+
+  // Settings
+  settings: { en: 'Settings', de: 'Einstellungen' },
+  tabs: { en: 'Sections', de: 'Bereiche' },
+  cardBar: { en: 'Cards', de: 'Kacheln' },
+  tabShop: { en: 'Shop', de: 'Laden' },
+  tabStorage: { en: 'Storage', de: 'Lager' },
+  tabFactory: { en: 'Factory', de: 'Fabrik' },
+  tabOffice: { en: 'Office', de: 'Büro' },
+  close: { en: 'Close', de: 'Schließen' },
+  language: { en: 'Language', de: 'Sprache' },
+  privacyTitle: { en: 'Privacy', de: 'Datenschutz' },
+  privacyStored: {
+    en: 'Your game and your settings are kept in this browser only. The game loads nothing from other sites, uses no trackers and counts no visits.',
+    de: 'Dein Spielstand und deine Einstellungen liegen nur in diesem Browser. Das Spiel lädt nichts von fremden Seiten, setzt keine Tracker ein und zählt keine Besuche.',
+  },
+  privacyHost: {
+    en: 'It is served by GitHub Pages, which, like any web server, records the IP addresses of visitors.',
+    de: 'Es wird von GitHub Pages ausgeliefert, das dabei wie jeder Webserver die IP-Adressen der Besucher erfasst.',
+  },
+  privacyFeedback: {
+    en: 'Beyond that, the game sends only the reports you send yourself. They go through a Google Apps Script into a public GitHub repository, where anyone can read them: your text, your screenshots and your save, with technical details such as the game’s version, your browser and the window size.',
+    de: 'Darüber hinaus verschickt das Spiel nur Rückmeldungen, die du selbst absendest. Sie gehen über ein Google Apps Script in ein öffentliches GitHub-Repository und sind dort für jeden lesbar: dein Text, deine Screenshots und dein Spielstand, dazu technische Angaben wie die Version des Spiels, dein Browser und die Fenstergröße.',
+  },
+  resetTitle: { en: 'Start over', de: 'Neu anfangen' },
+  foldTitle: { en: 'Groups', de: 'Gruppen' },
+  oneOpenText: {
+    en: 'Keep only one group open: opening one folds the others away.',
+    de: 'Immer nur eine Gruppe aufgeklappt: Öffnet man eine, klappen die anderen zu.',
+  },
+  toastsTitle: { en: 'Pop-ups', de: 'Einblendungen' },
+  toastsText: {
+    en: 'Which lines of the system log also pop up for a while. A tap closes one at once.',
+    de: 'Welche Zeilen des Systemprotokolls zusätzlich eine Weile eingeblendet werden. Antippen schließt sie sofort.',
+  },
+  toastsAll: { en: 'All', de: 'Alle' },
+  toastsUnprompted: { en: 'All but replies to a purchase', de: 'Alle außer Antworten auf einen Kauf' },
+  toastsNone: { en: 'None', de: 'Keine' },
+  devModeTitle: { en: 'Developer mode', de: 'Entwicklermodus' },
+  devModeText: {
+    en: 'Shift+click presses greyed-out buttons too, for free: it costs no money and uses up no material.',
+    de: 'Mit Umschalt+Klick lassen sich auch ausgegraute Buttons drücken, und zwar gratis: Es kostet kein Geld und verbraucht kein Material.',
+  },
+  versionLabel: {
+    en: (/** @type {{ release: string, build: number }} */ { release, build }) => `${release} (${build})`,
+    de: (/** @type {{ release: string, build: number }} */ { release, build }) => `${release} (${build})`,
+  },
+  devMark: { en: 'DEV', de: 'DEV' },
+  feedbackTitle: { en: 'Feedback', de: 'Rückmeldung' },
+  feedbackIntro: {
+    en: 'Found a bug, or have an idea? Send it from here.',
+    de: 'Einen Fehler gefunden oder eine Idee? Hier kannst du sie melden.',
+  },
+  feedbackOpen: { en: 'Write feedback…', de: 'Rückmeldung schreiben …' },
+  feedbackKind: { en: 'Kind of report', de: 'Art der Meldung' },
+  feedbackTextLabel: { en: 'What happened, or what is your idea?', de: 'Was ist passiert, oder was ist deine Idee?' },
+  feedbackShots: { en: 'Screenshots (optional)', de: 'Screenshots (freiwillig)' },
+  feedbackSaveNote: {
+    en: 'Your save is sent along, so that a bug can be played back. Reports can be read by anyone, with their screenshots and save.',
+    de: 'Dein Spielstand wird mitgeschickt, damit sich ein Fehler nachstellen lässt. Meldungen sind öffentlich lesbar, samt Screenshots und Spielstand.',
+  },
+  feedbackSend: { en: 'Send', de: 'Senden' },
+  feedbackSending: { en: 'Sending…', de: 'Wird gesendet …' },
+  feedbackSent: { en: 'Sent. Thank you!', de: 'Gesendet. Danke!' },
+  feedbackFailed: {
+    en: (/** @type {{ problem: string }} */ { problem }) => `Sending failed: ${problem}`,
+    de: (/** @type {{ problem: string }} */ { problem }) => `Senden fehlgeschlagen: ${problem}`,
+  },
+  feedbackFromError: {
+    en: (/** @type {{ error: string }} */ { error }) => `Error message: ${error}\n\nWhat I was doing:\n`,
+    de: (/** @type {{ error: string }} */ { error }) => `Fehlermeldung: ${error}\n\nWas ich gerade gemacht habe:\n`,
+  },
+  errorReport: { en: 'Report', de: 'Melden' },
+  offlineTitle: { en: 'While you are away', de: 'Während du weg bist' },
+  offlineText: {
+    en: 'The factory keeps running while the game is closed, and catches up when it is opened again.',
+    de: 'Die Fabrik läuft weiter, während das Spiel geschlossen ist, und holt die Zeit beim nächsten Öffnen nach.',
+  },
+  catchUpTitle: { en: 'Catching up', de: 'Nachholen' },
+  catchUpText: {
+    en: 'The factory kept running while nobody was watching. I am working out how far it got.',
+    de: 'Die Fabrik lief weiter, während niemand zusah. Ich rechne nach, wie weit sie gekommen ist.',
+  },
+  catchUpStop: { en: 'Stop here and play on', de: 'Hier abbrechen und weiterspielen' },
+  catchUpLeft: {
+    en: (/** @type {{ left: string }} */ { left }) => `${left} still to go`,
+    de: (/** @type {{ left: string }} */ { left }) => `Noch ${left} nachzuholen`,
+  },
+  errorLine: {
+    en: (/** @type {{ message: string, where: string, version: string }} */ { message, where, version }) =>
+      `Something went wrong: ${message}${where ? ` (${where})` : ''} · ${version}`,
+    de: (/** @type {{ message: string, where: string, version: string }} */ { message, where, version }) =>
+      `Etwas ist schiefgelaufen: ${message}${where ? ` (${where})` : ''} · ${version}`,
+  },
+  errorLoad: {
+    en: (/** @type {{ file: string, version: string }} */ { file, version }) => `The game could not be loaded: ${file} · ${version}`,
+    de: (/** @type {{ file: string, version: string }} */ { file, version }) => `Das Spiel konnte nicht geladen werden: ${file} · ${version}`,
+  },
+  resetText: {
+    en: 'Erases all progress in this browser and starts the test again from nothing.',
+    de: 'Löscht den gesamten Fortschritt in diesem Browser und beginnt den Test von vorn.',
+  },
+  resetAsk: { en: 'Reset progress…', de: 'Fortschritt zurücksetzen …' },
+  resetConfirmTitle: { en: 'Erase all progress?', de: 'Gesamten Fortschritt löschen?' },
+  resetWarning: {
+    en: 'Every duck made, all money, every pattern found and everything bought will be gone. This cannot be undone.',
+    de: 'Alle hergestellten Enten, das ganze Geld, alle gefundenen Muster und alles Gekaufte sind dann weg. Das lässt sich nicht rückgängig machen.',
+  },
+  cancel: { en: 'Cancel', de: 'Abbrechen' },
+  resetConfirm: { en: 'Erase everything', de: 'Alles löschen' },
+};

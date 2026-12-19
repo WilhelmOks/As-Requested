@@ -1,0 +1,26 @@
+---
+name: game-text-voice
+description: How the game's log and stage lines are written — the AI's voice, how dark, and what a repeat line may say
+metadata:
+  type: feedback
+---
+
+The narrator is the AI itself, and it has no body and no staff: no line may have it carrying,
+walking or employing anyone. The humans in the story are outsiders to it — the people evaluating
+it, the public — never its workers.
+
+The humour is dark and dry but **plausible**: a joke grounded in something that could really
+happen beats one that turns on impossible scale.
+
+Implying that people are killed is too much early in the game; late in the game it may stay.
+Decided for the lines reviewed so far; where "early" ends is open.
+
+A **repeat line** — the one an endless improvement writes on every purchase past its stages — must
+describe something that can happen again: an increment, a recurring request, a pile that grows. A
+one-off event goes into a stage of its own before the repeats begin.
+
+**Why:** the user reads every line and corrects the tone by hand, and a repeated line has to read
+true on its tenth showing as on its first.
+
+**How to apply:** check new or reworded game text against each of these; read a repeat line as if
+it were shown many times in a row. See also [[genre]].
