@@ -165,7 +165,7 @@ export const pageMarkup = `
 
       <section class="card requisitions" data-card="requisitions" aria-labelledby="requisitions-title">
         ${head('requisitions')}
-        <ul class="req-list" id="requisitions"></ul>
+        <ul class="req-list" id="requisitions" hidden></ul>
         <ul class="req-list list-after" id="requisition-machines" hidden></ul>
         <button type="button" class="done-open" id="requisitions-done" data-action="done" data-id="requisitions" data-text="requisitionedSoFar" hidden></button>
       </section>
