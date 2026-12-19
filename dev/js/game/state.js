@@ -43,6 +43,7 @@ import { plainStyle } from './style.js';
  * @property {string[]} lastWorn  ids of the style options the crafting robots have put on a duck, the one longest ago first
  * @property {string[]} firedMessages
  * @property {string[]} cardsShown  cards that wait for something before they first show, once shown, by name
+ * @property {number | null} explainedAt  how many ducks were made when the AI's plan had nothing left to explain; null before
  * @property {boolean} endReported  whether the end of what there is to unlock has been reported; cleared while
  *   anything is left, so what a later version adds is reported again once it is all unlocked
  * @property {LogEntry[]} log  newest first
@@ -76,6 +77,7 @@ export function createState() {
     lastWorn: [],
     firedMessages: [],
     cardsShown: [],
+    explainedAt: null,
     endReported: false,
     log: [],
     time: 0,

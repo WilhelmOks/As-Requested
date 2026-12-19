@@ -604,8 +604,12 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
 
     setText(el.ducksMade, fullCount(state.ducksMade));
     const step = nextStep(state);
-    el.plan.hidden = !step;
-    if (step) setText(el.nextStep, tr(step.text, state));
+    // The last one's words stay in it while it goes.
+    el.plan.classList.toggle('is-over', !step);
+    if (step) {
+      el.plan.hidden = false;
+      setText(el.nextStep, tr(step.text, state));
+    }
     updateRates(report);
     el.newVersion.hidden = !newVersionUp();
 
@@ -1314,6 +1318,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   drawFolding();
   el.offline.checked = runsOffline;
   drawTabs();
+  // Where the plan was over before the page was built, there is nothing to be seen going.
+  el.plan.hidden = nextStep(state) === null;
   update(null);
   spreadBoard(byId('board'), listening.signal);
   fitToWidth(el.ducksMade, listening.signal);

@@ -11,6 +11,7 @@ import {
   shopOpen, supplyById, toWear, wearNeeds,
 } from './derived.js';
 import { showCards } from './cards.js';
+import { notePlanExplained } from './plan.js';
 import { isPlain, plainStyle } from './style.js';
 import { steady, whileTimeRuns } from './steady.js';
 import { dressDuck, produceDuck } from './produce.js';
@@ -96,6 +97,7 @@ export function tick(state, dt) {
   const runs = runMachines(state, dt);
   // The team answers what the log has just noticed, so its lines come after.
   const logged = [...checkMessages(state), ...helpWhenStuck(state), ...openShop(state), ...reportEnd(state)];
+  notePlanExplained(state);
   return { seconds: dt, runs, sold, revenue, logged };
 }
 

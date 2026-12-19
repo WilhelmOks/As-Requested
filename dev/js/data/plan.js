@@ -68,9 +68,10 @@ export const plan = [
     },
   },
   {
-    // Nothing left to explain. It stays long enough to be read, and is done like any other step.
+    // Between the others it fills in until the next one's time has come. Once they are all done it
+    // stays for this many ducks more, however many there were by then.
     id: 'more',
-    when: s => s.ducksMade < 200,
+    when: s => s.explainedAt === null || s.ducksMade < s.explainedAt + 100,
     text: { en: 'more ducks.', de: 'mehr Enten.' },
   },
 ];

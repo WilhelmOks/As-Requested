@@ -122,11 +122,24 @@ button, label, input { touch-action: manipulation; }
   vertical-align: 2px;
 }
 
-/* What the AI means to do next. */
+/* What the AI means to do next. Once it is over, its words fade and then their line closes, so that
+   everything below glides up instead of jumping. */
 .brand-plan {
+  display: grid;
+  grid-template-rows: 1fr;
   margin: 8px 0 0;
   font-size: 14px;
   color: #D4D6DC;
+}
+.brand-plan[hidden] { display: none; }
+.brand-plan-words { min-height: 0; overflow: hidden; }
+.brand-plan.is-over {
+  grid-template-rows: 0fr;
+  min-height: 0;
+  margin-top: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .9s ease, grid-template-rows .6s ease .8s, min-height .6s ease .8s, margin-top .6s ease .8s, visibility 0s 1.4s;
 }
 .brand-plan-label { font-weight: 700; color: var(--duck); }
 

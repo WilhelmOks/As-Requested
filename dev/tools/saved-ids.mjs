@@ -66,6 +66,7 @@ export const fields = {
   lastWorn: ['styles'],
   firedMessages: ['messages'],
   cardsShown: ['cards'],
+  explainedAt: [],
   endReported: [],
   log: ['messages', 'machines', 'styles'],
   time: [],
