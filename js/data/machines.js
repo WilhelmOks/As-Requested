@@ -120,7 +120,7 @@ export const machines = [
   },
   {
     id: 'stylist',
-    name: { en: 'Styling robot', de: 'Stylingroboter' },
+    name: { en: 'Crafting robot', de: 'Bastelroboter' },
     icon: robot(`<path d="M7.5 17.5 L12 19.6 L7.5 21.7 Z" fill="#9275F2"/><path d="M16.5 17.5 L12 19.6 L16.5 21.7 Z" fill="#9275F2"/>
       <circle cx="12" cy="19.6" r="1.2" fill="#B9A0FF"/>`),
     text: {

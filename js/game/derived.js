@@ -375,7 +375,7 @@ export function nextMaterial(state, machine) {
 }
 
 /**
- * What a styling machine puts on a duck, of one kind, of the found options it has what they take
+ * What a crafting robot puts on a duck, of one kind, of the found options it has what they take
  * for: in its mode `turns`, the one put on longest ago, so that they take turns; in its mode
  * `best`, the one that adds the most; null when it has that for none of the kind.
  * @param {GameState} state @param {import('../data/styles.js').StyleKind} kind @param {string} mode  the id of the machine's mode
@@ -401,7 +401,7 @@ function canWear(state, option, stock) {
 }
 
 /**
- * One of some options, drawn at random, the likelier the longer ago the styling machines put it on a
+ * One of some options, drawn at random, the likelier the longer ago the crafting robots put it on a
  * duck, one never put on likeliest; null of none. Taken strictly in turn, the kinds would go round in
  * step, and the same hat would meet the same colour every time.
  * @param {GameState} state @param {import('../data/styles.js').StyleOption[]} options

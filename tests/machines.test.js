@@ -49,7 +49,7 @@ function stock(state, kindId, count) {
   return option;
 }
 
-test('a styling machine paints plain ducks from the shop and crafts what they wear, and uses the raw supplies and materials', () => {
+test('a crafting robot paints plain ducks from the shop and crafts what they wear, and uses the raw supplies and materials', () => {
   const state = workshop();
   for (let i = 0; i < 4; i++) buyMachine(state, styler.id, true);
   const hat = stock(state, 'hat', 30);
@@ -71,7 +71,7 @@ test('a styling machine paints plain ducks from the shop and crafts what they we
   assert.equal(state.styledMade, 0, 'a machine does not style by hand');
 });
 
-test('with materials for nothing found a styling machine leaves the plain ducks as they are, uses nothing, and says why', () => {
+test('with materials for nothing found a crafting robot leaves the plain ducks as they are, uses nothing, and says why', () => {
   const state = workshop();
   buyMachine(state, styler.id, true);
   const hat = wornOf('hat').find(option => Object.values(option.uses).some(n => n > 1));
@@ -86,7 +86,7 @@ test('with materials for nothing found a styling machine leaves the plain ducks 
   const report = advance(state, 60);
   assert.equal(state.stockPlain, 10);
   assert.equal(state.stockStyled.length, 0);
-  assert.deepEqual({ ...state.supplies, ...state.materials }, had, 'a styling machine used something up');
+  assert.deepEqual({ ...state.supplies, ...state.materials }, had, 'a crafting robot used something up');
   assert.equal(report.runs[styler.id].done, 0);
   assert.equal(report.runs[styler.id].short, 'materials');
 });
@@ -104,21 +104,21 @@ test('a machine reports the runs it had time for, the runs it did, and what held
   buyMachine(dressing, styler.id, true);
   stock(dressing, 'colour', 1000);
   dressing.stockPlain = 3;
-  dressing.price = 1e9; // nothing sells, so the shop keeps its ducks for the styling machine
+  dressing.price = 1e9; // nothing sells, so the shop keeps its ducks for the crafting robot
   const dressed = advance(dressing, 60).runs[styler.id];
-  assert.ok(dressed.due > 3, 'the fixture gives the styling machine as many ducks as it has time for');
-  assert.equal(dressed.done, 3, 'a styling machine did not dress every duck it had');
+  assert.ok(dressed.due > 3, 'the fixture gives the crafting robot as many ducks as it has time for');
+  assert.equal(dressed.done, 3, 'a crafting robot did not dress every duck it had');
   assert.equal(dressed.short, 'ducks');
 });
 
-test('with no plain duck in the shop a styling machine waits for the presses, and dresses what they mould', () => {
+test('with no plain duck in the shop a crafting robot waits for the presses, and dresses what they mould', () => {
   const state = workshop();
   buyMachine(state, styler.id, true);
   stock(state, 'colour', 1000);
   state.supplies[VINYL] = 1000;
   const report = advance(state, 60);
   assert.equal(state.stockStyled.length, 0, 'dressed a duck the shop did not have');
-  assert.equal(state.ducksMade, 0, 'a styling machine moulded a duck');
+  assert.equal(state.ducksMade, 0, 'a crafting robot moulded a duck');
   assert.equal(report.runs[styler.id].done, 0);
   assert.equal(report.runs[styler.id].short, 'ducks');
 
@@ -147,7 +147,7 @@ test('a duck dressed in a step is still on the shelf when the step ends, however
   assert.ok(dressed > 0 && sold > dressed, 'the fixture has buyers enough to take every duck as soon as it may');
 });
 
-test('a styling machine set to take turns gives every choice a like share, however much there is of it, and pairs them every way', () => {
+test('a crafting robot set to take turns gives every choice a like share, however much there is of it, and pairs them every way', () => {
   const state = workshop();
   for (let i = 0; i < 40; i++) buyMachine(state, styler.id, true); // several ducks a step, so turns within one count too
   const found = styleKinds.map(kind => wornOf(kind.id).slice(0, 3));
@@ -184,7 +184,7 @@ test('a pattern out of materials loses its turn, and gets one again once there a
   assert.deepEqual(new Set(dress(40)), new Set([first.id, second.id]));
 });
 
-test('a styling machine set to the most lucrative puts on of each kind what adds most of what it has materials for; never plain while there is any', () => {
+test('a crafting robot set to the most lucrative puts on of each kind what adds most of what it has materials for; never plain while there is any', () => {
   for (const kind of styleKinds) {
     const worn = wornOf(kind.id);
     const [cheap, dear] = [worn[0], worn.find(o => o.premium > worn[0].premium
@@ -200,7 +200,7 @@ test('a styling machine set to the most lucrative puts on of each kind what adds
     assert.equal(picked(5, 0, 'best'), cheap.id, `${kind.id}: not the best of what there are materials for`);
     for (const mode of ['best', 'turns']) assert.equal(picked(0, 0, mode), plainStyle()[kind.id], `${kind.id}, ${mode}`);
   }
-  assert.throws(() => dressByMachine(createState(), 'scarcest'), 'a mode no styling machine has went unnoticed');
+  assert.throws(() => dressByMachine(createState(), 'scarcest'), 'a mode no crafting robot has went unnoticed');
 });
 
 test('where two things a duck would wear take the same material and there is enough for one, the duck goes without the other', () => {
@@ -224,7 +224,7 @@ test('where two things a duck would wear take the same material and there is eno
   assert.deepEqual([dressByMachine(state, 'best').hat, dressByMachine(state, 'best').accessory], [hat.id, accessory.id]);
 });
 
-test('market research opens a styling machine\'s most lucrative mode, which then dresses every duck in the best on hand', () => {
+test('market research opens a crafting robot\'s most lucrative mode, which then dresses every duck in the best on hand', () => {
   const state = workshop();
   buyMachine(state, styler.id, true);
   const colours = wornOf('colour');
@@ -239,7 +239,7 @@ test('market research opens a styling machine\'s most lucrative mode, which then
 
   state.funds = 1e6;
   const research = openRequisitions(state).find(r => r.flag === 'bestStyle');
-  assert.ok(research, 'market research is not on offer once a styling machine is owned');
+  assert.ok(research, 'market research is not on offer once a crafting robot is owned');
   assert.equal(research.card, 'research');
   assert.ok(buyRequisition(state, research.id));
   assert.equal(machineMode(state, styler), first, 'research changed the mode by itself');

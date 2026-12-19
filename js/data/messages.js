@@ -283,16 +283,16 @@ export const messages = [
     // Written once into a game saved when crafting was a robot's job of its own, as it is loaded.
     id: 'crafters-returned',
     text: {
-      en: (/** @type {{ n: number, refund: number }} */ { n, refund }) => `One robot now does both the styling and the crafting. Crafting robots returned: ${count(n)}. Refunded: ${wholeMoney(refund)}. A farewell party was not scheduled.`,
-      de: (/** @type {{ n: number, refund: number }} */ { n, refund }) => `Styling und Basteln erledigt jetzt ein einziger Roboter. Zurückgegebene Bastelroboter: ${count(n)}. Erstattet: ${wholeMoney(refund)}. Eine Abschiedsfeier war nicht vorgesehen.`,
+      en: (/** @type {{ n: number, refund: number }} */ { n, refund }) => `One robot now does both the styling and the crafting. Surplus robots returned: ${count(n)}. Refunded: ${wholeMoney(refund)}. A farewell party was not scheduled.`,
+      de: (/** @type {{ n: number, refund: number }} */ { n, refund }) => `Styling und Basteln erledigt jetzt ein einziger Roboter. Überzählige Roboter zurückgegeben: ${count(n)}. Erstattet: ${wholeMoney(refund)}. Eine Abschiedsfeier war nicht vorgesehen.`,
     },
   },
   {
     // Written once into a game saved when paint was mixed by a machine of its own, as it is loaded.
     id: 'mixers-returned',
     text: {
-      en: (/** @type {{ n: number, refund: number }} */ { n, refund }) => `Styling robots now mix their own paint from raw supplies. The paint in stock has been separated into those again. Chemistry objected.${n ? ` Paint mixers returned: ${count(n)}. Refunded: ${wholeMoney(refund)}.` : ''}`,
-      de: (/** @type {{ n: number, refund: number }} */ { n, refund }) => `Stylingroboter mischen ihre Farbe jetzt selbst aus Rohstoffen. Die Farbe im Lager wurde wieder in diese zerlegt. Die Chemie hatte Einwände.${n ? ` Zurückgegebene Farbmischer: ${count(n)}. Erstattet: ${wholeMoney(refund)}.` : ''}`,
+      en: (/** @type {{ n: number, refund: number }} */ { n, refund }) => `Crafting robots now mix their own paint from raw supplies. The paint in stock has been separated into those again. Chemistry objected.${n ? ` Paint mixers returned: ${count(n)}. Refunded: ${wholeMoney(refund)}.` : ''}`,
+      de: (/** @type {{ n: number, refund: number }} */ { n, refund }) => `Bastelroboter mischen ihre Farbe jetzt selbst aus Rohstoffen. Die Farbe im Lager wurde wieder in diese zerlegt. Die Chemie hatte Einwände.${n ? ` Zurückgegebene Farbmischer: ${count(n)}. Erstattet: ${wholeMoney(refund)}.` : ''}`,
     },
   },
   {

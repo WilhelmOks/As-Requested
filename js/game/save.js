@@ -62,7 +62,7 @@ const upgrades = {
   2: saved => {
     saved.cardsShown = [...waitingCards];
   },
-  // Format 3 had crafting robots fill a storeroom with the hats and accessories the styling robots
+  // Format 3 had crafting robots fill a storeroom with the hats and accessories the dressing robots
   // put on; these now craft them onto the duck. What was stored becomes the materials it takes, and
   // the crafting robots are paid back.
   3: saved => {
@@ -77,11 +77,11 @@ const upgrades = {
     delete saved.craftedAt;
 
     const { n, refund } = giveBack(saved, CRAFTER);
-    // Without a storeroom to count, the styling robots' way to vary is to take turns.
+    // Without a storeroom to count, the dressing robots' way to vary is to take turns.
     if (saved.machineModes?.stylist === 'scarcest') saved.machineModes.stylist = 'turns';
     if (n > 0) addLog(/** @type {import('./state.js').GameState} */ (saved), 'crafters-returned', { n, refund });
   },
-  // Format 4 kept paint, bought or made by paint mixers; the styling robots now mix it for the duck
+  // Format 4 kept paint, bought or made by paint mixers; the dressing robots now mix it for the duck
   // it goes on. What was kept becomes the raw supplies for as many ducks, and the paint mixers are
   // paid back.
   4: saved => {

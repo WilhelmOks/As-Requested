@@ -32,8 +32,8 @@ export const tuning = {
     demand: { base: 0.5, label: { en: 'buyers', de: 'Käufer' } },
     /** Ducks per second from one moulding press. */
     pressRate: { base: 0.3, label: { en: 'press output', de: 'Pressenleistung' } },
-    /** Plain ducks per second one styling robot takes from the shop and dresses. */
-    stylingRate: { base: 0.25, label: { en: 'styling speed', de: 'Stylingtempo' } },
+    /** Plain ducks per second one crafting robot takes from the shop and dresses. */
+    stylingRate: { base: 0.25, label: { en: 'crafting speed', de: 'Basteltempo' } },
     /** Runs per second one spinning mill makes, each the recipe of one material once. */
     spinningRate: { base: 0.2, label: { en: 'spinning speed', de: 'Spinntempo' } },
     /** Runs per second one glass and paper works makes, each the recipe of one material once. */

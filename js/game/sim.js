@@ -170,7 +170,7 @@ function runsDue(state, machine, dt) {
 }
 
 /**
- * Picks the style a styling machine gives its next duck: of each kind in the catalog's order what
+ * Picks the style a crafting robot gives its next duck: of each kind in the catalog's order what
  * toWear says, from the materials the kinds before it leave, and plain where it says nothing.
  * @param {GameState} state
  * @param {string} mode  the id of the machine's mode

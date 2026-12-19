@@ -40,7 +40,7 @@ import { plainStyle } from './style.js';
  * @property {string[]} patterns      style option ids found by research
  * @property {Record<string, number>} materials  material id → amount on hand
  * @property {Record<string, number>} madeAt  material id → the game time it was last made
- * @property {string[]} lastWorn  ids of the style options the styling machines have put on a duck, the one longest ago first
+ * @property {string[]} lastWorn  ids of the style options the crafting robots have put on a duck, the one longest ago first
  * @property {string[]} firedMessages
  * @property {string[]} cardsShown  cards that wait for something before they first show, once shown, by name
  * @property {boolean} endReported  whether the end of what there is to unlock has been reported; cleared while

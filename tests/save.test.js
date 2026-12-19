@@ -221,7 +221,7 @@ test('a save from when crafting was a robot of its own keeps what it was worth: 
   assert.deepEqual(loadGame(storage).state, loaded);
 });
 
-test('a save without a crafting robot is told nothing of one, and a styling robot set to the most lucrative stays so', () => {
+test('a save without a machine that only crafts is told nothing of one, and a robot that dresses set to the most lucrative stays so', () => {
   const storage = memoryStorage();
   const old = { ...createState(), owned: { stylist: 1 }, machineModes: { stylist: 'best' }, requisitions: ['market-research'], funds: 7 };
   storage.setItem(SAVE_KEY, JSON.stringify({ format: 3, state: old }));

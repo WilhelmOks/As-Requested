@@ -122,7 +122,7 @@ test('an extra that takes several of a material is crafted even while another us
         for (const supply of Object.keys(state.supplies)) state.supplies[supply] = 1e6;
         for (const material of materials.filter(m => m.family !== familyOf(id))) state.materials[material.id] = 1e6;
         state.stockPlain = 1e6;
-        // Far more styling robots than one material machine can keep busy.
+        // Far more crafting robots than one material machine can keep busy.
         state.owned = { [maker.id]: 1, stylist: 20 };
         advance(state, 300);
         for (const worn of [option, rival]) assert.ok(state.lastWorn.includes(worn.id), `${option.id} beside ${rival.id}: ${worn.id} was never put on a duck`);
@@ -176,7 +176,7 @@ test('without raw supplies a material machine waits and says so; the standing or
   assert.equal(report.runs[maker.id].short, 'supplies', 'does not say it waits with no supplies and no money');
 });
 
-test('the chain runs by itself: presses mould, the material machines make, a styling machine paints, crafts and dresses', () => {
+test('the chain runs by itself: presses mould, the material machines make, a crafting robot paints, crafts and dresses', () => {
   const colour = styleKinds.find(kind => kind.id === 'colour')?.options.find(o => o.paint);
   const hat = styleKinds.find(kind => kind.id === 'hat')?.options.find(o => o.uses);
   assert.ok(colour?.paint && hat?.uses);
@@ -196,7 +196,7 @@ test('the chain runs by itself: presses mould, the material machines make, a sty
   assert.equal(state.styledMade, 0, 'nothing was styled by hand');
 });
 
-test('a styling machine buys the raw supplies its paint is mixed from through the standing order, while there is money', () => {
+test('a crafting robot buys the raw supplies its paint is mixed from through the standing order, while there is money', () => {
   const colour = styleKinds.find(kind => kind.id === 'colour')?.options.find(o => o.paint);
   const styler = machines.find(m => m.output?.job === 'dress');
   assert.ok(colour?.paint && styler);
@@ -208,7 +208,7 @@ test('a styling machine buys the raw supplies its paint is mixed from through th
   assert.equal(report.runs[styler.id].short, 'materials');
 
   const order = openRequisitions(state).find(r => r.flag === 'autoSupplies');
-  assert.ok(order, 'no standing supply order on offer once a styling machine is owned');
+  assert.ok(order, 'no standing supply order on offer once a crafting robot is owned');
   state.funds = order.cost + 100;
   assert.ok(buyRequisition(state, order.id));
   report = advance(state, 30);
