@@ -124,8 +124,8 @@ export const machines = [
     icon: robot(`<path d="M7.5 17.5 L12 19.6 L7.5 21.7 Z" fill="#9275F2"/><path d="M16.5 17.5 L12 19.6 L16.5 21.7 Z" fill="#9275F2"/>
       <circle cx="12" cy="19.6" r="1.2" fill="#B9A0FF"/>`),
     text: {
-      en: 'Takes plain ducks from the shop, paints them with paint mixed from raw supplies, and crafts them hats and accessories from materials.',
-      de: 'Nimmt einfache Enten aus dem Laden, bemalt sie mit Farbe aus Rohstoffen und bastelt ihnen Hüte und Accessoires aus Materialien.',
+      en: 'Paints plain ducks and crafts them hats and accessories.',
+      de: 'Bemalt einfache Enten und bastelt ihnen Hüte und Accessoires.',
     },
     cost: { money: 50, growth: 1.2 },
     card: 'machines',
