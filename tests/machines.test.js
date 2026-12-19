@@ -7,7 +7,7 @@ import { dressDuck } from '../js/game/produce.js';
 import { buyMachine, buyRequisition, chooseMachineMode, sellMachine } from '../js/game/actions.js';
 import {
   isRunning, level, machineById, machineCost, machineMode, machineRate, needed, needOnHand, openModes, openRequisitions,
-  optionNeeds, resaleValue, stageAt, stat, supplyById,
+  optionNeeds, resaleValue, stageAt, stat,
 } from '../js/game/derived.js';
 import { plainStyle } from '../js/game/style.js';
 import { styleKinds } from '../js/data/styles.js';
@@ -69,23 +69,6 @@ test('a styling machine paints plain ducks from the shop and crafts what they we
   assert.equal(wearable(state, hat), 0);
   assert.equal(wearable(state, colour), 0);
   assert.equal(state.styledMade, 0, 'a machine does not style by hand');
-});
-
-test('a batch of what a paint is mixed from paints as many ducks as it holds paint for', () => {
-  for (const colour of wornOf('colour')) {
-    const state = createState();
-    state.patterns.push(colour.id);
-    state.stockPlain = 1e4;
-    for (const id of Object.keys(colour.paint)) state.supplies[id] = supplyById(id).batchSize;
-    const holds = Math.min(...Object.entries(colour.paint).map(([id, n]) => Math.floor(Math.round(supplyById(id).batchSize / n * 1000) / 1000)));
-    let ducks = 0;
-    while (dressByMachine(state, 'best').colour === colour.id) {
-      dressDuck(state, dressByMachine(state, 'best'));
-      ducks += 1;
-      assert.ok(ducks <= holds, `${colour.id}: painted more than ${holds} ducks`);
-    }
-    assert.equal(ducks, holds, colour.id);
-  }
 });
 
 test('with materials for nothing found a styling machine leaves the plain ducks as they are, uses nothing, and says why', () => {

@@ -233,19 +233,6 @@ export function hasFor(stock, uses) {
   return Object.entries(uses).every(([id, amount]) => (stock[id] ?? 0) >= amount);
 }
 
-/** How finely a stock is counted: in this many parts of one. */
-const GRAINS = 1e6;
-
-/**
- * Takes an amount out of a stock. Fractions of one do not add up exactly, so what is left is counted
- * in grains: a stock holding just enough for two things then still does for the second once the first
- * is taken. Every taking from a stock goes through here, its taker having checked there is enough.
- * @param {Record<string, number>} stock @param {string} id @param {number} n
- */
-export function takeFrom(stock, id, n) {
-  stock[id] = Math.round((stock[id] - n) * GRAINS) / GRAINS;
-}
-
 /** The style options found so far, the plain ones among them. @param {GameState} state */
 function foundOptions(state) {
   return styleKinds.flatMap(kind => kind.options).filter(option => isKnown(state, option));
@@ -506,7 +493,8 @@ export function needOnHand(state, need) {
  * @param {GameState} state @param {Need} need
  */
 export function takeNeed(state, need) {
-  takeFrom('supply' in need ? state.supplies : state.materials, needed(need).id, need.n);
+  if ('supply' in need) state.supplies[need.supply.id] -= need.n;
+  else state.materials[need.material.id] -= need.n;
 }
 
 /**

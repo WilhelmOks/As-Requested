@@ -19,15 +19,15 @@ const COATS_PER_TIN = 5;
 
 /**
  * The paints of format 4 and before: the colour each was for, the id it was kept under, and the raw
- * supplies one coat of it was mixed from.
+ * supplies a coat of it becomes, which are what painting one duck took instead.
  */
 const PAINTS = [
-  { colour: 'red', id: 'red-paint', uses: { metal: 0.4 } },
-  { colour: 'blue', id: 'blue-paint', uses: { copper: 0.2, sand: 0.2, limestone: 0.2 } },
-  { colour: 'mint', id: 'mint-paint', uses: { copper: 0.2, limestone: 0.6 } },
-  { colour: 'lavender', id: 'lavender-paint', uses: { metal: 0.2, copper: 0.2, limestone: 0.6 } },
-  { colour: 'midnight', id: 'midnight-paint', uses: { metal: 0.6, copper: 0.4 } },
-  { colour: 'gold', id: 'gold-paint', uses: { copper: 1.2, metal: 0.4 } },
+  { colour: 'red', id: 'red-paint', uses: { metal: 1 } },
+  { colour: 'blue', id: 'blue-paint', uses: { copper: 1, sand: 1, limestone: 1 } },
+  { colour: 'mint', id: 'mint-paint', uses: { copper: 1, limestone: 3 } },
+  { colour: 'lavender', id: 'lavender-paint', uses: { metal: 1, copper: 1, limestone: 3 } },
+  { colour: 'midnight', id: 'midnight-paint', uses: { metal: 3, copper: 2 } },
+  { colour: 'gold', id: 'gold-paint', uses: { copper: 6, metal: 2 } },
 ];
 
 /**
@@ -82,7 +82,7 @@ const upgrades = {
     if (n > 0) addLog(/** @type {import('./state.js').GameState} */ (saved), 'crafters-returned', { n, refund });
   },
   // Format 4 kept paint, bought or made by paint mixers; the styling robots now mix it for the duck
-  // it goes on. What was kept becomes the raw supplies it was mixed from, and the paint mixers are
+  // it goes on. What was kept becomes the raw supplies for as many ducks, and the paint mixers are
   // paid back.
   4: saved => {
     const raw = (saved.supplies ??= {});

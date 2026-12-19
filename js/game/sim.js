@@ -8,7 +8,7 @@ import { VINYL } from '../data/supplies.js';
 import { buySupply, reorderNeeds, runMaterial } from './actions.js';
 import {
   demand, duckPrice, isStuck, machineMode, machineRate, nextMaterial, nothingLeftToUnlock, reorders, runYield,
-  shopOpen, supplyById, takeFrom, toWear, wearNeeds,
+  shopOpen, supplyById, toWear, wearNeeds,
 } from './derived.js';
 import { showCards } from './cards.js';
 import { isPlain, plainStyle } from './style.js';
@@ -184,7 +184,7 @@ export function dressByMachine(state, mode) {
     const pick = toWear(state, kind, mode, left);
     if (!pick) continue;
     style[kind.id] = pick.id;
-    for (const [id, n] of Object.entries(pick.uses ?? {})) takeFrom(left, id, n);
+    for (const [id, n] of Object.entries(pick.uses ?? {})) left[id] -= n;
   }
   return style;
 }

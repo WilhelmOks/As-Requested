@@ -240,7 +240,7 @@ test('a duck takes the raw supplies and materials for what it wears from the sto
   for (const [id, had] of Object.entries(before)) {
     const used = takes.reduce((sum, need) => sum + (needed(need).id === id ? need.n : 0), id === VINYL ? tuning.vinylPerDuck : 0);
     assert.ok(used > 0 || had === 0, `${id} was bought for nothing`);
-    assert.ok(Math.abs(after[id] - (had - used)) < 1e-9, `${id}: ${had} became ${after[id]}, the duck takes ${used}`);
+    assert.equal(after[id], had - used, `${id} used does not match what the duck wears`);
   }
 });
 
@@ -284,14 +284,14 @@ test('a material is bought a batch at a time, for what the batch costs', () => {
   assert.ok(materials.some(material => material.batchSize > 1), 'no material comes more than one to a purchase');
 });
 
-test('every recipe names materials and supplies that exist, and in all but paint, in whole numbers', () => {
+test('every recipe names materials and supplies that exist, in whole numbers', () => {
   const whole = amounts => amounts.every(n => Number.isInteger(n) && n >= 1);
   for (const option of items) {
     assert.ok(whole(Object.values(option.uses)), option.id);
     for (const id of Object.keys(option.uses)) materialById(id);
   }
   for (const option of worn.filter(o => o.paint)) {
-    assert.ok(Object.values(option.paint).every(n => n > 0), option.id);
+    assert.ok(whole(Object.values(option.paint)), option.id);
     for (const id of Object.keys(option.paint)) supplyById(id);
   }
   for (const material of materials) {
@@ -535,8 +535,7 @@ test('shipping by hand reorders what its paint is mixed from, and makes the mate
     assert.equal(state.stockStyled.length, 1);
     for (const need of optionNeeds(option)) {
       const { id, batchSize } = needed(need);
-      const left = Math.ceil(need.n / batchSize) * batchSize - need.n;
-      assert.ok(Math.abs(needOnHand(state, need) - left) < 1e-9, `${option.id}: ${needOnHand(state, need)} ${id} left over, not ${left}`);
+      assert.equal(needOnHand(state, need), Math.ceil(need.n / batchSize) * batchSize - need.n, `${option.id}: ${id} left over`);
     }
     assert.ok(state.funds < before, `${option.id}: the supplies were not paid for`);
 
@@ -592,7 +591,7 @@ test('a raw supply that goes into both the paint of a duck and a material made f
     const enough = { ...state.supplies };
 
     const shared = Object.keys(colour.paint).find(id => takes[id] > colour.paint[id]);
-    state.supplies[shared] -= colour.paint[shared] / 2;
+    state.supplies[shared] -= 1;
     const short = { ...state.supplies };
     assert.equal(shipDuck(state), false, `${pair}: made with too little ${shared}`);
     assert.deepEqual([state.supplies, state.materials], [short, {}], `${pair}: something was used up on the way`);

@@ -68,8 +68,8 @@ export const text = {
     de: (/** @type {{ list: string }} */ { list }) => `Jede Ente braucht ${list}`,
   },
   amountHave: {
-    en: (/** @type {{ n: number, name: string, have: number }} */ { n, name, have }) => `${decimal(n)} ${name} (${count(have)} on hand)`,
-    de: (/** @type {{ n: number, name: string, have: number }} */ { n, name, have }) => `${decimal(n)} ${name} (${count(have)} da)`,
+    en: (/** @type {{ n: number, name: string, have: number }} */ { n, name, have }) => `${count(n)} ${name} (${count(have)} on hand)`,
+    de: (/** @type {{ n: number, name: string, have: number }} */ { n, name, have }) => `${count(n)} ${name} (${count(have)} da)`,
   },
   madeFrom: { en: 'Made from:', de: 'Hergestellt aus:' },
   fromRecipe: {

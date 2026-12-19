@@ -119,7 +119,7 @@ test('a save from before a field existed loads with that field at its default', 
   assert.equal(loadGame(storage).state.styledMade, 0);
 });
 
-test('a save from when paint was crafted into coats keeps what every coat was worth, its tins and the coats in the storeroom alike', () => {
+test('a save from when paint was crafted into coats can still paint a duck with every one, its tins and the coats in the storeroom alike', () => {
   const storage = memoryStorage();
   const hat = styleKinds.find(kind => kind.id === 'hat').options.find(option => option.uses);
   const old = {
@@ -132,12 +132,12 @@ test('a save from when paint was crafted into coats keeps what every coat was wo
   storage.setItem(SAVE_KEY, JSON.stringify({ format: 1, state: old }));
   const loaded = loadGame(storage).state;
   const red = 2 * 5 + 3; // a tin made five coats
-  assert.ok(Math.abs(loaded.supplies.metal - red * 0.4) < 1e-9, `${loaded.supplies.metal} metal for ${red} coats of red`);
-  for (const id of ['copper', 'sand', 'limestone']) assert.ok(Math.abs(loaded.supplies[id] - 4 * 0.2) < 1e-9, `${id} for the coats of blue`);
+  assert.equal(loaded.supplies.metal, red);
+  for (const id of ['copper', 'sand', 'limestone']) assert.equal(loaded.supplies[id], 4, `${id} for the coats of blue`);
   assert.deepEqual(loaded.materials, hat.uses, 'the materials for the hat in the storeroom, and no paint');
 });
 
-test('a save from when paint was kept gets back what it was mixed from, and its paint mixers are paid back', () => {
+test('a save from when paint was kept gets raw supplies to paint as many ducks with, and its paint mixers are paid back', () => {
   const storage = memoryStorage();
   const old = {
     ...createState(),
@@ -155,8 +155,8 @@ test('a save from when paint was kept gets back what it was mixed from, and its 
   storage.setItem(SAVE_KEY, JSON.stringify({ format: 4, state: old }));
   const { state: loaded, problem } = loadGame(storage);
   assert.equal(problem, null);
-  assert.equal(loaded.supplies.metal, 7 + 10 * 0.4 + 5 * 0.4);
-  assert.equal(loaded.supplies.copper, 5 * 1.2);
+  assert.equal(loaded.supplies.metal, 7 + 10 * 1 + 5 * 2);
+  assert.equal(loaded.supplies.copper, 5 * 6);
   assert.deepEqual([loaded.materials, loaded.madeAt], [{ card: 2 }, { card: 3 }]);
   const paid = 40 + 48 + 58; // what the three cost, each a fifth more than the one before, in whole dollars
   assert.equal(loaded.funds, 10 + paid);

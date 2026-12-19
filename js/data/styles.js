@@ -75,12 +75,12 @@ const WHITE = { base: '#FFFFFF', light: '#FFFFFF', dark: '#B4B8C6' };
 /** @type {StyleOption[]} */
 const colours = [
   { id: 'yellow', name: { en: 'Classic yellow', de: 'Klassisch gelb' }, premium: 0, researchCost: 0, body: '#FFD23F', shade: '#F2B705' },
-  { id: 'red', name: { en: 'Cherry red', de: 'Kirschrot' }, premium: 1.5, researchCost: 20, paint: { metal: 0.4 }, body: '#FF6B6B', shade: '#E04848' },
-  { id: 'blue', name: { en: 'Sky blue', de: 'Himmelblau' }, premium: 3.5, researchCost: 70, paint: { copper: 0.2, sand: 0.2, limestone: 0.2 }, body: '#5DB8FF', shade: '#2F93E6' },
-  { id: 'mint', name: { en: 'Mint', de: 'Mintgrün' }, premium: 8, researchCost: 100, paint: { copper: 0.2, limestone: 0.6 }, body: '#62D9A6', shade: '#2FB67F' },
-  { id: 'lavender', name: { en: 'Lavender', de: 'Lavendel' }, premium: 18, researchCost: 750, paint: { metal: 0.2, copper: 0.2, limestone: 0.6 }, body: '#B9A0FF', shade: '#9275F2' },
-  { id: 'midnight', name: { en: 'Midnight', de: 'Mitternachtsblau' }, premium: 42, researchCost: 2600, paint: { metal: 0.6, copper: 0.4 }, body: '#41466A', shade: '#2B2F4D' },
-  { id: 'gold', name: { en: 'Solid gold', de: 'Massives Gold' }, premium: 96, researchCost: 13000, paint: { copper: 1.2, metal: 0.4 }, body: '#E6B23C', shade: '#B5821F' },
+  { id: 'red', name: { en: 'Cherry red', de: 'Kirschrot' }, premium: 2, researchCost: 20, paint: { metal: 1 }, body: '#FF6B6B', shade: '#E04848' },
+  { id: 'blue', name: { en: 'Sky blue', de: 'Himmelblau' }, premium: 4.5, researchCost: 70, paint: { copper: 1, sand: 1, limestone: 1 }, body: '#5DB8FF', shade: '#2F93E6' },
+  { id: 'mint', name: { en: 'Mint', de: 'Mintgrün' }, premium: 9, researchCost: 100, paint: { copper: 1, limestone: 3 }, body: '#62D9A6', shade: '#2FB67F' },
+  { id: 'lavender', name: { en: 'Lavender', de: 'Lavendel' }, premium: 20, researchCost: 750, paint: { metal: 1, copper: 1, limestone: 3 }, body: '#B9A0FF', shade: '#9275F2' },
+  { id: 'midnight', name: { en: 'Midnight', de: 'Mitternachtsblau' }, premium: 44, researchCost: 2600, paint: { metal: 3, copper: 2 }, body: '#41466A', shade: '#2B2F4D' },
+  { id: 'gold', name: { en: 'Solid gold', de: 'Massives Gold' }, premium: 100, researchCost: 13000, paint: { copper: 6, metal: 2 }, body: '#E6B23C', shade: '#B5821F' },
 ];
 
 /** @type {StyleOption[]} */

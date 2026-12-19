@@ -307,5 +307,5 @@ test('research into the presses\' yield has them mould the same ducks from less 
     return before - state.supplies[VINYL];
   };
   const [plain, researched] = [used(false), used(true)];
-  assert.ok(Math.abs(researched - plain / improver.effect.mul) < 1e-4, `${ducks} ducks took ${researched} vinyl after research, ${plain} before`);
+  assert.ok(Math.abs(researched - plain / improver.effect.mul) < 1e-9, `${ducks} ducks took ${researched} vinyl after research, ${plain} before`);
 });

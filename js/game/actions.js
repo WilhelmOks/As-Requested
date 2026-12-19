@@ -8,7 +8,7 @@ import { kindById, optionById, isPlain } from './style.js';
 import {
   batchPrice, batchesShort, canHaveSupplies, duckNeeds, handBatch, hasFor, hasWorkshop, isKnown, level, machineById,
   machineCost, materialBatchPrice, requisitionCost, materialById, onHand, openModes,
-  resaleValue, runYield, shipBlocker, steppedPrice, supplyById, takeFrom, unfoundPatterns,
+  resaleValue, runYield, shipBlocker, steppedPrice, supplyById, unfoundPatterns,
 } from './derived.js';
 import { addLog } from './log.js';
 import { book } from './ledger.js';
@@ -38,7 +38,7 @@ function pay(state, price, free, kind, id) {
 function use(stock, uses, free) {
   if (free) return true;
   if (!hasFor(stock, uses)) return false;
-  for (const [id, amount] of Object.entries(uses)) takeFrom(stock, id, amount);
+  for (const [id, amount] of Object.entries(uses)) stock[id] -= amount;
   return true;
 }
 
