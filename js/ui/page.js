@@ -16,11 +16,11 @@ const MINUS = sign('M-5 0H5');
 const PLUS = sign('M-5 0H5M0 -5V5');
 
 /**
- * What a button of a phone's two bars at the foot holds: its name, and the word that marks it while
- * something new waits behind it.
- * @param {string} name  the text.js entry of its name
+ * A name with the word that marks it while something new waits behind it: on a card's heading, and
+ * on the buttons of a phone's two bars at the foot.
+ * @param {string} name  the text.js entry of the name
  */
-const barLabel = name => `<span data-text="${name}"></span><span class="new-mark" data-text="newMark"></span>`;
+const markedName = name => `<span data-text="${name}"></span><span class="new-mark" data-text="newMark"></span>`;
 
 /** Points down while its card is open, and sideways while it is folded. */
 const CHEVRON = `<svg class="chevron" viewBox="-6 -6 12 12" aria-hidden="true"><path d="M-4 -2L0 2L4 -2"/></svg>`;
@@ -46,7 +46,7 @@ const head = card => {
   if (!title) throw new Error(`Card "${card}" has no title.`);
   return `
   <header class="card-head">
-    <h2 id="${card}-title"><button type="button" class="fold" data-action="fold" data-id="${card}" aria-expanded="true"><span data-text="${title}"></span>${CHEVRON}</button></h2>
+    <h2 id="${card}-title"><button type="button" class="fold" data-action="fold" data-id="${card}" aria-expanded="true"><span class="fold-name">${markedName(title)}</span>${CHEVRON}</button></h2>
   </header>`;
 };
 
@@ -180,13 +180,13 @@ export const pageMarkup = `
   <div class="dock">
     <nav class="card-bar" id="card-bar" data-label="cardBar">
       ${Object.entries(cardTitles).map(([card, title]) =>
-        `<button type="button" class="card-jump" data-action="jump" data-id="${card}" hidden>${barLabel(title)}</button>`).join('')}
+        `<button type="button" class="card-jump" data-action="jump" data-id="${card}" hidden>${markedName(title)}</button>`).join('')}
     </nav>
     <nav class="tabs" id="tabs" data-label="tabs">
-      <button type="button" class="tab" data-action="tab" data-id="column-shop" aria-controls="column-shop">${barLabel('tabShop')}</button>
-      <button type="button" class="tab" data-action="tab" data-id="column-storage" aria-controls="column-storage">${barLabel('tabStorage')}</button>
-      <button type="button" class="tab" data-action="tab" data-id="column-factory" aria-controls="column-factory">${barLabel('tabFactory')}</button>
-      <button type="button" class="tab" data-action="tab" data-id="column-office" aria-controls="column-office">${barLabel('tabOffice')}</button>
+      <button type="button" class="tab" data-action="tab" data-id="column-shop" aria-controls="column-shop">${markedName('tabShop')}</button>
+      <button type="button" class="tab" data-action="tab" data-id="column-storage" aria-controls="column-storage">${markedName('tabStorage')}</button>
+      <button type="button" class="tab" data-action="tab" data-id="column-factory" aria-controls="column-factory">${markedName('tabFactory')}</button>
+      <button type="button" class="tab" data-action="tab" data-id="column-office" aria-controls="column-office">${markedName('tabOffice')}</button>
     </nav>
   </div>
 
