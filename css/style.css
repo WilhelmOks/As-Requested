@@ -341,8 +341,10 @@ button, label, input { touch-action: manipulation; }
   to { transform: none; }
 }
 
-.picker { margin-bottom: 10px; }
+.pickers { margin-bottom: 8px; }
 .picker[hidden] { display: none; }
+/* A line between two kinds, wherever the first of those on show is. */
+.picker:not([hidden]) ~ .picker { padding-top: 8px; border-top: 1px solid var(--line); }
 
 .picker-head {
   display: flex;
@@ -373,7 +375,7 @@ button, label, input { touch-action: manipulation; }
   display: flex;
   align-items: flex-start;
   gap: 6px;
-  padding-bottom: 6px;
+  padding-bottom: 8px;
 }
 
 /* All of a kind's buttons stay on one line: where the card is too narrow for them at their full
@@ -641,11 +643,10 @@ button, label, input { touch-action: manipulation; }
   animation: pop-in .3s ease-out;
 }
 
-/* Its padding stays, pulled up into the card's head, so the warning's background can use it
-   without the row growing. */
-#supplies > .row:first-child { margin-top: calc(-1 * var(--row-pad)); border-top: 0; animation: none; }
-/* The last row's padding is pulled down into the card's own in the same way, so a card of rows
-   ends as close under its last line as any other card does. */
+/* There from the start, so it does not arrive. */
+#supplies > .row:first-child { animation: none; }
+/* The last row's padding is pulled down into the card's own, so a card of rows ends as close under
+   its last line as any other card does. */
 .row:last-child { margin-bottom: calc(-1 * var(--row-pad)); }
 .row-main { flex: 1; min-width: 0; }
 .row-title { font-weight: 700; }
