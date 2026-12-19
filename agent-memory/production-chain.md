@@ -30,6 +30,11 @@ No rule beyond that balances them.
   it off when things pile up. **Lost:** pausing at a fill level.
 - A recipe takes raw supplies in whole amounts; where that makes an extra dearer, what it adds to
   the price goes up with it. **Lost:** fractions of a unit; bigger packs to get rid of them.
+- An extra takes what it would really be made of: plausible comes before balanced. One that earns
+  more never costs less than another, whichever kind either is, and later ones tend to take more
+  different materials, up to a small limit.
+- To balance, change what the raw supplies cost in money. **Lost:** changing what a material or an
+  extra takes for the sake of balance.
 - Raw supplies are reordered by a standing order. **Lost:** buying them only by hand.
 - Making or shipping by hand fills its own gaps as the chain would: missing raw supplies are
   reordered, and shipping first makes the materials it is short of; its button is greyed
