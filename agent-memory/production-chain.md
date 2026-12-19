@@ -28,6 +28,8 @@ No rule beyond that balances them.
 - Every machine is bought with money at a rising price. **Lost:** building machines from parts.
 - Nothing pauses at a fill level: a machine runs while its supplies last, and the player switches
   it off when things pile up. **Lost:** pausing at a fill level.
+- A recipe takes raw supplies in whole amounts; where that makes an extra dearer, what it adds to
+  the price goes up with it. **Lost:** fractions of a unit; bigger packs to get rid of them.
 - Raw supplies are reordered by a standing order. **Lost:** buying them only by hand.
 - Making or shipping by hand fills its own gaps as the chain would: missing raw supplies are
   reordered, and shipping first makes the materials it is short of; its button is greyed
