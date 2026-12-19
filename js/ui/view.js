@@ -124,6 +124,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
 
   const el = {
     taskQuote: byId('task-quote'),
+    plan: byId('plan'),
     nextStep: byId('next-step'),
     versionLabel: byId('version-label'),
     devMode: /** @type {HTMLInputElement} */ (byId('dev-mode')),
@@ -602,7 +603,9 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     }
 
     setText(el.ducksMade, fullCount(state.ducksMade));
-    setText(el.nextStep, tr(nextStep(state).text, state));
+    const step = nextStep(state);
+    el.plan.hidden = !step;
+    if (step) setText(el.nextStep, tr(step.text, state));
     updateRates(report);
     el.newVersion.hidden = !newVersionUp();
 

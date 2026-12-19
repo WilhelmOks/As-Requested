@@ -2,9 +2,7 @@
 
 import { plan } from '../data/plan.js';
 
-/** The first step of the plan whose time it is. @param {import('./state.js').GameState} state */
+/** The first step of the plan whose time it is, or null once there is none left. @param {import('./state.js').GameState} state */
 export function nextStep(state) {
-  const step = plan.find(step => step.when(state));
-  if (!step) throw new Error('The plan has no step for this state: its last must always hold.');
-  return step;
+  return plan.find(step => step.when(state)) ?? null;
 }
