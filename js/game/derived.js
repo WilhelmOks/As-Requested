@@ -507,10 +507,26 @@ export function shipBlocker(state) {
   const met = [];
   for (const need of duckNeeds(state.bench)) {
     met.push(need);
-    const uses = suppliesToMeet(state, met);
-    if (!uses || !canHaveSupplies(state, uses)) return need;
+    if (!canMeet(state, met)) return need;
   }
   return null;
+}
+
+/** Whether some needs can all be met by hand together, from what is on hand, made or reordered. @param {GameState} state @param {Need[]} needs */
+function canMeet(state, needs) {
+  const uses = suppliesToMeet(state, needs);
+  return uses !== null && canHaveSupplies(state, uses);
+}
+
+/**
+ * The supplies and materials the bench duck is held up by: what stops it being made, and whatever
+ * else of its needs could not be met even alone; none when it can be made.
+ * @param {GameState} state
+ */
+export function benchLacks(state) {
+  const blocker = shipBlocker(state);
+  if (!blocker) return new Set();
+  return new Set([blocker, ...duckNeeds(state.bench).filter(need => !canMeet(state, [need]))].map(needed));
 }
 
 /**

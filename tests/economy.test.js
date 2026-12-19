@@ -8,7 +8,7 @@ import {
   switchReorder,
 } from '../js/game/actions.js';
 import {
-  batchPrice, batchesShort, canMakeByHand, demand, duckNeeds, handBatch, duckPrice, hasChoice, isKnown, machineCost, makeCost, materialById,
+  batchPrice, batchesShort, benchLacks, canMakeByHand, demand, duckNeeds, handBatch, duckPrice, hasChoice, isKnown, machineCost, makeCost, materialById,
   materialBatchPrice, materialsInUse, needed, needOnHand, onHand, openRequisitions, optionNeeds, resaleValue, shipBlocker, stat, wearCost, outputRate, shopStock, suppliesInUse, supplyById, unfoundPatterns,
 } from '../js/game/derived.js';
 import { plainStyle } from '../js/game/style.js';
@@ -270,6 +270,39 @@ test('a duck wearing two things made from the same material needs enough of it f
   state.materials[shared] = both;
   assert.ok(shipDuck(state));
   assert.equal(state.materials[shared], 0);
+});
+
+test('the bench duck lacks everything it cannot have, and nothing that the standing orders bring', () => {
+  const state = createState();
+  const hat = items.find(option => styleKinds.find(k => k.id === 'hat').options.includes(option));
+  for (const option of [painted, hat]) {
+    state.patterns.push(option.id);
+    pickStyle(state, styleKinds.find(k => k.options.includes(option)).id, option.id);
+  }
+  const things = option => optionNeeds(option).map(needed);
+  assert.deepEqual(benchLacks(state), new Set([...things(painted), ...things(hat)]), 'with nothing but vinyl on hand');
+  buyFor(state, painted);
+  assert.deepEqual(benchLacks(state), new Set(things(hat)), 'with the paint on hand');
+  buyFor(state, hat);
+  assert.deepEqual(benchLacks(state), new Set());
+
+  state.materials = {};
+  for (const supply of supplies) state.supplies[supply.id] = 0;
+  state.funds = 1e6;
+  state.requisitions.push('workshop', ...requisitions.filter(r => supplies.some(s => s.orderFlag === r.flag)).map(r => r.id));
+  assert.deepEqual(benchLacks(state), new Set(), 'with the standing orders to bring it all');
+});
+
+test('a material there is enough of for one thing the bench duck wears, but not for both, is lacking', () => {
+  const { first, second, shared } = sharingMaterial();
+  const state = createState();
+  for (const option of [first, second]) {
+    state.patterns.push(option.id);
+    pickStyle(state, styleKinds.find(k => k.options.includes(option)).id, option.id);
+    for (const id of Object.keys(option.uses)) state.materials[id] = 100;
+  }
+  state.materials[shared] = Math.max(first.uses[shared], second.uses[shared]);
+  assert.deepEqual(benchLacks(state), new Set([materialById(shared)]));
 });
 
 test('a material is bought a batch at a time, for what the batch costs', () => {

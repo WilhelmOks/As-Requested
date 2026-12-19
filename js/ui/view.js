@@ -15,7 +15,7 @@ import {
   chooseMachineMode, stepPrice, switchReorder,
 } from '../game/actions.js';
 import {
-  batchPrice, boughtRequisitions, canMakeByHand, demand, duckNeeds, duckPrice, effectAt, hasChoice, hasFlag, hasWorkshop, isKnown, isRunning, level,
+  batchPrice, benchLacks, boughtRequisitions, canMakeByHand, demand, duckNeeds, duckPrice, effectAt, hasChoice, hasFlag, hasWorkshop, isKnown, isRunning, level,
   machineMode, openModes,
   machineCost, materialBatchPrice, materialsInUse, needed, needOnHand, onHand, openRequisitions, optionNeeds,
   handBatch, hasPresses, nextStage, pressesIdle, reorders, requisitionCost, requisitionEffects, resaleValue, shipBlocker, shopStock, stageAt, stat,
@@ -245,7 +245,7 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
   };
 
   const shown = {
-    bench: null, shelf: null, supplies: null, machines: /** @type {Record<string, string>} */ ({}),
+    bench: null, costs: /** @type {Record<string, string>} */ ({}), shelf: null, supplies: null, machines: /** @type {Record<string, string>} */ ({}),
     materials: null,
     requisitions: /** @type {Record<string, string>} */ ({}), log: null, flows: null,
   };
@@ -645,7 +645,8 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
       setText(el.shipLabel, tr(text.outOfStock));
       setText(el.shipPrice, tr(text.restock, { item: tr(needed(blocker).name), card: tr('supply' in blocker ? text.suppliesTitle : text.materialsTitle) }));
     }
-    setText(el.benchNote, tr(text.benchNeeds, { list: needList(state, duckNeeds(state.bench)) }));
+    // Only what every duck takes: what it wears is listed where that is chosen.
+    setText(el.benchNote, tr(text.benchNeeds, { list: needList(state, duckNeeds(plainStyle())) }));
   }
 
   function updatePickers() {
@@ -658,16 +659,23 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
       setAttr(button, 'aria-pressed', String(selected));
       setAttr(button, 'title', optionTitle(state, kind, option));
     }
+    const lacks = benchLacks(state);
     for (const kind of styleKinds) {
       const picker = /** @type {HTMLElement | null} */ (el.pickers.querySelector(`[data-picker="${kind.id}"]`));
       const value = el.pickers.querySelector(`[data-picker-value="${kind.id}"]`);
-      if (!picker || !value) throw new Error(`Picker for "${kind.id}" was not built.`);
+      const cost = el.pickers.querySelector(`[data-picker-cost="${kind.id}"]`);
+      if (!picker || !value || !cost) throw new Error(`Picker for "${kind.id}" was not built.`);
       picker.hidden = !hasChoice(state, kind);
       const id = state.bench[kind.id];
       const option = id ? optionById(kind.id, id) : null;
       setText(value, option
-        ? `${tr(option.name)}${option.premium ? ` · +${money(option.premium)}` : ''}`
+        ? `${tr(option.name)}${option.premium ? ` +${money(option.premium)}` : ''}`
         : noneLabel(kind));
+      const costs = costMarkup(state, option, lacks);
+      if (costs !== shown.costs[kind.id]) {
+        shown.costs[kind.id] = costs;
+        cost.innerHTML = costs;
+      }
     }
   }
 
@@ -1238,6 +1246,7 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
   update(null);
   spreadBoard(byId('board'), listening.signal);
   fitToWidth(el.ducksMade, listening.signal);
+  for (const line of el.pickers.querySelectorAll('.picker-cost-line')) fitToWidth(/** @type {HTMLElement} */ (line), listening.signal);
   const cardBar = followCards({ bar: byId('card-bar'), board: byId('board'), topBar: byId('money-bar'), signal: listening.signal });
   return { update, saved, close, openSettings, toast, catchingUp };
 }
@@ -1345,6 +1354,7 @@ function buildPickers(container) {
         <span class="picker-label">${tr(kind.label)}</span>
         <span class="picker-value" data-picker-value="${kind.id}"></span>
       </div>
+      <div class="picker-cost"><span class="picker-cost-line" data-picker-cost="${kind.id}"></span></div>
       <div class="picker-options" role="group" aria-label="${tr(kind.label)}">
         ${kind.optional ? optionButton(kind, null) : ''}
         ${kind.options.map(option => optionButton(kind, option)).join('')}
@@ -1418,6 +1428,25 @@ function optionButton(kind, option) {
  */
 function soloLook(kind, option) {
   return { ...plainStyle(), [kind.id]: option ? option.id : null };
+}
+
+/**
+ * What a duck takes to wear an option, each thing with its picture; for one it is held up by, also
+ * how much there is of it.
+ * @param {GameState} state
+ * @param {import('../data/styles.js').StyleOption | null} option  null for none of its kind
+ * @param {ReturnType<typeof benchLacks>} lacks  what the bench duck is held up by
+ */
+function costMarkup(state, option, lacks) {
+  const needs = option ? optionNeeds(option) : [];
+  if (needs.length === 0) return tr(text.costsNothing);
+  return needs.map(need => {
+    const { name, icon } = needed(need);
+    const amount = { n: need.n, name: tr(name) };
+    return lacks.has(needed(need))
+      ? `<span class="picker-need is-lacking">${iconSvg(icon)}${tr(text.amountHave, { ...amount, have: needOnHand(state, need) })}</span>`
+      : `<span class="picker-need">${iconSvg(icon)}${tr(text.amount, amount)}</span>`;
+  }).join('');
 }
 
 /**

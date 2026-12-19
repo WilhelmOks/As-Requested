@@ -67,6 +67,11 @@ export const text = {
     en: (/** @type {{ list: string }} */ { list }) => `Each duck takes ${list}`,
     de: (/** @type {{ list: string }} */ { list }) => `Jede Ente braucht ${list}`,
   },
+  costsNothing: { en: 'costs nothing', de: 'kostet nichts' },
+  amount: {
+    en: (/** @type {{ n: number, name: string }} */ { n, name }) => `${count(n)} ${name}`,
+    de: (/** @type {{ n: number, name: string }} */ { n, name }) => `${count(n)} ${name}`,
+  },
   amountHave: {
     en: (/** @type {{ n: number, name: string, have: number }} */ { n, name, have }) => `${count(n)} ${name} (${count(have)} on hand)`,
     de: (/** @type {{ n: number, name: string, have: number }} */ { n, name, have }) => `${count(n)} ${name} (${count(have)} da)`,
