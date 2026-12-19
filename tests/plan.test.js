@@ -10,6 +10,7 @@ import { plan } from '../js/data/plan.js';
 import { machines } from '../js/data/machines.js';
 import { styleKinds } from '../js/data/styles.js';
 import { VINYL } from '../js/data/supplies.js';
+import { tuning } from '../js/data/tuning.js';
 import { languages } from '../js/data/languages.js';
 import { language, setLanguage, tr } from '../js/lang.js';
 
@@ -53,30 +54,54 @@ test('a player who only does what the plan says gets from the first duck to a st
   assert.ok(state.styledMade > 0, `stuck at "${steps.at(-1)}"`);
 });
 
-test('a player who has done all the plan explains is told to make more, and after a while nothing', () => {
+/** A player past every step but those about patterns, who has made this many ducks. */
+function beforePatterns(ducksMade) {
   const state = createState();
-  state.ducksMade = 80;
-  state.styledMade = 1;
+  state.ducksMade = ducksMade;
   state.batchesBought[VINYL] = 2;
   state.owned[machines[0].id] = 1;
-  state.patterns = ['red'];
-  assert.equal(nextStep(state)?.id, 'more');
-  while (nextStep(state) && state.ducksMade < 5000) shipDuck(state, true);
-  assert.equal(nextStep(state), null);
+  return state;
+}
+
+/** Makes ducks by hand until the plan says something else, or far longer than it should take. @returns {number} how many */
+function ducksUntilNext(state) {
   const { ducksMade } = state;
+  const step = nextStep(state);
+  while (nextStep(state) === step && state.ducksMade < ducksMade + 1000) {
+    shipDuck(state, true);
+    advance(state, 0.1);
+  }
+  return state.ducksMade - ducksMade;
+}
+
+/** Takes a player to the end of what the plan explains. @returns {number} for how many ducks the last step shows from then on */
+function lastStepLasts(state) {
+  state.patterns = ['red'];
+  assert.equal(nextStep(state)?.id, 'style');
+  state.styledMade = 1;
+  advance(state, 0.1);
+  assert.equal(nextStep(state)?.id, 'more');
+  const n = ducksUntilNext(state);
+  assert.equal(nextStep(state), null, `still there after ${n} ducks`);
   advance(state, 60);
-  assert.ok(state.ducksMade >= ducksMade);
   assert.equal(nextStep(state), null, 'it came back');
+  return n;
+}
+
+test('told to make more once all is explained, a player has it in sight for as long whether that was early or late, and then no more', () => {
+  const [early, late] = [70, 5000].map(ducksMade => lastStepLasts(beforePatterns(ducksMade)));
+  assert.ok(early >= 50, `gone after ${early} ducks`);
+  assert.ok(Math.abs(early - late) <= 1, `${early} early, ${late} late`);
 });
 
-test('a player who knows the way is told nothing', () => {
-  const state = createState();
-  state.ducksMade = 5000;
-  state.styledMade = 10;
-  state.batchesBought[VINYL] = 20;
-  state.owned[machines[0].id] = 3;
-  state.patterns = ['red'];
-  assert.equal(nextStep(state), null);
+test('being told to make more while the next step is not there yet takes nothing from how long it shows at the end', () => {
+  const state = beforePatterns(tuning.shopOpensAfter);
+  state.funds = -1e9; // never the money for research, so that its card takes its time to show
+  advance(state, 0.1);
+  assert.equal(nextStep(state)?.id, 'more');
+  assert.ok(ducksUntilNext(state) >= 20, 'the gap is too short to tell');
+  assert.equal(nextStep(state)?.id, 'research');
+  assert.ok(Math.abs(lastStepLasts(state) - lastStepLasts(beforePatterns(70))) <= 1);
 });
 
 test('every step reads as a whole sentence in every language, with its price and place filled in', () => {
