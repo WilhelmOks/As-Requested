@@ -209,10 +209,6 @@ export const text = {
 
   // Requisitions and log
   requisitionsTitle: { en: 'Upgrades', de: 'Upgrades' },
-  nothingToRequisition: {
-    en: 'No upgrades available yet. Keep producing.',
-    de: 'Noch keine Upgrades verfügbar. Weiter produzieren.',
-  },
   logTitle: { en: 'System log', de: 'Systemprotokoll' },
 
   // Saving

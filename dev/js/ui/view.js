@@ -1132,28 +1132,23 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
     const open = openRequisitions(state);
     const stray = open.find(r => r.card !== 'requisitions' && r.card !== 'research');
     if (stray) throw new Error(`Requisition "${stray.id}" is offered in card "${stray.card}", which the page does not have.`);
-    // The card says it has nothing to offer only while no machine is offered in it either.
-    const machinesHere = visibleMachines(state).some(m => m.card === 'requisitions');
-    drawRequisitions('requisitions', el.requisitions, open.filter(r => r.card === 'requisitions'),
-      machinesHere ? null : tr(text.nothingToRequisition));
-    el.researchReqs.hidden = !drawRequisitions('research', el.researchReqs, open.filter(r => r.card === 'research'), null);
+    el.requisitions.hidden = !drawRequisitions('requisitions', el.requisitions, open.filter(r => r.card === 'requisitions'));
+    el.researchReqs.hidden = !drawRequisitions('research', el.researchReqs, open.filter(r => r.card === 'research'));
   }
 
   /**
    * Draws the open requisitions offered in one card into its list, and says whether there are any.
    * @param {string} card @param {HTMLElement} container
    * @param {import('../data/requisitions.js').Requisition[]} offered
-   * @param {string | null} empty  what the list says while it has none; null leaves it empty
    */
-  function drawRequisitions(card, container, offered, empty) {
+  function drawRequisitions(card, container, offered) {
     // A stage bought redraws the row, for the next stage it offers.
     const key = offered.map(r => `${r.id}:${stagesBought(state, r)}`).join();
     if (key !== shown.requisitions[card]) {
       shown.requisitions[card] = key;
-      container.innerHTML = offered.length || empty === null
-        ? offered.map(r => {
-          const effects = r.stages ? nextStage(state, r)?.effects : r.effects;
-          return `
+      container.innerHTML = offered.map(r => {
+        const effects = r.stages ? nextStage(state, r)?.effects : r.effects;
+        return `
           <li class="req" data-requisition="${r.id}">
             <div class="req-main">
               <div class="req-name">${iconSvg(r.icon)}${tr(r.name)}</div>
@@ -1162,8 +1157,7 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
             </div>
             <button type="button" class="buy" data-action="buy-requisition" data-id="${r.id}">${priceTag(requisitionCost(state, r))}</button>
           </li>`;
-        }).join('')
-        : `<li class="req-empty">${empty}</li>`;
+      }).join('');
     }
     for (const req of offered) {
       const button = container.querySelector(`[data-requisition="${req.id}"] button`);
