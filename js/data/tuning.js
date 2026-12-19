@@ -103,6 +103,13 @@ export const tuning = {
   catchUpWorkSeconds: 0.1,
 
   /**
+   * Hours the factory runs on at most while the player is away, all of it caught up on when they are
+   * back; after that it has stood still. Fewer cost whoever plays once a day more of it; more let a
+   * long absence skip more of the game.
+   */
+  catchUpHours: 8,
+
+  /**
    * Game seconds the player must have been away — the game closed or out of sight — for the log to
    * sum up what was done meanwhile. A shorter absence passes without a line; lower brings one
    * after briefer breaks.

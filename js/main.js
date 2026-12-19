@@ -7,7 +7,7 @@ import { advance } from './game/sim.js';
 import { hasBegun } from './game/derived.js';
 import { clearSave, loadGame, saveGame, UNREADABLE_KEY } from './game/save.js';
 import { addLog } from './game/log.js';
-import { logTimeAway, wentAway } from './game/away.js';
+import { logTimeAway, timeOwed, wentAway } from './game/away.js';
 import { pickLanguage, setLanguage, tr } from './lang.js';
 import { setDevMode } from './dev.js';
 import { storageFor } from './storage.js';
@@ -63,8 +63,10 @@ const unreadable = loaded.problem ? addLog(state, 'save-unreadable', { reason: l
 
 /** Game seconds that have passed and not been run yet; the ticks run them off. */
 let owed = 0;
+/** Whether more time has passed since the player was last here than the factory runs on alone. */
+let stoodStill = false;
 // A clock put back since the save owes nothing.
-if (runsOffline && loaded.asOf !== null) owed = Math.max(0, (Date.now() - loaded.asOf) / 1000);
+if (runsOffline && loaded.asOf !== null) owe(Math.max(0, (Date.now() - loaded.asOf) / 1000));
 
 /**
  * What the game stood at when the player went away — closed it, or put it out of sight — until
@@ -103,17 +105,25 @@ function begin() {
   window.addEventListener('pagehide', save);
 }
 
+/** Takes on time that has passed, to be run off by the ticks. @param {number} seconds */
+function owe(seconds) {
+  const next = timeOwed(owed, seconds);
+  owed = next.owed;
+  stoodStill ||= next.stoodStill;
+}
+
 function tick() {
   const now = performance.now();
   const seconds = (now - last) / 1000;
   last = now;
-  owed += seconds;
+  owe(seconds);
   const until = now + tuning.catchUpWorkSeconds * 1000;
   const report = advance(state, owed, () => performance.now() < until);
   owed -= report.seconds;
-  if (away && owed === 0 && document.visibilityState === 'visible') {
-    logTimeAway(state, away);
+  if (owed === 0 && document.visibilityState === 'visible') {
+    if (away) logTimeAway(state, away, stoodStill);
     away = null;
+    stoodStill = false;
   }
   view.update(report);
   view.catchingUp(owed);
@@ -191,6 +201,8 @@ function chooseToastStay(id) {
 /** Lets go of the time still owed: the game plays on from as far as it has caught up, and the next save is as of now. */
 function stopCatchingUp() {
   owed = 0;
+  // Not run as far as that, the factory did not stop by itself.
+  stoodStill = false;
 }
 
 /** Takes effect the next time the game is opened, which is when time spent away is run. @param {boolean} on */

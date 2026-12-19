@@ -5,6 +5,18 @@ import { tuning } from '../data/tuning.js';
 import { addLog } from './log.js';
 
 /**
+ * Game time owed once more of it has passed: all of it, up to as long as the factory runs on alone.
+ * @param {number} owed  seconds owed so far
+ * @param {number} passed  seconds that have passed since
+ * @returns {{ owed: number, stoodStill: boolean }}  and whether some of it was not taken on, since
+ *   the factory stood still by then
+ */
+export function timeOwed(owed, passed) {
+  const most = tuning.catchUpHours * 60 * 60;
+  return { owed: Math.min(owed + passed, most), stoodStill: owed + passed > most };
+}
+
+/**
  * What the game stood at as the player went away.
  * @typedef {{ time: number, made: number, sold: number, earned: number }} AwayStart
  */
@@ -18,11 +30,12 @@ export function wentAway(state) {
  * Writes the log's line on what was done since the player went away, now that that time has been
  * run; an absence too short to be worth a line passes without one.
  * @param {import('./state.js').GameState} state @param {AwayStart} start
+ * @param {boolean} stoodStill  whether the factory stopped before the player was back
  */
-export function logTimeAway(state, start) {
+export function logTimeAway(state, start, stoodStill) {
   const seconds = state.time - start.time;
   if (seconds < tuning.awaySeconds) return;
-  addLog(state, 'away', {
+  addLog(state, stoodStill ? 'away-stopped' : 'away', {
     seconds,
     made: state.ducksMade - start.made,
     sold: state.ducksSold - start.sold,

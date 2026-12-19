@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 import { createState } from '../js/game/state.js';
 import { advance } from '../js/game/sim.js';
-import { logTimeAway, wentAway } from '../js/game/away.js';
+import { logTimeAway, timeOwed, wentAway } from '../js/game/away.js';
 import { messages } from '../js/data/messages.js';
 import { tuning } from '../js/data/tuning.js';
 import { VINYL } from '../js/data/supplies.js';
@@ -24,7 +24,7 @@ test('back after a long absence, the log sums up what was made, sold and earned 
   const before = { made: state.ducksMade, sold: state.ducksSold, earned: state.totalEarned };
   const away = tuning.awaySeconds * 4;
   advance(state, away);
-  logTimeAway(state, start);
+  logTimeAway(state, start, false);
 
   const line = state.log[0];
   assert.equal(line.id, 'away');
@@ -35,11 +35,32 @@ test('back after a long absence, the log sums up what was made, sold and earned 
   assert.ok(Math.abs(params.earned - (state.totalEarned - before.earned)) < 1e-9);
   assert.ok(params.made > 0 && params.sold > 0 && params.earned > 0, 'the fixture makes and sells nothing to sum up');
 
-  const message = messages.find(m => m.id === 'away');
-  for (const language of ['en', 'de']) {
-    const shown = /** @type {(params: object) => string} */ (message?.text[language])(params);
-    assert.ok(shown.includes(count(params.made)) && shown.includes(count(params.sold)), `the ${language} line leaves out a count`);
+  for (const id of ['away', 'away-stopped']) {
+    const message = messages.find(m => m.id === id);
+    for (const language of ['en', 'de']) {
+      const shown = /** @type {(params: object) => string} */ (message?.text[language])(params);
+      assert.ok(shown.includes(count(params.made)) && shown.includes(count(params.sold)), `the ${language} line "${id}" leaves out a count`);
+    }
   }
+});
+
+test('a night away is caught up on in full, days away only as far as the factory runs alone', () => {
+  const night = 7 * 60 * 60, days = 3 * 24 * 60 * 60;
+  assert.deepEqual(timeOwed(0, night), { owed: night, stoodStill: false });
+
+  const most = timeOwed(0, days);
+  assert.ok(most.owed > night && most.owed < days && most.stoodStill);
+  // Closed again before it has caught up, and away for just as long once more: no more than before.
+  assert.deepEqual(timeOwed(most.owed / 2, days), most);
+});
+
+test('a factory that stopped before the player was back says so in place of the usual line', () => {
+  const state = factory();
+  const start = wentAway(state);
+  advance(state, tuning.awaySeconds * 2);
+  logTimeAway(state, start, true);
+  assert.equal(state.log[0].id, 'away-stopped');
+  assert.ok(state.log.every(entry => entry.id !== 'away'));
 });
 
 test('a short absence passes without a line', () => {
@@ -47,7 +68,7 @@ test('a short absence passes without a line', () => {
   const start = wentAway(state);
   const lines = state.log.length;
   advance(state, tuning.awaySeconds / 2);
-  logTimeAway(state, start);
+  logTimeAway(state, start, false);
   assert.ok(state.log.every(entry => entry.id !== 'away'), 'a brief absence was summed up');
   assert.ok(state.log.length >= lines);
 });
