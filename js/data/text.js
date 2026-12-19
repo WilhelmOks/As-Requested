@@ -57,6 +57,7 @@ export const text = {
     en: (/** @type {{ price: number }} */ { price }) => `sells for ${money(price)}`,
     de: (/** @type {{ price: number }} */ { price }) => `bringt ${money(price)}`,
   },
+  noBuyersYet: { en: 'no buyers yet', de: 'noch ohne Käufer' },
   buyMore: { en: 'buy more under Supplies', de: 'Nachschub gibt es unter Rohstoffe' },
   outOfStock: { en: 'Out of stock', de: 'Nicht vorrätig' },
   restock: {

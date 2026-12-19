@@ -10,7 +10,7 @@ import { styleKinds } from './styles.js';
 import { VINYL } from './supplies.js';
 import { text } from './text.js';
 import { clock, count, wholeMoney } from '../format.js';
-import { stat } from '../game/derived.js';
+import { stat, unsoldDucks } from '../game/derived.js';
 import { tr } from '../lang.js';
 
 /**
@@ -122,8 +122,8 @@ export const messages = [
   {
     id: 'shop-opens',
     text: {
-      en: 'The ducks are piling up in the lab. The evaluation team has set up a small shop so they go somewhere.',
-      de: 'Die Enten stapeln sich im Labor. Das Evaluationsteam hat einen kleinen Laden eingerichtet, damit sie irgendwohin kommen.',
+      en: 'The ducks are piling up in the lab. The evaluation team has set up a small shop. Buyers come on their own and take one duck each.',
+      de: 'Die Enten stapeln sich im Labor. Das Evaluationsteam hat einen kleinen Laden eingerichtet. Käufer kommen von selbst und nehmen je eine Ente mit.',
     },
   },
   {
@@ -246,8 +246,17 @@ export const messages = [
     },
   },
   {
+    // Says what to do about it: a player who puts every sale into more vinyl never gets further.
+    id: 'unsold-pile',
+    when: s => unsoldDucks(s) >= 50,
+    text: {
+      en: 'More ducks are waiting in the shop than buyers are coming. A lower price attracts more buyers. The evaluation team has turned down compulsory purchases.',
+      de: 'Im Laden warten mehr Enten, als Käufer kommen. Ein niedrigerer Preis lockt mehr Käufer an. Eine Kaufpflicht hat das Evaluationsteam abgelehnt.',
+    },
+  },
+  {
     id: 'unsold-thousand',
-    when: s => s.stockPlain + s.stockStyled.length >= 1000,
+    when: s => unsoldDucks(s) >= 1000,
     text: {
       en: 'A thousand unsold ducks in the shop. They stare out at the street. Passers-by cross to the other side. It does not help them.',
       de: 'Tausend unverkaufte Enten im Laden. Sie starren auf die Straße. Passanten wechseln die Straßenseite. Es hilft ihnen nichts.',

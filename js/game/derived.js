@@ -171,6 +171,11 @@ export function batchPrice(state, supply) {
   return stat(state, supply.priceStat);
 }
 
+/** How many ducks wait in the shop for a buyer. @param {GameState} state */
+export function unsoldDucks(state) {
+  return state.stockPlain + state.stockStyled.length;
+}
+
 /**
  * Whether the test cannot go on by itself: no vinyl for another duck, no duck in the shop whose
  * sale would pay for more, and not the money for a batch either.
@@ -178,7 +183,7 @@ export function batchPrice(state, supply) {
  */
 export function isStuck(state) {
   return state.supplies[VINYL] < tuning.vinylPerDuck
-    && state.stockPlain === 0 && state.stockStyled.length === 0
+    && unsoldDucks(state) === 0
     && state.funds < batchPrice(state, supplyById(VINYL));
 }
 
