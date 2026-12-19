@@ -316,8 +316,15 @@ button, label, input { touch-action: manipulation; }
   text-transform: uppercase;
 }
 /* In a card's heading it stands beside the name, no higher than the line, so that its coming and
-   going shifts nothing. */
-.is-new .fold-name > .new-mark { display: inline-block; margin-left: 6px; animation: new-mark .5s ease-out; }
+   going shifts nothing. Both stand on the same line of text, and its letters are the smaller, so
+   it is raised to the middle of the name's. */
+.is-new .fold-name > .new-mark {
+  display: inline-block;
+  position: relative;
+  top: -1px;
+  margin-left: 6px;
+  animation: new-mark .5s ease-out;
+}
 
 .console .fold:hover { color: var(--console-ink); }
 .chevron {
