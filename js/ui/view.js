@@ -32,7 +32,7 @@ import { pageMarkup } from './page.js';
 import { flowRows, netOf } from './flows.js';
 import { cadenceMeter } from './cadence.js';
 import { chooseOneOpen, foldOrOpen } from './folding.js';
-import { toastChoiceFrom, toastChoices } from './toasts.js';
+import { toastChoiceFrom, toastChoices, toastSeconds, toastStayFrom, toastStays } from './toasts.js';
 import { takeBooked } from '../game/ledger.js';
 import { followCards } from './card-bar.js';
 import { fitToWidth } from './fit.js';
@@ -107,14 +107,17 @@ const hintActions = ['reorder-hint', 'status-hint'];
  * @param {GameState} state
  * @param {{ reset: () => void, chooseLanguage: (id: string) => void, chooseDevMode: (on: boolean) => void,
  *   chooseFolding: (folding: Folding) => void, chooseToasts: (id: string) => void,
- *   chooseOffline: (on: boolean) => void, stopCatchingUp: () => void }} hooks
+ *   chooseToastStay: (id: string) => void, chooseOffline: (on: boolean) => void,
+ *   stopCatchingUp: () => void }} hooks
  * @param {Folding} folding  which cards start folded, kept by the caller across views
  * @param {import('./toasts.js').ToastChoice} toastChoice  which log lines come up as toasts, kept
  *   by the caller too
+ * @param {import('./toasts.js').ToastStay} toastStay  how long a toast stays up, kept by the caller
+ *   too
  * @param {boolean} runsOffline  whether the factory runs on while the game is closed, kept by the
  *   caller too
  */
-export function createView(state, hooks, folding, toastChoice, runsOffline) {
+export function createView(state, hooks, folding, toastChoice, toastStay, runsOffline) {
   document.body.innerHTML = pageMarkup;
   fillStaticText();
 
@@ -168,6 +171,7 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
     toasts: byId('toasts'),
     flows: byId('flows'),
     toastChoices: byId('toast-choices'),
+    toastStays: byId('toast-stays'),
     saveStatus: byId('save-status'),
     saveProblem: byId('save-problem'),
     newVersion: byId('new-version'),
@@ -411,7 +415,10 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
       case 'toasts':
         toastChoice = toastChoiceFrom(/** @type {HTMLInputElement} */ (target).value);
         hooks.chooseToasts(toastChoice.id);
-        drawToastChoices();
+        break;
+      case 'toast-stay':
+        toastStay = toastStayFrom(/** @type {HTMLInputElement} */ (target).value);
+        hooks.chooseToastStay(toastStay.id);
         break;
       case 'done':
         openDone(/** @type {string} */ (id));
@@ -467,10 +474,6 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
     folding = next;
     hooks.chooseFolding(next);
     drawFolding();
-  }
-
-  function drawToastChoices() {
-    for (const input of el.toastChoices.querySelectorAll('input')) input.checked = input.value === toastChoice.id;
   }
 
   function drawFolding() {
@@ -1223,10 +1226,14 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
         <span><span class="toast-tab">${logTab} › </span>${tr(text.logTitle)}</span>
         <button type="button" class="toast-close" data-action="toast" aria-label="${tr(text.close)}">×</button>
       </div>`;
-    item.append(tr(message.text, entry.params));
-    item.style.setProperty('--life', `${tuning.toastSeconds}s`);
+    const line = tr(message.text, entry.params);
+    item.append(line);
     el.toasts.append(item);
-    window.setTimeout(() => item.remove(), tuning.toastSeconds * 1000);
+    const seconds = toastSeconds(toastStay, line);
+    if (!Number.isFinite(seconds)) return; // up until its × is tapped
+    item.classList.add('is-passing');
+    item.style.setProperty('--life', `${seconds}s`);
+    window.setTimeout(() => item.remove(), seconds * 1000);
   }
 
   /** @param {string | null} problem  why saving failed, or null when it worked */
@@ -1287,15 +1294,11 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
     listening.abort();
   }
 
-  el.toastChoices.innerHTML = toastChoices.map(choice => `
-    <label class="toggle">
-      <input type="radio" name="toasts" value="${choice.id}" data-action="toasts">
-      <span>${tr(choice.label)}</span>
-    </label>`).join('');
+  el.toastChoices.innerHTML = choiceButtons('toasts', toastChoices, toastChoice);
+  el.toastStays.innerHTML = choiceButtons('toast-stay', toastStays, toastStay);
 
   showDevMode();
   drawFolding();
-  drawToastChoices();
   el.offline.checked = runsOffline;
   drawTabs();
   update(null);
@@ -1304,6 +1307,21 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
   for (const line of el.pickers.querySelectorAll('.picker-cost-line')) fitToWidth(/** @type {HTMLElement} */ (line), listening.signal);
   const cardBar = followCards({ bar: byId('card-bar'), board: byId('board'), topBar: byId('money-bar'), signal: listening.signal });
   return { update, saved, close, openSettings, toast, catchingUp };
+}
+
+/**
+ * A setting's choices as radio buttons, as markup; each calls the action with its own id as the value.
+ * @template {{ id: string, label: import('../lang.js').Localized }} Choice
+ * @param {string} action
+ * @param {Choice[]} choices
+ * @param {Choice} chosen
+ */
+function choiceButtons(action, choices, chosen) {
+  return choices.map(choice => `
+    <label class="toggle">
+      <input type="radio" name="${action}" value="${choice.id}" data-action="${action}"${choice === chosen ? ' checked' : ''}>
+      <span>${tr(choice.label)}</span>
+    </label>`).join('');
 }
 
 /** Money moved per second with its sign, as markup; a dash where it shows as none. @param {number} amount */

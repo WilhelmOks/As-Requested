@@ -1009,8 +1009,8 @@ button, label, input { touch-action: manipulation; }
   cursor: pointer;
 }
 
-/* Lines the log writes on its own float over the foot of the screen for a while, newest lowest;
-   only the × closes one at once. Everywhere else a tap goes through to what lies beneath, so a
+/* Lines the log writes on its own float over the foot of the screen, newest lowest; only the ×
+   closes one at once. Everywhere else a tap goes through to what lies beneath, so a
    button being pressed again and again goes on working when one comes up over it. Floating, their
    coming and going moves nothing. */
 .toasts {
@@ -1035,9 +1035,13 @@ button, label, input { touch-action: manipulation; }
   color: var(--console-ink);
   font: 12.5px/1.5 var(--mono);
   text-align: left;
-  /* Its life is set by the script that takes it away again; it comes in and fades out over the
-     first and last small parts of it. */
-  animation: toast-life var(--life) linear forwards;
+  animation: toast-in .3s ease-out;
+}
+/* One that goes by itself fades at the end of its life, which is set by the script that takes it
+   away again. */
+.toast.is-passing {
+  --fade: .8s;
+  animation: toast-in .3s ease-out, toast-out var(--fade) linear calc(var(--life) - var(--fade)) forwards;
 }
 
 .toast-head {
@@ -1063,12 +1067,8 @@ button, label, input { touch-action: manipulation; }
   pointer-events: auto;
 }
 
-@keyframes toast-life {
-  0% { opacity: 0; transform: translateY(8px); }
-  4% { opacity: 1; transform: none; }
-  90% { opacity: 1; }
-  100% { opacity: 0; }
-}
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes toast-out { to { opacity: 0; } }
 .new-version button {
   padding: 6px 14px;
   border: 0;
@@ -1249,6 +1249,7 @@ button, label, input { touch-action: manipulation; }
 
 .languages { display: flex; gap: 4px; }
 .toast-choices { display: grid; gap: 8px; }
+.toast-choices + p { margin-top: 16px; }
 
 .language {
   padding: 6px 14px;

@@ -7,7 +7,7 @@ import { requisitions } from '../js/data/requisitions.js';
 import { createState } from '../js/game/state.js';
 import { tick } from '../js/game/sim.js';
 import { buyMachine, buyRequisition, research } from '../js/game/actions.js';
-import { toastChoiceFrom, toastChoices } from '../js/ui/toasts.js';
+import { toastChoiceFrom, toastChoices, toastSeconds, toastStayFrom, toastStays } from '../js/ui/toasts.js';
 
 /** @param {string} id */
 const message = id => {
@@ -56,4 +56,22 @@ test('a choice the game does not know comes to showing all, as a new player star
   assert.equal(toastChoiceFrom(null).id, 'all');
   assert.equal(toastChoiceFrom('loud').id, 'all');
   assert.equal(new Set(toastChoices.map(c => c.id)).size, toastChoices.length);
+});
+
+test('a long line stays up longer than a short one, and longer by the one choice than by the other', () => {
+  const short = 'Ten ducks.';
+  const long = short.repeat(10);
+  const [shorter, longer] = ['shorter', 'longer'].map(toastStayFrom);
+  for (const stay of [shorter, longer]) assert.ok(toastSeconds(stay, long) > toastSeconds(stay, short));
+  for (const line of [short, long]) assert.ok(toastSeconds(longer, line) > toastSeconds(shorter, line));
+});
+
+test('toasts a player closes themselves never go on their own, not even an empty one', () => {
+  assert.equal(toastSeconds(toastStayFrom('until-closed'), ''), Infinity);
+});
+
+test('toasts stay for the longer time until the player chooses otherwise', () => {
+  assert.equal(toastStayFrom(null).id, 'longer');
+  assert.equal(toastStayFrom('forever').id, 'longer');
+  assert.equal(new Set(toastStays.map(s => s.id)).size, toastStays.length);
 });
