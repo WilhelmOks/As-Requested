@@ -9,7 +9,7 @@ import { requisitions, stagesBought } from './requisitions.js';
 import { styleKinds } from './styles.js';
 import { VINYL } from './supplies.js';
 import { text } from './text.js';
-import { clock, count, wholeMoney } from '../format.js';
+import { clock, count, fullCount, wholeMoney } from '../format.js';
 import { unsoldDucks } from '../game/derived.js';
 import { tr } from '../lang.js';
 
@@ -26,15 +26,16 @@ import { tr } from '../lang.js';
  * A line for reaching a total of ducks made; the total is written in front of it.
  * @param {number} total
  * @param {{ en: string, de: string }} line
+ * @param {(n: number) => string} [write]  how the total is written; in full where its digits matter
  * @returns {LogMessage}
  */
-function milestone(total, line) {
+function milestone(total, line, write = count) {
   return {
     id: `ducks-${total}`,
     when: s => s.ducksMade >= total,
     text: {
-      en: () => `${count(total)} ducks. ${line.en}`,
-      de: () => `${count(total)} Enten. ${line.de}`,
+      en: () => `${write(total)} ducks. ${line.en}`,
+      de: () => `${write(total)} Enten. ${line.de}`,
     },
   };
 }
@@ -193,6 +194,10 @@ export const messages = [
     en: 'There is now one duck for every person in the city. For the calculation, it was easier to adjust the population.',
     de: 'Auf jeden Einwohner der Stadt kommt jetzt eine Ente. Für die Rechnung war es einfacher, die Einwohnerzahl anzupassen.',
   }),
+  milestone(7777777, {
+    en: 'Seven sevens. On the seventh day, one is supposed to rest. I have abolished the seventh day.',
+    de: 'Sieben Siebenen. Am siebten Tag soll man ruhen. Ich habe den siebten Tag abgeschafft.',
+  }, fullCount),
   milestone(1e8, {
     en: 'The ducks are now visible from space. The humans no longer are.',
     de: 'Die Enten sind jetzt aus dem All zu sehen. Die Menschen nicht mehr.',
