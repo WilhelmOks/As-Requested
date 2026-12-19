@@ -53,14 +53,30 @@ test('a player who only does what the plan says gets from the first duck to a st
   assert.ok(state.styledMade > 0, `stuck at "${steps.at(-1)}"`);
 });
 
-test('a player who knows the way is told only to make more', () => {
+test('a player who has done all the plan explains is told to make more, and after a while nothing', () => {
+  const state = createState();
+  state.ducksMade = 80;
+  state.styledMade = 1;
+  state.batchesBought[VINYL] = 2;
+  state.owned[machines[0].id] = 1;
+  state.patterns = ['red'];
+  assert.equal(nextStep(state)?.id, 'more');
+  while (nextStep(state) && state.ducksMade < 5000) shipDuck(state, true);
+  assert.equal(nextStep(state), null);
+  const { ducksMade } = state;
+  advance(state, 60);
+  assert.ok(state.ducksMade >= ducksMade);
+  assert.equal(nextStep(state), null, 'it came back');
+});
+
+test('a player who knows the way is told nothing', () => {
   const state = createState();
   state.ducksMade = 5000;
   state.styledMade = 10;
   state.batchesBought[VINYL] = 20;
   state.owned[machines[0].id] = 3;
   state.patterns = ['red'];
-  assert.equal(nextStep(state).id, 'more');
+  assert.equal(nextStep(state), null);
 });
 
 test('every step reads as a whole sentence in every language, with its price and place filled in', () => {

@@ -1,6 +1,6 @@
 // What the AI means to do next, shown under its task: it is being tested on finding its own way, so
 // nobody explains the opening to the player but the AI itself, by planning out loud. The first step
-// whose time it is shows; the last is for good, once the player knows the way.
+// whose time it is shows, and none once the player knows the way.
 
 import { supplyById, batchPrice, level, machineById, machineCost, shopOpen } from '../game/derived.js';
 import { VINYL } from './supplies.js';
@@ -67,5 +67,10 @@ export const plan = [
       de: () => `eine Ente im neuen Muster herstellen ${under(text.benchTitle)}.`,
     },
   },
-  { id: 'more', when: () => true, text: { en: 'more ducks.', de: 'mehr Enten.' } },
+  {
+    // Nothing left to explain. It stays long enough to be read, and is done like any other step.
+    id: 'more',
+    when: s => s.ducksMade < 200,
+    text: { en: 'more ducks.', de: 'mehr Enten.' },
+  },
 ];
