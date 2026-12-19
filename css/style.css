@@ -301,6 +301,24 @@ button, label, input { touch-action: manipulation; }
   cursor: pointer;
 }
 .fold:hover { color: var(--ink); }
+
+/* The word on what something new waits behind: a card, or something to buy, make or research. */
+.new-mark {
+  display: none;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: var(--duck);
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+/* In a card's heading it stands beside the name, no higher than the line, so that its coming and
+   going shifts nothing. */
+.is-new .fold-name > .new-mark { display: inline-block; margin-left: 6px; animation: new-mark .5s ease-out; }
+
 .console .fold:hover { color: var(--console-ink); }
 .chevron {
   flex: none;
@@ -1383,25 +1401,10 @@ button, label, input { touch-action: manipulation; }
   }
   .tab[aria-current="true"] { color: var(--duck); box-shadow: inset 0 -3px 0 var(--duck); }
   .tab.is-arriving { animation: tab-arrive .6s ease-out; }
-  /* On a tab or a card's button behind which something new waits: a card, or something to buy, make
-     or research. It sits above the name, in its corner, so its coming and going shifts nothing. */
-  .new-mark {
-    display: none;
-    position: absolute;
-    top: 2px;
-    right: 4px;
-    padding: 1px 5px;
-    border-radius: 999px;
-    background: var(--duck);
-    color: var(--ink);
-    font-size: 10px;
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: .04em;
-    text-transform: uppercase;
-  }
-  .card-jump .new-mark { top: -3px; right: 0; }
-  .is-new > .new-mark { display: block; animation: new-mark .5s ease-out; }
+  /* On a tab or a card's button it sits above the name, in its corner, so its coming and going
+     shifts nothing. */
+  .is-new > .new-mark { display: block; position: absolute; top: 2px; right: 4px; animation: new-mark .5s ease-out; }
+  .card-jump.is-new > .new-mark { top: -3px; right: 0; }
 
   .toast-tab { display: inline; }
 
