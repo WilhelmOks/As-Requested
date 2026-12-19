@@ -67,7 +67,7 @@ export const pageMarkup = `
       <div class="brand">
         <h1 class="brand-mark">As Requested</h1>
         <p class="brand-task"><span class="brand-task-id" data-text="taskId"></span> <span id="task-quote"></span></p>
-        <p class="brand-plan" id="plan"><span class="brand-plan-words"><span class="brand-plan-label" data-text="nextStep"></span> <span id="next-step"></span></span></p>
+        <p class="brand-plan" id="plan"><span class="brand-plan-label" data-text="nextStep"></span> <span id="next-step"></span></p>
       </div>
       <div class="tally" aria-live="off">
         <span class="tally-number" id="ducks-made">0</span>

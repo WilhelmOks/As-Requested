@@ -36,6 +36,7 @@ import { toastChoiceFrom, toastChoices, toastSeconds, toastStayFrom, toastStays 
 import { takeBooked } from '../game/ledger.js';
 import { followCards } from './card-bar.js';
 import { fitToWidth } from './fit.js';
+import { leave } from './leave.js';
 import { percentAt, stepOf } from './price-slider.js';
 import { spreadBoard } from './spread.js';
 import { stretchMeter } from './stretch.js';
@@ -604,11 +605,11 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
 
     setText(el.ducksMade, fullCount(state.ducksMade));
     const step = nextStep(state);
-    // The last one's words stay in it while it goes.
-    el.plan.classList.toggle('is-over', !step);
     if (step) {
       el.plan.hidden = false;
       setText(el.nextStep, tr(step.text, state));
+    } else {
+      leave(el.plan);
     }
     updateRates(report);
     el.newVersion.hidden = !newVersionUp();
