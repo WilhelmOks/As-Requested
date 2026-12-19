@@ -147,36 +147,41 @@ test('a duck dressed in a step is still on the shelf when the step ends, however
   assert.ok(dressed > 0 && sold > dressed, 'the fixture has buyers enough to take every duck as soon as it may');
 });
 
-test('a styling machine set to take turns puts on of each kind what it put on longest ago, however much there is of it', () => {
+test('a styling machine set to take turns gives every choice a like share, however much there is of it, and pairs them every way', () => {
   const state = workshop();
   for (let i = 0; i < 40; i++) buyMachine(state, styler.id, true); // several ducks a step, so turns within one count too
-  const hats = wornOf('hat').slice(0, 3);
-  hats.forEach((hat, i) => {
-    state.patterns.push(hat.id);
-    for (const [id, n] of Object.entries(hat.uses)) state.materials[id] = (state.materials[id] ?? 0) + 1000 * n * (i + 1);
-  });
-  state.stockPlain = 60;
+  const found = styleKinds.map(kind => wornOf(kind.id).slice(0, 3));
+  found.forEach(options => options.forEach((option, i) => {
+    state.patterns.push(option.id);
+    putOnHand(state, option, 1000 * (i + 1));
+  }));
+  state.stockPlain = 900;
   assert.ok(machineRate(state, styler) * tuning.tickSeconds > 1 / 2, 'the fixture dresses too few ducks a step');
-  advance(state, 60);
-  const worn = state.stockStyled.map(duck => duck.style.hat);
-  assert.equal(worn.length, 60);
-  worn.forEach((id, i) => assert.equal(id, hats[i % hats.length].id, `duck ${i + 1} broke the turns`));
+  advance(state, 900);
+  const worn = state.stockStyled.map(duck => duck.style);
+  assert.equal(worn.length, 900);
+  for (const option of found.flat()) {
+    const share = worn.filter(style => Object.values(style).includes(option.id)).length / worn.length;
+    assert.ok(share > 0.25 && share < 0.42, `${option.id} was put on ${Math.round(share * 100)} % of the ducks`);
+  }
+  const looks = new Set(worn.map(style => JSON.stringify(style)));
+  assert.equal(looks.size, found.reduce((ways, options) => ways * options.length, 1), 'some choices never met on a duck');
 });
 
-test('a pattern out of materials loses its turn, and is next once there are some again', () => {
+test('a pattern out of materials loses its turn, and gets one again once there are some', () => {
   const state = createState();
   const [first, second] = wornOf('colour');
   state.patterns.push(first.id, second.id);
-  state.stockPlain = 10;
-  const dress = () => {
+  state.stockPlain = 50;
+  const dress = (/** @type {number} */ times) => Array.from({ length: times }, () => {
     const style = dressByMachine(state, 'turns');
     dressDuck(state, style);
     return style.colour;
-  };
-  putOnHand(state, second, 10);
-  assert.deepEqual([dress(), dress()], [second.id, second.id], 'waited for a colour there was nothing to mix from');
-  putOnHand(state, first, 10);
-  assert.deepEqual([dress(), dress(), dress()], [first.id, second.id, first.id]);
+  });
+  putOnHand(state, second, 50);
+  assert.deepEqual(new Set(dress(10)), new Set([second.id]), 'waited for a colour there was nothing to mix from');
+  putOnHand(state, first, 40);
+  assert.deepEqual(new Set(dress(40)), new Set([first.id, second.id]));
 });
 
 test('a styling machine set to the most lucrative puts on of each kind what adds most of what it has materials for; never plain while there is any', () => {

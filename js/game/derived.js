@@ -384,7 +384,7 @@ export function nextMaterial(state, machine) {
 export function toWear(state, kind, mode, stock) {
   const there = kind.options.filter(option => isKnown(state, option) && canWear(state, option, stock));
   if (mode === 'best') return mostLucrative(there);
-  if (mode === 'turns') return wornLongestAgo(state, there);
+  if (mode === 'turns') return drawnInTurn(state, there);
   throw new Error(`No machine that dresses ducks has a mode "${mode}".`);
 }
 
@@ -401,14 +401,16 @@ function canWear(state, option, stock) {
 }
 
 /**
- * Of some options, the one the styling machines put on a duck longest ago, one never put on before
- * any, and of those the one listed first; null of none.
+ * One of some options, drawn at random, the likelier the longer ago the styling machines put it on a
+ * duck, one never put on likeliest; null of none. Taken strictly in turn, the kinds would go round in
+ * step, and the same hat would meet the same colour every time.
  * @param {GameState} state @param {import('../data/styles.js').StyleOption[]} options
  */
-function wornLongestAgo(state, options) {
+function drawnInTurn(state, options) {
   const turn = (/** @type {import('../data/styles.js').StyleOption} */ option) => state.lastWorn.indexOf(option.id);
-  return options.reduce((/** @type {import('../data/styles.js').StyleOption | null} */ next, option) => (
-    next === null || turn(option) < turn(next) ? option : next), null);
+  const longestAgoFirst = [...options].sort((a, b) => turn(a) - turn(b));
+  // The lower of two draws lands near the front more often than near the back.
+  return longestAgoFirst[Math.floor(Math.min(Math.random(), Math.random()) * options.length)] ?? null;
 }
 
 /**
