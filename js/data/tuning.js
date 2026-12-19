@@ -96,11 +96,11 @@ export const tuning = {
   tickSeconds: 0.1,
 
   /**
-   * Game seconds one tick runs at most. Time owed for longer, such as hours spent away, is run off
-   * a slice per tick, so the page keeps answering while it catches up: larger catches up sooner
-   * and leaves the page less time between slices.
+   * Seconds one tick may spend on running time off. What is owed beyond that, such as hours spent
+   * away, waits for the next tick, so the page keeps answering while it catches up. Shorter than a
+   * tick, the rest of the tick is wasted; much longer, and a click has to wait for it.
    */
-  catchUpSeconds: 600,
+  catchUpWorkSeconds: 0.1,
 
   /**
    * Game seconds the player must have been away — the game closed or out of sight — for the log to
