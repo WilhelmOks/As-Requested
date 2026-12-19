@@ -20,8 +20,7 @@ to load modules from `file://`, so serve the folder over HTTP:
 python -m http.server 8000
 ```
 
-then open <http://localhost:8000>. GitHub Pages serves the repository root as-is (the
-`.nojekyll` file stops Pages from running Jekyll over it).
+then open <http://localhost:8000>.
 
 Every commit counts the build number in `js/data/version.js` up, through the hook in `.githooks/`.
 The same hook notes in `tests/saved-ids.json` every name a save can hold that the game has gained,
@@ -32,6 +31,26 @@ once in each clone (a test fails until it is):
 ```
 git config core.hooksPath .githooks
 ```
+
+## Putting it up
+
+`main` is the released game, `dev` the version in development. Pages can serve only one branch of a
+repository, so a third one, `pages`, holds both: `main` at its root and `dev` in the folder `dev/`.
+
+- the released game: <https://wilhelmoks.github.io/As-Requested/>
+- the version in development: <https://wilhelmoks.github.io/As-Requested/dev/>, with saves of its own
+
+After committing to either, put them up with
+
+```
+node tools/publish.mjs
+```
+
+which makes `pages` anew and pushes all three branches. Pushing `main` or `dev` by itself puts
+nothing up, and `pages` is never edited by hand. To release, merge `dev` into `main` and run the same.
+
+In the repository's settings, Pages is set to deploy from the branch `pages`, folder `/ (root)`. It
+serves the files as they are (the `.nojekyll` file stops it from running Jekyll over them).
 
 ## Tests
 
