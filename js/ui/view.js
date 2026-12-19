@@ -36,6 +36,7 @@ import { toastChoiceFrom, toastChoices, toastSeconds, toastStayFrom, toastStays 
 import { takeBooked } from '../game/ledger.js';
 import { followCards } from './card-bar.js';
 import { fitToWidth } from './fit.js';
+import { leave } from './leave.js';
 import { percentAt, stepOf } from './price-slider.js';
 import { spreadBoard } from './spread.js';
 import { stretchMeter } from './stretch.js';
@@ -124,6 +125,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
 
   const el = {
     taskQuote: byId('task-quote'),
+    plan: byId('plan'),
     nextStep: byId('next-step'),
     versionLabel: byId('version-label'),
     devMode: /** @type {HTMLInputElement} */ (byId('dev-mode')),
@@ -602,7 +604,13 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     }
 
     setText(el.ducksMade, fullCount(state.ducksMade));
-    setText(el.nextStep, tr(nextStep(state).text, state));
+    const step = nextStep(state);
+    if (step) {
+      el.plan.hidden = false;
+      setText(el.nextStep, tr(step.text, state));
+    } else {
+      leave(el.plan);
+    }
     updateRates(report);
     el.newVersion.hidden = !newVersionUp();
 
@@ -1311,6 +1319,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   drawFolding();
   el.offline.checked = runsOffline;
   drawTabs();
+  // Where the plan was over before the page was built, there is nothing to be seen going.
+  el.plan.hidden = nextStep(state) === null;
   update(null);
   spreadBoard(byId('board'), listening.signal);
   fitToWidth(el.ducksMade, listening.signal);
