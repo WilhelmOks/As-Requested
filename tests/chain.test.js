@@ -107,6 +107,31 @@ test('a material used up as fast as it is made does not keep its machine from th
   assert.ok(Math.abs(runs[a.id] - runs[b.id]) <= 1, `runs ${JSON.stringify(runs)}: not made in turn`);
 });
 
+test('an extra that takes several of a material is crafted even while another uses up the rest of its family as fast as it is made', () => {
+  const items = styleKinds.flatMap(kind => kind.options).filter(option => option.uses);
+  const familyOf = (/** @type {string} */ id) => materials.find(m => m.id === id)?.family;
+  let pairs = 0;
+  for (const option of items) {
+    for (const [id, n] of Object.entries(option.uses)) {
+      const maker = makerOf(/** @type {string} */ (familyOf(id)));
+      const rivals = items.filter(rival => Object.keys(rival.uses).some(other => familyOf(other) === familyOf(id))
+        && !Object.keys(rival.uses).some(other => Object.hasOwn(option.uses, other)));
+      for (const rival of n > 1 ? rivals : []) {
+        pairs++;
+        const state = workshopWith([option.id, rival.id]);
+        for (const supply of Object.keys(state.supplies)) state.supplies[supply] = 1e6;
+        for (const material of materials.filter(m => m.family !== familyOf(id))) state.materials[material.id] = 1e6;
+        state.stockPlain = 1e6;
+        // Far more styling robots than one material machine can keep busy.
+        state.owned = { [maker.id]: 1, stylist: 20 };
+        advance(state, 300);
+        for (const worn of [option, rival]) assert.ok(state.lastWorn.includes(worn.id), `${option.id} beside ${rival.id}: ${worn.id} was never put on a duck`);
+      }
+    }
+  }
+  assert.ok(pairs > 0, 'no extra takes several of a material beside another of its family');
+});
+
 test('a material machine makes a run by its recipe, not the batch made by hand', () => {
   const differing = materials.filter(m => m.batchSize !== m.made.makes && patternsFrom(m.id).length > 0);
   assert.ok(differing.length > 0, 'every material makes by hand what a machine run makes');
@@ -114,6 +139,8 @@ test('a material machine makes a run by its recipe, not the batch made by hand',
     const maker = makerOf(material.family);
     const state = workshopWith([patternsFrom(material.id)[0].id]);
     for (const id of Object.keys(state.supplies)) state.supplies[id] = 10000;
+    // Plenty of whatever else the pattern takes, so that this is what the machine makes.
+    for (const other of materials.filter(m => m !== material)) state.materials[other.id] = 1000;
     state.owned[maker.id] = 1;
     const report = advance(state, 1.5 / machineRate(state, maker));
     assert.equal(report.runs[maker.id].done, 1, `${maker.id} did not make exactly one run`);

@@ -361,13 +361,17 @@ function scarcest(candidates, have, madeAt) {
 
 /**
  * What a material machine makes next: the scarcest of what its family's found patterns need and it
- * could make now.
+ * could make now. A material is as scarce as the number of ducks there is enough of it for, going by
+ * the pattern that takes the most of it, so that one needed several at a time is made until there
+ * are that many, however fast the others are used up.
  * @param {GameState} state @param {import('../data/machines.js').Machine} machine
  */
 export function nextMaterial(state, machine) {
   if (machine.output?.job !== 'make') throw new Error(`Machine "${machine.id}" makes no materials.`);
   const candidates = neededInFamily(state, machine.output.family).filter(material => canRun(state, material));
-  return scarcest(candidates, material => onHand(state, material), material => state.madeAt[material.id]);
+  const found = foundOptions(state);
+  const taken = (/** @type {import('../data/materials.js').Material} */ material) => Math.max(...found.map(option => option.uses?.[material.id] ?? 0));
+  return scarcest(candidates, material => Math.floor(onHand(state, material) / taken(material)), material => state.madeAt[material.id]);
 }
 
 /**

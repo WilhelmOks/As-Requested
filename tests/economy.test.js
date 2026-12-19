@@ -416,6 +416,20 @@ test('in the order research finds them, each extra of a kind earns more and cost
   }
 });
 
+test('a hat or an accessory that earns more than another of either kind never costs less than it', () => {
+  const state = createState();
+  const byPremium = [...items].sort((a, b) => a.premium - b.premium);
+  for (let i = 1; i < byPremium.length; i++) {
+    const [before, next] = [byPremium[i - 1], byPremium[i]];
+    assert.ok(wearCost(state, next) >= wearCost(state, before),
+      `${next.id} adds ${next.premium} and costs ${wearCost(state, next)}, ${before.id} adds ${before.premium} and costs ${wearCost(state, before)}`);
+  }
+});
+
+test('no hat or accessory takes more than three different materials', () => {
+  for (const option of items) assert.ok(Object.keys(option.uses).length <= 3, option.id);
+});
+
 test('the workshop makes materials from raw supplies, for less than buying them', () => {
   const state = createState();
   for (const material of materials) {
