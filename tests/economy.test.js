@@ -627,6 +627,7 @@ test('a raw supply that goes into both the paint of a duck and a material made f
     state.supplies[shared] -= 1;
     const short = { ...state.supplies };
     assert.equal(shipDuck(state), false, `${pair}: made with too little ${shared}`);
+    assert.deepEqual(benchLacks(state), new Set([needed(shipBlocker(state))]), `${pair}: the workbench does not say what is short, though each is there alone`);
     assert.deepEqual([state.supplies, state.materials], [short, {}], `${pair}: something was used up on the way`);
 
     Object.assign(state.supplies, enough);
