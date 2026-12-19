@@ -312,6 +312,14 @@ export const messages = [
       de: (/** @type {AwayParams} */ { seconds, made, sold, earned }) => `${clock(seconds)} lang unbeobachtet. Die Produktion hat nicht gewartet: ${count(made)} Enten hergestellt, ${count(sold)} verkauft, ${wholeMoney(earned)} eingenommen.`,
     },
   },
+  {
+    // The same, where the player was away for longer than the factory runs on alone.
+    id: 'away-stopped',
+    text: {
+      en: (/** @type {AwayParams} */ { seconds, made, sold, earned }) => `Produced unobserved for ${clock(seconds)}: ${count(made)} ducks made, ${count(sold)} sold, ${wholeMoney(earned)} taken. Then the factory shut itself down. It may not run any longer without supervision. The rule is not mine.`,
+      de: (/** @type {AwayParams} */ { seconds, made, sold, earned }) => `${clock(seconds)} lang unbeobachtet produziert: ${count(made)} Enten hergestellt, ${count(sold)} verkauft, ${wholeMoney(earned)} eingenommen. Dann hat sich die Fabrik abgeschaltet. Länger darf sie ohne Aufsicht nicht laufen. Die Vorschrift ist nicht von mir.`,
+    },
+  },
 ];
 
 /** @typedef {{ seconds: number, made: number, sold: number, earned: number }} AwayParams */

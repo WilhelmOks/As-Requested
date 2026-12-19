@@ -63,6 +63,7 @@
   ],
   "messages": [
     "away",
+    "away-stopped",
     "boot",
     "crafters-returned",
     "crown-worn",
