@@ -17,6 +17,7 @@ export const text = {
     en: (/** @type {{ s: string }} */ { s }) => `“${s}”`,
     de: (/** @type {{ s: string }} */ { s }) => `„${s}“`,
   },
+  nextStep: { en: 'Next step:', de: 'Nächster Schritt:' },
   tallyLabel: { en: 'ducks produced', de: 'Enten produziert' },
 
   // Briefing, before a new test begins
@@ -29,8 +30,8 @@ export const text = {
     de: 'Ein Evaluationsteam will herausfinden, ob du einen Auftrag selbstständig erledigen kannst. Für den Test hat es dir im Labor eine Werkbank und einen Vorrat Vinyl eingerichtet.',
   },
   briefingStart: {
-    en: 'At first, every duck is made by hand at your workbench. What you sell brings in money for whatever makes more ducks possible.',
-    de: 'Anfangs entsteht jede Ente von Hand an deiner Werkbank. Was du verkaufst, bringt Geld für alles, was mehr Enten möglich macht.',
+    en: 'At first, every duck is made by hand at your workbench. What you sell brings in money for whatever makes more ducks possible. There are no wrong ways, only slow ones.',
+    de: 'Anfangs entsteht jede Ente von Hand an deiner Werkbank. Was du verkaufst, bringt Geld für alles, was mehr Enten möglich macht. Falsche Wege gibt es nicht, nur langsame.',
   },
   briefingProtocol: { en: 'Your task is written in the test protocol:', de: 'Deine Aufgabe steht im Testprotokoll:' },
   briefingNothingElse: { en: 'Nothing else is written there.', de: 'Mehr steht dort nicht.' },
@@ -52,11 +53,20 @@ export const text = {
 
   // Workbench
   benchTitle: { en: 'Workbench', de: 'Werkbank' },
-  shipDuck: { en: 'Ship duck', de: 'Ente ausliefern' },
+  makeDuck: { en: 'Make duck', de: 'Ente herstellen' },
   sellsFor: {
     en: (/** @type {{ price: number }} */ { price }) => `sells for ${money(price)}`,
     de: (/** @type {{ price: number }} */ { price }) => `bringt ${money(price)}`,
   },
+  inLab: {
+    en: (/** @type {{ n: number }} */ { n }) => (n === 0 ? 'No ducks in the lab yet' : `${count(n)} ${n === 1 ? 'duck' : 'ducks'} in the lab`),
+    de: (/** @type {{ n: number }} */ { n }) => (n === 0 ? 'Noch keine Enten im Labor' : `${count(n)} ${n === 1 ? 'Ente' : 'Enten'} im Labor`),
+  },
+  inShop: {
+    en: (/** @type {{ n: number }} */ { n }) => (n === 0 ? 'No ducks waiting in the shop' : `${count(n)} ${n === 1 ? 'duck is' : 'ducks are'} waiting in the shop for buyers`),
+    de: (/** @type {{ n: number }} */ { n }) => (n === 0 ? 'Keine Enten im Laden' : `${count(n)} ${n === 1 ? 'Ente wartet' : 'Enten warten'} im Laden auf Käufer`),
+  },
+  noBuyersYet: { en: 'no buyers yet', de: 'noch ohne Käufer' },
   buyMore: { en: 'buy more under Supplies', de: 'Nachschub gibt es unter Rohstoffe' },
   outOfStock: { en: 'Out of stock', de: 'Nicht vorrätig' },
   restock: {
@@ -199,10 +209,6 @@ export const text = {
 
   // Requisitions and log
   requisitionsTitle: { en: 'Upgrades', de: 'Upgrades' },
-  nothingToRequisition: {
-    en: 'No upgrades available yet. Keep producing.',
-    de: 'Noch keine Upgrades verfügbar. Weiter produzieren.',
-  },
   logTitle: { en: 'System log', de: 'Systemprotokoll' },
 
   // Saving
@@ -232,6 +238,7 @@ export const text = {
   // Settings
   settings: { en: 'Settings', de: 'Einstellungen' },
   tabs: { en: 'Sections', de: 'Bereiche' },
+  newMark: { en: 'new', de: 'neu' },
   cardBar: { en: 'Cards', de: 'Kacheln' },
   tabShop: { en: 'Shop', de: 'Laden' },
   tabStorage: { en: 'Storage', de: 'Lager' },
@@ -260,8 +267,8 @@ export const text = {
   },
   toastsTitle: { en: 'Pop-ups', de: 'Einblendungen' },
   toastsText: {
-    en: 'Which lines of the system log also pop up for a while. A tap closes one at once.',
-    de: 'Welche Zeilen des Systemprotokolls zusätzlich eine Weile eingeblendet werden. Antippen schließt sie sofort.',
+    en: 'Which lines of the system log also pop up for a while. The × closes one at once.',
+    de: 'Welche Zeilen des Systemprotokolls zusätzlich eine Weile eingeblendet werden. Das × schließt sie sofort.',
   },
   toastsAll: { en: 'All', de: 'Alle' },
   toastsUnprompted: { en: 'All but replies to a purchase', de: 'Alle außer Antworten auf einen Kauf' },

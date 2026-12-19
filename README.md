@@ -63,7 +63,7 @@ Uses Node's built-in test runner on the game logic and the duck drawing, neither
 ## Layout
 
 - `js/data/` — content and tuning: styles and their 3D models, supplies, machines, requisitions, log lines,
-  numbers, and the page's own text. Every piece of player text is an `{ en, de }` pair; a test fails if one
+  the AI's plan for its next step, numbers, and the page's own text. Every piece of player text is an `{ en, de }` pair; a test fails if one
   is missing a language.
 - `js/game/` — the rules: state, time passing, player actions, saving. No DOM.
 - `js/ui/` — the page and the duck drawing.

@@ -15,6 +15,13 @@ const sign = path => `<svg class="sign" viewBox="-6 -6 12 12" aria-hidden="true"
 const MINUS = sign('M-5 0H5');
 const PLUS = sign('M-5 0H5M0 -5V5');
 
+/**
+ * What a button of a phone's two bars at the foot holds: its name, and the word that marks it while
+ * something new waits behind it.
+ * @param {string} name  the text.js entry of its name
+ */
+const barLabel = name => `<span data-text="${name}"></span><span class="new-mark" data-text="newMark"></span>`;
+
 /** Points down while its card is open, and sideways while it is folded. */
 const CHEVRON = `<svg class="chevron" viewBox="-6 -6 12 12" aria-hidden="true"><path d="M-4 -2L0 2L4 -2"/></svg>`;
 
@@ -58,6 +65,7 @@ export const pageMarkup = `
       <div class="brand">
         <h1 class="brand-mark">As Requested</h1>
         <p class="brand-task"><span class="brand-task-id" data-text="taskId"></span> <span id="task-quote"></span></p>
+        <p class="brand-plan"><span class="brand-plan-label" data-text="nextStep"></span> <span id="next-step"></span></p>
       </div>
       <div class="tally" aria-live="off">
         <span class="tally-number" id="ducks-made">0</span>
@@ -129,6 +137,7 @@ export const pageMarkup = `
           <span class="ship-label" id="ship-label"></span>
           <span class="ship-price" id="ship-price"></span>
         </button>
+        <p class="bench-note" id="bench-stock"></p>
         <p class="bench-note" id="bench-note"></p>
       </section>
 
@@ -156,7 +165,7 @@ export const pageMarkup = `
 
       <section class="card requisitions" data-card="requisitions" aria-labelledby="requisitions-title">
         ${head('requisitions')}
-        <ul class="req-list" id="requisitions"></ul>
+        <ul class="req-list" id="requisitions" hidden></ul>
         <ul class="req-list list-after" id="requisition-machines" hidden></ul>
         <button type="button" class="done-open" id="requisitions-done" data-action="done" data-id="requisitions" data-text="requisitionedSoFar" hidden></button>
       </section>
@@ -171,13 +180,13 @@ export const pageMarkup = `
   <div class="dock">
     <nav class="card-bar" id="card-bar" data-label="cardBar">
       ${Object.entries(cardTitles).map(([card, title]) =>
-        `<button type="button" class="card-jump" data-action="jump" data-id="${card}" data-text="${title}" hidden></button>`).join('')}
+        `<button type="button" class="card-jump" data-action="jump" data-id="${card}" hidden>${barLabel(title)}</button>`).join('')}
     </nav>
     <nav class="tabs" id="tabs" data-label="tabs">
-      <button type="button" class="tab" data-action="tab" data-id="column-shop" aria-controls="column-shop" data-text="tabShop"></button>
-      <button type="button" class="tab" data-action="tab" data-id="column-storage" aria-controls="column-storage" data-text="tabStorage"></button>
-      <button type="button" class="tab" data-action="tab" data-id="column-factory" aria-controls="column-factory" data-text="tabFactory"></button>
-      <button type="button" class="tab" data-action="tab" data-id="column-office" aria-controls="column-office" data-text="tabOffice"></button>
+      <button type="button" class="tab" data-action="tab" data-id="column-shop" aria-controls="column-shop">${barLabel('tabShop')}</button>
+      <button type="button" class="tab" data-action="tab" data-id="column-storage" aria-controls="column-storage">${barLabel('tabStorage')}</button>
+      <button type="button" class="tab" data-action="tab" data-id="column-factory" aria-controls="column-factory">${barLabel('tabFactory')}</button>
+      <button type="button" class="tab" data-action="tab" data-id="column-office" aria-controls="column-office">${barLabel('tabOffice')}</button>
     </nav>
   </div>
 

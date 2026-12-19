@@ -122,6 +122,14 @@ button, label, input { touch-action: manipulation; }
   vertical-align: 2px;
 }
 
+/* What the AI means to do next. */
+.brand-plan {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: #D4D6DC;
+}
+.brand-plan-label { font-weight: 700; color: var(--duck); }
+
 /* The brand takes the room the count leaves it, wrapping as far as its words let it before the
    count has to give way. */
 .brand { flex: 1 1 0; }
@@ -834,7 +842,6 @@ button, label, input { touch-action: manipulation; }
 .req-name { font-weight: 700; }
 .req-text { font-size: 13px; color: var(--ink-2); }
 .req-effect { margin-top: 2px; font-size: 12.5px; font-weight: 600; color: var(--good); }
-.req-empty { padding: 4px 0; font-size: 13px; color: var(--muted); }
 /* A list under another box or list in the same card, apart from it; with nothing shown above it,
    it starts at the top. */
 .req:not([hidden]) ~ .list-after, .req-list:not([hidden]) ~ .list-after { margin-top: 8px; }
@@ -858,7 +865,7 @@ button, label, input { touch-action: manipulation; }
 
 /* What a thing reached step by step, in the list of what has been done, under its name. */
 .done-steps { margin: 2px 0; padding-left: 1.6em; font-size: 13px; color: var(--ink-2); }
-.list-after[hidden], .research-box[hidden] { display: none; }
+.req-list[hidden], .research-box[hidden] { display: none; }
 
 /* ---------- System log ---------- */
 
@@ -978,7 +985,9 @@ button, label, input { touch-action: manipulation; }
 }
 
 /* Lines the log writes on its own float over the foot of the screen for a while, newest lowest;
-   a tap closes one at once. Floating, their coming and going moves nothing. */
+   only the × closes one at once. Everywhere else a tap goes through to what lies beneath, so a
+   button being pressed again and again goes on working when one comes up over it. Floating, their
+   coming and going moves nothing. */
 .toasts {
   position: fixed;
   right: calc(16px + env(safe-area-inset-right));
@@ -1001,11 +1010,32 @@ button, label, input { touch-action: manipulation; }
   color: var(--console-ink);
   font: 12.5px/1.5 var(--mono);
   text-align: left;
-  cursor: pointer;
-  pointer-events: auto;
   /* Its life is set by the script that takes it away again; it comes in and fades out over the
      first and last small parts of it. */
   animation: toast-life var(--life) linear forwards;
+}
+
+.toast-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 2px;
+  color: var(--console-time);
+}
+.toast-tab { display: none; }
+/* Its space around the sign is there to be hit, and takes up no room of the toast's own. */
+.toast-close {
+  flex: none;
+  margin: -10px -14px -8px 0;
+  padding: 8px 14px;
+  border: 0;
+  background: none;
+  color: var(--console-ink);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
 }
 
 @keyframes toast-life {
@@ -1317,6 +1347,7 @@ button, label, input { touch-action: manipulation; }
   }
   .card-bar::-webkit-scrollbar { display: none; }
   .card-jump {
+    position: relative;
     flex: 1 0 auto;
     padding: 6px 10px;
     border: 0;
@@ -1338,6 +1369,7 @@ button, label, input { touch-action: manipulation; }
     background: var(--masthead);
   }
   .tab {
+    position: relative;
     height: var(--tabs-height);
     padding: 0 6px;
     border: 0;
@@ -1350,19 +1382,40 @@ button, label, input { touch-action: manipulation; }
     cursor: pointer;
   }
   .tab[aria-current="true"] { color: var(--duck); box-shadow: inset 0 -3px 0 var(--duck); }
-  /* A tab offering something not seen yet: a card, or something to buy, make or research. */
-  .tab.is-new::after {
-    content: '';
-    display: inline-block;
-    width: 6px;
-    height: 6px;
-    margin: 1px 0 0 5px;
-    vertical-align: top;
-    border-radius: 50%;
+  .tab.is-arriving { animation: tab-arrive .6s ease-out; }
+  /* On a tab or a card's button behind which something new waits: a card, or something to buy, make
+     or research. It sits above the name, in its corner, so its coming and going shifts nothing. */
+  .new-mark {
+    display: none;
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    padding: 1px 5px;
+    border-radius: 999px;
     background: var(--duck);
+    color: var(--ink);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: .04em;
+    text-transform: uppercase;
   }
+  .card-jump .new-mark { top: -3px; right: 0; }
+  .is-new > .new-mark { display: block; animation: new-mark .5s ease-out; }
 
-  .masthead-inner { flex-direction: column; align-items: flex-start; }
+  .toast-tab { display: inline; }
+
+  .masthead-inner { flex-direction: column; align-items: flex-start; gap: 10px; padding-bottom: 14px; }
+  .brand-mark { margin-bottom: 8px; }
+  /* Below the settings button it runs out to that button's right edge, as the count does, and keeps
+     room for its longest step, so that the next one moves nothing. */
+  .brand-plan {
+    min-height: calc(2 * 1.4em);
+    margin-right: calc(-1 * var(--room-for-settings));
+    font-size: 13px;
+  }
+  /* Low enough that the button beneath the duck is in sight without scrolling. */
+  .bench-stage { height: 140px; }
   /* Under the brand, below the settings button, the count runs out to the button's right edge. */
   .tally {
     align-self: flex-end;
@@ -1372,6 +1425,18 @@ button, label, input { touch-action: manipulation; }
   .board { grid-template-columns: 1fr; padding: 0 calc(14px + env(safe-area-inset-right)) 0 calc(14px + env(safe-area-inset-left)); gap: 10px; }
   .column { gap: 10px; }
   .footer { padding: 0 calc(14px + env(safe-area-inset-right)) 0 calc(14px + env(safe-area-inset-left)); }
+}
+
+@keyframes tab-arrive {
+  from { transform: translateY(100%); }
+  60% { transform: translateY(-8px); }
+  to { transform: none; }
+}
+
+@keyframes new-mark {
+  from { transform: scale(0); }
+  60% { transform: scale(1.4); }
+  to { transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
