@@ -5,10 +5,10 @@ import { machines } from '../data/machines.js';
 import { messages } from '../data/messages.js';
 import { styleKinds } from '../data/styles.js';
 import { VINYL } from '../data/supplies.js';
-import { buySupply, runMaterial } from './actions.js';
+import { buySupply, reorderNeeds, runMaterial } from './actions.js';
 import {
-  demand, duckPrice, isStuck, machineMode, machineRate, mayMake, nextMaterial, nothingLeftToUnlock, reorders, runYield,
-  shopOpen, supplyById, toWear, wearUses,
+  demand, duckPrice, isStuck, machineMode, machineRate, nextMaterial, nothingLeftToUnlock, reorders, runYield,
+  shopOpen, supplyById, takeFrom, toWear, wearNeeds,
 } from './derived.js';
 import { showCards } from './cards.js';
 import { isPlain, plainStyle } from './style.js';
@@ -38,9 +38,9 @@ import { book } from './ledger.js';
  */
 
 /**
- * What a machine can run short of: vinyl to mould, raw supplies to make materials from or anything
- * switched on to make, plain ducks to dress, or paint and materials to dress them in.
- * @typedef {'vinyl' | 'supplies' | 'chosen' | 'ducks' | 'materials'} Shortage
+ * What a machine can run short of: vinyl to mould, raw supplies to make materials from, plain ducks
+ * to dress, or the raw supplies and materials to dress them in.
+ * @typedef {'vinyl' | 'supplies' | 'ducks' | 'materials'} Shortage
  */
 
 /**
@@ -127,7 +127,7 @@ const jobs = {
   make(state, machine, due) {
     for (let done = 0; done < due; done++) {
       const material = nextMaterial(state, machine);
-      if (!material) return { done, short: mayMake(state, machine).length > 0 ? 'supplies' : 'chosen' };
+      if (!material) return { done, short: 'supplies' };
       if (!runMaterial(state, machine, material.id)) throw new Error(`Machine "${machine.id}" chose "${material.id}" but could not make it.`);
     }
     return { done: due, short: null };
@@ -137,6 +137,7 @@ const jobs = {
       if (state.stockPlain === 0) return { done, short: 'ducks' };
       const style = dressByMachine(state, machineMode(state, machine).id);
       if (isPlain(style)) return { done, short: 'materials' };
+      reorderNeeds(state, wearNeeds(style), 'a duck being dressed');
       dressDuck(state, style);
     }
     return { done: due, short: null };
@@ -183,7 +184,7 @@ export function dressByMachine(state, mode) {
     const pick = toWear(state, kind, mode, left);
     if (!pick) continue;
     style[kind.id] = pick.id;
-    for (const [id, n] of Object.entries(wearUses(pick) ?? {})) left[id] -= n;
+    for (const [id, n] of Object.entries(pick.uses ?? {})) takeFrom(left, id, n);
   }
   return style;
 }

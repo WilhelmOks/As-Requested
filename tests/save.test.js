@@ -119,23 +119,61 @@ test('a save from before a field existed loads with that field at its default', 
   assert.equal(loadGame(storage).state.styledMade, 0);
 });
 
-test('a save from when paint was crafted into coats keeps every coat: its tins and the coats in the storeroom become paint on hand', () => {
+test('a save from when paint was crafted into coats keeps what every coat was worth, its tins and the coats in the storeroom alike', () => {
   const storage = memoryStorage();
-  const [red, blue] = styleKinds.find(kind => kind.id === 'colour').options.filter(option => option.paint);
   const hat = styleKinds.find(kind => kind.id === 'hat').options.find(option => option.uses);
   const old = {
     ...createState(),
-    patterns: [red.id, blue.id, hat.id],
-    materials: { [red.paint]: 2 },
-    storeroom: { [red.id]: 3, [blue.id]: 4, [hat.id]: 1 },
-    craftedAt: { [red.id]: 5, [hat.id]: 6 },
+    patterns: ['red', 'blue', hat.id],
+    materials: { 'red-paint': 2 },
+    storeroom: { red: 3, blue: 4, [hat.id]: 1 },
+    craftedAt: { red: 5, [hat.id]: 6 },
   };
   storage.setItem(SAVE_KEY, JSON.stringify({ format: 1, state: old }));
   const loaded = loadGame(storage).state;
-  const crafted = 5; // coats a tin made
-  assert.equal(loaded.materials[red.paint], 2 * crafted + 3);
-  assert.equal(loaded.materials[blue.paint], 4);
-  for (const [id, n] of Object.entries(hat.uses)) assert.equal(loaded.materials[id], n, `${id} for the hat in the storeroom`);
+  const red = 2 * 5 + 3; // a tin made five coats
+  assert.ok(Math.abs(loaded.supplies.metal - red * 0.4) < 1e-9, `${loaded.supplies.metal} metal for ${red} coats of red`);
+  for (const id of ['copper', 'sand', 'limestone']) assert.ok(Math.abs(loaded.supplies[id] - 4 * 0.2) < 1e-9, `${id} for the coats of blue`);
+  assert.deepEqual(loaded.materials, hat.uses, 'the materials for the hat in the storeroom, and no paint');
+});
+
+test('a save from when paint was kept gets back what it was mixed from, and its paint mixers are paid back', () => {
+  const storage = memoryStorage();
+  const old = {
+    ...createState(),
+    funds: 10,
+    supplies: { ...createState().supplies, metal: 7 },
+    materials: { 'red-paint': 10, 'gold-paint': 5, card: 2 },
+    madeAt: { 'red-paint': 4, card: 3 },
+    makeOff: ['gold-paint'],
+    owned: { stylist: 2, mixer: 3 },
+    progress: { mixer: 0.5, stylist: 0.25 },
+    switchedOff: ['mixer'],
+    machineModes: { mixer: 'on', stylist: 'best' },
+    requisitions: ['workshop', 'market-research'],
+  };
+  storage.setItem(SAVE_KEY, JSON.stringify({ format: 4, state: old }));
+  const { state: loaded, problem } = loadGame(storage);
+  assert.equal(problem, null);
+  assert.equal(loaded.supplies.metal, 7 + 10 * 0.4 + 5 * 0.4);
+  assert.equal(loaded.supplies.copper, 5 * 1.2);
+  assert.deepEqual([loaded.materials, loaded.madeAt], [{ card: 2 }, { card: 3 }]);
+  const paid = 40 + 48 + 58; // what the three cost, each a fifth more than the one before, in whole dollars
+  assert.equal(loaded.funds, 10 + paid);
+  assert.deepEqual([loaded.owned, loaded.progress, loaded.switchedOff, loaded.machineModes],
+    [{ stylist: 2 }, { stylist: 0.25 }, [], { stylist: 'best' }]);
+  assert.deepEqual(loaded.log.map(line => [line.id, line.params]), [['mixers-returned', { n: 3, refund: paid }]]);
+
+  // Once only: the same game saved and loaded again is as it was.
+  saveGame(loaded, storage, 0);
+  assert.deepEqual(loadGame(storage).state, loaded);
+});
+
+test('a save with neither paint nor a paint mixer is told nothing of either', () => {
+  const storage = memoryStorage();
+  storage.setItem(SAVE_KEY, JSON.stringify({ format: 4, state: { ...createState(), materials: { 'red-paint': 0, card: 1 }, funds: 7 } }));
+  const loaded = loadGame(storage).state;
+  assert.deepEqual([loaded.funds, loaded.log, loaded.materials], [7, [], { card: 1 }]);
 });
 
 test('a game saved before cards waited to show keeps them all in sight, with no shop opening in its log', () => {

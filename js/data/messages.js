@@ -288,6 +288,14 @@ export const messages = [
     },
   },
   {
+    // Written once into a game saved when paint was mixed by a machine of its own, as it is loaded.
+    id: 'mixers-returned',
+    text: {
+      en: (/** @type {{ n: number, refund: number }} */ { n, refund }) => `Styling robots now mix their own paint from raw supplies. The paint in stock has been separated into those again. Chemistry objected.${n ? ` Paint mixers returned: ${count(n)}. Refunded: ${wholeMoney(refund)}.` : ''}`,
+      de: (/** @type {{ n: number, refund: number }} */ { n, refund }) => `Stylingroboter mischen ihre Farbe jetzt selbst aus Rohstoffen. Die Farbe im Lager wurde wieder in diese zerlegt. Die Chemie hatte Einwände.${n ? ` Zurückgegebene Farbmischer: ${count(n)}. Erstattet: ${wholeMoney(refund)}.` : ''}`,
+    },
+  },
+  {
     // What the factory did while the player was away, written once that time has been run.
     id: 'away',
     text: {

@@ -9,8 +9,10 @@
 //                each find would pay for the next ever sooner.
 // uses         — hats and accessories: the materials (see materials.js) one of it is crafted from,
 //                amounts by id. It is crafted onto the duck that wears it, and never kept.
-// paint        — colours: the paint (see materials.js) a duck of it is coated with, one coat a
-//                duck. The plain options have neither, and take nothing.
+// paint        — colours: the raw supplies (see supplies.js) the paint for one duck is mixed from,
+//                amounts by id, the way real pigments are made: reds and yellows from iron, blues
+//                and greens from copper, white from lime. It is mixed for the duck it goes on, and
+//                never kept. The plain options have neither, and take nothing.
 //
 // A model is built from solids (see ui/solid.js) in the duck's own space: +x where the beak
 // points, +y the duck's left, +z up. Everything is placed against the duck, which the renderer
@@ -44,7 +46,7 @@ import { add, cross, dir, dot, length, scale, sub, turn, unit } from '../vec3.js
  * @property {number} premium
  * @property {number} researchCost
  * @property {Record<string, number>} [uses]  hats and accessories: the materials one is crafted from, amounts by id
- * @property {string} [paint]  colour options: the material a duck of it is coated with
+ * @property {Record<string, number>} [paint]  colour options: the raw supplies the paint for one duck is mixed from, amounts by id
  * @property {string} [body]   colour options: the vinyl's colour
  * @property {string} [shade]  colour options: its deeper tone, for the side in shadow
  * @property {(duck: DuckAnchor) => Solid[]} [model]  hats and accessories: their solids
@@ -73,12 +75,12 @@ const WHITE = { base: '#FFFFFF', light: '#FFFFFF', dark: '#B4B8C6' };
 /** @type {StyleOption[]} */
 const colours = [
   { id: 'yellow', name: { en: 'Classic yellow', de: 'Klassisch gelb' }, premium: 0, researchCost: 0, body: '#FFD23F', shade: '#F2B705' },
-  { id: 'red', name: { en: 'Cherry red', de: 'Kirschrot' }, premium: 1.5, researchCost: 20, paint: 'red-paint', body: '#FF6B6B', shade: '#E04848' },
-  { id: 'blue', name: { en: 'Sky blue', de: 'Himmelblau' }, premium: 3.5, researchCost: 70, paint: 'blue-paint', body: '#5DB8FF', shade: '#2F93E6' },
-  { id: 'mint', name: { en: 'Mint', de: 'Mintgrün' }, premium: 8, researchCost: 100, paint: 'mint-paint', body: '#62D9A6', shade: '#2FB67F' },
-  { id: 'lavender', name: { en: 'Lavender', de: 'Lavendel' }, premium: 18, researchCost: 750, paint: 'lavender-paint', body: '#B9A0FF', shade: '#9275F2' },
-  { id: 'midnight', name: { en: 'Midnight', de: 'Mitternachtsblau' }, premium: 42, researchCost: 2600, paint: 'midnight-paint', body: '#41466A', shade: '#2B2F4D' },
-  { id: 'gold', name: { en: 'Solid gold', de: 'Massives Gold' }, premium: 96, researchCost: 13000, paint: 'gold-paint', body: '#E6B23C', shade: '#B5821F' },
+  { id: 'red', name: { en: 'Cherry red', de: 'Kirschrot' }, premium: 1.5, researchCost: 20, paint: { metal: 0.4 }, body: '#FF6B6B', shade: '#E04848' },
+  { id: 'blue', name: { en: 'Sky blue', de: 'Himmelblau' }, premium: 3.5, researchCost: 70, paint: { copper: 0.2, sand: 0.2, limestone: 0.2 }, body: '#5DB8FF', shade: '#2F93E6' },
+  { id: 'mint', name: { en: 'Mint', de: 'Mintgrün' }, premium: 8, researchCost: 100, paint: { copper: 0.2, limestone: 0.6 }, body: '#62D9A6', shade: '#2FB67F' },
+  { id: 'lavender', name: { en: 'Lavender', de: 'Lavendel' }, premium: 18, researchCost: 750, paint: { metal: 0.2, copper: 0.2, limestone: 0.6 }, body: '#B9A0FF', shade: '#9275F2' },
+  { id: 'midnight', name: { en: 'Midnight', de: 'Mitternachtsblau' }, premium: 42, researchCost: 2600, paint: { metal: 0.6, copper: 0.4 }, body: '#41466A', shade: '#2B2F4D' },
+  { id: 'gold', name: { en: 'Solid gold', de: 'Massives Gold' }, premium: 96, researchCost: 13000, paint: { copper: 1.2, metal: 0.4 }, body: '#E6B23C', shade: '#B5821F' },
 ];
 
 /** @type {StyleOption[]} */

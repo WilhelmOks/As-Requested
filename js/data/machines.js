@@ -3,7 +3,7 @@
 // offered: with the machines, or, for one that improves rather than works, with research or the
 // upgrades, by the rule in requisitions.js.
 
-import { duckColour, duckShape, tube } from './icon-parts.js';
+import { duckColour, duckShape } from './icon-parts.js';
 
 /**
  * What the next level of a machine costs: `money` for the first, `growth` times more for each
@@ -13,20 +13,13 @@ import { duckColour, duckShape, tube } from './icon-parts.js';
 
 /**
  * A machine's job: each level does it as many times per second as `stat` holds. One that moulds
- * makes a plain duck from vinyl; one that dresses takes a plain duck from the shop, paints it and
- * crafts it a hat and an accessory from the materials on hand; one that makes turns raw supplies
- * into a material of its `family`, and with a `materialSwitch` the player can switch each of those
- * off for it. A `yieldStat` multiplies what a run gets out of what it uses: a press moulds a duck
- * from that many times less vinyl, a machine that makes turns out that many times what the recipe
- * makes.
+ * makes a plain duck from vinyl; one that dresses takes a plain duck from the shop, mixes its paint
+ * from raw supplies and crafts it a hat and an accessory from the materials on hand; one that makes
+ * turns raw supplies into a material of its `family`. A `yieldStat` multiplies what a run gets out
+ * of what it uses: a press moulds a duck from that many times less vinyl, a machine that makes turns
+ * out that many times what the recipe makes.
  * @typedef {{ stat: string, job: 'mould' | 'dress', yieldStat?: string }
- *   | { stat: string, job: 'make', family: string, yieldStat?: string, materialSwitch?: MaterialSwitch }} MachineOutput
- */
-
-/**
- * A switch on each material a machine makes, for whether it makes it.
- * @typedef {object} MaterialSwitch
- * @property {import('../lang.js').Localized} hint  what the switch does, shown as its tooltip
+ *   | { stat: string, job: 'make', family: string, yieldStat?: string }} MachineOutput
  */
 
 /**
@@ -131,8 +124,8 @@ export const machines = [
     icon: robot(`<path d="M7.5 17.5 L12 19.6 L7.5 21.7 Z" fill="#9275F2"/><path d="M16.5 17.5 L12 19.6 L16.5 21.7 Z" fill="#9275F2"/>
       <circle cx="12" cy="19.6" r="1.2" fill="#B9A0FF"/>`),
     text: {
-      en: 'Takes plain ducks from the shop, paints them, and crafts them hats and accessories from materials.',
-      de: 'Nimmt einfache Enten aus dem Laden, bemalt sie und bastelt ihnen Hüte und Accessoires aus Materialien.',
+      en: 'Takes plain ducks from the shop, paints them with paint mixed from raw supplies, and crafts them hats and accessories from materials.',
+      de: 'Nimmt einfache Enten aus dem Laden, bemalt sie mit Farbe aus Rohstoffen und bastelt ihnen Hüte und Accessoires aus Materialien.',
     },
     cost: { money: 50, growth: 1.2 },
     card: 'machines',
@@ -142,27 +135,6 @@ export const machines = [
       { id: 'turns', name: { en: 'In turn', de: 'Abwechselnd' } },
       { id: 'best', name: { en: 'Most lucrative', de: 'Lukrativst' }, flag: 'bestStyle' },
     ],
-  },
-  {
-    id: 'mixer',
-    name: { en: 'Paint mixer', de: 'Farbmischer' },
-    icon: `<path d="M5 9 L6.5 20 Q6.7 21 8 21 H16 Q17.3 21 17.5 20 L19 9 Z" fill="#C9D3DE"/>
-      <ellipse cx="12" cy="9" rx="7" ry="2.3" fill="${duckColour('red')}"/>
-      <path d="M8 9.3 Q10.5 7.6 13 9 Q15 10.2 16.5 8.6" stroke="${duckColour('blue')}" stroke-width="1.3"/>
-      <path d="M14 9 L19 2.5"/>`,
-    text: { en: 'Mixes paint from raw supplies, the scarcest first.', de: 'Mischt Farben aus Rohstoffen, das Knappste zuerst.' },
-    cost: { money: 40, growth: 1.2 },
-    card: 'machines',
-    reveal: s => s.requisitions.includes('workshop'),
-    output: {
-      stat: 'mixingRate', job: 'make', family: 'paint',
-      materialSwitch: {
-        hint: {
-          en: 'The paint mixers make this paint by themselves.',
-          de: 'Die Farbmischer stellen diese Farbe von selbst her.',
-        },
-      },
-    },
   },
   {
     id: 'mill',

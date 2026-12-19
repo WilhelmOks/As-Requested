@@ -58,7 +58,6 @@ export const fields = {
   switchedOff: ['machines'],
   machineModes: ['machines', 'modes'],
   reorderOff: ['supplies'],
-  makeOff: ['materials'],
   owned: ['machines'],
   requisitions: ['requisitions'],
   patterns: ['styles'],

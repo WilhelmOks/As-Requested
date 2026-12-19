@@ -12,13 +12,33 @@ export const SAVE_KEY = 'as-requested/save';
 /** Where a save that could not be read is kept, so a bug never costs anyone their progress. */
 export const UNREADABLE_KEY = `${SAVE_KEY}/unreadable`;
 /** Raised when the saved shape changes in a way old saves cannot simply be read as; each older format gets an upgrade below. */
-export const SAVE_FORMAT = 4;
+export const SAVE_FORMAT = 5;
 
 /** How many coats one paint tin of format 1 put on ducks. */
 const COATS_PER_TIN = 5;
 
-/** The crafting robot of format 3: its id, and what it cost, each one `growth` times the one before. */
+/**
+ * The paints of format 4 and before: the colour each was for, the id it was kept under, and the raw
+ * supplies one coat of it was mixed from.
+ */
+const PAINTS = [
+  { colour: 'red', id: 'red-paint', uses: { metal: 0.4 } },
+  { colour: 'blue', id: 'blue-paint', uses: { copper: 0.2, sand: 0.2, limestone: 0.2 } },
+  { colour: 'mint', id: 'mint-paint', uses: { copper: 0.2, limestone: 0.6 } },
+  { colour: 'lavender', id: 'lavender-paint', uses: { metal: 0.2, copper: 0.2, limestone: 0.6 } },
+  { colour: 'midnight', id: 'midnight-paint', uses: { metal: 0.6, copper: 0.4 } },
+  { colour: 'gold', id: 'gold-paint', uses: { copper: 1.2, metal: 0.4 } },
+];
+
+/**
+ * A machine the game no longer has: its id, and what it cost, each one `growth` times the one before.
+ * @typedef {{ id: string, money: number, growth: number }} RetiredMachine
+ */
+
+/** The crafting robot of format 3. @type {RetiredMachine} */
 const CRAFTER = { id: 'crafter', money: 50, growth: 1.2 };
+/** The paint mixer of format 4. @type {RetiredMachine} */
+const MIXER = { id: 'mixer', money: 40, growth: 1.2 };
 
 /**
  * What brings a save of each older format to the next one, applied to its saved state before it
@@ -31,11 +51,10 @@ const upgrades = {
   1: saved => {
     const paints = saved.materials ?? {};
     const coats = saved.storeroom ?? {};
-    for (const option of styleKinds.flatMap(kind => kind.options)) {
-      if (!option.paint) continue;
-      paints[option.paint] = (paints[option.paint] ?? 0) * COATS_PER_TIN + (coats[option.id] ?? 0);
-      delete coats[option.id];
-      delete saved.craftedAt?.[option.id];
+    for (const { colour, id } of PAINTS) {
+      paints[id] = (paints[id] ?? 0) * COATS_PER_TIN + (coats[colour] ?? 0);
+      delete coats[colour];
+      delete saved.craftedAt?.[colour];
     }
     saved.materials = paints;
   },
@@ -57,19 +76,45 @@ const upgrades = {
     delete saved.storeroom;
     delete saved.craftedAt;
 
-    const robots = saved.owned?.[CRAFTER.id] ?? 0;
-    let refund = 0;
-    for (let i = 0; i < robots; i++) refund += Math.round(CRAFTER.money * CRAFTER.growth ** i);
-    saved.funds += refund;
-    delete saved.owned?.[CRAFTER.id];
-    delete saved.progress?.[CRAFTER.id];
-    delete saved.machineModes?.[CRAFTER.id];
-    if (saved.switchedOff) saved.switchedOff = saved.switchedOff.filter((/** @type {string} */ id) => id !== CRAFTER.id);
+    const { n, refund } = giveBack(saved, CRAFTER);
     // Without a storeroom to count, the styling robots' way to vary is to take turns.
     if (saved.machineModes?.stylist === 'scarcest') saved.machineModes.stylist = 'turns';
-    if (robots > 0) addLog(/** @type {import('./state.js').GameState} */ (saved), 'crafters-returned', { n: robots, refund });
+    if (n > 0) addLog(/** @type {import('./state.js').GameState} */ (saved), 'crafters-returned', { n, refund });
+  },
+  // Format 4 kept paint, bought or made by paint mixers; the styling robots now mix it for the duck
+  // it goes on. What was kept becomes the raw supplies it was mixed from, and the paint mixers are
+  // paid back.
+  4: saved => {
+    const raw = (saved.supplies ??= {});
+    let kept = false;
+    for (const { id, uses } of PAINTS) {
+      const coats = saved.materials?.[id] ?? 0;
+      delete saved.materials?.[id];
+      if (coats === 0) continue;
+      kept = true;
+      for (const [supply, each] of Object.entries(uses)) raw[supply] = (raw[supply] ?? 0) + coats * each;
+    }
+    const { n, refund } = giveBack(saved, MIXER);
+    if (kept || n > 0) addLog(/** @type {import('./state.js').GameState} */ (saved), 'mixers-returned', { n, refund });
   },
 };
+
+/**
+ * Takes a machine the game no longer has out of a save and pays back what its levels cost.
+ * @param {Record<string, any>} saved @param {RetiredMachine} machine
+ * @returns {{ n: number, refund: number }}  how many there were, and what was paid back for them
+ */
+function giveBack(saved, { id, money, growth }) {
+  const n = saved.owned?.[id] ?? 0;
+  let refund = 0;
+  for (let i = 0; i < n; i++) refund += Math.round(money * growth ** i);
+  saved.funds += refund;
+  delete saved.owned?.[id];
+  delete saved.progress?.[id];
+  delete saved.machineModes?.[id];
+  if (saved.switchedOff) saved.switchedOff = saved.switchedOff.filter((/** @type {string} */ other) => other !== id);
+  return { n, refund };
+}
 
 /**
  * @typedef {Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>} SaveStorage

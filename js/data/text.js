@@ -59,7 +59,7 @@ export const text = {
   },
   buyMore: { en: 'buy more under Supplies', de: 'Nachschub gibt es unter Rohstoffe' },
   outOfStock: { en: 'Out of stock', de: 'Nicht vorrätig' },
-  restockMaterial: {
+  restock: {
     en: (/** @type {{ item: string, card: string }} */ { item, card }) => `${item} · more under ${card}`,
     de: (/** @type {{ item: string, card: string }} */ { item, card }) => `${item} · Nachschub unter ${card}`,
   },
@@ -68,12 +68,8 @@ export const text = {
     de: (/** @type {{ list: string }} */ { list }) => `Jede Ente braucht ${list}`,
   },
   amountHave: {
-    en: (/** @type {{ n: number, name: string, have: number }} */ { n, name, have }) => `${count(n)} ${name} (${count(have)} on hand)`,
-    de: (/** @type {{ n: number, name: string, have: number }} */ { n, name, have }) => `${count(n)} ${name} (${count(have)} da)`,
-  },
-  paintOnHand: {
-    en: (/** @type {{ n: number }} */ { n }) => `paint for ${count(n)}`,
-    de: (/** @type {{ n: number }} */ { n }) => `Farbe für ${count(n)}`,
+    en: (/** @type {{ n: number, name: string, have: number }} */ { n, name, have }) => `${decimal(n)} ${name} (${count(have)} on hand)`,
+    de: (/** @type {{ n: number, name: string, have: number }} */ { n, name, have }) => `${decimal(n)} ${name} (${count(have)} da)`,
   },
   madeFrom: { en: 'Made from:', de: 'Hergestellt aus:' },
   fromRecipe: {
@@ -120,7 +116,6 @@ export const text = {
   // Supplies and machines
   suppliesTitle: { en: 'Supplies', de: 'Rohstoffe' },
   machinesTitle: { en: 'Machines', de: 'Maschinen' },
-  paintsTitle: { en: 'Paints', de: 'Farben' },
   materialsTitle: { en: 'Materials', de: 'Materialien' },
   sellFor: {
     en: (/** @type {{ price: number }} */ { price }) => `Sell · ${priceTag(price)}`,
@@ -135,9 +130,8 @@ export const text = {
   },
   waitsVinyl: { en: 'waiting for vinyl', de: 'wartet auf Vinyl' },
   waitsSupplies: { en: 'waiting for raw supplies', de: 'wartet auf Rohstoffe' },
-  waitsChosen: { en: 'everything switched off', de: 'alles ausgeschaltet' },
   waitsDucks: { en: 'waiting for ducks', de: 'wartet auf Enten' },
-  waitsMaterials: { en: 'waiting for paint or materials', de: 'wartet auf Farbe oder Materialien' },
+  waitsMaterials: { en: 'waiting for raw supplies or materials', de: 'wartet auf Rohstoffe oder Materialien' },
   makeGo: {
     en: (/** @type {{ n: number }} */ { n }) => `Make ${count(n)}`,
     de: (/** @type {{ n: number }} */ { n }) => `${count(n)} herstellen`,
@@ -148,8 +142,6 @@ export const text = {
   },
   pressesIdle: { en: 'Presses idle', de: 'Pressen stehen still' },
   reorderSwitch: { en: 'Standing order', de: 'Dauerauftrag' },
-  makingSwitch: { en: 'Make automatically', de: 'Automatisch herstellen' },
-  makingAsk: { en: 'What does this switch do?', de: 'Was bewirkt dieser Schalter?' },
   reorderAsk: { en: 'What is a standing order?', de: 'Was ist ein Dauerauftrag?' },
   reorderHint: {
     en: 'Buys more by itself when it runs out.',

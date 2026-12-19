@@ -26,13 +26,14 @@ test('every bit of money the funds gain or lose is booked against an account', (
 
   buySupply(state, VINYL);
   for (let i = 0; i < 3; i++) shipDuck(state);
-  // A styled duck too: the first pattern found, worn in the paint it needs.
+  // A styled duck too: the first pattern found, painted on from the raw supplies it needs.
   research(state);
   const [pattern] = state.patterns;
   const kind = styleKinds.find(k => k.options.some(o => o.id === pattern));
   const paint = kind?.options.find(o => o.id === pattern)?.paint;
   assert.ok(kind && paint, 'the first pattern found is no colour, so no styled duck is sold here');
-  buyMaterial(state, paint);
+  for (const id of Object.keys(paint)) assert.ok(buySupply(state, id));
+  assert.ok(buyMaterial(state, materials[0].id));
   assert.ok(pickStyle(state, kind.id, pattern));
   shipDuck(state);
   buyMachine(state, 'press');

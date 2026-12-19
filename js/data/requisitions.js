@@ -273,12 +273,12 @@ export const requisitions = [
     icon: truck(`<rect x="2.5" y="6" width="12" height="10.5" rx="1" fill="#C99A5E"/>
       <path d="M6.5 6 V16.5 M10.5 6 V16.5" stroke="#8F6634" stroke-width="1"/>`),
     text: {
-      en: 'Raw supplies are reordered automatically whenever a material is made and they run short, by a machine or by hand.',
-      de: 'Rohstoffe werden automatisch nachbestellt, sobald sie beim Herstellen eines Materials ausgehen, ob durch eine Maschine oder von Hand.',
+      en: 'Raw supplies are reordered automatically whenever they run short for paint or for a material, by a machine or by hand.',
+      de: 'Rohstoffe werden automatisch nachbestellt, sobald sie für Farbe oder ein Material ausgehen, ob einer Maschine oder beim Arbeiten von Hand.',
     },
     cost: 200,
     card: 'requisitions',
-    reveal: s => machines.some(m => m.output?.job === 'make' && (s.owned[m.id] ?? 0) >= 1),
+    reveal: s => machines.some(m => (m.output?.job === 'make' || m.output?.job === 'dress') && (s.owned[m.id] ?? 0) >= 1),
     flag: 'autoSupplies',
   },
   {

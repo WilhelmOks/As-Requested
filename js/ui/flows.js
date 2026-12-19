@@ -55,10 +55,8 @@ export function accountPlace({ kind, id }) {
     }
     case 'supply':
       return { card: 'supplies', name: tr(supplyById(id).name) };
-    case 'material': {
-      const material = materialById(id);
-      return { card: material.card, name: tr(material.name) };
-    }
+    case 'material':
+      return { card: 'materials', name: tr(materialById(id).name) };
     case 'pattern': {
       const option = styleKinds.flatMap(k => k.options).find(o => o.id === id);
       if (!option) throw new Error(`No pattern "${id}" to name in the breakdown.`);

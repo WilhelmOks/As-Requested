@@ -6,8 +6,8 @@ import { advance, dressByMachine, tick } from '../js/game/sim.js';
 import { dressDuck } from '../js/game/produce.js';
 import { buyMachine, buyRequisition, chooseMachineMode, sellMachine } from '../js/game/actions.js';
 import {
-  isRunning, level, machineById, machineCost, machineMode, machineRate, openModes, openRequisitions, resaleValue,
-  stageAt, stat, wearUses,
+  isRunning, level, machineById, machineCost, machineMode, machineRate, needed, needOnHand, openModes, openRequisitions,
+  optionNeeds, resaleValue, stageAt, stat, supplyById,
 } from '../js/game/derived.js';
 import { plainStyle } from '../js/game/style.js';
 import { styleKinds } from '../js/data/styles.js';
@@ -31,15 +31,15 @@ function workshop() {
 }
 
 /** The options of a kind a duck takes something to wear, catalog order. */
-const wornOf = kindId => styleKinds.find(k => k.id === kindId).options.filter(option => wearUses(option));
+const wornOf = kindId => styleKinds.find(k => k.id === kindId).options.filter(option => optionNeeds(option).length > 0);
 
 /** Puts on hand what the given number of ducks wearing an option take. */
 function putOnHand(state, option, count) {
-  for (const [id, n] of Object.entries(wearUses(option))) state.materials[id] = count * n;
+  for (const need of optionNeeds(option)) (need.supply ? state.supplies : state.materials)[needed(need).id] = count * need.n;
 }
 
 /** How many ducks what is on hand would dress in an option. */
-const wearable = (state, option) => Math.min(...Object.entries(wearUses(option)).map(([id, n]) => (state.materials[id] ?? 0) / n));
+const wearable = (state, option) => Math.min(...optionNeeds(option).map(need => needOnHand(state, need) / need.n));
 
 /** The first option of a kind a duck takes something to wear, found and with enough on hand for the given number of ducks. */
 function stock(state, kindId, count) {
@@ -49,7 +49,7 @@ function stock(state, kindId, count) {
   return option;
 }
 
-test('a styling machine paints plain ducks from the shop and crafts what they wear, and uses the paint and materials', () => {
+test('a styling machine paints plain ducks from the shop and crafts what they wear, and uses the raw supplies and materials', () => {
   const state = workshop();
   for (let i = 0; i < 4; i++) buyMachine(state, styler.id, true);
   const hat = stock(state, 'hat', 30);
@@ -59,16 +59,33 @@ test('a styling machine paints plain ducks from the shop and crafts what they we
   advance(state, 60);
 
   const dressed = state.stockStyled.length;
-  assert.equal(dressed, 30, 'each duck dressed wears a hat and a coat, and every one was used');
+  assert.equal(dressed, 30, 'each duck dressed wears a hat and a colour, and all there was for them was used');
   assert.equal(state.stockPlain, 100 - dressed, 'every duck dressed came from the shop');
   assert.equal(state.ducksMade, 0, 'dressing a duck made a new one');
   assert.equal(state.supplies[VINYL], vinyl, 'dressing used vinyl');
   const wearing = id => state.stockStyled.filter(duck => Object.values(duck.style).includes(id)).length;
   assert.equal(wearing(hat.id), 30, 'every hat went on a duck');
-  assert.equal(wearing(colour.id), 30, 'every coat went on a duck');
+  assert.equal(wearing(colour.id), 30, 'the paint for every duck went on one');
   assert.equal(wearable(state, hat), 0);
   assert.equal(wearable(state, colour), 0);
   assert.equal(state.styledMade, 0, 'a machine does not style by hand');
+});
+
+test('a batch of what a paint is mixed from paints as many ducks as it holds paint for', () => {
+  for (const colour of wornOf('colour')) {
+    const state = createState();
+    state.patterns.push(colour.id);
+    state.stockPlain = 1e4;
+    for (const id of Object.keys(colour.paint)) state.supplies[id] = supplyById(id).batchSize;
+    const holds = Math.min(...Object.entries(colour.paint).map(([id, n]) => Math.floor(Math.round(supplyById(id).batchSize / n * 1000) / 1000)));
+    let ducks = 0;
+    while (dressByMachine(state, 'best').colour === colour.id) {
+      dressDuck(state, dressByMachine(state, 'best'));
+      ducks += 1;
+      assert.ok(ducks <= holds, `${colour.id}: painted more than ${holds} ducks`);
+    }
+    assert.equal(ducks, holds, colour.id);
+  }
 });
 
 test('with materials for nothing found a styling machine leaves the plain ducks as they are, uses nothing, and says why', () => {
@@ -81,12 +98,12 @@ test('with materials for nothing found a styling machine leaves the plain ducks 
   for (const [id, n] of Object.entries(hat.uses)) state.materials[id] = n - 1;
   const unfound = wornOf('colour')[0];
   putOnHand(state, unfound, 100);
-  const had = { ...state.materials };
+  const had = { ...state.supplies, ...state.materials };
   state.stockPlain = 10;
   const report = advance(state, 60);
   assert.equal(state.stockPlain, 10);
   assert.equal(state.stockStyled.length, 0);
-  assert.deepEqual(state.materials, had, 'a styling machine used something up');
+  assert.deepEqual({ ...state.supplies, ...state.materials }, had, 'a styling machine used something up');
   assert.equal(report.runs[styler.id].done, 0);
   assert.equal(report.runs[styler.id].short, 'materials');
 });
@@ -174,7 +191,7 @@ test('a pattern out of materials loses its turn, and is next once there are some
     return style.colour;
   };
   putOnHand(state, second, 10);
-  assert.deepEqual([dress(), dress()], [second.id, second.id], 'waited for paint there was none of');
+  assert.deepEqual([dress(), dress()], [second.id, second.id], 'waited for a colour there was nothing to mix from');
   putOnHand(state, first, 10);
   assert.deepEqual([dress(), dress(), dress()], [first.id, second.id, first.id]);
 });
@@ -183,7 +200,7 @@ test('a styling machine set to the most lucrative puts on of each kind what adds
   for (const kind of styleKinds) {
     const worn = wornOf(kind.id);
     const [cheap, dear] = [worn[0], worn.find(o => o.premium > worn[0].premium
-      && Object.keys(wearUses(o)).every(id => !Object.hasOwn(wearUses(worn[0]), id)))];
+      && !optionNeeds(o).some(need => optionNeeds(worn[0]).some(other => needed(other) === needed(need))))];
     const state = createState();
     for (const option of [cheap, dear]) state.patterns.push(option.id);
     const picked = (/** @type {number} */ cheapCount, /** @type {number} */ dearCount, /** @type {string} */ mode) => {

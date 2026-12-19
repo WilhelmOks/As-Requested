@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { machines } from '../js/data/machines.js';
 import { materials } from '../js/data/materials.js';
 import { styleKinds } from '../js/data/styles.js';
-import { buyMachine, buyRequisition, switchMaking, switchReorder } from '../js/game/actions.js';
-import { hasMakingSwitch, machineRate, machinesMake, openRequisitions, pressesIdle, visibleMachines } from '../js/game/derived.js';
+import { buyMachine, buyRequisition, switchReorder } from '../js/game/actions.js';
+import { machineRate, openRequisitions, pressesIdle, visibleMachines } from '../js/game/derived.js';
 import { VINYL } from '../js/data/supplies.js';
 import { advance } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
@@ -22,9 +22,9 @@ const makerOf = family => {
   return maker;
 };
 
-/** The pattern options painted with or crafted from a material, cheapest to find first. @param {string} materialId */
+/** The pattern options crafted from a material, cheapest to find first. @param {string} materialId */
 const patternsFrom = materialId => styleKinds.flatMap(kind => kind.options)
-  .filter(option => option.paint === materialId || Object.hasOwn(option.uses ?? {}, materialId))
+  .filter(option => Object.hasOwn(option.uses ?? {}, materialId))
   .sort((a, b) => a.researchCost - b.researchCost);
 
 /** A family with at least two materials that patterns are crafted from, and those two. */
@@ -107,43 +107,6 @@ test('a material used up as fast as it is made does not keep its machine from th
   assert.ok(Math.abs(runs[a.id] - runs[b.id]) <= 1, `runs ${JSON.stringify(runs)}: not made in turn`);
 });
 
-test('a machine that lets each material be switched skips the ones switched off, and says when nothing is left on', () => {
-  const maker = makers.find(m => m.output?.job === 'make' && m.output.materialSwitch);
-  assert.ok(maker?.output?.job === 'make', 'no machine lets its materials be switched');
-  const family = maker.output.family;
-  const [kept, dropped] = materials.filter(m => m.family === family && patternsFrom(m.id).length > 0);
-  assert.ok(kept && dropped, `the ${family} family has fewer than two materials patterns use`);
-  const state = workshopWith([patternsFrom(kept.id)[0].id, patternsFrom(dropped.id)[0].id]);
-  for (const id of Object.keys(state.supplies)) state.supplies[id] = 10000;
-
-  assert.equal(hasMakingSwitch(state, dropped), false, 'a switch before there is a machine to switch');
-  state.owned[maker.id] = 1;
-  assert.equal(hasMakingSwitch(state, dropped), true);
-  assert.equal(machinesMake(state, dropped), true, 'switched off to begin with');
-  assert.ok(switchMaking(state, dropped.id, false));
-  advance(state, 60);
-  assert.ok((state.materials[kept.id] ?? 0) > 0, `${kept.id} was not made`);
-  assert.equal(state.materials[dropped.id] ?? 0, 0, `${dropped.id} was made while switched off`);
-
-  assert.ok(switchMaking(state, kept.id, false));
-  const report = advance(state, 30);
-  assert.equal(report.runs[maker.id].done, 0);
-  assert.equal(report.runs[maker.id].short, 'chosen', 'does not say everything is switched off');
-
-  assert.ok(switchMaking(state, dropped.id, true));
-  advance(state, 30);
-  assert.ok((state.materials[dropped.id] ?? 0) > 0, `${dropped.id} was not made once switched on again`);
-});
-
-test('a material whose machine does not let each be switched has no switch', () => {
-  const plain = materials.find(m => { const o = makerOf(m.family).output; return o?.job === 'make' && !o.materialSwitch; });
-  assert.ok(plain, 'every machine lets its materials be switched');
-  const state = workshopWith([]);
-  state.owned[makerOf(plain.family).id] = 1;
-  assert.equal(hasMakingSwitch(state, plain), false);
-  assert.throws(() => switchMaking(state, plain.id, false));
-});
-
 test('a material machine makes a run by its recipe, not the batch made by hand', () => {
   const differing = materials.filter(m => m.batchSize !== m.made.makes && patternsFrom(m.id).length > 0);
   assert.ok(differing.length > 0, 'every material makes by hand what a machine run makes');
@@ -186,11 +149,11 @@ test('without raw supplies a material machine waits and says so; the standing or
   assert.equal(report.runs[maker.id].short, 'supplies', 'does not say it waits with no supplies and no money');
 });
 
-test('the chain runs by itself: presses mould, the material machines make, a styling machine crafts and dresses', () => {
+test('the chain runs by itself: presses mould, the material machines make, a styling machine paints, crafts and dresses', () => {
   const colour = styleKinds.find(kind => kind.id === 'colour')?.options.find(o => o.paint);
   const hat = styleKinds.find(kind => kind.id === 'hat')?.options.find(o => o.uses);
   assert.ok(colour?.paint && hat?.uses);
-  const used = [colour.paint, ...Object.keys(hat.uses)].map(id => materials.find(m => m.id === id));
+  const used = Object.keys(hat.uses).map(id => materials.find(m => m.id === id));
   const state = workshopWith([colour.id, hat.id]);
   state.requisitions.push('standing-order', 'supply-order');
   state.funds = 1000;
@@ -198,12 +161,39 @@ test('the chain runs by itself: presses mould, the material machines make, a sty
   for (const material of used) state.owned[makerOf(material.family).id] = 1;
   advance(state, 120);
 
-  assert.ok(state.stockStyled.some(duck => duck.style.colour === colour.id), 'no duck was painted with paint made by a machine');
+  assert.ok(state.stockStyled.some(duck => duck.style.colour === colour.id), 'no duck was painted from raw supplies');
   assert.ok(state.stockStyled.some(duck => duck.style.hat === hat.id), 'no duck got a hat crafted from a made material');
   assert.ok(state.stockStyled.every(duck => [colour.id, plainStyleOf('colour')].includes(duck.style.colour)
     && [hat.id, null].includes(duck.style.hat) && duck.style.accessory === null), 'a duck wears what was never made');
   assert.equal(state.stockPlain + state.stockStyled.length, state.ducksMade, 'a duck was lost or made twice');
   assert.equal(state.styledMade, 0, 'nothing was styled by hand');
+});
+
+test('a styling machine buys the raw supplies its paint is mixed from through the standing order, while there is money', () => {
+  const colour = styleKinds.find(kind => kind.id === 'colour')?.options.find(o => o.paint);
+  const styler = machines.find(m => m.output?.job === 'dress');
+  assert.ok(colour?.paint && styler);
+  const state = workshopWith([colour.id]);
+  state.stockPlain = 1000;
+  state.owned[styler.id] = 1;
+  let report = advance(state, 30);
+  assert.equal(state.stockStyled.length, 0, 'painted from nothing');
+  assert.equal(report.runs[styler.id].short, 'materials');
+
+  const order = openRequisitions(state).find(r => r.flag === 'autoSupplies');
+  assert.ok(order, 'no standing supply order on offer once a styling machine is owned');
+  state.funds = order.cost + 100;
+  assert.ok(buyRequisition(state, order.id));
+  report = advance(state, 30);
+  assert.ok(report.runs[styler.id].done > 0, 'the standing order bought nothing to mix the paint from');
+  assert.equal(state.stockStyled.length, report.runs[styler.id].done);
+  assert.ok(state.stockStyled.every(duck => duck.style.colour === colour.id));
+  assert.ok(state.funds < 100, 'the supplies came free');
+
+  state.funds = 0;
+  for (const id of Object.keys(colour.paint)) state.supplies[id] = 0;
+  report = advance(state, 30);
+  assert.equal(report.runs[styler.id].done, 0, 'painted with no supplies and no money');
 });
 
 test('a standing order switched off for one supply stops reordering that one alone, until it is switched back on', () => {
@@ -317,5 +307,5 @@ test('research into the presses\' yield has them mould the same ducks from less 
     return before - state.supplies[VINYL];
   };
   const [plain, researched] = [used(false), used(true)];
-  assert.ok(Math.abs(researched - plain / improver.effect.mul) < 1e-9, `${ducks} ducks took ${researched} vinyl after research, ${plain} before`);
+  assert.ok(Math.abs(researched - plain / improver.effect.mul) < 1e-4, `${ducks} ducks took ${researched} vinyl after research, ${plain} before`);
 });

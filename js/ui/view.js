@@ -12,12 +12,12 @@ import { build, release } from '../data/version.js';
 import { machines, OFF } from '../data/machines.js';
 import {
   buyMachine, buyMaterial, buyRequisition, buySupply, makeMaterial, pickStyle, research, sellMachine, shipDuck,
-  chooseMachineMode, stepPrice, switchMaking, switchReorder,
+  chooseMachineMode, stepPrice, switchReorder,
 } from '../game/actions.js';
 import {
-  batchPrice, boughtRequisitions, canMake, canMakeByHand, demand, duckNeeds, duckPrice, effectAt, hasChoice, hasFlag, hasMakingSwitch, isKnown, isRunning, level,
+  batchPrice, boughtRequisitions, canMakeByHand, demand, duckNeeds, duckPrice, effectAt, hasChoice, hasFlag, hasWorkshop, isKnown, isRunning, level,
   machineMode, openModes,
-  machineCost, machinesMake, materialBatchPrice, materialSwitch, materialById, materialsInUse, needOnHand, onHand, openRequisitions,
+  machineCost, materialBatchPrice, materialsInUse, needed, needOnHand, onHand, openRequisitions, optionNeeds,
   handBatch, hasPresses, nextStage, pressesIdle, reorders, requisitionCost, requisitionEffects, resaleValue, shipBlocker, shopStock, stageAt, stat,
   statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPatterns, visibleMachines,
 } from '../game/derived.js';
@@ -27,7 +27,7 @@ import { change, clock, count, fullCount, list, money, percent, priceTag, rateSi
 import { tr } from '../lang.js';
 import { DEV_PASSPHRASE, devMode, devModeSwitchShown, findDevMode } from '../dev.js';
 import { duckSvg } from './duck-art.js';
-import { cardTitles, pageMarkup } from './page.js';
+import { pageMarkup } from './page.js';
 import { flowRows, netOf } from './flows.js';
 import { cadenceMeter } from './cadence.js';
 import { chooseOneOpen, foldOrOpen } from './folding.js';
@@ -86,15 +86,13 @@ const flows = new Map();
  */
 const workloads = new Map();
 
-/** The title of each card a material can be offered in. @type {Record<import('../data/materials.js').Material['card'], import('../lang.js').Localized>} */
-
 /** What each thing a machine can run short of reads as in its status. @type {Record<import('../game/sim.js').Shortage, import('../lang.js').Localized>} */
 const shortageText = {
-  vinyl: text.waitsVinyl, supplies: text.waitsSupplies, chosen: text.waitsChosen, materials: text.waitsMaterials, ducks: text.waitsDucks,
+  vinyl: text.waitsVinyl, supplies: text.waitsSupplies, materials: text.waitsMaterials, ducks: text.waitsDucks,
 };
 
 /** The buttons that open an explanation in a bubble, which a tap anywhere else closes. */
-const hintActions = ['reorder-hint', 'making-hint', 'status-hint'];
+const hintActions = ['reorder-hint', 'status-hint'];
 
 /**
  * Builds the page for the state, in the current language. Choosing another language closes this
@@ -151,8 +149,6 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
     researchMachines: byId('research-machines'),
     requisitionMachines: byId('requisition-machines'),
     researchReqs: byId('research-reqs'),
-    paintsCard: byId('paints-card'),
-    paints: byId('paints'),
     materialsCard: byId('materials-card'),
     materials: byId('materials'),
     research: /** @type {HTMLButtonElement} */ (byId('research')),
@@ -224,15 +220,6 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
     requisitions: { button: byId('requisitions-done'), title: text.requisitionedSoFar, entries: () => doneIn('requisitions') },
   };
 
-  /**
-   * Where each card a material can be offered in lists it, and what is hidden while it lists none.
-   * @type {Record<import('../data/materials.js').Material['card'], { container: HTMLElement, hides: HTMLElement }>}
-   */
-  const materialCards = {
-    paints: { container: el.paints, hides: el.paintsCard },
-    materials: { container: el.materials, hides: el.materialsCard },
-  };
-
   const machineCards = {
     machines: {
       container: el.machines,
@@ -259,7 +246,7 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
 
   const shown = {
     bench: null, shelf: null, supplies: null, machines: /** @type {Record<string, string>} */ ({}),
-    materials: /** @type {Record<string, string>} */ ({}),
+    materials: null,
     requisitions: /** @type {Record<string, string>} */ ({}), log: null, flows: null,
   };
   let benchEntrance = '';
@@ -329,7 +316,6 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
         if (shipDuck(state, free)) benchEntrance = 'is-arriving';
         break;
       case 'reorder-hint':
-      case 'making-hint':
       case 'status-hint': {
         const key = `${action}:${id}`;
         hintFor = hintFor === key ? null : key;
@@ -360,9 +346,6 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
         break;
       case 'switch-reorder':
         switchReorder(state, /** @type {string} */ (id), /** @type {HTMLInputElement} */ (target).checked);
-        break;
-      case 'switch-making':
-        switchMaking(state, /** @type {string} */ (id), /** @type {HTMLInputElement} */ (target).checked);
         break;
       case 'buy-material':
         buyMaterial(state, /** @type {string} */ (id), free);
@@ -655,17 +638,14 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
     if (!blocker) {
       setText(el.shipLabel, tr(text.shipDuck));
       setText(el.shipPrice, tr(text.sellsFor, { price: duckPrice(state, state.bench) }));
-    } else if ('supply' in blocker) {
-      if (!blocker.supply.empty) throw new Error(`Supply "${blocker.supply.id}" stops a duck but has no text for running out.`);
+    } else if ('supply' in blocker && blocker.supply.empty) {
       setText(el.shipLabel, tr(blocker.supply.empty));
       setText(el.shipPrice, tr(text.buyMore));
     } else {
       setText(el.shipLabel, tr(text.outOfStock));
-      setText(el.shipPrice, tr(text.restockMaterial, { item: tr(blocker.material.name), card: tr(text[cardTitles[blocker.material.card]]) }));
+      setText(el.shipPrice, tr(text.restock, { item: tr(needed(blocker).name), card: tr('supply' in blocker ? text.suppliesTitle : text.materialsTitle) }));
     }
-    setText(el.benchNote, tr(text.benchNeeds, { list: list(duckNeeds(state.bench).map(need => tr(text.amountHave, {
-      n: need.n, name: tr('supply' in need ? need.supply.name : need.material.name), have: needOnHand(state, need),
-    }))) }));
+    setText(el.benchNote, tr(text.benchNeeds, { list: needList(state, duckNeeds(state.bench)) }));
   }
 
   function updatePickers() {
@@ -1049,25 +1029,12 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
   }
 
   function updateMaterials() {
-    const inUse = materialsInUse(state);
-    const stray = inUse.find(m => !Object.hasOwn(materialCards, m.card));
-    if (stray) throw new Error(`Material "${stray.id}" is offered in card "${stray.card}", which the page does not have.`);
-    for (const [card, { container, hides }] of Object.entries(materialCards)) {
-      const offered = inUse.filter(m => m.card === card);
-      hides.hidden = offered.length === 0;
-      drawMaterials(card, container, offered);
-    }
-  }
-
-  /**
-   * Draws the materials in use that one card offers into its list.
-   * @param {string} card @param {HTMLElement} container @param {import('../data/materials.js').Material[]} offered
-   */
-  function drawMaterials(card, container, offered) {
+    const offered = materialsInUse(state);
+    el.materialsCard.hidden = offered.length === 0;
     const key = offered.map(m => m.id).join();
-    if (key !== shown.materials[card]) {
-      shown.materials[card] = key;
-      container.innerHTML = offered.map(m => `
+    if (key !== shown.materials) {
+      shown.materials = key;
+      el.materials.innerHTML = offered.map(m => `
         <div class="row" data-material="${m.id}">
           <div class="row-main">
             <div class="row-title">${iconSvg(m.icon)}${tr(m.name)} <span class="row-level" data-amount></span></div>
@@ -1080,11 +1047,10 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
             <button type="button" class="buy" data-action="buy-material" data-id="${m.id}"></button>
             <button type="button" class="buy" data-action="make-material" data-id="${m.id}"></button>
           </div>
-          ${makingSwitchMarkup(m)}
         </div>`).join('');
     }
     for (const material of offered) {
-      const row = container.querySelector(`[data-material="${material.id}"]`);
+      const row = el.materials.querySelector(`[data-material="${material.id}"]`);
       if (!row) throw new Error(`Row for material "${material.id}" was not built.`);
       setText(/** @type {Element} */ (row.querySelector('[data-amount]')), count(onHand(state, material)));
       const [buy, make] = /** @type {HTMLButtonElement[]} */ ([...row.querySelectorAll('button')]);
@@ -1093,7 +1059,7 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
       // The recipe is a list of its own rather than part of the button: a list of any length grows
       // there, where in a button it would push the card wider.
       const recipe = /** @type {HTMLElement} */ (row.querySelector('[data-recipe]'));
-      make.hidden = recipe.hidden = !canMake(state, material);
+      make.hidden = recipe.hidden = !hasWorkshop(state);
       const batch = handBatch(material);
       for (const [id, n] of Object.entries(batch.uses)) {
         const line = recipe.querySelector(`[data-supply="${id}"]`);
@@ -1102,38 +1068,7 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
       }
       setText(make, tr(text.makeGo, { n: batch.makes }));
       setDisabled(make, !canMakeByHand(state, material));
-      if (!materialSwitch(material)) continue;
-      const foot = row.querySelector('[data-foot]');
-      if (!(foot instanceof HTMLElement)) throw new Error(`The switch for material "${material.id}" was not built.`);
-      foot.hidden = !hasMakingSwitch(state, material);
-      /** @type {HTMLInputElement} */ (foot.querySelector('input')).checked = machinesMake(state, material);
-      // The tooltip a touch screen never shows, opened by a tap on the ? instead.
-      const explained = !foot.hidden && hintFor === `making-hint:${material.id}`;
-      /** @type {HTMLElement} */ (foot.querySelector('[data-hint]')).hidden = !explained;
-      /** @type {HTMLElement} */ (foot.querySelector('[data-action="making-hint"]')).setAttribute('aria-expanded', String(explained));
     }
-  }
-
-  /**
-   * The foot of a material's row with the switch for whether its machine makes it, and the
-   * explanation that comes with it; nothing for a material whose machine has no such switch.
-   * @param {import('../data/materials.js').Material} material
-   */
-  function makingSwitchMarkup(material) {
-    const found = materialSwitch(material);
-    if (!found) return '';
-    const hint = tr(found.hint);
-    return `
-          <div class="row-foot" data-foot hidden>
-            <span class="switch">
-              <label class="toggle" title="${hint}">
-                <input type="checkbox" data-action="switch-making" data-id="${material.id}"> <span>${tr(text.makingSwitch)}</span>
-              </label>
-              <button type="button" class="hint-button" data-action="making-hint" data-id="${material.id}"
-                aria-label="${tr(text.makingAsk)}" aria-expanded="false">?</button>
-            </span>
-            <span class="hint-bubble" role="tooltip" data-hint hidden>${hint}</span>
-          </div>`;
   }
 
   function updateResearch() {
@@ -1486,6 +1421,14 @@ function soloLook(kind, option) {
 }
 
 /**
+ * Some needs in a row, each with how much there is of it.
+ * @param {GameState} state @param {import('../game/derived.js').Need[]} needs
+ */
+function needList(state, needs) {
+  return list(needs.map(need => tr(text.amountHave, { n: need.n, name: tr(needed(need).name), have: needOnHand(state, need) })));
+}
+
+/**
  * @param {GameState} state
  * @param {import('../data/styles.js').StyleKind} kind
  * @param {import('../data/styles.js').StyleOption | null} option
@@ -1493,13 +1436,8 @@ function soloLook(kind, option) {
 function optionTitle(state, kind, option) {
   if (!option) return noneLabel(kind);
   const parts = [tr(option.name)];
-  if (option.paint) parts.push(tr(text.paintOnHand, { n: onHand(state, materialById(option.paint)) }));
-  if (option.uses) {
-    parts.push(tr(text.fromRecipe, { list: list(Object.entries(option.uses).map(([id, n]) => {
-      const material = materialById(id);
-      return tr(text.amountHave, { n, name: tr(material.name), have: onHand(state, material) });
-    })) }));
-  }
+  const needs = optionNeeds(option);
+  if (needs.length > 0) parts.push(tr(text.fromRecipe, { list: needList(state, needs) }));
   if (option.premium) parts.push(tr(text.optionAdds, { premium: option.premium }));
   return parts.join(' · ');
 }

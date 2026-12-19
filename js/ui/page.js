@@ -25,7 +25,7 @@ const CHEVRON = `<svg class="chevron" viewBox="-6 -6 12 12" aria-hidden="true"><
  */
 export const cardTitles = {
   shop: 'shopTitle', till: 'funds',
-  supplies: 'suppliesTitle', paints: 'paintsTitle', materials: 'materialsTitle',
+  supplies: 'suppliesTitle', materials: 'materialsTitle',
   bench: 'benchTitle', machines: 'machinesTitle',
   research: 'researchTitle', requisitions: 'requisitionsTitle', log: 'logTitle',
 };
@@ -111,11 +111,6 @@ export const pageMarkup = `
       <section class="card supplies" data-card="supplies" aria-labelledby="supplies-title">
         ${head('supplies')}
         <div id="supplies"></div>
-      </section>
-
-      <section class="card paints" id="paints-card" data-card="paints" aria-labelledby="paints-title" hidden>
-        ${head('paints')}
-        <div id="paints"></div>
       </section>
 
       <section class="card materials" id="materials-card" data-card="materials" aria-labelledby="materials-title" hidden>

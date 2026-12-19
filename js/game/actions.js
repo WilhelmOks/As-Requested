@@ -6,9 +6,9 @@ import { fullyBought, requisitions } from '../data/requisitions.js';
 import { OFF } from '../data/machines.js';
 import { kindById, optionById, isPlain } from './style.js';
 import {
-  batchPrice, batchesShort, canHaveSupplies, canMake, duckNeeds, handBatch, hasFor, isKnown, level, machineById, machineCost,
-  machineMaking, materialBatchPrice, materialSwitch, requisitionCost, materialById, onHand, openModes,
-  resaleValue, runYield, shipBlocker, steppedPrice, supplyById, unfoundPatterns,
+  batchPrice, batchesShort, canHaveSupplies, duckNeeds, handBatch, hasFor, hasWorkshop, isKnown, level, machineById,
+  machineCost, materialBatchPrice, requisitionCost, materialById, onHand, openModes,
+  resaleValue, runYield, shipBlocker, steppedPrice, supplyById, takeFrom, unfoundPatterns,
 } from './derived.js';
 import { addLog } from './log.js';
 import { book } from './ledger.js';
@@ -38,7 +38,7 @@ function pay(state, price, free, kind, id) {
 function use(stock, uses, free) {
   if (free) return true;
   if (!hasFor(stock, uses)) return false;
-  for (const [id, amount] of Object.entries(uses)) stock[id] -= amount;
+  for (const [id, amount] of Object.entries(uses)) takeFrom(stock, id, amount);
   return true;
 }
 
@@ -111,7 +111,7 @@ export function runMaterial(state, machine, materialId) {
  * @param {import('../data/materials.js').Recipe} recipe @param {boolean} free  buy nothing and use no supplies
  */
 function makeFrom(state, material, recipe, free) {
-  if (!canMake(state, material)) return false;
+  if (!hasWorkshop(state)) return false;
   if (!free) {
     if (!canHaveSupplies(state, recipe.uses)) return false;
     reorderFor(state, recipe.uses, `"${material.id}"`);
@@ -136,24 +136,33 @@ function reorderFor(state, uses, what) {
 }
 
 /**
- * Finishes the bench duck from its vinyl and the paint and materials for what it wears, and puts it
- * up for sale; the next one on the bench is styled the same way. The materials there are too few of
- * are made first, where they can be, and missing raw supplies the standing order buys, as it does
- * for the machines.
+ * Buys the batches that bring raw supplies up to what some needs take of them; whoever asks has
+ * checked the money is there.
+ * @param {GameState} state @param {import('./derived.js').Need[]} needs @param {string} what  what they are for
+ */
+export function reorderNeeds(state, needs, what) {
+  for (const need of needs) if ('supply' in need) reorderFor(state, { [need.supply.id]: need.n }, what);
+}
+
+/**
+ * Finishes the bench duck from its vinyl, the raw supplies its paint is mixed from and the materials
+ * for what else it wears, and puts it up for sale; the next one on the bench is styled the same way.
+ * The materials there are too few of are made first, where they can be, and missing raw supplies the
+ * standing order buys, as it does for the machines.
  * @param {GameState} state @param {boolean} [free]  buy and make nothing, and use nothing up
  */
 export function shipDuck(state, free = false) {
   if (!free) {
     if (shipBlocker(state)) return false;
-    for (const need of duckNeeds(state.bench)) {
-      if ('supply' in need) {
-        reorderFor(state, { [need.supply.id]: need.n }, 'the bench duck');
-        continue;
-      }
+    const needs = duckNeeds(state.bench);
+    for (const need of needs) {
+      if ('supply' in need) continue;
       for (let batch = batchesShort(state, need.material, need.n); batch > 0; batch--) {
         if (!makeMaterial(state, need.material.id)) throw new Error(`The bench duck was found to have its ${need.material.id}, which could not be made.`);
       }
     }
+    // Only now, since making the materials may have used up what the paint is mixed from.
+    reorderNeeds(state, needs, 'the bench duck');
   }
   produceDuck(state, state.bench, free);
   if (!isPlain(state.bench)) state.styledMade += 1;
@@ -240,21 +249,6 @@ export function switchReorder(state, supplyId, on) {
   const supply = supplyById(supplyId);
   state.reorderOff = state.reorderOff.filter(id => id !== supply.id);
   if (!on) state.reorderOff.push(supply.id);
-  return true;
-}
-
-/**
- * Switches whether the machines make a material; only one whose machine lets each of its materials
- * be switched has the switch.
- * @param {GameState} state @param {string} materialId @param {boolean} on
- */
-export function switchMaking(state, materialId, on) {
-  const material = materialById(materialId);
-  if (!materialSwitch(material)) {
-    throw new Error(`Machine "${machineMaking(material).id}" has no switch for each material, so "${material.id}" cannot be switched off.`);
-  }
-  state.makeOff = state.makeOff.filter(id => id !== material.id);
-  if (!on) state.makeOff.push(material.id);
   return true;
 }
 

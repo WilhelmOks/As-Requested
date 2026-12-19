@@ -34,8 +34,6 @@ export const tuning = {
     pressRate: { base: 0.3, label: { en: 'press output', de: 'Pressenleistung' } },
     /** Plain ducks per second one styling robot takes from the shop and dresses. */
     stylingRate: { base: 0.25, label: { en: 'styling speed', de: 'Stylingtempo' } },
-    /** Runs per second one paint mixer makes, each the recipe of one paint once. */
-    mixingRate: { base: 0.2, label: { en: 'mixing speed', de: 'Mischtempo' } },
     /** Runs per second one spinning mill makes, each the recipe of one material once. */
     spinningRate: { base: 0.2, label: { en: 'spinning speed', de: 'Spinntempo' } },
     /** Runs per second one glass and paper works makes, each the recipe of one material once. */
@@ -54,7 +52,7 @@ export const tuning = {
     fairPrice: { base: 1, label: { en: 'fair price', de: 'fairer Preis' } },
     /** Cost of one batch of vinyl. */
     vinylBatchPrice: { base: 10, label: { en: 'vinyl price', de: 'Vinylpreis' } },
-    /** Cost of one batch of each raw supply the workshop makes materials from. */
+    /** Cost of one batch of each raw supply that paint is mixed and materials are made from. */
     rawWoolBatchPrice: { base: 15, label: { en: 'raw wool price', de: 'Rohwollpreis' } },
     metalBatchPrice: { base: 20, label: { en: 'scrap metal price', de: 'Altmetallpreis' } },
     copperBatchPrice: { base: 30, label: { en: 'copper price', de: 'Kupferpreis' } },
