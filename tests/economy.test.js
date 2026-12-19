@@ -344,6 +344,18 @@ test('every material is used by something, and every raw supply goes into a duck
   }
 });
 
+test('every recipe names what it takes in the order the raw supplies and the materials are listed in', () => {
+  const recipes = [
+    ...worn.map(option => ({ id: option.id, takes: option.paint, listed: supplies })),
+    ...worn.map(option => ({ id: option.id, takes: option.uses, listed: materials })),
+    ...materials.map(material => ({ id: material.id, takes: material.made.uses, listed: supplies })),
+  ].filter(recipe => recipe.takes);
+  assert.ok(recipes.some(recipe => Object.keys(recipe.takes).length > 1), 'no recipe takes more than one thing');
+  for (const { id, takes, listed } of recipes) {
+    assert.deepEqual(Object.keys(takes), listed.map(thing => thing.id).filter(thing => Object.hasOwn(takes, thing)), id);
+  }
+});
+
 test('the materials area lists what found patterns are crafted from, and nothing else', () => {
   const state = createState();
   state.patterns.push(painted.id);

@@ -80,7 +80,7 @@ const colours = [
   { id: 'mint', name: { en: 'Mint', de: 'Mintgrün' }, premium: 9, researchCost: 100, paint: { copper: 1, limestone: 3 }, body: '#62D9A6', shade: '#2FB67F' },
   { id: 'lavender', name: { en: 'Lavender', de: 'Lavendel' }, premium: 20, researchCost: 750, paint: { metal: 1, copper: 1, limestone: 3 }, body: '#B9A0FF', shade: '#9275F2' },
   { id: 'midnight', name: { en: 'Midnight', de: 'Mitternachtsblau' }, premium: 44, researchCost: 2600, paint: { metal: 3, copper: 2 }, body: '#41466A', shade: '#2B2F4D' },
-  { id: 'gold', name: { en: 'Solid gold', de: 'Massives Gold' }, premium: 100, researchCost: 13000, paint: { copper: 6, metal: 2 }, body: '#E6B23C', shade: '#B5821F' },
+  { id: 'gold', name: { en: 'Solid gold', de: 'Massives Gold' }, premium: 100, researchCost: 13000, paint: { metal: 2, copper: 6 }, body: '#E6B23C', shade: '#B5821F' },
 ];
 
 /** @type {StyleOption[]} */
@@ -276,7 +276,7 @@ const accessories = [
     },
   },
   {
-    id: 'pearls', name: { en: 'Pearl necklace', de: 'Perlenkette' }, premium: 32, researchCost: 8800, uses: { glass: 5, wire: 1 },
+    id: 'pearls', name: { en: 'Pearl necklace', de: 'Perlenkette' }, premium: 32, researchCost: 8800, uses: { wire: 1, glass: 5 },
     model: duck => {
       // Worn as low as the gold chain, the pearls strung round it from the one at the front, which is the largest.
       const at = add(duck.neck.at, [-2, 0, -5]);
@@ -293,7 +293,7 @@ const accessories = [
     },
   },
   {
-    id: 'goldchain', name: { en: 'Gold chain', de: 'Goldkette' }, premium: 64, researchCost: 16000, uses: { 'gold-leaf': 2, wire: 1 },
+    id: 'goldchain', name: { en: 'Gold chain', de: 'Goldkette' }, premium: 64, researchCost: 16000, uses: { wire: 1, 'gold-leaf': 2 },
     model: duck => {
       // Worn lower than a collar, so it drapes forward onto the chest.
       const at = add(duck.neck.at, [-2, 0, -5]);
