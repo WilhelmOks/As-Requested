@@ -400,6 +400,10 @@ test('every colour, hat and accessory still pays for itself, its materials bough
   }
 });
 
+test('what a colour, a hat or an accessory adds to the price is whole dollars', () => {
+  for (const option of worn) assert.ok(Number.isInteger(option.premium), `${option.id} adds ${option.premium}`);
+});
+
 test('in the order research finds them, each extra of a kind earns more and costs more, bought or made', () => {
   const state = createState();
   const madeCost = option => optionNeeds(option).reduce((sum, need) => (

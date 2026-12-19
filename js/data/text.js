@@ -1,7 +1,7 @@
 // Text on the page itself, in every language. Text that belongs to one thing in a catalog
 // (a hat's name, a machine's description, a log line) lives on that thing instead.
 
-import { count, decimal, money, priceTag } from '../format.js';
+import { count, decimal, money, priceTag, wholeMoney } from '../format.js';
 
 /** @typedef {import('../lang.js').Localized} Localized */
 
@@ -81,8 +81,8 @@ export const text = {
     de: (/** @type {{ list: string }} */ { list }) => `aus ${list}`,
   },
   optionAdds: {
-    en: (/** @type {{ premium: number }} */ { premium }) => `adds ${money(premium)}`,
-    de: (/** @type {{ premium: number }} */ { premium }) => `bringt ${money(premium)} mehr`,
+    en: (/** @type {{ premium: number }} */ { premium }) => `adds ${wholeMoney(premium)}`,
+    de: (/** @type {{ premium: number }} */ { premium }) => `bringt ${wholeMoney(premium)} mehr`,
   },
 
   // Shop

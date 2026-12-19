@@ -670,7 +670,7 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
       const id = state.bench[kind.id];
       const option = id ? optionById(kind.id, id) : null;
       setText(value, option ? tr(option.name) : noneLabel(kind));
-      setText(premium, option?.premium ? `+${money(option.premium)}` : '');
+      setText(premium, option?.premium ? `+${wholeMoney(option.premium)}` : '');
       const costs = costMarkup(state, option, lacks);
       if (costs !== shown.costs[kind.id]) {
         shown.costs[kind.id] = costs;

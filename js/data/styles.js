@@ -43,7 +43,7 @@ import { add, cross, dir, dot, length, scale, sub, turn, unit } from '../vec3.js
  * @typedef {object} StyleOption
  * @property {string} id
  * @property {import('../lang.js').Localized} name
- * @property {number} premium
+ * @property {number} premium  dollars it adds to a duck's price, always whole ones
  * @property {number} researchCost
  * @property {Record<string, number>} [uses]  hats and accessories: the materials one is crafted from, amounts by id
  * @property {Record<string, number>} [paint]  colour options: the raw supplies the paint for one duck is mixed from, amounts by id
@@ -76,7 +76,7 @@ const WHITE = { base: '#FFFFFF', light: '#FFFFFF', dark: '#B4B8C6' };
 const colours = [
   { id: 'yellow', name: { en: 'Classic yellow', de: 'Klassisch gelb' }, premium: 0, researchCost: 0, body: '#FFD23F', shade: '#F2B705' },
   { id: 'red', name: { en: 'Cherry red', de: 'Kirschrot' }, premium: 2, researchCost: 20, paint: { metal: 1 }, body: '#FF6B6B', shade: '#E04848' },
-  { id: 'blue', name: { en: 'Sky blue', de: 'Himmelblau' }, premium: 4.5, researchCost: 70, paint: { copper: 1, sand: 1, limestone: 1 }, body: '#5DB8FF', shade: '#2F93E6' },
+  { id: 'blue', name: { en: 'Sky blue', de: 'Himmelblau' }, premium: 5, researchCost: 70, paint: { copper: 1, sand: 1, limestone: 1 }, body: '#5DB8FF', shade: '#2F93E6' },
   { id: 'mint', name: { en: 'Mint', de: 'Mintgrün' }, premium: 9, researchCost: 100, paint: { copper: 1, limestone: 3 }, body: '#62D9A6', shade: '#2FB67F' },
   { id: 'lavender', name: { en: 'Lavender', de: 'Lavendel' }, premium: 20, researchCost: 750, paint: { metal: 1, copper: 1, limestone: 3 }, body: '#B9A0FF', shade: '#9275F2' },
   { id: 'midnight', name: { en: 'Midnight', de: 'Mitternachtsblau' }, premium: 44, researchCost: 2600, paint: { metal: 3, copper: 2 }, body: '#41466A', shade: '#2B2F4D' },
@@ -197,7 +197,7 @@ const hats = [
 /** @type {StyleOption[]} */
 const accessories = [
   {
-    id: 'bowtie', name: { en: 'Bow tie', de: 'Fliege' }, premium: 2.5, researchCost: 45, uses: { ribbon: 1 },
+    id: 'bowtie', name: { en: 'Bow tie', de: 'Fliege' }, premium: 3, researchCost: 45, uses: { ribbon: 1 },
     model: duck => {
       // A band round the neck, tied at the throat in a stiff bow that stands upright off it.
       const band = duck.around(duck.neck.at, duck.neck.normal, 1.2);
