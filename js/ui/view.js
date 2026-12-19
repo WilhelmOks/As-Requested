@@ -1432,14 +1432,13 @@ function soloLook(kind, option) {
 
 /**
  * What a duck takes to wear an option, each thing with its picture; for one it is held up by, also
- * how much there is of it.
+ * how much there is of it. Nothing for an option that takes nothing.
  * @param {GameState} state
  * @param {import('../data/styles.js').StyleOption | null} option  null for none of its kind
  * @param {ReturnType<typeof benchLacks>} lacks  what the bench duck is held up by
  */
 function costMarkup(state, option, lacks) {
   const needs = option ? optionNeeds(option) : [];
-  if (needs.length === 0) return tr(text.costsNothing);
   return needs.map(need => {
     const { name, icon } = needed(need);
     const amount = { n: need.n, name: tr(name) };
