@@ -7,6 +7,7 @@ import { supplies, VINYL } from '../data/supplies.js';
 import { materials } from '../data/materials.js';
 import { styleKinds } from '../data/styles.js';
 import { catalogPlace, optionsOf, plainStyle, premiumOf } from './style.js';
+import { steady, steadyFor } from './steady.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
 
@@ -27,12 +28,8 @@ export function statLabel(statId) {
   return statDef(statId).label;
 }
 
-/**
- * A stat's base value multiplied by what every requisition bought does and every machine level owned.
- * @param {GameState} state
- * @param {string} statId
- */
-export function stat(state, statId) {
+/** A stat's base value multiplied by what every requisition bought does and every machine level owned. */
+export const stat = steadyFor((/** @type {GameState} */ state, /** @type {string} */ statId) => {
   let value = statDef(statId).base;
   for (const req of requisitions) {
     for (const effect of requisitionEffects(state, req)) if (effect.stat === statId) value *= effect.mul;
@@ -41,7 +38,7 @@ export function stat(state, statId) {
     if (machine.effect?.stat === statId) value *= effectAt(machine, level(state, machine.id));
   }
   return value;
-}
+});
 
 /**
  * What a machine's effect multiplies its stat by at a level: its multiplier once for every level.
@@ -52,10 +49,9 @@ export function effectAt(machine, owned) {
   return machine.effect.mul ** owned;
 }
 
-/** @param {GameState} state @param {string} flag */
-export function hasFlag(state, flag) {
-  return requisitions.some(req => req.flag === flag && state.requisitions.includes(req.id));
-}
+/** Whether a requisition that sets a flag has been bought. */
+export const hasFlag = steadyFor((/** @type {GameState} */ state, /** @type {string} */ flag) => (
+  requisitions.some(req => req.flag === flag && state.requisitions.includes(req.id))));
 
 /** Buyers per second at the shop's current price. @param {GameState} state */
 export function demand(state) {
@@ -233,25 +229,25 @@ export function hasFor(stock, uses) {
   return Object.entries(uses).every(([id, amount]) => (stock[id] ?? 0) >= amount);
 }
 
-/** The style options found so far, the plain ones among them. @param {GameState} state */
-function foundOptions(state) {
-  return styleKinds.flatMap(kind => kind.options).filter(option => isKnown(state, option));
-}
+/** The style options found so far, the plain ones among them. */
+const foundOptions = steady(state => styleKinds.flatMap(kind => kind.options).filter(option => isKnown(state, option)));
 
-/** The materials some found pattern takes, in catalog order. @param {GameState} state */
-export function materialsInUse(state) {
+/** The materials some found pattern takes, in catalog order. */
+export const materialsInUse = steady(state => {
   const used = new Set(foundOptions(state).flatMap(option => Object.keys(option.uses ?? {})));
   return materials.filter(material => used.has(material.id));
-}
+});
 
 /**
  * The materials of a family that some found pattern is crafted from, in catalog order: what its
  * machine makes.
- * @param {GameState} state @param {string} family
  */
-export function neededInFamily(state, family) {
-  return materialsInUse(state).filter(material => material.family === family);
-}
+export const neededInFamily = steadyFor((/** @type {GameState} */ state, /** @type {string} */ family) => (
+  materialsInUse(state).filter(material => material.family === family)));
+
+/** How much of a material the found pattern that takes the most of it takes. */
+const mostTaken = steadyFor((/** @type {GameState} */ state, /** @type {Material} */ material) => (
+  Math.max(...foundOptions(state).map(option => option.uses?.[material.id] ?? 0))));
 
 /**
  * What the batches would cost that bring the supplies up to these amounts; nothing when they are
@@ -369,9 +365,7 @@ function scarcest(candidates, have, madeAt) {
 export function nextMaterial(state, machine) {
   if (machine.output?.job !== 'make') throw new Error(`Machine "${machine.id}" makes no materials.`);
   const candidates = neededInFamily(state, machine.output.family).filter(material => canRun(state, material));
-  const found = foundOptions(state);
-  const taken = (/** @type {import('../data/materials.js').Material} */ material) => Math.max(...found.map(option => option.uses?.[material.id] ?? 0));
-  return scarcest(candidates, material => Math.floor(onHand(state, material) / taken(material)), material => state.madeAt[material.id]);
+  return scarcest(candidates, material => Math.floor(onHand(state, material) / mostTaken(state, material)), material => state.madeAt[material.id]);
 }
 
 /**
@@ -627,13 +621,10 @@ export function openRequisitions(state) {
  * Whether nothing is left to unlock: every pattern found, every requisition bought to its end, and
  * every named stage of a machine reached. More of a machine, and the stages one goes on taking
  * after its named ones, are not things to unlock.
- * @param {GameState} state
  */
-export function nothingLeftToUnlock(state) {
-  return unfoundPatterns(state).length === 0
-    && requisitions.every(req => fullyBought(state, req))
-    && machines.every(machine => level(state, machine.id) >= (machine.stages?.length ?? 0));
-}
+export const nothingLeftToUnlock = steady(state => unfoundPatterns(state).length === 0
+  && requisitions.every(req => fullyBought(state, req))
+  && machines.every(machine => level(state, machine.id) >= (machine.stages?.length ?? 0)));
 
 /**
  * The stage of a requisition buying it next reaches; null for one without stages, and for one

@@ -104,9 +104,9 @@ function tick() {
   const seconds = (now - last) / 1000;
   last = now;
   owed += seconds;
-  const run = Math.min(owed, tuning.catchUpSeconds);
-  owed -= run;
-  const report = advance(state, run);
+  const until = now + tuning.catchUpWorkSeconds * 1000;
+  const report = advance(state, owed, () => performance.now() < until);
+  owed -= report.seconds;
   if (away && owed === 0 && document.visibilityState === 'visible') {
     logTimeAway(state, away);
     away = null;

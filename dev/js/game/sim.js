@@ -12,6 +12,7 @@ import {
 } from './derived.js';
 import { showCards } from './cards.js';
 import { isPlain, plainStyle } from './style.js';
+import { steady, whileTimeRuns } from './steady.js';
 import { dressDuck, produceDuck } from './produce.js';
 import { addLog } from './log.js';
 import { book } from './ledger.js';
@@ -49,9 +50,16 @@ import { book } from './ledger.js';
  * the gap pays for vinyl later in it.
  * @param {GameState} state
  * @param {number} seconds
+ * @param {() => boolean} [goOn]  asked after every step whether to run another; once it says no, the
+ *   rest is left unrun, and the report covers only what was run
  * @returns {TickReport}
  */
-export function advance(state, seconds) {
+export function advance(state, seconds, goOn = () => true) {
+  return whileTimeRuns(state, () => runSteps(state, seconds, goOn));
+}
+
+/** @param {GameState} state @param {number} seconds @param {() => boolean} goOn @returns {TickReport} */
+function runSteps(state, seconds, goOn) {
   /** @type {TickReport} */
   const total = { seconds, runs: /** @type {Record<string, MachineRuns>} */ ({}), sold: 0, revenue: 0, logged: [] };
   let remaining = seconds;
@@ -68,7 +76,9 @@ export function advance(state, seconds) {
     total.revenue += report.revenue;
     total.logged.push(...report.logged);
     remaining -= step;
+    if (!goOn()) break;
   }
+  total.seconds = seconds - remaining;
   return total;
 }
 
@@ -243,11 +253,17 @@ function serveBuyers(state, dt) {
   return { sold, revenue };
 }
 
+/**
+ * The lines that wait for something and were not written yet when the run of time began. One written
+ * during the run is still among them, so whoever goes through them checks for that.
+ */
+const waitingLines = steady(state => messages.flatMap(({ id, when }) => (when && !state.firedMessages.includes(id) ? [{ id, when }] : [])));
+
 /** @param {GameState} state */
 function checkMessages(state) {
   const logged = [];
-  for (const message of messages) {
-    if (!message.when || state.firedMessages.includes(message.id) || !message.when(state)) continue;
+  for (const message of waitingLines(state)) {
+    if (!message.when(state) || state.firedMessages.includes(message.id)) continue;
     state.firedMessages.push(message.id);
     addLog(state, message.id);
     logged.push(message.id);
