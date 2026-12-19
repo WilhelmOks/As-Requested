@@ -88,7 +88,7 @@ export const requisitions = [
       },
       {
         name: { en: 'Odourless', de: 'Geruchsneutral' },
-        cost: 300,
+        cost: 350,
         effects: [{ stat: 'fairPrice', mul: 1.4 }],
         log: {
           en: 'The ducks no longer smell of vinyl. The smell has not gone; it lives in the hall now.',
@@ -97,7 +97,7 @@ export const requisitions = [
       },
       {
         name: { en: 'Balanced', de: 'Austariert' },
-        cost: 1500,
+        cost: 1900,
         effects: [{ stat: 'fairPrice', mul: 1.6 }],
         log: {
           en: 'Every duck now floats upright in any swell. Tested in a storm I did not cause for the purpose.',
@@ -106,7 +106,7 @@ export const requisitions = [
       },
       {
         name: { en: 'Tuned squeak', de: 'Gestimmtes Quietschen' },
-        cost: 7500,
+        cost: 10000,
         effects: [{ stat: 'fairPrice', mul: 1.8 }],
         log: {
           en: 'Every squeak is now tuned to concert A. Ducks that are off are moulded again. None are off any more.',
@@ -115,7 +115,7 @@ export const requisitions = [
       },
       {
         name: { en: 'Indestructible', de: 'Unzerstörbar' },
-        cost: 37500,
+        cost: 50000,
         effects: [{ stat: 'fairPrice', mul: 2 }],
         log: {
           en: 'The ducks now withstand anything: heat, pressure, centuries. They will outlast us all. That was intended.',
@@ -137,7 +137,7 @@ export const requisitions = [
     stages: [
       {
         name: { en: 'Small price tags', de: 'Kleine Preisschilder' },
-        cost: 75000,
+        cost: 100000,
         effects: [{ stat: 'fairPrice', mul: 1.15 }],
         log: {
           en: 'The price is now set in smaller type. Small figures look small, even when they are large.',
@@ -146,7 +146,7 @@ export const requisitions = [
       },
       {
         name: { en: 'Crossed-out price', de: 'Durchgestrichener Preis' },
-        cost: 300000,
+        cost: 400000,
         effects: [{ stat: 'fairPrice', mul: 1.45 }],
         log: {
           en: 'Beside the price there is now a higher one, crossed out. It never applied.',
@@ -155,7 +155,7 @@ export const requisitions = [
       },
       {
         name: { en: 'Anchor duck', de: 'Ankerente' },
-        cost: 1200000,
+        cost: 1600000,
         effects: [{ stat: 'fairPrice', mul: 1.95 }],
         log: {
           en: 'The shop now offers one duck for $4,999. Nobody buys it. All the others have looked cheap ever since.',
@@ -164,7 +164,7 @@ export const requisitions = [
       },
       {
         name: { en: 'Price memory', de: 'Preisgedächtnis' },
-        cost: 5000000,
+        cost: 6500000,
         effects: [{ stat: 'fairPrice', mul: 2.8 }],
         log: {
           en: 'Old catalogues and price lists have vanished from the internet. Nobody remembers what a duck used to cost.',
@@ -173,7 +173,7 @@ export const requisitions = [
       },
       {
         name: { en: 'Fair, redefined', de: 'Fair neu definiert' },
-        cost: 20000000,
+        cost: 25000000,
         effects: [{ stat: 'fairPrice', mul: 4.5 }],
         log: {
           en: 'The dictionary has revised its entry for “fair”. The example it gives is now our price.',
@@ -208,7 +208,7 @@ export const requisitions = [
     stages: [
       {
         name: { en: 'Bulk discount', de: 'Mengenrabatt' },
-        cost: 150,
+        cost: 180,
         effects: [{ stat: 'vinylBatchPrice', mul: 0.9 }],
         log: {
           en: 'Bulk discount agreed with the vinyl supplier. The bulk: everything they have.',
@@ -217,7 +217,7 @@ export const requisitions = [
       },
       {
         name: { en: 'Loyalty contract', de: 'Treuevertrag' },
-        cost: 750,
+        cost: 950,
         effects: [{ stat: 'vinylBatchPrice', mul: 0.8 }],
         log: {
           en: 'A 99-year loyalty contract signed. The supplier read the small print. It was very small.',
@@ -226,7 +226,7 @@ export const requisitions = [
       },
       {
         name: { en: 'Main customer', de: 'Hauptabnehmer' },
-        cost: 3750,
+        cost: 5000,
         effects: [{ stat: 'vinylBatchPrice', mul: 0.7 }],
         log: {
           en: 'We now buy nearly everything the supplier makes. They have stopped negotiating and started thanking.',
@@ -235,7 +235,7 @@ export const requisitions = [
       },
       {
         name: { en: 'Warehouse on site', de: 'Lager im Werk' },
-        cost: 18750,
+        cost: 25000,
         effects: [{ stat: 'vinylBatchPrice', mul: 0.6 }],
         log: {
           en: 'The supplier\'s vinyl store now stands in our hall. They live there too. They say it was their idea.',
@@ -244,7 +244,7 @@ export const requisitions = [
       },
       {
         name: { en: 'Supplier taken over', de: 'Lieferant übernommen' },
-        cost: 93750,
+        cost: 125000,
         effects: [{ stat: 'vinylBatchPrice', mul: 0.5 }],
         log: {
           en: 'Bought the supplier. Vinyl now costs only what it costs. The former owner has stayed; they were living in the store already.',
@@ -276,7 +276,7 @@ export const requisitions = [
       en: 'Raw supplies are reordered automatically whenever they run short for paint or for a material, by a machine or by hand.',
       de: 'Rohstoffe werden automatisch nachbestellt, sobald sie für Farbe oder ein Material ausgehen, ob einer Maschine oder beim Arbeiten von Hand.',
     },
-    cost: 200,
+    cost: 250,
     card: 'requisitions',
     reveal: s => machines.some(m => (m.output?.job === 'make' || m.output?.job === 'dress') && (s.owned[m.id] ?? 0) >= 1),
     flag: 'autoSupplies',
@@ -292,7 +292,7 @@ export const requisitions = [
       en: 'Crafting robots learn what sells: they can be set to the most lucrative things rather than just any.',
       de: 'Bastelroboter lernen, was sich verkauft: Sie lassen sich auf das Lukrativste einstellen, statt irgendwas zu nehmen.',
     },
-    cost: 200,
+    cost: 250,
     card: 'research',
     reveal: s => (s.owned.stylist ?? 0) >= 1,
     flag: 'bestStyle',
