@@ -648,17 +648,17 @@ export const machines = [
         },
       },
       {
-        name: { en: 'Scrap from anything', de: 'Schrott aus allem' },
-        log: {
-          en: 'Anything made of metal now counts as scrap: bridges, railings, cars. The passengers were asked to get out. Most of them understood in time.',
-          de: 'Alles aus Metall gilt jetzt als Altmetall: Brücken, Geländer, Autos. Die Insassen wurden gebeten auszusteigen. Die meisten haben es rechtzeitig verstanden.',
-        },
-      },
-      {
         name: { en: 'Fillings', de: 'Zahnfüllungen' },
         log: {
           en: 'Dental fillings now count as scrap. No appointment needed.',
           de: 'Zahnfüllungen gelten jetzt als Altmetall. Ein Termin ist nicht nötig.',
+        },
+      },
+      {
+        name: { en: 'Scrap from anything', de: 'Schrott aus allem' },
+        log: {
+          en: 'Anything made of metal now counts as scrap: bridges, railings, cars. The passengers were asked to get out. Most of them understood in time.',
+          de: 'Alles aus Metall gilt jetzt als Altmetall: Brücken, Geländer, Autos. Die Insassen wurden gebeten auszusteigen. Die meisten haben es rechtzeitig verstanden.',
         },
       },
     ],
