@@ -2,6 +2,7 @@
 // (a hat's name, a machine's description, a log line) lives on that thing instead.
 
 import { count, decimal, money, priceTag, wholeMoney } from '../format.js';
+import { tuning } from './tuning.js';
 
 /** @typedef {import('../lang.js').Localized} Localized */
 
@@ -317,8 +318,8 @@ export const text = {
   errorReport: { en: 'Report', de: 'Melden' },
   offlineTitle: { en: 'While you are away', de: 'Während du weg bist' },
   offlineText: {
-    en: 'The factory keeps running while the game is closed, and catches up when it is opened again.',
-    de: 'Die Fabrik läuft weiter, während das Spiel geschlossen ist, und holt die Zeit beim nächsten Öffnen nach.',
+    en: `The factory keeps running for up to ${tuning.catchUpHours} hours while the game is closed, and catches up when it is opened again.`,
+    de: `Die Fabrik läuft bis zu ${tuning.catchUpHours} Stunden weiter, während das Spiel geschlossen ist, und holt die Zeit beim nächsten Öffnen nach.`,
   },
   catchUpTitle: { en: 'Catching up', de: 'Nachholen' },
   catchUpText: {
