@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createState } from '../js/game/state.js';
 import { advance } from '../js/game/sim.js';
 import {
-  buyMachine, buyMaterial, buyRequisition, buySupply, makeMaterial, pickStyle, research, shipDuck, stepPrice,
+  buyMachine, buyMaterial, buyRequisition, buySupply, makeMaterial, pickStyle, research, setPrice, shipDuck, stepPrice,
   switchReorder,
 } from '../js/game/actions.js';
 import {
@@ -162,10 +162,8 @@ test('buyers who find nothing leave: a long empty spell does not bank a rush', (
 test('a cheaper duck finds more buyers', () => {
   const cheap = withShop();
   const dear = withShop();
-  for (let i = 0; i < 6; i++) {
-    assert.ok(stepPrice(cheap, -1));
-    assert.ok(stepPrice(dear, 1));
-  }
+  setPrice(cheap, 60);
+  setPrice(dear, 140);
   for (const state of [cheap, dear]) {
     state.stockPlain = 10_000;
     advance(state, 120);
@@ -173,23 +171,43 @@ test('a cheaper duck finds more buyers', () => {
   assert.ok(cheap.ducksSold > dear.ducksSold * 2, `cheap sold ${cheap.ducksSold}, dear ${dear.ducksSold}`);
 });
 
-test('a duck sells for the price the shop asks', () => {
-  const state = withShop();
-  for (let i = 0; i < 4; i++) stepPrice(state, 1);
-  shipDuck(state);
-  advance(state, secondsForBuyers(state, 1));
-  assert.equal(state.ducksSold, 1);
-  assert.equal(state.funds, state.price);
-  assert.ok(state.price > withShop().price);
+test('a duck sells for the price the shop asks, and what it wears is sold by that price as well', () => {
+  const dear = worn.reduce((a, b) => (b.premium > a.premium ? b : a));
+  const kind = styleKinds.find(k => k.options.includes(dear));
+  const takings = percent => [plainStyle(), { ...plainStyle(), [kind.id]: dear.id }].map(style => {
+    const state = withShop();
+    setPrice(state, percent);
+    if (style[kind.id] === dear.id) state.stockStyled.push({ style });
+    else state.stockPlain = 1;
+    advance(state, secondsForBuyers(state, 1));
+    assert.equal(state.ducksSold, 1);
+    return state.funds;
+  });
+  const [plain, styled] = takings(100);
+  assert.equal(styled, plain + dear.premium);
+  assert.deepEqual(takings(50), [plain / 2, styled / 2]);
 });
 
-test('the price can be lowered only so far, and never to nothing', () => {
-  const state = createState();
-  let steps = 0;
-  while (stepPrice(state, -1)) steps += 1;
-  assert.ok(steps > 0);
-  assert.ok(state.price > 0);
-  assert.ok(Number.isFinite(demand(state)));
+test('a duck worth more sells for more at the price already set, to no fewer buyers', () => {
+  const state = withShop();
+  setPrice(state, 80);
+  const before = { price: duckPrice(state, plainStyle()), buyers: demand(state) };
+  assert.ok(buyRequisition(state, 'glossy', true));
+  assert.ok(duckPrice(state, plainStyle()) > before.price);
+  assert.equal(demand(state), before.buyers);
+});
+
+test('the price goes up and down only so far, a step at a time or at once', () => {
+  for (const [direction, beyond] of [[-1, 0], [1, 1e9]]) {
+    const state = createState();
+    let steps = 0;
+    while (stepPrice(state, direction)) steps += 1;
+    assert.ok(steps > 0);
+    const furthest = state.pricePercent;
+    assert.ok(demand(state) > 0 && Number.isFinite(demand(state)));
+    assert.throws(() => setPrice(state, beyond));
+    assert.equal(state.pricePercent, furthest);
+  }
 });
 
 test('a pattern cannot be worn until research finds it, and research costs money', () => {
@@ -789,7 +807,7 @@ test('there is no help while there is vinyl for a duck, a duck in the shop, or t
   withDucks.supplies[VINYL] = 0;
   withDucks.funds = 0;
   withDucks.stockPlain = 1;
-  withDucks.price = 1e9; // nobody buys, so the duck stays in the shop
+  withDucks.pricePercent = 1e9; // nobody buys, so the duck stays in the shop
   const withMoney = createState();
   withMoney.supplies[VINYL] = 0;
   withMoney.funds = batchPrice(withMoney, supplyById(VINYL));
@@ -810,7 +828,7 @@ test('ducks that never sell do not earn vinyl from the team', () => {
   buyRequisition(state, 'standing-order');
   state.funds = 0;
   state.supplies[VINYL] = 0;
-  state.price = 1e9;
+  state.pricePercent = 1e9;
   advance(state, 600);
   assert.equal(state.log.filter(entry => entry.id === 'vinyl-gift').length, 1);
   assert.equal(state.ducksMade, supplyById(VINYL).batchSize / tuning.vinylPerDuck);

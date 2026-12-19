@@ -9,6 +9,7 @@ import { hasBegun, machineById, machineMode, shopStock } from '../js/game/derive
 import { plainStyle } from '../js/game/style.js';
 import { styleKinds } from '../js/data/styles.js';
 import { waitingCards } from '../js/game/cards.js';
+import { tuning } from '../js/data/tuning.js';
 
 function memoryStorage() {
   const items = new Map();
@@ -167,6 +168,19 @@ test('a save from when paint was kept gets raw supplies to paint as many ducks w
   // Once only: the same game saved and loaded again is as it was.
   saveGame(loaded, storage, 0);
   assert.deepEqual(loadGame(storage).state, loaded);
+});
+
+test('a save with a price in dollars starts out at the fair one, and is told so once its shop is open', () => {
+  for (const [ducksMade, told] of [[tuning.shopOpensAfter, ['price-in-percent']], [1, []]]) {
+    const storage = memoryStorage();
+    const { pricePercent, ...before } = createState();
+    storage.setItem(SAVE_KEY, JSON.stringify({ format: 5, state: { ...before, price: 0.05, ducksMade } }));
+    const { state: loaded, problem } = loadGame(storage);
+    assert.equal(problem, null);
+    assert.equal(loaded.pricePercent, 100);
+    assert.equal(Object.hasOwn(loaded, 'price'), false);
+    assert.deepEqual(loaded.log.map(line => line.id), told);
+  }
 });
 
 test('a save with neither paint nor a paint mixer is told nothing of either', () => {

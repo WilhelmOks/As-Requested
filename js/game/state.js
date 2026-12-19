@@ -22,7 +22,7 @@ import { plainStyle } from './style.js';
  * @property {number} funds
  * @property {Record<string, number>} supplies  supply id → amount
  * @property {Record<string, number>} batchesBought  supply id → how many batches of it were ever bought
- * @property {number} price  what the shop asks for a plain duck
+ * @property {number} pricePercent  what the shop asks for any duck, in whole percent of its fair price
  * @property {number} ducksMade      the task's own measure, never decreases
  * @property {number} styledMade
  * @property {number} ducksSold
@@ -55,7 +55,7 @@ export function createState() {
     funds: tuning.start.funds,
     supplies: Object.fromEntries(supplies.map(supply => [supply.id, supply.start])),
     batchesBought: {},
-    price: tuning.stats.fairPrice.base,
+    pricePercent: 100,
     ducksMade: 0,
     styledMade: 0,
     ducksSold: 0,

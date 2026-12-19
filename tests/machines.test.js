@@ -25,7 +25,7 @@ const styler = machines.find(m => m.output?.job === 'dress');
 /** A state with the workshop set up. Its price keeps buyers away, so every duck stays in stock to be counted. */
 function workshop() {
   const state = createState();
-  state.price = 1e9;
+  state.pricePercent = 1e9;
   state.requisitions.push('workshop');
   return state;
 }
@@ -104,7 +104,7 @@ test('a machine reports the runs it had time for, the runs it did, and what held
   buyMachine(dressing, styler.id, true);
   stock(dressing, 'colour', 1000);
   dressing.stockPlain = 3;
-  dressing.price = 1e9; // nothing sells, so the shop keeps its ducks for the crafting robot
+  dressing.pricePercent = 1e9; // nothing sells, so the shop keeps its ducks for the crafting robot
   const dressed = advance(dressing, 60).runs[styler.id];
   assert.ok(dressed.due > 3, 'the fixture gives the crafting robot as many ducks as it has time for');
   assert.equal(dressed.done, 3, 'a crafting robot did not dress every duck it had');
@@ -131,7 +131,7 @@ test('with no plain duck in the shop a crafting robot waits for the presses, and
 test('a duck dressed in a step is still on the shelf when the step ends, however many buyers come', () => {
   const state = workshop();
   state.ducksMade = tuning.shopOpensAfter;
-  state.price = stat(state, 'fairPrice') / 4;
+  state.pricePercent = 25;
   buyMachine(state, styler.id, true);
   stock(state, 'colour', 1000);
   state.stockPlain = 1000;
@@ -263,7 +263,7 @@ test('every mode a machine offers is told apart from Off, and one needing a flag
 test('a machine switched off does nothing until it is switched back on', () => {
   for (const machine of producing) {
     const state = createState();
-    state.price = 1e9;
+    state.pricePercent = 1e9;
     state.owned[machine.id] = 3;
     state.requisitions.push('workshop');
     state.patterns.push(...styleKinds.flatMap(kind => kind.options.map(option => option.id)));

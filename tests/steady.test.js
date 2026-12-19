@@ -15,7 +15,7 @@ function factory() {
   for (const machine of machines) state.owned[machine.id] = machine.output ? 6 : 2;
   state.requisitions = requisitions.flatMap(req => Array(req.stages?.length ?? 1).fill(req.id));
   state.patterns = styleKinds.flatMap(kind => kind.options).filter(option => option.researchCost > 0).map(option => option.id);
-  state.price = stat(state, 'fairPrice');
+  state.pricePercent = 100;
   state.funds = 2000;
   return state;
 }
