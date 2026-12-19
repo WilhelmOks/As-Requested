@@ -43,8 +43,12 @@ const CREASE_REACH = [1.5, 4.5, 9, 15];
 const CREASE = 0.5;
 /** How close to the surface, in pixels, a ray counts as having reached it. */
 const HIT = 0.25;
-/** The most steps a ray takes; one grazing the edge gives up there and counts as a miss. */
-const MAX_STEPS = 64;
+/**
+ * The most steps a ray takes before it gives up and counts as a miss. Too few, and one that creeps
+ * along the surface before it meets it is lost, which leaves a gap where two parts join; few rays
+ * take many, so more cost next to nothing.
+ */
+const MAX_STEPS = 256;
 /** How many rays a side an edge pixel is sampled with, for how much of it the surface covers. */
 const EDGE_SAMPLES = 4;
 
