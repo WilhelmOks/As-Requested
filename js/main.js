@@ -10,6 +10,7 @@ import { addLog } from './game/log.js';
 import { logTimeAway, wentAway } from './game/away.js';
 import { pickLanguage, setLanguage, tr } from './lang.js';
 import { setDevMode } from './dev.js';
+import { storageFor } from './storage.js';
 import { createView } from './ui/view.js';
 import { toastChoiceFrom } from './ui/toasts.js';
 import { showBriefing } from './ui/briefing.js';
@@ -214,7 +215,7 @@ function openStorage() {
     const probe = 'as-requested/probe';
     localStorage.setItem(probe, probe);
     localStorage.removeItem(probe);
-    return localStorage;
+    return storageFor(localStorage, location.pathname);
   } catch {
     return null;
   }

@@ -1,3 +1,4 @@
+- [Develop on dev](develop-on-dev.md) — commit to dev and put it up with the script; main only when the user says so; no second repository
 - [No build, no dependencies](no-build-no-dependencies.md) — plain ES modules on Pages; TypeScript/Vite lost, do not re-propose
 - [Dressing picks only what is on hand](dressing-picks-on-hand.md) — plain only when no extra can be had; idle-on-missing, plain-as-equal-choice and switching modes on research lost
 - [Production chain](production-chain.md) — machines linked through stocks; dressing machines craft extras and mix paint for shop ducks, no stock of either, one machine per material family, standing order for raw supplies; recipes plausible, balanced by raw supply prices; packaging waits for later

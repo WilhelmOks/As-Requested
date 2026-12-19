@@ -7,7 +7,7 @@ metadata:
   originSessionId: f50f80bc-e0db-4585-be62-f2c4a6693af6
 ---
 
-The game ships as plain JavaScript ES modules that GitHub Pages serves straight from `main`, with
+The game ships as plain JavaScript ES modules that GitHub Pages serves as they are, with
 no build step and no npm dependencies. Types are JSDoc; tests use Node's built-in runner.
 
 Do not propose TypeScript, Vite or any bundler again. That option was weighed and lost: it adds
