@@ -663,14 +663,14 @@ export function createView(state, hooks, folding, toastChoice, runsOffline) {
     for (const kind of styleKinds) {
       const picker = /** @type {HTMLElement | null} */ (el.pickers.querySelector(`[data-picker="${kind.id}"]`));
       const value = el.pickers.querySelector(`[data-picker-value="${kind.id}"]`);
+      const premium = el.pickers.querySelector(`[data-picker-premium="${kind.id}"]`);
       const cost = el.pickers.querySelector(`[data-picker-cost="${kind.id}"]`);
-      if (!picker || !value || !cost) throw new Error(`Picker for "${kind.id}" was not built.`);
+      if (!picker || !value || !premium || !cost) throw new Error(`Picker for "${kind.id}" was not built.`);
       picker.hidden = !hasChoice(state, kind);
       const id = state.bench[kind.id];
       const option = id ? optionById(kind.id, id) : null;
-      setText(value, option
-        ? `${tr(option.name)}${option.premium ? ` +${money(option.premium)}` : ''}`
-        : noneLabel(kind));
+      setText(value, option ? tr(option.name) : noneLabel(kind));
+      setText(premium, option?.premium ? `+${money(option.premium)}` : '');
       const costs = costMarkup(state, option, lacks);
       if (costs !== shown.costs[kind.id]) {
         shown.costs[kind.id] = costs;
@@ -1351,8 +1351,8 @@ function buildPickers(container) {
   container.innerHTML = styleKinds.map(kind => `
     <div class="picker" data-picker="${kind.id}">
       <div class="picker-head">
-        <span class="picker-label">${tr(kind.label)}</span>
-        <span class="picker-value" data-picker-value="${kind.id}"></span>
+        <span><span class="picker-label">${tr(kind.label)}:</span> <span data-picker-value="${kind.id}"></span></span>
+        <span class="picker-premium" data-picker-premium="${kind.id}"></span>
       </div>
       <div class="picker-cost"><span class="picker-cost-line" data-picker-cost="${kind.id}"></span></div>
       <div class="picker-options" role="group" aria-label="${tr(kind.label)}">

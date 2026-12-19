@@ -354,7 +354,7 @@ button, label, input { touch-action: manipulation; }
 }
 
 .picker-label { font-weight: 700; }
-.picker-value { color: var(--muted); text-align: right; }
+.picker-premium { flex: none; color: var(--muted); }
 
 /* What the choice costs, always one line high, even when empty, so that no choice moves the page. The script shrinks
    the line where it is too long for the card, so everything in it is sized by its font. */
