@@ -1,6 +1,6 @@
 ---
 name: production-chain
-description: Machines form one chain through stocks and balance only by waiting and piling up; dressing machines take shop ducks and craft the extras onto them, no stock of finished extras, one machine per material family, raw supplies by standing order
+description: Machines form one chain through stocks and balance only by waiting and piling up; dressing machines take shop ducks and craft the extras and mix the paint for them, no stock of either, one machine per material family, raw supplies by standing order
 metadata:
   type: project
 ---
@@ -17,20 +17,20 @@ No rule beyond that balances them.
   finished extra is never kept in stock. **Lost:** a crafting machine of its own filling a
   storeroom of extras; a dressing machine that crafts an extra and then waits for it; the most
   lucrative as the only way to pick.
-- A duck is coated straight from the paint on hand, a coat each, and paint is counted in coats.
-  **Lost:** crafting paint into coats kept in stock; a duck using up a whole tin; paint counted in
-  fractions of a tin.
+- It mixes the duck's paint from raw supplies just the same, and these can be bought once the colour
+  is found, workshop or not. **Lost:** a stock of paint and a machine that fills it; colours that
+  cost nothing once found; paint from the crafted materials; colours only once there is a workshop.
 - Materials are made automatically by one machine per material family, the families coarse:
   related materials share a machine. **Lost:** one generic machine that makes every material,
   and a finer split with more machines.
-- A material machine makes, within its family, the scarcest material a found extra needs, less any
-  the player switched off, a switch only where asked for. **Lost:** a choice per machine; switches for every family.
+- A material machine makes, within its family, the scarcest material a found extra needs.
+  **Lost:** a choice per machine; switches for every family.
 - Every machine is bought with money at a rising price. **Lost:** building machines from parts.
 - Nothing pauses at a fill level: a machine runs while its supplies last, and the player switches
   it off when things pile up. **Lost:** pausing at a fill level.
 - Raw supplies are reordered by a standing order. **Lost:** buying them only by hand.
 - Making or shipping by hand fills its own gaps as the chain would: missing raw supplies are
-  reordered, and shipping first makes the paint and materials it is short of; its button is greyed
+  reordered, and shipping first makes the materials it is short of; its button is greyed
   out only when that cannot be done. **Lost:** greying a button out only once it has stayed unable a moment.
 
 Do not propose the lost alternatives again. How a dressing machine picks its extras:

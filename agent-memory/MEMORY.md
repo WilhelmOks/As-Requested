@@ -1,6 +1,6 @@
 - [No build, no dependencies](no-build-no-dependencies.md) — plain ES modules on Pages; TypeScript/Vite lost, do not re-propose
-- [Dressing picks only what is on hand](dressing-picks-on-hand.md) — plain only when there are materials for no extra; idle-on-missing, plain-as-equal-choice and switching modes on research lost
-- [Production chain](production-chain.md) — machines linked through stocks; dressing machines craft extras onto shop ducks, no stock of finished extras, one machine per material family, standing order for raw supplies
+- [Dressing picks only what is on hand](dressing-picks-on-hand.md) — plain only when no extra can be had; idle-on-missing, plain-as-equal-choice and switching modes on research lost
+- [Production chain](production-chain.md) — machines linked through stocks; dressing machines craft extras and mix paint for shop ducks, no stock of either, one machine per material family, standing order for raw supplies
 - [Notes never move the page](notes-never-move-the-page.md) — a note that comes and goes gets a line that is always there
 - [The user tests the UI](user-tests-the-ui.md) — no headless browser checks; unit tests still run
 - [Advertising is only advertising](advertising-is-only-advertising.md) — its stages stay real advertising; rival buyout and microchips in ducks wait for later
