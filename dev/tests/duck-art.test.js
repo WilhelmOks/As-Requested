@@ -72,6 +72,25 @@ test('the duck\'s outline is softened against what lies behind it', () => {
   assert.ok(soft / outline > 0.8, `only ${soft} of ${outline} outline pixels are softened`);
 });
 
+test('the duck has no gaps: where its picture shows none of it, the view meets none of it', () => {
+  const view = camera(-58, 32);
+  const tr = trace({ distance, normalAt, paints: PAINTS.length, paint, reach: REACH }, view, 3);
+  const [left, top, right] = tr.frame, px = (right - left) / tr.width;
+  const far = Math.max(...REACH.map(({ centre, radius }) => Math.hypot(...centre) + radius));
+  let lost = 0;
+  for (let at = 0; at < tr.cover.length; at++) {
+    if (tr.cover[at] > 0) continue;
+    const u = left + (at % tr.width + 0.5) * px, v = top + (Math.floor(at / tr.width) + 0.5) * px;
+    // Down the whole line of sight, never slower than a short stride, so it always gets to the end.
+    for (let s = far, d = 0; s > -far; s -= Math.max(d * 0.9, 0.2)) {
+      const [x, y, z] = [0, 1, 2].map(k => u * view.right[k] - v * view.up[k] + view.toward[k] * s);
+      d = distance(x, y, z);
+      if (d < -0.05) { lost++; break; }
+    }
+  }
+  assert.equal(lost, 0, `${lost} pixels show the background though the duck is there`);
+});
+
 test('a solid\'s depth on the page is where the view meets its front', () => {
   const view = camera(-58, 32);
   const grid = { frame: /** @type {[number, number, number, number]} */ ([-10, -10, 10, 10]), width: 200, height: 200 };
