@@ -28,9 +28,10 @@ import { plainStyle } from './style.js';
  * @property {number} styledMade
  * @property {number} ducksSold
  * @property {number} totalEarned
- * @property {number} stockPlain     unsold plain ducks
- * @property {ShelvedDuck[]} stockStyled  unsold styled ducks, oldest first
- * @property {import('./style.js').DuckStyle} bench  the duck being styled by hand
+ * @property {number} stockPlain     unsold plain ducks, unpacked
+ * @property {ShelvedDuck[]} stockStyled  unsold ducks styled or packed, oldest first
+ * @property {import('./style.js').DuckStyle} bench  how the duck made at the workbench is styled
+ * @property {string | null} benchPackage  the id of the package chosen for it there; null for none
  * @property {number} buyerProgress  fraction of the next buyer
  * @property {Record<string, number>} progress  machine id → fraction of its next run
  * @property {string[]} switchedOff  ids of machines the player has switched off
@@ -42,8 +43,7 @@ import { plainStyle } from './style.js';
  * @property {string[]} packagesFound  ids of the packages found by research; the first of each set needs no finding
  * @property {Record<string, number>} materials  material id → amount on hand
  * @property {Record<string, number>} madeAt  material id → the game time it was last made
- * @property {Record<string, string>} packaging  id of a set of packages → id of the one chosen from it; a set with none chosen is left out
- * @property {string[]} lastWorn  ids of the style options the crafting robots have put on a duck, the one longest ago first
+ * @property {string[]} lastWorn  ids of the style options and packages the crafting robots have given a duck, the one longest ago first
  * @property {string[]} firedMessages
  * @property {string[]} cardsShown  cards that wait for something before they first show, once shown, by name
  * @property {number | null} explainedAt  how many ducks were made when the AI's plan had nothing left to explain; null before
@@ -67,6 +67,7 @@ export function createState() {
     stockPlain: 0,
     stockStyled: [],
     bench: plainStyle(),
+    benchPackage: null,
     buyerProgress: 0,
     progress: {},
     switchedOff: [],
@@ -78,7 +79,6 @@ export function createState() {
     packagesFound: [],
     materials: {},
     madeAt: {},
-    packaging: {},
     lastWorn: [],
     firedMessages: [],
     cardsShown: [],

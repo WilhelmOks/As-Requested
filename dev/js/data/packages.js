@@ -1,5 +1,5 @@
-// What the crafting robots can pack a duck in, once there is a packaging department (see
-// requisitions.js). The packages come in sets, each made by other machines, so that a player short of
+// What a duck can be packed in, at the workbench or by the crafting robots, once there is a packaging
+// department (see requisitions.js). The packages come in sets, each made by other machines, so that a player short of
 // what one set takes can turn to another. The same place in every set raises the price alike and
 // takes materials worth about the same.
 //
@@ -33,7 +33,7 @@ import { canopyBed, feltBag, netBag, pouch, travelBag } from './cloth-packages.j
 export const packageSets = [
   {
     id: 'card-packages',
-    name: { en: 'Hard shell', de: 'Harte Schale' },
+    name: { en: 'Hard', de: 'Hart' },
     packages: [
       {
         id: 'carton', name: { en: 'Folding carton', de: 'Faltschachtel' },
@@ -75,7 +75,7 @@ export const packageSets = [
   },
   {
     id: 'cloth-packages',
-    name: { en: 'Soft shell', de: 'Weiche Schale' },
+    name: { en: 'Soft', de: 'Weich' },
     packages: [
       {
         id: 'net-bag', name: { en: 'Net bag', de: 'Netzbeutel' },

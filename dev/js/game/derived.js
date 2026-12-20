@@ -9,7 +9,7 @@ import { packageResearch, patternResearch } from '../data/research.js';
 import { patterns, patternsOf, styleKinds } from '../data/styles.js';
 import { packageSets } from '../data/packages.js';
 import { packageById, packages, shelfPlace } from './packages.js';
-import { isPlain, optionsOf, plainStyle, premiumOf } from './style.js';
+import { optionsOf, plainStyle, premiumOf } from './style.js';
 import { steady, steadyFor } from './steady.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
@@ -140,7 +140,7 @@ export function outputRate(state, job) {
  * The price holds for what the style adds as well: extras sold at a fixed sum come to outweigh the
  * duck, and from then on it hardly matters what the shop asks.
  * @param {GameState} state @param {import('./style.js').DuckStyle} style
- * @param {string} [packedIn]  the id of its package, if it is in one
+ * @param {string | null} [packedIn]  the id of its package, if it is in one
  */
 export function duckPrice(state, style, packedIn) {
   const packed = packedIn ? 1 + packageById(packedIn).percent / 100 : 1;
@@ -265,33 +265,30 @@ const foundOptions = steady(state => styleKinds.flatMap(kind => kind.options).fi
 export const packagesHad = steadyFor((/** @type {GameState} */ state, /** @type {PackageSet} */ set) => (
   hasFlag(state, 'packaging') ? set.packages.filter((pack, i) => i === 0 || state.packagesFound.includes(pack.id)) : []));
 
-/** The package the player has chosen from a set; null for none. */
-export const chosenPackage = steadyFor((/** @type {GameState} */ state, /** @type {PackageSet} */ set) => (
-  packagesHad(state, set).find(p => p.id === state.packaging[set.id]) ?? null));
+/** The packages there are to choose from, set after set. */
+const allPackagesHad = steady(state => packageSets.flatMap(set => packagesHad(state, set)));
 
-/** The packages chosen, at most one from each set. */
-const chosenPackages = steady(state => packageSets.flatMap(set => chosenPackage(state, set) ?? []));
+/** The package chosen at the workbench; null for none. @param {GameState} state */
+export function benchPackage(state) {
+  return state.benchPackage === null ? null : packageById(state.benchPackage);
+}
+
+/** Everything there is to choose from that could take materials: the patterns found and the packages. */
+const takers = steady(state => [...foundOptions(state), ...allPackagesHad(state)]);
 
 /** The materials some found pattern takes, or some package there is to choose from, in catalog order. */
 export const materialsInUse = steady(state => {
-  const takers = [...foundOptions(state), ...packageSets.flatMap(set => packagesHad(state, set))];
-  const used = new Set(takers.flatMap(taker => Object.keys(taker.uses ?? {})));
+  const used = new Set(takers(state).flatMap(taker => Object.keys(taker.uses ?? {})));
   return materials.filter(material => used.has(material.id));
 });
 
-/**
- * How much of a material goes onto one duck at most: what the found pattern or the chosen package
- * that takes the most of it takes; none where neither takes any.
- */
+/** How much of a material the found pattern or the package that takes the most of it takes. */
 const mostTaken = steadyFor((/** @type {GameState} */ state, /** @type {Material} */ material) => (
-  Math.max(...[...foundOptions(state), ...chosenPackages(state)].map(taker => taker.uses?.[material.id] ?? 0))));
+  Math.max(...takers(state).map(taker => taker.uses?.[material.id] ?? 0))));
 
-/**
- * The materials of a family that some found pattern or chosen package takes, in catalog order: what
- * its machine makes.
- */
+/** The materials in use of a family, in catalog order: what its machine makes. */
 export const neededInFamily = steadyFor((/** @type {GameState} */ state, /** @type {string} */ family) => (
-  materialsInUse(state).filter(material => material.family === family && mostTaken(state, material) > 0)));
+  materialsInUse(state).filter(material => material.family === family)));
 
 /**
  * What the batches would cost that bring the supplies up to these amounts; nothing when they are
@@ -414,15 +411,42 @@ export function nextMaterial(state, machine) {
 
 /**
  * What a crafting robot puts on a duck, of one kind, of the found options it has what they take
- * for: in its mode `turns`, the one put on longest ago, so that they take turns; in its mode
- * `best`, the one that adds the most; null when it has that for none of the kind.
+ * for; null when its mode takes none of those.
  * @param {GameState} state @param {import('../data/styles.js').StyleKind} kind @param {string} mode  the id of the machine's mode
  * @param {Record<string, number>} stock  the materials there are for it, material id → amount
  */
 export function toWear(state, kind, mode, stock) {
   const there = kind.options.filter(option => isKnown(state, option) && canWear(state, option, stock));
-  if (mode === 'best') return mostLucrative(there);
+  return takenOf(state, there, mode, option => option.premium, state.bench[kind.id]);
+}
+
+/**
+ * What a crafting robot packs a duck in, of the packages it has the materials for; null when its
+ * mode takes none of those.
+ * @param {GameState} state @param {string} mode  the id of the machine's mode
+ * @param {Record<string, number>} stock  the materials there are for it, material id → amount
+ */
+export function toPackIn(state, mode, stock) {
+  const there = allPackagesHad(state).filter(pack => hasFor(stock, pack.uses));
+  return takenOf(state, there, mode, pack => pack.percent, state.benchPackage);
+}
+
+/**
+ * Which of the things it has what they take for a crafting robot takes: in its mode `turns`, one
+ * drawn, so that they take turns; in its mode `best`, the one that adds the most to the price; in
+ * its mode `bench`, the one chosen at the workbench. Null when there is none, or not that one.
+ * @template {{ id: string }} T
+ * @param {GameState} state @param {T[]} there @param {string} mode  the id of the machine's mode
+ * @param {(thing: T) => number} adds  what each adds to the price, against the others
+ * @param {string | null} atBench  the id of what is chosen at the workbench; null for none
+ * @returns {T | null}
+ */
+function takenOf(state, there, mode, adds, atBench) {
+  if (mode === 'best') {
+    return there.reduce((/** @type {T | null} */ best, thing) => (best === null || adds(thing) > adds(best) ? thing : best), null);
+  }
   if (mode === 'turns') return drawnInTurn(state, there);
+  if (mode === 'bench') return there.find(thing => thing.id === atBench) ?? null;
   throw new Error(`No machine that dresses ducks has a mode "${mode}".`);
 }
 
@@ -439,43 +463,18 @@ function canWear(state, option, stock) {
 }
 
 /**
- * One of some options, drawn at random, the likelier the longer ago the crafting robots put it on a
- * duck, one never put on likeliest; null of none. Taken strictly in turn, the kinds would go round in
- * step, and the same hat would meet the same colour every time.
- * @param {GameState} state @param {import('../data/styles.js').StyleOption[]} options
+ * One of some things, drawn at random, the likelier the longer ago the crafting robots last gave it
+ * to a duck, one never given likeliest; null of none. Taken strictly in turn, the kinds would go round
+ * in step, and the same hat would meet the same colour every time.
+ * @template {{ id: string }} T
+ * @param {GameState} state @param {T[]} things
+ * @returns {T | null}
  */
-function drawnInTurn(state, options) {
-  const turn = (/** @type {import('../data/styles.js').StyleOption} */ option) => state.lastWorn.indexOf(option.id);
-  const longestAgoFirst = [...options].sort((a, b) => turn(a) - turn(b));
+function drawnInTurn(state, things) {
+  const turn = (/** @type {T} */ thing) => state.lastWorn.indexOf(thing.id);
+  const longestAgoFirst = [...things].sort((a, b) => turn(a) - turn(b));
   // The lower of two draws lands near the front more often than near the back.
-  return longestAgoFirst[Math.floor(Math.min(Math.random(), Math.random()) * options.length)] ?? null;
-}
-
-/**
- * Of some options, the one adding the most to a duck's price; null of none.
- * @param {import('../data/styles.js').StyleOption[]} options
- */
-function mostLucrative(options) {
-  return options.reduce((/** @type {import('../data/styles.js').StyleOption | null} */ best, option) => (
-    best === null || option.premium > best.premium ? option : best), null);
-}
-
-/**
- * What the crafting robots pack a duck in that they dress: of the packages chosen, the one that the
- * materials left after dressing it are enough for the most often; null when they are enough for none.
- * A plain duck is never packed.
- * @param {GameState} state @param {import('./style.js').DuckStyle} style  what it wears
- * @returns {Package | null}
- */
-export function toPackIn(state, style) {
-  const chosen = chosenPackages(state);
-  if (chosen.length === 0 || isPlain(style)) return null;
-  const left = { ...state.materials };
-  for (const need of wearNeeds(style)) if ('material' in need) left[need.material.id] -= need.n;
-  const times = (/** @type {Package} */ p) => (
-    Math.min(...Object.entries(p.uses).map(([id, n]) => (left[id] ?? 0) / n)));
-  const best = chosen.reduce((best, p) => (times(p) > times(best) ? p : best));
-  return hasFor(left, best.uses) ? best : null;
+  return longestAgoFirst[Math.floor(Math.min(Math.random(), Math.random()) * things.length)] ?? null;
 }
 
 /**
@@ -536,13 +535,18 @@ export function wearNeeds(style, packedIn = null) {
 
 /**
  * What making one duck in a style takes: the vinyl it is moulded from, and what it takes for all it
- * wears.
- * @param {import('./style.js').DuckStyle} style
+ * wears and for the package it goes into.
+ * @param {import('./style.js').DuckStyle} style @param {Package | null} [packedIn]
  * @param {number} [vinyl]  the vinyl it is moulded from, where a press's yield makes it less
  * @returns {Need[]}
  */
-export function duckNeeds(style, vinyl = tuning.vinylPerDuck) {
-  return [{ supply: supplyById(VINYL), n: vinyl }, ...wearNeeds(style)];
+export function duckNeeds(style, packedIn = null, vinyl = tuning.vinylPerDuck) {
+  return [{ supply: supplyById(VINYL), n: vinyl }, ...wearNeeds(style, packedIn)];
+}
+
+/** What making the bench duck takes, as it is chosen there. @param {GameState} state */
+export function benchNeeds(state) {
+  return duckNeeds(state.bench, benchPackage(state));
 }
 
 /** How much of what a need names is on hand. @param {GameState} state @param {Need} need */
@@ -567,7 +571,7 @@ export function takeNeed(state, need) {
 export function shipBlocker(state) {
   /** @type {Need[]} */
   const met = [];
-  for (const need of duckNeeds(state.bench)) {
+  for (const need of benchNeeds(state)) {
     met.push(need);
     if (!canMeet(state, met)) return need;
   }
@@ -588,7 +592,7 @@ function canMeet(state, needs) {
 export function benchLacks(state) {
   const blocker = shipBlocker(state);
   if (!blocker) return new Set();
-  return new Set([blocker, ...duckNeeds(state.bench).filter(need => !canMeet(state, [need]))].map(needed));
+  return new Set([blocker, ...benchNeeds(state).filter(need => !canMeet(state, [need]))].map(needed));
 }
 
 /**

@@ -35,7 +35,7 @@ const CHEVRON = `<svg class="chevron" viewBox="-6 -6 12 12" aria-hidden="true"><
 export const cardTitles = {
   shop: 'shopTitle', till: 'funds',
   supplies: 'suppliesTitle', materials: 'materialsTitle',
-  bench: 'benchTitle', machines: 'machinesTitle', packaging: 'packagingTitle',
+  bench: 'benchTitle', machines: 'machinesTitle',
   research: 'researchTitle', requisitions: 'requisitionsTitle', log: 'logTitle',
 };
 
@@ -51,6 +51,18 @@ const head = card => {
     <h2 id="${card}-title"><button type="button" class="fold" data-action="fold" data-id="${card}" aria-expanded="true"><span class="fold-name">${markedName(title)}</span>${CHEVRON}</button></h2>
   </header>`;
 };
+
+/**
+ * A part of a card that folds away to a heading of its own.
+ * @param {string} name  its name in its `data-fold`, which its folding is kept under
+ * @param {string} title  the text.js entry of its heading
+ * @param {string} body  its content, as markup
+ */
+const part = (name, title, body) => `
+  <section class="part" data-fold="${name}" id="${name}-part">
+    <h3 class="part-head"><button type="button" class="fold" data-action="fold-part" data-id="${name}" aria-expanded="true"><span data-text="${title}"></span>${CHEVRON}</button></h3>
+    ${body}
+  </section>`;
 
 /** A cog: teeth all the way round a ring. */
 const GEAR = `<svg class="gear" viewBox="-12 -12 24 24" aria-hidden="true">
@@ -134,8 +146,9 @@ export const pageMarkup = `
     <div class="column" id="column-factory" data-start>
       <section class="card bench" data-card="bench" aria-labelledby="bench-title">
         ${head('bench')}
-        <div class="bench-stage" id="bench-stage"></div>
-        <div class="pickers" id="pickers"></div>
+        ${part('preview', 'previewTitle', '<div class="bench-stage"><span id="bench-duck"></span><span id="bench-package"></span></div>')}
+        ${part('extras', 'extrasTitle', '<div id="pickers"></div>')}
+        ${part('packaging', 'packagingTitle', '<div id="packaging"></div>')}
         <button type="button" class="ship" id="ship" data-action="ship">
           <span class="ship-label" id="ship-label"></span>
           <span class="ship-price" id="ship-price"></span>
@@ -147,12 +160,6 @@ export const pageMarkup = `
       <section class="card machines" id="machines-card" data-card="machines" aria-labelledby="machines-title" hidden>
         ${head('machines')}
         <div id="machines"></div>
-      </section>
-
-      <section class="card packaging" data-card="packaging" aria-labelledby="packaging-title">
-        ${head('packaging')}
-        <p class="packaging-rule" data-text="packagingRule"></p>
-        <div id="packaging"></div>
       </section>
     </div>
 

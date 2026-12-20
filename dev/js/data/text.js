@@ -54,6 +54,8 @@ export const text = {
 
   // Workbench
   benchTitle: { en: 'Workbench', de: 'Werkbank' },
+  previewTitle: { en: 'Preview', de: 'Vorschau' },
+  extrasTitle: { en: 'Extras', de: 'Extras' },
   makeDuck: { en: 'Make duck', de: 'Ente herstellen' },
   sellsFor: {
     en: (/** @type {{ price: number }} */ { price }) => `sells for ${money(price)}`,
@@ -146,6 +148,7 @@ export const text = {
   waitsVinyl: { en: 'waiting for vinyl', de: 'wartet auf Vinyl' },
   waitsSupplies: { en: 'waiting for raw supplies', de: 'wartet auf Rohstoffe' },
   waitsDucks: { en: 'waiting for ducks', de: 'wartet auf Enten' },
+  waitsChoice: { en: 'nothing chosen at the workbench', de: 'an der Werkbank ist nichts ausgewählt' },
   waitsMaterials: { en: 'waiting for raw supplies or materials', de: 'wartet auf Rohstoffe oder Materialien' },
   makeGo: {
     en: (/** @type {{ n: number }} */ { n }) => `Make ${count(n)}`,
@@ -198,10 +201,6 @@ export const text = {
 
   // Packaging
   packagingTitle: { en: 'Packaging', de: 'Verpackung' },
-  packagingRule: {
-    en: 'Crafting robots pack every duck they dress, as long as there is the material. With two packages chosen, they take the one there is more for.',
-    de: 'Bastelroboter verpacken jede Ente, die sie gestalten, solange Material da ist. Sind zwei Verpackungen gewählt, nehmen sie die, für die mehr da ist.',
-  },
   noPackage: { en: 'None', de: 'Keine' },
 
   // Research

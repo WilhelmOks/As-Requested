@@ -10,7 +10,8 @@ for, on hand or reordered, and takes the plain choice — no extra, or the plain
 So it never waits on an extra it picked; with enough for none it leaves the duck plain and
 waits.
 How it chooses among them is its mode, set in the machine's picker; the research upgrade opens the
-most lucrative way, and buying it switches no machine over by itself.
+most lucrative way, and buying it switches no machine over by itself. Set to go by the workbench, it
+makes what is chosen there and leaves off only what it cannot have, taking nothing else instead.
 
 **What lost:** picking among every found pattern and letting the cycle run idle when that pick
 cannot be had; offering the plain choice beside extras that could be had; switching the machines to
