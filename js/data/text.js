@@ -192,6 +192,7 @@ export const text = {
     en: (/** @type {{ effect: string }} */ { effect }) => `${effect} per level`,
     de: (/** @type {{ effect: string }} */ { effect }) => `${effect} pro Stufe`,
   },
+  endless: { en: 'endless', de: 'endlos' },
   appliedSoFar: {
     en: (/** @type {{ effect: string, n: number, total: string }} */ { effect, n, total }) =>
       `${effect} ${n === 1 ? 'once' : `${count(n)} times`} · ${total} in all`,

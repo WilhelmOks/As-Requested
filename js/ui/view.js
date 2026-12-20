@@ -16,7 +16,7 @@ import {
   chooseMachineMode, choosePackage, setPrice, stepPrice, switchReorder,
 } from '../game/actions.js';
 import {
-  batchPrice, benchLacks, benchPackage, boughtRequisitions, canMakeByHand, demand, duckNeeds, duckPrice, effectAt, hasChoice, hasFlag, hasWorkshop, isKnown, isRunning, level,
+  batchPrice, benchLacks, benchPackage, boughtRequisitions, canMakeByHand, demand, duckNeeds, duckPrice, effectAt, hasChoice, hasFlag, hasWorkshop, isEndless, isKnown, isRunning, level,
   machineMode, openModes, packageCost, packagesHad, patternCost,
   machineCost, materialBatchPrice, materialsInUse, needed, needOnHand, onHand, openRequisitions, optionNeeds,
   handBatch, hasPresses, nextStage, pressesIdle, reorders, requisitionCost, requisitionEffects, resaleValue, shipBlocker, shopOpen, shopStock, stageAt, stat,
@@ -1125,8 +1125,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
 
   /**
    * @param {import('../data/machines.js').Machine} machine @param {number} owned
-   * @param {'offer' | 'done'} [where]  on its tile, what each level does; in the list of what has
-   *   been done, how often that applied and what it comes to in all
+   * @param {'offer' | 'done'} [where]  on its tile, what each level does, and whether the one it
+   *   offers can be had without end; in the list of what has been done, how often that applied and what it comes to in all
    */
   function machineEffect(machine, owned, where = 'offer') {
     const parts = [];
@@ -1140,7 +1140,10 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       else if (!isRunning(state, machine)) parts.push(tr(text.rateOff, { each, unit }));
       else parts.push(tr(text.rateTotal, { total: each * owned, each, unit }));
     }
-    if (machine.effect && where === 'offer') parts.push(tr(text.perLevel, { effect: effectLine(machine.effect) }));
+    if (machine.effect && where === 'offer') {
+      parts.push(tr(text.perLevel, { effect: effectLine(machine.effect) }));
+      if (machine.stages && isEndless(machine, owned + 1)) parts.push(tr(text.endless));
+    }
     if (machine.effect && where === 'done') {
       const total = effectLine({ ...machine.effect, mul: effectAt(machine, owned) });
       parts.push(tr(text.appliedSoFar, { effect: effectLine(machine.effect), n: owned, total }));
