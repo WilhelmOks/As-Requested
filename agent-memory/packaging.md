@@ -16,6 +16,8 @@ Packaging is there so that the materials the most lucrative extras leave unused 
   to a cheaper one. **Lost:** a new stage replacing the one before; a rule that keeps materials
   back for the extras.
 - It is unlocked by a purchase of its own, never just turning up.
+- A package is drawn empty, so that its details show. A packed duck looks as it does unpacked,
+  with a small symbol of its package beside it. **Lost:** drawing the duck inside its package.
 - The crafting robots pack as well. That one machine does so much is a problem the user wants to
   solve later. **Lost:** splitting the work over several machines again.
 - Waits for later, not to be built unasked: buyers taking the dearest duck first instead of the
