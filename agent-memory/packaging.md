@@ -1,0 +1,22 @@
+---
+name: packaging
+description: "Packaging raises the whole duck's price by a percentage, in two equal sets whose every stage stays selectable; what lost, and the crafting robots' workload left for later"
+metadata:
+  type: project
+---
+
+Packaging is there so that the materials the most lucrative extras leave unused are still used up.
+
+- It adds a percentage of the whole duck's price, sizeable from the first stage and very large at
+  the last. **Lost:** a fixed sum, as an extra adds.
+- Two parallel sets, each from the materials of other machines, the same stage costing about the
+  same in both: an alternative for whoever has too much of one. **Lost:** an inner and an outer
+  package worn together, which leaves a single most lucrative choice again.
+- Every stage unlocked stays selectable, so a player whose extras run short of materials goes back
+  to a cheaper one. **Lost:** a new stage replacing the one before; a rule that keeps materials
+  back for the extras.
+- It is unlocked by a purchase of its own, never just turning up.
+- The crafting robots pack as well. That one machine does so much is a problem the user wants to
+  solve later. **Lost:** splitting the work over several machines again.
+
+Where it sits among the machines: [[production-chain]].
