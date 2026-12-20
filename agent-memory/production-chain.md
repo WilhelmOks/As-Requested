@@ -38,10 +38,10 @@ No rule beyond that balances them.
 - To balance, change what the raw supplies cost in money. **Lost:** changing what a material or an
   extra takes for the sake of balance.
 - Raw supplies are reordered by a standing order. **Lost:** buying them only by hand.
-- A buyer takes any of the styled or packed ducks in the shop, each as likely as another; a plain one
-  only where none of those is left, so that the dressing machines still find ducks. **Lost:** oldest
-  first; dearest first, be it always, as a research or as a setting; newest first. Dearer ducks being
-  likelier waits until a full shop proves too slow to show an improvement.
+- A buyer takes any kind of styled or packed duck in the shop, each kind as likely as another however
+  many there are of it; a plain one only where none of those is left, so that the dressing machines
+  still find ducks. **Lost:** each single duck as likely as another, where a few among many are never
+  sold; oldest first; newest first; dearest first, be it always, as a research or as a setting.
 - Making or shipping by hand fills its own gaps as the chain would: missing raw supplies are
   reordered, and shipping first makes the materials it is short of; its button is greyed
   out only when that cannot be done. **Lost:** greying a button out only once it has stayed unable a moment.
