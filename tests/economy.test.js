@@ -21,6 +21,7 @@ import { machines } from '../js/data/machines.js';
 import { requisitions } from '../js/data/requisitions.js';
 import { supplies, VINYL } from '../js/data/supplies.js';
 import { tuning } from '../js/data/tuning.js';
+import { pageMarkup } from '../js/ui/page.js';
 import { shelvedDucks } from './shelved.js';
 
 /** A fresh test with the shop already open, for what happens once ducks sell. */
@@ -405,6 +406,21 @@ test('whatever belongs to a family of materials is listed in the order of the ma
   }
   const taken = materials.flatMap(material => Object.keys(material.made.uses));
   assert.deepEqual(supplies.map(supply => supply.id), [VINYL, ...new Set(taken)], 'the raw supplies do not follow the materials they go into');
+});
+
+test('in research and among the upgrades, what never ends stands below all that does', () => {
+  for (const [card, ending, endless] of [
+    ['research', ['research-box', 'package-research-box', 'research-reqs'], 'research-machines'],
+    ['requisitions', ['requisitions'], 'requisition-machines'],
+  ]) {
+    assert.ok(machines.some(machine => machine.card === card) && requisitions.some(req => req.card === card), `${card} offers only one sort`);
+    const place = id => {
+      const at = pageMarkup.indexOf(`id="${id}"`);
+      assert.ok(at >= 0, `the page has no #${id}`);
+      return at;
+    };
+    for (const id of ending) assert.ok(place(id) < place(endless), `#${id} stands below what never ends`);
+  }
 });
 
 test('every recipe names what it takes in the order the raw supplies and the materials are listed in', () => {

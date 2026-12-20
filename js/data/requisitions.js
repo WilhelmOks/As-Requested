@@ -2,6 +2,10 @@
 // switches on a behaviour (`flag`). `card` is where it is offered: with research what changes how
 // ducks and materials are made or sold (patterns, methods, what sells), with the upgrades
 // (`requisitions`) what is bought (equipment, contracts, services).
+//
+// Within a card, what improves something stands where that stands in the game: the shop first, then
+// raw supplies, materials and machines, each in their own order. These come to an end, so they stand
+// above what never does, the machines offered there with stages of their own (see machines.js).
 
 import { duckColour, sparkle } from './icon-parts.js';
 import { machines } from './machines.js';
@@ -184,21 +188,6 @@ export const requisitions = [
     ],
   },
   {
-    id: 'workshop',
-    name: { en: 'In-house workshop', de: 'Eigene Werkstatt' },
-    icon: `<path d="M9 10 V7.5 Q9 6.3 10.2 6.3 H13.8 Q15 6.3 15 7.5 V10" stroke-width="1.8"/>
-      <rect x="3" y="10" width="18" height="10" rx="1.5" fill="#E8574F"/><path d="M3 13.5 H21"/>
-      <rect x="10.5" y="12.2" width="3" height="2.8" rx=".5" fill="#F2C14E"/>`,
-    text: {
-      en: 'Materials can be made here from raw supplies, for less than buying them.',
-      de: 'Materialien lassen sich hier aus Rohstoffen herstellen, günstiger als gekauft.',
-    },
-    cost: 80,
-    card: 'requisitions',
-    reveal: s => s.styledMade >= 15,
-    flag: 'crafting',
-  },
-  {
     id: 'supplier',
     name: { en: 'Supplier discount', de: 'Lieferantenrabatt' },
     icon: `<path d="M12.5 3.5 H20.5 V11.5 L11.5 20.5 Q11 21 10.5 20.5 L3.5 13.5 Q3 13 3.5 12.5 Z" fill="#62D9A6"/>
@@ -281,6 +270,21 @@ export const requisitions = [
     card: 'requisitions',
     reveal: s => machines.some(m => (m.output?.job === 'make' || m.output?.job === 'dress') && (s.owned[m.id] ?? 0) >= 1),
     flag: 'autoSupplies',
+  },
+  {
+    id: 'workshop',
+    name: { en: 'In-house workshop', de: 'Eigene Werkstatt' },
+    icon: `<path d="M9 10 V7.5 Q9 6.3 10.2 6.3 H13.8 Q15 6.3 15 7.5 V10" stroke-width="1.8"/>
+      <rect x="3" y="10" width="18" height="10" rx="1.5" fill="#E8574F"/><path d="M3 13.5 H21"/>
+      <rect x="10.5" y="12.2" width="3" height="2.8" rx=".5" fill="#F2C14E"/>`,
+    text: {
+      en: 'Materials can be made here from raw supplies, for less than buying them.',
+      de: 'Materialien lassen sich hier aus Rohstoffen herstellen, günstiger als gekauft.',
+    },
+    cost: 80,
+    card: 'requisitions',
+    reveal: s => s.styledMade >= 15,
+    flag: 'crafting',
   },
   {
     id: 'market-research',
