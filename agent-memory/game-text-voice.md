@@ -7,7 +7,11 @@ metadata:
 
 The narrator is the AI itself, and it has no body and no staff: no line may have it carrying,
 walking or employing anyone. The humans in the story are outsiders to it — the people evaluating
-it, the public — never its workers.
+it, the public — never its workers, not even in passing, as a thing that only a person could have
+fetched would imply.
+
+A line about a product has to be true of countless ones, each of which goes to its buyer: nothing
+is done to them one by one by hand, and nothing about them stays with the AI.
 
 The humour is dark and dry but **plausible**: a joke grounded in something that could really
 happen beats one that turns on impossible scale.
