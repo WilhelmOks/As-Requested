@@ -145,6 +145,8 @@ test('the duck hides the back of a collar and not its front', async () => {
   const band = loopAround(NECK.at, NECK.normal, 1.2).sort((a, b) => dot(a, view.toward) - dot(b, view.toward));
   assert.equal(hiddenAt(band[0]), 1);
   assert.equal(hiddenAt(band[band.length - 1]), 0);
+  // And well past the edge of what is hidden, or it shines through as a line where the duck is drawn small.
+  assert.equal(hiddenAt(band[0].map((x, k) => x + 5 * view.up[k])), 1);
   // With nothing worn there is nothing to hide.
   assert.ok(!duckSvg(plainStyle()).includes('<mask '));
 });

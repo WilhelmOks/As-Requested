@@ -299,7 +299,7 @@ export function render(solids, view) {
           const lit = Math.round(brightness(out ? n : scale(n, -1)) * SHELL_TONES) / SHELL_TONES;
           const drawn = corners.map(project), at = scale(corners.reduce(add), 0.25);
           frame(solid, drawn);
-          faces[dot(sub(at, middle), ahead) > 0 ? 'near' : 'far'].push({ depth: depthOf(at), tone: (out ? outside : inside)(lit), d: pathOf(drawn) });
+          faces[dot(sub(at, middle), ahead) > 0 ? 'near' : 'far'].push({ depth: depthOf(at), tone: (out ? outside : inside)(lit), d: pathOf(out ? drawn : drawn.reverse()) });
         }
         const depth = depthOf(middle) + bias;
         // The far half first, which keeps it under the near one where the two are at the same depth.
@@ -500,10 +500,17 @@ const SHELL_TONES = 28;
 
 /**
  * The faces of a shell, back to front, those of one tone that follow each other as one shape; each
- * a little past its edges, or the background would show between them.
- * @param {{ depth: number, tone: string, d: string }[]} faces
+ * a little past its edges, so that their tones meet. Drawn small that is not enough to keep what is
+ * behind from shining through between them, so they lie on one shape of them all, in the tone most
+ * of them have.
+ * @param {{ depth: number, tone: string, d: string }[]} faces  all going round the same way on the page
  */
 function facesSvg(faces) {
+  /** @type {Map<string, number>} */
+  const tones = new Map();
+  for (const { tone } of faces) tones.set(tone, (tones.get(tone) ?? 0) + 1);
+  const [most] = [...tones].sort((a, b) => b[1] - a[1])[0] ?? [];
+  const ground = most ? `<path d="${faces.map(face => face.d).join('')}" fill="${most}"/>` : '';
   /** @type {{ tone: string, d: string }[]} */
   const shapes = [];
   for (const { tone, d } of [...faces].sort((a, b) => a.depth - b.depth)) {
@@ -511,7 +518,7 @@ function facesSvg(faces) {
     if (last?.tone === tone) last.d += d;
     else shapes.push({ tone, d });
   }
-  return shapes.map(({ tone, d }) => `<path d="${d}" fill="${tone}" stroke="${tone}" stroke-width="0.35"/>`).join('');
+  return ground + shapes.map(({ tone, d }) => `<path d="${d}" fill="${tone}" stroke="${tone}" stroke-width="0.35"/>`).join('');
 }
 
 /** How a stroke ends: round, but square between dashes, or the round ends would close the gaps. @param {string} [dash] */
