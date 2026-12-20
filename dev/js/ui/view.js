@@ -281,7 +281,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
 
   const shown = {
     bench: null, benchPackage: /** @type {string | null} */ (null), costs: /** @type {Record<string, string>} */ ({}), shelf: null, supplies: null, machines: /** @type {Record<string, string>} */ ({}),
-    materials: null, packaging: /** @type {Record<string, number>} */ ({}),
+    materials: null, packaging: /** @type {Record<string, number>} */ ({}), packageCosts: /** @type {string | null} */ (null),
     requisitions: /** @type {Record<string, string>} */ ({}), log: null, flows: null,
   };
   let benchEntrance = '';
@@ -358,7 +358,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
         break;
       }
       case 'pick-package':
-        choosePackage(state, /** @type {string} */ (kind), option || null);
+        choosePackage(state, option || null);
         break;
       case 'ship':
         if (shipDuck(state, free)) benchEntrance = 'is-arriving';
@@ -1166,37 +1166,35 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   }
 
   /**
-   * Shows, for each set of packages, those there are to choose from, and in its own set the one chosen.
+   * Shows the packages there are to choose from, a row for each set, and above them the one chosen.
    * @param {ReturnType<typeof benchLacks>} lacks  what the bench duck is held up by
    */
   function updatePackaging(lacks) {
-    const atBench = benchPackage(state);
+    const find = (/** @type {string} */ selector) => {
+      const found = el.packaging.querySelector(selector);
+      if (!found) throw new Error(`The packages were built without "${selector}".`);
+      return /** @type {HTMLElement} */ (found);
+    };
     el.packagingPart.hidden = packageSets.every(set => packagesHad(state, set).length === 0);
     for (const set of packageSets) {
-      const part = (/** @type {string} */ name) => {
-        const found = el.packaging.querySelector(`[data-set="${set.id}"] [data-part="${name}"]`);
-        if (!found) throw new Error(`The set "${set.id}" was built without its ${name}.`);
-        return /** @type {HTMLElement} */ (found);
-      };
       // Choosing leaves the buttons and their pictures as they are; only a package found adds one.
       const had = packagesHad(state, set);
-      if (shown.packaging[set.id] !== had.length) {
-        shown.packaging[set.id] = had.length;
-        part('options').innerHTML = packageButton(set, null) + had.map(p => packageButton(set, p)).join('');
-      }
-      const chosen = set.packages.find(pack => pack === atBench) ?? null;
-      const costs = costMarkup(state, chosen, lacks);
-      if (costs !== shown.costs[set.id]) {
-        shown.costs[set.id] = costs;
-        part('cost').innerHTML = costs;
-      }
-      setText(part('name'), tr(chosen?.name ?? text.noPackage));
-      setText(part('percent'), chosen ? change(1 + packageWorth(state, chosen) / 100) : '');
-      for (const button of /** @type {NodeListOf<HTMLElement>} */ (part('options').querySelectorAll('.option'))) {
-        const selected = button.dataset.option === (chosen?.id ?? '');
-        button.classList.toggle('is-selected', selected);
-        setAttr(button, 'aria-pressed', String(selected));
-      }
+      if (shown.packaging[set.id] === had.length) continue;
+      shown.packaging[set.id] = had.length;
+      find(`[data-set="${set.id}"]`).innerHTML = had.map(packageButton).join('');
+    }
+    const chosen = benchPackage(state);
+    const costs = costMarkup(state, chosen, lacks);
+    if (costs !== shown.packageCosts) {
+      shown.packageCosts = costs;
+      find('[data-part="cost"]').innerHTML = costs;
+    }
+    setText(find('[data-part="name"]'), tr(chosen?.name ?? text.noPackage));
+    setText(find('[data-part="percent"]'), chosen ? change(1 + packageWorth(state, chosen) / 100) : '');
+    for (const button of /** @type {NodeListOf<HTMLElement>} */ (el.packaging.querySelectorAll('.option'))) {
+      const selected = button.dataset.option === (chosen?.id ?? '');
+      button.classList.toggle('is-selected', selected);
+      setAttr(button, 'aria-pressed', String(selected));
     }
   }
 
@@ -1555,27 +1553,31 @@ function buildPickers(container) {
     </div>`).join('');
 }
 
-/** A picker for each set of packages, like those for what a duck wears. @param {HTMLElement} container */
+/**
+ * One picker for all packages, like those for what a duck wears: a row for each set, and beside the
+ * rows the one choice for none. @param {HTMLElement} container
+ */
 function buildPackaging(container) {
-  container.innerHTML = packageSets.map(set => `
-    <div class="picker" data-set="${set.id}">
+  const places = 1 + Math.max(...packageSets.map(set => set.packages.length));
+  container.innerHTML = `
+    <div class="picker">
       <div class="picker-head">
-        <span><span class="picker-label">${tr(set.name)}:</span> <span data-part="name"></span></span>
+        <span data-part="name"></span>
         <span class="picker-premium" data-part="percent"></span>
       </div>
       <div class="picker-cost"><span class="picker-cost-line" data-part="cost"></span></div>
-      <div class="picker-options" role="group" aria-label="${tr(set.name)}" data-part="options"></div>
-    </div>`).join('');
+      <div class="package-rows" style="--rows: ${packageSets.length}; --places: ${places}" role="group" aria-label="${tr(text.packagingTitle)}">
+        ${packageButton(null)}
+        ${packageSets.map(set => `<div class="package-row" role="group" aria-label="${tr(set.name)}" data-set="${set.id}"></div>`).join('')}
+      </div>
+    </div>`;
 }
 
-/**
- * @param {import('../data/packages.js').PackageSet} set
- * @param {import('../data/packages.js').Package | null} pack  null for "none"
- */
-function packageButton(set, pack) {
+/** @param {import('../data/packages.js').Package | null} pack  null for "none" */
+function packageButton(pack) {
   const name = tr(pack?.name ?? text.noPackage);
-  return `<button type="button" class="option package-option${pack ? '' : ' option-none'}" data-action="pick-package"
-      data-kind="${set.id}" data-option="${pack?.id ?? ''}" aria-label="${name}" title="${name}">
+  return `<button type="button" class="option${pack ? '' : ' option-none'}" data-action="pick-package"
+      data-option="${pack?.id ?? ''}" aria-label="${name}" title="${name}">
       ${pack ? packageImage(pack) : noPackageSign}
     </button>`;
 }
