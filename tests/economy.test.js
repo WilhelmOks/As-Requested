@@ -15,6 +15,7 @@ import { plainStyle } from '../js/game/style.js';
 import { patterns, styleKinds } from '../js/data/styles.js';
 import { packageResearch, patternResearch } from '../js/data/research.js';
 import { materials } from '../js/data/materials.js';
+import { packageSets } from '../js/data/packages.js';
 import { machines } from '../js/data/machines.js';
 import { requisitions } from '../js/data/requisitions.js';
 import { supplies, VINYL } from '../js/data/supplies.js';
@@ -366,8 +367,26 @@ test('every material is used by something, and every raw supply goes into a duck
   }
 });
 
+test('whatever belongs to a family of materials is listed in the order of the machines that make them', () => {
+  const makers = machines.filter(machine => machine.output?.job === 'make');
+  const places = {
+    materials: materials.map(material => makers.findIndex(maker => maker.output.family === material.family)),
+    'sets of packages': packageSets.map(set => makers.findIndex(maker => (
+      set.packages.every(pack => Object.keys(pack.uses).every(id => materialById(id).family === maker.output.family))))),
+    ...Object.fromEntries(['research', 'requisitions'].map(card => [`improvements under ${card}`, machines.filter(machine => machine.card === card)
+      .map(machine => makers.findIndex(({ output }) => [output.stat, output.yieldStat].includes(machine.effect?.stat))).filter(place => place >= 0)])),
+  };
+  for (const [what, order] of Object.entries(places)) {
+    assert.ok(order.length > 1 && !order.includes(-1), `${what}: ${order}`);
+    assert.deepEqual(order, [...order].sort((a, b) => a - b), what);
+  }
+  const taken = materials.flatMap(material => Object.keys(material.made.uses));
+  assert.deepEqual(supplies.map(supply => supply.id), [VINYL, ...new Set(taken)], 'the raw supplies do not follow the materials they go into');
+});
+
 test('every recipe names what it takes in the order the raw supplies and the materials are listed in', () => {
   const recipes = [
+    ...packageSets.flatMap(set => set.packages).map(pack => ({ id: pack.id, takes: pack.uses, listed: materials })),
     ...worn.map(option => ({ id: option.id, takes: option.paint, listed: supplies })),
     ...worn.map(option => ({ id: option.id, takes: option.uses, listed: materials })),
     ...materials.map(material => ({ id: material.id, takes: material.made.uses, listed: supplies })),

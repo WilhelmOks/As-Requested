@@ -131,8 +131,8 @@ test('a save from when packages were bought has the same ones to choose from, an
   storage.setItem(SAVE_KEY, JSON.stringify({ format: 6, state: old }));
   const loaded = loadGame(storage).state;
   assert.deepEqual(loaded.requisitions, ['packaging', 'workshop']);
-  const had = packageSets.map(set => packagesHad(loaded, set).map(pack => pack.id));
-  assert.deepEqual(had, [['carton', 'window-box', 'display-case'], ['net-bag', 'pouch']]);
+  const had = Object.fromEntries(packageSets.map(set => [set.id, packagesHad(loaded, set).map(pack => pack.id)]));
+  assert.deepEqual(had, { 'card-packages': ['carton', 'window-box', 'display-case'], 'cloth-packages': ['net-bag', 'pouch'] });
   assert.equal(loaded.benchPackage, 'display-case');
   assert.deepEqual(nextPackages(loaded).map(pack => pack.id), ['felt-bag']);
   assert.equal(packageCost(loaded), packageResearch.costs[3]);
