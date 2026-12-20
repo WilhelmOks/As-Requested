@@ -23,6 +23,8 @@ No rule beyond that balances them.
 - Materials are made automatically by one machine per material family, the families coarse:
   related materials share a machine. **Lost:** one generic machine that makes every material,
   and a finer split with more machines.
+- Whatever belongs to a family is sorted by family, in the order of those machines, wherever the game
+  lists it; that is its general sorting rule, for anything new as well.
 - A material machine makes, within its family, the scarcest material a found extra needs.
   **Lost:** a choice per machine; switches for every family.
 - Every machine is bought with money at a rising price. **Lost:** building machines from parts.
