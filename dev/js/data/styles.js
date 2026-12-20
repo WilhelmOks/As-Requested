@@ -202,40 +202,55 @@ const accessories = [
       const across = unit(cross([0, 0, 1], facing));
       const upward = cross(facing, across);
       const knot = add(throat.at, scale(facing, 3.6));
-      const red = { base: '#D7263D' };
+      const green = { base: '#1E9E57' };
       /** @param {number} side @returns {Solid} */
       const wing = side => {
         // Swept back a little, following the neck round.
         const out = unit(add(scale(across, side), scale(facing, -0.27)));
-        return { type: 'ellipsoid', c: add(knot, scale(out, 6.5)), axes: [cross(out, upward), out, upward], r: [2.6, 7, 6], mat: red, bias: OVER_BAND + 1 };
+        return { type: 'ellipsoid', c: add(knot, scale(out, 6.5)), axes: [cross(out, upward), out, upward], r: [2.6, 7, 6], mat: green, bias: OVER_BAND + 1 };
       };
       return [
         shadowRound(duck, duck.neck.at, duck.neck.normal, 3.6),
-        { type: 'loop', points: band, colour: '#B01E33', width: 2.6, flat: true },
+        { type: 'loop', points: band, colour: '#177F45', width: 2.6, flat: true },
         wing(1), wing(-1),
-        { type: 'ellipsoid', c: add(knot, scale(facing, 0.8)), axes: [facing, across, upward], r: [3.2, 3.2, 3.8], mat: { base: '#A81C2F' }, bias: OVER_BAND + 2 },
+        { type: 'ellipsoid', c: add(knot, scale(facing, 0.8)), axes: [facing, across, upward], r: [3.2, 3.2, 3.8], mat: { base: '#14713D' }, bias: OVER_BAND + 2 },
       ];
     },
   },
   {
-    id: 'scarf', name: { en: 'Scarf', de: 'Schal' }, premium: 4, uses: { yarn: 1 },
+    id: 'cape', name: { en: 'Cape', de: 'Cape' }, premium: 5, uses: { fabric: 1 },
     model: duck => {
-      // A soft striped band wound round the neck: its lower edge shows under it as the wool's thickness.
-      const wrap = duck.around(duck.neck.at, duck.neck.normal, 3.2);
-      const under = wrap.map(p => add(p, [0, 0, -1.6]));
-      const knit = { base: '#14A8A3' };
-      const soft = { bias: OVER_BAND + 1, shine: 0.04 };
-      // Knotted at the front, a little to the duck's right, its two ends hanging down the chest.
-      const knot = duck.rest(frontmost(wrap, unit([0.75, -0.65, 0])), 3.4);
-      /** @param {Vec3} offset @param {number} length */
-      const end = (offset, length) => lying(duck.rest(add(knot.at, offset), 1.6), [0, 0, -1], [1.4, length, 4.4], knit, soft);
+      // A band round the neck, knotted at the throat, with a cloth hanging from it at the sides and
+      // the back: the cloth widens towards its hem, falls in folds, lies on whatever is under it and
+      // lifts off behind.
+      const band = duck.around(duck.neck.at, duck.neck.normal, 1.4);
+      const front = band.indexOf(frontmost(band, [1, 0, 0])), bare = 14;
+      const seam = [...band.slice(front), ...band.slice(0, front)].slice(bare, -bare);
+      const red = { base: '#C2182F', light: '#DE3A4C', dark: '#6E0A1C' }, lining = { base: '#8E1228', light: '#A82A3C', dark: '#4E0714' };
+      const rows = 20, mix = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ t) => a + (b - a) * t;
+      const ease = (/** @type {number} */ t) => { const s = Math.max(0, Math.min(1, t)); return s * s * (3 - 2 * s); };
+      /** The cloth `down` from its seam, at nought, to its hem, at one. @param {Vec3} sewn @param {number} i @param {number} down @returns {Vec3} */
+      const at = (sewn, i, down) => {
+        const side = 1 - 2 * i / (seam.length - 1), bow = side * 1.45, wide = ease(down);
+        const fold = 2 * Math.sin(side * 13 + 0.6) * ease(down * 1.3);
+        /** @type {Vec3} */
+        const flying = [
+          mix(14, -44, down) + down * (5 * Math.cos(bow) - 4 * Math.abs(side)),
+          (mix(29, 32, wide) + fold) * Math.sin(bow),
+          51 + 7 * ease((down - 0.35) / 0.65) - 5 * ease((down - 0.8) / 0.2) - mix(14, 25, wide) * (1 - Math.cos(bow)) + fold * Math.cos(bow),
+        ];
+        const loose = ease(down / 0.22);
+        const p = add(scale(sewn, 1 - loose), scale(flying, loose));
+        const under = duck.rest(p), clear = 1.8;
+        return dot(sub(p, under.at), under.normal) < clear ? add(under.at, scale(under.normal, clear)) : p;
+      };
+      const rings = Array.from({ length: rows + 1 }, (_, row) => seam.map((sewn, i) => at(sewn, i, 1 - row / rows)));
+      const throat = duck.rest(band[front]);
       return [
-        shadowRound(duck, duck.neck.at, duck.neck.normal, 9.5),
-        { type: 'loop', points: under, colour: '#0A6F6C', width: 8, flat: true },
-        { type: 'loop', points: wrap, colour: '#14A8A3', width: 8, flat: true },
-        { type: 'loop', points: wrap, colour: '#D9F7F3', width: 8, dash: '2.2 3.4', flat: true },
-        end([2.5, -1.5, -10], 9), end([-1, 2.5, -12], 8),
-        lying(knot, [0, 0, -1], [2.6, 5, 5.4], knit, { ...soft, bias: OVER_BAND + 2 }),
+        { type: 'shell', rings, mat: red, inside: lining, open: true, bias: -20 },
+        { type: 'loop', points: band.map(p => add(p, [0, 0, -0.7])), colour: red.dark, width: 3.6, flat: true },
+        { type: 'loop', points: band, colour: red.base, width: 3.2, flat: true },
+        { type: 'ellipsoid', c: add(throat.at, scale(throat.normal, 2)), r: [3, 3.8, 3.8], mat: red, bias: OVER_BAND + 1, shine: 0 },
       ];
     },
   },
@@ -336,19 +351,6 @@ function spacedAlong(loop, start, spacing) {
 /** The point of a loop furthest in a direction. @param {Vec3[]} loop @param {Vec3} way */
 function frontmost(loop, way) {
   return loop.reduce((best, p) => (dot(p, way) > dot(best, way) ? p : best));
-}
-
-/**
- * An ellipsoid lying on the duck where `rest` found its surface, its length running `along`
- * as nearly as the surface allows. Radii are its thickness, length and width.
- * @param {{ at: Vec3, normal: Vec3 }} rest @param {Vec3} along @param {Vec3} r @param {Material} mat
- * @param {{ bias?: number, shine?: number }} [placement]
- * @returns {Solid}
- */
-function lying(rest, along, r, mat, placement = {}) {
-  const n = rest.normal;
-  const length = unit(sub(along, scale(n, dot(along, n))));
-  return { type: 'ellipsoid', c: rest.at, axes: [n, length, cross(n, length)], r, mat, ...placement };
 }
 
 /**
