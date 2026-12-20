@@ -7,7 +7,7 @@
 import { duckColour, sparkle } from './icon-parts.js';
 import { machines } from './machines.js';
 import { packageSets } from './packages.js';
-import { styleKinds } from './styles.js';
+import { patterns } from './styles.js';
 import { VINYL } from './supplies.js';
 
 /**
@@ -69,9 +69,6 @@ function finished(state, id) {
   if (!req) throw new Error(`A requisition follows on from "${id}", which the catalog does not have.`);
   return fullyBought(state, req);
 }
-
-/** How many patterns there are to find. */
-const patternCount = styleKinds.flatMap(kind => kind.options).filter(option => option.researchCost > 0).length;
 
 /** @type {Requisition[]} */
 export const requisitions = [
@@ -315,7 +312,7 @@ export const requisitions = [
     },
     cost: 75000,
     card: 'requisitions',
-    reveal: s => s.patterns.length >= patternCount / 2,
+    reveal: s => s.patterns.length >= patterns.length / 2,
     flag: 'packaging',
   },
   ...packageSets.map(({ id, name, icon, packages: [, ...later] }) => /** @type {Requisition} */ ({

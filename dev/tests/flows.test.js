@@ -5,7 +5,8 @@ import { supplies, VINYL } from '../js/data/supplies.js';
 import { materials } from '../js/data/materials.js';
 import { machines } from '../js/data/machines.js';
 import { requisitions } from '../js/data/requisitions.js';
-import { styleKinds } from '../js/data/styles.js';
+import { patterns, styleKinds } from '../js/data/styles.js';
+import { optionNeeds } from '../js/game/derived.js';
 import { createState } from '../js/game/state.js';
 import { advance } from '../js/game/sim.js';
 import { takeBooked } from '../js/game/ledger.js';
@@ -26,15 +27,14 @@ test('every bit of money the funds gain or lose is booked against an account', (
 
   buySupply(state, VINYL);
   for (let i = 0; i < 3; i++) shipDuck(state);
-  // A styled duck too: the first pattern found, painted on from the raw supplies it needs.
+  // A styled duck too: whichever pattern is found first, and what a duck takes to wear it.
   research(state);
-  const [pattern] = state.patterns;
-  const kind = styleKinds.find(k => k.options.some(o => o.id === pattern));
-  const paint = kind?.options.find(o => o.id === pattern)?.paint;
-  assert.ok(kind && paint, 'the first pattern found is no colour, so no styled duck is sold here');
-  for (const id of Object.keys(paint)) assert.ok(buySupply(state, id));
+  const pattern = patterns.find(option => option.id === state.patterns[0]);
+  const kind = styleKinds.find(k => pattern && k.options.includes(pattern));
+  assert.ok(pattern && kind, 'nothing was found, so no styled duck is sold here');
+  for (const need of optionNeeds(pattern)) assert.ok(need.supply ? buySupply(state, need.supply.id) : buyMaterial(state, need.material.id));
   assert.ok(buyMaterial(state, materials[0].id));
-  assert.ok(pickStyle(state, kind.id, pattern));
+  assert.ok(pickStyle(state, kind.id, pattern.id));
   shipDuck(state);
   buyMachine(state, 'press');
   buyMachine(state, 'press');
@@ -76,7 +76,7 @@ test('every account has a place on a card of the page', () => {
     ...materials.map(m => ({ kind: /** @type {const} */ ('material'), id: m.id })),
     ...machines.map(m => ({ kind: /** @type {const} */ ('machine'), id: m.id })),
     ...machines.filter(m => m.output).map(m => ({ kind: /** @type {const} */ ('resale'), id: m.id })),
-    ...styleKinds.flatMap(k => k.options).filter(o => o.researchCost).map(o => ({ kind: /** @type {const} */ ('pattern'), id: o.id })),
+    ...patterns.map(o => ({ kind: /** @type {const} */ ('pattern'), id: o.id })),
     ...requisitions.map(r => ({ kind: /** @type {const} */ ('requisition'), id: r.id })),
   ];
   for (const account of accounts) {

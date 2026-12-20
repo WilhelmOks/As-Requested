@@ -5,7 +5,8 @@ import { machines, RUNNING } from '../data/machines.js';
 import { fullyBought, requisitions, stagesBought } from '../data/requisitions.js';
 import { supplies, VINYL } from '../data/supplies.js';
 import { materials } from '../data/materials.js';
-import { styleKinds } from '../data/styles.js';
+import { mostAhead, researchCosts } from '../data/research.js';
+import { patterns, patternsOf, styleKinds } from '../data/styles.js';
 import { packageSets } from '../data/packages.js';
 import { packageById, shelfPlace } from './packages.js';
 import { isPlain, optionsOf, plainStyle, premiumOf } from './style.js';
@@ -631,7 +632,7 @@ export function machineCost(state, machine) {
 
 /** Whether a duck may wear an option: known from the start, or found by research. @param {GameState} state @param {import('../data/styles.js').StyleOption} option */
 export function isKnown(state, option) {
-  return option.researchCost === 0 || state.patterns.includes(option.id);
+  return state.patterns.includes(option.id) || !patterns.includes(option);
 }
 
 /**
@@ -644,11 +645,30 @@ export function hasChoice(state, kind) {
   return kind.options.some(option => option.id !== plain && (isKnown(state, option) || state.bench[kind.id] === option.id));
 }
 
-/** Every pattern research has still to find, in the order it finds them: cheapest first. @param {GameState} state */
+/** Every pattern research has still to find, kind by kind. @param {GameState} state */
 export function unfoundPatterns(state) {
-  return styleKinds
-    .flatMap(kind => kind.options.filter(option => !isKnown(state, option)))
-    .sort((a, b) => a.researchCost - b.researchCost);
+  return patterns.filter(option => !isKnown(state, option));
+}
+
+/** What the next find costs, whichever pattern it will be; null once every one is found. @param {GameState} state */
+export function researchCost(state) {
+  if (unfoundPatterns(state).length === 0) return null;
+  const cost = researchCosts[state.patterns.length];
+  if (cost === undefined) throw new Error(`There is no price for find ${state.patterns.length + 1}: every pattern needs one in researchCosts.`);
+  return cost;
+}
+
+/**
+ * What the next find can turn out to be: of each kind the next pattern, unless finding it would put
+ * the kind too far ahead of the one furthest behind. Empty once every pattern is found.
+ * @param {GameState} state
+ */
+export function nextPatterns(state) {
+  const kinds = styleKinds.map(patternsOf).filter(all => all.some(option => !isKnown(state, option)));
+  const found = (/** @type {import('../data/styles.js').StyleOption[]} */ all) => all.filter(option => isKnown(state, option)).length;
+  const fewest = Math.min(...kinds.map(found));
+  return kinds.filter(all => found(all) < fewest + mostAhead)
+    .flatMap(all => all.find(option => !isKnown(state, option)) ?? []);
 }
 
 /**

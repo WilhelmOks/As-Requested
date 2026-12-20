@@ -9,10 +9,11 @@ import {
 } from '../js/game/actions.js';
 import {
   batchPrice, batchesShort, benchLacks, canMakeByHand, demand, duckNeeds, handBatch, duckPrice, hasChoice, isKnown, machineCost, makeCost, materialById,
-  materialBatchPrice, materialsInUse, needed, needOnHand, onHand, openRequisitions, optionNeeds, resaleValue, shipBlocker, stat, wearCost, outputRate, shopStock, suppliesInUse, supplyById, unfoundPatterns,
+  materialBatchPrice, materialsInUse, needed, needOnHand, onHand, openRequisitions, optionNeeds, resaleValue, shipBlocker, stat, wearCost, outputRate, shopStock, suppliesInUse, supplyById, unfoundPatterns, nextPatterns, researchCost,
 } from '../js/game/derived.js';
 import { plainStyle } from '../js/game/style.js';
-import { styleKinds } from '../js/data/styles.js';
+import { patterns, styleKinds } from '../js/data/styles.js';
+import { researchCosts } from '../js/data/research.js';
 import { materials } from '../js/data/materials.js';
 import { machines } from '../js/data/machines.js';
 import { requisitions } from '../js/data/requisitions.js';
@@ -37,12 +38,12 @@ function buyFor(state, option) {
 }
 
 /**
- * The cheapest option of a kind a duck takes something to wear, found and with what one duck
+ * The first option of a kind a duck takes something to wear, found and with what one duck
  * wearing it takes bought for it. The bench is left as it was.
  */
 function stocked(state, kindId) {
   const kind = styleKinds.find(k => k.id === kindId);
-  const option = worn.filter(o => kind.options.includes(o)).sort((a, b) => a.researchCost - b.researchCost)[0];
+  const option = worn.find(o => kind.options.includes(o));
   state.patterns.push(option.id);
   buyFor(state, option);
   return option;
@@ -50,6 +51,9 @@ function stocked(state, kindId) {
 
 /** Every option a duck takes something to wear: what its paint is mixed from, or what it is crafted from. */
 const worn = styleKinds.flatMap(kind => kind.options.filter(option => optionNeeds(option).length > 0));
+
+/** The patterns research has found, in the order it did. */
+const foundIn = state => state.patterns.map(id => patterns.find(option => option.id === id));
 
 /** The first colour that is painted on. */
 const painted = worn.find(option => option.paint);
@@ -82,9 +86,9 @@ test('at the start only plain ducks can be made', () => {
 test('a kind offers a choice once research has found something for it', () => {
   const state = createState();
   for (const kind of styleKinds) assert.equal(hasChoice(state, kind), false, `${kind.id} offers a choice at the start`);
-  state.funds = unfoundPatterns(state)[0].researchCost;
-  const found = unfoundPatterns(state)[0];
+  state.funds = researchCost(state);
   assert.ok(research(state));
+  const found = foundIn(state)[0];
   for (const kind of styleKinds) assert.equal(hasChoice(state, kind), kind.options.includes(found), kind.id);
 });
 
@@ -212,29 +216,29 @@ test('the price goes up and down only so far, a step at a time or at once', () =
 
 test('a pattern cannot be worn until research finds it, and research costs money', () => {
   const state = createState();
-  const next = unfoundPatterns(state)[0];
-  const kind = styleKinds.find(k => k.options.includes(next));
-  assert.equal(pickStyle(state, kind.id, next.id), false);
+  const kindOf = option => styleKinds.find(k => k.options.includes(option)).id;
+  for (const option of nextPatterns(state)) assert.equal(pickStyle(state, kindOf(option), option.id), false);
   assert.equal(research(state), false, 'no money yet');
 
-  state.funds = next.researchCost;
+  state.funds = researchCost(state);
   assert.ok(research(state));
   assert.equal(state.funds, 0);
-  assert.ok(pickStyle(state, kind.id, next.id));
+  const [found] = foundIn(state);
+  assert.ok(pickStyle(state, kindOf(found), found.id));
 });
 
-test('research finds every pattern once, cheapest first, and each costs more than the last', () => {
+test('research finds every pattern once, and each find costs more than the last', () => {
   const state = createState();
   state.funds = Infinity;
   const costs = [];
   while (unfoundPatterns(state).length) {
     const before = unfoundPatterns(state).length;
-    const next = unfoundPatterns(state)[0];
+    costs.push(researchCost(state));
     assert.ok(research(state));
     assert.equal(unfoundPatterns(state).length, before - 1);
-    costs.push(next.researchCost);
   }
-  for (let i = 1; i < costs.length; i++) assert.ok(costs[i] >= costs[i - 1], `research cost ${costs[i]} after ${costs[i - 1]}`);
+  for (let i = 1; i < costs.length; i++) assert.ok(costs[i] > costs[i - 1], `research cost ${costs[i]} after ${costs[i - 1]}`);
+  assert.equal(researchCost(state), null);
   assert.equal(research(state), false, 'nothing left to find');
   for (const kind of styleKinds) for (const option of kind.options) assert.ok(pickStyle(state, kind.id, option.id));
 });
@@ -427,7 +431,7 @@ test('in the order research finds them, each extra of a kind earns more and cost
   const madeCost = option => optionNeeds(option).reduce((sum, need) => (
     sum + need.n * (need.supply ? batchPrice(state, need.supply) / need.supply.batchSize : makeCost(state, need.material))), 0);
   for (const kind of styleKinds) {
-    const found = worn.filter(option => kind.options.includes(option)).sort((a, b) => a.researchCost - b.researchCost);
+    const found = worn.filter(option => kind.options.includes(option));
     for (let i = 1; i < found.length; i++) {
       const [before, next] = [found[i - 1], found[i]];
       const pair = `${before.id} then ${next.id}`;
@@ -525,7 +529,7 @@ test('price psychology is on offer only once refinement is finished, and raises 
 test('every price the player pays is whole dollars', () => {
   const whole = (/** @type {number} */ price, /** @type {string} */ what) => assert.ok(Number.isInteger(price), `${what} costs ${price}`);
   for (const material of materials) whole(materialBatchPrice(material), material.id);
-  for (const option of styleKinds.flatMap(k => k.options)) whole(option.researchCost, option.id);
+  for (const cost of researchCosts) whole(cost, 'a find');
   for (const requisition of requisitions) {
     for (const cost of requisition.stages ? requisition.stages.map(stage => stage.cost) : [requisition.cost]) whole(cost, requisition.id);
   }
@@ -700,7 +704,7 @@ test('a free purchase is made without the money, and costs nothing even when the
   const press = machines.find(m => m.id === 'press');
   const workshop = requisitions.find(r => r.id === 'workshop');
   const purchases = [
-    ['research', unfoundPatterns(state)[0].researchCost, free => research(state, free)],
+    ['research', researchCost(state), free => research(state, free)],
     ['material', materialBatchPrice(materials[0]), free => buyMaterial(state, materials[0].id, free)],
     ['vinyl', batchPrice(state, supplyById(VINYL)), free => buySupply(state, VINYL, free)],
     ['press', machineCost(state, press), free => buyMachine(state, press.id, free)],
