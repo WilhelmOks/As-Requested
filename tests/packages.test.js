@@ -198,6 +198,26 @@ test('crafting robots set to the most lucrative take the package that adds the m
   assert.equal(shelvedDucks(later)[0].packedIn, less.id, 'it did without a package for want of a dearer one');
 });
 
+test('crafting robots set to the most lucrative take turns with the packages that add the most alike, and use one alone where there is material for no other', () => {
+  const ducks = 200;
+  const most = Math.max(...packages.map(pack => pack.percent));
+  const alike = packages.filter(pack => pack.percent === most);
+  assert.ok(alike.length > 1, 'no two packages add the most alike');
+  const state = packingWorkshop(ducks, 'best');
+  for (const pack of alike) stockFor(state, pack, ducks);
+  advance(state, 1800);
+  for (const pack of alike) {
+    const share = packedIn(state, pack) / ducks;
+    assert.ok(share > 0.7 / alike.length && share < 1.3 / alike.length, `${pack.id} went round ${Math.round(share * 100)} % of the ducks`);
+  }
+  for (const pack of alike) {
+    const only = packingWorkshop(20, 'best');
+    stockFor(only, pack, 20);
+    advance(only, 60);
+    assert.equal(packedIn(only, pack), 20, `${pack.id} was not used though there was material for nothing else`);
+  }
+});
+
 test('what a duck wears comes before what it is packed in', () => {
   const pack = packages.find(p => Object.keys(p.uses).length === 1);
   const [[id, n]] = Object.entries(pack.uses);
