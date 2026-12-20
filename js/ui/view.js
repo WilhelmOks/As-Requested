@@ -1141,8 +1141,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       else parts.push(tr(text.rateTotal, { total: each * owned, each, unit }));
     }
     if (machine.effect && where === 'offer') {
-      parts.push(tr(text.perLevel, { effect: effectLine(machine.effect) }));
-      if (machine.stages && isEndless(machine, owned + 1)) parts.push(tr(text.endless));
+      const endless = machine.stages && isEndless(machine, owned + 1);
+      parts.push(tr(endless ? text.perLevelEndless : text.perLevel, { effect: effectLine(machine.effect) }));
     }
     if (machine.effect && where === 'done') {
       const total = effectLine({ ...machine.effect, mul: effectAt(machine, owned) });
