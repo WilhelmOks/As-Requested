@@ -97,8 +97,8 @@ test('a save naming a pattern, material or package taken out of the game loads w
     stockPlain: 1,
     benchPackage: 'retired-box',
     stockStyled: [
-      { style: { ...plain, colour: 'retired' } }, { style: { ...plain, colour: 'retired', hat }, packedIn: 'retired-box' },
-      { style: { ...plain, colour: 'retired' }, packedIn: found },
+      { style: { ...plain, colour: 'retired' }, n: 2 }, { style: { ...plain, colour: 'retired', hat }, packedIn: 'retired-box', n: 3 },
+      { style: { ...plain, colour: 'retired' }, packedIn: found, n: 1 }, { style: { ...plain, hat }, n: 4 },
     ],
     packagesFound: ['retired-box', found],
     log: [
@@ -112,12 +112,12 @@ test('a save naming a pattern, material or package taken out of the game loads w
   assert.deepEqual(loaded.lastWorn, [hat, found]);
   assert.deepEqual(loaded.materials, {});
   assert.deepEqual(loaded.bench, plain);
-  assert.equal(loaded.stockPlain, 2, 'the duck that wore only what is gone is not back among the plain ones');
-  assert.deepEqual(loaded.stockStyled, [{ style: { ...plain, hat } }, { style: plain, packedIn: found }]);
+  assert.equal(loaded.stockPlain, 3, 'the ducks that wore only what is gone are not back among the plain ones');
+  assert.deepEqual(loaded.stockStyled, [{ style: { ...plain, hat }, n: 7 }, { style: plain, packedIn: found, n: 1 }]);
   assert.equal(loaded.benchPackage, null);
   assert.deepEqual(loaded.packagesFound, [found]);
   assert.deepEqual(loaded.log.map(entry => entry.params), [{ option: hat }, { pack: found }]);
-  assert.equal(shopStock(loaded).reduce((sum, look) => sum + look.n, 0), 4, 'the shop lost a duck');
+  assert.equal(shopStock(loaded).reduce((sum, look) => sum + look.n, 0), 11, 'the shop lost a duck');
 });
 
 test('a save from when packages were bought has the same ones to choose from, and the next one to find', () => {
@@ -149,6 +149,17 @@ test('a save from when packages were chosen in a card of their own has the chose
     assert.equal(loaded.benchPackage, chosen);
     assert.deepEqual(loaded.cardsShown, ['shop']);
   }
+});
+
+test('a save from when every styled duck was kept on its own has them all in the shop, counted by kind', () => {
+  const storage = memoryStorage();
+  const hatted = { ...plainStyle(), hat: styleKinds.find(kind => kind.id === 'hat').options[0].id };
+  const packedIn = packageSets[0].packages[0].id;
+  const old = { ...createState(), stockPlain: 2, stockStyled: [{ style: hatted }, { style: hatted, packedIn }, { style: hatted }] };
+  storage.setItem(SAVE_KEY, JSON.stringify({ format: 8, state: old }));
+  const loaded = loadGame(storage).state;
+  assert.equal(loaded.stockPlain, 2);
+  assert.deepEqual(loaded.stockStyled, [{ style: hatted, n: 2 }, { style: hatted, packedIn, n: 1 }]);
 });
 
 test('a field the game no longer has is dropped on load', () => {

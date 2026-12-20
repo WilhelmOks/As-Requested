@@ -15,6 +15,7 @@ import { notePlanExplained } from './plan.js';
 import { isPlain, plainStyle } from './style.js';
 import { steady, whileTimeRuns } from './steady.js';
 import { dressDuck, produceDuck } from './produce.js';
+import { takeFromShelf } from './shelf.js';
 import { addLog } from './log.js';
 import { book } from './ledger.js';
 
@@ -234,21 +235,6 @@ function reportEnd(state) {
   return ['phase-complete'];
 }
 
-/**
- * Takes one of some ducks out, each as likely as any other. The last moves into its place, which is
- * quick however many there are.
- * @param {import('./state.js').ShelvedDuck[]} ducks  at least one
- */
-function takeAny(ducks) {
-  const last = ducks.pop();
-  if (!last) throw new Error('A duck was to be taken where there is none.');
-  const place = Math.floor(Math.random() * (ducks.length + 1));
-  if (place === ducks.length) return last;
-  const taken = ducks[place];
-  ducks[place] = last;
-  return taken;
-}
-
 /** @param {GameState} state @param {number} dt */
 function serveBuyers(state, dt) {
   if (!shopOpen(state)) return { sold: 0, revenue: 0 };
@@ -257,12 +243,12 @@ function serveBuyers(state, dt) {
   state.buyerProgress -= buyers;
   if (buyers === 0) return { sold: 0, revenue: 0 };
 
-  // Each buyer takes any of the styled ducks, and a plain one only where none of those is left, so
+  // Each buyer takes one of the styled ducks, and a plain one only where none of those is left, so
   // that the crafting robots still find some to dress; buyers who find nothing leave.
   let styledRevenue = 0;
-  const styled = Math.min(buyers, state.stockStyled.length);
-  for (let i = 0; i < styled; i++) {
-    const duck = takeAny(state.stockStyled);
+  let styled = 0;
+  for (; styled < buyers && state.stockStyled.length > 0; styled++) {
+    const duck = takeFromShelf(state.stockStyled);
     styledRevenue += duckPrice(state, duck.style, duck.packedIn);
   }
   const plain = Math.min(buyers - styled, state.stockPlain);

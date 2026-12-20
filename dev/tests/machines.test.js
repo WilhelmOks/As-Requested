@@ -17,6 +17,7 @@ import { VINYL } from '../js/data/supplies.js';
 import { materials } from '../js/data/materials.js';
 import { messages } from '../js/data/messages.js';
 import { tuning } from '../js/data/tuning.js';
+import { shelvedDucks } from './shelved.js';
 
 /** Every machine at a job, and the one that dresses ducks. */
 const producing = machines.filter(m => m.output);
@@ -58,12 +59,12 @@ test('a crafting robot paints plain ducks from the shop and crafts what they wea
   const vinyl = state.supplies[VINYL];
   advance(state, 60);
 
-  const dressed = state.stockStyled.length;
+  const dressed = shelvedDucks(state).length;
   assert.equal(dressed, 30, 'each duck dressed wears a hat and a colour, and all there was for them was used');
   assert.equal(state.stockPlain, 100 - dressed, 'every duck dressed came from the shop');
   assert.equal(state.ducksMade, 0, 'dressing a duck made a new one');
   assert.equal(state.supplies[VINYL], vinyl, 'dressing used vinyl');
-  const wearing = id => state.stockStyled.filter(duck => Object.values(duck.style).includes(id)).length;
+  const wearing = id => shelvedDucks(state).filter(duck => Object.values(duck.style).includes(id)).length;
   assert.equal(wearing(hat.id), 30, 'every hat went on a duck');
   assert.equal(wearing(colour.id), 30, 'the paint for every duck went on one');
   assert.equal(wearable(state, hat), 0);
@@ -85,7 +86,7 @@ test('with materials for nothing found a crafting robot leaves the plain ducks a
   state.stockPlain = 10;
   const report = advance(state, 60);
   assert.equal(state.stockPlain, 10);
-  assert.equal(state.stockStyled.length, 0);
+  assert.equal(shelvedDucks(state).length, 0);
   assert.deepEqual({ ...state.supplies, ...state.materials }, had, 'a crafting robot used something up');
   assert.equal(report.runs[styler.id].done, 0);
   assert.equal(report.runs[styler.id].short, 'materials');
@@ -117,15 +118,15 @@ test('with no plain duck in the shop a crafting robot waits for the presses, and
   stock(state, 'colour', 1000);
   state.supplies[VINYL] = 1000;
   const report = advance(state, 60);
-  assert.equal(state.stockStyled.length, 0, 'dressed a duck the shop did not have');
+  assert.equal(shelvedDucks(state).length, 0, 'dressed a duck the shop did not have');
   assert.equal(state.ducksMade, 0, 'a crafting robot moulded a duck');
   assert.equal(report.runs[styler.id].done, 0);
   assert.equal(report.runs[styler.id].short, 'ducks');
 
   state.owned.press = 4;
   advance(state, 60);
-  assert.ok(state.stockStyled.length > 0, 'nothing the presses moulded was dressed');
-  assert.equal(state.stockPlain + state.stockStyled.length, state.ducksMade, 'a duck was lost or made twice');
+  assert.ok(shelvedDucks(state).length > 0, 'nothing the presses moulded was dressed');
+  assert.equal(state.stockPlain + shelvedDucks(state).length, state.ducksMade, 'a duck was lost or made twice');
 });
 
 test('a duck dressed in a step is still on the shelf when the step ends, however many buyers come', () => {
@@ -142,7 +143,7 @@ test('a duck dressed in a step is still on the shelf when the step ends, however
     const done = tick(state, tuning.tickSeconds).runs[styler.id]?.done ?? 0;
     sold += state.ducksSold - before;
     dressed += done;
-    assert.ok(state.stockStyled.length >= done, `a duck dressed in step ${step + 1} was sold before the shelf could show it`);
+    assert.ok(shelvedDucks(state).length >= done, `a duck dressed in step ${step + 1} was sold before the shelf could show it`);
   }
   assert.ok(dressed > 0 && sold > dressed, 'the fixture has buyers enough to take every duck as soon as it may');
 });
@@ -158,7 +159,7 @@ test('a crafting robot set to take turns gives every choice a like share, howeve
   state.stockPlain = 900;
   assert.ok(machineRate(state, styler) * tuning.tickSeconds > 1 / 2, 'the fixture dresses too few ducks a step');
   advance(state, 900);
-  const worn = state.stockStyled.map(duck => duck.style);
+  const worn = shelvedDucks(state).map(duck => duck.style);
   assert.equal(worn.length, 900);
   for (const option of found.flat()) {
     const share = worn.filter(style => Object.values(style).includes(option.id)).length / worn.length;
@@ -237,17 +238,17 @@ test('a crafting robot set to go by the workbench makes ducks as chosen there, l
   }
   state.stockPlain = 100;
   assert.equal(advance(state, 30).runs[styler.id].short, 'choice');
-  assert.equal(state.stockStyled.length, 0, 'a duck was dressed though nothing was chosen');
+  assert.equal(shelvedDucks(state).length, 0, 'a duck was dressed though nothing was chosen');
 
   state.bench = { ...plainStyle(), hat: hat.id, colour: colour.id };
   advance(state, 30);
-  assert.ok(state.stockStyled.length > 0);
-  assert.ok(state.stockStyled.every(duck => duck.style.hat === hat.id && duck.style.colour === colour.id));
+  assert.ok(shelvedDucks(state).length > 0);
+  assert.ok(shelvedDucks(state).every(duck => duck.style.hat === hat.id && duck.style.colour === colour.id));
 
   putOnHand(state, hat, 0);
-  const before = state.stockStyled.length;
+  state.stockStyled = [];
   advance(state, 30);
-  const after = state.stockStyled.slice(before);
+  const after = shelvedDucks(state);
   assert.ok(after.length > 0, 'it waited for a hat it could not craft');
   assert.ok(after.every(duck => duck.style.hat === null && duck.style.colour === colour.id));
 
@@ -277,8 +278,8 @@ test('market research opens a crafting robot\'s most lucrative mode, which then 
   chooseMachineMode(state, styler.id, 'best');
   state.stockPlain = 20;
   advance(state, 30);
-  assert.ok(state.stockStyled.length > 0);
-  assert.ok(state.stockStyled.every(duck => duck.style.colour === dear.id), 'a duck got less than the best on hand');
+  assert.ok(shelvedDucks(state).length > 0);
+  assert.ok(shelvedDucks(state).every(duck => duck.style.colour === dear.id), 'a duck got less than the best on hand');
 });
 
 test('every mode a machine offers is told apart from Off, and one needing a flag can be had: a requisition sets it', () => {
@@ -307,7 +308,7 @@ test('a machine switched off does nothing until it is switched back on', () => {
     const measure = {
       mould: () => state.ducksMade,
       make: () => total(state.materials),
-      dress: () => state.stockStyled.length,
+      dress: () => shelvedDucks(state).length,
     }[machine.output.job];
     const before = measure();
     const worked = () => measure() - before;

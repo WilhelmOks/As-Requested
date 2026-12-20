@@ -6,6 +6,7 @@ import { messages } from '../data/messages.js';
 import { styleKinds } from '../data/styles.js';
 import { materials } from '../data/materials.js';
 import { packages } from './packages.js';
+import { putOnShelf } from './shelf.js';
 import { addLog } from './log.js';
 import { shopOpen } from './derived.js';
 
@@ -13,7 +14,7 @@ export const SAVE_KEY = 'as-requested/save';
 /** Where a save that could not be read is kept, so a bug never costs anyone their progress. */
 export const UNREADABLE_KEY = `${SAVE_KEY}/unreadable`;
 /** Raised when the saved shape changes in a way old saves cannot simply be read as; each older format gets an upgrade below. */
-export const SAVE_FORMAT = 8;
+export const SAVE_FORMAT = 9;
 
 /** How many coats one paint tin of format 1 put on ducks. */
 const COATS_PER_TIN = 5;
@@ -128,6 +129,11 @@ const upgrades = {
     delete saved.packaging;
     if (saved.cardsShown) saved.cardsShown = saved.cardsShown.filter((/** @type {string} */ card) => card !== 'packaging');
   },
+  // Format 8 kept every styled or packed duck in the shop on its own. They are now counted by kind,
+  // and reading the save puts those of one kind together (see forgetRemoved).
+  8: saved => {
+    saved.stockStyled = (saved.stockStyled ?? []).map((/** @type {object} */ duck) => ({ ...duck, n: 1 }));
+  },
 };
 
 /**
@@ -208,7 +214,8 @@ export function loadGame(storage) {
 /**
  * Forgets what the catalogs no longer have: style options taken out, materials and packages. A duck
  * on the shelf or the bench wearing such an option goes without it, and one in such a package goes
- * unpacked; one left wearing nothing and unpacked goes back among the plain ducks; found patterns,
+ * unpacked; one left wearing nothing and unpacked goes back among the plain ducks, and kinds that
+ * have come to be the same are one; found patterns,
  * choices, stocks and log lines that name one are dropped.
  * @param {import('./state.js').GameState} state
  */
@@ -225,15 +232,15 @@ function forgetRemoved(state) {
   state.madeAt = keep(state.madeAt, made);
   state.bench = withoutRemoved(state.bench);
   if (state.benchPackage !== null && !packed.has(state.benchPackage)) state.benchPackage = null;
-  /** @type {import('./state.js').ShelvedDuck[]} */
-  const styled = [];
-  for (const { packedIn, ...duck } of state.stockStyled) {
-    const style = withoutRemoved(duck.style);
+  /** @type {import('./state.js').ShelvedKind[]} */
+  const shelf = [];
+  for (const { style: worn, packedIn, n } of state.stockStyled) {
+    const style = withoutRemoved(worn);
     const kept = packedIn !== undefined && packed.has(packedIn);
-    if (isPlain(style) && !kept) state.stockPlain += 1;
-    else styled.push({ ...duck, style, ...(kept && { packedIn }) });
+    if (isPlain(style) && !kept) state.stockPlain += n;
+    else putOnShelf(shelf, { style, ...(kept && { packedIn }) }, n);
   }
-  state.stockStyled = styled;
+  state.stockStyled = shelf;
   // A log line names a style option by its `option`, and a package by its `pack`.
   state.log = state.log.filter(entry => {
     const { option, pack } = /** @type {{ option?: string, pack?: string }} */ (entry.params ?? {});

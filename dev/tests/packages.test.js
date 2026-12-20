@@ -16,9 +16,11 @@ import {
 import { packageById, packages } from '../js/game/packages.js';
 import { advance } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
+import { putOnShelf } from '../js/game/shelf.js';
 import { plainStyle } from '../js/game/style.js';
 import { packagePicture } from '../js/ui/package-art.js';
 import { tr } from '../js/lang.js';
+import { shelvedDucks } from './shelved.js';
 
 const department = requisitions.find(r => r.flag === 'packaging');
 const robot = machines.find(m => m.output?.job === 'dress');
@@ -51,7 +53,7 @@ function stockFor(state, pack, count) {
   for (const [id, n] of Object.entries(pack.uses)) state.materials[id] = (state.materials[id] ?? 0) + n * count;
 }
 
-const packedIn = (state, pack) => state.stockStyled.filter(duck => duck.packedIn === pack?.id).length;
+const packedIn = (state, pack) => shelvedDucks(state).filter(duck => duck.packedIn === pack?.id).length;
 
 test('the packaging department is on offer once half of the patterns are found, and brings the first package of every set, none of them chosen', () => {
   const state = createState();
@@ -126,7 +128,7 @@ test('a duck made by hand goes into the package chosen, which takes its material
     assert.ok(Object.keys(pack.uses).every(id => benchLacks(state).has(materialById(id))), 'nothing says what the package lacks');
     stockFor(state, pack, 1);
     assert.ok(shipDuck(state));
-    assert.deepEqual(state.stockStyled, [{ style, packedIn: pack.id }]);
+    assert.deepEqual(state.stockStyled, [{ style, packedIn: pack.id, n: 1 }]);
     for (const id of Object.keys(pack.uses)) assert.equal(state.materials[id], 0);
     assert.equal(state.ducksMade, 1);
   }
@@ -139,7 +141,7 @@ test('crafting robots that go by the workbench pack in the package chosen there,
       choosePackage(state, set.id, pack.id);
       stockFor(state, pack, 12);
       advance(state, 60);
-      assert.equal(state.stockStyled.length, 20, 'a duck was left undressed');
+      assert.equal(shelvedDucks(state).length, 20, 'a duck was left undressed');
       assert.equal(packedIn(state, pack), 12, `not every ${pack.id} there was material for went round a duck`);
       assert.equal(packedIn(state, null), 8, 'the ducks there was nothing left for are not dressed unpacked');
       for (const id of Object.keys(pack.uses)) assert.equal(state.materials[id], 0, `${id} is left over`);
@@ -152,7 +154,7 @@ test('with no package chosen, crafting robots that go by the workbench pack noth
   for (const pack of packages) stockFor(state, pack, 20);
   const had = { ...state.materials };
   advance(state, 60);
-  assert.equal(state.stockStyled.length, 20);
+  assert.equal(shelvedDucks(state).length, 20);
   assert.equal(packedIn(state, null), 20);
   assert.deepEqual(state.materials, had);
 });
@@ -164,7 +166,7 @@ test('a plain duck is packed by crafting robots that go by the workbench where o
   choosePackage(state, setId, pack.id);
   stockFor(state, pack, 12);
   advance(state, 60);
-  assert.deepEqual(state.stockStyled, Array(12).fill({ style: plainStyle(), packedIn: pack.id }));
+  assert.deepEqual(state.stockStyled, [{ style: plainStyle(), packedIn: pack.id, n: 12 }]);
   assert.equal(state.stockPlain, 8);
 });
 
@@ -174,7 +176,7 @@ test('crafting robots set to take turns use every package alike, whatever is cho
   choosePackage(state, packageSets[0].id, packages[0].id);
   for (const pack of packages) stockFor(state, pack, ducks);
   advance(state, 3600);
-  assert.equal(state.stockStyled.length, ducks);
+  assert.equal(shelvedDucks(state).length, ducks);
   for (const pack of packages) {
     const share = packedIn(state, pack) / ducks;
     assert.ok(share > 0.5 / packages.length && share < 1.5 / packages.length, `${pack.id} went round ${Math.round(share * 100)} % of the ducks`);
@@ -188,12 +190,12 @@ test('crafting robots set to the most lucrative take the package that adds the m
   choosePackage(state, packageSets[0].id, set[0].id);
   stockFor(state, most, 5);
   advance(state, 60);
-  assert.deepEqual(state.stockStyled.slice(0, 5).map(duck => duck.packedIn), Array(5).fill(most.id));
+  assert.deepEqual(shelvedDucks(state).slice(0, 5).map(duck => duck.packedIn), Array(5).fill(most.id));
   assert.ok(less.percent < most.percent);
   const later = packingWorkshop(20, 'best');
   stockFor(later, less, 1);
   advance(later, 60);
-  assert.equal(later.stockStyled[0].packedIn, less.id, 'it did without a package for want of a dearer one');
+  assert.equal(shelvedDucks(later)[0].packedIn, less.id, 'it did without a package for want of a dearer one');
 });
 
 test('what a duck wears comes before what it is packed in', () => {
@@ -209,8 +211,8 @@ test('what a duck wears comes before what it is packed in', () => {
   state.stockPlain = 1;
   buyMachine(state, robot.id, true);
   advance(state, 30);
-  assert.equal(state.stockStyled.length, 1);
-  assert.ok(Object.values(state.stockStyled[0].style).includes(option.id));
+  assert.equal(shelvedDucks(state).length, 1);
+  assert.ok(Object.values(shelvedDucks(state)[0].style).includes(option.id));
   assert.equal(packedIn(state, null), 1, `${id} was promised twice`);
 });
 
@@ -224,10 +226,10 @@ test('a package raises the price of the whole duck, its extras included, and buy
   const shop = createState();
   shop.ducksMade = 1e6;
   shop.funds = 0;
-  shop.stockStyled = [{ style, packedIn: packages[0].id }];
+  putOnShelf(shop.stockStyled, { style, packedIn: packages[0].id });
   const price = duckPrice(shop, style, packages[0].id);
-  for (let i = 0; i < 600 && shop.stockStyled.length > 0; i++) advance(shop, 1);
-  assert.equal(shop.stockStyled.length, 0, 'nobody bought the packed duck');
+  for (let i = 0; i < 600 && shelvedDucks(shop).length > 0; i++) advance(shop, 1);
+  assert.equal(shelvedDucks(shop).length, 0, 'nobody bought the packed duck');
   assert.equal(shop.funds, price);
 });
 
@@ -235,7 +237,7 @@ test('ducks of one look stand together on the shelf only in the same package', (
   const state = createState();
   const style = { ...plainStyle(), colour: painted.id };
   const [a, b] = packages;
-  state.stockStyled = [{ style, packedIn: b.id }, { style }, { style, packedIn: a.id }, { style, packedIn: b.id }];
+  for (const packedIn of [b.id, undefined, a.id, b.id]) putOnShelf(state.stockStyled, { style, packedIn });
   assert.deepEqual(shopStock(state).map(look => [look.packedIn, look.n]), [[undefined, 1], [a.id, 1], [b.id, 2]]);
 });
 

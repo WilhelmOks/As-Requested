@@ -9,6 +9,7 @@ import { packageResearch, patternResearch } from '../data/research.js';
 import { patterns, patternsOf, styleKinds } from '../data/styles.js';
 import { packageSets } from '../data/packages.js';
 import { packageById, packages, shelfPlace } from './packages.js';
+import { countOnShelf } from './shelf.js';
 import { optionsOf, plainStyle, premiumOf } from './style.js';
 import { steady, steadyFor } from './steady.js';
 
@@ -189,7 +190,7 @@ export function batchPrice(state, supply) {
 
 /** How many ducks wait in the shop for a buyer. @param {GameState} state */
 export function unsoldDucks(state) {
-  return state.stockPlain + state.stockStyled.length;
+  return state.stockPlain + countOnShelf(state.stockStyled);
 }
 
 /**
@@ -207,20 +208,11 @@ export function isStuck(state) {
  * The ducks waiting in the shop, one entry for each look in each package with how many there are, in
  * the catalog's order.
  * @param {GameState} state
- * @returns {{ place: number, style: import('./style.js').DuckStyle, packedIn?: string, n: number }[]}
+ * @returns {(import('./state.js').ShelvedKind & { place: number })[]}
  */
 export function shopStock(state) {
-  /** @type {Map<number, { style: import('./style.js').DuckStyle, packedIn?: string, n: number }>} */
-  const byPlace = new Map();
-  const plain = { style: plainStyle() };
-  if (state.stockPlain > 0) byPlace.set(shelfPlace(plain), { ...plain, n: state.stockPlain });
-  for (const duck of state.stockStyled) {
-    const place = shelfPlace(duck);
-    const entry = byPlace.get(place);
-    if (entry) entry.n += 1;
-    else byPlace.set(place, { ...duck, n: 1 });
-  }
-  return [...byPlace].sort(([a], [b]) => a - b).map(([place, entry]) => ({ place, ...entry }));
+  const plain = state.stockPlain > 0 ? [{ style: plainStyle(), n: state.stockPlain }] : [];
+  return [...plain, ...state.stockStyled].map(kind => ({ place: shelfPlace(kind), ...kind })).sort((a, b) => a.place - b.place);
 }
 
 /** @typedef {import('../data/materials.js').Material} Material */
