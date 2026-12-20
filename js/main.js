@@ -27,6 +27,9 @@ const DEV_MODE_KEY = 'as-requested/dev-mode';
 /** Where the cards the player folded are kept; like the language, they outlive a reset. */
 const FOLDED_KEY = 'as-requested/folded';
 
+/** Where the parts of cards the player folded are kept; they outlive a reset too. */
+const FOLDED_PARTS_KEY = 'as-requested/folded-parts';
+
 /** Where the player's choice to keep one card open at a time is kept; it outlives a reset too. */
 const ONE_OPEN_KEY = 'as-requested/one-open';
 
@@ -47,8 +50,9 @@ useLanguage(pickLanguage([...(chosen ? [chosen] : []), ...(navigator.languages ?
 
 /** @type {import('./ui/folding.js').Folding} */
 let folding = {
-  folded: (storage?.getItem(FOLDED_KEY) ?? '').split(',').filter(Boolean),
+  folded: namesIn(storage?.getItem(FOLDED_KEY)),
   oneOpen: storage?.getItem(ONE_OPEN_KEY) === 'on',
+  foldedParts: namesIn(storage?.getItem(FOLDED_PARTS_KEY)),
 };
 
 let toastChoice = toastChoiceFrom(storage?.getItem(TOASTS_KEY));
@@ -184,6 +188,12 @@ function chooseFolding(next) {
   folding = next;
   storage?.setItem(FOLDED_KEY, next.folded.join(','));
   storage?.setItem(ONE_OPEN_KEY, next.oneOpen ? 'on' : 'off');
+  storage?.setItem(FOLDED_PARTS_KEY, next.foldedParts.join(','));
+}
+
+/** The names in a list kept as text, none where nothing was kept. @param {string | null | undefined} kept */
+function namesIn(kept) {
+  return (kept ?? '').split(',').filter(Boolean);
 }
 
 /** @param {string} id */

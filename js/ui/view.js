@@ -16,7 +16,7 @@ import {
   chooseMachineMode, choosePackage, setPrice, stepPrice, switchReorder,
 } from '../game/actions.js';
 import {
-  batchPrice, benchLacks, boughtRequisitions, canMakeByHand, chosenPackage, demand, duckNeeds, duckPrice, effectAt, hasChoice, hasFlag, hasWorkshop, isKnown, isRunning, level,
+  batchPrice, benchLacks, benchPackage, boughtRequisitions, canMakeByHand, demand, duckNeeds, duckPrice, effectAt, hasChoice, hasFlag, hasWorkshop, isKnown, isRunning, level,
   machineMode, openModes, packageCost, packagesHad, patternCost,
   machineCost, materialBatchPrice, materialsInUse, needed, needOnHand, onHand, openRequisitions, optionNeeds,
   handBatch, hasPresses, nextStage, pressesIdle, reorders, requisitionCost, requisitionEffects, resaleValue, shipBlocker, shopOpen, shopStock, stageAt, stat,
@@ -30,11 +30,11 @@ import { change, clock, count, fullCount, list, money, percent, priceTag, rateSi
 import { tr } from '../lang.js';
 import { DEV_PASSPHRASE, devMode, devModeSwitchShown, findDevMode } from '../dev.js';
 import { duckSvg } from './duck-art.js';
-import { packageImage } from './package-art.js';
+import { noPackageSign, packageImage } from './package-art.js';
 import { pageMarkup } from './page.js';
 import { flowRows, netOf } from './flows.js';
 import { cadenceMeter } from './cadence.js';
-import { chooseOneOpen, foldOrOpen } from './folding.js';
+import { chooseOneOpen, foldOrOpen, foldOrOpenPart } from './folding.js';
 import { toastChoiceFrom, toastChoices, toastSeconds, toastStayFrom, toastStays } from './toasts.js';
 import { takeBooked } from '../game/ledger.js';
 import { followCards } from './card-bar.js';
@@ -101,6 +101,7 @@ const workloads = new Map();
 /** What each thing a machine can run short of reads as in its status. @type {Record<import('../game/sim.js').Shortage, import('../lang.js').Localized>} */
 const shortageText = {
   vinyl: text.waitsVinyl, supplies: text.waitsSupplies, materials: text.waitsMaterials, ducks: text.waitsDucks,
+  choice: text.waitsChoice,
 };
 
 /** The buttons that open an explanation in a bubble, which a tap anywhere else closes. */
@@ -114,7 +115,7 @@ const hintActions = ['reorder-hint', 'status-hint'];
  *   chooseFolding: (folding: Folding) => void, chooseToasts: (id: string) => void,
  *   chooseToastStay: (id: string) => void, chooseOffline: (on: boolean) => void,
  *   stopCatchingUp: () => void }} hooks
- * @param {Folding} folding  which cards start folded, kept by the caller across views
+ * @param {Folding} folding  which cards and parts of them start folded, kept by the caller across views
  * @param {import('./toasts.js').ToastChoice} toastChoice  which log lines come up as toasts, kept
  *   by the caller too
  * @param {import('./toasts.js').ToastStay} toastStay  how long a toast stays up, kept by the caller
@@ -141,7 +142,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     ducksMade: byId('ducks-made'),
     moneyBar: byId('money-bar'),
     tabs: byId('tabs'),
-    benchStage: byId('bench-stage'),
+    benchDuck: byId('bench-duck'),
+    benchPackage: byId('bench-package'),
     pickers: byId('pickers'),
     ship: /** @type {HTMLButtonElement} */ (byId('ship')),
     shipLabel: byId('ship-label'),
@@ -166,6 +168,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     machinesCard: byId('machines-card'),
     machines: byId('machines'),
     packaging: byId('packaging'),
+    extrasPart: byId('extras-part'),
+    packagingPart: byId('packaging-part'),
     researchMachines: byId('research-machines'),
     requisitionMachines: byId('requisition-machines'),
     researchReqs: byId('research-reqs'),
@@ -213,6 +217,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     return { name: /** @type {string} */ (card.dataset.card), card, button };
   });
   const cardNames = cards.map(c => c.name);
+  const foldingParts = /** @type {HTMLElement[]} */ ([...document.querySelectorAll('[data-fold]')]);
 
   // Keys of what each rebuilt section last showed; a section is rebuilt only when its key changes.
   // They start as null, which no key equals, so every section is built on the first update.
@@ -270,7 +275,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   };
 
   const shown = {
-    bench: null, costs: /** @type {Record<string, string>} */ ({}), shelf: null, supplies: null, machines: /** @type {Record<string, string>} */ ({}),
+    bench: null, benchPackage: /** @type {string | null} */ (null), costs: /** @type {Record<string, string>} */ ({}), shelf: null, supplies: null, machines: /** @type {Record<string, string>} */ ({}),
     materials: null, packaging: /** @type {Record<string, number>} */ ({}),
     requisitions: /** @type {Record<string, string>} */ ({}), log: null, flows: null,
   };
@@ -455,6 +460,9 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
         hooks.chooseDevMode(el.devMode.checked);
         showDevMode();
         break;
+      case 'fold-part':
+        refold(foldOrOpenPart(folding, /** @type {string} */ (id)));
+        break;
       case 'fold':
         refold(foldOrOpen(folding, /** @type {string} */ (id), cardNames));
         break;
@@ -503,6 +511,11 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       const folded = folding.folded.includes(name);
       card.classList.toggle('is-folded', folded);
       button.setAttribute('aria-expanded', String(!folded));
+    }
+    for (const part of foldingParts) {
+      const folded = folding.foldedParts.includes(/** @type {string} */ (part.dataset.fold));
+      part.classList.toggle('is-folded', folded);
+      part.querySelector('.fold')?.setAttribute('aria-expanded', String(!folded));
     }
     el.oneOpen.checked = folding.oneOpen;
   }
@@ -631,11 +644,12 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     el.newVersion.hidden = !newVersionUp();
 
     updateBench();
-    updatePickers();
+    const lacks = benchLacks(state);
+    updatePickers(lacks);
+    updatePackaging(lacks);
     updateShop();
     updateSupplies();
     updateMachines();
-    updatePackaging();
     updateMaterials();
     updateResearch();
     updateRequisitions();
@@ -673,8 +687,9 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   function offersIn(card) {
     if (card.hidden) return [];
     const buttons = /** @type {HTMLElement[]} */ ([...card.querySelectorAll('.buy:not(.sell)')]);
-    return [`card:${card.dataset.card}`, ...buttons.filter(button => !button.closest('[hidden]'))
-      .map(button => `${button.dataset.action}:${button.dataset.id ?? ''}`)];
+    return [`card:${card.dataset.card}`,
+      ...foldingParts.filter(part => card.contains(part) && !part.hidden).map(part => `part:${part.dataset.fold}`),
+      ...buttons.filter(button => !button.closest('[hidden]')).map(button => `${button.dataset.action}:${button.dataset.id ?? ''}`)];
   }
 
   /**
@@ -712,14 +727,19 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     const key = JSON.stringify(state.bench);
     if (key !== shown.bench || benchEntrance) {
       shown.bench = key;
-      el.benchStage.innerHTML = duckSvg(state.bench, { className: benchEntrance });
+      el.benchDuck.innerHTML = duckSvg(state.bench, { className: benchEntrance });
       benchEntrance = '';
+    }
+    const packedIn = benchPackage(state);
+    if (shown.benchPackage !== state.benchPackage) {
+      shown.benchPackage = state.benchPackage;
+      el.benchPackage.innerHTML = packedIn ? packageImage(packedIn) : '';
     }
     const blocker = shipBlocker(state);
     setDisabled(el.ship, blocker !== null);
     if (!blocker) {
       setText(el.shipLabel, tr(text.makeDuck));
-      setText(el.shipPrice, shopOpen(state) ? tr(text.sellsFor, { price: duckPrice(state, state.bench) }) : tr(text.noBuyersYet));
+      setText(el.shipPrice, shopOpen(state) ? tr(text.sellsFor, { price: duckPrice(state, state.bench, state.benchPackage) }) : tr(text.noBuyersYet));
     } else if ('supply' in blocker && blocker.supply.empty) {
       setText(el.shipLabel, tr(blocker.supply.empty));
       setText(el.shipPrice, tr(text.buyMore));
@@ -730,11 +750,12 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     // Where a duck goes once it is made: up with each one made, down with each one sold, also where
     // the shop itself is in another tab.
     setText(el.benchStock, tr(shopOpen(state) ? text.inShop : text.inLab, { n: unsoldDucks(state) }));
-    // Only what every duck takes: what it wears is listed where that is chosen.
+    // Only what every duck takes: what it wears and comes in is listed where that is chosen.
     setText(el.benchNote, tr(text.benchNeeds, { list: needList(state, duckNeeds(plainStyle())) }));
   }
 
-  function updatePickers() {
+  /** @param {ReturnType<typeof benchLacks>} lacks  what the bench duck is held up by */
+  function updatePickers(lacks) {
     for (const button of optionButtons) {
       const kind = kindById(/** @type {string} */ (button.dataset.kind));
       const option = button.dataset.option ? optionById(kind.id, button.dataset.option) : null;
@@ -744,7 +765,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       setAttr(button, 'aria-pressed', String(selected));
       setAttr(button, 'title', optionTitle(state, kind, option));
     }
-    const lacks = benchLacks(state);
+    el.extrasPart.hidden = !styleKinds.some(kind => hasChoice(state, kind));
     for (const kind of styleKinds) {
       const picker = /** @type {HTMLElement | null} */ (el.pickers.querySelector(`[data-picker="${kind.id}"]`));
       const value = el.pickers.querySelector(`[data-picker-value="${kind.id}"]`);
@@ -1127,8 +1148,13 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     return parts.join(' · ');
   }
 
-  /** Shows, for each set of packages, those there are to choose from and the one chosen. */
-  function updatePackaging() {
+  /**
+   * Shows, for each set of packages, those there are to choose from, and in its own set the one chosen.
+   * @param {ReturnType<typeof benchLacks>} lacks  what the bench duck is held up by
+   */
+  function updatePackaging(lacks) {
+    const atBench = benchPackage(state);
+    el.packagingPart.hidden = packageSets.every(set => packagesHad(state, set).length === 0);
     for (const set of packageSets) {
       const part = (/** @type {string} */ name) => {
         const found = el.packaging.querySelector(`[data-set="${set.id}"] [data-part="${name}"]`);
@@ -1141,15 +1167,15 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
         shown.packaging[set.id] = had.length;
         part('options').innerHTML = packageButton(set, null) + had.map(p => packageButton(set, p)).join('');
       }
-      const chosen = chosenPackage(state, set);
-      const options = part('options');
-      if (options.dataset.chosen !== (chosen?.id ?? '')) {
-        options.dataset.chosen = chosen?.id ?? '';
-        part('cost').innerHTML = chosen ? optionNeeds(chosen).map(need => needMarkup(need)).join('') : '';
+      const chosen = set.packages.find(pack => pack === atBench) ?? null;
+      const costs = costMarkup(state, chosen, lacks);
+      if (costs !== shown.costs[set.id]) {
+        shown.costs[set.id] = costs;
+        part('cost').innerHTML = costs;
       }
       setText(part('name'), tr(chosen?.name ?? text.noPackage));
       setText(part('percent'), chosen ? change(1 + chosen.percent / 100) : '');
-      for (const button of /** @type {NodeListOf<HTMLElement>} */ (options.querySelectorAll('.option'))) {
+      for (const button of /** @type {NodeListOf<HTMLElement>} */ (part('options').querySelectorAll('.option'))) {
         const selected = button.dataset.option === (chosen?.id ?? '');
         button.classList.toggle('is-selected', selected);
         setAttr(button, 'aria-pressed', String(selected));
@@ -1527,13 +1553,13 @@ function buildPackaging(container) {
 
 /**
  * @param {import('../data/packages.js').PackageSet} set
- * @param {import('../data/packages.js').Package | null} pack  null for "none", shown as a duck without one
+ * @param {import('../data/packages.js').Package | null} pack  null for "none"
  */
 function packageButton(set, pack) {
   const name = tr(pack?.name ?? text.noPackage);
   return `<button type="button" class="option package-option${pack ? '' : ' option-none'}" data-action="pick-package"
       data-kind="${set.id}" data-option="${pack?.id ?? ''}" aria-label="${name}" title="${name}">
-      ${pack ? packageImage(pack) : duckSvg(plainStyle(), { frame: 'duck' })}
+      ${pack ? packageImage(pack) : noPackageSign}
     </button>`;
 }
 
@@ -1606,10 +1632,10 @@ function soloLook(kind, option) {
 }
 
 /**
- * What a duck takes to wear an option, each thing with its picture; for one it is held up by, also
- * how much there is of it. Nothing for an option that takes nothing.
+ * What a duck takes to wear an option or to go into a package, each thing with its picture; for one
+ * it is held up by, also how much there is of it. Nothing for an option that takes nothing.
  * @param {GameState} state
- * @param {import('../data/styles.js').StyleOption | null} option  null for none of its kind
+ * @param {Parameters<typeof optionNeeds>[0] | null} option  null for none of its kind
  * @param {ReturnType<typeof benchLacks>} lacks  what the bench duck is held up by
  */
 function costMarkup(state, option, lacks) {

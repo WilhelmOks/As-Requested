@@ -8,6 +8,10 @@ import { render } from './solid.js';
 /** The picture of each package drawn so far, as an image the page holds in memory, by its id. @type {Map<string, string>} */
 const pictures = new Map();
 
+/** The sign for no package, as markup: the outline of a box, struck through. */
+export const noPackageSign = `<svg class="no-package" viewBox="-3 -3 30 30" aria-hidden="true">
+  <path d="M3 8 L12 3.5 L21 8 V17 L12 21.5 L3 17 Z M3 8 L12 12.5 L21 8 M12 12.5 V21.5"/><path class="strike" d="M1.5 22.5 L22.5 2.5"/></svg>`;
+
 /**
  * The address of a package's picture: square, the package filling it.
  * @param {import('../data/packages.js').Package} pack

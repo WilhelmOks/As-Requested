@@ -305,8 +305,8 @@ export const requisitions = [
       <path d="M21 8 L12 12.5 V21.5 L21 17 Z" fill="#C39558"/>
       <path d="M7.5 5.8 L16.5 10.2 V14 L13.9 15.3 V11.5 L5 7 Z" fill="#E8574F" stroke-width="1"/>`,
     text: {
-      en: 'Crafting robots pack ducks as well. A package adds a share of the whole duck’s price.',
-      de: 'Bastelroboter verpacken die Enten auch. Eine Verpackung erhöht den Preis der ganzen Ente.',
+      en: 'Ducks can be packed, at the workbench and by the crafting robots. A package adds a share of the whole duck’s price.',
+      de: 'Enten lassen sich verpacken, an der Werkbank und von den Bastelrobotern. Eine Verpackung erhöht den Preis der ganzen Ente.',
     },
     cost: 75000,
     card: 'requisitions',

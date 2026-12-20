@@ -133,6 +133,7 @@ export const machines = [
     output: { stat: 'stylingRate', job: 'dress' },
     modes: [
       { id: 'turns', name: { en: 'In turn', de: 'Abwechselnd' } },
+      { id: 'bench', name: { en: 'As at the workbench', de: 'Wie an der Werkbank' } },
       { id: 'best', name: { en: 'Most lucrative', de: 'Lukrativst' }, flag: 'bestStyle' },
     ],
   },

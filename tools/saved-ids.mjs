@@ -15,7 +15,7 @@ import { supplies } from '../js/data/supplies.js';
 import { machines, RUNNING } from '../js/data/machines.js';
 import { materials } from '../js/data/materials.js';
 import { styleKinds } from '../js/data/styles.js';
-import { packageSets } from '../js/data/packages.js';
+import { packages } from '../js/game/packages.js';
 import { requisitions } from '../js/data/requisitions.js';
 import { messages } from '../js/data/messages.js';
 import { waitingCards } from '../js/game/cards.js';
@@ -31,8 +31,7 @@ const groups = {
   materials: () => materials.map(material => material.id),
   // A style is kept as each kind's chosen option, so an option is named by both.
   styles: () => styleKinds.flatMap(kind => [kind.id, ...kind.options.map(option => `${kind.id}/${option.id}`)]),
-  // A package is chosen from its set and so named by both, and kept with a duck by its own id alone.
-  packages: () => packageSets.flatMap(set => set.packages.flatMap(p => [p.id, `${set.id}/${p.id}`])),
+  packages: () => packages.map(p => p.id),
   // A requisition with stages is kept once for each stage bought, so each stage is a name too.
   requisitions: () => requisitions.flatMap(req => Array.from({ length: req.stages?.length ?? 1 }, (_, i) => `${req.id}/${i + 1}`)),
   messages: () => messages.map(message => message.id),
@@ -56,6 +55,7 @@ export const fields = {
   stockPlain: [],
   stockStyled: ['styles', 'packages'],
   bench: ['styles'],
+  benchPackage: ['packages'],
   buyerProgress: [],
   progress: ['machines'],
   switchedOff: ['machines'],
@@ -67,8 +67,7 @@ export const fields = {
   packagesFound: ['packages'],
   materials: ['materials'],
   madeAt: ['materials'],
-  packaging: ['packages'],
-  lastWorn: ['styles'],
+  lastWorn: ['styles', 'packages'],
   firedMessages: ['messages'],
   cardsShown: ['cards'],
   explainedAt: [],

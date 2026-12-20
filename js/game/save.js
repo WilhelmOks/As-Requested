@@ -5,7 +5,6 @@ import { isPlain, plainStyle } from './style.js';
 import { messages } from '../data/messages.js';
 import { styleKinds } from '../data/styles.js';
 import { materials } from '../data/materials.js';
-import { packageSets } from '../data/packages.js';
 import { packages } from './packages.js';
 import { addLog } from './log.js';
 import { shopOpen } from './derived.js';
@@ -14,7 +13,7 @@ export const SAVE_KEY = 'as-requested/save';
 /** Where a save that could not be read is kept, so a bug never costs anyone their progress. */
 export const UNREADABLE_KEY = `${SAVE_KEY}/unreadable`;
 /** Raised when the saved shape changes in a way old saves cannot simply be read as; each older format gets an upgrade below. */
-export const SAVE_FORMAT = 7;
+export const SAVE_FORMAT = 8;
 
 /** How many coats one paint tin of format 1 put on ducks. */
 const COATS_PER_TIN = 5;
@@ -122,6 +121,13 @@ const upgrades = {
     saved.packagesFound = Object.entries(BOUGHT_PACKAGES).flatMap(([set, ids]) => ids.slice(0, bought.filter(id => id === set).length));
     saved.requisitions = bought.filter(id => !Object.hasOwn(BOUGHT_PACKAGES, id));
   },
+  // Format 7 had a package chosen from each set, for the crafting robots alone, in a card of its own.
+  // One is now chosen at the workbench, so the first of them is.
+  7: saved => {
+    saved.benchPackage = Object.values(saved.packaging ?? {})[0] ?? null;
+    delete saved.packaging;
+    if (saved.cardsShown) saved.cardsShown = saved.cardsShown.filter((/** @type {string} */ card) => card !== 'packaging');
+  },
 };
 
 /**
@@ -201,9 +207,9 @@ export function loadGame(storage) {
 
 /**
  * Forgets what the catalogs no longer have: style options taken out, materials and packages. A duck
- * on the shelf or the bench wearing such an option goes without it, and one left wearing nothing goes
- * back among the plain ducks; one in such a package goes unpacked; found patterns, choices, stocks
- * and log lines that name one are dropped.
+ * on the shelf or the bench wearing such an option goes without it, and one in such a package goes
+ * unpacked; one left wearing nothing and unpacked goes back among the plain ducks; found patterns,
+ * choices, stocks and log lines that name one are dropped.
  * @param {import('./state.js').GameState} state
  */
 function forgetRemoved(state) {
@@ -214,18 +220,18 @@ function forgetRemoved(state) {
   const keep = (record, known) => Object.fromEntries(Object.entries(record).filter(([id]) => known.has(id)));
   state.patterns = state.patterns.filter(id => options.has(id));
   state.packagesFound = state.packagesFound.filter(id => packed.has(id));
-  state.lastWorn = state.lastWorn.filter(id => options.has(id));
+  state.lastWorn = state.lastWorn.filter(id => options.has(id) || packed.has(id));
   state.materials = keep(state.materials, made);
   state.madeAt = keep(state.madeAt, made);
-  state.packaging = Object.fromEntries(Object.entries(state.packaging).filter(([setId, packageId]) => (
-    packageSets.some(set => set.id === setId && set.packages.some(p => p.id === packageId)))));
   state.bench = withoutRemoved(state.bench);
+  if (state.benchPackage !== null && !packed.has(state.benchPackage)) state.benchPackage = null;
   /** @type {import('./state.js').ShelvedDuck[]} */
   const styled = [];
   for (const { packedIn, ...duck } of state.stockStyled) {
     const style = withoutRemoved(duck.style);
-    if (isPlain(style)) state.stockPlain += 1;
-    else styled.push({ ...duck, style, ...(packedIn && packed.has(packedIn) && { packedIn }) });
+    const kept = packedIn !== undefined && packed.has(packedIn);
+    if (isPlain(style) && !kept) state.stockPlain += 1;
+    else styled.push({ ...duck, style, ...(kept && { packedIn }) });
   }
   state.stockStyled = styled;
   // A log line names a style option by its `option`, and a package by its `pack`.

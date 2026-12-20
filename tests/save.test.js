@@ -5,7 +5,7 @@ import { createState } from '../js/game/state.js';
 import { advance } from '../js/game/sim.js';
 import { shipDuck } from '../js/game/actions.js';
 import { loadGame, saveGame, SAVE_FORMAT, SAVE_KEY, UNREADABLE_KEY } from '../js/game/save.js';
-import { chosenPackage, hasBegun, machineById, machineMode, nextPackages, packageCost, packagesHad, shopStock } from '../js/game/derived.js';
+import { hasBegun, machineById, machineMode, nextPackages, packageCost, packagesHad, shopStock } from '../js/game/derived.js';
 import { packageResearch } from '../js/data/research.js';
 import { plainStyle } from '../js/game/style.js';
 import { styleKinds } from '../js/data/styles.js';
@@ -86,34 +86,38 @@ test('a save naming a pattern, material or package taken out of the game loads w
   const storage = memoryStorage();
   const plain = plainStyle();
   const hat = styleKinds.find(kind => kind.id === 'hat').options[0].id;
-  const [set, other] = packageSets;
+  const [, other] = packageSets;
+  const found = other.packages[1].id;
   const old = {
     ...createState(),
     patterns: ['retired', hat],
-    lastWorn: ['retired', hat],
+    lastWorn: ['retired', hat, 'retired-box', found],
     materials: { 'retired-paint': 4 },
     bench: { ...plain, colour: 'retired' },
     stockPlain: 1,
-    stockStyled: [{ style: { ...plain, colour: 'retired' } }, { style: { ...plain, colour: 'retired', hat }, packedIn: 'retired-box' }],
-    packagesFound: ['retired-box', other.packages[1].id],
-    packaging: { 'retired-set': 'retired-box', [set.id]: 'retired-box', [other.id]: other.packages[0].id },
+    benchPackage: 'retired-box',
+    stockStyled: [
+      { style: { ...plain, colour: 'retired' } }, { style: { ...plain, colour: 'retired', hat }, packedIn: 'retired-box' },
+      { style: { ...plain, colour: 'retired' }, packedIn: found },
+    ],
+    packagesFound: ['retired-box', found],
     log: [
       { time: 0, id: 'pattern-found', params: { option: 'retired' } }, { time: 0, id: 'pattern-found', params: { option: hat } },
-      { time: 0, id: 'package-found', params: { pack: 'retired-box' } }, { time: 0, id: 'package-found', params: { pack: other.packages[1].id } },
+      { time: 0, id: 'package-found', params: { pack: 'retired-box' } }, { time: 0, id: 'package-found', params: { pack: found } },
     ],
   };
   storage.setItem(SAVE_KEY, JSON.stringify({ format: SAVE_FORMAT, state: old }));
   const loaded = loadGame(storage).state;
   assert.deepEqual(loaded.patterns, [hat]);
-  assert.deepEqual(loaded.lastWorn, [hat]);
+  assert.deepEqual(loaded.lastWorn, [hat, found]);
   assert.deepEqual(loaded.materials, {});
   assert.deepEqual(loaded.bench, plain);
   assert.equal(loaded.stockPlain, 2, 'the duck that wore only what is gone is not back among the plain ones');
-  assert.deepEqual(loaded.stockStyled, [{ style: { ...plain, hat } }]);
-  assert.deepEqual(loaded.packaging, { [other.id]: other.packages[0].id });
-  assert.deepEqual(loaded.packagesFound, [other.packages[1].id]);
-  assert.deepEqual(loaded.log.map(entry => entry.params), [{ option: hat }, { pack: other.packages[1].id }]);
-  assert.equal(shopStock(loaded).reduce((sum, look) => sum + look.n, 0), 3, 'the shop lost a duck');
+  assert.deepEqual(loaded.stockStyled, [{ style: { ...plain, hat } }, { style: plain, packedIn: found }]);
+  assert.equal(loaded.benchPackage, null);
+  assert.deepEqual(loaded.packagesFound, [found]);
+  assert.deepEqual(loaded.log.map(entry => entry.params), [{ option: hat }, { pack: found }]);
+  assert.equal(shopStock(loaded).reduce((sum, look) => sum + look.n, 0), 4, 'the shop lost a duck');
 });
 
 test('a save from when packages were bought has the same ones to choose from, and the next one to find', () => {
@@ -129,9 +133,22 @@ test('a save from when packages were bought has the same ones to choose from, an
   assert.deepEqual(loaded.requisitions, ['packaging', 'workshop']);
   const had = packageSets.map(set => packagesHad(loaded, set).map(pack => pack.id));
   assert.deepEqual(had, [['carton', 'window-box', 'display-case'], ['net-bag', 'pouch']]);
-  assert.equal(chosenPackage(loaded, packageSets[0]).id, 'display-case');
+  assert.equal(loaded.benchPackage, 'display-case');
   assert.deepEqual(nextPackages(loaded).map(pack => pack.id), ['felt-bag']);
   assert.equal(packageCost(loaded), packageResearch.costs[3]);
+});
+
+test('a save from when packages were chosen in a card of their own has the chosen one at the workbench, and waits for no such card', () => {
+  for (const [packaging, chosen] of [[{ 'cloth-packages': 'pouch' }, 'pouch'], [{}, null]]) {
+    const storage = memoryStorage();
+    const { benchPackage, ...before } = createState();
+    const old = { ...before, requisitions: ['packaging'], packagesFound: ['pouch'], packaging, cardsShown: ['shop', 'packaging'] };
+    storage.setItem(SAVE_KEY, JSON.stringify({ format: 7, state: old }));
+    const { state: loaded, problem } = loadGame(storage);
+    assert.equal(problem, null);
+    assert.equal(loaded.benchPackage, chosen);
+    assert.deepEqual(loaded.cardsShown, ['shop']);
+  }
 });
 
 test('a field the game no longer has is dropped on load', () => {
@@ -225,8 +242,7 @@ test('a game saved before cards waited to show keeps them all in sight, with no 
   storage.setItem(SAVE_KEY, JSON.stringify({ format: 2, state: old }));
   const loaded = loadGame(storage).state;
   advance(loaded, 1);
-  const cameLater = ['packaging'];
-  assert.deepEqual([...loaded.cardsShown].sort(), waitingCards.filter(card => !cameLater.includes(card)).sort());
+  assert.deepEqual([...loaded.cardsShown].sort(), [...waitingCards].sort());
   assert.equal(loaded.log.some(line => line.id === 'shop-opens'), false);
 });
 

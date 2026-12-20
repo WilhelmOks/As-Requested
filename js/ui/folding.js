@@ -1,11 +1,13 @@
 // Which of the page's cards are folded away to their heading. A card is open until the player
 // folds it, so a card the page gains later arrives open — unless one-open is on, which folds
-// every card but the one being opened, shown or not yet.
+// every card but the one being opened, shown or not yet. A part of a card folds the same way inside
+// it, each by itself and whatever one-open does with the cards.
 
 /**
  * @typedef {object} Folding
  * @property {string[]} folded  cards folded to their heading, by their `data-card` name
  * @property {boolean} oneOpen  opening a card folds every other
+ * @property {string[]} foldedParts  parts of cards folded to their heading, by their `data-fold` name
  */
 
 /**
@@ -33,5 +35,16 @@ export function foldOrOpen(folding, card, cards) {
 export function chooseOneOpen(folding, on, cards, shown) {
   if (!on) return { ...folding, oneOpen: false };
   const kept = shown.find(card => !folding.folded.includes(card));
-  return { folded: cards.filter(card => card !== kept), oneOpen: true };
+  return { ...folding, folded: cards.filter(card => card !== kept), oneOpen: true };
+}
+
+/**
+ * Folds an open part of a card, or opens a folded one.
+ * @param {Folding} folding
+ * @param {string} part
+ * @returns {Folding}
+ */
+export function foldOrOpenPart(folding, part) {
+  const { foldedParts } = folding;
+  return { ...folding, foldedParts: foldedParts.includes(part) ? foldedParts.filter(other => other !== part) : [...foldedParts, part] };
 }

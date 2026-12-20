@@ -1,6 +1,5 @@
 {
   "cards": [
-    "packaging",
     "requisitions",
     "research",
     "shop",
@@ -10,6 +9,7 @@
   "fields": [
     "batchesBought",
     "bench",
+    "benchPackage",
     "buyerProgress",
     "cardsShown",
     "ducksMade",
@@ -25,7 +25,6 @@
     "materials",
     "owned",
     "packagesFound",
-    "packaging",
     "patterns",
     "pricePercent",
     "progress",
@@ -171,22 +170,13 @@
     "metalworks/on",
     "mill/on",
     "press/on",
+    "stylist/bench",
     "stylist/best",
     "stylist/turns"
   ],
   "packages": [
     "canopy-bed",
-    "card-packages/carton",
-    "card-packages/display-case",
-    "card-packages/glass-dome",
-    "card-packages/vitrine",
-    "card-packages/window-box",
     "carton",
-    "cloth-packages/canopy-bed",
-    "cloth-packages/felt-bag",
-    "cloth-packages/net-bag",
-    "cloth-packages/pouch",
-    "cloth-packages/travel-bag",
     "display-case",
     "felt-bag",
     "glass-dome",

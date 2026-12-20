@@ -3,7 +3,7 @@
 // A card not named here shows from the start, or whenever it has anything in it, as its own list
 // decides.
 
-import { boughtRequisitions, hasFlag, openRequisitions, patternCost, shopOpen, visibleMachines } from './derived.js';
+import { boughtRequisitions, openRequisitions, patternCost, shopOpen, visibleMachines } from './derived.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
 
@@ -27,7 +27,6 @@ const firstShown = {
   },
   requisitions: s => visibleMachines(s).some(machine => machine.card === 'requisitions')
     || openRequisitions(s).concat(boughtRequisitions(s)).some(req => req.card === 'requisitions'),
-  packaging: s => hasFlag(s, 'packaging'),
 };
 
 /**
