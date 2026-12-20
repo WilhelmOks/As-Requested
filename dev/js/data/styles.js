@@ -73,10 +73,10 @@ const colours = [
   { id: 'yellow', name: { en: 'Classic yellow', de: 'Klassisch gelb' }, premium: 0, body: '#FFD23F', shade: '#F2B705' },
   { id: 'red', name: { en: 'Cherry red', de: 'Kirschrot' }, premium: 2, paint: { metal: 1 }, body: '#FF6B6B', shade: '#E04848' },
   { id: 'blue', name: { en: 'Sky blue', de: 'Himmelblau' }, premium: 5, paint: { sand: 1, limestone: 1, copper: 1 }, body: '#5DB8FF', shade: '#2F93E6' },
-  { id: 'mint', name: { en: 'Mint', de: 'Mintgrün' }, premium: 9, paint: { limestone: 3, copper: 1 }, body: '#62D9A6', shade: '#2FB67F' },
-  { id: 'lavender', name: { en: 'Lavender', de: 'Lavendel' }, premium: 20, paint: { limestone: 3, copper: 1, metal: 1 }, body: '#B9A0FF', shade: '#9275F2' },
-  { id: 'midnight', name: { en: 'Midnight', de: 'Mitternachtsblau' }, premium: 44, paint: { copper: 2, metal: 3 }, body: '#41466A', shade: '#2B2F4D' },
-  { id: 'gold', name: { en: 'Solid gold', de: 'Massives Gold' }, premium: 100, paint: { copper: 6, metal: 2 }, body: '#E6B23C', shade: '#B5821F' },
+  { id: 'mint', name: { en: 'Mint', de: 'Mintgrün' }, premium: 11, paint: { limestone: 3, copper: 1 }, body: '#62D9A6', shade: '#2FB67F' },
+  { id: 'lavender', name: { en: 'Lavender', de: 'Lavendel' }, premium: 26, paint: { limestone: 3, copper: 1, metal: 1 }, body: '#B9A0FF', shade: '#9275F2' },
+  { id: 'midnight', name: { en: 'Midnight', de: 'Mitternachtsblau' }, premium: 61, paint: { copper: 2, metal: 3 }, body: '#41466A', shade: '#2B2F4D' },
+  { id: 'gold', name: { en: 'Solid gold', de: 'Massives Gold' }, premium: 150, paint: { copper: 6, metal: 2 }, body: '#E6B23C', shade: '#B5821F' },
 ];
 
 /** @type {StyleOption[]} */
@@ -118,7 +118,7 @@ const hats = [
     ],
   },
   {
-    id: 'chef', name: { en: 'Chef’s toque', de: 'Kochmütze' }, premium: 10, uses: { fabric: 1, card: 1 },
+    id: 'chef', name: { en: 'Chef’s toque', de: 'Kochmütze' }, premium: 12, uses: { fabric: 1, card: 1 },
     model: duck => [
       { type: 'cylinder', c: add(duck.head.centre, [-1, 0, 15]), axis: [0, 0, 12], r: 16.5, mat: WHITE },
       ...[30, 150, 270].map(yaw => /** @type {Solid} */ ({
@@ -128,7 +128,7 @@ const hats = [
     ],
   },
   {
-    id: 'tophat', name: { en: 'Top hat', de: 'Zylinder' }, premium: 20, uses: { felt: 2, ribbon: 1, card: 1 },
+    id: 'tophat', name: { en: 'Top hat', de: 'Zylinder' }, premium: 26, uses: { felt: 2, ribbon: 1, card: 1 },
     model: duck => {
       const base = add(duck.head.centre, [0, 0, 18]);
       return [
@@ -140,7 +140,7 @@ const hats = [
     },
   },
   {
-    id: 'mortarboard', name: { en: 'Mortarboard', de: 'Doktorhut' }, premium: 40, uses: { yarn: 1, fabric: 2, card: 2 },
+    id: 'mortarboard', name: { en: 'Mortarboard', de: 'Doktorhut' }, premium: 55, uses: { yarn: 1, fabric: 2, card: 2 },
     model: duck => {
       const top = add(duck.head.centre, [-1, 0, 24]);
       const half = 18;
@@ -158,7 +158,7 @@ const hats = [
     },
   },
   {
-    id: 'crown', name: { en: 'Crown', de: 'Krone' }, premium: 80, uses: { felt: 1, wire: 3, 'gold-leaf': 2 },
+    id: 'crown', name: { en: 'Crown', de: 'Krone' }, premium: 120, uses: { felt: 1, wire: 3, 'gold-leaf': 2 },
     model: duck => {
       const base = add(duck.head.centre, [-1, 0, 15]);
       const height = 10, radius = 17;
@@ -240,7 +240,7 @@ const accessories = [
     },
   },
   {
-    id: 'sunglasses', name: { en: 'Sunglasses', de: 'Sonnenbrille' }, premium: 8, uses: { glass: 2, wire: 1 },
+    id: 'sunglasses', name: { en: 'Sunglasses', de: 'Sonnenbrille' }, premium: 9, uses: { glass: 2, wire: 1 },
     model: duck => {
       const lens = (/** @type {number} */ yaw) => {
         const facing = dir(yaw, 14);
@@ -258,7 +258,7 @@ const accessories = [
     },
   },
   {
-    id: 'monocle', name: { en: 'Monocle', de: 'Monokel' }, premium: 16, uses: { glass: 1, wire: 1, 'gold-leaf': 1 },
+    id: 'monocle', name: { en: 'Monocle', de: 'Monokel' }, premium: 20, uses: { glass: 1, wire: 1, 'gold-leaf': 1 },
     model: duck => {
       const yaw = -32, pitch = 14;
       const rim = duck.onHead(yaw, pitch, 1.8);
@@ -272,7 +272,7 @@ const accessories = [
     },
   },
   {
-    id: 'pearls', name: { en: 'Pearl necklace', de: 'Perlenkette' }, premium: 32, uses: { yarn: 1, glass: 5, wire: 1 },
+    id: 'pearls', name: { en: 'Pearl necklace', de: 'Perlenkette' }, premium: 44, uses: { yarn: 1, glass: 5, wire: 1 },
     model: duck => {
       // Worn as low as the gold chain, the pearls strung round it from the one at the front, which is the largest.
       const at = add(duck.neck.at, [-2, 0, -5]);
@@ -289,7 +289,7 @@ const accessories = [
     },
   },
   {
-    id: 'goldchain', name: { en: 'Gold chain', de: 'Goldkette' }, premium: 64, uses: { wire: 3, 'gold-leaf': 2 },
+    id: 'goldchain', name: { en: 'Gold chain', de: 'Goldkette' }, premium: 96, uses: { wire: 3, 'gold-leaf': 2 },
     model: duck => {
       // Worn lower than a collar, so it drapes forward onto the chest.
       const at = add(duck.neck.at, [-2, 0, -5]);
