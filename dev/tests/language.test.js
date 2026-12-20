@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import { languages } from '../js/data/languages.js';
 import { styleKinds } from '../js/data/styles.js';
+import { packageSets } from '../js/data/packages.js';
 import { machines } from '../js/data/machines.js';
 import { requisitions } from '../js/data/requisitions.js';
 import { supplies } from '../js/data/supplies.js';
@@ -27,7 +28,7 @@ function localizedIn(value, path, found = []) {
   return found;
 }
 
-const catalogs = { styleKinds, machines, requisitions, supplies, messages, tuning, text };
+const catalogs = { styleKinds, packageSets, machines, requisitions, supplies, messages, tuning, text };
 const everyText = Object.entries(catalogs).flatMap(([name, catalog]) => localizedIn(catalog, name));
 
 /**

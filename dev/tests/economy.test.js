@@ -479,8 +479,9 @@ test('an upgrade with stages is bought one stage after another, each costing its
   for (const staged of allStaged) {
     const state = createState();
     state.time = 1;
-    const statId = staged.stages[0].effects[0].stat;
-    const base = stat(state, statId);
+    // Some stages change no stat: they unlock something instead.
+    const statId = staged.stages[0].effects[0]?.stat;
+    const base = statId && stat(state, statId);
     // As far along as anything waits for: many ducks made, one of every machine owned, and every
     // other upgrade bought to its end.
     const others = requisitions.filter(r => r !== staged).flatMap(r => Array(r.stages?.length ?? 1).fill(r.id));
@@ -493,7 +494,7 @@ test('an upgrade with stages is bought one stage after another, each costing its
       state.funds = stage.cost;
       assert.ok(buyRequisition(state, staged.id), `${at} was not bought`);
       assert.equal(state.funds, 0, `${at} cost something else`);
-      assert.equal(stat(state, statId), base * stage.effects[0].mul, `${at} does not replace the one before`);
+      if (statId) assert.equal(stat(state, statId), base * stage.effects[0].mul, `${at} does not replace the one before`);
       advance(state, 0.1);
       assert.ok(state.log.some(entry => entry.id === `${staged.id}-stage-${i + 1}`), `${at} wrote nothing to the log`);
     });
@@ -528,10 +529,11 @@ test('every price the player pays is whole dollars', () => {
   for (const requisition of requisitions) {
     for (const cost of requisition.stages ? requisition.stages.map(stage => stage.cost) : [requisition.cost]) whole(cost, requisition.id);
   }
-  // Every mix of upgrades bought, each one with stages at every stage it can be at.
+  // Every mix of the upgrades that change a number, each one with stages at every stage it can be at.
+  const changing = requisitions.filter(r => (r.stages ?? [r]).some(stage => stage.effects?.length));
   /** @type {string[][]} */
   let mixes = [[]];
-  for (const requisition of requisitions) {
+  for (const requisition of changing) {
     const most = requisition.stages?.length ?? 1;
     mixes = mixes.flatMap(mix => Array.from({ length: most + 1 }, (_, n) => [...mix, ...Array(n).fill(requisition.id)]));
   }

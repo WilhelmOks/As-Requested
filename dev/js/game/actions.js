@@ -4,10 +4,11 @@
 
 import { fullyBought, requisitions } from '../data/requisitions.js';
 import { OFF } from '../data/machines.js';
+import { packageSetById } from './packages.js';
 import { kindById, optionById, isPlain } from './style.js';
 import {
   batchPrice, batchesShort, canHaveSupplies, duckNeeds, handBatch, hasFor, hasWorkshop, isKnown, isPrice, level, machineById,
-  machineCost, materialBatchPrice, requisitionCost, materialById, onHand, openModes,
+  machineCost, materialBatchPrice, requisitionCost, materialById, onHand, openModes, packagesHad,
   resaleValue, runYield, shipBlocker, steppedPrice, supplyById, unfoundPatterns,
 } from './derived.js';
 import { addLog } from './log.js';
@@ -257,6 +258,22 @@ export function switchReorder(state, supplyId, on) {
   const supply = supplyById(supplyId);
   state.reorderOff = state.reorderOff.filter(id => id !== supply.id);
   if (!on) state.reorderOff.push(supply.id);
+  return true;
+}
+
+/**
+ * Chooses which package of a set the crafting robots may use, or none of it with `null`.
+ * @param {GameState} state @param {string} setId @param {string | null} packageId
+ */
+export function choosePackage(state, setId, packageId) {
+  const set = packageSetById(setId);
+  if (packageId === null) {
+    delete state.packaging[set.id];
+    return true;
+  }
+  if (!set.packages.some(p => p.id === packageId)) throw new Error(`The set "${set.id}" has no package "${packageId}".`);
+  if (!packagesHad(state, set).some(p => p.id === packageId)) return false;
+  state.packaging[set.id] = packageId;
   return true;
 }
 

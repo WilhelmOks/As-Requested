@@ -1,5 +1,5 @@
-// Draws simple solids (ellipsoids, cylinders and cones, boxes, loops and rings, lines, flat
-// decals, and pictures drawn elsewhere) as SVG, seen from above at an angle through an
+// Draws simple solids (ellipsoids, cylinders and cones, boxes, shells of cloth, loops and rings,
+// lines, flat decals and panels, and pictures drawn elsewhere) as SVG, seen from above at an angle through an
 // orthographic camera, with soft shading like glossy vinyl. Shapes are painted back to front
 // by the depth of their centre, which suits a toy made of a few rounded parts; `bias` moves a
 // shape later (positive) or earlier in that order where its centre alone would put it wrong.
@@ -25,16 +25,25 @@ import { add, cross, dot, length, planeOf, scale, sub, tilt, turn, unit } from '
  *   Centre and three half-edge vectors.
  * @typedef {{ colour: string, width: number, dash?: string, opacity?: number, flat?: boolean }} Cord
  *   How a loop or ring is drawn: as a round cord, shaded like a tube unless `flat`.
- * @typedef {Placement & Cord & { type: 'loop', points: Vec3[] }} Loop
- *   A closed curve through `points`. Its near half takes `bias`; its far half keeps its place behind.
+ * @typedef {Placement & Cord & { type: 'loop', points: Vec3[], nearOnly?: boolean }} Loop
+ *   A closed curve through `points`. Its near half takes `bias`; its far half keeps its place behind, or with `nearOnly` is not drawn.
  * @typedef {Placement & Cord & { type: 'ring', c: Vec3, normal: Vec3, r: number }} Ring
  *   A circle, drawn as a loop.
- * @typedef {Placement & { type: 'line', points: Vec3[], colour: string, width: number }} Line
+ * @typedef {Placement & { type: 'line', points: Vec3[], colour: string, width: number, dash?: string }} Line
  * @typedef {Placement & { type: 'decal', c: Vec3, normal: Vec3, r: number, colour: string, opacity?: number }} Decal
  *   A flat disc facing `normal`, seen only from the front.
+ * @typedef {{ opacity?: number, holes?: Vec3[][], hull?: boolean, edge?: string, edgeOpacity?: number, width?: number }} Sheet
+ *   How a panel is cut and edged: clear inside its `holes`; with `hull`, the outline round all its points; `edge` colours a line `width` wide along it.
+ * @typedef {Placement & Sheet & { type: 'panel', points: Vec3[] } & (
+ *   { colour: string, normal?: Vec3 } | { mat: Material, normal: Vec3 } | { across: [number, string, number?][] })} Panel
+ *   A flat patch with its corners at `points`, seen only from the front where it says which way that is by a `normal`. Filled with one `colour`,
+ *   with `mat` as lit facing that way, or with the stops of a gradient `across` it from left to right.
+ * @typedef {Placement & { type: 'shell', rings: Vec3[][], mat: Material, inside?: Material, behind?: number }} Shell
+ *   A hollow surface through rings of points, each going round anticlockwise seen from above, from the foot up. What shows of its inside, past the near rim,
+ *   is drawn in `inside`, `behind` that far back, so that there is room for things between the two.
  * @typedef {Placement & { type: 'picture', c: Vec3, href: string, frame: Bounds }} Picture
  *   An image already drawn in this view, covering `frame` on the page, placed in depth at `c`.
- * @typedef {Ellipsoid | Cylinder | Box | Loop | Ring | Line | Decal | Picture} Solid
+ * @typedef {Ellipsoid | Cylinder | Box | Loop | Ring | Line | Decal | Panel | Shell | Picture} Solid
  */
 
 /** @typedef {[number, number, number, number]} Bounds  left, top, right, bottom */
@@ -213,7 +222,7 @@ export function render(solids, view) {
         const centre = scale(points.reduce(add, [0, 0, 0]), 1 / points.length);
         const centreDepth = depthOf(centre);
         const spread = 0.6 * Math.max(...points.map(p => length(sub(p, centre))));
-        for (const near of [true, false]) {
+        for (const near of solid.type === 'loop' && solid.nearOnly ? [true] : [true, false]) {
           for (const run of runsOf(points.map(p => (depthOf(p) >= centreDepth) === near))) {
             const drawn = run.map(i => project(points[i]));
             frame(solid, drawn);
@@ -228,7 +237,7 @@ export function render(solids, view) {
         const depth = solid.points.reduce((sum, p) => sum + depthOf(p), 0) / solid.points.length;
         items.push({
           depth: depth + bias,
-          svg: `<path d="${pathOf(points, false)}" fill="none" stroke="${solid.colour}" stroke-width="${solid.width}" stroke-linecap="round" stroke-linejoin="round"/>`,
+          svg: `<path d="${pathOf(points, false)}" fill="none" stroke="${solid.colour}" stroke-width="${r2(solid.width)}" stroke-linejoin="round"${endsOf(solid.dash)}/>`,
         });
         break;
       }
@@ -243,6 +252,55 @@ export function render(solids, view) {
           depth: depthOf(solid.c) + bias,
           svg: ellipseSvg(c, shape, `fill="${solid.colour}"${solid.opacity === undefined ? '' : ` opacity="${solid.opacity}"`}`),
         });
+        break;
+      }
+      case 'panel': {
+        const normal = 'normal' in solid && solid.normal ? unit(solid.normal) : null;
+        if (normal && dot(normal, view.toward) <= 0.02) break;
+        const points = solid.hull ? hull(solid.points.map(project)) : solid.points.map(project);
+        frame(solid, points);
+        let fill;
+        if ('across' in solid) {
+          const xs = points.map(([x]) => x);
+          fill = gradient('linearGradient', `gradientUnits="userSpaceOnUse" x1="${r2(Math.min(...xs))}" y1="0" x2="${r2(Math.max(...xs))}" y2="0"`, solid.across);
+        } else if ('mat' in solid) {
+          if (!normal) throw new Error('A panel in a material has to say which way it faces, for the light on it.');
+          fill = toneOf(solid.mat)(brightness(normal));
+        } else {
+          fill = solid.colour;
+        }
+        const opacity = solid.opacity === undefined ? '' : ` fill-opacity="${r2(solid.opacity)}"`;
+        const holes = solid.holes ? ` fill-rule="evenodd"` : '';
+        const edge = solid.edge ? ` stroke="${solid.edge}" stroke-width="${solid.width ?? 0.6}" stroke-opacity="${solid.edgeOpacity ?? 1}" stroke-linejoin="round"` : '';
+        const depth = solid.points.reduce((sum, p) => sum + depthOf(p), 0) / solid.points.length;
+        items.push({
+          depth: depth + bias,
+          svg: `<path d="${pathOf(points)}${(solid.holes ?? []).map(hole => pathOf(hole.map(project))).join('')}" fill="${fill}"${opacity}${holes}${edge}/>`,
+        });
+        break;
+      }
+      case 'shell': {
+        /** The faces that show their outside, and those that show their inside. @type {Record<'out' | 'in', { depth: number, tone: string, d: string }[]>} */
+        const faces = { out: [], in: [] };
+        const tones = { out: toneOf(solid.mat), in: toneOf(solid.inside ?? solid.mat) };
+        for (const [i, ring] of solid.rings.slice(1).entries()) {
+          const below = solid.rings[i];
+          for (const [j, d] of ring.entries()) {
+            const k = (j + 1) % ring.length;
+            const corners = [below[j], below[k], ring[k], d];
+            const across = cross(sub(corners[2], corners[0]), sub(corners[3], corners[1]));
+            if (length(across) < 1e-9) continue;
+            const n = unit(across), side = dot(n, view.toward) > 0 ? 'out' : 'in';
+            // In steps too fine to see, so that neighbours share a tone and are drawn as one shape.
+            const lit = Math.round(brightness(side === 'out' ? n : scale(n, -1)) * SHELL_TONES) / SHELL_TONES;
+            const drawn = corners.map(project);
+            frame(solid, drawn);
+            faces[side].push({ depth: depthOf(scale(corners.reduce(add), 0.25)), tone: tones[side](lit), d: pathOf(drawn) });
+          }
+        }
+        const points = solid.rings.flat();
+        const middle = depthOf(scale(points.reduce(add), 1 / points.length));
+        items.push({ depth: middle + bias, svg: facesSvg(faces.out) }, { depth: middle - (solid.behind ?? 0), svg: facesSvg(faces.in) });
         break;
       }
       case 'picture': {
@@ -393,6 +451,9 @@ export function depthMap(solids, view, grid) {
       }
       case 'picture':
         break;
+      case 'panel':
+      case 'shell':
+        throw new Error(`How near a ${solid.type} is cannot be told yet, so none can be worn by a duck.`);
       default:
         throw new Error(`Unknown solid "${/** @type {{ type: string }} */ (solid).type}".`);
     }
@@ -402,18 +463,41 @@ export function depthMap(solids, view, grid) {
 
 // ---------- shapes on the page ----------
 
+/** In how many steps from dark to light the faces of a shell are shaded. */
+const SHELL_TONES = 28;
+
+/**
+ * The faces of a shell, back to front, those of one tone that follow each other as one shape; each
+ * a little past its edges, or the background would show between them.
+ * @param {{ depth: number, tone: string, d: string }[]} faces
+ */
+function facesSvg(faces) {
+  /** @type {{ tone: string, d: string }[]} */
+  const shapes = [];
+  for (const { tone, d } of [...faces].sort((a, b) => a.depth - b.depth)) {
+    const last = shapes[shapes.length - 1];
+    if (last?.tone === tone) last.d += d;
+    else shapes.push({ tone, d });
+  }
+  return shapes.map(({ tone, d }) => `<path d="${d}" fill="${tone}" stroke="${tone}" stroke-width="0.35"/>`).join('');
+}
+
+/** How a stroke ends: round, but square between dashes, or the round ends would close the gaps. @param {string} [dash] */
+function endsOf(dash) {
+  return dash ? ` stroke-dasharray="${dash}" stroke-linecap="butt"` : ' stroke-linecap="round"';
+}
+
 /**
  * A cord along a path: a darker edge, its colour, and a lighter crest towards the light, so it
  * reads as round; or one plain stroke when `flat`.
  * @param {Cord} cord @param {string} d
  */
 function cordSvg(cord, d) {
-  // Dashes keep square ends, or round caps would close the gaps between them.
-  const dash = cord.dash ? ` stroke-dasharray="${cord.dash}" stroke-linecap="butt"` : ' stroke-linecap="round"';
+  const ends = endsOf(cord.dash);
   const opacity = cord.opacity === undefined ? '' : ` opacity="${cord.opacity}"`;
   /** @param {string} colour @param {number} width @param {number} lift */
   const stroke = (colour, width, lift) =>
-    `<path d="${d}"${lift ? ` transform="translate(0 ${r2(-lift)})"` : ''} fill="none" stroke="${colour}" stroke-width="${r2(width)}" stroke-linejoin="round"${dash}/>`;
+    `<path d="${d}"${lift ? ` transform="translate(0 ${r2(-lift)})"` : ''} fill="none" stroke="${colour}" stroke-width="${r2(width)}" stroke-linejoin="round"${ends}/>`;
   if (cord.flat) return `<g${opacity}>${stroke(cord.colour, cord.width, 0)}</g>`;
   const tone = toneOf({ base: cord.colour });
   return `<g${opacity}>${stroke(tone(0.2), cord.width, 0)}${stroke(cord.colour, cord.width * 0.68, cord.width * 0.1)}${stroke(tone(1), cord.width * 0.26, cord.width * 0.24)}</g>`;

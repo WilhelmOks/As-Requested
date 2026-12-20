@@ -8,7 +8,7 @@ import { VINYL } from '../data/supplies.js';
 import { buySupply, reorderNeeds, runMaterial } from './actions.js';
 import {
   demand, duckPrice, isStuck, machineMode, machineRate, nextMaterial, nothingLeftToUnlock, reorders, runYield,
-  shopOpen, supplyById, toWear, wearNeeds,
+  shopOpen, supplyById, toPackIn, toWear, wearNeeds,
 } from './derived.js';
 import { showCards } from './cards.js';
 import { notePlanExplained } from './plan.js';
@@ -150,7 +150,7 @@ const jobs = {
       const style = dressByMachine(state, machineMode(state, machine).id);
       if (isPlain(style)) return { done, short: 'materials' };
       reorderNeeds(state, wearNeeds(style), 'a duck being dressed');
-      dressDuck(state, style);
+      dressDuck(state, style, toPackIn(state, style));
     }
     return { done: due, short: null };
   },
@@ -240,7 +240,7 @@ function serveBuyers(state, dt) {
   // Styled ducks sit at the front of the shelf and go first; buyers who find nothing leave.
   let styledRevenue = 0;
   const styled = state.stockStyled.splice(0, buyers);
-  for (const duck of styled) styledRevenue += duckPrice(state, duck.style);
+  for (const duck of styled) styledRevenue += duckPrice(state, duck.style, duck.packedIn);
   const plain = Math.min(buyers - styled.length, state.stockPlain);
   state.stockPlain -= plain;
   const plainRevenue = plain * duckPrice(state, plainStyle());

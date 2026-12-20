@@ -8,6 +8,7 @@ import { loadGame, saveGame, SAVE_FORMAT, SAVE_KEY, UNREADABLE_KEY } from '../js
 import { hasBegun, machineById, machineMode, shopStock } from '../js/game/derived.js';
 import { plainStyle } from '../js/game/style.js';
 import { styleKinds } from '../js/data/styles.js';
+import { packageSets } from '../js/data/packages.js';
 import { waitingCards } from '../js/game/cards.js';
 import { tuning } from '../js/data/tuning.js';
 
@@ -80,10 +81,11 @@ test('a save from before a supply existed loads with that supply at its starting
   }
 });
 
-test('a save naming a pattern or material taken out of the game loads without it, and a duck wearing it goes without', () => {
+test('a save naming a pattern, material or package taken out of the game loads without it, and a duck wearing it or packed in it goes without', () => {
   const storage = memoryStorage();
   const plain = plainStyle();
   const hat = styleKinds.find(kind => kind.id === 'hat').options[0].id;
+  const [set, other] = packageSets;
   const old = {
     ...createState(),
     patterns: ['retired', hat],
@@ -91,7 +93,8 @@ test('a save naming a pattern or material taken out of the game loads without it
     materials: { 'retired-paint': 4 },
     bench: { ...plain, colour: 'retired' },
     stockPlain: 1,
-    stockStyled: [{ style: { ...plain, colour: 'retired' } }, { style: { ...plain, colour: 'retired', hat } }],
+    stockStyled: [{ style: { ...plain, colour: 'retired' } }, { style: { ...plain, colour: 'retired', hat }, packedIn: 'retired-box' }],
+    packaging: { 'retired-set': 'retired-box', [set.id]: 'retired-box', [other.id]: other.packages[0].id },
     log: [{ time: 0, id: 'pattern-found', params: { option: 'retired' } }, { time: 0, id: 'pattern-found', params: { option: hat } }],
   };
   storage.setItem(SAVE_KEY, JSON.stringify({ format: SAVE_FORMAT, state: old }));
@@ -101,7 +104,8 @@ test('a save naming a pattern or material taken out of the game loads without it
   assert.deepEqual(loaded.materials, {});
   assert.deepEqual(loaded.bench, plain);
   assert.equal(loaded.stockPlain, 2, 'the duck that wore only what is gone is not back among the plain ones');
-  assert.deepEqual(loaded.stockStyled.map(duck => duck.style), [{ ...plain, hat }]);
+  assert.deepEqual(loaded.stockStyled, [{ style: { ...plain, hat } }]);
+  assert.deepEqual(loaded.packaging, { [other.id]: other.packages[0].id });
   assert.deepEqual(loaded.log.map(entry => entry.params.option), [hat]);
   assert.equal(shopStock(loaded).reduce((sum, look) => sum + look.n, 0), 3, 'the shop lost a duck');
 });
@@ -197,7 +201,8 @@ test('a game saved before cards waited to show keeps them all in sight, with no 
   storage.setItem(SAVE_KEY, JSON.stringify({ format: 2, state: old }));
   const loaded = loadGame(storage).state;
   advance(loaded, 1);
-  assert.deepEqual([...loaded.cardsShown].sort(), [...waitingCards].sort());
+  const cameLater = ['packaging'];
+  assert.deepEqual([...loaded.cardsShown].sort(), waitingCards.filter(card => !cameLater.includes(card)).sort());
   assert.equal(loaded.log.some(line => line.id === 'shop-opens'), false);
 });
 

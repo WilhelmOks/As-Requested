@@ -5,7 +5,8 @@ import { isPlain, plainStyle } from './style.js';
 import { messages } from '../data/messages.js';
 import { styleKinds } from '../data/styles.js';
 import { materials } from '../data/materials.js';
-import { waitingCards } from './cards.js';
+import { packageSets } from '../data/packages.js';
+import { packages } from './packages.js';
 import { addLog } from './log.js';
 import { shopOpen } from './derived.js';
 
@@ -59,9 +60,10 @@ const upgrades = {
     }
     saved.materials = paints;
   },
-  // Format 2 had every card in sight from the start, so a game saved then has seen them all.
+  // Format 2 had every card there was then in sight from the start, so a game saved then has seen
+  // them all. A card that came later waits for its time there as in any other game.
   2: saved => {
-    saved.cardsShown = [...waitingCards];
+    saved.cardsShown = ['shop', 'till', 'supplies', 'research', 'requisitions'];
   },
   // Format 3 had crafting robots fill a storeroom with the hats and accessories the dressing robots
   // put on; these now craft them onto the duck. What was stored becomes the materials it takes, and
@@ -152,7 +154,7 @@ export function saveText(state, asOf) {
  * Reads the save. Fields added to the game since the save was written start at their defaults,
  * and so do entries added to a field that is a record, such as a new supply; fields the game
  * no longer has, and log lines whose message no longer exists, are dropped, and so is whatever
- * names a style option or material taken out of the catalogs (see forgetRemoved).
+ * names a style option, material or package taken out of the catalogs (see forgetRemoved).
  * @param {SaveStorage} storage
  * @returns {{ state: import('./state.js').GameState | null, asOf: number | null, problem: string | null }}
  *   `state` is null when there is no save or it could not be read; `problem` is then why it
@@ -185,9 +187,10 @@ export function loadGame(storage) {
 }
 
 /**
- * Forgets what the catalogs no longer have: style options taken out, and materials. A duck on the
- * shelf or the bench wearing such an option goes without it, and one left wearing nothing goes
- * back among the plain ducks; found patterns, stocks and log lines that name one are dropped.
+ * Forgets what the catalogs no longer have: style options taken out, materials and packages. A duck
+ * on the shelf or the bench wearing such an option goes without it, and one left wearing nothing goes
+ * back among the plain ducks; one in such a package goes unpacked; found patterns, choices, stocks
+ * and log lines that name one are dropped.
  * @param {import('./state.js').GameState} state
  */
 function forgetRemoved(state) {
@@ -199,12 +202,15 @@ function forgetRemoved(state) {
   state.lastWorn = state.lastWorn.filter(id => options.has(id));
   state.materials = keep(state.materials, made);
   state.madeAt = keep(state.madeAt, made);
+  state.packaging = Object.fromEntries(Object.entries(state.packaging).filter(([setId, packageId]) => (
+    packageSets.some(set => set.id === setId && set.packages.some(p => p.id === packageId)))));
   state.bench = withoutRemoved(state.bench);
+  /** @type {import('./state.js').ShelvedDuck[]} */
   const styled = [];
-  for (const duck of state.stockStyled) {
+  for (const { packedIn, ...duck } of state.stockStyled) {
     const style = withoutRemoved(duck.style);
     if (isPlain(style)) state.stockPlain += 1;
-    else styled.push({ ...duck, style });
+    else styled.push({ ...duck, style, ...(packages.some(p => p.id === packedIn) && { packedIn }) });
   }
   state.stockStyled = styled;
   // A log line names a style option by its `option`.

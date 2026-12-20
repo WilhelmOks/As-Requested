@@ -1,7 +1,7 @@
 // Text on the page itself, in every language. Text that belongs to one thing in a catalog
 // (a hat's name, a machine's description, a log line) lives on that thing instead.
 
-import { count, decimal, money, priceTag, wholeMoney } from '../format.js';
+import { change, count, decimal, money, priceTag, wholeMoney } from '../format.js';
 import { tuning } from './tuning.js';
 
 /** @typedef {import('../lang.js').Localized} Localized */
@@ -194,6 +194,18 @@ export const text = {
       `${effect} ${n === 1 ? 'once' : `${count(n)} times`} · ${total} in all`,
     de: (/** @type {{ effect: string, n: number, total: string }} */ { effect, n, total }) =>
       `${n === 1 ? 'einmal' : `${count(n)}-mal`} ${effect} · insgesamt ${total}`,
+  },
+
+  // Packaging
+  packagingTitle: { en: 'Packaging', de: 'Verpackung' },
+  packagingRule: {
+    en: 'Crafting robots pack every duck they dress, as long as there is the material. With two packages chosen, they take the one there is more for.',
+    de: 'Bastelroboter verpacken jede Ente, die sie gestalten, solange Material da ist. Sind zwei Verpackungen gewählt, nehmen sie die, für die mehr da ist.',
+  },
+  noPackage: { en: 'None', de: 'Keine' },
+  packageAdds: {
+    en: (/** @type {{ percent: number }} */ { percent }) => `${change(1 + percent / 100)} duck price`,
+    de: (/** @type {{ percent: number }} */ { percent }) => `${change(1 + percent / 100)} Entenpreis`,
   },
 
   // Research
