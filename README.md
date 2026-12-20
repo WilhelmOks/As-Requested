@@ -63,7 +63,7 @@ Uses Node's built-in test runner on the game logic and the duck drawing, neither
 ## Layout
 
 - `js/data/` — content and tuning: styles and their 3D models, supplies, machines, requisitions, log lines,
-  the AI's plan for its next step, numbers, and the page's own text. Every piece of player text is an `{ en, de }` pair; a test fails if one
+  the AI's plan for its next step, the notice of what is new, numbers, and the page's own text. Every piece of player text is an `{ en, de }` pair; a test fails if one
   is missing a language.
 - `js/game/` — the rules: state, time passing, player actions, saving. No DOM.
 - `js/ui/` — the page and the duck drawing.
@@ -71,4 +71,5 @@ Uses Node's built-in test runner on the game logic and the duck drawing, neither
   Google Apps Script web app, not in the game; `relay/README.md` says how to set it up.
 - `manifest.webmanifest` and `icons/` — what lets the game be installed as an app. The icons are drawn
   from the duck by `node tools/icons.mjs`, at the sizes the manifest lists; run it again when either changes.
+- `pictures/` — what the notice of what is new shows, put together from the game's own drawings.
 - `agent-memory/` — decisions recorded for future AI-assisted sessions.

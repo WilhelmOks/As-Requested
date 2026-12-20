@@ -4,6 +4,7 @@
 
 import { styleKinds } from '../data/styles.js';
 import { messages } from '../data/messages.js';
+import { news } from '../data/news.js';
 import { VINYL } from '../data/supplies.js';
 import { packageSets } from '../data/packages.js';
 import { stagesBought } from '../data/requisitions.js';
@@ -114,7 +115,7 @@ const hintActions = ['reorder-hint', 'status-hint'];
  * @param {{ reset: () => void, chooseLanguage: (id: string) => void, chooseDevMode: (on: boolean) => void,
  *   chooseFolding: (folding: Folding) => void, chooseToasts: (id: string) => void,
  *   chooseToastStay: (id: string) => void, chooseOffline: (on: boolean) => void,
- *   stopCatchingUp: () => void }} hooks
+ *   stopCatchingUp: () => void, newsRead: () => void }} hooks
  * @param {Folding} folding  which cards and parts of them start folded, kept by the caller across views
  * @param {import('./toasts.js').ToastChoice} toastChoice  which log lines come up as toasts, kept
  *   by the caller too
@@ -204,6 +205,10 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     catchUp: /** @type {HTMLDialogElement} */ (byId('catch-up')),
     catchUpBar: /** @type {HTMLProgressElement} */ (byId('catch-up-bar')),
     catchUpLeft: byId('catch-up-left'),
+    news: /** @type {HTMLDialogElement} */ (byId('news')),
+    newsPicture: /** @type {HTMLImageElement} */ (byId('news-picture')),
+    newsTitle: byId('news-title'),
+    newsLines: byId('news-lines'),
   };
 
   el.taskQuote.textContent = tr(text.quote, { s: tr(text.task) });
@@ -453,6 +458,9 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       case 'report-close':
         el.report.close();
         break;
+      case 'news-close':
+        el.news.close();
+        break;
       case 'done-close':
         el.done.close();
         break;
@@ -525,6 +533,15 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     setText(el.reportDucks, fullCount(state.ducksMade));
     setText(el.reportTime, clock(state.time));
     if (!el.report.open) el.report.showModal();
+  }
+
+  /** Opens the notice of what is new in the game, which has been read once it is closed, by whatever way. */
+  function openNews() {
+    el.newsPicture.src = news.picture;
+    setText(el.newsTitle, tr(news.title));
+    el.newsLines.innerHTML = news.lines.map(line => `<p>${tr(line)}</p>`).join('');
+    el.news.addEventListener('close', hooks.newsRead, { once: true });
+    el.news.showModal();
   }
 
   /** How much game time was owed when the catching up in sight began; what its bar counts towards. */
@@ -1409,7 +1426,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   fitToWidth(el.ducksMade, listening.signal);
   for (const line of document.querySelectorAll('.picker-cost-line')) fitToWidth(/** @type {HTMLElement} */ (line), listening.signal);
   const cardBar = followCards({ bar: byId('card-bar'), board: byId('board'), topBar: byId('money-bar'), signal: listening.signal });
-  return { update, saved, close, openSettings, toast, catchingUp };
+  return { update, saved, close, openSettings, openNews, toast, catchingUp };
 }
 
 /**
