@@ -129,6 +129,10 @@ export const text = {
   },
   sold: { en: 'Sold', de: 'Verkauft' },
   shelfEmpty: { en: 'No ducks waiting', de: 'Keine Enten im Regal' },
+  shelfMore: {
+    en: (/** @type {{ n: number }} */ { n }) => `and ${count(n)} more ${n === 1 ? 'kind' : 'kinds'}`,
+    de: (/** @type {{ n: number }} */ { n }) => `und ${count(n)} weitere ${n === 1 ? 'Sorte' : 'Sorten'}`,
+  },
 
   // Supplies and machines
   suppliesTitle: { en: 'Supplies', de: 'Rohstoffe' },

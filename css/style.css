@@ -721,6 +721,13 @@ button, label, input { touch-action: manipulation; }
   color: var(--ink-2);
 }
 
+.shelf-more {
+  flex: none;
+  padding: 0 8px 3px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
 .shelf-empty {
   min-height: 44px;
   margin: 0;

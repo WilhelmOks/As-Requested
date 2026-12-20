@@ -2,7 +2,7 @@
 - [No build, no dependencies](no-build-no-dependencies.md) — plain ES modules on Pages; TypeScript/Vite lost, do not re-propose
 - [Dressing picks only what is on hand](dressing-picks-on-hand.md) — plain only when no extra can be had; idle-on-missing, plain-as-equal-choice and switching modes on research lost
 - [Patterns turn up by chance](patterns-turn-up-by-chance.md) — research draws the kind, never the step, with a limit on getting ahead; fixed order, free draws and rounds lost
-- [Production chain](production-chain.md) — machines linked through stocks; dressing machines craft extras and mix paint for shop ducks, no stock of either, one machine per material family, standing order for raw supplies; recipes plausible, balanced by raw supply prices
+- [Production chain](production-chain.md) — machines linked through stocks; dressing machines craft extras and mix paint for shop ducks, no stock of either, one machine per material family, standing order for raw supplies; recipes plausible, balanced by raw supply prices; equal alternatives for the extras wait for later
 - [Packaging](packaging.md) — a percentage on the whole duck, two equal sets, every stage selectable, unlocked by a purchase; the crafting robots doing too much is for later, not by splitting them up
 - [Notes never move the page](notes-never-move-the-page.md) — a note that comes and goes gets a line that is always there
 - [The user tests the UI](user-tests-the-ui.md) — no headless browser checks; unit tests still run

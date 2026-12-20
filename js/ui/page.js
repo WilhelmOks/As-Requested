@@ -113,7 +113,7 @@ export const pageMarkup = `
           <div><dt data-text="sold"></dt><dd id="sold"></dd></div>
         </dl>
         <div class="shelf">
-          <div class="shelf-row" id="shelf"></div>
+          <div class="shelf-row" id="shelf"><span class="shelf-more" id="shelf-more" hidden></span></div>
           <p class="shelf-empty" id="shelf-empty" data-text="shelfEmpty"></p>
           <p class="shelf-look" id="shelf-look" hidden></p>
         </div>
