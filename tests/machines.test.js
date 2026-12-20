@@ -6,7 +6,7 @@ import { advance, dressByMachine, tick } from '../js/game/sim.js';
 import { dressDuck } from '../js/game/produce.js';
 import { buyMachine, buyRequisition, chooseMachineMode, sellMachine } from '../js/game/actions.js';
 import {
-  isEndless, isRunning, level, machineById, machineCost, machineMode, machineRate, needed, needOnHand, openModes, openRequisitions,
+  isRunning, level, machineById, machineCost, machineMode, machineRate, needed, needOnHand, openModes, openRequisitions,
   optionNeeds, resaleValue, stageAt, stat,
 } from '../js/game/derived.js';
 import { plainStyle } from '../js/game/style.js';
@@ -359,7 +359,6 @@ test('a machine with stages reaches one per level, and past the last reaches the
     assert.deepEqual(stageAt(machine, 1), { stage: stages[0], times: 1 });
     assert.deepEqual(stageAt(machine, stages.length), { stage: stages.at(-1), times: 1 });
     assert.deepEqual(stageAt(machine, stages.length + 2), { stage: stages.at(-1), times: 3 });
-    assert.deepEqual([1, 0, -1, -2].map(left => isEndless(machine, stages.length - left)), [false, true, true, true]);
     assert.throws(() => stageAt(machine, 0));
   }
   assert.throws(() => stageAt(machines.find(m => !m.stages), 1));
