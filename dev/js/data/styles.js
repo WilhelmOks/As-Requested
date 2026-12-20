@@ -199,14 +199,14 @@ const accessories = [
     id: 'bowtie', name: { en: 'Bow tie', de: 'Fliege' }, premium: 3, uses: { ribbon: 1 },
     model: duck => {
       // A band round the neck, tied at the throat in a bow of cloth that stands upright off it.
-      // It is worn a little to the duck's right, where the beak leaves it in sight.
       const band = duck.around(duck.neck.at, duck.neck.normal, 1.2);
-      const throat = duck.rest(frontmost(band, dir(-30, 0)));
-      const facing = unit([throat.normal[0], throat.normal[1], 0]);
+      const throat = duck.rest(frontmost(band, [1, 0, 0]));
+      // Right under the beak, but turned a little to the duck's right, or the beak would hide one wing.
+      const facing = turn(unit([throat.normal[0], throat.normal[1], 0]), -15);
       const across = unit(cross([0, 0, 1], facing));
       const upward = cross(facing, across);
       // Clear of the head, which bulges out above it.
-      const knot = add(throat.at, add(scale(facing, 4.6), [0, 0, -1.6]));
+      const knot = add(throat.at, [5, 0, -4.4]);
       const round = 60;
       /**
        * A piece of cloth as a flattened tube running `out` from the knot: `at` says how far out, how
@@ -224,9 +224,9 @@ const accessories = [
         return { type: 'shell', rings, mat: LINEN, bias };
       };
       // Gathered flat at the knot, with pleats that fan out from there, puffed up on the way and
-      // flat again at the end, which is cut in a little. Swept back, following the neck round.
+      // flat again at the end, which is cut in a little. Swept back a touch, following the neck round.
       /** @param {number} side @returns {Solid} */
-      const wing = side => tube(unit(add(scale(across, side), scale(facing, -0.27))), 24, (along, fore, up) => {
+      const wing = side => tube(unit(add(scale(across, side), scale(facing, -0.05))), 24, (along, fore, up) => {
         const wide = 2.4 + 5.6 * Math.sin(along * Math.PI / 2) ** 1.4;
         const thick = 2.6 * Math.sin(Math.PI * Math.min(1, along * 0.9 + 0.1)) ** 0.7;
         const pleat = 0.75 * Math.cos(up * Math.PI * 3) * (1 - along * 0.75) * Math.min(1, (1 - along) * 8);
