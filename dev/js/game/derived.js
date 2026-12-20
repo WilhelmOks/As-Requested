@@ -436,8 +436,9 @@ export function toPackIn(state, mode, stock) {
 
 /**
  * Which of the things it has what they take for a crafting robot takes: in its mode `turns`, one
- * drawn, so that they take turns; in its mode `best`, the one that adds the most to the price; in
- * its mode `bench`, the one chosen at the workbench. Null when there is none, or not that one.
+ * drawn, so that they take turns; in its mode `best`, the one that adds the most to the price, drawn
+ * the same way among those that add alike; in its mode `bench`, the one chosen at the workbench.
+ * Null when there is none, or not that one.
  * @template {{ id: string }} T
  * @param {GameState} state @param {T[]} there @param {string} mode  the id of the machine's mode
  * @param {(thing: T) => number} adds  what each adds to the price, against the others
@@ -446,7 +447,8 @@ export function toPackIn(state, mode, stock) {
  */
 function takenOf(state, there, mode, adds, atBench) {
   if (mode === 'best') {
-    return there.reduce((/** @type {T | null} */ best, thing) => (best === null || adds(thing) > adds(best) ? thing : best), null);
+    const most = Math.max(...there.map(adds));
+    return drawnInTurn(state, there.filter(thing => adds(thing) === most));
   }
   if (mode === 'turns') return drawnInTurn(state, there);
   if (mode === 'bench') return there.find(thing => thing.id === atBench) ?? null;
