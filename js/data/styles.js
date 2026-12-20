@@ -1,7 +1,7 @@
 // Everything a duck can be styled with. Each option carries its own look (`model`, or `body`
 // and `shade` for colours) so the renderer only composes parts and never knows an option by name.
 //
-// premium — added to the duck's sale price. Within a kind each pattern adds a good deal more than
+// premium — added to the duck's sale price, before research makes it worth more. Within a kind each pattern adds a good deal more than
 //           the one before it, so that every find is felt as a big step up.
 // uses    — hats and accessories: the materials (see materials.js) one of it is crafted from,
 //           amounts by id. It is crafted onto the duck that wears it, and never kept.
@@ -39,7 +39,7 @@ import { add, cross, dir, dot, length, scale, sub, turn, unit } from '../vec3.js
  * @typedef {object} StyleOption
  * @property {string} id
  * @property {import('../lang.js').Localized} name
- * @property {number} premium  dollars it adds to a duck's price, always whole ones
+ * @property {number} premium  dollars it adds to a duck's price to begin with, always whole ones
  * @property {Record<string, number>} [uses]  hats and accessories: the materials one is crafted from, amounts by id
  * @property {Record<string, number>} [paint]  colour options: the raw supplies the paint for one duck is mixed from, amounts by id
  * @property {string} [body]   colour options: the vinyl's colour

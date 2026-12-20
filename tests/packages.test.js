@@ -233,6 +233,32 @@ test('a package raises the price of the whole duck, its extras included, and buy
   assert.equal(shop.funds, price);
 });
 
+test('once everything is found, research makes what a duck wears and what it is packed in worth twice as much, each by itself', () => {
+  const offered = (state, stat) => openRequisitions(state).find(r => r.effects?.some(effect => effect.stat === stat));
+  const state = withEveryPackage();
+  state.patterns = patterns.map(option => option.id);
+  const found = { styleWorth: 'patterns', packageWorth: 'packagesFound' };
+  const researches = Object.entries(found).map(([stat, list]) => {
+    const research = offered(state, stat);
+    assert.ok(research, `nothing raises ${stat}`);
+    const last = state[list].pop();
+    assert.equal(offered(state, stat), undefined, `${research.id} is on offer with one of the ${list} left to find`);
+    state[list].push(last);
+    return research;
+  });
+  const [style, pack] = [{ ...plainStyle(), colour: painted.id }, packages.at(-1)];
+  const plain = duckPrice(state, plainStyle());
+  const adds = () => ({ worn: duckPrice(state, style) - plain, packed: duckPrice(state, plainStyle(), pack.id) - plain });
+  const before = adds();
+  buyRequisition(state, researches[0].id, true);
+  assert.deepEqual(adds(), { ...before, worn: before.worn * 2 });
+  buyRequisition(state, researches[1].id, true);
+  assert.deepEqual(adds(), { worn: before.worn * 2, packed: before.packed * 2 });
+  assert.equal(duckPrice(state, plainStyle()), plain, 'a plain duck costs more as well');
+  advance(state, 1);
+  for (const research of researches) assert.ok(state.log.some(entry => entry.id === research.id), `${research.id} wrote nothing to the log`);
+});
+
 test('ducks of one look stand together on the shelf only in the same package', () => {
   const state = createState();
   const style = { ...plainStyle(), colour: painted.id };

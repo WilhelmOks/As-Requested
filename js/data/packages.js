@@ -15,7 +15,7 @@ import { canopyBed, feltBag, netBag, pouch, travelBag } from './cloth-packages.j
  * @typedef {object} Package
  * @property {string} id
  * @property {import('../lang.js').Localized} name
- * @property {number} percent  what it adds to a duck's price, in percent of what the duck is worth with its extras
+ * @property {number} percent  what it adds to a duck's price to begin with, in percent of what the duck is worth with its extras
  * @property {Record<string, number>} uses  the materials (see materials.js) one is made from, amounts by id
  * @property {() => import('../ui/solid.js').Solid[]} model  the package, empty
  */

@@ -68,6 +68,7 @@
     "away",
     "away-stopped",
     "boot",
+    "collector-value",
     "crafters-returned",
     "crown-worn",
     "curing-stage-1",
@@ -160,6 +161,7 @@
     "supplier-stage-3",
     "supplier-stage-4",
     "supplier-stage-5",
+    "unboxing",
     "unsold-pile",
     "unsold-thousand",
     "vinyl-gift",
@@ -187,6 +189,7 @@
     "window-box"
   ],
   "requisitions": [
+    "collector-value/1",
     "glossy/1",
     "glossy/2",
     "glossy/3",
@@ -206,6 +209,7 @@
     "supplier/4",
     "supplier/5",
     "supply-order/1",
+    "unboxing/1",
     "workshop/1"
   ],
   "styles": [
