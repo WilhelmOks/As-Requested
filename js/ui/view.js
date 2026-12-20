@@ -168,7 +168,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     machinesCard: byId('machines-card'),
     machines: byId('machines'),
     packaging: byId('packaging'),
-    extrasPart: byId('extras-part'),
+    stylePart: byId('style-part'),
     packagingPart: byId('packaging-part'),
     researchMachines: byId('research-machines'),
     requisitionMachines: byId('requisition-machines'),
@@ -765,7 +765,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       setAttr(button, 'aria-pressed', String(selected));
       setAttr(button, 'title', optionTitle(state, kind, option));
     }
-    el.extrasPart.hidden = !styleKinds.some(kind => hasChoice(state, kind));
+    el.stylePart.hidden = !styleKinds.some(kind => hasChoice(state, kind));
     for (const kind of styleKinds) {
       const picker = /** @type {HTMLElement | null} */ (el.pickers.querySelector(`[data-picker="${kind.id}"]`));
       const value = el.pickers.querySelector(`[data-picker-value="${kind.id}"]`);
