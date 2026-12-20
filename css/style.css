@@ -937,7 +937,8 @@ button, label, input { touch-action: manipulation; }
 .req-main { flex: 1; min-width: 0; }
 .req-name { font-weight: 700; }
 .req-text { font-size: 13px; color: var(--ink-2); }
-.req-effect { margin-top: 2px; font-size: 12.5px; font-weight: 600; color: var(--good); }
+/* A line break in its text shows as one. */
+.req-effect { margin-top: 2px; font-size: 12.5px; font-weight: 600; color: var(--good); white-space: pre-line; }
 /* A list under another box or list in the same card, apart from it; with nothing shown above it,
    it starts at the top. */
 .req:not([hidden]) ~ .list-after, .req-list:not([hidden]) ~ .list-after { margin-top: 8px; }
