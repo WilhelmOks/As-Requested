@@ -4,6 +4,7 @@
 import { text } from '../data/text.js';
 import { styleKinds } from '../data/styles.js';
 import { requisitions } from '../data/requisitions.js';
+import { supplies } from '../data/supplies.js';
 import { machineById, materialById, supplyById } from '../game/derived.js';
 import { packageById } from '../game/packages.js';
 import { tr } from '../lang.js';
@@ -87,8 +88,15 @@ export function netOf(all) {
 }
 
 /**
+ * Where an account comes among those on its card: raw supplies as their own card lists them, every
+ * other kind as given.
+ * @param {Account} account
+ */
+const placeOf = ({ kind, id }) => (kind === 'supply' ? supplies.indexOf(supplyById(id)) : 0);
+
+/**
  * The breakdown's rows: income, then spending, each with its cards in the order the page shows
- * them and under each its accounts in the order given. Both sides are always there, one with no
+ * them and under each its accounts as placeOf has them. Both sides are always there, one with no
  * account too, so that the breakdown is never empty while nothing has been booked yet; a side
  * whose money changes hands on one card only lists its accounts with no row for the card.
  * Accounts it does not show are left out of every sum.
@@ -110,7 +118,7 @@ export function flowRows(all) {
     cards.sort((a, b) => pageOrder.indexOf(a) - pageOrder.indexOf(b));
     const cardRows = cards.length > 1;
     for (const card of cards) {
-      const here = side.filter(f => f.card === card);
+      const here = side.filter(f => f.card === card).sort((a, b) => placeOf(a.account) - placeOf(b.account));
       if (cardRows) rows.push({ level: 'card', depth: 1, label: tr(text[cardTitles[card]]), rate: total(here) });
       for (const flow of here) rows.push({ level: 'account', depth: cardRows ? 2 : 1, label: flow.name, rate: flow.rate });
     }

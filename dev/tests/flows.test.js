@@ -101,6 +101,12 @@ test('a side on one card lists its accounts right under it, and sums them, incom
   ]);
 });
 
+test('raw supplies are broken down in the order their card lists them, whichever was bought first', () => {
+  const bought = [...supplies].reverse().map((supply, i) => ({ account: { kind: /** @type {const} */ ('supply'), id: supply.id }, rate: -1 - i }));
+  const listed = flowRows(bought).filter(row => row.level === 'account').map(row => row.label);
+  assert.deepEqual(listed, supplies.map(supply => accountPlace({ kind: 'supply', id: supply.id }).name));
+});
+
 test('what only the player buys or sells stays out of the breakdown and its sums', () => {
   const rows = flowRows([
     { account: { kind: 'sale', id: 'plain' }, rate: 4 },

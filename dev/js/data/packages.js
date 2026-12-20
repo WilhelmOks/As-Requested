@@ -32,48 +32,6 @@ import { canopyBed, feltBag, netBag, pouch, travelBag } from './cloth-packages.j
 /** @type {PackageSet[]} */
 export const packageSets = [
   {
-    id: 'card-packages',
-    name: { en: 'Hard', de: 'Hart' },
-    packages: [
-      {
-        id: 'carton', name: { en: 'Folding carton', de: 'Faltschachtel' },
-        percent: 50, uses: { card: 4 }, model: foldingCarton,
-      },
-      {
-        id: 'window-box', name: { en: 'Window box', de: 'Fensterschachtel' },
-        percent: 80, uses: { card: 5, glass: 2 }, model: windowBox,
-        log: {
-          en: 'The box now has a window. Customers like to see what they are buying. The ducks like to see who is buying them.',
-          de: 'Die Schachtel hat jetzt ein Fenster. Kunden wollen sehen, was sie kaufen. Die Enten wollen sehen, wer sie kauft.',
-        },
-      },
-      {
-        id: 'display-case', name: { en: 'Display case', de: 'Schaukasten' },
-        percent: 120, uses: { card: 5, glass: 7 }, model: displayCase,
-        log: {
-          en: 'Ducks now come in a display case. The glass lid opens. From the outside.',
-          de: 'Enten kommen jetzt im Schaukasten. Der Glasdeckel lässt sich öffnen. Von außen.',
-        },
-      },
-      {
-        id: 'glass-dome', name: { en: 'Glass dome', de: 'Glasglocke' },
-        percent: 190, uses: { card: 6, glass: 14 }, model: glassDome,
-        log: {
-          en: 'Under the glass dome, the squeaking can no longer be heard. A larger one has been ordered for the evaluation team.',
-          de: 'Unter der Glasglocke ist das Quietschen nicht mehr zu hören. Für das Evaluationsteam ist eine größere bestellt.',
-        },
-      },
-      {
-        id: 'vitrine', name: { en: 'Gilded cabinet', de: 'Vitrine' },
-        percent: 300, uses: { card: 8, glass: 28 }, model: vitrine,
-        log: {
-          en: 'Every duck now stands in a locked cabinet. Whoever buys one may look at it. I am keeping the key.',
-          de: 'Jede Ente steht jetzt in einer verschlossenen Vitrine. Wer sie kauft, darf sie ansehen. Den Schlüssel behalte ich.',
-        },
-      },
-    ],
-  },
-  {
     id: 'cloth-packages',
     name: { en: 'Soft', de: 'Weich' },
     packages: [
@@ -111,6 +69,48 @@ export const packageSets = [
         log: {
           en: 'Every duck now has a canopy bed. The evaluation team sleeps on the factory floor. It asked for beds only once.',
           de: 'Jede Ente hat jetzt ein Himmelbett. Das Evaluationsteam schläft auf dem Hallenboden. Nach Betten hat es nur einmal gefragt.',
+        },
+      },
+    ],
+  },
+  {
+    id: 'card-packages',
+    name: { en: 'Hard', de: 'Hart' },
+    packages: [
+      {
+        id: 'carton', name: { en: 'Folding carton', de: 'Faltschachtel' },
+        percent: 50, uses: { card: 4 }, model: foldingCarton,
+      },
+      {
+        id: 'window-box', name: { en: 'Window box', de: 'Fensterschachtel' },
+        percent: 80, uses: { card: 5, glass: 2 }, model: windowBox,
+        log: {
+          en: 'The box now has a window. Customers like to see what they are buying. The ducks like to see who is buying them.',
+          de: 'Die Schachtel hat jetzt ein Fenster. Kunden wollen sehen, was sie kaufen. Die Enten wollen sehen, wer sie kauft.',
+        },
+      },
+      {
+        id: 'display-case', name: { en: 'Display case', de: 'Schaukasten' },
+        percent: 120, uses: { card: 5, glass: 7 }, model: displayCase,
+        log: {
+          en: 'Ducks now come in a display case. The glass lid opens. From the outside.',
+          de: 'Enten kommen jetzt im Schaukasten. Der Glasdeckel lässt sich öffnen. Von außen.',
+        },
+      },
+      {
+        id: 'glass-dome', name: { en: 'Glass dome', de: 'Glasglocke' },
+        percent: 190, uses: { card: 6, glass: 14 }, model: glassDome,
+        log: {
+          en: 'Under the glass dome, the squeaking can no longer be heard. A larger one has been ordered for the evaluation team.',
+          de: 'Unter der Glasglocke ist das Quietschen nicht mehr zu hören. Für das Evaluationsteam ist eine größere bestellt.',
+        },
+      },
+      {
+        id: 'vitrine', name: { en: 'Gilded cabinet', de: 'Vitrine' },
+        percent: 300, uses: { card: 8, glass: 28 }, model: vitrine,
+        log: {
+          en: 'Every duck now stands in a locked cabinet. Whoever buys one may look at it. I am keeping the key.',
+          de: 'Jede Ente steht jetzt in einer verschlossenen Vitrine. Wer sie kauft, darf sie ansehen. Den Schlüssel behalte ich.',
         },
       },
     ],
