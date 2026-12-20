@@ -156,6 +156,20 @@ test('buyers take styled ducks before plain ones', () => {
   assert.equal(state.stockStyled.length, 0, 'the styled duck should be gone first');
 });
 
+test('a buyer takes any of the styled ducks, however long each has been there', () => {
+  const state = withShop();
+  const styles = styleKinds.find(kind => kind.id === 'colour').options.filter(option => option.premium).slice(0, 2)
+    .map(option => ({ ...plainStyle(), colour: option.id }));
+  const each = 300;
+  for (const style of styles) for (let i = 0; i < each; i++) state.stockStyled.push({ style });
+  while (state.ducksSold < each) advance(state, 1);
+  assert.equal(state.stockStyled.length, 2 * each - state.ducksSold);
+  for (const { colour } of styles) {
+    const share = (each - state.stockStyled.filter(duck => duck.style.colour === colour).length) / state.ducksSold;
+    assert.ok(share > 0.3 && share < 0.7, `${colour}: ${Math.round(share * 100)} % of the ducks sold`);
+  }
+});
+
 test('buyers who find nothing leave: a long empty spell does not bank a rush', () => {
   const state = createState();
   advance(state, 600);
