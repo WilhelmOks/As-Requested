@@ -55,7 +55,7 @@ export const text = {
   // Workbench
   benchTitle: { en: 'Workbench', de: 'Werkbank' },
   previewTitle: { en: 'Preview', de: 'Vorschau' },
-  extrasTitle: { en: 'Extras', de: 'Extras' },
+  styleTitle: { en: 'Style', de: 'Style' },
   makeDuck: { en: 'Make duck', de: 'Ente herstellen' },
   sellsFor: {
     en: (/** @type {{ price: number }} */ { price }) => `sells for ${money(price)}`,

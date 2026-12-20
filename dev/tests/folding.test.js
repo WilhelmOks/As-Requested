@@ -31,10 +31,10 @@ test('switching one-open on with every shown card folded leaves none open, not a
 });
 
 test('a part of a card folds and opens by itself, and what one-open does with the cards leaves it alone', () => {
-  const start = { folded: [], oneOpen: false, foldedParts: ['extras'] };
+  const start = { folded: [], oneOpen: false, foldedParts: ['style'] };
   const folded = foldOrOpenPart(start, 'preview');
-  assert.deepEqual(folded, { ...start, foldedParts: ['extras', 'preview'] });
-  assert.deepEqual(foldOrOpenPart(folded, 'extras').foldedParts, ['preview']);
+  assert.deepEqual(folded, { ...start, foldedParts: ['style', 'preview'] });
+  assert.deepEqual(foldOrOpenPart(folded, 'style').foldedParts, ['preview']);
   const oneOpen = chooseOneOpen(folded, true, cards, cards);
   assert.deepEqual(foldOrOpen(oneOpen, 'shop', cards).foldedParts, folded.foldedParts);
 });

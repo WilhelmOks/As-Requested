@@ -147,7 +147,7 @@ export const pageMarkup = `
       <section class="card bench" data-card="bench" aria-labelledby="bench-title">
         ${head('bench')}
         ${part('preview', 'previewTitle', '<div class="bench-stage"><span id="bench-duck"></span><span id="bench-package"></span></div>')}
-        ${part('extras', 'extrasTitle', '<div id="pickers"></div>')}
+        ${part('style', 'styleTitle', '<div id="pickers"></div>')}
         ${part('packaging', 'packagingTitle', '<div id="packaging"></div>')}
         <button type="button" class="ship" id="ship" data-action="ship">
           <span class="ship-label" id="ship-label"></span>
