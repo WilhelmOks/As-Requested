@@ -10,7 +10,7 @@ import { patterns, patternsOf, styleKinds } from '../data/styles.js';
 import { packageSets } from '../data/packages.js';
 import { packageById, packages, shelfPlace } from './packages.js';
 import { countOnShelf } from './shelf.js';
-import { optionsOf, plainStyle, premiumOf } from './style.js';
+import { optionsOf, plainStyle } from './style.js';
 import { steady, steadyFor } from './steady.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
@@ -134,6 +134,16 @@ export function outputRate(state, job) {
   return machines.reduce((rate, machine) => rate + (machine.output?.job === job ? machineRate(state, machine) : 0), 0);
 }
 
+/** What a style option adds to a duck's price, in dollars. @param {GameState} state @param {import('../data/styles.js').StyleOption} option */
+export function optionWorth(state, option) {
+  return option.premium * stat(state, 'styleWorth');
+}
+
+/** What a package adds to a duck's price, in percent of what it is worth without. @param {GameState} state @param {Package} pack */
+export function packageWorth(state, pack) {
+  return pack.percent * stat(state, 'packageWorth');
+}
+
 /**
  * What the shop asks for a duck, to the cent: its price in percent of what the duck is worth to
  * buyers, which is what a plain one is and whatever its style adds, and on top of the two the
@@ -144,8 +154,9 @@ export function outputRate(state, job) {
  * @param {string | null} [packedIn]  the id of its package, if it is in one
  */
 export function duckPrice(state, style, packedIn) {
-  const packed = packedIn ? 1 + packageById(packedIn).percent / 100 : 1;
-  return Math.round((stat(state, 'fairPrice') + premiumOf(style)) * packed * state.pricePercent) / 100;
+  const packed = packedIn ? 1 + packageWorth(state, packageById(packedIn)) / 100 : 1;
+  const worn = optionsOf(style).reduce((sum, option) => sum + optionWorth(state, option), 0);
+  return Math.round((stat(state, 'fairPrice') + worn) * packed * state.pricePercent) / 100;
 }
 
 /** @param {string} supplyId */

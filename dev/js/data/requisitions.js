@@ -7,8 +7,9 @@
 // raw supplies, materials and machines, each in their own order. These come to an end, so they stand
 // above what never does, the machines offered there with stages of their own (see machines.js).
 
-import { duckColour, sparkle } from './icon-parts.js';
+import { duckColour, duckShape, sparkle } from './icon-parts.js';
 import { machines } from './machines.js';
+import { packageSets } from './packages.js';
 import { patterns } from './styles.js';
 import { VINYL } from './supplies.js';
 
@@ -186,6 +187,35 @@ export const requisitions = [
         },
       },
     ],
+  },
+  {
+    id: 'collector-value',
+    name: { en: 'Collector’s value', de: 'Sammlerwert' },
+    icon: `<rect x="4.5" y="13.6" width="15" height="2.6" rx=".6" fill="#F2C14E"/><path d="M6.5 16.2 H17.5 V21.5 H6.5 Z" fill="#F7DA85"/>
+      ${duckShape(11.3, 10.6, 1.25)}${sparkle(4.6, 4.6)}`,
+    text: {
+      en: 'Styled ducks become collector’s items: every colour, hat and accessory adds more to the price.',
+      de: 'Gestylte Enten werden zu Sammlerstücken: Jede Farbe, jeder Hut und jedes Accessoire bringt mehr ein.',
+    },
+    cost: 25000000,
+    card: 'research',
+    reveal: s => s.patterns.length >= patterns.length,
+    effects: [{ stat: 'styleWorth', mul: 2 }],
+  },
+  {
+    id: 'unboxing',
+    name: { en: 'Unboxing', de: 'Unboxing' },
+    icon: `<path d="M4 13 H20 V21.5 H4 Z" fill="#DDB47C"/>
+      <path d="M4 13 L1.5 9.8 H9 L12 13 Z M20 13 L22.5 9.8 H15 L12 13 Z" fill="#F0CB98"/>
+      <rect x="7.5" y="1.8" width="9" height="6.4" rx="1.6" fill="#E8574F"/><path d="M11 3.5 V6.5 L13.6 5 Z" fill="#FFFFFF" stroke="none"/>`,
+    text: {
+      en: 'Unpacking becomes an event: every package raises the price by more.',
+      de: 'Das Auspacken wird zum Erlebnis: Jede Verpackung erhöht den Preis stärker.',
+    },
+    cost: 62500000,
+    card: 'research',
+    reveal: s => s.packagesFound.length >= packageSets.flatMap(({ packages: [, ...found] }) => found).length,
+    effects: [{ stat: 'packageWorth', mul: 2 }],
   },
   {
     id: 'supplier',

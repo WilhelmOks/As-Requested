@@ -18,7 +18,7 @@ import {
 import {
   batchPrice, benchLacks, benchPackage, boughtRequisitions, canMakeByHand, demand, duckNeeds, duckPrice, effectAt, hasChoice, hasFlag, hasWorkshop, isKnown, isRunning, level,
   machineMode, openModes, packageCost, packagesHad, patternCost,
-  machineCost, materialBatchPrice, materialsInUse, needed, needOnHand, onHand, openRequisitions, optionNeeds,
+  machineCost, materialBatchPrice, materialsInUse, needed, needOnHand, onHand, openRequisitions, optionNeeds, optionWorth, packageWorth,
   handBatch, hasPresses, nextStage, pressesIdle, reorders, requisitionCost, requisitionEffects, resaleValue, shipBlocker, shopOpen, shopStock, stageAt, stat,
   statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPackages, unfoundPatterns, unsoldDucks, visibleMachines,
 } from '../game/derived.js';
@@ -776,7 +776,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       const id = state.bench[kind.id];
       const option = id ? optionById(kind.id, id) : null;
       setText(value, option ? tr(option.name) : noneLabel(kind));
-      setText(premium, option?.premium ? `+${wholeMoney(option.premium)}` : '');
+      setText(premium, option?.premium ? `+${wholeMoney(optionWorth(state, option))}` : '');
       const costs = costMarkup(state, option, lacks);
       if (costs !== shown.costs[kind.id]) {
         shown.costs[kind.id] = costs;
@@ -1174,7 +1174,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
         part('cost').innerHTML = costs;
       }
       setText(part('name'), tr(chosen?.name ?? text.noPackage));
-      setText(part('percent'), chosen ? change(1 + chosen.percent / 100) : '');
+      setText(part('percent'), chosen ? change(1 + packageWorth(state, chosen) / 100) : '');
       for (const button of /** @type {NodeListOf<HTMLElement>} */ (part('options').querySelectorAll('.option'))) {
         const selected = button.dataset.option === (chosen?.id ?? '');
         button.classList.toggle('is-selected', selected);
@@ -1674,7 +1674,7 @@ function optionTitle(state, kind, option) {
   const parts = [tr(option.name)];
   const needs = optionNeeds(option);
   if (needs.length > 0) parts.push(tr(text.fromRecipe, { list: needList(state, needs) }));
-  if (option.premium) parts.push(tr(text.optionAdds, { premium: option.premium }));
+  if (option.premium) parts.push(tr(text.optionAdds, { premium: optionWorth(state, option) }));
   return parts.join(' · ');
 }
 

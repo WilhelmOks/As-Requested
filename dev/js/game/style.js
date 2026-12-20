@@ -66,8 +66,3 @@ export function catalogPlace(style) {
   }
   return place;
 }
-
-/** What a style adds to a duck's price. @param {DuckStyle} style */
-export function premiumOf(style) {
-  return optionsOf(style).reduce((sum, option) => sum + option.premium, 0);
-}

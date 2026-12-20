@@ -316,6 +316,24 @@ export const messages = [
       de: 'Verpackungsabteilung eröffnet. Dieselbe Ente ist in einer Schachtel mehr wert als daneben. Ich habe aufgehört zu fragen, warum.',
     },
   },
+  {
+    id: 'collector-value',
+    when: s => s.requisitions.includes('collector-value'),
+    answersPlayer: true,
+    text: {
+      en: 'Styled ducks now count as an investment. The first customers have sold their houses for one.',
+      de: 'Gestylte Enten gelten jetzt als Wertanlage. Die ersten Kunden haben ihr Haus dafür verkauft.',
+    },
+  },
+  {
+    id: 'unboxing',
+    when: s => s.requisitions.includes('unboxing'),
+    answersPlayer: true,
+    text: {
+      en: 'Unpacking is now filmed and watched by millions. The duck itself appears only briefly.',
+      de: 'Das Auspacken wird jetzt gefilmt und millionenfach angesehen. Die Ente kommt darin nur noch kurz vor.',
+    },
+  },
   ...stageLines(),
   { id: 'stage-again', text: { en: stageAgainLine, de: stageAgainLine }, answersPlayer: true },
   {
