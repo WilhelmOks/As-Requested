@@ -184,17 +184,13 @@ export const text = {
     en: (/** @type {{ each: number, unit: string }} */ { each, unit }) => `off (${decimal(each)} ${unit} each)`,
     de: (/** @type {{ each: number, unit: string }} */ { each, unit }) => `aus (je ${decimal(each)} ${unit})`,
   },
-  stageAgain: {
-    en: (/** @type {{ stage: string, times: number }} */ { stage, times }) => `${stage} (${count(times)})`,
-    de: (/** @type {{ stage: string, times: number }} */ { stage, times }) => `${stage} (${count(times)})`,
+  stageEndless: {
+    en: (/** @type {{ stage: string, times: number }} */ { stage, times }) => `${stage} (endless ${count(times)})`,
+    de: (/** @type {{ stage: string, times: number }} */ { stage, times }) => `${stage} (endlos ${count(times)})`,
   },
   perLevel: {
     en: (/** @type {{ effect: string }} */ { effect }) => `${effect} per level`,
     de: (/** @type {{ effect: string }} */ { effect }) => `${effect} pro Stufe`,
-  },
-  perLevelEndless: {
-    en: (/** @type {{ effect: string }} */ { effect }) => `${effect} per level\n(endless)`,
-    de: (/** @type {{ effect: string }} */ { effect }) => `${effect} pro Stufe\n(endlos)`,
   },
   appliedSoFar: {
     en: (/** @type {{ effect: string, n: number, total: string }} */ { effect, n, total }) =>

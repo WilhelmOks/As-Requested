@@ -1125,8 +1125,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
 
   /**
    * @param {import('../data/machines.js').Machine} machine @param {number} owned
-   * @param {'offer' | 'done'} [where]  on its tile, what each level does, and whether the one it
-   *   offers can be had without end; in the list of what has been done, how often that applied and what it comes to in all
+   * @param {'offer' | 'done'} [where]  on its tile, what each level does; in the list of what has
+   *   been done, how often that applied and what it comes to in all
    */
   function machineEffect(machine, owned, where = 'offer') {
     const parts = [];
@@ -1140,10 +1140,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       else if (!isRunning(state, machine)) parts.push(tr(text.rateOff, { each, unit }));
       else parts.push(tr(text.rateTotal, { total: each * owned, each, unit }));
     }
-    if (machine.effect && where === 'offer') {
-      const endless = machine.stages && isEndless(machine, owned + 1);
-      parts.push(tr(endless ? text.perLevelEndless : text.perLevel, { effect: effectLine(machine.effect) }));
-    }
+    if (machine.effect && where === 'offer') parts.push(tr(text.perLevel, { effect: effectLine(machine.effect) }));
     if (machine.effect && where === 'done') {
       const total = effectLine({ ...machine.effect, mul: effectAt(machine, owned) });
       parts.push(tr(text.appliedSoFar, { effect: effectLine(machine.effect), n: owned, total }));
@@ -1567,17 +1564,17 @@ function packageButton(set, pack) {
 }
 
 /**
- * What the stage a machine with stages is at on a level is called.
+ * What the stage a machine with stages is at on a level is called; the one there is no end to also
+ * says so, and how often it is reached.
  * @param {import('../data/machines.js').Machine} machine @param {number} level  at least one
  */
 function stageName(machine, level) {
   const { stage, times } = stageAt(machine, level);
-  return times > 1 ? tr(text.stageAgain, { stage: tr(stage.name), times }) : tr(stage.name);
+  return isEndless(machine, level) ? tr(text.stageEndless, { stage: tr(stage.name), times }) : tr(stage.name);
 }
 
 /**
- * The stages a machine with stages has reached, in order; the last says how often it was reached,
- * where it was reached again.
+ * The stages a machine with stages has reached, in order.
  * @param {import('../data/machines.js').Machine} machine @param {number} owned  at least one
  */
 function stagesReached(machine, owned) {
