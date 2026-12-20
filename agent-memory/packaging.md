@@ -18,5 +18,8 @@ Packaging is there so that the materials the most lucrative extras leave unused 
 - It is unlocked by a purchase of its own, never just turning up.
 - The crafting robots pack as well. That one machine does so much is a problem the user wants to
   solve later. **Lost:** splitting the work over several machines again.
+- Waits for later, not to be built unasked: buyers taking the dearest duck first instead of the
+  oldest, so that a better package is felt at once in a full shop. The user wants to consider
+  making it a research or a setting.
 
 Where it sits among the machines: [[production-chain]].
