@@ -71,6 +71,15 @@ export function wholeMoney(n) {
 }
 
 /**
+ * Money at a glance: in whole dollars, and to the cent below a dollar, where whole dollars would say
+ * next to nothing.
+ * @param {number} n  not below zero
+ */
+export function roughMoney(n) {
+  return n < 1 ? money(n) : wholeMoney(n);
+}
+
+/**
  * Which way money that moves per second goes as shown: 1 in, -1 out, 0 where it shows as none.
  * @param {number} n
  */
@@ -79,14 +88,13 @@ export function rateSign(n) {
 }
 
 /**
- * Money that moves per second, with a plus or a minus before it: in whole dollars, and to the cent
- * below a dollar, where whole dollars would read as none. No sign before what shows as none.
+ * Money that moves per second, as roughMoney has it, with a plus or a minus before it. No sign before
+ * what shows as none.
  * @param {number} n
  */
 export function signedRate(n) {
   const sign = rateSign(n);
-  const size = Math.abs(n);
-  const shown = size < 1 ? money(size) : wholeMoney(size);
+  const shown = roughMoney(Math.abs(n));
   return sign > 0 ? `+${shown}` : sign < 0 ? `−${shown}` : money(0);
 }
 
