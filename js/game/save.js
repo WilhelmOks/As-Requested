@@ -14,7 +14,7 @@ export const SAVE_KEY = 'as-requested/save';
 /** Where a save that could not be read is kept, so a bug never costs anyone their progress. */
 export const UNREADABLE_KEY = `${SAVE_KEY}/unreadable`;
 /** Raised when the saved shape changes in a way old saves cannot simply be read as; each older format gets an upgrade below. */
-export const SAVE_FORMAT = 9;
+export const SAVE_FORMAT = 10;
 
 /** How many coats one paint tin of format 1 put on ducks. */
 const COATS_PER_TIN = 5;
@@ -133,6 +133,16 @@ const upgrades = {
   // and reading the save puts those of one kind together (see forgetRemoved).
   8: saved => {
     saved.stockStyled = (saved.stockStyled ?? []).map((/** @type {object} */ duck) => ({ ...duck, n: 1 }));
+  },
+  // Format 9 had a scarf where there is now a cape: whoever had found the one has the other, and the
+  // ducks that wore it wear the cape.
+  9: saved => {
+    const now = (/** @type {string} */ id) => (id === 'scarf' ? 'cape' : id);
+    const worn = (/** @type {object} */ style) => Object.fromEntries(Object.entries(style).map(([kind, id]) => [kind, now(id)]));
+    if (saved.bench) saved.bench = worn(saved.bench);
+    saved.stockStyled = (saved.stockStyled ?? []).map((/** @type {{ style: object }} */ ducks) => ({ ...ducks, style: worn(ducks.style) }));
+    for (const field of ['patterns', 'lastWorn']) if (saved[field]) saved[field] = saved[field].map(now);
+    for (const { params } of saved.log ?? []) if (params?.option) params.option = now(params.option);
   },
 };
 

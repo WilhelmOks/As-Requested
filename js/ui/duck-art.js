@@ -127,7 +127,7 @@ function drawDuck(style, maskId) {
     const model = id ? optionById(kind.id, id).model : undefined;
     if (model) extras.push(...model(anchor).map(solid => ({ ...solid, tag: EXTRA_TAG })));
   }
-  const worn = render(extras, VIEW);
+  const worn = render(extras.map(clothAsPicture), VIEW);
   const bounds = union(bare.bounds, worn.bounds);
   const hidden = hiddenPart(extras);
   if (!hidden) return { defs: bare.defs + worn.defs, body: bare.body + worn.body, bounds, tagged: worn.tagged };
@@ -139,6 +139,40 @@ function drawDuck(style, maskId) {
     + `<rect x="${region[0]}" y="${region[1]}" width="${region[2]}" height="${region[3]}" fill="#FFFFFF"/>`
     + `<image href="${hidden.href}" x="${r2(x0)}" y="${r2(y0)}" width="${r2(x1 - x0)}" height="${r2(y1 - y0)}" preserveAspectRatio="none"/></mask>`;
   return { defs: bare.defs + worn.defs + mask, body: `${bare.body}<g mask="url(#${maskId})">${worn.body}</g>`, bounds, tagged: worn.tagged };
+}
+
+/** Each cloth drawn so far, as a picture of it, by its shape and colours. @type {Map<string, Solid>} */
+const cloths = new Map();
+
+/**
+ * A shell of cloth as a picture of it; any other solid as it is. Cloth is made of hundreds of little
+ * faces, so each is drawn once, as an image that every duck wearing it shares.
+ * @param {Solid} solid @returns {Solid}
+ */
+function clothAsPicture(solid) {
+  if (solid.type !== 'shell') return solid;
+  if (solid.behind) throw new Error('A shell with room between its two halves cannot be drawn as one picture.');
+  const key = JSON.stringify(solid);
+  let cloth = cloths.get(key);
+  if (!cloth) {
+    const drawing = render([solid], VIEW);
+    const [x0, y0, x1, y1] = drawing.bounds;
+    // With room for the faces' own outlines.
+    const frame = /** @type {Bounds} */ ([x0 - 1, y0 - 1, x1 + 1, y1 + 1]);
+    const points = solid.rings.flat();
+    cloth = { type: 'picture', c: scale(points.reduce(add), 1 / points.length), href: drawingHref(drawing, frame), frame, bias: solid.bias, tag: solid.tag };
+    cloths.set(key, cloth);
+  }
+  return cloth;
+}
+
+/**
+ * A drawing as an image the page holds in memory, which stays crisp at any size.
+ * @param {ReturnType<typeof render>} drawing @param {Bounds} box  the part of it the image shows
+ */
+export function drawingHref({ defs, body }, [x0, y0, x1, y1]) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${[x0, y0, x1 - x0, y1 - y0].map(x => x.toFixed(1)).join(' ')}"><defs>${defs}</defs>${body}</svg>`;
+  return URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
 }
 
 /**

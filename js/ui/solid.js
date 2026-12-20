@@ -38,8 +38,9 @@ import { add, cross, dot, length, planeOf, scale, sub, tilt, turn, unit } from '
  *   { colour: string, normal?: Vec3 } | { mat: Material, normal: Vec3 } | { across: [number, string, number?][] })} Panel
  *   A flat patch with its corners at `points`, seen only from the front where it says which way that is by a `normal`. Filled with one `colour`,
  *   with `mat` as lit facing that way, or with the stops of a gradient `across` it from left to right.
- * @typedef {Placement & { type: 'shell', rings: Vec3[][], mat: Material, inside?: Material, behind?: number }} Shell
- *   A hollow surface through rings of points, each going round anticlockwise seen from above, from the foot up. What shows of its inside is drawn in `inside`.
+ * @typedef {Placement & { type: 'shell', rings: Vec3[][], mat: Material, inside?: Material, behind?: number, open?: boolean }} Shell
+ *   A hollow surface through rings of points, each going round anticlockwise seen from above, from the foot up; an `open` one is a sheet, its rings not closed.
+ *   What shows of its inside is drawn in `inside`.
  *   Its far half is drawn `behind` that far back, so that there is room for things between the two.
  * @typedef {Placement & { type: 'picture', c: Vec3, href: string, frame: Bounds }} Picture
  *   An image already drawn in this view, covering `frame` on the page, placed in depth at `c`.
@@ -290,20 +291,15 @@ export function render(solids, view) {
         const middle = scale(points.reduce(add), 1 / points.length);
         /** @type {Vec3} */
         const ahead = [view.toward[0], view.toward[1], 0];
-        for (const [i, ring] of solid.rings.slice(1).entries()) {
-          const below = solid.rings[i];
-          for (const [j, d] of ring.entries()) {
-            const k = (j + 1) % ring.length;
-            const corners = [below[j], below[k], ring[k], d];
-            const across = cross(sub(corners[2], corners[0]), sub(corners[3], corners[1]));
-            if (length(across) < 1e-9) continue;
-            const n = unit(across), out = dot(n, view.toward) > 0;
-            // In steps too fine to see, so that neighbours share a tone and are drawn as one shape.
-            const lit = Math.round(brightness(out ? n : scale(n, -1)) * SHELL_TONES) / SHELL_TONES;
-            const drawn = corners.map(project), at = scale(corners.reduce(add), 0.25);
-            frame(solid, drawn);
-            faces[dot(sub(at, middle), ahead) > 0 ? 'near' : 'far'].push({ depth: depthOf(at), tone: (out ? outside : inside)(lit), d: pathOf(drawn) });
-          }
+        for (const corners of facesOf(solid)) {
+          const across = cross(sub(corners[2], corners[0]), sub(corners[3], corners[1]));
+          if (length(across) < 1e-9) continue;
+          const n = unit(across), out = dot(n, view.toward) > 0;
+          // In steps too fine to see, so that neighbours share a tone and are drawn as one shape.
+          const lit = Math.round(brightness(out ? n : scale(n, -1)) * SHELL_TONES) / SHELL_TONES;
+          const drawn = corners.map(project), at = scale(corners.reduce(add), 0.25);
+          frame(solid, drawn);
+          faces[dot(sub(at, middle), ahead) > 0 ? 'near' : 'far'].push({ depth: depthOf(at), tone: (out ? outside : inside)(lit), d: pathOf(drawn) });
         }
         const depth = depthOf(middle) + bias;
         // The far half first, which keeps it under the near one where the two are at the same depth.
@@ -458,8 +454,26 @@ export function depthMap(solids, view, grid) {
       }
       case 'picture':
         break;
+      case 'shell': {
+        // Each face as two triangles, which are flat where the face itself may not be.
+        for (const [a, b, c, d] of facesOf(solid)) {
+          for (const corners of [[a, b, c], [a, c, d]]) {
+            const n = cross(sub(corners[1], a), sub(corners[2], a)), slope = dot(n, toward);
+            if (Math.abs(slope) < 1e-9) continue;
+            const flat = corners.map(project), xs = flat.map(([x]) => x), ys = flat.map(([, y]) => y);
+            fill([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], (p, u, v) => {
+              // Inside where it is on the same side of all three edges.
+              const sides = flat.map(([x0, y0], i) => {
+                const [x1, y1] = flat[(i + 1) % 3];
+                return (x1 - x0) * (v - y0) - (y1 - y0) * (u - x0);
+              });
+              return Math.min(...sides) < 0 && Math.max(...sides) > 0 ? NaN : dot(sub(a, p), n) / slope;
+            });
+          }
+        }
+        break;
+      }
       case 'panel':
-      case 'shell':
         throw new Error(`How near a ${solid.type} is cannot be told yet, so none can be worn by a duck.`);
       default:
         throw new Error(`Unknown solid "${/** @type {{ type: string }} */ (solid).type}".`);
@@ -469,6 +483,17 @@ export function depthMap(solids, view, grid) {
 }
 
 // ---------- shapes on the page ----------
+
+/** The faces of a shell, each as its four corners. @param {Shell} shell @returns {Vec3[][]} */
+function facesOf({ rings, open }) {
+  return rings.slice(1).flatMap((ring, i) => {
+    const below = rings[i], count = ring.length;
+    return Array.from({ length: open ? count - 1 : count }, (_, j) => {
+      const next = (j + 1) % count;
+      return [below[j], below[next], ring[next], ring[j]];
+    });
+  });
+}
 
 /** In how many steps from dark to light the faces of a shell are shaded. */
 const SHELL_TONES = 28;
