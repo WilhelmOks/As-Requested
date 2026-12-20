@@ -25,8 +25,8 @@ import { add, cross, dot, length, planeOf, scale, sub, tilt, turn, unit } from '
  *   Centre and three half-edge vectors.
  * @typedef {{ colour: string, width: number, dash?: string, opacity?: number, flat?: boolean }} Cord
  *   How a loop or ring is drawn: as a round cord, shaded like a tube unless `flat`.
- * @typedef {Placement & Cord & { type: 'loop', points: Vec3[], nearOnly?: boolean }} Loop
- *   A closed curve through `points`. Its near half takes `bias`; its far half keeps its place behind, or with `nearOnly` is not drawn.
+ * @typedef {Placement & Cord & { type: 'loop', points: Vec3[], nearOnly?: boolean, behind?: number }} Loop
+ *   A closed curve through `points`. Its near half takes `bias`; its far half keeps its place behind, `behind` further back, or with `nearOnly` is not drawn.
  * @typedef {Placement & Cord & { type: 'ring', c: Vec3, normal: Vec3, r: number }} Ring
  *   A circle, drawn as a loop.
  * @typedef {Placement & { type: 'line', points: Vec3[], colour: string, width: number, dash?: string }} Line
@@ -39,8 +39,8 @@ import { add, cross, dot, length, planeOf, scale, sub, tilt, turn, unit } from '
  *   A flat patch with its corners at `points`, seen only from the front where it says which way that is by a `normal`. Filled with one `colour`,
  *   with `mat` as lit facing that way, or with the stops of a gradient `across` it from left to right.
  * @typedef {Placement & { type: 'shell', rings: Vec3[][], mat: Material, inside?: Material, behind?: number }} Shell
- *   A hollow surface through rings of points, each going round anticlockwise seen from above, from the foot up. What shows of its inside, past the near rim,
- *   is drawn in `inside`, `behind` that far back, so that there is room for things between the two.
+ *   A hollow surface through rings of points, each going round anticlockwise seen from above, from the foot up. What shows of its inside is drawn in `inside`.
+ *   Its far half is drawn `behind` that far back, so that there is room for things between the two.
  * @typedef {Placement & { type: 'picture', c: Vec3, href: string, frame: Bounds }} Picture
  *   An image already drawn in this view, covering `frame` on the page, placed in depth at `c`.
  * @typedef {Ellipsoid | Cylinder | Box | Loop | Ring | Line | Decal | Panel | Shell | Picture} Solid
@@ -222,11 +222,12 @@ export function render(solids, view) {
         const centre = scale(points.reduce(add, [0, 0, 0]), 1 / points.length);
         const centreDepth = depthOf(centre);
         const spread = 0.6 * Math.max(...points.map(p => length(sub(p, centre))));
+        const behind = solid.type === 'loop' ? solid.behind ?? 0 : 0;
         for (const near of solid.type === 'loop' && solid.nearOnly ? [true] : [true, false]) {
           for (const run of runsOf(points.map(p => (depthOf(p) >= centreDepth) === near))) {
             const drawn = run.map(i => project(points[i]));
             frame(solid, drawn);
-            items.push({ depth: near ? centreDepth + spread + bias : centreDepth - spread, svg: cordSvg(solid, pathOf(drawn, false)) });
+            items.push({ depth: near ? centreDepth + spread + bias : centreDepth - spread - behind, svg: cordSvg(solid, pathOf(drawn, false)) });
           }
         }
         break;
@@ -280,9 +281,15 @@ export function render(solids, view) {
         break;
       }
       case 'shell': {
-        /** The faces that show their outside, and those that show their inside. @type {Record<'out' | 'in', { depth: number, tone: string, d: string }[]>} */
-        const faces = { out: [], in: [] };
-        const tones = { out: toneOf(solid.mat), in: toneOf(solid.inside ?? solid.mat) };
+        // Parted by an upright plane through its middle: seen from above, nothing beyond the plane can
+        // hide what stands on this side of it, whichever way the folds of either half face.
+        /** @type {Record<'near' | 'far', { depth: number, tone: string, d: string }[]>} */
+        const faces = { near: [], far: [] };
+        const outside = toneOf(solid.mat), inside = toneOf(solid.inside ?? solid.mat);
+        const points = solid.rings.flat();
+        const middle = scale(points.reduce(add), 1 / points.length);
+        /** @type {Vec3} */
+        const ahead = [view.toward[0], view.toward[1], 0];
         for (const [i, ring] of solid.rings.slice(1).entries()) {
           const below = solid.rings[i];
           for (const [j, d] of ring.entries()) {
@@ -290,17 +297,17 @@ export function render(solids, view) {
             const corners = [below[j], below[k], ring[k], d];
             const across = cross(sub(corners[2], corners[0]), sub(corners[3], corners[1]));
             if (length(across) < 1e-9) continue;
-            const n = unit(across), side = dot(n, view.toward) > 0 ? 'out' : 'in';
+            const n = unit(across), out = dot(n, view.toward) > 0;
             // In steps too fine to see, so that neighbours share a tone and are drawn as one shape.
-            const lit = Math.round(brightness(side === 'out' ? n : scale(n, -1)) * SHELL_TONES) / SHELL_TONES;
-            const drawn = corners.map(project);
+            const lit = Math.round(brightness(out ? n : scale(n, -1)) * SHELL_TONES) / SHELL_TONES;
+            const drawn = corners.map(project), at = scale(corners.reduce(add), 0.25);
             frame(solid, drawn);
-            faces[side].push({ depth: depthOf(scale(corners.reduce(add), 0.25)), tone: tones[side](lit), d: pathOf(drawn) });
+            faces[dot(sub(at, middle), ahead) > 0 ? 'near' : 'far'].push({ depth: depthOf(at), tone: (out ? outside : inside)(lit), d: pathOf(drawn) });
           }
         }
-        const points = solid.rings.flat();
-        const middle = depthOf(scale(points.reduce(add), 1 / points.length));
-        items.push({ depth: middle + bias, svg: facesSvg(faces.out) }, { depth: middle - (solid.behind ?? 0), svg: facesSvg(faces.in) });
+        const depth = depthOf(middle) + bias;
+        // The far half first, which keeps it under the near one where the two are at the same depth.
+        items.push({ depth: depth - (solid.behind ?? 0), svg: facesSvg(faces.far) }, { depth, svg: facesSvg(faces.near) });
         break;
       }
       case 'picture': {
