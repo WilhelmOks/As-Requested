@@ -68,6 +68,9 @@ const BLACK = { base: '#2C2D33', light: '#6A6C78', dark: '#111114' };
 /** @type {Material} */
 const WHITE = { base: '#FFFFFF', light: '#FFFFFF', dark: '#B4B8C6' };
 
+/** White cloth, its folds darker than those of a smooth white thing, or they would not show. @type {Material} */
+const LINEN = { base: '#EEEDF4', light: '#FFFFFF', dark: '#83879F' };
+
 /** @type {StyleOption[]} */
 const colours = [
   { id: 'yellow', name: { en: 'Classic yellow', de: 'Klassisch gelb' }, premium: 0, body: '#FFD23F', shade: '#F2B705' },
@@ -195,25 +198,50 @@ const accessories = [
   {
     id: 'bowtie', name: { en: 'Bow tie', de: 'Fliege' }, premium: 3, uses: { ribbon: 1 },
     model: duck => {
-      // A band round the neck, tied at the throat in a stiff bow that stands upright off it.
+      // A band round the neck, tied at the throat in a bow of cloth that stands upright off it.
+      // It is worn a little to the duck's right, where the beak leaves it in sight.
       const band = duck.around(duck.neck.at, duck.neck.normal, 1.2);
-      const throat = duck.rest(frontmost(band, [1, 0, 0]));
+      const throat = duck.rest(frontmost(band, dir(-30, 0)));
       const facing = unit([throat.normal[0], throat.normal[1], 0]);
       const across = unit(cross([0, 0, 1], facing));
       const upward = cross(facing, across);
-      const knot = add(throat.at, scale(facing, 3.6));
-      const green = { base: '#1E9E57' };
-      /** @param {number} side @returns {Solid} */
-      const wing = side => {
-        // Swept back a little, following the neck round.
-        const out = unit(add(scale(across, side), scale(facing, -0.27)));
-        return { type: 'ellipsoid', c: add(knot, scale(out, 6.5)), axes: [cross(out, upward), out, upward], r: [2.6, 7, 6], mat: green, bias: OVER_BAND + 1 };
+      // Clear of the head, which bulges out above it.
+      const knot = add(throat.at, add(scale(facing, 4.6), [0, 0, -1.6]));
+      const round = 60;
+      /**
+       * A piece of cloth as a flattened tube running `out` from the knot: `at` says how far out, how
+       * far forward and how far up each point lies, for how far along it is and which way round.
+       * @param {Vec3} out @param {number} rows @param {(along: number, fore: number, up: number) => Vec3} at
+       * @param {number} bias @returns {Solid}
+       */
+      const tube = (out, rows, at, bias) => {
+        const fore = unit(cross(out, upward));
+        const rings = Array.from({ length: rows + 1 }, (_, row) => Array.from({ length: round }, (_, i) => {
+          const turned = -2 * Math.PI * i / round;
+          const [o, f, u] = at(row / rows, Math.cos(turned), Math.sin(turned));
+          return add(knot, add(scale(out, o), add(scale(fore, f), scale(upward, u))));
+        }));
+        return { type: 'shell', rings, mat: LINEN, bias };
       };
+      // Gathered flat at the knot, with pleats that fan out from there, puffed up on the way and
+      // flat again at the end, which is cut in a little. Swept back, following the neck round.
+      /** @param {number} side @returns {Solid} */
+      const wing = side => tube(unit(add(scale(across, side), scale(facing, -0.27))), 24, (along, fore, up) => {
+        const wide = 2.4 + 5.6 * Math.sin(along * Math.PI / 2) ** 1.4;
+        const thick = 2.6 * Math.sin(Math.PI * Math.min(1, along * 0.9 + 0.1)) ** 0.7;
+        const pleat = 0.75 * Math.cos(up * Math.PI * 3) * (1 - along * 0.75) * Math.min(1, (1 - along) * 8);
+        return [14 * along * (1 - 0.16 * along * (1 - up * up)), fore * (thick + pleat), up * wide];
+      }, OVER_BAND + 1);
+      // What holds it together: a strip of the same cloth wrapped round the middle.
+      const strip = tube(across, 12, (along, fore, up) => {
+        const x = 2 * along - 1, full = Math.sqrt(1 - x ** 6) * (1 + 0.07 * Math.cos(x * Math.PI * 3));
+        return [2.7 * x, fore * 3.3 * full, up * 3.9 * full];
+      }, OVER_BAND + 2);
       return [
         shadowRound(duck, duck.neck.at, duck.neck.normal, 3.6),
-        { type: 'loop', points: band, colour: '#177F45', width: 2.6, flat: true },
-        wing(1), wing(-1),
-        { type: 'ellipsoid', c: add(knot, scale(facing, 0.8)), axes: [facing, across, upward], r: [3.2, 3.2, 3.8], mat: { base: '#14713D' }, bias: OVER_BAND + 2 },
+        { type: 'loop', points: band.map(p => add(p, [0, 0, -0.6])), colour: LINEN.dark, width: 2.8, flat: true },
+        { type: 'loop', points: band, colour: LINEN.base, width: 2.4, flat: true },
+        wing(1), wing(-1), strip,
       ];
     },
   },
