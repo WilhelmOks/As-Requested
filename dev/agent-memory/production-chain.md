@@ -39,8 +39,6 @@ No rule beyond that balances them.
 - Making or shipping by hand fills its own gaps as the chain would: missing raw supplies are
   reordered, and shipping first makes the materials it is short of; its button is greyed
   out only when that cannot be done. **Lost:** greying a button out only once it has stayed unable a moment.
-- An idea of the user's that waits for later, not to be built unasked: packaging for the ducks, so
-  that the materials the most lucrative extras leave unused are still used up.
 
 Do not propose the lost alternatives again. How a dressing machine picks its extras:
-[[dressing-picks-on-hand]].
+[[dressing-picks-on-hand]]. What the ducks are packed in: [[packaging]].

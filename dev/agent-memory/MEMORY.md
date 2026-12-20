@@ -1,7 +1,8 @@
 - [Develop on dev](develop-on-dev.md) — commit to dev and put it up with the script; main only when the user says so; no second repository
 - [No build, no dependencies](no-build-no-dependencies.md) — plain ES modules on Pages; TypeScript/Vite lost, do not re-propose
 - [Dressing picks only what is on hand](dressing-picks-on-hand.md) — plain only when no extra can be had; idle-on-missing, plain-as-equal-choice and switching modes on research lost
-- [Production chain](production-chain.md) — machines linked through stocks; dressing machines craft extras and mix paint for shop ducks, no stock of either, one machine per material family, standing order for raw supplies; recipes plausible, balanced by raw supply prices; packaging waits for later
+- [Production chain](production-chain.md) — machines linked through stocks; dressing machines craft extras and mix paint for shop ducks, no stock of either, one machine per material family, standing order for raw supplies; recipes plausible, balanced by raw supply prices
+- [Packaging](packaging.md) — a percentage on the whole duck, two equal sets, every stage selectable, unlocked by a purchase; the crafting robots doing too much is for later, not by splitting them up
 - [Notes never move the page](notes-never-move-the-page.md) — a note that comes and goes gets a line that is always there
 - [The user tests the UI](user-tests-the-ui.md) — no headless browser checks; unit tests still run
 - [Advertising is only advertising](advertising-is-only-advertising.md) — its stages stay real advertising; rival buyout and microchips in ducks wait for later
