@@ -1,10 +1,13 @@
-// Purchases made once, or once for each of their stages. Each multiplies stats (`effects`) or
-// switches on a behaviour (`flag`). `card` is where it is offered: with research what changes how
-// ducks and materials are made or sold (patterns, methods, what sells), with the upgrades
-// (`requisitions`) what is bought (equipment, contracts, services).
+// Purchases made once, or once for each of their stages. Each multiplies stats (`effects`), switches
+// on a behaviour (`flag`), or unlocks the packages of a set one by one (see packages.js). `card` is
+// where it is offered: with research what changes how ducks and materials are made or sold (patterns,
+// methods, what sells), with the upgrades (`requisitions`) what is bought (equipment, contracts,
+// services), and beside the packages to choose from (`packaging`) the next of each set.
 
 import { duckColour, sparkle } from './icon-parts.js';
 import { machines } from './machines.js';
+import { packageSets } from './packages.js';
+import { styleKinds } from './styles.js';
 import { VINYL } from './supplies.js';
 
 /**
@@ -22,7 +25,7 @@ function truck(load) {
  * @property {import('../lang.js').Localized} name
  * @property {import('../lang.js').Localized} [text]  what it does; one with stages names the next in its place
  * @property {number} [cost]  one with stages gives each its own in place of it
- * @property {'requisitions' | 'research'} card  where it is offered
+ * @property {'requisitions' | 'research' | 'packaging'} card  where it is offered
  * @property {(state: import('../game/state.js').GameState) => boolean} reveal  must only ever turn true, never back
  * @property {{ stat: string, mul: number }[]} [effects]  one with stages gives each its own in place of them
  * @property {string} [flag]
@@ -66,6 +69,9 @@ function finished(state, id) {
   if (!req) throw new Error(`A requisition follows on from "${id}", which the catalog does not have.`);
   return fullyBought(state, req);
 }
+
+/** How many patterns there are to find. */
+const patternCount = styleKinds.flatMap(kind => kind.options).filter(option => option.researchCost > 0).length;
 
 /** @type {Requisition[]} */
 export const requisitions = [
@@ -297,4 +303,25 @@ export const requisitions = [
     reveal: s => (s.owned.stylist ?? 0) >= 1,
     flag: 'bestStyle',
   },
+  {
+    id: 'packaging',
+    name: { en: 'Packaging department', de: 'Verpackungsabteilung' },
+    icon: `<path d="M3 8 L12 3.5 L21 8 L12 12.5 Z" fill="#F0CB98"/><path d="M3 8 L12 12.5 V21.5 L3 17 Z" fill="#DDB47C"/>
+      <path d="M21 8 L12 12.5 V21.5 L21 17 Z" fill="#C39558"/>
+      <path d="M7.5 5.8 L16.5 10.2 V14 L13.9 15.3 V11.5 L5 7 Z" fill="#E8574F" stroke-width="1"/>`,
+    text: {
+      en: 'Crafting robots pack ducks as well. A package adds a share of the whole duck’s price.',
+      de: 'Bastelroboter verpacken die Enten auch. Eine Verpackung erhöht den Preis der ganzen Ente.',
+    },
+    cost: 75000,
+    card: 'requisitions',
+    reveal: s => s.patterns.length >= patternCount / 2,
+    flag: 'packaging',
+  },
+  ...packageSets.map(({ id, name, icon, packages: [, ...later] }) => /** @type {Requisition} */ ({
+    id, name, icon,
+    card: 'packaging',
+    reveal: s => s.requisitions.includes('packaging'),
+    stages: later.map(({ name, cost, log }) => ({ name, cost, log, effects: [] })),
+  })),
 ];

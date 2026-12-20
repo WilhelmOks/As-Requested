@@ -6,7 +6,9 @@ import { fullyBought, requisitions, stagesBought } from '../data/requisitions.js
 import { supplies, VINYL } from '../data/supplies.js';
 import { materials } from '../data/materials.js';
 import { styleKinds } from '../data/styles.js';
-import { catalogPlace, optionsOf, plainStyle, premiumOf } from './style.js';
+import { packageSets } from '../data/packages.js';
+import { packageById, shelfPlace } from './packages.js';
+import { isPlain, optionsOf, plainStyle, premiumOf } from './style.js';
 import { steady, steadyFor } from './steady.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
@@ -132,13 +134,16 @@ export function outputRate(state, job) {
 
 /**
  * What the shop asks for a duck, to the cent: its price in percent of what the duck is worth to
- * buyers, which is what a plain one is and whatever its style adds.
+ * buyers, which is what a plain one is and whatever its style adds, and on top of the two the
+ * share its package adds.
  * The price holds for what the style adds as well: extras sold at a fixed sum come to outweigh the
  * duck, and from then on it hardly matters what the shop asks.
  * @param {GameState} state @param {import('./style.js').DuckStyle} style
+ * @param {string} [packedIn]  the id of its package, if it is in one
  */
-export function duckPrice(state, style) {
-  return Math.round((stat(state, 'fairPrice') + premiumOf(style)) * state.pricePercent) / 100;
+export function duckPrice(state, style, packedIn) {
+  const packed = packedIn ? 1 + packageById(packedIn).percent / 100 : 1;
+  return Math.round((stat(state, 'fairPrice') + premiumOf(style)) * packed * state.pricePercent) / 100;
 }
 
 /** @param {string} supplyId */
@@ -155,7 +160,7 @@ export function hasWorkshop(state) {
 
 /**
  * The supplies something takes, in catalog order: vinyl for every duck, what the paint of a found
- * colour is mixed from, and with a workshop what a material is made from that a found pattern takes.
+ * colour is mixed from, and with a workshop what a material in use is made from.
  * @param {GameState} state
  */
 export function suppliesInUse(state) {
@@ -198,19 +203,21 @@ export function isStuck(state) {
 }
 
 /**
- * The ducks waiting in the shop, one entry for each look with how many wear it, in the catalog's order.
+ * The ducks waiting in the shop, one entry for each look in each package with how many there are, in
+ * the catalog's order.
  * @param {GameState} state
- * @returns {{ place: number, style: import('./style.js').DuckStyle, n: number }[]}
+ * @returns {{ place: number, style: import('./style.js').DuckStyle, packedIn?: string, n: number }[]}
  */
 export function shopStock(state) {
-  /** @type {Map<number, { style: import('./style.js').DuckStyle, n: number }>} */
+  /** @type {Map<number, { style: import('./style.js').DuckStyle, packedIn?: string, n: number }>} */
   const byPlace = new Map();
-  if (state.stockPlain > 0) byPlace.set(catalogPlace(plainStyle()), { style: plainStyle(), n: state.stockPlain });
+  const plain = { style: plainStyle() };
+  if (state.stockPlain > 0) byPlace.set(shelfPlace(plain), { ...plain, n: state.stockPlain });
   for (const duck of state.stockStyled) {
-    const place = catalogPlace(duck.style);
+    const place = shelfPlace(duck);
     const entry = byPlace.get(place);
     if (entry) entry.n += 1;
-    else byPlace.set(place, { style: duck.style, n: 1 });
+    else byPlace.set(place, { ...duck, n: 1 });
   }
   return [...byPlace].sort(([a], [b]) => a - b).map(([place, entry]) => ({ place, ...entry }));
 }
@@ -247,22 +254,46 @@ export function hasFor(stock, uses) {
 /** The style options found so far, the plain ones among them. */
 const foundOptions = steady(state => styleKinds.flatMap(kind => kind.options).filter(option => isKnown(state, option)));
 
-/** The materials some found pattern takes, in catalog order. */
+/** @typedef {import('../data/packages.js').Package} Package */
+/** @typedef {import('../data/packages.js').PackageSet} PackageSet */
+
+/**
+ * The packages of a set there are to choose from: none without a packaging department, its first
+ * with one, and after that each bought since.
+ */
+export const packagesHad = steadyFor((/** @type {GameState} */ state, /** @type {PackageSet} */ set) => {
+  if (!hasFlag(state, 'packaging')) return [];
+  const bought = state.requisitions.filter(id => id === set.id).length;
+  return set.packages.slice(0, 1 + bought);
+});
+
+/** The package the player has chosen from a set; null for none. */
+export const chosenPackage = steadyFor((/** @type {GameState} */ state, /** @type {PackageSet} */ set) => (
+  packagesHad(state, set).find(p => p.id === state.packaging[set.id]) ?? null));
+
+/** The packages chosen, at most one from each set. */
+const chosenPackages = steady(state => packageSets.flatMap(set => chosenPackage(state, set) ?? []));
+
+/** The materials some found pattern takes, or some package there is to choose from, in catalog order. */
 export const materialsInUse = steady(state => {
-  const used = new Set(foundOptions(state).flatMap(option => Object.keys(option.uses ?? {})));
+  const takers = [...foundOptions(state), ...packageSets.flatMap(set => packagesHad(state, set))];
+  const used = new Set(takers.flatMap(taker => Object.keys(taker.uses ?? {})));
   return materials.filter(material => used.has(material.id));
 });
 
 /**
- * The materials of a family that some found pattern is crafted from, in catalog order: what its
- * machine makes.
+ * How much of a material goes onto one duck at most: what the found pattern or the chosen package
+ * that takes the most of it takes; none where neither takes any.
+ */
+const mostTaken = steadyFor((/** @type {GameState} */ state, /** @type {Material} */ material) => (
+  Math.max(...[...foundOptions(state), ...chosenPackages(state)].map(taker => taker.uses?.[material.id] ?? 0))));
+
+/**
+ * The materials of a family that some found pattern or chosen package takes, in catalog order: what
+ * its machine makes.
  */
 export const neededInFamily = steadyFor((/** @type {GameState} */ state, /** @type {string} */ family) => (
-  materialsInUse(state).filter(material => material.family === family)));
-
-/** How much of a material the found pattern that takes the most of it takes. */
-const mostTaken = steadyFor((/** @type {GameState} */ state, /** @type {Material} */ material) => (
-  Math.max(...foundOptions(state).map(option => option.uses?.[material.id] ?? 0))));
+  materialsInUse(state).filter(material => material.family === family && mostTaken(state, material) > 0)));
 
 /**
  * What the batches would cost that bring the supplies up to these amounts; nothing when they are
@@ -371,10 +402,10 @@ function scarcest(candidates, have, madeAt) {
 }
 
 /**
- * What a material machine makes next: the scarcest of what its family's found patterns need and it
- * could make now. A material is as scarce as the number of ducks there is enough of it for, going by
- * the pattern that takes the most of it, so that one needed several at a time is made until there
- * are that many, however fast the others are used up.
+ * What a material machine makes next: the scarcest of what is needed in its family and it could make
+ * now. A material is as scarce as the number of ducks there is enough of it for, going by what takes
+ * the most of it, so that one needed several at a time is made until there are that many, however
+ * fast the others are used up.
  * @param {GameState} state @param {import('../data/machines.js').Machine} machine
  */
 export function nextMaterial(state, machine) {
@@ -432,9 +463,27 @@ function mostLucrative(options) {
 }
 
 /**
- * What a duck takes to wear an option: the raw supplies its paint is mixed from, or the materials it
- * is crafted from; nothing for a plain one.
- * @param {import('../data/styles.js').StyleOption} option
+ * What the crafting robots pack a duck in that they dress: of the packages chosen, the one that the
+ * materials left after dressing it are enough for the most often; null when they are enough for none.
+ * A plain duck is never packed.
+ * @param {GameState} state @param {import('./style.js').DuckStyle} style  what it wears
+ * @returns {Package | null}
+ */
+export function toPackIn(state, style) {
+  const chosen = chosenPackages(state);
+  if (chosen.length === 0 || isPlain(style)) return null;
+  const left = { ...state.materials };
+  for (const need of wearNeeds(style)) if ('material' in need) left[need.material.id] -= need.n;
+  const times = (/** @type {Package} */ p) => (
+    Math.min(...Object.entries(p.uses).map(([id, n]) => (left[id] ?? 0) / n)));
+  const best = chosen.reduce((best, p) => (times(p) > times(best) ? p : best));
+  return hasFor(left, best.uses) ? best : null;
+}
+
+/**
+ * What a duck takes to wear an option, or to be packed in a package: the raw supplies its paint is
+ * mixed from, or the materials it is made from; nothing for a plain one.
+ * @param {Pick<import('../data/styles.js').StyleOption, 'paint' | 'uses'>} option
  * @returns {Need[]}
  */
 export function optionNeeds(option) {
@@ -471,15 +520,15 @@ export function needed(need) {
 }
 
 /**
- * What a duck takes for all it wears, each supply and material once with what its options take of
- * it together.
- * @param {import('./style.js').DuckStyle} style
+ * What a duck takes for all it wears, and for the package it goes into, each supply and material
+ * once with what they take of it together.
+ * @param {import('./style.js').DuckStyle} style @param {Package | null} [packedIn]
  * @returns {Need[]}
  */
-export function wearNeeds(style) {
+export function wearNeeds(style, packedIn = null) {
   /** @type {Need[]} */
   const needs = [];
-  for (const need of optionsOf(style).flatMap(optionNeeds)) {
+  for (const need of [...optionsOf(style), ...(packedIn ? [packedIn] : [])].flatMap(optionNeeds)) {
     const same = needs.find(other => needed(other) === needed(need));
     if (same) same.n += need.n;
     else needs.push(need);
@@ -603,8 +652,8 @@ export function unfoundPatterns(state) {
 }
 
 /**
- * The machines on offer. One that makes materials only once some found pattern needs one of them,
- * since until then it would have nothing to make.
+ * The machines on offer. One that makes materials only once one of them is needed, since until then
+ * it would have nothing to make.
  * @param {GameState} state
  */
 export function visibleMachines(state) {

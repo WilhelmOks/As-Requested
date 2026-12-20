@@ -21,8 +21,8 @@ import { camera, depthMap, mix, render } from './solid.js';
 /** @typedef {import('./solid.js').Bounds} Bounds */
 /** @typedef {import('./raymarch.js').Ramp} Ramp */
 
-/** The look of every duck: round from the beak towards the duck's right, and down from above. */
-const VIEW = camera(-58, 32);
+/** The look of every duck, and of what it is packed in: round from the beak towards the duck's right, and down from above. */
+export const VIEW = camera(-58, 32);
 /** Room left round a picture's contents, in the model's units. */
 const MARGIN = 3;
 /**
@@ -266,8 +266,8 @@ function union(a, b) {
   return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])];
 }
 
-/** @param {Bounds} box @returns {Bounds} */
-function squareAround(box) {
+/** The square that holds what is drawn, with a little room round it. @param {Bounds} box @returns {Bounds} */
+export function squareAround(box) {
   const size = Math.max(box[2] - box[0], box[3] - box[1]) / 2 + MARGIN;
   const cx = (box[0] + box[2]) / 2, cy = (box[1] + box[3]) / 2;
   return [cx - size, cy - size, cx + size, cy + size];

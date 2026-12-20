@@ -291,6 +291,15 @@ export const messages = [
       de: 'Die Ente trägt jetzt Krone. Ein Monarch hat sich beschwert. Er trägt jetzt keine mehr.',
     },
   },
+  {
+    id: 'packaging-department',
+    when: s => s.requisitions.includes('packaging'),
+    answersPlayer: true,
+    text: {
+      en: 'Packaging department opened. The same duck is worth more inside a box than beside it. I have stopped asking why.',
+      de: 'Verpackungsabteilung eröffnet. Dieselbe Ente ist in einer Schachtel mehr wert als daneben. Ich habe aufgehört zu fragen, warum.',
+    },
+  },
   ...stageLines(),
   { id: 'stage-again', text: { en: stageAgainLine, de: stageAgainLine }, answersPlayer: true },
   {

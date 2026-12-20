@@ -8,6 +8,7 @@ import { plainStyle } from './style.js';
 /**
  * @typedef {object} ShelvedDuck
  * @property {import('./style.js').DuckStyle} style
+ * @property {string} [packedIn]  the id of its package; an unpacked one has none
  */
 
 /**
@@ -40,6 +41,7 @@ import { plainStyle } from './style.js';
  * @property {string[]} patterns      style option ids found by research
  * @property {Record<string, number>} materials  material id → amount on hand
  * @property {Record<string, number>} madeAt  material id → the game time it was last made
+ * @property {Record<string, string>} packaging  id of a set of packages → id of the one chosen from it; a set with none chosen is left out
  * @property {string[]} lastWorn  ids of the style options the crafting robots have put on a duck, the one longest ago first
  * @property {string[]} firedMessages
  * @property {string[]} cardsShown  cards that wait for something before they first show, once shown, by name
@@ -74,6 +76,7 @@ export function createState() {
     patterns: [],
     materials: {},
     madeAt: {},
+    packaging: {},
     lastWorn: [],
     firedMessages: [],
     cardsShown: [],

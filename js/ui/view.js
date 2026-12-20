@@ -5,6 +5,7 @@
 import { styleKinds } from '../data/styles.js';
 import { messages } from '../data/messages.js';
 import { VINYL } from '../data/supplies.js';
+import { packageSets } from '../data/packages.js';
 import { stagesBought } from '../data/requisitions.js';
 import { text } from '../data/text.js';
 import { tuning } from '../data/tuning.js';
@@ -12,15 +13,16 @@ import { build, release } from '../data/version.js';
 import { machines, OFF } from '../data/machines.js';
 import {
   buyMachine, buyMaterial, buyRequisition, buySupply, makeMaterial, pickStyle, research, sellMachine, shipDuck,
-  chooseMachineMode, setPrice, stepPrice, switchReorder,
+  chooseMachineMode, choosePackage, setPrice, stepPrice, switchReorder,
 } from '../game/actions.js';
 import {
-  batchPrice, benchLacks, boughtRequisitions, canMakeByHand, demand, duckNeeds, duckPrice, effectAt, hasChoice, hasFlag, hasWorkshop, isKnown, isRunning, level,
-  machineMode, openModes,
+  batchPrice, benchLacks, boughtRequisitions, canMakeByHand, chosenPackage, demand, duckNeeds, duckPrice, effectAt, hasChoice, hasFlag, hasWorkshop, isKnown, isRunning, level,
+  machineMode, openModes, packagesHad,
   machineCost, materialBatchPrice, materialsInUse, needed, needOnHand, onHand, openRequisitions, optionNeeds,
   handBatch, hasPresses, nextStage, pressesIdle, reorders, requisitionCost, requisitionEffects, resaleValue, shipBlocker, shopOpen, shopStock, stageAt, stat,
   statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPatterns, unsoldDucks, visibleMachines,
 } from '../game/derived.js';
+import { packageById } from '../game/packages.js';
 import { kindById, optionById, optionsOf, plainStyle } from '../game/style.js';
 import { waitingCards } from '../game/cards.js';
 import { nextStep } from '../game/plan.js';
@@ -28,6 +30,7 @@ import { change, clock, count, fullCount, list, money, percent, priceTag, rateSi
 import { tr } from '../lang.js';
 import { DEV_PASSPHRASE, devMode, devModeSwitchShown, findDevMode } from '../dev.js';
 import { duckSvg } from './duck-art.js';
+import { packageImage } from './package-art.js';
 import { pageMarkup } from './page.js';
 import { flowRows, netOf } from './flows.js';
 import { cadenceMeter } from './cadence.js';
@@ -162,6 +165,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     supplies: byId('supplies'),
     machinesCard: byId('machines-card'),
     machines: byId('machines'),
+    packaging: byId('packaging'),
     researchMachines: byId('research-machines'),
     requisitionMachines: byId('requisition-machines'),
     researchReqs: byId('research-reqs'),
@@ -197,6 +201,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
 
   el.taskQuote.textContent = tr(text.quote, { s: tr(text.task) });
   buildPickers(el.pickers);
+  buildPackaging(el.packaging);
   el.languages.innerHTML = languageButtons();
   const optionButtons = /** @type {HTMLButtonElement[]} */ ([...el.pickers.querySelectorAll('.option')]);
   const cards = /** @type {HTMLElement[]} */ ([...document.querySelectorAll('[data-card]')]).map(card => {
@@ -263,7 +268,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
 
   const shown = {
     bench: null, costs: /** @type {Record<string, string>} */ ({}), shelf: null, supplies: null, machines: /** @type {Record<string, string>} */ ({}),
-    materials: null,
+    materials: null, packaging: /** @type {Record<string, number>} */ ({}),
     requisitions: /** @type {Record<string, string>} */ ({}), log: null, flows: null,
   };
   let benchEntrance = '';
@@ -339,6 +344,9 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
         if (pickStyle(state, /** @type {string} */ (kind), option || null)) benchEntrance = 'is-dressed';
         break;
       }
+      case 'pick-package':
+        choosePackage(state, /** @type {string} */ (kind), option || null);
+        break;
       case 'ship':
         if (shipDuck(state, free)) benchEntrance = 'is-arriving';
         break;
@@ -619,6 +627,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     updateShop();
     updateSupplies();
     updateMachines();
+    updatePackaging();
     updateMaterials();
     updateResearch();
     updateRequisitions();
@@ -808,8 +817,9 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   }
 
   /**
-   * One duck for each look in stock, with how many wear it. The look tapped last says under the
-   * shelf what it wears and what it sells for, until it is tapped again or sold out.
+   * One duck for each look in stock, with how many wear it, and beside it a little picture of the
+   * package they are in. The look tapped last says under the shelf what it wears, what it is packed in
+   * and what it sells for, until it is tapped again or sold out.
    */
   function updateShelf() {
     const stock = shopStock(state);
@@ -861,7 +871,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
           slot.className = 'shelf-slot';
           slot.dataset.action = 'shelf-look';
           slot.dataset.id = String(look.place);
-          slot.innerHTML = `<span class="shelf-count"></span>${duckSvg(look.style)}`;
+          slot.innerHTML = `<span class="shelf-count"></span>${duckSvg(look.style)}${look.packedIn ? packageImage(packageById(look.packedIn)) : ''}`;
           const after = [...el.shelf.children].find(other => Number(/** @type {HTMLElement} */ (other).dataset.id) > look.place);
           el.shelf.insertBefore(slot, after ?? null);
         }
@@ -873,14 +883,14 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
         }
         const picked = look === chosen;
         setText(/** @type {Element} */ (slot.querySelector('.shelf-count')), count(look.n));
-        setAttr(slot, 'title', lookLine(look.style));
+        setAttr(slot, 'title', lookLine(look));
         setAttr(slot, 'aria-pressed', String(picked));
         slot.classList.toggle('is-selected', picked);
       }
     });
     showShelfOrEmpty();
     el.shelfLook.hidden = !chosen;
-    if (chosen) setText(el.shelfLook, lookLine(chosen.style));
+    if (chosen) setText(el.shelfLook, lookLine(chosen));
   }
 
   /** The shelf while any duck stands on it, fading ones too; the line saying it is empty after. */
@@ -931,9 +941,10 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     for (const slot of standing) slot.style.transition = slot.style.transform = '';
   }
 
-  /** What a look wears and what it sells for. @param {import('../game/style.js').DuckStyle} style */
-  function lookLine(style) {
-    return `${optionsOf(style).map(o => tr(o.name)).join(', ')} · ${money(duckPrice(state, style))}`;
+  /** What a duck wears, what it is packed in and what it sells for. @param {import('../game/state.js').ShelvedDuck} duck */
+  function lookLine({ style, packedIn }) {
+    const things = [...optionsOf(style), ...(packedIn ? [packageById(packedIn)] : [])];
+    return `${things.map(thing => tr(thing.name)).join(', ')} · ${money(duckPrice(state, style, packedIn))}`;
   }
 
   function updateSupplies() {
@@ -1108,6 +1119,60 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     return parts.join(' · ');
   }
 
+  /** Shows, for each set of packages, those there are to choose from, the one chosen, and the one that can be bought next. */
+  function updatePackaging() {
+    for (const set of packageSets) {
+      const part = (/** @type {string} */ name) => {
+        const found = el.packaging.querySelector(`[data-set="${set.id}"] [data-part="${name}"]`);
+        if (!found) throw new Error(`The set "${set.id}" was built without its ${name}.`);
+        return /** @type {HTMLElement} */ (found);
+      };
+      // Choosing leaves the buttons and their pictures as they are; only a purchase adds one.
+      const had = packagesHad(state, set);
+      if (shown.packaging[set.id] !== had.length) {
+        shown.packaging[set.id] = had.length;
+        part('options').innerHTML = packageButton(set, null) + had.map(p => packageButton(set, p)).join('');
+        drawNextPackage(set, part('next'));
+      }
+      const chosen = chosenPackage(state, set);
+      const options = part('options');
+      if (options.dataset.chosen !== (chosen?.id ?? '')) {
+        options.dataset.chosen = chosen?.id ?? '';
+        part('cost').innerHTML = chosen ? optionNeeds(chosen).map(need => needMarkup(need)).join('') : '';
+      }
+      setText(part('name'), tr(chosen?.name ?? text.noPackage));
+      setText(part('percent'), chosen ? change(1 + chosen.percent / 100) : '');
+      for (const button of /** @type {NodeListOf<HTMLElement>} */ (options.querySelectorAll('.option'))) {
+        const selected = button.dataset.option === (chosen?.id ?? '');
+        button.classList.toggle('is-selected', selected);
+        setAttr(button, 'aria-pressed', String(selected));
+      }
+      const buy = part('next').querySelector('button');
+      if (buy) setDisabled(buy, state.funds < Number(buy.dataset.price));
+    }
+  }
+
+  /** The package a set has next to buy, if any is left. @param {import('../data/packages.js').PackageSet} set @param {HTMLElement} tile */
+  function drawNextPackage(set, tile) {
+    const had = packagesHad(state, set).length;
+    const next = had > 0 ? set.packages[had] : undefined;
+    tile.hidden = !next;
+    tile.replaceChildren();
+    if (!next) return;
+    const req = openRequisitions(state).find(r => r.id === set.id);
+    if (!req) throw new Error(`The set "${set.id}" has a package left, "${next.id}", that nothing on offer unlocks.`);
+    const price = requisitionCost(state, req);
+    const needs = list(optionNeeds(next).map(need => tr(text.amount, { n: need.n, name: tr(needed(need).name) })));
+    tile.innerHTML = `
+      ${packageImage(next)}
+      <div class="req-main">
+        <div class="req-name">${tr(next.name)}</div>
+        <div class="req-text">${tr(text.fromRecipe, { list: needs })}</div>
+        <div class="req-effect">${tr(text.packageAdds, { percent: next.percent })}</div>
+      </div>
+      <button type="button" class="buy" data-action="buy-requisition" data-id="${req.id}" data-price="${price}">${priceTag(price)}</button>`;
+  }
+
   function updateMaterials() {
     const offered = materialsInUse(state);
     el.materialsCard.hidden = offered.length === 0;
@@ -1163,7 +1228,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   }
 
   function updateRequisitions() {
-    const open = openRequisitions(state);
+    // Those that unlock packages are drawn beside the packages themselves.
+    const open = openRequisitions(state).filter(r => r.card !== 'packaging');
     const stray = open.find(r => r.card !== 'requisitions' && r.card !== 'research');
     if (stray) throw new Error(`Requisition "${stray.id}" is offered in card "${stray.card}", which the page does not have.`);
     el.requisitions.hidden = !drawRequisitions('requisitions', el.requisitions, open.filter(r => r.card === 'requisitions'));
@@ -1324,7 +1390,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   update(null);
   spreadBoard(byId('board'), listening.signal);
   fitToWidth(el.ducksMade, listening.signal);
-  for (const line of el.pickers.querySelectorAll('.picker-cost-line')) fitToWidth(/** @type {HTMLElement} */ (line), listening.signal);
+  for (const line of document.querySelectorAll('.picker-cost-line')) fitToWidth(/** @type {HTMLElement} */ (line), listening.signal);
   const cardBar = followCards({ bar: byId('card-bar'), board: byId('board'), topBar: byId('money-bar'), signal: listening.signal });
   return { update, saved, close, openSettings, toast, catchingUp };
 }
@@ -1455,6 +1521,32 @@ function buildPickers(container) {
     </div>`).join('');
 }
 
+/** A picker for each set of packages, like those for what a duck wears. @param {HTMLElement} container */
+function buildPackaging(container) {
+  container.innerHTML = packageSets.map(set => `
+    <div class="picker" data-set="${set.id}">
+      <div class="picker-head">
+        <span>${iconSvg(set.icon)}<span class="picker-label">${tr(set.name)}:</span> <span data-part="name"></span></span>
+        <span class="picker-premium" data-part="percent"></span>
+      </div>
+      <div class="picker-cost"><span class="picker-cost-line" data-part="cost"></span></div>
+      <div class="picker-options" role="group" aria-label="${tr(set.name)}" data-part="options"></div>
+      <div class="req next-package" data-part="next" hidden></div>
+    </div>`).join('');
+}
+
+/**
+ * @param {import('../data/packages.js').PackageSet} set
+ * @param {import('../data/packages.js').Package | null} pack  null for "none", shown as a duck without one
+ */
+function packageButton(set, pack) {
+  const name = tr(pack?.name ?? text.noPackage);
+  return `<button type="button" class="option package-option${pack ? '' : ' option-none'}" data-action="pick-package"
+      data-kind="${set.id}" data-option="${pack?.id ?? ''}" aria-label="${name}" title="${name}">
+      ${pack ? packageImage(pack) : duckSvg(plainStyle(), { frame: 'duck' })}
+    </button>`;
+}
+
 /**
  * What the stage a machine with stages is at on a level is called.
  * @param {import('../data/machines.js').Machine} machine @param {number} level  at least one
@@ -1532,13 +1624,20 @@ function soloLook(kind, option) {
  */
 function costMarkup(state, option, lacks) {
   const needs = option ? optionNeeds(option) : [];
-  return needs.map(need => {
-    const { name, icon } = needed(need);
-    const amount = { n: need.n, name: tr(name) };
-    return lacks.has(needed(need))
-      ? `<span class="picker-need is-lacking">${iconSvg(icon)}${tr(text.amountHave, { ...amount, have: needOnHand(state, need) })}</span>`
-      : `<span class="picker-need">${iconSvg(icon)}${tr(text.amount, amount)}</span>`;
-  }).join('');
+  return needs.map(need => needMarkup(need, lacks.has(needed(need)) ? needOnHand(state, need) : undefined)).join('');
+}
+
+/**
+ * One thing a choice takes, with its picture.
+ * @param {import('../game/derived.js').Need} need
+ * @param {number} [have]  how much there is of it, for one there is too little of
+ */
+function needMarkup(need, have) {
+  const { name, icon } = needed(need);
+  const amount = { n: need.n, name: tr(name) };
+  return have === undefined
+    ? `<span class="picker-need">${iconSvg(icon)}${tr(text.amount, amount)}</span>`
+    : `<span class="picker-need is-lacking">${iconSvg(icon)}${tr(text.amountHave, { ...amount, have })}</span>`;
 }
 
 /**
