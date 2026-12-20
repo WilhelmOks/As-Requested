@@ -46,6 +46,10 @@ No rule beyond that balances them.
 - Making or shipping by hand fills its own gaps as the chain would: missing raw supplies are
   reordered, and shipping first makes the materials it is short of; its button is greyed
   out only when that cannot be done. **Lost:** greying a button out only once it has stayed unable a moment.
+- For later, if the user comes back to it: for every extra crafted from materials an equal
+  alternative from the materials of other machines, as the packages have. Not for colours, which
+  relieve no machine and only multiply the kinds of duck. Every kind there can be must fit in the
+  browser's storage first, so a save has to hold the shop's ducks in less text. Do not start it unasked.
 
 Do not propose the lost alternatives again. How a dressing machine picks its extras:
 [[dressing-picks-on-hand]]. What the ducks are packed in: [[packaging]].
