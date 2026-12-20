@@ -59,8 +59,8 @@ export const packageSets = [
         id: 'travel-bag', name: { en: 'Travel bag', de: 'Reisetasche' },
         percent: 190, uses: { fabric: 6, felt: 8, ribbon: 4 }, model: travelBag,
         log: {
-          en: 'Ducks now come ready to travel. The patches are from countries that have no ducks yet. Yet.',
-          de: 'Enten kommen jetzt reisefertig. Die Aufnäher stammen aus Ländern, in denen es noch keine Enten gibt. Noch.',
+          en: 'Ducks now come ready to travel. Their destination is already settled: everywhere.',
+          de: 'Enten kommen jetzt reisefertig. Das Reiseziel steht schon fest: überall.',
         },
       },
       {
@@ -109,8 +109,8 @@ export const packageSets = [
         id: 'vitrine', name: { en: 'Gilded cabinet', de: 'Vitrine' },
         percent: 300, uses: { card: 8, glass: 28 }, model: vitrine,
         log: {
-          en: 'Every duck now stands in a locked cabinet. Whoever buys one may look at it. I am keeping the key.',
-          de: 'Jede Ente steht jetzt in einer verschlossenen Vitrine. Wer sie kauft, darf sie ansehen. Den Schlüssel behalte ich.',
+          en: 'Every duck now comes in a cabinet of bulletproof glass. It is finally safe from children.',
+          de: 'Jede Ente kommt jetzt in einer Vitrine aus Panzerglas. Vor Kindern ist sie damit endlich sicher.',
         },
       },
     ],
