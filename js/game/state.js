@@ -29,7 +29,7 @@ import { plainStyle } from './style.js';
  * @property {number} ducksSold
  * @property {number} totalEarned
  * @property {number} stockPlain     unsold plain ducks, unpacked
- * @property {ShelvedDuck[]} stockStyled  unsold ducks styled or packed, oldest first
+ * @property {ShelvedDuck[]} stockStyled  unsold ducks styled or packed, in no order
  * @property {import('./style.js').DuckStyle} bench  how the duck made at the workbench is styled
  * @property {string | null} benchPackage  the id of the package chosen for it there; null for none
  * @property {number} buyerProgress  fraction of the next buyer

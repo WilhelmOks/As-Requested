@@ -234,6 +234,21 @@ function reportEnd(state) {
   return ['phase-complete'];
 }
 
+/**
+ * Takes one of some ducks out, each as likely as any other. The last moves into its place, which is
+ * quick however many there are.
+ * @param {import('./state.js').ShelvedDuck[]} ducks  at least one
+ */
+function takeAny(ducks) {
+  const last = ducks.pop();
+  if (!last) throw new Error('A duck was to be taken where there is none.');
+  const place = Math.floor(Math.random() * (ducks.length + 1));
+  if (place === ducks.length) return last;
+  const taken = ducks[place];
+  ducks[place] = last;
+  return taken;
+}
+
 /** @param {GameState} state @param {number} dt */
 function serveBuyers(state, dt) {
   if (!shopOpen(state)) return { sold: 0, revenue: 0 };
@@ -242,18 +257,22 @@ function serveBuyers(state, dt) {
   state.buyerProgress -= buyers;
   if (buyers === 0) return { sold: 0, revenue: 0 };
 
-  // Styled ducks sit at the front of the shelf and go first; buyers who find nothing leave.
+  // Each buyer takes any of the styled ducks, and a plain one only where none of those is left, so
+  // that the crafting robots still find some to dress; buyers who find nothing leave.
   let styledRevenue = 0;
-  const styled = state.stockStyled.splice(0, buyers);
-  for (const duck of styled) styledRevenue += duckPrice(state, duck.style, duck.packedIn);
-  const plain = Math.min(buyers - styled.length, state.stockPlain);
+  const styled = Math.min(buyers, state.stockStyled.length);
+  for (let i = 0; i < styled; i++) {
+    const duck = takeAny(state.stockStyled);
+    styledRevenue += duckPrice(state, duck.style, duck.packedIn);
+  }
+  const plain = Math.min(buyers - styled, state.stockPlain);
   state.stockPlain -= plain;
   const plainRevenue = plain * duckPrice(state, plainStyle());
-  if (styled.length) book(state, 'sale', 'styled', styledRevenue);
+  if (styled) book(state, 'sale', 'styled', styledRevenue);
   if (plain) book(state, 'sale', 'plain', plainRevenue);
 
   const revenue = styledRevenue + plainRevenue;
-  const sold = styled.length + plain;
+  const sold = styled + plain;
   state.ducksSold += sold;
   state.funds += revenue;
   state.totalEarned += revenue;
