@@ -16,7 +16,7 @@ import {
   chooseMachineMode, choosePackage, setPrice, stepPrice, switchReorder,
 } from '../game/actions.js';
 import {
-  batchPrice, benchLacks, benchPackage, boughtRequisitions, canMakeByHand, demand, duckNeeds, duckPrice, effectAt, hasChoice, hasFlag, hasWorkshop, isEndless, isKnown, isRunning, level,
+  batchPrice, benchLacks, benchPackage, boughtRequisitions, canMakeByHand, demand, duckNeeds, duckPrice, effectAt, hasChoice, hasFlag, hasWorkshop, isKnown, isRunning, level,
   machineMode, openModes, packageCost, packagesHad, patternCost,
   machineCost, materialBatchPrice, materialsInUse, needed, needOnHand, onHand, openRequisitions, optionNeeds,
   handBatch, hasPresses, nextStage, pressesIdle, reorders, requisitionCost, requisitionEffects, resaleValue, shipBlocker, shopOpen, shopStock, stageAt, stat,
@@ -1564,13 +1564,13 @@ function packageButton(set, pack) {
 }
 
 /**
- * What the stage a machine with stages is at on a level is called; the one there is no end to also
- * says so, and how often it is reached.
+ * What the stage a machine with stages is at on a level is called. Reached again, the last also says
+ * how often, and that there is no end to it; the first time it is still one of those to unlock.
  * @param {import('../data/machines.js').Machine} machine @param {number} level  at least one
  */
 function stageName(machine, level) {
   const { stage, times } = stageAt(machine, level);
-  return isEndless(machine, level) ? tr(text.stageEndless, { stage: tr(stage.name), times }) : tr(stage.name);
+  return times > 1 ? tr(text.stageEndless, { stage: tr(stage.name), times }) : tr(stage.name);
 }
 
 /**
