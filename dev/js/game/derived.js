@@ -626,6 +626,15 @@ export function stageAt(machine, owned) {
   return { stage: machine.stages[index], times: owned - index };
 }
 
+/**
+ * Whether a machine with stages has come to the one that every level from then on reaches again, so
+ * that there is no end to it.
+ * @param {import('../data/machines.js').Machine} machine @param {number} owned  at least one
+ */
+export function isEndless(machine, owned) {
+  return stageAt(machine, owned).stage === machine.stages?.at(-1);
+}
+
 /** @param {GameState} state @param {import('../data/machines.js').Machine} machine */
 export function machineCost(state, machine) {
   return costAt(machine, level(state, machine.id));
