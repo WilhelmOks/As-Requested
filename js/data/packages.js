@@ -25,7 +25,7 @@ import { canopyBed, feltBag, netBag, pouch, travelBag } from './cloth-packages.j
 /**
  * @typedef {object} PackageSet
  * @property {string} id
- * @property {import('../lang.js').Localized} name
+ * @property {import('../lang.js').Localized} name  of its row at the workbench, for those who have the page read to them
  * @property {[Package, ...FoundPackage[]]} packages  in the order they come
  */
 

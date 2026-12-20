@@ -269,7 +269,7 @@ export const packagesHad = steadyFor((/** @type {GameState} */ state, /** @type 
   hasFlag(state, 'packaging') ? set.packages.filter((pack, i) => i === 0 || state.packagesFound.includes(pack.id)) : []));
 
 /** The packages there are to choose from, set after set. */
-const allPackagesHad = steady(state => packageSets.flatMap(set => packagesHad(state, set)));
+export const allPackagesHad = steady(state => packageSets.flatMap(set => packagesHad(state, set)));
 
 /** The package chosen at the workbench; null for none. @param {GameState} state */
 export function benchPackage(state) {

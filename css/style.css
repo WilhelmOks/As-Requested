@@ -474,7 +474,21 @@ button, label, input { touch-action: manipulation; }
 
 /* Every package is drawn square, as big as the place that shows it. */
 .package { display: block; width: 100%; height: 100%; }
-.package-option { flex-basis: 54px; }
+
+/* The packages stand in a row for each set, with the choice for none beside them, midway between the
+   rows. The script says how many rows and how many places in one there are; where the card is too
+   narrow for the places at their full size, they all shrink alike. */
+.package-rows {
+  display: grid;
+  grid-template: repeat(var(--rows), auto) / repeat(var(--places), minmax(0, 54px));
+  gap: 6px;
+  padding-bottom: 8px;
+}
+
+.package-row { grid-column: 2 / -1; display: grid; grid-template-columns: subgrid; }
+.package-rows .option { width: 100%; }
+.package-rows .option-none { grid-area: 1 / 1 / -1; align-self: center; }
+
 .no-package { fill: none; stroke: var(--ink); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
 .no-package .strike { stroke-width: 2.4; }
 
