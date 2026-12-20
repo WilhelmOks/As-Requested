@@ -15,6 +15,18 @@ import { block, bow, corners, FAR, GOLD, NEAR, roundShadow, UNDER } from './pack
 
 const rad = (/** @type {number} */ deg) => deg * Math.PI / 180;
 
+/**
+ * The bearing a bag's bow is tied at, towards the viewer. Within a quarter turn of it lies the near
+ * half of what goes round the bag, beyond that the far half.
+ */
+const FRONT = -62;
+
+/** Which way a bag's bow faces. @type {Vec3} */
+const ahead = [Math.cos(rad(FRONT)), Math.sin(rad(FRONT)), 0];
+
+/** Whether a bearing is on the near half. @param {number} deg */
+const isNear = deg => Math.cos(rad(deg - FRONT)) > 0;
+
 /** The rings a shell is made of. @param {Round} at @param {number} levels @param {number} count  points to a ring */
 const ringsOf = (at, levels, count) => Array.from({ length: levels + 1 }, (_, i) => ringAt(at, i / levels, count));
 
@@ -64,44 +76,57 @@ export function netBag() {
   const at = (deg, h) => [x + 48 * pinch(h, 0.93) * Math.cos(rad(deg)), 40 * pinch(h, 0.77) * Math.sin(rad(deg)), foot + (rim - foot) * h];
   // Each strand winds up round the net, half of them one way and half the other, by `sweep` degrees
   // from the foot to the ribbon and a little beyond it.
-  const sweep = 54.4, top = 1.13, steps = 13;
+  const sweep = 54.4, top = 1.13, steps = 26;
+  // From the back to the front: the floor, the ribbon round the far side, which is seen from inside
+  // the net, the far strands with their knots, then the near ones, and the ribbon round those.
+  const floorAt = 2 * FAR, farAt = FAR, nearAt = NEAR - 200, knotsOver = 100;
   const solids = [roundShadow(-3, 41)];
+  /** A stretch of a strand: a darker edge, and the cord over it. @param {Vec3[]} rim @param {Vec3[]} lit @param {string} colour @param {number} bias */
+  const strand = (rim, lit, colour, bias) => solids.push(
+    { type: 'line', points: rim, colour: edge, width: 1.8, bias: bias - 0.5 }, { type: 'line', points: lit, colour, width: 1.05, bias });
   for (let k = 0; k < strands; k++) {
     for (const way of [1, -1]) {
       const from = 360 * k / strands;
-      // Across the floor from near the middle, then up the side, in two parts so that each is sorted
-      // by where it is.
-      const floor = [0.2, 0.45, 0.72].map(s => {
+      // Across the floor from near the middle, then up the side, parted where it passes from the far
+      // half to the near one.
+      const floor = [0.2, 0.45, 0.72, 1].map(s => {
         const p = at(from - way * (1 - s) * 52, 0);
-        return /** @type {Vec3} */ ([x + (p[0] - x) * s, p[1] * s, 0.8]);
+        return /** @type {Vec3} */ ([x + (p[0] - x) * s, p[1] * s, 0.8 + (foot - 0.8) * Math.max(0, s - 0.72) / 0.28]);
       });
-      const side = Array.from({ length: steps + 1 }, (_, i) => at(from + way * sweep * top * i / steps, top * i / steps));
-      /** @type {[Vec3[], number, string][]} */
-      const parts = [[[...floor, side[0]], -160, shaded], [side.slice(0, 8), 0, cord], [side.slice(7), 0, cord]];
-      for (const [points, bias, colour] of parts) {
-        solids.push({ type: 'line', points, colour: edge, width: 1.8, bias: bias - 0.5 }, { type: 'line', points, colour, width: 1.05, bias });
+      strand(floor, floor, shaded, floorAt);
+      const bearing = (/** @type {number} */ i) => from + way * sweep * top * i / steps;
+      const point = (/** @type {number} */ i) => at(bearing(i), top * i / steps);
+      const turns = Array.from({ length: steps }, (_, i) => i).filter(i => i > 0 && isNear(bearing(i - 0.5)) !== isNear(bearing(i + 0.5)));
+      for (const [n, end] of [...turns, steps].entries()) {
+        const start = n ? turns[n - 1] : 0;
+        const points = Array.from({ length: end - start + 1 }, (_, i) => point(start + i));
+        // The cord runs on a little where the strand is parted, over the round end of the edge.
+        const lit = [point(Math.max(0, start - 0.5)), ...points, point(Math.min(steps, end + 0.5))];
+        strand(points, lit, cord, isNear(bearing(start + 0.5)) ? nearAt : farAt);
       }
     }
   }
   // Knots where the strands cross.
   for (let k = 0; k < strands; k++) {
     for (let m = 0; m * 180 / strands <= sweep; m++) {
+      const deg = (360 * k + 180 * m) / strands;
       solids.push({
-        type: 'ellipsoid', c: at((360 * k + 180 * m) / strands, m * 180 / strands / sweep), r: [1.15, 1.15, 1.15],
-        mat: { base: cord, light: '#FFB27A', dark: edge }, shine: 0, bias: 1.5,
+        type: 'ellipsoid', c: at(deg, m * 180 / strands / sweep), r: [1.15, 1.15, 1.15],
+        mat: { base: cord, light: '#FFB27A', dark: edge }, shine: 0, bias: (isNear(deg) ? nearAt : farAt) + knotsOver,
       });
     }
   }
-  const front = -62, out = /** @type {Vec3} */ ([Math.cos(rad(front)), Math.sin(rad(front)), 0]);
-  solids.push({ type: 'loop', points: ringAt(at, 1, 60), colour: ribbon, width: 3.2, bias: 20 });
-  return [...solids, ...bow(add(at(front, 1), [0.8, -1.6, 0]), out, ribbon)];
+  solids.push({ type: 'loop', points: ringAt(at, 1, 180), colour: ribbon, width: 3.2, bias: NEAR - 50, behind: 400 });
+  return [...solids, ...bow(add(at(FRONT, 1), [0.8, -1.6, 0]), ahead, ribbon)];
 }
 
 /** A dotted cloth bag tied shut at its neck. @returns {Solid[]} */
 export function pouch() {
   const cloth = { base: '#35A56F', light: '#9BE0BC', dark: '#1B6B46' };
   const lining = { base: '#23784F', light: '#4FA97D', dark: '#12482F' };
-  const ribbon = '#FFC93C', neck = 0.8, folds = 15, x = -2, high = 60;
+  const ribbon = '#FFC93C', folds = 15, x = -2, high = 60;
+  // The neck falls on a ring of the cloth, so that the ribbon covers where it bends.
+  const levels = 20, neck = 16 / levels;
   // Gathered at the neck, so the folds deepen towards it.
   const fold = (/** @type {number} */ deg, /** @type {number} */ h) => 1 + 0.055 * Math.max(0, 1 - Math.abs(h - neck) / 0.34) * Math.cos(rad(deg * folds));
   const swell = (/** @type {number} */ h) => (h < neck
@@ -112,7 +137,7 @@ export function pouch() {
   /** @type {Round} */
   const at = (deg, h) => reach(deg, h, swell(h) * fold(deg, h));
   /** @type {Solid[]} */
-  const solids = [roundShadow(x, 40), { type: 'shell', rings: ringsOf(at, 18, 90), mat: cloth, inside: lining, behind: 100 }];
+  const solids = [roundShadow(x, 40), { type: 'shell', rings: ringsOf(at, levels, 90), mat: cloth, inside: lining, behind: 100 }];
   // White dots, in staggered rows.
   for (let row = 0; row < 5; row++) {
     for (let k = 0; k < 14; k++) {
@@ -120,10 +145,9 @@ export function pouch() {
       solids.push({ type: 'decal', c: off(at, 0.4)(deg, h), normal: facing(at, deg, h), r: 2.5, colour: '#F3FFF7', opacity: 0.95, bias: 150 });
     }
   }
-  // The ribbon lies over the folds rather than in them.
-  solids.push({ type: 'loop', points: ringAt(deg => reach(deg, neck, swell(neck) * 1.045), neck, 72), colour: ribbon, width: 3.6, bias: 90 });
-  const front = -62, out = /** @type {Vec3} */ ([Math.cos(rad(front)), Math.sin(rad(front)), 0]);
-  return [...solids, ...bow(add(at(front, neck), scale(out, 2.4)), out, ribbon, 1.1)];
+  // The ribbon lies over the folds rather than in them; the cloth hides it round the far side.
+  solids.push({ type: 'loop', points: ringAt(deg => reach(deg, neck, swell(neck) * 1.045), neck, 72), colour: ribbon, width: 3.6, bias: 90, behind: 200 });
+  return [...solids, ...bow(add(at(FRONT, neck), scale(ahead, 2.4)), ahead, ribbon, 1.1)];
 }
 
 /**
