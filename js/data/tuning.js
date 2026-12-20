@@ -124,6 +124,13 @@ export const tuning = {
    */
   awaySeconds: 300,
 
+  /**
+   * Kinds of duck the shop's shelf has room to show; of those beyond it only the number is given.
+   * More shows more of a mixed stock at once; every one shown is drawn, and a great many slow the
+   * page down.
+   */
+  shelfRoom: 30,
+
   /** System log entries kept (and saved). Older ones drop off the end. */
   logLength: 60,
 

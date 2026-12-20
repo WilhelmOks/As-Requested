@@ -24,6 +24,7 @@ import {
   statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPackages, unfoundPatterns, unsoldDucks, visibleMachines,
 } from '../game/derived.js';
 import { packageById, packages } from '../game/packages.js';
+import { kindsOnShow } from '../game/shelf.js';
 import { kindById, optionById, optionsOf, plainStyle } from '../game/style.js';
 import { waitingCards } from '../game/cards.js';
 import { nextStep } from '../game/plan.js';
@@ -163,6 +164,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     plainPrice: byId('plain-price'),
     sold: byId('sold'),
     shelf: byId('shelf'),
+    shelfMore: byId('shelf-more'),
     shelfEmpty: byId('shelf-empty'),
     shelfLook: byId('shelf-look'),
     supplies: byId('supplies'),
@@ -287,6 +289,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   let benchEntrance = '';
   /** The catalog place of the look tapped on the shelf, whose line shows under it; null for none. */
   let shelfChoice = /** @type {number | null} */ (null);
+  /** The catalog places of the looks the shelf shows. */
+  let shelfShows = /** @type {Set<number>} */ (new Set());
   /** The explanation open in a bubble, as the action and id of the button that opened it; null for none. */
   let hintFor = /** @type {string | null} */ (null);
   /** Seconds of play since the figures of money per second were drawn; none have been yet. */
@@ -863,26 +867,31 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   }
 
   /**
-   * One duck for each look in stock, with how many wear it, and beside it a little picture of the
-   * package they are in. The look tapped last says under the shelf what it wears, what it is packed in
-   * and what it sells for, until it is tapped again or sold out.
+   * One duck for each look in stock, as far as there is room, with how many wear it, and beside it a
+   * little picture of the package they are in; after them, how many looks there was no room for. The
+   * look tapped last says under the shelf what it wears, what it is packed in and what it sells for,
+   * until it is tapped again or sold out.
    */
   function updateShelf() {
-    const stock = shopStock(state);
-    const chosen = stock.find(look => look.place === shelfChoice);
+    const waiting = shopStock(state);
+    const chosen = waiting.find(look => look.place === shelfChoice);
     if (!chosen) shelfChoice = null;
-    const key = `${stock.map(look => `${look.place}×${look.n}`).join()}/${state.pricePercent}/${stat(state, 'fairPrice')}/${shelfChoice}`;
+    const stock = kindsOnShow(waiting, tuning.shelfRoom, shelfShows, shelfChoice);
+    shelfShows = new Set(stock.map(look => look.place));
+    const more = waiting.length - stock.length;
+    const key = `${more}/${stock.map(look => `${look.place}×${look.n}`).join()}/${state.pricePercent}/${stat(state, 'fairPrice')}/${shelfChoice}`;
     if (key === shown.shelf) return;
     shown.shelf = key;
 
     changeShelf(() => {
       // A duck already on the shelf keeps its place and is not drawn again: only a look that
       // arrives pops in, between the ones around it, and one that sells out fades away at nought.
+      // One that makes room for another fades away too, with the number there still are of it.
       const places = new Set(stock.map(look => String(look.place)));
       const slots = /** @type {HTMLElement[]} */ ([...el.shelf.querySelectorAll(':scope > .shelf-slot')]);
       for (const slot of slots) {
         if (places.has(/** @type {string} */ (slot.dataset.id)) || slot.classList.contains('is-leaving')) continue;
-        setText(/** @type {Element} */ (slot.querySelector('.shelf-count')), count(0));
+        if (!waiting.some(look => String(look.place) === slot.dataset.id)) setText(/** @type {Element} */ (slot.querySelector('.shelf-count')), count(0));
         setAttr(slot, 'aria-pressed', 'false');
         slot.classList.remove('is-selected');
         // Where the row puts it, moved along by the slide it may be part way through. Only the
@@ -919,7 +928,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
           slot.dataset.id = String(look.place);
           slot.innerHTML = `<span class="shelf-count"></span>${duckSvg(look.style)}${look.packedIn ? packageImage(packageById(look.packedIn)) : ''}`;
           const after = [...el.shelf.children].find(other => Number(/** @type {HTMLElement} */ (other).dataset.id) > look.place);
-          el.shelf.insertBefore(slot, after ?? null);
+          el.shelf.insertBefore(slot, after ?? el.shelfMore);
         }
         // A look back in stock while it was fading stays, in the place its gap kept.
         if (slot.classList.contains('is-leaving')) {
@@ -934,6 +943,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
         slot.classList.toggle('is-selected', picked);
       }
     });
+    el.shelfMore.hidden = more === 0;
+    setText(el.shelfMore, tr(text.shelfMore, { n: more }));
     showShelfOrEmpty();
     el.shelfLook.hidden = !chosen;
     if (chosen) setText(el.shelfLook, lookLine(chosen));
@@ -941,7 +952,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
 
   /** The shelf while any duck stands on it, fading ones too; the line saying it is empty after. */
   function showShelfOrEmpty() {
-    el.shelf.hidden = el.shelf.children.length === 0;
+    el.shelf.hidden = el.shelf.querySelector(':scope > .shelf-slot') === null;
     el.shelfEmpty.hidden = !el.shelf.hidden;
   }
 
