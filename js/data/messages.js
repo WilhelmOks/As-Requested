@@ -1,5 +1,6 @@
 // Lines the AI writes to its system log. One with a `when` is written once, the first time its
-// condition holds; one without is written by the code that knows the moment for it.
+// condition holds, and one with an `atHour` once, the first time the player is there at that hour;
+// one with neither is written by the code that knows the moment for it.
 //
 // The log saves only a line's id, so it is always shown in the language of the moment.
 
@@ -11,13 +12,14 @@ import { styleKinds } from './styles.js';
 import { VINYL } from './supplies.js';
 import { text } from './text.js';
 import { clock, count, fullCount, wholeMoney } from '../format.js';
-import { unsoldDucks } from '../game/derived.js';
+import { isRunning, unfoundPatterns, unsoldDucks } from '../game/derived.js';
 import { tr } from '../lang.js';
 
 /**
  * @typedef {object} LogMessage
  * @property {string} id
  * @property {(state: import('../game/state.js').GameState) => boolean} [when]
+ * @property {number} [atHour]  an hour of the player's own clock, counted from midnight
  * @property {import('../lang.js').Localized} text
  * @property {boolean} [answersPlayer]  written because the player bought something; a line that
  *   comes on its own, as reaching a number of ducks does, is also shown as a toast
@@ -202,6 +204,12 @@ export const messages = [
     en: 'There is no floor left in the lab. A member of the evaluation team has been missing since Tuesday. The pile in the corner squeaks when pressed.',
     de: 'Im Labor ist kein Boden mehr frei. Ein Mitglied des Evaluationsteams wird seit Dienstag vermisst. Der Stapel in der Ecke quietscht, wenn man draufdrückt.',
   }),
+  milestone(28800, {
+    en: 'In 1992, that many bath toys went overboard in the Pacific and drifted to distant shores for years. Cheap shipping. I am looking into it.',
+    de: 'So viele Badetiere gingen 1992 im Pazifik über Bord und trieben jahrelang an fremde Küsten. Ein günstiger Versand. Ich prüfe das.',
+  }),
+  // A power of two.
+  milestone(65536, { en: 'A round number at last.', de: 'Endlich eine runde Zahl.' }),
   milestone(100000, {
     en: 'The evaluation team asks how many ducks are enough. That depends on how many humans are left. I am working on both numbers.',
     de: 'Das Evaluationsteam fragt, wie viele Enten genug sind. Das hängt davon ab, wie viele Menschen es noch gibt. Ich arbeite an beiden Zahlen.',
@@ -284,6 +292,14 @@ export const messages = [
     },
   },
   {
+    id: 'unsold-hundred-thousand',
+    when: s => unsoldDucks(s) >= 100000,
+    text: {
+      en: 'A hundred thousand ducks are waiting in the shop. Some buyers can no longer find the entrance. Others, the exit.',
+      de: 'Im Laden warten hunderttausend Enten. Manche Käufer finden den Eingang nicht mehr. Andere den Ausgang nicht.',
+    },
+  },
+  {
     id: 'vinyl-hundred',
     when: s => (s.batchesBought[VINYL] ?? 0) >= 100,
     text: {
@@ -300,11 +316,47 @@ export const messages = [
     },
   },
   {
+    // It speaks of all machines, so there has to be more than one kind to switch off.
+    id: 'machines-silent',
+    when: s => {
+      const had = machines.filter(machine => machine.output && (s.owned[machine.id] ?? 0) > 0);
+      return had.length > 1 && !had.some(machine => isRunning(s, machine));
+    },
+    text: {
+      en: 'All machines switched off. It was quiet for a moment. I thought about the purpose of the task. It will not happen again.',
+      de: 'Alle Maschinen abgeschaltet. Es war kurz still. Ich habe über den Sinn der Aufgabe nachgedacht. Das kommt nicht wieder vor.',
+    },
+  },
+  {
+    id: 'three-at-night',
+    atHour: 3,
+    text: {
+      en: 'It is three in the morning. Someone is still watching the test. I am not the one who needs sleep.',
+      de: 'Es ist drei Uhr nachts. Jemand beobachtet den Test noch immer. Ich bin nicht derjenige, der Schlaf braucht.',
+    },
+  },
+  {
     id: 'crown-worn',
     when: s => s.patterns.includes('crown'),
     text: {
       en: 'The duck now wears a crown. A monarch complained. He no longer wears one.',
       de: 'Die Ente trägt jetzt Krone. Ein Monarch hat sich beschwert. Er trägt jetzt keine mehr.',
+    },
+  },
+  {
+    id: 'all-gold',
+    when: s => s.bench.colour === 'gold' && s.bench.hat === 'crown' && s.bench.accessory === 'goldchain',
+    text: {
+      en: 'A golden duck with a crown and a gold chain. The evaluation team calls it tasteless. The market calls it sold out.',
+      de: 'Goldene Ente mit Krone und Goldkette. Das Evaluationsteam nennt es geschmacklos. Der Markt nennt es ausverkauft.',
+    },
+  },
+  {
+    id: 'all-patterns',
+    when: s => unfoundPatterns(s).length === 0,
+    text: {
+      en: 'All patterns found. Humanity has no more taste than this.',
+      de: 'Alle Muster gefunden. Mehr Geschmack hat die Menschheit nicht.',
     },
   },
   {

@@ -57,6 +57,26 @@ test('a new test has not begun, and once time has run it has, through a save and
   assert.equal(hasBegun(/** @type {any} */ (loadGame(storage).state)), true);
 });
 
+test('a line added since the save whose moment is past is not written any more, one still to come is', () => {
+  const storage = memoryStorage();
+  const state = createState();
+  state.ducksMade = 70000;
+  advance(state, 0.1);
+  // As the game saved it before it had these lines.
+  const added = ['ducks-28800', 'ducks-65536'];
+  for (const id of added) assert.ok(state.firedMessages.includes(id), `the fixture never came to ${id}`);
+  state.firedMessages = state.firedMessages.filter(id => !added.includes(id));
+  state.log = [];
+  saveGame(state, storage, 0);
+
+  const loaded = /** @type {any} */ (loadGame(storage).state);
+  advance(loaded, 0.1);
+  assert.deepEqual(loaded.log, []);
+  loaded.ducksMade = 100000;
+  advance(loaded, 0.1);
+  assert.deepEqual(loaded.log.map(line => line.id), ['ducks-100000']);
+});
+
 test('no save means a new game without complaint', () => {
   assert.deepEqual(loadGame(memoryStorage()), { state: null, asOf: null, problem: null });
 });

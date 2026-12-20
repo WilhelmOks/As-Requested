@@ -6,7 +6,7 @@ import { createState } from './game/state.js';
 import { advance } from './game/sim.js';
 import { hasBegun } from './game/derived.js';
 import { clearSave, loadGame, saveGame, UNREADABLE_KEY } from './game/save.js';
-import { addLog } from './game/log.js';
+import { addLog, noticeHour } from './game/log.js';
 import { logTimeAway, timeOwed, wentAway } from './game/away.js';
 import { pickLanguage, setLanguage, tr } from './lang.js';
 import { setDevMode } from './dev.js';
@@ -128,6 +128,7 @@ function tick() {
     if (away) logTimeAway(state, away, stoodStill);
     away = null;
     stoodStill = false;
+    noticeHour(state, new Date());
   }
   view.update(report);
   view.catchingUp(owed);
