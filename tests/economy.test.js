@@ -11,6 +11,7 @@ import {
   batchPrice, batchesShort, benchLacks, canMakeByHand, demand, duckNeeds, handBatch, duckPrice, hasChoice, isKnown, machineCost, makeCost, materialById,
   materialBatchPrice, materialsInUse, needed, needOnHand, onHand, openRequisitions, optionNeeds, resaleValue, shipBlocker, stat, wearCost, outputRate, shopStock, suppliesInUse, supplyById, unfoundPatterns, nextPatterns, patternCost,
 } from '../js/game/derived.js';
+import { countOnShelf, putOnShelf } from '../js/game/shelf.js';
 import { plainStyle } from '../js/game/style.js';
 import { patterns, styleKinds } from '../js/data/styles.js';
 import { packageResearch, patternResearch } from '../js/data/research.js';
@@ -20,6 +21,7 @@ import { machines } from '../js/data/machines.js';
 import { requisitions } from '../js/data/requisitions.js';
 import { supplies, VINYL } from '../js/data/supplies.js';
 import { tuning } from '../js/data/tuning.js';
+import { shelvedDucks } from './shelved.js';
 
 /** A fresh test with the shop already open, for what happens once ducks sell. */
 function withShop() {
@@ -118,7 +120,7 @@ test('the next duck on the bench keeps the style of the one just made', () => {
   assert.equal(state.bench.hat, hat);
   // Restyling the bench leaves the duck already made as it was.
   pickStyle(state, 'hat', null);
-  assert.equal(state.stockStyled[0].style.hat, hat);
+  assert.equal(shelvedDucks(state)[0].style.hat, hat);
 });
 
 test('the shop lists each look once, with how many wear it, the plain duck first', () => {
@@ -153,21 +155,28 @@ test('buyers take styled ducks before plain ones', () => {
   shipDuck(state);
   advance(state, secondsForBuyers(state, 1) - 1); // at least one buyer, and not three
   assert.ok(state.ducksSold >= 1 && state.ducksSold < 3);
-  assert.equal(state.stockStyled.length, 0, 'the styled duck should be gone first');
+  assert.equal(shelvedDucks(state).length, 0, 'the styled duck should be gone first');
 });
 
-test('a buyer takes any of the styled ducks, however long each has been there', () => {
+test('a buyer takes any kind of styled duck alike, however many there are of it, so the few left of one are soon gone', () => {
   const state = withShop();
-  const styles = styleKinds.find(kind => kind.id === 'colour').options.filter(option => option.premium).slice(0, 2)
-    .map(option => ({ ...plainStyle(), colour: option.id }));
+  const colours = styleKinds.find(kind => kind.id === 'colour').options.filter(option => option.premium).map(option => option.id);
+  const [scarce, plenty, packed] = colours.map(colour => ({ ...plainStyle(), colour }));
   const each = 300;
-  for (const style of styles) for (let i = 0; i < each; i++) state.stockStyled.push({ style });
+  putOnShelf(state.stockStyled, { style: scarce }, each);
+  putOnShelf(state.stockStyled, { style: plenty }, each * 100);
+  putOnShelf(state.stockStyled, { style: packed, packedIn: packageSets[0].packages[0].id }, each * 100);
+  const left = () => Object.fromEntries(shopStock(state).map(kind => [kind.style.colour, kind.n]));
+  const before = left();
   while (state.ducksSold < each) advance(state, 1);
-  assert.equal(state.stockStyled.length, 2 * each - state.ducksSold);
-  for (const { colour } of styles) {
-    const share = (each - state.stockStyled.filter(duck => duck.style.colour === colour).length) / state.ducksSold;
-    assert.ok(share > 0.3 && share < 0.7, `${colour}: ${Math.round(share * 100)} % of the ducks sold`);
+  const after = left();
+  assert.equal(countOnShelf(state.stockStyled), each * 201 - state.ducksSold);
+  for (const { colour } of [scarce, plenty, packed]) {
+    const share = (before[colour] - after[colour]) / state.ducksSold;
+    assert.ok(share > 0.2 && share < 0.47, `${colour}: ${Math.round(share * 100)} % of the ducks sold`);
   }
+  while (state.ducksSold < each * 5) advance(state, 1);
+  assert.ok(!Object.hasOwn(left(), scarce.colour), 'the few there were are still there');
 });
 
 test('buyers who find nothing leave: a long empty spell does not bank a rush', () => {
@@ -196,7 +205,7 @@ test('a duck sells for the price the shop asks, and what it wears is sold by tha
   const takings = percent => [plainStyle(), { ...plainStyle(), [kind.id]: dear.id }].map(style => {
     const state = withShop();
     setPrice(state, percent);
-    if (style[kind.id] === dear.id) state.stockStyled.push({ style });
+    if (style[kind.id] === dear.id) putOnShelf(state.stockStyled, { style });
     else state.stockPlain = 1;
     advance(state, secondsForBuyers(state, 1));
     assert.equal(state.ducksSold, 1);
@@ -445,7 +454,7 @@ test('a colour found before there is a workshop can be painted on from raw suppl
   assert.equal(shipDuck(state), false);
   buyFor(state, painted);
   assert.ok(shipDuck(state));
-  assert.equal(state.stockStyled[0].style.colour, painted.id);
+  assert.equal(shelvedDucks(state)[0].style.colour, painted.id);
 });
 
 test('every colour, hat and accessory still pays for itself, its materials bought ready-made', () => {
@@ -651,7 +660,7 @@ test('shipping by hand reorders what its paint is mixed from, and makes the mate
     const before = state.funds;
     assert.equal(shipBlocker(state), null, `${option.id}: the button would show greyed out`);
     assert.ok(shipDuck(state), `${option.id}: not shipped from materials made on the spot`);
-    assert.equal(state.stockStyled.length, 1);
+    assert.equal(shelvedDucks(state).length, 1);
     for (const need of optionNeeds(option)) {
       const { id, batchSize } = needed(need);
       assert.equal(needOnHand(state, need), Math.ceil(need.n / batchSize) * batchSize - need.n, `${option.id}: ${id} left over`);
@@ -772,7 +781,7 @@ test('free, a duck is made without its vinyl or stock, and uses neither', () => 
   assert.ok(shipDuck(state, true));
   assert.equal(state.supplies[VINYL], 0);
   for (const id of Object.keys(painted.paint)) assert.equal(state.supplies[id], 0, id);
-  assert.equal(state.stockStyled.length, 1);
+  assert.equal(shelvedDucks(state).length, 1);
 });
 
 test('free, shipping and making use nothing up, with or without it there', () => {
@@ -785,7 +794,7 @@ test('free, shipping and making use nothing up, with or without it there', () =>
   buyFor(state, hat);
   const had = { ...state.materials };
   assert.ok(shipDuck(state, true));
-  assert.equal(state.stockStyled.length, 2);
+  assert.equal(shelvedDucks(state).length, 2);
   assert.deepEqual(state.materials, had, 'the materials were not kept');
 
   const material = materialById(Object.keys(hat.uses)[0]);

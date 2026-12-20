@@ -10,6 +10,7 @@ import { VINYL } from '../js/data/supplies.js';
 import { advance } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
 import { plainStyle } from '../js/game/style.js';
+import { shelvedDucks } from './shelved.js';
 
 /** A kind's plain choice. @param {string} kindId */
 const plainStyleOf = kindId => plainStyle()[kindId];
@@ -187,11 +188,11 @@ test('the chain runs by itself: presses mould, the material machines make, a cra
   for (const material of used) state.owned[makerOf(material.family).id] = 1;
   advance(state, 120);
 
-  assert.ok(state.stockStyled.some(duck => duck.style.colour === colour.id), 'no duck was painted from raw supplies');
-  assert.ok(state.stockStyled.some(duck => duck.style.hat === hat.id), 'no duck got a hat crafted from a made material');
-  assert.ok(state.stockStyled.every(duck => [colour.id, plainStyleOf('colour')].includes(duck.style.colour)
+  assert.ok(shelvedDucks(state).some(duck => duck.style.colour === colour.id), 'no duck was painted from raw supplies');
+  assert.ok(shelvedDucks(state).some(duck => duck.style.hat === hat.id), 'no duck got a hat crafted from a made material');
+  assert.ok(shelvedDucks(state).every(duck => [colour.id, plainStyleOf('colour')].includes(duck.style.colour)
     && [hat.id, null].includes(duck.style.hat) && duck.style.accessory === null), 'a duck wears what was never made');
-  assert.equal(state.stockPlain + state.stockStyled.length, state.ducksMade, 'a duck was lost or made twice');
+  assert.equal(state.stockPlain + shelvedDucks(state).length, state.ducksMade, 'a duck was lost or made twice');
   assert.equal(state.styledMade, 0, 'nothing was styled by hand');
 });
 
@@ -203,7 +204,7 @@ test('a crafting robot buys the raw supplies its paint is mixed from through the
   state.stockPlain = 1000;
   state.owned[styler.id] = 1;
   let report = advance(state, 30);
-  assert.equal(state.stockStyled.length, 0, 'painted from nothing');
+  assert.equal(shelvedDucks(state).length, 0, 'painted from nothing');
   assert.equal(report.runs[styler.id].short, 'materials');
 
   const order = openRequisitions(state).find(r => r.flag === 'autoSupplies');
@@ -212,8 +213,8 @@ test('a crafting robot buys the raw supplies its paint is mixed from through the
   assert.ok(buyRequisition(state, order.id));
   report = advance(state, 30);
   assert.ok(report.runs[styler.id].done > 0, 'the standing order bought nothing to mix the paint from');
-  assert.equal(state.stockStyled.length, report.runs[styler.id].done);
-  assert.ok(state.stockStyled.every(duck => duck.style.colour === colour.id));
+  assert.equal(shelvedDucks(state).length, report.runs[styler.id].done);
+  assert.ok(shelvedDucks(state).every(duck => duck.style.colour === colour.id));
   assert.ok(state.funds < 100, 'the supplies came free');
 
   state.funds = 0;

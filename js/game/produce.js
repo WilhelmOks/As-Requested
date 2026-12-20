@@ -2,6 +2,7 @@
 // out of the stock, and it goes up for sale.
 
 import { duckNeeds, needOnHand, optionNeeds, takeNeed, wearNeeds } from './derived.js';
+import { putOnShelf } from './shelf.js';
 import { isPlain, optionsOf } from './style.js';
 
 /**
@@ -48,12 +49,12 @@ export function dressDuck(state, style, packedIn) {
 }
 
 /**
- * Puts a duck up for sale: among the plain ones, or on its own where it wears anything or is packed.
+ * Puts a duck up for sale: among the plain ones, or among those of its kind where it wears anything or is packed.
  * @param {import('./state.js').GameState} state
  * @param {import('./style.js').DuckStyle} style
  * @param {import('../data/packages.js').Package | null} packedIn
  */
 function putUp(state, style, packedIn) {
   if (isPlain(style) && !packedIn) state.stockPlain += 1;
-  else state.stockStyled.push({ style: { ...style }, ...(packedIn && { packedIn: packedIn.id }) });
+  else putOnShelf(state.stockStyled, { style, packedIn: packedIn?.id });
 }
