@@ -8,7 +8,7 @@ import { materials } from '../data/materials.js';
 import { packages } from './packages.js';
 import { putOnShelf } from './shelf.js';
 import { addLog } from './log.js';
-import { shopOpen } from './derived.js';
+import { hasBegun, shopOpen } from './derived.js';
 
 export const SAVE_KEY = 'as-requested/save';
 /** Where a save that could not be read is kept, so a bug never costs anyone their progress. */
@@ -179,7 +179,8 @@ export function saveText(state, asOf) {
  * Reads the save. Fields added to the game since the save was written start at their defaults,
  * and so do entries added to a field that is a record, such as a new supply; fields the game
  * no longer has, and log lines whose message no longer exists, are dropped, and so is whatever
- * names a style option, material or package taken out of the catalogs (see forgetRemoved).
+ * names a style option, material or package taken out of the catalogs (see forgetRemoved). Log
+ * lines added since whose moment is long past are not written any more (see passOverMissed).
  * @param {SaveStorage} storage
  * @returns {{ state: import('./state.js').GameState | null, asOf: number | null, problem: string | null }}
  *   `state` is null when there is no save or it could not be read; `problem` is then why it
@@ -204,10 +205,24 @@ export function loadGame(storage) {
     }
     state.log = state.log.filter(entry => messages.some(message => message.id === entry.id));
     forgetRemoved(state);
+    passOverMissed(state);
     return { state, asOf: Number.isFinite(data.asOf) ? data.asOf : null, problem: null };
   } catch (error) {
     storage.setItem(UNREADABLE_KEY, raw);
     return { state: null, asOf: null, problem: error instanceof Error ? error.message : String(error) };
+  }
+}
+
+/**
+ * Counts every line whose condition already holds in the saved game as written. The game writes
+ * such a line the moment it holds, so one that is missing was added since the save, and a player
+ * far along would get all of those at once.
+ * @param {import('./state.js').GameState} state
+ */
+function passOverMissed(state) {
+  if (!hasBegun(state)) return; // the first lines of all are still to come
+  for (const { id, when } of messages) {
+    if (when?.(state) && !state.firedMessages.includes(id)) state.firedMessages.push(id);
   }
 }
 

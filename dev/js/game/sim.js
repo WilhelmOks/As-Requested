@@ -16,7 +16,7 @@ import { isPlain, plainStyle } from './style.js';
 import { steady, whileTimeRuns } from './steady.js';
 import { dressDuck, produceDuck } from './produce.js';
 import { takeFromShelf } from './shelf.js';
-import { addLog } from './log.js';
+import { addLog, logOnce } from './log.js';
 import { book } from './ledger.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
@@ -274,11 +274,8 @@ const waitingLines = steady(state => messages.flatMap(({ id, when }) => (when &&
 /** @param {GameState} state */
 function checkMessages(state) {
   const logged = [];
-  for (const message of waitingLines(state)) {
-    if (!message.when(state) || state.firedMessages.includes(message.id)) continue;
-    state.firedMessages.push(message.id);
-    addLog(state, message.id);
-    logged.push(message.id);
+  for (const { id, when } of waitingLines(state)) {
+    if (when(state) && logOnce(state, id)) logged.push(id);
   }
   return logged;
 }
