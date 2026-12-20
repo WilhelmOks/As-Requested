@@ -6,10 +6,11 @@ import { createState } from './game/state.js';
 import { advance } from './game/sim.js';
 import { hasBegun } from './game/derived.js';
 import { clearSave, loadGame, saveGame, UNREADABLE_KEY } from './game/save.js';
-import { addLog } from './game/log.js';
+import { addLog, noticeHour } from './game/log.js';
 import { logTimeAway, timeOwed, wentAway } from './game/away.js';
 import { pickLanguage, setLanguage, tr } from './lang.js';
 import { setDevMode } from './dev.js';
+import { newsWaits, noteNewsRead } from './news.js';
 import { storageFor } from './storage.js';
 import { createView } from './ui/view.js';
 import { toastChoiceFrom, toastStayFrom } from './ui/toasts.js';
@@ -26,6 +27,9 @@ const DEV_MODE_KEY = 'as-requested/dev-mode';
 
 /** Where the cards the player folded are kept; like the language, they outlive a reset. */
 const FOLDED_KEY = 'as-requested/folded';
+
+/** Where the parts of cards the player folded are kept; they outlive a reset too. */
+const FOLDED_PARTS_KEY = 'as-requested/folded-parts';
 
 /** Where the player's choice to keep one card open at a time is kept; it outlives a reset too. */
 const ONE_OPEN_KEY = 'as-requested/one-open';
@@ -47,8 +51,9 @@ useLanguage(pickLanguage([...(chosen ? [chosen] : []), ...(navigator.languages ?
 
 /** @type {import('./ui/folding.js').Folding} */
 let folding = {
-  folded: (storage?.getItem(FOLDED_KEY) ?? '').split(',').filter(Boolean),
+  folded: namesIn(storage?.getItem(FOLDED_KEY)),
   oneOpen: storage?.getItem(ONE_OPEN_KEY) === 'on',
+  foldedParts: namesIn(storage?.getItem(FOLDED_PARTS_KEY)),
 };
 
 let toastChoice = toastChoiceFrom(storage?.getItem(TOASTS_KEY));
@@ -60,6 +65,9 @@ let runsOffline = storage?.getItem(OFFLINE_KEY) !== 'off';
 const loaded = storage ? loadGame(storage) : { state: null, asOf: null, problem: null };
 const state = loaded.state ?? createState();
 const unreadable = loaded.problem ? addLog(state, 'save-unreadable', { reason: loaded.problem, key: UNREADABLE_KEY }) : null;
+
+/** Whether the player is still to be shown what is new in the game. */
+let newsWaiting = storage !== null && newsWaits(storage, loaded.state !== null);
 
 /** Game seconds that have passed and not been run yet; the ticks run them off. */
 let owed = 0;
@@ -124,9 +132,14 @@ function tick() {
     if (away) logTimeAway(state, away, stoodStill);
     away = null;
     stoodStill = false;
+    noticeHour(state, new Date());
   }
   view.update(report);
   view.catchingUp(owed);
+  if (newsWaiting && owed === 0) {
+    newsWaiting = false;
+    view.openNews();
+  }
   sinceSave += seconds;
   if (sinceSave >= tuning.autosaveSeconds) save();
 }
@@ -157,7 +170,7 @@ function save() {
 
 function openView() {
   const hooks = {
-    reset, chooseLanguage, chooseDevMode, chooseFolding, chooseToasts, chooseToastStay, chooseOffline, stopCatchingUp,
+    reset, chooseLanguage, chooseDevMode, chooseFolding, chooseToasts, chooseToastStay, chooseOffline, stopCatchingUp, newsRead,
   };
   const opened = createView(state, hooks, folding, toastChoice, toastStay, runsOffline);
   if (!storage) opened.saved(tr(text.storageRefused));
@@ -184,6 +197,12 @@ function chooseFolding(next) {
   folding = next;
   storage?.setItem(FOLDED_KEY, next.folded.join(','));
   storage?.setItem(ONE_OPEN_KEY, next.oneOpen ? 'on' : 'off');
+  storage?.setItem(FOLDED_PARTS_KEY, next.foldedParts.join(','));
+}
+
+/** The names in a list kept as text, none where nothing was kept. @param {string | null | undefined} kept */
+function namesIn(kept) {
+  return (kept ?? '').split(',').filter(Boolean);
 }
 
 /** @param {string} id */
@@ -203,6 +222,10 @@ function stopCatchingUp() {
   owed = 0;
   // Not run as far as that, the factory did not stop by itself.
   stoodStill = false;
+}
+
+function newsRead() {
+  if (storage) noteNewsRead(storage);
 }
 
 /** Takes effect the next time the game is opened, which is when time spent away is run. @param {boolean} on */

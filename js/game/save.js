@@ -5,15 +5,16 @@ import { isPlain, plainStyle } from './style.js';
 import { messages } from '../data/messages.js';
 import { styleKinds } from '../data/styles.js';
 import { materials } from '../data/materials.js';
-import { waitingCards } from './cards.js';
+import { packages } from './packages.js';
+import { putOnShelf } from './shelf.js';
 import { addLog } from './log.js';
-import { shopOpen } from './derived.js';
+import { hasBegun, shopOpen } from './derived.js';
 
 export const SAVE_KEY = 'as-requested/save';
 /** Where a save that could not be read is kept, so a bug never costs anyone their progress. */
 export const UNREADABLE_KEY = `${SAVE_KEY}/unreadable`;
 /** Raised when the saved shape changes in a way old saves cannot simply be read as; each older format gets an upgrade below. */
-export const SAVE_FORMAT = 6;
+export const SAVE_FORMAT = 9;
 
 /** How many coats one paint tin of format 1 put on ducks. */
 const COATS_PER_TIN = 5;
@@ -41,6 +42,12 @@ const CRAFTER = { id: 'crafter', money: 50, growth: 1.2 };
 /** The paint mixer of format 4. @type {RetiredMachine} */
 const MIXER = { id: 'mixer', money: 40, growth: 1.2 };
 
+/** The packages of format 6 that were bought one by one, in order, under the id of their set. */
+const BOUGHT_PACKAGES = {
+  'card-packages': ['window-box', 'display-case', 'glass-dome', 'vitrine'],
+  'cloth-packages': ['pouch', 'felt-bag', 'travel-bag', 'canopy-bed'],
+};
+
 /**
  * What brings a save of each older format to the next one, applied to its saved state before it
  * is read.
@@ -59,9 +66,10 @@ const upgrades = {
     }
     saved.materials = paints;
   },
-  // Format 2 had every card in sight from the start, so a game saved then has seen them all.
+  // Format 2 had every card there was then in sight from the start, so a game saved then has seen
+  // them all. A card that came later waits for its time there as in any other game.
   2: saved => {
-    saved.cardsShown = [...waitingCards];
+    saved.cardsShown = ['shop', 'till', 'supplies', 'research', 'requisitions'];
   },
   // Format 3 had crafting robots fill a storeroom with the hats and accessories the dressing robots
   // put on; these now craft them onto the duck. What was stored becomes the materials it takes, and
@@ -106,6 +114,25 @@ const upgrades = {
     const state = /** @type {import('./state.js').GameState} */ (saved);
     state.pricePercent = createState().pricePercent;
     if (shopOpen(state)) addLog(state, 'price-in-percent');
+  },
+  // Format 6 listed a set of packages among the purchases once for each one bought from it; research
+  // now finds them, and each is kept by its own id.
+  6: saved => {
+    const bought = /** @type {string[]} */ (saved.requisitions ?? []);
+    saved.packagesFound = Object.entries(BOUGHT_PACKAGES).flatMap(([set, ids]) => ids.slice(0, bought.filter(id => id === set).length));
+    saved.requisitions = bought.filter(id => !Object.hasOwn(BOUGHT_PACKAGES, id));
+  },
+  // Format 7 had a package chosen from each set, for the crafting robots alone, in a card of its own.
+  // One is now chosen at the workbench, so the first of them is.
+  7: saved => {
+    saved.benchPackage = Object.values(saved.packaging ?? {})[0] ?? null;
+    delete saved.packaging;
+    if (saved.cardsShown) saved.cardsShown = saved.cardsShown.filter((/** @type {string} */ card) => card !== 'packaging');
+  },
+  // Format 8 kept every styled or packed duck in the shop on its own. They are now counted by kind,
+  // and reading the save puts those of one kind together (see forgetRemoved).
+  8: saved => {
+    saved.stockStyled = (saved.stockStyled ?? []).map((/** @type {object} */ duck) => ({ ...duck, n: 1 }));
   },
 };
 
@@ -152,7 +179,8 @@ export function saveText(state, asOf) {
  * Reads the save. Fields added to the game since the save was written start at their defaults,
  * and so do entries added to a field that is a record, such as a new supply; fields the game
  * no longer has, and log lines whose message no longer exists, are dropped, and so is whatever
- * names a style option or material taken out of the catalogs (see forgetRemoved).
+ * names a style option, material or package taken out of the catalogs (see forgetRemoved). Log
+ * lines added since whose moment is long past are not written any more (see passOverMissed).
  * @param {SaveStorage} storage
  * @returns {{ state: import('./state.js').GameState | null, asOf: number | null, problem: string | null }}
  *   `state` is null when there is no save or it could not be read; `problem` is then why it
@@ -177,6 +205,7 @@ export function loadGame(storage) {
     }
     state.log = state.log.filter(entry => messages.some(message => message.id === entry.id));
     forgetRemoved(state);
+    passOverMissed(state);
     return { state, asOf: Number.isFinite(data.asOf) ? data.asOf : null, problem: null };
   } catch (error) {
     storage.setItem(UNREADABLE_KEY, raw);
@@ -185,32 +214,52 @@ export function loadGame(storage) {
 }
 
 /**
- * Forgets what the catalogs no longer have: style options taken out, and materials. A duck on the
- * shelf or the bench wearing such an option goes without it, and one left wearing nothing goes
- * back among the plain ducks; found patterns, stocks and log lines that name one are dropped.
+ * Counts every line whose condition already holds in the saved game as written. The game writes
+ * such a line the moment it holds, so one that is missing was added since the save, and a player
+ * far along would get all of those at once.
+ * @param {import('./state.js').GameState} state
+ */
+function passOverMissed(state) {
+  if (!hasBegun(state)) return; // the first lines of all are still to come
+  for (const { id, when } of messages) {
+    if (when?.(state) && !state.firedMessages.includes(id)) state.firedMessages.push(id);
+  }
+}
+
+/**
+ * Forgets what the catalogs no longer have: style options taken out, materials and packages. A duck
+ * on the shelf or the bench wearing such an option goes without it, and one in such a package goes
+ * unpacked; one left wearing nothing and unpacked goes back among the plain ducks, and kinds that
+ * have come to be the same are one; found patterns,
+ * choices, stocks and log lines that name one are dropped.
  * @param {import('./state.js').GameState} state
  */
 function forgetRemoved(state) {
   const options = new Set(styleKinds.flatMap(kind => kind.options.map(option => option.id)));
   const made = new Set(materials.map(material => material.id));
+  const packed = new Set(packages.map(pack => pack.id));
   /** @param {Record<string, number>} record @param {Set<string>} known */
   const keep = (record, known) => Object.fromEntries(Object.entries(record).filter(([id]) => known.has(id)));
   state.patterns = state.patterns.filter(id => options.has(id));
-  state.lastWorn = state.lastWorn.filter(id => options.has(id));
+  state.packagesFound = state.packagesFound.filter(id => packed.has(id));
+  state.lastWorn = state.lastWorn.filter(id => options.has(id) || packed.has(id));
   state.materials = keep(state.materials, made);
   state.madeAt = keep(state.madeAt, made);
   state.bench = withoutRemoved(state.bench);
-  const styled = [];
-  for (const duck of state.stockStyled) {
-    const style = withoutRemoved(duck.style);
-    if (isPlain(style)) state.stockPlain += 1;
-    else styled.push({ ...duck, style });
+  if (state.benchPackage !== null && !packed.has(state.benchPackage)) state.benchPackage = null;
+  /** @type {import('./state.js').ShelvedKind[]} */
+  const shelf = [];
+  for (const { style: worn, packedIn, n } of state.stockStyled) {
+    const style = withoutRemoved(worn);
+    const kept = packedIn !== undefined && packed.has(packedIn);
+    if (isPlain(style) && !kept) state.stockPlain += n;
+    else putOnShelf(shelf, { style, ...(kept && { packedIn }) }, n);
   }
-  state.stockStyled = styled;
-  // A log line names a style option by its `option`.
+  state.stockStyled = shelf;
+  // A log line names a style option by its `option`, and a package by its `pack`.
   state.log = state.log.filter(entry => {
-    const named = /** @type {{ option?: unknown } | undefined} */ (entry.params)?.option;
-    return typeof named !== 'string' || options.has(named);
+    const { option, pack } = /** @type {{ option?: string, pack?: string }} */ (entry.params ?? {});
+    return (option === undefined || options.has(option)) && (pack === undefined || packed.has(pack));
   });
 }
 

@@ -3,33 +3,22 @@ import assert from 'node:assert/strict';
 
 import { machines } from '../js/data/machines.js';
 import { requisitions } from '../js/data/requisitions.js';
-import { styleKinds } from '../js/data/styles.js';
+import { patterns } from '../js/data/styles.js';
 import { tuning } from '../js/data/tuning.js';
 import { shopOpen, stat } from '../js/game/derived.js';
 import { advance, tick } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
+import { withSameLuck } from './luck.js';
 
 /** A whole factory that has made nothing yet, so that the shop opens and lines are written while it runs. */
 function factory() {
   const state = createState();
   for (const machine of machines) state.owned[machine.id] = machine.output ? 6 : 2;
   state.requisitions = requisitions.flatMap(req => Array(req.stages?.length ?? 1).fill(req.id));
-  state.patterns = styleKinds.flatMap(kind => kind.options).filter(option => option.researchCost > 0).map(option => option.id);
+  state.patterns = patterns.map(option => option.id);
   state.pricePercent = 100;
   state.funds = 2000;
   return state;
-}
-
-/** Runs something with chance made repeatable, so that two games can meet the same luck. @template T @param {() => T} run */
-function withSameLuck(run) {
-  const chance = Math.random;
-  let seed = 1;
-  Math.random = () => (seed = seed * 48271 % 2147483647) / 2147483647;
-  try {
-    return run();
-  } finally {
-    Math.random = chance;
-  }
 }
 
 test('time run in one go comes to the very same game as when every step works everything out anew', () => {

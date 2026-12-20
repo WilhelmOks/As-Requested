@@ -8,14 +8,15 @@ import { VINYL } from '../data/supplies.js';
 import { buySupply, reorderNeeds, runMaterial } from './actions.js';
 import {
   demand, duckPrice, isStuck, machineMode, machineRate, nextMaterial, nothingLeftToUnlock, reorders, runYield,
-  shopOpen, supplyById, toWear, wearNeeds,
+  shopOpen, supplyById, toPackIn, toWear, wearNeeds,
 } from './derived.js';
 import { showCards } from './cards.js';
 import { notePlanExplained } from './plan.js';
 import { isPlain, plainStyle } from './style.js';
 import { steady, whileTimeRuns } from './steady.js';
 import { dressDuck, produceDuck } from './produce.js';
-import { addLog } from './log.js';
+import { takeFromShelf } from './shelf.js';
+import { addLog, logOnce } from './log.js';
 import { book } from './ledger.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
@@ -41,8 +42,9 @@ import { book } from './ledger.js';
 
 /**
  * What a machine can run short of: vinyl to mould, raw supplies to make materials from, plain ducks
- * to dress, or the raw supplies and materials to dress them in.
- * @typedef {'vinyl' | 'supplies' | 'ducks' | 'materials'} Shortage
+ * to dress, the raw supplies and materials to dress them in, or anything chosen at the workbench
+ * where it goes by that.
+ * @typedef {'vinyl' | 'supplies' | 'ducks' | 'materials' | 'choice'} Shortage
  */
 
 /**
@@ -132,7 +134,7 @@ const jobs = {
     }
     for (let done = 0; done < due; done++) {
       if (state.supplies[VINYL] < vinyl) return { done, short: 'vinyl' };
-      produceDuck(state, plainStyle(), false, vinyl);
+      produceDuck(state, plainStyle(), { vinyl });
     }
     return { done: due, short: null };
   },
@@ -147,10 +149,13 @@ const jobs = {
   dress(state, machine, due) {
     for (let done = 0; done < due; done++) {
       if (state.stockPlain === 0) return { done, short: 'ducks' };
-      const style = dressByMachine(state, machineMode(state, machine).id);
-      if (isPlain(style)) return { done, short: 'materials' };
+      const { id: mode } = machineMode(state, machine);
+      const { style, packedIn } = dressByMachine(state, mode);
+      if (isPlain(style) && !packedIn) {
+        return { done, short: mode === 'bench' && isPlain(state.bench) && state.benchPackage === null ? 'choice' : 'materials' };
+      }
       reorderNeeds(state, wearNeeds(style), 'a duck being dressed');
-      dressDuck(state, style);
+      dressDuck(state, style, packedIn);
     }
     return { done: due, short: null };
   },
@@ -182,11 +187,12 @@ function runsDue(state, machine, dt) {
 }
 
 /**
- * Picks the style a crafting robot gives its next duck: of each kind in the catalog's order what
- * toWear says, from the materials the kinds before it leave, and plain where it says nothing.
+ * Picks what a crafting robot makes of its next duck: of each kind in the catalog's order what
+ * toWear says, from the materials the kinds before it leave, and plain where it says nothing; and
+ * what toPackIn says, from the materials all that leaves.
  * @param {GameState} state
  * @param {string} mode  the id of the machine's mode
- * @returns {import('./style.js').DuckStyle}
+ * @returns {{ style: import('./style.js').DuckStyle, packedIn: import('../data/packages.js').Package | null }}
  */
 export function dressByMachine(state, mode) {
   /** @type {import('./style.js').DuckStyle} */
@@ -198,7 +204,7 @@ export function dressByMachine(state, mode) {
     style[kind.id] = pick.id;
     for (const [id, n] of Object.entries(pick.uses ?? {})) left[id] -= n;
   }
-  return style;
+  return { style, packedIn: toPackIn(state, mode, left) };
 }
 
 /**
@@ -237,18 +243,22 @@ function serveBuyers(state, dt) {
   state.buyerProgress -= buyers;
   if (buyers === 0) return { sold: 0, revenue: 0 };
 
-  // Styled ducks sit at the front of the shelf and go first; buyers who find nothing leave.
+  // Each buyer takes one of the styled ducks, and a plain one only where none of those is left, so
+  // that the crafting robots still find some to dress; buyers who find nothing leave.
   let styledRevenue = 0;
-  const styled = state.stockStyled.splice(0, buyers);
-  for (const duck of styled) styledRevenue += duckPrice(state, duck.style);
-  const plain = Math.min(buyers - styled.length, state.stockPlain);
+  let styled = 0;
+  for (; styled < buyers && state.stockStyled.length > 0; styled++) {
+    const duck = takeFromShelf(state.stockStyled);
+    styledRevenue += duckPrice(state, duck.style, duck.packedIn);
+  }
+  const plain = Math.min(buyers - styled, state.stockPlain);
   state.stockPlain -= plain;
   const plainRevenue = plain * duckPrice(state, plainStyle());
-  if (styled.length) book(state, 'sale', 'styled', styledRevenue);
+  if (styled) book(state, 'sale', 'styled', styledRevenue);
   if (plain) book(state, 'sale', 'plain', plainRevenue);
 
   const revenue = styledRevenue + plainRevenue;
-  const sold = styled.length + plain;
+  const sold = styled + plain;
   state.ducksSold += sold;
   state.funds += revenue;
   state.totalEarned += revenue;
@@ -264,11 +274,8 @@ const waitingLines = steady(state => messages.flatMap(({ id, when }) => (when &&
 /** @param {GameState} state */
 function checkMessages(state) {
   const logged = [];
-  for (const message of waitingLines(state)) {
-    if (!message.when(state) || state.firedMessages.includes(message.id)) continue;
-    state.firedMessages.push(message.id);
-    addLog(state, message.id);
-    logged.push(message.id);
+  for (const { id, when } of waitingLines(state)) {
+    if (when(state) && logOnce(state, id)) logged.push(id);
   }
   return logged;
 }

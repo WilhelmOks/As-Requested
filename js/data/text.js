@@ -54,6 +54,8 @@ export const text = {
 
   // Workbench
   benchTitle: { en: 'Workbench', de: 'Werkbank' },
+  previewTitle: { en: 'Preview', de: 'Vorschau' },
+  styleTitle: { en: 'Style', de: 'Style' },
   makeDuck: { en: 'Make duck', de: 'Ente herstellen' },
   sellsFor: {
     en: (/** @type {{ price: number }} */ { price }) => `sells for ${money(price)}`,
@@ -146,6 +148,7 @@ export const text = {
   waitsVinyl: { en: 'waiting for vinyl', de: 'wartet auf Vinyl' },
   waitsSupplies: { en: 'waiting for raw supplies', de: 'wartet auf Rohstoffe' },
   waitsDucks: { en: 'waiting for ducks', de: 'wartet auf Enten' },
+  waitsChoice: { en: 'nothing chosen at the workbench', de: 'an der Werkbank ist nichts ausgewählt' },
   waitsMaterials: { en: 'waiting for raw supplies or materials', de: 'wartet auf Rohstoffe oder Materialien' },
   makeGo: {
     en: (/** @type {{ n: number }} */ { n }) => `Make ${count(n)}`,
@@ -181,9 +184,9 @@ export const text = {
     en: (/** @type {{ each: number, unit: string }} */ { each, unit }) => `off (${decimal(each)} ${unit} each)`,
     de: (/** @type {{ each: number, unit: string }} */ { each, unit }) => `aus (je ${decimal(each)} ${unit})`,
   },
-  stageAgain: {
-    en: (/** @type {{ stage: string, times: number }} */ { stage, times }) => `${stage} (${count(times)})`,
-    de: (/** @type {{ stage: string, times: number }} */ { stage, times }) => `${stage} (${count(times)})`,
+  stageEndless: {
+    en: (/** @type {{ stage: string, times: number }} */ { stage, times }) => `${stage} (endless ${count(times)})`,
+    de: (/** @type {{ stage: string, times: number }} */ { stage, times }) => `${stage} (endlos ${count(times)})`,
   },
   perLevel: {
     en: (/** @type {{ effect: string }} */ { effect }) => `${effect} per level`,
@@ -196,6 +199,10 @@ export const text = {
       `${n === 1 ? 'einmal' : `${count(n)}-mal`} ${effect} · insgesamt ${total}`,
   },
 
+  // Packaging
+  packagingTitle: { en: 'Packaging', de: 'Verpackung' },
+  noPackage: { en: 'None', de: 'Keine' },
+
   // Research
   researchTitle: { en: 'Research', de: 'Forschung' },
   researchName: { en: 'New pattern', de: 'Neues Muster' },
@@ -206,6 +213,15 @@ export const text = {
   researchLeft: {
     en: (/** @type {{ n: number }} */ { n }) => `${count(n)} ${n === 1 ? 'pattern' : 'patterns'} left to find`,
     de: (/** @type {{ n: number }} */ { n }) => `Noch ${count(n)} Muster zu finden`,
+  },
+  packageName: { en: 'New package', de: 'Neue Verpackung' },
+  packageText: {
+    en: 'Studies what buyers would most like to unpack a duck from.',
+    de: 'Untersucht, woraus Käufer eine Ente am liebsten auspacken würden.',
+  },
+  packagesLeft: {
+    en: (/** @type {{ n: number }} */ { n }) => `${count(n)} ${n === 1 ? 'package' : 'packages'} left to find`,
+    de: (/** @type {{ n: number }} */ { n }) => `Noch ${count(n)} ${n === 1 ? 'Verpackung' : 'Verpackungen'} zu finden`,
   },
 
   // Requisitions and log

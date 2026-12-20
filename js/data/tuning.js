@@ -58,6 +58,10 @@ export const tuning = {
     metalworkYield: { base: 1, label: { en: 'metalworking yield', de: 'Metallausbeute' } },
     /** What buyers think a plain duck is worth; what it wears comes on top. Asked for that, they arrive at the `demand` rate. */
     fairPrice: { base: 1, label: { en: 'fair price', de: 'fairer Preis' } },
+    /** What a colour, hat or accessory adds to the price, as a multiple of its premium. */
+    styleWorth: { base: 1, label: { en: 'style value', de: 'Wert des Styles' } },
+    /** What a package adds to the price, as a multiple of its percentage. */
+    packageWorth: { base: 1, label: { en: 'packaging value', de: 'Wert der Verpackung' } },
     /** Cost of one batch of vinyl. */
     vinylBatchPrice: { base: 10, label: { en: 'vinyl price', de: 'Vinylpreis' } },
     /** Cost of one batch of each raw supply that paint is mixed and materials are made from. */

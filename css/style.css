@@ -343,22 +343,57 @@ button, label, input { touch-action: manipulation; }
 .card.is-folded > :not(.card-head) { display: none; }
 .card.is-folded .chevron { transform: rotate(-90deg); }
 
+/* A part of a card folds the same way, under a smaller heading, with a line above every one but the
+   first. */
+.part { margin-bottom: 10px; }
+.part ~ .part { border-top: 1px solid var(--line); }
+.part-head {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.part-head .fold { padding: 8px 0; }
+.part:first-of-type .fold { padding-top: 0; }
+.part.is-folded { margin-bottom: 0; }
+.part.is-folded > :not(.part-head) { display: none; }
+.part.is-folded .chevron { transform: rotate(-90deg); }
+
 /* ---------- Workbench ---------- */
 
 .bench-stage {
   height: 230px;
-  margin-bottom: 12px;
   border-radius: 14px;
   background: radial-gradient(ellipse 70% 80% at 50% 62%, #FFF3CF 0%, #FBF8F1 70%);
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
 }
+/* What they hold stands on the stage itself. */
+.bench-stage > span { display: contents; }
 
 .bench-stage .duck {
+  flex: none;
   height: 94%;
   width: auto;
   transform-origin: 50% 90%;
+}
+
+/* As on the shelf, what the duck is packed in stands at its side, on the same ground and half its
+   height, and smaller where the card is too narrow for both. */
+.bench-stage .package {
+  flex: 0 1 auto;
+  min-width: 0;
+  width: auto;
+  height: 47%;
+  object-fit: contain;
+  object-position: bottom;
+  align-self: flex-end;
+  margin: 0 0 2% -14px;
+  animation: pop-in .25s ease-out;
 }
 
 .duck.is-arriving { animation: arrive .38s cubic-bezier(.2, .9, .3, 1.2); }
@@ -374,7 +409,6 @@ button, label, input { touch-action: manipulation; }
   to { transform: none; }
 }
 
-.pickers { margin-bottom: 8px; }
 .picker[hidden] { display: none; }
 /* A line between two kinds, wherever the first of those on show is. */
 .picker:not([hidden]) ~ .picker { padding-top: 8px; border-top: 1px solid var(--line); }
@@ -437,6 +471,14 @@ button, label, input { touch-action: manipulation; }
 }
 
 .option-none svg { opacity: .5; }
+
+/* Every package is drawn square, as big as the place that shows it. */
+.package { display: block; width: 100%; height: 100%; }
+.package-option { flex-basis: 54px; }
+.no-package { fill: none; stroke: var(--ink); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.no-package .strike { stroke-width: 2.4; }
+
+/* ---------- Making a duck ---------- */
 
 .ship {
   width: 100%;
@@ -655,6 +697,8 @@ button, label, input { touch-action: manipulation; }
 .shelf-gap { flex: none; }
 
 .shelf-slot .duck { display: block; width: 40px; height: 44px; }
+/* What a duck is packed in stands at its side. */
+.shelf-slot .package { width: 22px; height: 22px; margin-left: -3px; }
 
 .shelf-count {
   padding-bottom: 3px;
@@ -1241,9 +1285,24 @@ button, label, input { touch-action: manipulation; }
   margin-top: 18px;
 }
 
+/* ---------- Notice of what is new ---------- */
+
+/* The notice itself takes the focus, so that it opens at its top where it is longer than the screen. */
+.news:focus-visible { outline: none; }
+
+/* Its room is there before the picture has loaded. */
+.news-picture {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2;
+  background: var(--masthead);
+}
+
+.news-title { margin: 12px 0 10px; font-size: 20px; }
+
 /* ---------- Report, once nothing is left to unlock ---------- */
 
-.report p { margin: 0 0 12px; line-height: 1.5; }
+.report p, .news p { margin: 0 0 12px; line-height: 1.5; }
 
 .report-stats {
   display: grid;
@@ -1254,7 +1313,7 @@ button, label, input { touch-action: manipulation; }
 .report-stats dt { color: var(--muted); }
 .report-stats dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
 
-.report-go, .feedback-send {
+.report-go, .news-go, .feedback-send {
   width: 100%;
   padding: 12px 22px;
   border: 0;
@@ -1265,7 +1324,7 @@ button, label, input { touch-action: manipulation; }
   font-weight: 800;
   cursor: pointer;
 }
-.report-go:hover, .feedback-send:hover { filter: brightness(1.08); }
+.report-go:hover, .news-go:hover, .feedback-send:hover { filter: brightness(1.08); }
 
 /* ---------- Settings ---------- */
 
@@ -1453,7 +1512,7 @@ button, label, input { touch-action: manipulation; }
     font-size: 13px;
   }
   /* Low enough that the button beneath the duck is in sight without scrolling. */
-  .bench-stage { height: 140px; }
+  .bench-stage { height: 120px; }
   /* Under the brand, below the settings button, the count runs out to the button's right edge. */
   .tally {
     align-self: flex-end;

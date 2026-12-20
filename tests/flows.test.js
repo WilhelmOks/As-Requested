@@ -5,12 +5,14 @@ import { supplies, VINYL } from '../js/data/supplies.js';
 import { materials } from '../js/data/materials.js';
 import { machines } from '../js/data/machines.js';
 import { requisitions } from '../js/data/requisitions.js';
-import { styleKinds } from '../js/data/styles.js';
+import { patterns, styleKinds } from '../js/data/styles.js';
+import { optionNeeds } from '../js/game/derived.js';
+import { packages } from '../js/game/packages.js';
 import { createState } from '../js/game/state.js';
 import { advance } from '../js/game/sim.js';
 import { takeBooked } from '../js/game/ledger.js';
 import {
-  buyMachine, buyMaterial, buyRequisition, buySupply, pickStyle, research, sellMachine, shipDuck, switchReorder,
+  buyMachine, buyMaterial, buyRequisition, buySupply, pickStyle, researchPattern, sellMachine, shipDuck, switchReorder,
 } from '../js/game/actions.js';
 import { accountPlace, flowRows, netOf, shownInFlow } from '../js/ui/flows.js';
 import { cardTitles, pageMarkup } from '../js/ui/page.js';
@@ -26,15 +28,14 @@ test('every bit of money the funds gain or lose is booked against an account', (
 
   buySupply(state, VINYL);
   for (let i = 0; i < 3; i++) shipDuck(state);
-  // A styled duck too: the first pattern found, painted on from the raw supplies it needs.
-  research(state);
-  const [pattern] = state.patterns;
-  const kind = styleKinds.find(k => k.options.some(o => o.id === pattern));
-  const paint = kind?.options.find(o => o.id === pattern)?.paint;
-  assert.ok(kind && paint, 'the first pattern found is no colour, so no styled duck is sold here');
-  for (const id of Object.keys(paint)) assert.ok(buySupply(state, id));
+  // A styled duck too: whichever pattern is found first, and what a duck takes to wear it.
+  researchPattern(state);
+  const pattern = patterns.find(option => option.id === state.patterns[0]);
+  const kind = styleKinds.find(k => pattern && k.options.includes(pattern));
+  assert.ok(pattern && kind, 'nothing was found, so no styled duck is sold here');
+  for (const need of optionNeeds(pattern)) assert.ok(need.supply ? buySupply(state, need.supply.id) : buyMaterial(state, need.material.id));
   assert.ok(buyMaterial(state, materials[0].id));
-  assert.ok(pickStyle(state, kind.id, pattern));
+  assert.ok(pickStyle(state, kind.id, pattern.id));
   shipDuck(state);
   buyMachine(state, 'press');
   buyMachine(state, 'press');
@@ -76,7 +77,8 @@ test('every account has a place on a card of the page', () => {
     ...materials.map(m => ({ kind: /** @type {const} */ ('material'), id: m.id })),
     ...machines.map(m => ({ kind: /** @type {const} */ ('machine'), id: m.id })),
     ...machines.filter(m => m.output).map(m => ({ kind: /** @type {const} */ ('resale'), id: m.id })),
-    ...styleKinds.flatMap(k => k.options).filter(o => o.researchCost).map(o => ({ kind: /** @type {const} */ ('pattern'), id: o.id })),
+    ...patterns.map(o => ({ kind: /** @type {const} */ ('pattern'), id: o.id })),
+    ...packages.map(p => ({ kind: /** @type {const} */ ('package'), id: p.id })),
     ...requisitions.map(r => ({ kind: /** @type {const} */ ('requisition'), id: r.id })),
   ];
   for (const account of accounts) {
@@ -97,6 +99,12 @@ test('a side on one card lists its accounts right under it, and sums them, incom
     ['side', 0, 4], ['account', 1, 1], ['account', 1, 3],
     ['side', 0, -3], ['account', 1, -2], ['account', 1, -1],
   ]);
+});
+
+test('raw supplies are broken down in the order their card lists them, whichever was bought first', () => {
+  const bought = [...supplies].reverse().map((supply, i) => ({ account: { kind: /** @type {const} */ ('supply'), id: supply.id }, rate: -1 - i }));
+  const listed = flowRows(bought).filter(row => row.level === 'account').map(row => row.label);
+  assert.deepEqual(listed, supplies.map(supply => accountPlace({ kind: 'supply', id: supply.id }).name));
 });
 
 test('what only the player buys or sells stays out of the breakdown and its sums', () => {

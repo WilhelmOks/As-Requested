@@ -3,14 +3,16 @@ import assert from 'node:assert/strict';
 
 import { languages } from '../js/data/languages.js';
 import { styleKinds } from '../js/data/styles.js';
+import { packageSets } from '../js/data/packages.js';
 import { machines } from '../js/data/machines.js';
 import { requisitions } from '../js/data/requisitions.js';
 import { supplies } from '../js/data/supplies.js';
 import { messages } from '../js/data/messages.js';
+import { news } from '../js/data/news.js';
 import { tuning } from '../js/data/tuning.js';
 import { text } from '../js/data/text.js';
 import { pickLanguage, setLanguage, tr } from '../js/lang.js';
-import { change, count, fullCount, money, priceTag, signedRate, wholeMoney } from '../js/format.js';
+import { change, count, fullCount, money, priceTag, roughMoney, signedRate, wholeMoney } from '../js/format.js';
 import { pageMarkup } from '../js/ui/page.js';
 
 const ids = languages.map(lang => lang.id);
@@ -27,16 +29,17 @@ function localizedIn(value, path, found = []) {
   return found;
 }
 
-const catalogs = { styleKinds, machines, requisitions, supplies, messages, tuning, text };
+const catalogs = { styleKinds, packageSets, machines, requisitions, supplies, messages, news, tuning, text };
 const everyText = Object.entries(catalogs).flatMap(([name, catalog]) => localizedIn(catalog, name));
 
 /**
  * Parameters for any text: every value asked for is a number, which every builder can format,
- * except an `option`, which names a style option by its id, a `machine`, which names one with
- * stages by its id, and a `name`, which is text.
+ * except an `option`, which names a style option by its id, a `pack`, which names a package research
+ * finds, a `machine`, which names one with stages, and a `name`, which is text.
  */
 const named = {
   option: styleKinds[0].options[0].id,
+  pack: packageSets[0].packages[1].id,
   machine: machines.find(machine => machine.stages)?.id,
   name: 'Name',
 };
@@ -89,6 +92,7 @@ test('numbers and log lines follow the language', () => {
     assert.equal(money(12), '$12.00');
     assert.equal(wholeMoney(11.49), '$11');
     assert.equal(wholeMoney(11.5), '$12');
+    assert.deepEqual([0.5, 0.99, 1, 12.4, 12.5].map(roughMoney), ['$0.50', '$0.99', '$1', '$12', '$13'], 'cents only below a dollar');
     assert.deepEqual([8, 7.5, 7.999].map(priceTag), ['$8', '$7.50', '$8.00'], 'a price is never rounded to look whole');
     assert.deepEqual([1.2, 0.5, 2, 2.5, 155.57].map(change), ['+20%', '-50%', '+100%', '+150%', '+15,457%']);
     assert.deepEqual([2.6, -2.6, 1, 0.4, -0.4, 0.999, 0.004].map(signedRate),

@@ -4,11 +4,12 @@
 
 import { fullyBought, requisitions } from '../data/requisitions.js';
 import { OFF } from '../data/machines.js';
+import { packageSetById } from './packages.js';
 import { kindById, optionById, isPlain } from './style.js';
 import {
-  batchPrice, batchesShort, canHaveSupplies, duckNeeds, handBatch, hasFor, hasWorkshop, isKnown, isPrice, level, machineById,
-  machineCost, materialBatchPrice, requisitionCost, materialById, onHand, openModes,
-  resaleValue, runYield, shipBlocker, steppedPrice, supplyById, unfoundPatterns,
+  batchPrice, batchesShort, benchNeeds, benchPackage, canHaveSupplies, handBatch, hasFor, hasWorkshop, isKnown, isPrice, level, machineById,
+  machineCost, materialBatchPrice, nextPackages, nextPatterns, requisitionCost, materialById, onHand, openModes, packageCost,
+  packagesHad, patternCost, resaleValue, runYield, shipBlocker, steppedPrice, supplyById,
 } from './derived.js';
 import { addLog } from './log.js';
 import { book } from './ledger.js';
@@ -60,16 +61,37 @@ export function pickStyle(state, kindId, optionId) {
 }
 
 /**
- * Pays for research, which finds the next pattern there is to find. Which one it will be is not
- * shown until it is found.
+ * Pays for research, which finds one of the patterns it can find next, drawn at random. Which one
+ * it is shows only once it is found.
  * @param {GameState} state @param {boolean} [free]  pay nothing
  */
-export function research(state, free = false) {
-  const next = unfoundPatterns(state)[0];
-  if (!next || !pay(state, next.researchCost, free, 'pattern', next.id)) return false;
-  state.patterns.push(next.id);
-  addLog(state, 'pattern-found', { option: next.id });
+export function researchPattern(state, free = false) {
+  const cost = patternCost(state);
+  if (cost === null) return false;
+  const { id } = drawn(nextPatterns(state));
+  if (!pay(state, cost, free, 'pattern', id)) return false;
+  state.patterns.push(id);
+  addLog(state, 'pattern-found', { option: id });
   return true;
+}
+
+/**
+ * Pays for research, which finds one of the packages it can find next, as it does with patterns.
+ * @param {GameState} state @param {boolean} [free]  pay nothing
+ */
+export function researchPackage(state, free = false) {
+  const cost = packageCost(state);
+  if (cost === null) return false;
+  const { id } = drawn(nextPackages(state));
+  if (!pay(state, cost, free, 'package', id)) return false;
+  state.packagesFound.push(id);
+  addLog(state, 'package-found', { pack: id });
+  return true;
+}
+
+/** One of some things, each as likely as the others. @template T @param {T[]} things */
+function drawn(things) {
+  return things[Math.floor(Math.random() * things.length)];
 }
 
 /**
@@ -146,7 +168,8 @@ export function reorderNeeds(state, needs, what) {
 
 /**
  * Finishes the bench duck from its vinyl, the raw supplies its paint is mixed from and the materials
- * for what else it wears, and puts it up for sale; the next one on the bench is styled the same way.
+ * for what else it wears and for its package, and puts it up for sale; the next one on the bench is
+ * chosen the same way.
  * The materials there are too few of are made first, where they can be, and missing raw supplies the
  * standing order buys, as it does for the machines.
  * @param {GameState} state @param {boolean} [free]  buy and make nothing, and use nothing up
@@ -154,7 +177,7 @@ export function reorderNeeds(state, needs, what) {
 export function shipDuck(state, free = false) {
   if (!free) {
     if (shipBlocker(state)) return false;
-    const needs = duckNeeds(state.bench);
+    const needs = benchNeeds(state);
     for (const need of needs) {
       if ('supply' in need) continue;
       for (let batch = batchesShort(state, need.material, need.n); batch > 0; batch--) {
@@ -164,7 +187,7 @@ export function shipDuck(state, free = false) {
     // Only now, since making the materials may have used up what the paint is mixed from.
     reorderNeeds(state, needs, 'the bench duck');
   }
-  produceDuck(state, state.bench, free);
+  produceDuck(state, state.bench, { packedIn: benchPackage(state), free });
   if (!isPlain(state.bench)) state.styledMade += 1;
   return true;
 }
@@ -257,6 +280,23 @@ export function switchReorder(state, supplyId, on) {
   const supply = supplyById(supplyId);
   state.reorderOff = state.reorderOff.filter(id => id !== supply.id);
   if (!on) state.reorderOff.push(supply.id);
+  return true;
+}
+
+/**
+ * Chooses a package of a set for the bench duck, or with `null` none of it. A duck goes into one
+ * package, so one chosen takes the place of any other, from another set too.
+ * @param {GameState} state @param {string} setId @param {string | null} packageId
+ */
+export function choosePackage(state, setId, packageId) {
+  const set = packageSetById(setId);
+  if (packageId === null) {
+    if (set.packages.some(p => p.id === state.benchPackage)) state.benchPackage = null;
+    return true;
+  }
+  if (!set.packages.some(p => p.id === packageId)) throw new Error(`The set "${set.id}" has no package "${packageId}".`);
+  if (!packagesHad(state, set).some(p => p.id === packageId)) return false;
+  state.benchPackage = packageId;
   return true;
 }
 

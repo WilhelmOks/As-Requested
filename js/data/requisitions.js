@@ -2,9 +2,15 @@
 // switches on a behaviour (`flag`). `card` is where it is offered: with research what changes how
 // ducks and materials are made or sold (patterns, methods, what sells), with the upgrades
 // (`requisitions`) what is bought (equipment, contracts, services).
+//
+// Within a card, what improves something stands where that stands in the game: the shop first, then
+// raw supplies, materials and machines, each in their own order. These come to an end, so they stand
+// above what never does, the machines offered there with stages of their own (see machines.js).
 
-import { duckColour, sparkle } from './icon-parts.js';
+import { duckColour, duckShape, sparkle } from './icon-parts.js';
 import { machines } from './machines.js';
+import { packageSets } from './packages.js';
+import { patterns } from './styles.js';
 import { VINYL } from './supplies.js';
 
 /**
@@ -183,19 +189,33 @@ export const requisitions = [
     ],
   },
   {
-    id: 'workshop',
-    name: { en: 'In-house workshop', de: 'Eigene Werkstatt' },
-    icon: `<path d="M9 10 V7.5 Q9 6.3 10.2 6.3 H13.8 Q15 6.3 15 7.5 V10" stroke-width="1.8"/>
-      <rect x="3" y="10" width="18" height="10" rx="1.5" fill="#E8574F"/><path d="M3 13.5 H21"/>
-      <rect x="10.5" y="12.2" width="3" height="2.8" rx=".5" fill="#F2C14E"/>`,
+    id: 'collector-value',
+    name: { en: 'Collector’s value', de: 'Sammlerwert' },
+    icon: `<rect x="4.5" y="13.6" width="15" height="2.6" rx=".6" fill="#F2C14E"/><path d="M6.5 16.2 H17.5 V21.5 H6.5 Z" fill="#F7DA85"/>
+      ${duckShape(11.3, 10.6, 1.25)}${sparkle(4.6, 4.6)}`,
     text: {
-      en: 'Materials can be made here from raw supplies, for less than buying them.',
-      de: 'Materialien lassen sich hier aus Rohstoffen herstellen, günstiger als gekauft.',
+      en: 'Styled ducks become collector’s items: every colour, hat and accessory adds more to the price.',
+      de: 'Gestylte Enten werden zu Sammlerstücken: Jede Farbe, jeder Hut und jedes Accessoire bringt mehr ein.',
     },
-    cost: 80,
-    card: 'requisitions',
-    reveal: s => s.styledMade >= 15,
-    flag: 'crafting',
+    cost: 25000000,
+    card: 'research',
+    reveal: s => s.patterns.length >= patterns.length,
+    effects: [{ stat: 'styleWorth', mul: 2 }],
+  },
+  {
+    id: 'unboxing',
+    name: { en: 'Unboxing', de: 'Unboxing' },
+    icon: `<path d="M4 13 H20 V21.5 H4 Z" fill="#DDB47C"/>
+      <path d="M4 13 L1.5 9.8 H9 L12 13 Z M20 13 L22.5 9.8 H15 L12 13 Z" fill="#F0CB98"/>
+      <rect x="7.5" y="1.8" width="9" height="6.4" rx="1.6" fill="#E8574F"/><path d="M11 3.5 V6.5 L13.6 5 Z" fill="#FFFFFF" stroke="none"/>`,
+    text: {
+      en: 'Unpacking becomes an event: every package raises the price by more.',
+      de: 'Das Auspacken wird zum Erlebnis: Jede Verpackung erhöht den Preis stärker.',
+    },
+    cost: 64000000,
+    card: 'research',
+    reveal: s => s.packagesFound.length >= packageSets.flatMap(({ packages: [, ...found] }) => found).length,
+    effects: [{ stat: 'packageWorth', mul: 2 }],
   },
   {
     id: 'supplier',
@@ -282,6 +302,21 @@ export const requisitions = [
     flag: 'autoSupplies',
   },
   {
+    id: 'workshop',
+    name: { en: 'In-house workshop', de: 'Eigene Werkstatt' },
+    icon: `<path d="M9 10 V7.5 Q9 6.3 10.2 6.3 H13.8 Q15 6.3 15 7.5 V10" stroke-width="1.8"/>
+      <rect x="3" y="10" width="18" height="10" rx="1.5" fill="#E8574F"/><path d="M3 13.5 H21"/>
+      <rect x="10.5" y="12.2" width="3" height="2.8" rx=".5" fill="#F2C14E"/>`,
+    text: {
+      en: 'Materials can be made here from raw supplies, for less than buying them.',
+      de: 'Materialien lassen sich hier aus Rohstoffen herstellen, günstiger als gekauft.',
+    },
+    cost: 80,
+    card: 'requisitions',
+    reveal: s => s.styledMade >= 15,
+    flag: 'crafting',
+  },
+  {
     id: 'market-research',
     name: { en: 'Market research', de: 'Marktforschung' },
     icon: `<path d="M2.5 20.5 H13"/>
@@ -296,5 +331,20 @@ export const requisitions = [
     card: 'research',
     reveal: s => (s.owned.stylist ?? 0) >= 1,
     flag: 'bestStyle',
+  },
+  {
+    id: 'packaging',
+    name: { en: 'Packaging department', de: 'Verpackungsabteilung' },
+    icon: `<path d="M3 8 L12 3.5 L21 8 L12 12.5 Z" fill="#F0CB98"/><path d="M3 8 L12 12.5 V21.5 L3 17 Z" fill="#DDB47C"/>
+      <path d="M21 8 L12 12.5 V21.5 L21 17 Z" fill="#C39558"/>
+      <path d="M7.5 5.8 L16.5 10.2 V14 L13.9 15.3 V11.5 L5 7 Z" fill="#E8574F" stroke-width="1"/>`,
+    text: {
+      en: 'Ducks can be packed, at the workbench and by the crafting robots. A package adds a share of the whole duck’s price.',
+      de: 'Enten lassen sich verpacken, an der Werkbank und von den Bastelrobotern. Eine Verpackung erhöht den Preis der ganzen Ente.',
+    },
+    cost: 75000,
+    card: 'requisitions',
+    reveal: s => s.patterns.length >= patterns.length / 2,
+    flag: 'packaging',
   },
 ];

@@ -23,6 +23,9 @@ No rule beyond that balances them.
 - Materials are made automatically by one machine per material family, the families coarse:
   related materials share a machine. **Lost:** one generic machine that makes every material,
   and a finer split with more machines.
+- Whatever belongs to a family is sorted by family, in the order of those machines, wherever the game
+  lists it; that is its general sorting rule, for anything new as well. In research and among the
+  upgrades, what never ends stands below all that does.
 - A material machine makes, within its family, the scarcest material a found extra needs.
   **Lost:** a choice per machine; switches for every family.
 - Every machine is bought with money at a rising price. **Lost:** building machines from parts.
@@ -36,11 +39,13 @@ No rule beyond that balances them.
 - To balance, change what the raw supplies cost in money. **Lost:** changing what a material or an
   extra takes for the sake of balance.
 - Raw supplies are reordered by a standing order. **Lost:** buying them only by hand.
+- A buyer takes any kind of styled or packed duck in the shop, each kind as likely as another however
+  many there are of it; a plain one only where none of those is left, so that the dressing machines
+  still find ducks. **Lost:** each single duck as likely as another, where a few among many are never
+  sold; oldest first; newest first; dearest first, be it always, as a research or as a setting.
 - Making or shipping by hand fills its own gaps as the chain would: missing raw supplies are
   reordered, and shipping first makes the materials it is short of; its button is greyed
   out only when that cannot be done. **Lost:** greying a button out only once it has stayed unable a moment.
-- An idea of the user's that waits for later, not to be built unasked: packaging for the ducks, so
-  that the materials the most lucrative extras leave unused are still used up.
 
 Do not propose the lost alternatives again. How a dressing machine picks its extras:
-[[dressing-picks-on-hand]].
+[[dressing-picks-on-hand]]. What the ducks are packed in: [[packaging]].

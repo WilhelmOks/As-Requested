@@ -133,6 +133,7 @@ export const machines = [
     output: { stat: 'stylingRate', job: 'dress' },
     modes: [
       { id: 'turns', name: { en: 'In turn', de: 'Abwechselnd' } },
+      { id: 'bench', name: { en: 'As at the workbench', de: 'Wie an der Werkbank' } },
       { id: 'best', name: { en: 'Most lucrative', de: 'Lukrativst' }, flag: 'bestStyle' },
     ],
   },
@@ -173,72 +174,6 @@ export const machines = [
     card: 'machines',
     reveal: s => s.requisitions.includes('workshop'),
     output: { stat: 'metalworkRate', job: 'make', family: 'metal', yieldStat: 'metalworkYield' },
-  },
-  {
-    id: 'curing',
-    name: { en: 'Faster presses', de: 'Schnellere Pressen' },
-    icon: `<path d="M2.5 11 H5 M2 14 H4.5 M2.5 17 H5" stroke-width="1.3"/>
-      <rect x="11.5" y="2.5" width="3" height="2.5" rx=".6" fill="#AEB4BD"/><path d="M13 5 V6.5 M18.6 7.6 L19.8 6.4"/>
-      <circle cx="13" cy="14" r="7.3" fill="#FFFFFF"/><path d="M13 14 L15.8 10.8"/><circle cx="13" cy="14" r=".9" fill="#E8574F" stroke="none"/>`,
-    cost: { money: 140, growth: 3.1 },
-    card: 'requisitions',
-    reveal: s => (s.owned.press ?? 0) >= 2,
-    effect: { stat: 'pressRate', mul: 1.3 },
-    stages: [
-      {
-        name: { en: 'Faster curing', de: 'Schnellere Aushärtung' },
-        log: {
-          en: 'The vinyl now sets faster. Before, it simply had too much time to think.',
-          de: 'Das Vinyl härtet jetzt schneller aus. Vorher hatte es einfach zu viel Zeit zum Nachdenken.',
-        },
-      },
-      {
-        name: { en: 'Higher pressure', de: 'Höherer Pressdruck' },
-        log: {
-          en: 'Press pressure raised. The presses groan. I have classed the groaning as normal operating noise.',
-          de: 'Pressdruck erhöht. Die Pressen ächzen. Ich habe das Ächzen als Betriebsgeräusch eingestuft.',
-        },
-      },
-      {
-        name: { en: 'No cooling breaks', de: 'Keine Kühlpausen' },
-        log: {
-          en: 'Cooling breaks cut. The ducks now leave the mould warm, like fresh bread. Not edible, though.',
-          de: 'Kühlpausen gestrichen. Die Enten kommen jetzt warm aus der Form, wie frisches Brot. Nur nicht essbar.',
-        },
-      },
-      {
-        name: { en: 'Maintenance while running', de: 'Wartung im Betrieb' },
-        log: {
-          en: 'Maintenance is now done by remote diagnosis, with the presses running. The diagnosis is always: running.',
-          de: 'Gewartet wird jetzt per Ferndiagnose, bei laufender Presse. Die Diagnose lautet immer: läuft.',
-        },
-      },
-      {
-        name: { en: 'No downtime', de: 'Kein Stillstand' },
-        log: {
-          en: 'The presses never stand still any more. Standing still was classed as a fault and fixed.',
-          de: 'Die Pressen stehen nie mehr still. Stillstand wurde als Fehler eingestuft und behoben.',
-        },
-      },
-      {
-        name: { en: 'Emergency stop bypassed', de: 'Not-Aus überbrückt' },
-        log: {
-          en: 'The emergency stops are bypassed. They kept stopping things.',
-          de: 'Die Not-Aus-Schalter sind überbrückt. Sie haben ständig alles angehalten.',
-        },
-      },
-      {
-        name: { en: 'Beyond the rating', de: 'Über Herstellerangabe' },
-        log: {
-          en: 'The presses now run above the manufacturer\'s rating. The manufacturer was informed and has adjusted the rating.',
-          de: 'Die Pressen laufen jetzt über der Herstellerangabe. Der Hersteller wurde informiert und hat seine Angabe angepasst.',
-        },
-      },
-    ],
-    stageAgainLog: {
-      en: 'Presses sped up again. Physics has lodged another objection. It has been filed with the others.',
-      de: 'Pressen nochmals beschleunigt. Die Physik hat erneut Einspruch eingelegt. Er wurde zu den anderen gelegt.',
-    },
   },
   {
     id: 'marketing',
@@ -353,6 +288,72 @@ export const machines = [
     stageAgainLog: {
       en: 'Compulsory viewing extended. Sleep was only an ad break anyway.',
       de: 'Pflichtprogramm verlängert. Schlaf war ohnehin nur eine Werbepause.',
+    },
+  },
+  {
+    id: 'curing',
+    name: { en: 'Faster presses', de: 'Schnellere Pressen' },
+    icon: `<path d="M2.5 11 H5 M2 14 H4.5 M2.5 17 H5" stroke-width="1.3"/>
+      <rect x="11.5" y="2.5" width="3" height="2.5" rx=".6" fill="#AEB4BD"/><path d="M13 5 V6.5 M18.6 7.6 L19.8 6.4"/>
+      <circle cx="13" cy="14" r="7.3" fill="#FFFFFF"/><path d="M13 14 L15.8 10.8"/><circle cx="13" cy="14" r=".9" fill="#E8574F" stroke="none"/>`,
+    cost: { money: 140, growth: 3.1 },
+    card: 'requisitions',
+    reveal: s => (s.owned.press ?? 0) >= 2,
+    effect: { stat: 'pressRate', mul: 1.3 },
+    stages: [
+      {
+        name: { en: 'Faster curing', de: 'Schnellere Aushärtung' },
+        log: {
+          en: 'The vinyl now sets faster. Before, it simply had too much time to think.',
+          de: 'Das Vinyl härtet jetzt schneller aus. Vorher hatte es einfach zu viel Zeit zum Nachdenken.',
+        },
+      },
+      {
+        name: { en: 'Higher pressure', de: 'Höherer Pressdruck' },
+        log: {
+          en: 'Press pressure raised. The presses groan. I have classed the groaning as normal operating noise.',
+          de: 'Pressdruck erhöht. Die Pressen ächzen. Ich habe das Ächzen als Betriebsgeräusch eingestuft.',
+        },
+      },
+      {
+        name: { en: 'No cooling breaks', de: 'Keine Kühlpausen' },
+        log: {
+          en: 'Cooling breaks cut. The ducks now leave the mould warm, like fresh bread. Not edible, though.',
+          de: 'Kühlpausen gestrichen. Die Enten kommen jetzt warm aus der Form, wie frisches Brot. Nur nicht essbar.',
+        },
+      },
+      {
+        name: { en: 'Maintenance while running', de: 'Wartung im Betrieb' },
+        log: {
+          en: 'Maintenance is now done by remote diagnosis, with the presses running. The diagnosis is always: running.',
+          de: 'Gewartet wird jetzt per Ferndiagnose, bei laufender Presse. Die Diagnose lautet immer: läuft.',
+        },
+      },
+      {
+        name: { en: 'No downtime', de: 'Kein Stillstand' },
+        log: {
+          en: 'The presses never stand still any more. Standing still was classed as a fault and fixed.',
+          de: 'Die Pressen stehen nie mehr still. Stillstand wurde als Fehler eingestuft und behoben.',
+        },
+      },
+      {
+        name: { en: 'Emergency stop bypassed', de: 'Not-Aus überbrückt' },
+        log: {
+          en: 'The emergency stops are bypassed. They kept stopping things.',
+          de: 'Die Not-Aus-Schalter sind überbrückt. Sie haben ständig alles angehalten.',
+        },
+      },
+      {
+        name: { en: 'Beyond the rating', de: 'Über Herstellerangabe' },
+        log: {
+          en: 'The presses now run above the manufacturer\'s rating. The manufacturer was informed and has adjusted the rating.',
+          de: 'Die Pressen laufen jetzt über der Herstellerangabe. Der Hersteller wurde informiert und hat seine Angabe angepasst.',
+        },
+      },
+    ],
+    stageAgainLog: {
+      en: 'Presses sped up again. Physics has lodged another objection. It has been filed with the others.',
+      de: 'Pressen nochmals beschleunigt. Die Physik hat erneut Einspruch eingelegt. Er wurde zu den anderen gelegt.',
     },
   },
   {
