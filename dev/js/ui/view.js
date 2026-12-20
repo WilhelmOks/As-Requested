@@ -26,7 +26,7 @@ import { packageById, packages } from '../game/packages.js';
 import { kindById, optionById, optionsOf, plainStyle } from '../game/style.js';
 import { waitingCards } from '../game/cards.js';
 import { nextStep } from '../game/plan.js';
-import { change, clock, count, fullCount, list, money, percent, priceTag, rateSign, signedRate, wholeMoney } from '../format.js';
+import { change, clock, count, fullCount, list, percent, priceTag, rateSign, roughMoney, signedRate, wholeMoney } from '../format.js';
 import { tr } from '../lang.js';
 import { DEV_PASSPHRASE, devMode, devModeSwitchShown, findDevMode } from '../dev.js';
 import { duckSvg } from './duck-art.js';
@@ -970,10 +970,10 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     for (const slot of standing) slot.style.transition = slot.style.transform = '';
   }
 
-  /** What a duck wears, what it is packed in and what it sells for. @param {import('../game/state.js').ShelvedDuck} duck */
+  /** What a duck wears, what it is packed in and about what it sells for. @param {import('../game/state.js').ShelvedDuck} duck */
   function lookLine({ style, packedIn }) {
     const things = [...optionsOf(style), ...(packedIn ? [packageById(packedIn)] : [])];
-    return `${things.map(thing => tr(thing.name)).join(', ')} · ${money(duckPrice(state, style, packedIn))}`;
+    return `${things.map(thing => tr(thing.name)).join(', ')} · ${roughMoney(duckPrice(state, style, packedIn))}`;
   }
 
   function updateSupplies() {

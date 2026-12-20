@@ -11,7 +11,7 @@ import { messages } from '../js/data/messages.js';
 import { tuning } from '../js/data/tuning.js';
 import { text } from '../js/data/text.js';
 import { pickLanguage, setLanguage, tr } from '../js/lang.js';
-import { change, count, fullCount, money, priceTag, signedRate, wholeMoney } from '../js/format.js';
+import { change, count, fullCount, money, priceTag, roughMoney, signedRate, wholeMoney } from '../js/format.js';
 import { pageMarkup } from '../js/ui/page.js';
 
 const ids = languages.map(lang => lang.id);
@@ -91,6 +91,7 @@ test('numbers and log lines follow the language', () => {
     assert.equal(money(12), '$12.00');
     assert.equal(wholeMoney(11.49), '$11');
     assert.equal(wholeMoney(11.5), '$12');
+    assert.deepEqual([0.5, 0.99, 1, 12.4, 12.5].map(roughMoney), ['$0.50', '$0.99', '$1', '$12', '$13'], 'cents only below a dollar');
     assert.deepEqual([8, 7.5, 7.999].map(priceTag), ['$8', '$7.50', '$8.00'], 'a price is never rounded to look whole');
     assert.deepEqual([1.2, 0.5, 2, 2.5, 155.57].map(change), ['+20%', '-50%', '+100%', '+150%', '+15,457%']);
     assert.deepEqual([2.6, -2.6, 1, 0.4, -0.4, 0.999, 0.004].map(signedRate),
