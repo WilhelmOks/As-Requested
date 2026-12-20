@@ -7,11 +7,12 @@ import { machines } from '../js/data/machines.js';
 import { requisitions } from '../js/data/requisitions.js';
 import { patterns, styleKinds } from '../js/data/styles.js';
 import { optionNeeds } from '../js/game/derived.js';
+import { packages } from '../js/game/packages.js';
 import { createState } from '../js/game/state.js';
 import { advance } from '../js/game/sim.js';
 import { takeBooked } from '../js/game/ledger.js';
 import {
-  buyMachine, buyMaterial, buyRequisition, buySupply, pickStyle, research, sellMachine, shipDuck, switchReorder,
+  buyMachine, buyMaterial, buyRequisition, buySupply, pickStyle, researchPattern, sellMachine, shipDuck, switchReorder,
 } from '../js/game/actions.js';
 import { accountPlace, flowRows, netOf, shownInFlow } from '../js/ui/flows.js';
 import { cardTitles, pageMarkup } from '../js/ui/page.js';
@@ -28,7 +29,7 @@ test('every bit of money the funds gain or lose is booked against an account', (
   buySupply(state, VINYL);
   for (let i = 0; i < 3; i++) shipDuck(state);
   // A styled duck too: whichever pattern is found first, and what a duck takes to wear it.
-  research(state);
+  researchPattern(state);
   const pattern = patterns.find(option => option.id === state.patterns[0]);
   const kind = styleKinds.find(k => pattern && k.options.includes(pattern));
   assert.ok(pattern && kind, 'nothing was found, so no styled duck is sold here');
@@ -77,6 +78,7 @@ test('every account has a place on a card of the page', () => {
     ...machines.map(m => ({ kind: /** @type {const} */ ('machine'), id: m.id })),
     ...machines.filter(m => m.output).map(m => ({ kind: /** @type {const} */ ('resale'), id: m.id })),
     ...patterns.map(o => ({ kind: /** @type {const} */ ('pattern'), id: o.id })),
+    ...packages.map(p => ({ kind: /** @type {const} */ ('package'), id: p.id })),
     ...requisitions.map(r => ({ kind: /** @type {const} */ ('requisition'), id: r.id })),
   ];
   for (const account of accounts) {

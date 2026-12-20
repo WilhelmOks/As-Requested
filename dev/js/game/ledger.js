@@ -6,7 +6,7 @@
 
 /**
  * What money changed hands for: ducks sold, a machine sold back, or a purchase of one kind.
- * @typedef {'sale' | 'resale' | 'supply' | 'material' | 'machine' | 'pattern' | 'requisition'} AccountKind
+ * @typedef {'sale' | 'resale' | 'supply' | 'material' | 'machine' | 'pattern' | 'package' | 'requisition'} AccountKind
  */
 
 /**

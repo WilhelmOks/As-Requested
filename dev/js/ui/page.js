@@ -167,6 +167,14 @@ export const pageMarkup = `
           </div>
           <button type="button" class="buy" id="research" data-action="research"></button>
         </div>
+        <div class="req research-box list-after" id="package-research-box">
+          <div class="req-main">
+            <div class="req-name" data-text="packageName"></div>
+            <div class="req-text" data-text="packageText"></div>
+            <div class="req-effect" id="package-research-left"></div>
+          </div>
+          <button type="button" class="buy" id="package-research" data-action="research-package"></button>
+        </div>
         <ul class="req-list list-after" id="research-machines" hidden></ul>
         <ul class="req-list list-after" id="research-reqs" hidden></ul>
         <button type="button" class="done-open" id="research-done" data-action="done" data-id="research" data-text="researchedSoFar" hidden></button>

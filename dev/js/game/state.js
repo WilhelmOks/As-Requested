@@ -39,6 +39,7 @@ import { plainStyle } from './style.js';
  * @property {Record<string, number>} owned  machine id → level
  * @property {string[]} requisitions  ids bought, one with stages once for each stage bought
  * @property {string[]} patterns      style option ids found by research
+ * @property {string[]} packagesFound  ids of the packages found by research; the first of each set needs no finding
  * @property {Record<string, number>} materials  material id → amount on hand
  * @property {Record<string, number>} madeAt  material id → the game time it was last made
  * @property {Record<string, string>} packaging  id of a set of packages → id of the one chosen from it; a set with none chosen is left out
@@ -74,6 +75,7 @@ export function createState() {
     owned: {},
     requisitions: [],
     patterns: [],
+    packagesFound: [],
     materials: {},
     madeAt: {},
     packaging: {},

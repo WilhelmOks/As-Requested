@@ -5,10 +5,10 @@ import { machines, RUNNING } from '../data/machines.js';
 import { fullyBought, requisitions, stagesBought } from '../data/requisitions.js';
 import { supplies, VINYL } from '../data/supplies.js';
 import { materials } from '../data/materials.js';
-import { mostAhead, researchCosts } from '../data/research.js';
+import { packageResearch, patternResearch } from '../data/research.js';
 import { patterns, patternsOf, styleKinds } from '../data/styles.js';
 import { packageSets } from '../data/packages.js';
-import { packageById, shelfPlace } from './packages.js';
+import { packageById, packages, shelfPlace } from './packages.js';
 import { isPlain, optionsOf, plainStyle, premiumOf } from './style.js';
 import { steady, steadyFor } from './steady.js';
 
@@ -259,14 +259,11 @@ const foundOptions = steady(state => styleKinds.flatMap(kind => kind.options).fi
 /** @typedef {import('../data/packages.js').PackageSet} PackageSet */
 
 /**
- * The packages of a set there are to choose from: none without a packaging department, its first
- * with one, and after that each bought since.
+ * The packages of a set there are to choose from: none without a packaging department, and with one
+ * its first and those found by research.
  */
-export const packagesHad = steadyFor((/** @type {GameState} */ state, /** @type {PackageSet} */ set) => {
-  if (!hasFlag(state, 'packaging')) return [];
-  const bought = state.requisitions.filter(id => id === set.id).length;
-  return set.packages.slice(0, 1 + bought);
-});
+export const packagesHad = steadyFor((/** @type {GameState} */ state, /** @type {PackageSet} */ set) => (
+  hasFlag(state, 'packaging') ? set.packages.filter((pack, i) => i === 0 || state.packagesFound.includes(pack.id)) : []));
 
 /** The package the player has chosen from a set; null for none. */
 export const chosenPackage = steadyFor((/** @type {GameState} */ state, /** @type {PackageSet} */ set) => (
@@ -650,25 +647,63 @@ export function unfoundPatterns(state) {
   return patterns.filter(option => !isKnown(state, option));
 }
 
-/** What the next find costs, whichever pattern it will be; null once every one is found. @param {GameState} state */
-export function researchCost(state) {
-  if (unfoundPatterns(state).length === 0) return null;
-  const cost = researchCosts[state.patterns.length];
-  if (cost === undefined) throw new Error(`There is no price for find ${state.patterns.length + 1}: every pattern needs one in researchCosts.`);
+/** What finding another pattern costs, whichever it will be; null once every one is found. @param {GameState} state */
+export function patternCost(state) {
+  return findCost(patternResearch, state.patterns.length, unfoundPatterns(state).length);
+}
+
+/** What the next pattern found can turn out to be (see nextInOrders). @param {GameState} state */
+export function nextPatterns(state) {
+  return nextInOrders(styleKinds.map(patternsOf), option => isKnown(state, option), patternResearch);
+}
+
+/** Every package there is not yet to choose from, set by set. @param {GameState} state */
+export function unfoundPackages(state) {
+  const had = packageSets.flatMap(set => packagesHad(state, set));
+  return packages.filter(pack => !had.includes(pack));
+}
+
+/**
+ * What finding another package costs, whichever it will be; null without a packaging department to
+ * use it, and once every one is found.
+ * @param {GameState} state
+ */
+export function packageCost(state) {
+  if (!hasFlag(state, 'packaging')) return null;
+  return findCost(packageResearch, state.packagesFound.length, unfoundPackages(state).length);
+}
+
+/** What the next package found can turn out to be (see nextInOrders). @param {GameState} state */
+export function nextPackages(state) {
+  const left = unfoundPackages(state);
+  return nextInOrders(packageSets.map(set => set.packages), pack => !left.includes(pack), packageResearch);
+}
+
+/** @typedef {import('../data/research.js').Research} Research */
+
+/**
+ * What the next find of some research costs; null with nothing left to find.
+ * @param {Research} research @param {number} found  how many finds there were @param {number} left  how many there are to come
+ */
+function findCost({ costs }, found, left) {
+  if (left === 0) return null;
+  const cost = costs[found];
+  if (cost === undefined) throw new Error(`There is no price for find ${found + 1} with ${left} left: every one needs its own.`);
   return cost;
 }
 
 /**
- * What the next find can turn out to be: of each kind the next pattern, unless finding it would put
- * the kind too far ahead of the one furthest behind. Empty once every pattern is found.
- * @param {GameState} state
+ * What the next find of some research can turn out to be: in each order the next one, unless finding
+ * it would put the order too far ahead of the one furthest behind. Empty with nothing left to find.
+ * @template T
+ * @param {T[][]} orders @param {(thing: T) => boolean} had  whether a thing needs no finding any more
+ * @param {Research} research
  */
-export function nextPatterns(state) {
-  const kinds = styleKinds.map(patternsOf).filter(all => all.some(option => !isKnown(state, option)));
-  const found = (/** @type {import('../data/styles.js').StyleOption[]} */ all) => all.filter(option => isKnown(state, option)).length;
-  const fewest = Math.min(...kinds.map(found));
-  return kinds.filter(all => found(all) < fewest + mostAhead)
-    .flatMap(all => all.find(option => !isKnown(state, option)) ?? []);
+function nextInOrders(orders, had, { mostAhead }) {
+  const open = orders.filter(order => !order.every(had));
+  const found = (/** @type {T[]} */ order) => order.filter(had).length;
+  const fewest = Math.min(...open.map(found));
+  return open.filter(order => found(order) < fewest + mostAhead).flatMap(order => order.find(thing => !had(thing)) ?? []);
 }
 
 /**
@@ -702,11 +737,12 @@ export function openRequisitions(state) {
 }
 
 /**
- * Whether nothing is left to unlock: every pattern found, every requisition bought to its end, and
- * every named stage of a machine reached. More of a machine, and the stages one goes on taking
- * after its named ones, are not things to unlock.
+ * Whether nothing is left to unlock: every pattern and package found, every requisition bought to
+ * its end, and every named stage of a machine reached. More of a machine, and the stages one goes on
+ * taking after its named ones, are not things to unlock.
  */
 export const nothingLeftToUnlock = steady(state => unfoundPatterns(state).length === 0
+  && unfoundPackages(state).length === 0
   && requisitions.every(req => fullyBought(state, req))
   && machines.every(machine => level(state, machine.id) >= (machine.stages?.length ?? 0)));
 

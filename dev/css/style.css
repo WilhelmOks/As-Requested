@@ -444,14 +444,6 @@ button, label, input { touch-action: manipulation; }
 /* Every package is drawn square, as big as the place that shows it. */
 .package { display: block; width: 100%; height: 100%; }
 .package-option { flex-basis: 54px; }
-.picker-head .icon { margin-right: 5px; }
-/* The next package of a set, big enough to see what it would be. */
-.next-package { margin-bottom: 10px; }
-.next-package[hidden] { display: none; }
-.next-package .package { flex: none; width: 60px; height: 60px; }
-/* Beside a picture there is little room for words; where too little is left, the button goes below. */
-.next-package .req-main { flex-basis: 130px; }
-.next-package .buy { margin-left: auto; }
 
 /* ---------- Making a duck ---------- */
 

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 import { createState } from '../js/game/state.js';
 import { advance } from '../js/game/sim.js';
-import { unfoundPatterns } from '../js/game/derived.js';
+import { unfoundPackages, unfoundPatterns } from '../js/game/derived.js';
 import { machines } from '../js/data/machines.js';
 import { requisitions } from '../js/data/requisitions.js';
 
@@ -16,6 +16,7 @@ function withEverything() {
   state.patterns = unfoundPatterns(state).map(option => option.id);
   state.requisitions = requisitions.flatMap(req => Array(req.stages?.length ?? 1).fill(req.id));
   for (const machine of endless) state.owned[machine.id] = machine.stages.length;
+  state.packagesFound = unfoundPackages(state).map(pack => pack.id);
   return state;
 }
 

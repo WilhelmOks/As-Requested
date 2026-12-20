@@ -14,7 +14,7 @@ export const SAVE_KEY = 'as-requested/save';
 /** Where a save that could not be read is kept, so a bug never costs anyone their progress. */
 export const UNREADABLE_KEY = `${SAVE_KEY}/unreadable`;
 /** Raised when the saved shape changes in a way old saves cannot simply be read as; each older format gets an upgrade below. */
-export const SAVE_FORMAT = 6;
+export const SAVE_FORMAT = 7;
 
 /** How many coats one paint tin of format 1 put on ducks. */
 const COATS_PER_TIN = 5;
@@ -41,6 +41,12 @@ const PAINTS = [
 const CRAFTER = { id: 'crafter', money: 50, growth: 1.2 };
 /** The paint mixer of format 4. @type {RetiredMachine} */
 const MIXER = { id: 'mixer', money: 40, growth: 1.2 };
+
+/** The packages of format 6 that were bought one by one, in order, under the id of their set. */
+const BOUGHT_PACKAGES = {
+  'card-packages': ['window-box', 'display-case', 'glass-dome', 'vitrine'],
+  'cloth-packages': ['pouch', 'felt-bag', 'travel-bag', 'canopy-bed'],
+};
 
 /**
  * What brings a save of each older format to the next one, applied to its saved state before it
@@ -108,6 +114,13 @@ const upgrades = {
     const state = /** @type {import('./state.js').GameState} */ (saved);
     state.pricePercent = createState().pricePercent;
     if (shopOpen(state)) addLog(state, 'price-in-percent');
+  },
+  // Format 6 listed a set of packages among the purchases once for each one bought from it; research
+  // now finds them, and each is kept by its own id.
+  6: saved => {
+    const bought = /** @type {string[]} */ (saved.requisitions ?? []);
+    saved.packagesFound = Object.entries(BOUGHT_PACKAGES).flatMap(([set, ids]) => ids.slice(0, bought.filter(id => id === set).length));
+    saved.requisitions = bought.filter(id => !Object.hasOwn(BOUGHT_PACKAGES, id));
   },
 };
 
@@ -196,9 +209,11 @@ export function loadGame(storage) {
 function forgetRemoved(state) {
   const options = new Set(styleKinds.flatMap(kind => kind.options.map(option => option.id)));
   const made = new Set(materials.map(material => material.id));
+  const packed = new Set(packages.map(pack => pack.id));
   /** @param {Record<string, number>} record @param {Set<string>} known */
   const keep = (record, known) => Object.fromEntries(Object.entries(record).filter(([id]) => known.has(id)));
   state.patterns = state.patterns.filter(id => options.has(id));
+  state.packagesFound = state.packagesFound.filter(id => packed.has(id));
   state.lastWorn = state.lastWorn.filter(id => options.has(id));
   state.materials = keep(state.materials, made);
   state.madeAt = keep(state.madeAt, made);
@@ -210,13 +225,13 @@ function forgetRemoved(state) {
   for (const { packedIn, ...duck } of state.stockStyled) {
     const style = withoutRemoved(duck.style);
     if (isPlain(style)) state.stockPlain += 1;
-    else styled.push({ ...duck, style, ...(packages.some(p => p.id === packedIn) && { packedIn }) });
+    else styled.push({ ...duck, style, ...(packedIn && packed.has(packedIn) && { packedIn }) });
   }
   state.stockStyled = styled;
-  // A log line names a style option by its `option`.
+  // A log line names a style option by its `option`, and a package by its `pack`.
   state.log = state.log.filter(entry => {
-    const named = /** @type {{ option?: unknown } | undefined} */ (entry.params)?.option;
-    return typeof named !== 'string' || options.has(named);
+    const { option, pack } = /** @type {{ option?: string, pack?: string }} */ (entry.params ?? {});
+    return (option === undefined || options.has(option)) && (pack === undefined || packed.has(pack));
   });
 }
 

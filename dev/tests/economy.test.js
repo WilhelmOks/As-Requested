@@ -4,16 +4,16 @@ import assert from 'node:assert/strict';
 import { createState } from '../js/game/state.js';
 import { advance } from '../js/game/sim.js';
 import {
-  buyMachine, buyMaterial, buyRequisition, buySupply, makeMaterial, pickStyle, research, setPrice, shipDuck, stepPrice,
+  buyMachine, buyMaterial, buyRequisition, buySupply, makeMaterial, pickStyle, researchPattern, setPrice, shipDuck, stepPrice,
   switchReorder,
 } from '../js/game/actions.js';
 import {
   batchPrice, batchesShort, benchLacks, canMakeByHand, demand, duckNeeds, handBatch, duckPrice, hasChoice, isKnown, machineCost, makeCost, materialById,
-  materialBatchPrice, materialsInUse, needed, needOnHand, onHand, openRequisitions, optionNeeds, resaleValue, shipBlocker, stat, wearCost, outputRate, shopStock, suppliesInUse, supplyById, unfoundPatterns, nextPatterns, researchCost,
+  materialBatchPrice, materialsInUse, needed, needOnHand, onHand, openRequisitions, optionNeeds, resaleValue, shipBlocker, stat, wearCost, outputRate, shopStock, suppliesInUse, supplyById, unfoundPatterns, nextPatterns, patternCost,
 } from '../js/game/derived.js';
 import { plainStyle } from '../js/game/style.js';
 import { patterns, styleKinds } from '../js/data/styles.js';
-import { researchCosts } from '../js/data/research.js';
+import { packageResearch, patternResearch } from '../js/data/research.js';
 import { materials } from '../js/data/materials.js';
 import { machines } from '../js/data/machines.js';
 import { requisitions } from '../js/data/requisitions.js';
@@ -86,8 +86,8 @@ test('at the start only plain ducks can be made', () => {
 test('a kind offers a choice once research has found something for it', () => {
   const state = createState();
   for (const kind of styleKinds) assert.equal(hasChoice(state, kind), false, `${kind.id} offers a choice at the start`);
-  state.funds = researchCost(state);
-  assert.ok(research(state));
+  state.funds = patternCost(state);
+  assert.ok(researchPattern(state));
   const found = foundIn(state)[0];
   for (const kind of styleKinds) assert.equal(hasChoice(state, kind), kind.options.includes(found), kind.id);
 });
@@ -218,10 +218,10 @@ test('a pattern cannot be worn until research finds it, and research costs money
   const state = createState();
   const kindOf = option => styleKinds.find(k => k.options.includes(option)).id;
   for (const option of nextPatterns(state)) assert.equal(pickStyle(state, kindOf(option), option.id), false);
-  assert.equal(research(state), false, 'no money yet');
+  assert.equal(researchPattern(state), false, 'no money yet');
 
-  state.funds = researchCost(state);
-  assert.ok(research(state));
+  state.funds = patternCost(state);
+  assert.ok(researchPattern(state));
   assert.equal(state.funds, 0);
   const [found] = foundIn(state);
   assert.ok(pickStyle(state, kindOf(found), found.id));
@@ -233,13 +233,13 @@ test('research finds every pattern once, and each find costs more than the last'
   const costs = [];
   while (unfoundPatterns(state).length) {
     const before = unfoundPatterns(state).length;
-    costs.push(researchCost(state));
-    assert.ok(research(state));
+    costs.push(patternCost(state));
+    assert.ok(researchPattern(state));
     assert.equal(unfoundPatterns(state).length, before - 1);
   }
   for (let i = 1; i < costs.length; i++) assert.ok(costs[i] > costs[i - 1], `research cost ${costs[i]} after ${costs[i - 1]}`);
-  assert.equal(researchCost(state), null);
-  assert.equal(research(state), false, 'nothing left to find');
+  assert.equal(patternCost(state), null);
+  assert.equal(researchPattern(state), false, 'nothing left to find');
   for (const kind of styleKinds) for (const option of kind.options) assert.ok(pickStyle(state, kind.id, option.id));
 });
 
@@ -483,9 +483,8 @@ test('an upgrade with stages is bought one stage after another, each costing its
   for (const staged of allStaged) {
     const state = createState();
     state.time = 1;
-    // Some stages change no stat: they unlock something instead.
-    const statId = staged.stages[0].effects[0]?.stat;
-    const base = statId && stat(state, statId);
+    const statId = staged.stages[0].effects[0].stat;
+    const base = stat(state, statId);
     // As far along as anything waits for: many ducks made, one of every machine owned, and every
     // other upgrade bought to its end.
     const others = requisitions.filter(r => r !== staged).flatMap(r => Array(r.stages?.length ?? 1).fill(r.id));
@@ -498,7 +497,7 @@ test('an upgrade with stages is bought one stage after another, each costing its
       state.funds = stage.cost;
       assert.ok(buyRequisition(state, staged.id), `${at} was not bought`);
       assert.equal(state.funds, 0, `${at} cost something else`);
-      if (statId) assert.equal(stat(state, statId), base * stage.effects[0].mul, `${at} does not replace the one before`);
+      assert.equal(stat(state, statId), base * stage.effects[0].mul, `${at} does not replace the one before`);
       advance(state, 0.1);
       assert.ok(state.log.some(entry => entry.id === `${staged.id}-stage-${i + 1}`), `${at} wrote nothing to the log`);
     });
@@ -529,7 +528,7 @@ test('price psychology is on offer only once refinement is finished, and raises 
 test('every price the player pays is whole dollars', () => {
   const whole = (/** @type {number} */ price, /** @type {string} */ what) => assert.ok(Number.isInteger(price), `${what} costs ${price}`);
   for (const material of materials) whole(materialBatchPrice(material), material.id);
-  for (const cost of researchCosts) whole(cost, 'a find');
+  for (const { costs } of [patternResearch, packageResearch]) for (const cost of costs) whole(cost, 'a find');
   for (const requisition of requisitions) {
     for (const cost of requisition.stages ? requisition.stages.map(stage => stage.cost) : [requisition.cost]) whole(cost, requisition.id);
   }
@@ -704,7 +703,7 @@ test('a free purchase is made without the money, and costs nothing even when the
   const press = machines.find(m => m.id === 'press');
   const workshop = requisitions.find(r => r.id === 'workshop');
   const purchases = [
-    ['research', researchCost(state), free => research(state, free)],
+    ['research', patternCost(state), free => researchPattern(state, free)],
     ['material', materialBatchPrice(materials[0]), free => buyMaterial(state, materials[0].id, free)],
     ['vinyl', batchPrice(state, supplyById(VINYL)), free => buySupply(state, VINYL, free)],
     ['press', machineCost(state, press), free => buyMachine(state, press.id, free)],

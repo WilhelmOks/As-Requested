@@ -5,6 +5,7 @@ import { text } from '../data/text.js';
 import { styleKinds } from '../data/styles.js';
 import { requisitions } from '../data/requisitions.js';
 import { machineById, materialById, supplyById } from '../game/derived.js';
+import { packageById } from '../game/packages.js';
 import { tr } from '../lang.js';
 import { cardTitles } from './page.js';
 
@@ -29,7 +30,7 @@ const INCOME = ['sale', 'resale'];
  * itself. As a rate per second each would show as no more than a spike, so the breakdown leaves
  * them out.
  */
-const BY_HAND = ['resale', 'material', 'machine', 'pattern', 'requisition'];
+const BY_HAND = ['resale', 'material', 'machine', 'pattern', 'package', 'requisition'];
 
 /** Whether the breakdown shows an account's money. @param {Account} account */
 export function shownInFlow(account) {
@@ -62,6 +63,8 @@ export function accountPlace({ kind, id }) {
       if (!option) throw new Error(`No pattern "${id}" to name in the breakdown.`);
       return { card: 'research', name: tr(option.name) };
     }
+    case 'package':
+      return { card: 'research', name: tr(packageById(id).name) };
     case 'requisition': {
       const req = requisitions.find(r => r.id === id);
       if (!req) throw new Error(`No requisition "${id}" to name in the breakdown.`);

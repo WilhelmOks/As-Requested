@@ -15,7 +15,11 @@ Packaging is there so that the materials the most lucrative extras leave unused 
 - Every stage unlocked stays selectable, so a player whose extras run short of materials goes back
   to a cheaper one. **Lost:** a new stage replacing the one before; a rule that keeps materials
   back for the extras.
-- It is unlocked by a purchase of its own, never just turning up.
+- It is unlocked by a purchase of its own, never just turning up. Every package after that is found
+  by research, drawn as in [[patterns-turn-up-by-chance]] but with the sets kept level, so that each
+  gives one before any gives another. What comes next is never shown. **Lost:** the player buying
+  the next one of a set, seeing beforehand what it is.
+- The names of the sets never say what they are made from; that is too obvious.
 - A package is drawn empty, so that its details show. A packed duck looks as it does unpacked,
   with a small symbol of its package beside it. **Lost:** drawing the duck inside its package.
 - The crafting robots pack as well. That one machine does so much is a problem the user wants to

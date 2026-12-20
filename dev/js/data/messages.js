@@ -5,6 +5,7 @@
 
 import { tuning } from './tuning.js';
 import { machines } from './machines.js';
+import { packageSets } from './packages.js';
 import { requisitions, stagesBought } from './requisitions.js';
 import { styleKinds } from './styles.js';
 import { VINYL } from './supplies.js';
@@ -45,6 +46,13 @@ function patternName(id) {
   const option = styleKinds.flatMap(kind => kind.options).find(o => o.id === id);
   if (!option) throw new Error(`The log names a pattern "${id}" the catalog does not have.`);
   return tr(option.name);
+}
+
+/** The name of a package found by research, and what there is to say of it. @param {string} id */
+function packageLine(id) {
+  const found = packageSets.flatMap(({ packages: [, ...later] }) => later).find(pack => pack.id === id);
+  if (!found) throw new Error(`The log names a package "${id}" that research does not find.`);
+  return `${tr(found.name)}. ${tr(found.log)}`;
 }
 
 /**
@@ -111,6 +119,14 @@ export const messages = [
     text: {
       en: (/** @type {{ option: string }} */ { option }) => `Research complete. New pattern: ${patternName(option)}.`,
       de: (/** @type {{ option: string }} */ { option }) => `Forschung abgeschlossen. Neues Muster: ${patternName(option)}.`,
+    },
+  },
+  {
+    id: 'package-found',
+    answersPlayer: true,
+    text: {
+      en: (/** @type {{ pack: string }} */ { pack }) => `New package: ${packageLine(pack)}`,
+      de: (/** @type {{ pack: string }} */ { pack }) => `Neue Verpackung: ${packageLine(pack)}`,
     },
   },
   {

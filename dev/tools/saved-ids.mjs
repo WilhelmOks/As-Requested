@@ -64,6 +64,7 @@ export const fields = {
   owned: ['machines'],
   requisitions: ['requisitions'],
   patterns: ['styles'],
+  packagesFound: ['packages'],
   materials: ['materials'],
   madeAt: ['materials'],
   packaging: ['packages'],
@@ -72,7 +73,7 @@ export const fields = {
   cardsShown: ['cards'],
   explainedAt: [],
   endReported: [],
-  log: ['messages', 'machines', 'styles'],
+  log: ['messages', 'machines', 'styles', 'packages'],
   time: [],
 };
 
