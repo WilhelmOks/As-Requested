@@ -212,7 +212,7 @@ export const requisitions = [
       en: 'Unpacking becomes an event: every package raises the price by more.',
       de: 'Das Auspacken wird zum Erlebnis: Jede Verpackung erhöht den Preis stärker.',
     },
-    cost: 62500000,
+    cost: 64000000,
     card: 'research',
     reveal: s => s.packagesFound.length >= packageSets.flatMap(({ packages: [, ...found] }) => found).length,
     effects: [{ stat: 'packageWorth', mul: 2 }],
