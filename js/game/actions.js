@@ -8,8 +8,8 @@ import { packageSetById } from './packages.js';
 import { kindById, optionById, isPlain } from './style.js';
 import {
   batchPrice, batchesShort, canHaveSupplies, duckNeeds, handBatch, hasFor, hasWorkshop, isKnown, isPrice, level, machineById,
-  machineCost, materialBatchPrice, requisitionCost, materialById, onHand, openModes, packagesHad,
-  resaleValue, runYield, shipBlocker, steppedPrice, supplyById, unfoundPatterns,
+  machineCost, materialBatchPrice, nextPatterns, requisitionCost, materialById, onHand, openModes, packagesHad,
+  resaleValue, researchCost, runYield, shipBlocker, steppedPrice, supplyById,
 } from './derived.js';
 import { addLog } from './log.js';
 import { book } from './ledger.js';
@@ -61,13 +61,16 @@ export function pickStyle(state, kindId, optionId) {
 }
 
 /**
- * Pays for research, which finds the next pattern there is to find. Which one it will be is not
- * shown until it is found.
+ * Pays for research, which finds one of the patterns it can find next, drawn at random. Which one
+ * it is shows only once it is found.
  * @param {GameState} state @param {boolean} [free]  pay nothing
  */
 export function research(state, free = false) {
-  const next = unfoundPatterns(state)[0];
-  if (!next || !pay(state, next.researchCost, free, 'pattern', next.id)) return false;
+  const cost = researchCost(state);
+  if (cost === null) return false;
+  const within = nextPatterns(state);
+  const next = within[Math.floor(Math.random() * within.length)];
+  if (!pay(state, cost, free, 'pattern', next.id)) return false;
   state.patterns.push(next.id);
   addLog(state, 'pattern-found', { option: next.id });
   return true;

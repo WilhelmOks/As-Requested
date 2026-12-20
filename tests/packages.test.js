@@ -5,7 +5,7 @@ import { resolveObjectURL } from 'node:buffer';
 import { packageSets } from '../js/data/packages.js';
 import { materials } from '../js/data/materials.js';
 import { machines } from '../js/data/machines.js';
-import { styleKinds } from '../js/data/styles.js';
+import { patterns, styleKinds } from '../js/data/styles.js';
 import { requisitions } from '../js/data/requisitions.js';
 import { buyMachine, buyRequisition, choosePackage } from '../js/game/actions.js';
 import {
@@ -20,7 +20,6 @@ import { packagePicture } from '../js/ui/package-art.js';
 const department = requisitions.find(r => r.flag === 'packaging');
 const robot = machines.find(m => m.output?.job === 'dress');
 const painted = styleKinds.flatMap(kind => kind.options).find(option => option.paint);
-const toFind = styleKinds.flatMap(kind => kind.options).filter(option => option.researchCost > 0);
 
 /** A game with the packaging department, every package bought, and money to spare. */
 function withEveryPackage() {
@@ -52,8 +51,8 @@ test('the packaging department is on offer once half of the patterns are found, 
   const state = createState();
   state.funds = department.cost;
   const offered = () => openRequisitions(state).includes(department);
-  for (const option of toFind) {
-    assert.equal(offered(), state.patterns.length * 2 >= toFind.length, `with ${state.patterns.length} of ${toFind.length} patterns`);
+  for (const option of patterns) {
+    assert.equal(offered(), state.patterns.length * 2 >= patterns.length, `with ${state.patterns.length} of ${patterns.length} patterns`);
     state.patterns.push(option.id);
   }
   for (const set of packageSets) {

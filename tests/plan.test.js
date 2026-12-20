@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 import { createState } from '../js/game/state.js';
 import { advance } from '../js/game/sim.js';
-import { buyMachine, buySupply, pickStyle, research, shipDuck } from '../js/game/actions.js';
+import { buyMachine, buyMaterial, buySupply, pickStyle, research, shipDuck } from '../js/game/actions.js';
 import { shipBlocker, shopOpen, visibleMachines } from '../js/game/derived.js';
 import { nextStep } from '../js/game/plan.js';
 import { plan } from '../js/data/plan.js';
@@ -32,8 +32,9 @@ const follow = {
     do: state => {
       wearFound(state);
       const blocker = shipBlocker(state);
-      if (blocker && 'supply' in blocker) buySupply(state, blocker.supply.id);
-      else shipDuck(state);
+      if (!blocker) shipDuck(state);
+      else if ('supply' in blocker) buySupply(state, blocker.supply.id);
+      else buyMaterial(state, blocker.material.id);
     },
     there: state => state.patterns.length > 0,
   },

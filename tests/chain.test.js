@@ -22,10 +22,9 @@ const makerOf = family => {
   return maker;
 };
 
-/** The pattern options crafted from a material, cheapest to find first. @param {string} materialId */
+/** The pattern options crafted from a material, kind by kind, each kind's first to find first. @param {string} materialId */
 const patternsFrom = materialId => styleKinds.flatMap(kind => kind.options)
-  .filter(option => Object.hasOwn(option.uses ?? {}, materialId))
-  .sort((a, b) => a.researchCost - b.researchCost);
+  .filter(option => Object.hasOwn(option.uses ?? {}, materialId));
 
 /** A family with at least two materials that patterns are crafted from, and those two. */
 function familyWithTwo() {

@@ -19,7 +19,7 @@ import {
   batchPrice, benchLacks, boughtRequisitions, canMakeByHand, chosenPackage, demand, duckNeeds, duckPrice, effectAt, hasChoice, hasFlag, hasWorkshop, isKnown, isRunning, level,
   machineMode, openModes, packagesHad,
   machineCost, materialBatchPrice, materialsInUse, needed, needOnHand, onHand, openRequisitions, optionNeeds,
-  handBatch, hasPresses, nextStage, pressesIdle, reorders, requisitionCost, requisitionEffects, resaleValue, shipBlocker, shopOpen, shopStock, stageAt, stat,
+  handBatch, hasPresses, nextStage, pressesIdle, reorders, requisitionCost, requisitionEffects, resaleValue, researchCost, shipBlocker, shopOpen, shopStock, stageAt, stat,
   statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPatterns, unsoldDucks, visibleMachines,
 } from '../game/derived.js';
 import { packageById } from '../game/packages.js';
@@ -1217,14 +1217,13 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   }
 
   function updateResearch() {
-    const unfound = unfoundPatterns(state);
-    const next = unfound[0];
+    const cost = researchCost(state);
     // With every pattern found there is nothing left to research, and the box goes.
-    el.researchBox.hidden = !next;
-    if (!next) return;
-    setText(el.researchLeft, tr(text.researchLeft, { n: unfound.length }));
-    setText(el.research, priceTag(next.researchCost));
-    setDisabled(el.research, state.funds < next.researchCost);
+    el.researchBox.hidden = cost === null;
+    if (cost === null) return;
+    setText(el.researchLeft, tr(text.researchLeft, { n: unfoundPatterns(state).length }));
+    setText(el.research, priceTag(cost));
+    setDisabled(el.research, state.funds < cost);
   }
 
   function updateRequisitions() {
