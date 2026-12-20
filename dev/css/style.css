@@ -1285,9 +1285,24 @@ button, label, input { touch-action: manipulation; }
   margin-top: 18px;
 }
 
+/* ---------- Notice of what is new ---------- */
+
+/* The notice itself takes the focus, so that it opens at its top where it is longer than the screen. */
+.news:focus-visible { outline: none; }
+
+/* Its room is there before the picture has loaded. */
+.news-picture {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2;
+  background: var(--masthead);
+}
+
+.news-title { margin: 12px 0 10px; font-size: 20px; }
+
 /* ---------- Report, once nothing is left to unlock ---------- */
 
-.report p { margin: 0 0 12px; line-height: 1.5; }
+.report p, .news p { margin: 0 0 12px; line-height: 1.5; }
 
 .report-stats {
   display: grid;
@@ -1298,7 +1313,7 @@ button, label, input { touch-action: manipulation; }
 .report-stats dt { color: var(--muted); }
 .report-stats dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
 
-.report-go, .feedback-send {
+.report-go, .news-go, .feedback-send {
   width: 100%;
   padding: 12px 22px;
   border: 0;
@@ -1309,7 +1324,7 @@ button, label, input { touch-action: manipulation; }
   font-weight: 800;
   cursor: pointer;
 }
-.report-go:hover, .feedback-send:hover { filter: brightness(1.08); }
+.report-go:hover, .news-go:hover, .feedback-send:hover { filter: brightness(1.08); }
 
 /* ---------- Settings ---------- */
 

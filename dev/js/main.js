@@ -10,6 +10,7 @@ import { addLog, noticeHour } from './game/log.js';
 import { logTimeAway, timeOwed, wentAway } from './game/away.js';
 import { pickLanguage, setLanguage, tr } from './lang.js';
 import { setDevMode } from './dev.js';
+import { newsWaits, noteNewsRead } from './news.js';
 import { storageFor } from './storage.js';
 import { createView } from './ui/view.js';
 import { toastChoiceFrom, toastStayFrom } from './ui/toasts.js';
@@ -64,6 +65,9 @@ let runsOffline = storage?.getItem(OFFLINE_KEY) !== 'off';
 const loaded = storage ? loadGame(storage) : { state: null, asOf: null, problem: null };
 const state = loaded.state ?? createState();
 const unreadable = loaded.problem ? addLog(state, 'save-unreadable', { reason: loaded.problem, key: UNREADABLE_KEY }) : null;
+
+/** Whether the player is still to be shown what is new in the game. */
+let newsWaiting = storage !== null && newsWaits(storage, loaded.state !== null);
 
 /** Game seconds that have passed and not been run yet; the ticks run them off. */
 let owed = 0;
@@ -132,6 +136,10 @@ function tick() {
   }
   view.update(report);
   view.catchingUp(owed);
+  if (newsWaiting && owed === 0) {
+    newsWaiting = false;
+    view.openNews();
+  }
   sinceSave += seconds;
   if (sinceSave >= tuning.autosaveSeconds) save();
 }
@@ -162,7 +170,7 @@ function save() {
 
 function openView() {
   const hooks = {
-    reset, chooseLanguage, chooseDevMode, chooseFolding, chooseToasts, chooseToastStay, chooseOffline, stopCatchingUp,
+    reset, chooseLanguage, chooseDevMode, chooseFolding, chooseToasts, chooseToastStay, chooseOffline, stopCatchingUp, newsRead,
   };
   const opened = createView(state, hooks, folding, toastChoice, toastStay, runsOffline);
   if (!storage) opened.saved(tr(text.storageRefused));
@@ -214,6 +222,10 @@ function stopCatchingUp() {
   owed = 0;
   // Not run as far as that, the factory did not stop by itself.
   stoodStill = false;
+}
+
+function newsRead() {
+  if (storage) noteNewsRead(storage);
 }
 
 /** Takes effect the next time the game is opened, which is when time spent away is run. @param {boolean} on */

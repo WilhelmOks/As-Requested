@@ -347,6 +347,15 @@ export const pageMarkup = `
     </div>
   </dialog>
 
+  <dialog class="sheet news" id="news" aria-labelledby="news-title" autofocus>
+    <img class="news-picture" id="news-picture" alt="">
+    <div class="sheet-body">
+      <h2 class="news-title" id="news-title"></h2>
+      <div id="news-lines"></div>
+      <button type="button" class="news-go" data-action="news-close" data-text="keepProducing"></button>
+    </div>
+  </dialog>
+
   <dialog class="sheet" id="done" aria-labelledby="done-title">
     <header class="sheet-head">
       <h2 id="done-title"></h2>
