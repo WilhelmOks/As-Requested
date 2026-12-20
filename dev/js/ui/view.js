@@ -577,7 +577,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     return [...found, ...doneIn('research')];
   }
 
-  /** The machines owned and the requisitions bought that a card offers. @param {string} card @returns {DoneEntry[]} */
+  /** The requisitions bought and the machines owned that a card offers, in the order it offers them. @param {string} card @returns {DoneEntry[]} */
   function doneIn(card) {
     const owned = visibleMachines(state).filter(m => m.card === card && level(state, m.id) > 0).map(m => {
       const owned = level(state, m.id);
@@ -593,7 +593,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       if (r.stages) return { name, text: '', list: r.stages.slice(0, stagesBought(state, r)).map(stage => tr(stage.name)), effect };
       return { name, text: requisitionAbout(state, r), effect };
     });
-    return [...owned, ...bought];
+    return [...bought, ...owned];
   }
 
   /** Decided as the settings open and when the passphrase is typed, never by the switch itself, which would hide it under the click. */
