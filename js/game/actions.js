@@ -8,8 +8,8 @@ import { packageSetById } from './packages.js';
 import { kindById, optionById, isPlain } from './style.js';
 import {
   batchPrice, batchesShort, canHaveSupplies, duckNeeds, handBatch, hasFor, hasWorkshop, isKnown, isPrice, level, machineById,
-  machineCost, materialBatchPrice, nextPatterns, requisitionCost, materialById, onHand, openModes, packagesHad,
-  resaleValue, researchCost, runYield, shipBlocker, steppedPrice, supplyById,
+  machineCost, materialBatchPrice, nextPackages, nextPatterns, requisitionCost, materialById, onHand, openModes, packageCost,
+  packagesHad, patternCost, resaleValue, runYield, shipBlocker, steppedPrice, supplyById,
 } from './derived.js';
 import { addLog } from './log.js';
 import { book } from './ledger.js';
@@ -65,15 +65,33 @@ export function pickStyle(state, kindId, optionId) {
  * it is shows only once it is found.
  * @param {GameState} state @param {boolean} [free]  pay nothing
  */
-export function research(state, free = false) {
-  const cost = researchCost(state);
+export function researchPattern(state, free = false) {
+  const cost = patternCost(state);
   if (cost === null) return false;
-  const within = nextPatterns(state);
-  const next = within[Math.floor(Math.random() * within.length)];
-  if (!pay(state, cost, free, 'pattern', next.id)) return false;
-  state.patterns.push(next.id);
-  addLog(state, 'pattern-found', { option: next.id });
+  const { id } = drawn(nextPatterns(state));
+  if (!pay(state, cost, free, 'pattern', id)) return false;
+  state.patterns.push(id);
+  addLog(state, 'pattern-found', { option: id });
   return true;
+}
+
+/**
+ * Pays for research, which finds one of the packages it can find next, as it does with patterns.
+ * @param {GameState} state @param {boolean} [free]  pay nothing
+ */
+export function researchPackage(state, free = false) {
+  const cost = packageCost(state);
+  if (cost === null) return false;
+  const { id } = drawn(nextPackages(state));
+  if (!pay(state, cost, free, 'package', id)) return false;
+  state.packagesFound.push(id);
+  addLog(state, 'package-found', { pack: id });
+  return true;
+}
+
+/** One of some things, each as likely as the others. @template T @param {T[]} things */
+function drawn(things) {
+  return things[Math.floor(Math.random() * things.length)];
 }
 
 /**

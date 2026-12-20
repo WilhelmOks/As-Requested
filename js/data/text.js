@@ -1,7 +1,7 @@
 // Text on the page itself, in every language. Text that belongs to one thing in a catalog
 // (a hat's name, a machine's description, a log line) lives on that thing instead.
 
-import { change, count, decimal, money, priceTag, wholeMoney } from '../format.js';
+import { count, decimal, money, priceTag, wholeMoney } from '../format.js';
 import { tuning } from './tuning.js';
 
 /** @typedef {import('../lang.js').Localized} Localized */
@@ -203,10 +203,6 @@ export const text = {
     de: 'Bastelroboter verpacken jede Ente, die sie gestalten, solange Material da ist. Sind zwei Verpackungen gewählt, nehmen sie die, für die mehr da ist.',
   },
   noPackage: { en: 'None', de: 'Keine' },
-  packageAdds: {
-    en: (/** @type {{ percent: number }} */ { percent }) => `${change(1 + percent / 100)} duck price`,
-    de: (/** @type {{ percent: number }} */ { percent }) => `${change(1 + percent / 100)} Entenpreis`,
-  },
 
   // Research
   researchTitle: { en: 'Research', de: 'Forschung' },
@@ -218,6 +214,15 @@ export const text = {
   researchLeft: {
     en: (/** @type {{ n: number }} */ { n }) => `${count(n)} ${n === 1 ? 'pattern' : 'patterns'} left to find`,
     de: (/** @type {{ n: number }} */ { n }) => `Noch ${count(n)} Muster zu finden`,
+  },
+  packageName: { en: 'New package', de: 'Neue Verpackung' },
+  packageText: {
+    en: 'Studies what buyers would most like to unpack a duck from.',
+    de: 'Untersucht, woraus Käufer eine Ente am liebsten auspacken würden.',
+  },
+  packagesLeft: {
+    en: (/** @type {{ n: number }} */ { n }) => `${count(n)} ${n === 1 ? 'package' : 'packages'} left to find`,
+    de: (/** @type {{ n: number }} */ { n }) => `Noch ${count(n)} ${n === 1 ? 'Verpackung' : 'Verpackungen'} zu finden`,
   },
 
   // Requisitions and log

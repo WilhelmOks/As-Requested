@@ -3,7 +3,7 @@
 // A card not named here shows from the start, or whenever it has anything in it, as its own list
 // decides.
 
-import { boughtRequisitions, hasFlag, openRequisitions, researchCost, shopOpen, visibleMachines } from './derived.js';
+import { boughtRequisitions, hasFlag, openRequisitions, patternCost, shopOpen, visibleMachines } from './derived.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
 
@@ -19,7 +19,7 @@ const firstShown = {
   // what more of it costs is the first thing to save up for.
   supplies: shopOpen,
   research: s => {
-    const cost = researchCost(s);
+    const cost = patternCost(s);
     return (cost !== null && s.funds >= cost)
       || s.patterns.length > 0
       || visibleMachines(s).some(machine => machine.card === 'research')

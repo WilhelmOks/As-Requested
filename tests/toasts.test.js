@@ -6,7 +6,7 @@ import { machines } from '../js/data/machines.js';
 import { requisitions } from '../js/data/requisitions.js';
 import { createState } from '../js/game/state.js';
 import { tick } from '../js/game/sim.js';
-import { buyMachine, buyRequisition, research } from '../js/game/actions.js';
+import { buyMachine, buyRequisition, researchPattern } from '../js/game/actions.js';
 import { toastChoiceFrom, toastChoices, toastSeconds, toastStayFrom, toastStays } from '../js/ui/toasts.js';
 
 /** @param {string} id */
@@ -36,7 +36,7 @@ test('everything a purchase writes to the log is marked as answering the player'
       for (let i = 0; i <= (m.stages?.length ?? 0); i++) buyMachine(state, m.id, true);
     }),
     ...requisitions.map(r => (/** @type {any} */ state) => buyRequisition(state, r.id, true)),
-    (/** @type {any} */ state) => research(state, true),
+    (/** @type {any} */ state) => researchPattern(state, true),
   ];
   const written = purchases.flatMap(linesWrittenBy);
   assert.ok(written.length > 0, 'no purchase wrote anything, so this test checks nothing');

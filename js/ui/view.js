@@ -12,17 +12,17 @@ import { tuning } from '../data/tuning.js';
 import { build, release } from '../data/version.js';
 import { machines, OFF } from '../data/machines.js';
 import {
-  buyMachine, buyMaterial, buyRequisition, buySupply, makeMaterial, pickStyle, research, sellMachine, shipDuck,
+  buyMachine, buyMaterial, buyRequisition, buySupply, makeMaterial, pickStyle, researchPackage, researchPattern, sellMachine, shipDuck,
   chooseMachineMode, choosePackage, setPrice, stepPrice, switchReorder,
 } from '../game/actions.js';
 import {
   batchPrice, benchLacks, boughtRequisitions, canMakeByHand, chosenPackage, demand, duckNeeds, duckPrice, effectAt, hasChoice, hasFlag, hasWorkshop, isKnown, isRunning, level,
-  machineMode, openModes, packagesHad,
+  machineMode, openModes, packageCost, packagesHad, patternCost,
   machineCost, materialBatchPrice, materialsInUse, needed, needOnHand, onHand, openRequisitions, optionNeeds,
-  handBatch, hasPresses, nextStage, pressesIdle, reorders, requisitionCost, requisitionEffects, resaleValue, researchCost, shipBlocker, shopOpen, shopStock, stageAt, stat,
-  statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPatterns, unsoldDucks, visibleMachines,
+  handBatch, hasPresses, nextStage, pressesIdle, reorders, requisitionCost, requisitionEffects, resaleValue, shipBlocker, shopOpen, shopStock, stageAt, stat,
+  statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPackages, unfoundPatterns, unsoldDucks, visibleMachines,
 } from '../game/derived.js';
-import { packageById } from '../game/packages.js';
+import { packageById, packages } from '../game/packages.js';
 import { kindById, optionById, optionsOf, plainStyle } from '../game/style.js';
 import { waitingCards } from '../game/cards.js';
 import { nextStep } from '../game/plan.js';
@@ -174,6 +174,9 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     research: /** @type {HTMLButtonElement} */ (byId('research')),
     researchBox: byId('research-box'),
     researchLeft: byId('research-left'),
+    packageResearch: /** @type {HTMLButtonElement} */ (byId('package-research')),
+    packageResearchBox: byId('package-research-box'),
+    packageResearchLeft: byId('package-research-left'),
     requisitions: byId('requisitions'),
     log: byId('log'),
     toasts: byId('toasts'),
@@ -389,7 +392,10 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
         makeMaterial(state, /** @type {string} */ (id), free);
         break;
       case 'research':
-        research(state, free);
+        researchPattern(state, free);
+        break;
+      case 'research-package':
+        researchPackage(state, free);
         break;
       case 'buy-requisition':
         buyRequisition(state, /** @type {string} */ (id), free);
@@ -547,12 +553,14 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     el.done.showModal();
   }
 
-  /** What research has done: the patterns it found, kind by kind, then what was bought in its card. @returns {DoneEntry[]} */
+  /** What research has done: the patterns it found, kind by kind, the packages, then what was bought in its card. @returns {DoneEntry[]} */
   function researched() {
     const found = styleKinds.flatMap(kind => {
       const options = kind.options.filter(option => state.patterns.includes(option.id));
       return options.length ? [{ name: tr(kind.label), text: list(options.map(option => tr(option.name))), effect: '' }] : [];
     });
+    const packs = packages.filter(pack => state.packagesFound.includes(pack.id));
+    if (packs.length) found.push({ name: tr(text.packagingTitle), text: list(packs.map(pack => tr(pack.name))), effect: '' });
     return [...found, ...doneIn('research')];
   }
 
@@ -1119,7 +1127,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     return parts.join(' · ');
   }
 
-  /** Shows, for each set of packages, those there are to choose from, the one chosen, and the one that can be bought next. */
+  /** Shows, for each set of packages, those there are to choose from and the one chosen. */
   function updatePackaging() {
     for (const set of packageSets) {
       const part = (/** @type {string} */ name) => {
@@ -1127,12 +1135,11 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
         if (!found) throw new Error(`The set "${set.id}" was built without its ${name}.`);
         return /** @type {HTMLElement} */ (found);
       };
-      // Choosing leaves the buttons and their pictures as they are; only a purchase adds one.
+      // Choosing leaves the buttons and their pictures as they are; only a package found adds one.
       const had = packagesHad(state, set);
       if (shown.packaging[set.id] !== had.length) {
         shown.packaging[set.id] = had.length;
         part('options').innerHTML = packageButton(set, null) + had.map(p => packageButton(set, p)).join('');
-        drawNextPackage(set, part('next'));
       }
       const chosen = chosenPackage(state, set);
       const options = part('options');
@@ -1147,30 +1154,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
         button.classList.toggle('is-selected', selected);
         setAttr(button, 'aria-pressed', String(selected));
       }
-      const buy = part('next').querySelector('button');
-      if (buy) setDisabled(buy, state.funds < Number(buy.dataset.price));
     }
-  }
-
-  /** The package a set has next to buy, if any is left. @param {import('../data/packages.js').PackageSet} set @param {HTMLElement} tile */
-  function drawNextPackage(set, tile) {
-    const had = packagesHad(state, set).length;
-    const next = had > 0 ? set.packages[had] : undefined;
-    tile.hidden = !next;
-    tile.replaceChildren();
-    if (!next) return;
-    const req = openRequisitions(state).find(r => r.id === set.id);
-    if (!req) throw new Error(`The set "${set.id}" has a package left, "${next.id}", that nothing on offer unlocks.`);
-    const price = requisitionCost(state, req);
-    const needs = list(optionNeeds(next).map(need => tr(text.amount, { n: need.n, name: tr(needed(need).name) })));
-    tile.innerHTML = `
-      ${packageImage(next)}
-      <div class="req-main">
-        <div class="req-name">${tr(next.name)}</div>
-        <div class="req-text">${tr(text.fromRecipe, { list: needs })}</div>
-        <div class="req-effect">${tr(text.packageAdds, { percent: next.percent })}</div>
-      </div>
-      <button type="button" class="buy" data-action="buy-requisition" data-id="${req.id}" data-price="${price}">${priceTag(price)}</button>`;
   }
 
   function updateMaterials() {
@@ -1217,18 +1201,26 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   }
 
   function updateResearch() {
-    const cost = researchCost(state);
-    // With every pattern found there is nothing left to research, and the box goes.
-    el.researchBox.hidden = cost === null;
+    drawResearch(el.researchBox, el.researchLeft, el.research, patternCost(state), () => tr(text.researchLeft, { n: unfoundPatterns(state).length }));
+    drawResearch(el.packageResearchBox, el.packageResearchLeft, el.packageResearch, packageCost(state), () => tr(text.packagesLeft, { n: unfoundPackages(state).length }));
+  }
+
+  /**
+   * Shows what the next find of some research costs and how many there are to come; with nothing to
+   * find, its box goes.
+   * @param {HTMLElement} box @param {HTMLElement} left @param {HTMLButtonElement} button
+   * @param {number | null} cost @param {() => string} howMany
+   */
+  function drawResearch(box, left, button, cost, howMany) {
+    box.hidden = cost === null;
     if (cost === null) return;
-    setText(el.researchLeft, tr(text.researchLeft, { n: unfoundPatterns(state).length }));
-    setText(el.research, priceTag(cost));
-    setDisabled(el.research, state.funds < cost);
+    setText(left, howMany());
+    setText(button, priceTag(cost));
+    setDisabled(button, state.funds < cost);
   }
 
   function updateRequisitions() {
-    // Those that unlock packages are drawn beside the packages themselves.
-    const open = openRequisitions(state).filter(r => r.card !== 'packaging');
+    const open = openRequisitions(state);
     const stray = open.find(r => r.card !== 'requisitions' && r.card !== 'research');
     if (stray) throw new Error(`Requisition "${stray.id}" is offered in card "${stray.card}", which the page does not have.`);
     el.requisitions.hidden = !drawRequisitions('requisitions', el.requisitions, open.filter(r => r.card === 'requisitions'));
@@ -1525,12 +1517,11 @@ function buildPackaging(container) {
   container.innerHTML = packageSets.map(set => `
     <div class="picker" data-set="${set.id}">
       <div class="picker-head">
-        <span>${iconSvg(set.icon)}<span class="picker-label">${tr(set.name)}:</span> <span data-part="name"></span></span>
+        <span><span class="picker-label">${tr(set.name)}:</span> <span data-part="name"></span></span>
         <span class="picker-premium" data-part="percent"></span>
       </div>
       <div class="picker-cost"><span class="picker-cost-line" data-part="cost"></span></div>
       <div class="picker-options" role="group" aria-label="${tr(set.name)}" data-part="options"></div>
-      <div class="req next-package" data-part="next" hidden></div>
     </div>`).join('');
 }
 

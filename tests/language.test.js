@@ -33,11 +33,12 @@ const everyText = Object.entries(catalogs).flatMap(([name, catalog]) => localize
 
 /**
  * Parameters for any text: every value asked for is a number, which every builder can format,
- * except an `option`, which names a style option by its id, a `machine`, which names one with
- * stages by its id, and a `name`, which is text.
+ * except an `option`, which names a style option by its id, a `pack`, which names a package research
+ * finds, a `machine`, which names one with stages, and a `name`, which is text.
  */
 const named = {
   option: styleKinds[0].options[0].id,
+  pack: packageSets[0].packages[1].id,
   machine: machines.find(machine => machine.stages)?.id,
   name: 'Name',
 };

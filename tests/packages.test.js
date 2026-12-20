@@ -7,15 +7,18 @@ import { materials } from '../js/data/materials.js';
 import { machines } from '../js/data/machines.js';
 import { patterns, styleKinds } from '../js/data/styles.js';
 import { requisitions } from '../js/data/requisitions.js';
-import { buyMachine, buyRequisition, choosePackage } from '../js/game/actions.js';
+import { messages } from '../js/data/messages.js';
+import { buyMachine, buyRequisition, choosePackage, researchPackage } from '../js/game/actions.js';
 import {
-  chosenPackage, duckPrice, makeCost, materialById, materialsInUse, neededInFamily, openRequisitions, optionNeeds, packagesHad, shopStock,
+  chosenPackage, duckPrice, makeCost, materialById, materialsInUse, neededInFamily, openRequisitions, optionNeeds, packageCost, packagesHad, shopStock,
+  unfoundPackages,
 } from '../js/game/derived.js';
 import { packageById, packages } from '../js/game/packages.js';
 import { advance } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
 import { isPlain, plainStyle } from '../js/game/style.js';
 import { packagePicture } from '../js/ui/package-art.js';
+import { tr } from '../js/lang.js';
 
 const department = requisitions.find(r => r.flag === 'packaging');
 const robot = machines.find(m => m.output?.job === 'dress');
@@ -25,7 +28,7 @@ const painted = styleKinds.flatMap(kind => kind.options).find(option => option.p
 function withEveryPackage() {
   const state = createState();
   state.requisitions.push(department.id);
-  for (const set of packageSets) state.requisitions.push(...Array(set.packages.length - 1).fill(set.id));
+  state.packagesFound = unfoundPackages(state).map(pack => pack.id);
   return state;
 }
 
@@ -57,8 +60,9 @@ test('the packaging department is on offer once half of the patterns are found, 
   }
   for (const set of packageSets) {
     assert.deepEqual(packagesHad(state, set), [], 'a package without a department');
-    assert.equal(openRequisitions(state).some(r => r.id === set.id), false, 'the next package is on offer before the first');
   }
+  assert.equal(packageCost(state), null, 'a package can be found before there is a department to use it');
+  assert.equal(researchPackage(state, true), false);
   assert.ok(buyRequisition(state, department.id));
   for (const set of packageSets) {
     assert.deepEqual(packagesHad(state, set), [set.packages[0]]);
@@ -66,27 +70,40 @@ test('the packaging department is on offer once half of the patterns are found, 
   }
 });
 
-test('the packages of a set are unlocked one by one, and every one unlocked can be chosen, or none', () => {
+test('every package found can be chosen, and none before it is found; or none at all', () => {
+  const state = createState();
+  state.requisitions.push(department.id);
+  for (;;) {
+    for (const set of packageSets) {
+      const had = packagesHad(state, set);
+      for (const pack of set.packages) {
+        assert.equal(choosePackage(state, set.id, pack.id), had.includes(pack), pack.id);
+        if (had.includes(pack)) assert.equal(chosenPackage(state, set), pack);
+      }
+    }
+    if (!researchPackage(state, true)) break;
+  }
   for (const set of packageSets) {
-    const state = createState();
-    state.requisitions.push(department.id);
-    set.packages.forEach((pack, i) => {
-      if (i > 0) {
-        assert.equal(choosePackage(state, set.id, pack.id), false, `${pack.id} chosen before it was bought`);
-        state.funds = pack.cost;
-        assert.ok(buyRequisition(state, set.id), `${pack.id} was not bought`);
-        assert.equal(state.funds, 0, `${pack.id} cost something else`);
-      }
-      for (const had of set.packages.slice(0, i + 1)) {
-        assert.ok(choosePackage(state, set.id, had.id), `${had.id} cannot be chosen`);
-        assert.equal(chosenPackage(state, set), had);
-      }
-    });
+    assert.deepEqual(packagesHad(state, set), set.packages);
     assert.ok(choosePackage(state, set.id, null));
     assert.equal(chosenPackage(state, set), null);
     assert.throws(() => choosePackage(state, set.id, 'nothing'));
   }
   assert.throws(() => choosePackage(createState(), 'nothing', null));
+});
+
+test('finding a package costs money, the same whichever it is, and the log says what was found', () => {
+  const state = createState();
+  state.requisitions.push(department.id);
+  const cost = packageCost(state);
+  state.funds = cost - 1;
+  assert.equal(researchPackage(state), false);
+  state.funds = cost;
+  assert.ok(researchPackage(state));
+  assert.equal(state.funds, 0);
+  const pack = packageById(state.packagesFound[0]);
+  const line = messages.find(message => message.id === state.log[0].id);
+  assert.ok(tr(line.text, state.log[0].params).includes(tr(pack.name)));
 });
 
 test('the crafting robots pack the ducks they dress in the package chosen, as long as there is the material', () => {
@@ -172,7 +189,7 @@ test('ducks of one look stand together on the shelf only in the same package', (
   assert.deepEqual(shopStock(state).map(look => [look.packedIn, look.n]), [[undefined, 1], [a.id, 1], [b.id, 2]]);
 });
 
-test('the same place in every set raises the price alike and costs alike, and each place raises it by more than the last', () => {
+test('the same place in every set raises the price alike and takes materials worth about the same, and each place raises it by more than the last', () => {
   const [first, ...others] = packageSets;
   const state = createState();
   const worth = pack => Object.entries(pack.uses).reduce((sum, [id, n]) => sum + n * makeCost(state, materialById(id)), 0);
@@ -181,7 +198,6 @@ test('the same place in every set raises the price alike and costs alike, and ea
     set.packages.forEach((pack, i) => {
       const same = first.packages[i];
       assert.equal(pack.percent, same.percent, `${pack.id} and ${same.id}`);
-      assert.equal(pack.cost, same.cost, `${pack.id} and ${same.id}`);
       assert.ok(Math.abs(worth(pack) / worth(same) - 1) < 0.05, `${pack.id} takes ${worth(pack)} of materials, ${same.id} ${worth(same)}`);
     });
   }

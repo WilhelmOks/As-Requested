@@ -1,12 +1,10 @@
-// Purchases made once, or once for each of their stages. Each multiplies stats (`effects`), switches
-// on a behaviour (`flag`), or unlocks the packages of a set one by one (see packages.js). `card` is
-// where it is offered: with research what changes how ducks and materials are made or sold (patterns,
-// methods, what sells), with the upgrades (`requisitions`) what is bought (equipment, contracts,
-// services), and beside the packages to choose from (`packaging`) the next of each set.
+// Purchases made once, or once for each of their stages. Each multiplies stats (`effects`) or
+// switches on a behaviour (`flag`). `card` is where it is offered: with research what changes how
+// ducks and materials are made or sold (patterns, methods, what sells), with the upgrades
+// (`requisitions`) what is bought (equipment, contracts, services).
 
 import { duckColour, sparkle } from './icon-parts.js';
 import { machines } from './machines.js';
-import { packageSets } from './packages.js';
 import { patterns } from './styles.js';
 import { VINYL } from './supplies.js';
 
@@ -25,7 +23,7 @@ function truck(load) {
  * @property {import('../lang.js').Localized} name
  * @property {import('../lang.js').Localized} [text]  what it does; one with stages names the next in its place
  * @property {number} [cost]  one with stages gives each its own in place of it
- * @property {'requisitions' | 'research' | 'packaging'} card  where it is offered
+ * @property {'requisitions' | 'research'} card  where it is offered
  * @property {(state: import('../game/state.js').GameState) => boolean} reveal  must only ever turn true, never back
  * @property {{ stat: string, mul: number }[]} [effects]  one with stages gives each its own in place of them
  * @property {string} [flag]
@@ -315,10 +313,4 @@ export const requisitions = [
     reveal: s => s.patterns.length >= patterns.length / 2,
     flag: 'packaging',
   },
-  ...packageSets.map(({ id, name, icon, packages: [, ...later] }) => /** @type {Requisition} */ ({
-    id, name, icon,
-    card: 'packaging',
-    reveal: s => s.requisitions.includes('packaging'),
-    stages: later.map(({ name, cost, log }) => ({ name, cost, log, effects: [] })),
-  })),
 ];
