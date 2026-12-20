@@ -25,7 +25,7 @@ import { canopyBed, feltBag, netBag, pouch, travelBag } from './cloth-packages.j
 /**
  * @typedef {object} PackageSet
  * @property {string} id
- * @property {import('../lang.js').Localized} name
+ * @property {import('../lang.js').Localized} name  of its row at the workbench, for those who have the page read to them
  * @property {[Package, ...FoundPackage[]]} packages  in the order they come
  */
 
@@ -65,7 +65,7 @@ export const packageSets = [
       },
       {
         id: 'canopy-bed', name: { en: 'Canopy bed', de: 'Himmelbett' },
-        percent: 300, uses: { fabric: 12, felt: 12, ribbon: 13 }, model: canopyBed,
+        percent: 300, uses: { yarn: 8, fabric: 10, felt: 8, ribbon: 9 }, model: canopyBed,
         log: {
           en: 'Every duck now has a canopy bed. The evaluation team sleeps on the factory floor. It asked for beds only once.',
           de: 'Jede Ente hat jetzt ein Himmelbett. Das Evaluationsteam schläft auf dem Hallenboden. Nach Betten hat es nur einmal gefragt.',

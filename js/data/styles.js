@@ -68,6 +68,9 @@ const BLACK = { base: '#2C2D33', light: '#6A6C78', dark: '#111114' };
 /** @type {Material} */
 const WHITE = { base: '#FFFFFF', light: '#FFFFFF', dark: '#B4B8C6' };
 
+/** White cloth, its folds darker than those of a smooth white thing, or they would not show. @type {Material} */
+const LINEN = { base: '#EEEDF4', light: '#FFFFFF', dark: '#83879F' };
+
 /** @type {StyleOption[]} */
 const colours = [
   { id: 'yellow', name: { en: 'Classic yellow', de: 'Klassisch gelb' }, premium: 0, body: '#FFD23F', shade: '#F2B705' },
@@ -195,47 +198,88 @@ const accessories = [
   {
     id: 'bowtie', name: { en: 'Bow tie', de: 'Fliege' }, premium: 3, uses: { ribbon: 1 },
     model: duck => {
-      // A band round the neck, tied at the throat in a stiff bow that stands upright off it.
+      // A band round the neck, tied at the throat in a bow of cloth that stands upright off it.
       const band = duck.around(duck.neck.at, duck.neck.normal, 1.2);
       const throat = duck.rest(frontmost(band, [1, 0, 0]));
-      const facing = unit([throat.normal[0], throat.normal[1], 0]);
+      // Right under the beak, but turned a little to the duck's right, or the beak would hide one wing.
+      const facing = turn(unit([throat.normal[0], throat.normal[1], 0]), -8);
       const across = unit(cross([0, 0, 1], facing));
       const upward = cross(facing, across);
-      const knot = add(throat.at, scale(facing, 3.6));
-      const red = { base: '#D7263D' };
-      /** @param {number} side @returns {Solid} */
-      const wing = side => {
-        // Swept back a little, following the neck round.
-        const out = unit(add(scale(across, side), scale(facing, -0.27)));
-        return { type: 'ellipsoid', c: add(knot, scale(out, 6.5)), axes: [cross(out, upward), out, upward], r: [2.6, 7, 6], mat: red, bias: OVER_BAND + 1 };
+      // Its back rests on the neck, low enough to be clear of the head, which bulges out above it. Any
+      // closer, or swept back further, and the wings sink in so far that the duck shows through them.
+      const knot = add(throat.at, [2.5, 0, -5.5]);
+      const round = 60;
+      /**
+       * A piece of cloth as a flattened tube running `out` from the knot: `at` says how far out, how
+       * far forward and how far up each point lies, for how far along it is and which way round.
+       * @param {Vec3} out @param {number} rows @param {(along: number, fore: number, up: number) => Vec3} at
+       * @param {number} bias @returns {Solid}
+       */
+      const tube = (out, rows, at, bias) => {
+        const fore = unit(cross(out, upward));
+        const rings = Array.from({ length: rows + 1 }, (_, row) => Array.from({ length: round }, (_, i) => {
+          const turned = -2 * Math.PI * i / round;
+          const [o, f, u] = at(row / rows, Math.cos(turned), Math.sin(turned));
+          return add(knot, add(scale(out, o), add(scale(fore, f), scale(upward, u))));
+        }));
+        return { type: 'shell', rings, mat: LINEN, bias };
       };
+      // Gathered flat at the knot, with pleats that fan out from there, puffed up on the way and
+      // flat again at the end, which is cut in a little. Swept back, following the neck round.
+      /** @param {number} side @returns {Solid} */
+      const wing = side => tube(unit(add(scale(across, side), scale(facing, -0.1))), 24, (along, fore, up) => {
+        const wide = 2.4 + 5.6 * Math.sin(along * Math.PI / 2) ** 1.4;
+        const thick = 2.6 * Math.sin(Math.PI * Math.min(1, along * 0.9 + 0.1)) ** 0.7;
+        const pleat = 0.75 * Math.cos(up * Math.PI * 3) * (1 - along * 0.75) * Math.min(1, (1 - along) * 8);
+        return [14 * along * (1 - 0.16 * along * (1 - up * up)), fore * (thick + pleat), up * wide];
+      }, OVER_BAND + 1);
+      // What holds it together: a strip of the same cloth wrapped round the middle.
+      const strip = tube(across, 12, (along, fore, up) => {
+        const x = 2 * along - 1, full = Math.sqrt(1 - x ** 6) * (1 + 0.07 * Math.cos(x * Math.PI * 3));
+        return [2.7 * x, fore * 3.3 * full, up * 3.9 * full];
+      }, OVER_BAND + 2);
       return [
         shadowRound(duck, duck.neck.at, duck.neck.normal, 3.6),
-        { type: 'loop', points: band, colour: '#B01E33', width: 2.6, flat: true },
-        wing(1), wing(-1),
-        { type: 'ellipsoid', c: add(knot, scale(facing, 0.8)), axes: [facing, across, upward], r: [3.2, 3.2, 3.8], mat: { base: '#A81C2F' }, bias: OVER_BAND + 2 },
+        { type: 'loop', points: band.map(p => add(p, [0, 0, -0.6])), colour: LINEN.dark, width: 2.8, flat: true },
+        { type: 'loop', points: band, colour: LINEN.base, width: 2.4, flat: true },
+        wing(1), wing(-1), strip,
       ];
     },
   },
   {
-    id: 'scarf', name: { en: 'Scarf', de: 'Schal' }, premium: 4, uses: { yarn: 1 },
+    id: 'cape', name: { en: 'Cape', de: 'Cape' }, premium: 5, uses: { fabric: 1 },
     model: duck => {
-      // A soft striped band wound round the neck: its lower edge shows under it as the wool's thickness.
-      const wrap = duck.around(duck.neck.at, duck.neck.normal, 3.2);
-      const under = wrap.map(p => add(p, [0, 0, -1.6]));
-      const knit = { base: '#14A8A3' };
-      const soft = { bias: OVER_BAND + 1, shine: 0.04 };
-      // Knotted at the front, a little to the duck's right, its two ends hanging down the chest.
-      const knot = duck.rest(frontmost(wrap, unit([0.75, -0.65, 0])), 3.4);
-      /** @param {Vec3} offset @param {number} length */
-      const end = (offset, length) => lying(duck.rest(add(knot.at, offset), 1.6), [0, 0, -1], [1.4, length, 4.4], knit, soft);
+      // A band round the neck, knotted at the throat, with a cloth hanging from it at the sides and
+      // the back: the cloth widens towards its hem, falls in folds, lies on whatever is under it and
+      // lifts off behind.
+      const band = duck.around(duck.neck.at, duck.neck.normal, 1.4);
+      const front = band.indexOf(frontmost(band, [1, 0, 0])), bare = 14;
+      const seam = [...band.slice(front), ...band.slice(0, front)].slice(bare, -bare);
+      const red = { base: '#C2182F', light: '#DE3A4C', dark: '#6E0A1C' }, lining = { base: '#8E1228', light: '#A82A3C', dark: '#4E0714' };
+      const rows = 20, mix = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ t) => a + (b - a) * t;
+      const ease = (/** @type {number} */ t) => { const s = Math.max(0, Math.min(1, t)); return s * s * (3 - 2 * s); };
+      /** The cloth `down` from its seam, at nought, to its hem, at one. @param {Vec3} sewn @param {number} i @param {number} down @returns {Vec3} */
+      const at = (sewn, i, down) => {
+        const side = 1 - 2 * i / (seam.length - 1), bow = side * 1.45, wide = ease(down);
+        const fold = 2 * Math.sin(side * 13 + 0.6) * ease(down * 1.3);
+        /** @type {Vec3} */
+        const flying = [
+          mix(14, -44, down) + down * (5 * Math.cos(bow) - 4 * Math.abs(side)),
+          (mix(29, 32, wide) + fold) * Math.sin(bow),
+          51 + 7 * ease((down - 0.35) / 0.65) - 5 * ease((down - 0.8) / 0.2) - mix(14, 25, wide) * (1 - Math.cos(bow)) + fold * Math.cos(bow),
+        ];
+        const loose = ease(down / 0.22);
+        const p = add(scale(sewn, 1 - loose), scale(flying, loose));
+        const under = duck.rest(p), clear = 1.8;
+        return dot(sub(p, under.at), under.normal) < clear ? add(under.at, scale(under.normal, clear)) : p;
+      };
+      const rings = Array.from({ length: rows + 1 }, (_, row) => seam.map((sewn, i) => at(sewn, i, 1 - row / rows)));
+      const throat = duck.rest(band[front]);
       return [
-        shadowRound(duck, duck.neck.at, duck.neck.normal, 9.5),
-        { type: 'loop', points: under, colour: '#0A6F6C', width: 8, flat: true },
-        { type: 'loop', points: wrap, colour: '#14A8A3', width: 8, flat: true },
-        { type: 'loop', points: wrap, colour: '#D9F7F3', width: 8, dash: '2.2 3.4', flat: true },
-        end([2.5, -1.5, -10], 9), end([-1, 2.5, -12], 8),
-        lying(knot, [0, 0, -1], [2.6, 5, 5.4], knit, { ...soft, bias: OVER_BAND + 2 }),
+        { type: 'shell', rings, mat: red, inside: lining, open: true, bias: -20 },
+        { type: 'loop', points: band.map(p => add(p, [0, 0, -0.7])), colour: red.dark, width: 3.6, flat: true },
+        { type: 'loop', points: band, colour: red.base, width: 3.2, flat: true },
+        { type: 'ellipsoid', c: add(throat.at, scale(throat.normal, 2)), r: [3, 3.8, 3.8], mat: red, bias: OVER_BAND + 1, shine: 0 },
       ];
     },
   },
@@ -336,19 +380,6 @@ function spacedAlong(loop, start, spacing) {
 /** The point of a loop furthest in a direction. @param {Vec3[]} loop @param {Vec3} way */
 function frontmost(loop, way) {
   return loop.reduce((best, p) => (dot(p, way) > dot(best, way) ? p : best));
-}
-
-/**
- * An ellipsoid lying on the duck where `rest` found its surface, its length running `along`
- * as nearly as the surface allows. Radii are its thickness, length and width.
- * @param {{ at: Vec3, normal: Vec3 }} rest @param {Vec3} along @param {Vec3} r @param {Material} mat
- * @param {{ bias?: number, shine?: number }} [placement]
- * @returns {Solid}
- */
-function lying(rest, along, r, mat, placement = {}) {
-  const n = rest.normal;
-  const length = unit(sub(along, scale(n, dot(along, n))));
-  return { type: 'ellipsoid', c: rest.at, axes: [n, length, cross(n, length)], r, mat, ...placement };
 }
 
 /**

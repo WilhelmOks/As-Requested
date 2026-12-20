@@ -82,7 +82,7 @@ test('every package found can be chosen, and none before it is found; one at a t
     for (const set of packageSets) {
       const had = packagesHad(state, set);
       for (const pack of set.packages) {
-        assert.equal(choosePackage(state, set.id, pack.id), had.includes(pack), pack.id);
+        assert.equal(choosePackage(state, pack.id), had.includes(pack), pack.id);
         if (had.includes(pack)) assert.equal(benchPackage(state), pack);
       }
     }
@@ -90,15 +90,11 @@ test('every package found can be chosen, and none before it is found; one at a t
   }
   for (const set of packageSets) {
     assert.deepEqual(packagesHad(state, set), set.packages);
-    assert.throws(() => choosePackage(state, set.id, 'nothing'));
+    choosePackage(state, set.packages[0].id);
+    assert.ok(choosePackage(state, null));
+    assert.equal(benchPackage(state), null);
   }
-  const [one, other] = packageSets;
-  choosePackage(state, one.id, one.packages[0].id);
-  assert.ok(choosePackage(state, other.id, null));
-  assert.equal(benchPackage(state), one.packages[0], 'none of one set took away what is chosen of another');
-  assert.ok(choosePackage(state, one.id, null));
-  assert.equal(benchPackage(state), null);
-  assert.throws(() => choosePackage(createState(), 'nothing', null));
+  assert.throws(() => choosePackage(state, 'nothing'));
 });
 
 test('finding a package costs money, the same whichever it is, and the log says what was found', () => {
@@ -122,8 +118,8 @@ test('a duck made by hand goes into the package chosen, which takes its material
     for (const id of Object.keys(state.supplies)) state.supplies[id] = 1000;
     state.patterns.push(painted.id);
     state.bench = style;
-    const [{ id: setId, packages: [pack] }] = packageSets;
-    choosePackage(state, setId, pack.id);
+    const [{ packages: [pack] }] = packageSets;
+    choosePackage(state, pack.id);
     assert.equal(shipDuck(state), false, 'packed without the material');
     assert.ok(Object.keys(pack.uses).every(id => benchLacks(state).has(materialById(id))), 'nothing says what the package lacks');
     stockFor(state, pack, 1);
@@ -138,7 +134,7 @@ test('crafting robots that go by the workbench pack in the package chosen there,
   for (const set of packageSets) {
     for (const pack of set.packages) {
       const state = packingWorkshop(20, 'bench');
-      choosePackage(state, set.id, pack.id);
+      choosePackage(state, pack.id);
       stockFor(state, pack, 12);
       advance(state, 60);
       assert.equal(shelvedDucks(state).length, 20, 'a duck was left undressed');
@@ -162,8 +158,8 @@ test('with no package chosen, crafting robots that go by the workbench pack noth
 test('a plain duck is packed by crafting robots that go by the workbench where only a package is chosen there', () => {
   const state = packingWorkshop(20, 'bench');
   state.bench = plainStyle();
-  const [{ id: setId, packages: [pack] }] = packageSets;
-  choosePackage(state, setId, pack.id);
+  const [{ packages: [pack] }] = packageSets;
+  choosePackage(state, pack.id);
   stockFor(state, pack, 12);
   advance(state, 60);
   assert.deepEqual(state.stockStyled, [{ style: plainStyle(), packedIn: pack.id, n: 12 }]);
@@ -173,7 +169,7 @@ test('a plain duck is packed by crafting robots that go by the workbench where o
 test('crafting robots set to take turns use every package alike, whatever is chosen at the workbench', () => {
   const ducks = 600;
   const state = packingWorkshop(ducks, 'turns');
-  choosePackage(state, packageSets[0].id, packages[0].id);
+  choosePackage(state, packages[0].id);
   for (const pack of packages) stockFor(state, pack, ducks);
   advance(state, 3600);
   assert.equal(shelvedDucks(state).length, ducks);
@@ -187,7 +183,7 @@ test('crafting robots set to the most lucrative take the package that adds the m
   const state = packingWorkshop(20, 'best');
   const { packages: set } = packageSets[0];
   const [less, most] = set.slice(-2);
-  choosePackage(state, packageSets[0].id, set[0].id);
+  choosePackage(state, set[0].id);
   stockFor(state, most, 5);
   advance(state, 60);
   assert.deepEqual(shelvedDucks(state).slice(0, 5).map(duck => duck.packedIn), Array(5).fill(most.id));
@@ -216,6 +212,13 @@ test('crafting robots set to the most lucrative take turns with the packages tha
     advance(only, 60);
     assert.equal(packedIn(only, pack), 20, `${pack.id} was not used though there was material for nothing else`);
   }
+});
+
+test('the most lucrative ducks use up every material, in one package or another', () => {
+  const most = (things, adds) => things.filter(thing => adds(thing) === Math.max(...things.map(adds)));
+  const taken = [...styleKinds.flatMap(kind => most(kind.options, option => option.premium)), ...most(packages, pack => pack.percent)];
+  const used = new Set(taken.flatMap(thing => Object.keys(thing.uses ?? {})));
+  assert.deepEqual(materials.map(m => m.id).filter(id => !used.has(id)), [], 'left to pile up');
 });
 
 test('what a duck wears comes before what it is packed in', () => {

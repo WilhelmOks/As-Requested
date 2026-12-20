@@ -182,6 +182,24 @@ test('a save from when every styled duck was kept on its own has them all in the
   assert.deepEqual(loaded.stockStyled, [{ style: hatted, n: 2 }, { style: hatted, packedIn, n: 1 }]);
 });
 
+test('whoever had the scarf has the cape that came in its place, and so do the ducks that wore it', () => {
+  const storage = memoryStorage();
+  const wearing = accessory => ({ ...plainStyle(), accessory });
+  const packedIn = packageSets[0].packages[0].id;
+  const old = {
+    ...createState(), patterns: ['bowtie', 'scarf'], lastWorn: ['scarf', 'bowtie'], bench: wearing('scarf'),
+    stockStyled: [{ style: wearing('scarf'), n: 3 }, { style: wearing('scarf'), packedIn, n: 2 }, { style: wearing('bowtie'), n: 1 }],
+    log: [{ id: 'pattern-found', at: 5, params: { option: 'scarf' } }],
+  };
+  storage.setItem(SAVE_KEY, JSON.stringify({ format: 9, state: old }));
+  const loaded = loadGame(storage).state;
+  assert.deepEqual(loaded.patterns, ['bowtie', 'cape']);
+  assert.deepEqual(loaded.lastWorn, ['cape', 'bowtie']);
+  assert.deepEqual(loaded.bench, wearing('cape'));
+  assert.deepEqual(loaded.stockStyled, [{ style: wearing('cape'), n: 3 }, { style: wearing('cape'), packedIn, n: 2 }, { style: wearing('bowtie'), n: 1 }]);
+  assert.deepEqual(loaded.log.map(entry => entry.params), [{ option: 'cape' }], 'the log lost the find');
+});
+
 test('a field the game no longer has is dropped on load', () => {
   const storage = memoryStorage();
   storage.setItem(SAVE_KEY, JSON.stringify({ format: SAVE_FORMAT, state: { ...createState(), retired: 3 } }));

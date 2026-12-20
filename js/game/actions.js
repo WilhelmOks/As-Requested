@@ -4,12 +4,12 @@
 
 import { fullyBought, requisitions } from '../data/requisitions.js';
 import { OFF } from '../data/machines.js';
-import { packageSetById } from './packages.js';
+import { packageById } from './packages.js';
 import { kindById, optionById, isPlain } from './style.js';
 import {
   batchPrice, batchesShort, benchNeeds, benchPackage, canHaveSupplies, handBatch, hasFor, hasWorkshop, isKnown, isPrice, level, machineById,
   machineCost, materialBatchPrice, nextPackages, nextPatterns, requisitionCost, materialById, onHand, openModes, packageCost,
-  packagesHad, patternCost, resaleValue, runYield, shipBlocker, steppedPrice, supplyById,
+  allPackagesHad, patternCost, resaleValue, runYield, shipBlocker, steppedPrice, supplyById,
 } from './derived.js';
 import { addLog } from './log.js';
 import { book } from './ledger.js';
@@ -284,18 +284,12 @@ export function switchReorder(state, supplyId, on) {
 }
 
 /**
- * Chooses a package of a set for the bench duck, or with `null` none of it. A duck goes into one
- * package, so one chosen takes the place of any other, from another set too.
- * @param {GameState} state @param {string} setId @param {string | null} packageId
+ * Chooses the package the bench duck goes into, or with `null` none. Only one there is to choose
+ * from can be chosen.
+ * @param {GameState} state @param {string | null} packageId
  */
-export function choosePackage(state, setId, packageId) {
-  const set = packageSetById(setId);
-  if (packageId === null) {
-    if (set.packages.some(p => p.id === state.benchPackage)) state.benchPackage = null;
-    return true;
-  }
-  if (!set.packages.some(p => p.id === packageId)) throw new Error(`The set "${set.id}" has no package "${packageId}".`);
-  if (!packagesHad(state, set).some(p => p.id === packageId)) return false;
+export function choosePackage(state, packageId) {
+  if (packageId !== null && !allPackagesHad(state).includes(packageById(packageId))) return false;
   state.benchPackage = packageId;
   return true;
 }

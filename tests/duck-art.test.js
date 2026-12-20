@@ -100,6 +100,29 @@ test('a solid\'s depth on the page is where the view meets its front', () => {
   assert.ok(Math.abs(depth[100 * 200 + 100] - 5) < 0.01);
 });
 
+test('a sheet of cloth covers what it spans and no more, as near as it is at each point', () => {
+  const view = camera(-58, 32);
+  const grid = { frame: /** @type {[number, number, number, number]} */ ([-10, -10, 10, 10]), width: 200, height: 200 };
+  // Upright on the page, its left edge this far behind its right one.
+  const deep = 6;
+  const at = (right, up) => [0, 1, 2].map(k => right * view.right[k] + up * view.up[k] + (right / 8) * deep * view.toward[k]);
+  const rings = [-5, 0, 5].map(up => [-4, 0, 4].map(right => at(right, up)));
+  const depth = depthMap([{ type: 'shell', rings, open: true, mat: { base: '#000000' } }], view, grid);
+  const covered = depth.filter(d => d > -Infinity).length * 0.01;
+  assert.ok(Math.abs(covered - 80) < 1, `the sheet covers ${covered} square units`);
+  for (const right of [-3, 0, 3]) {
+    const found = depth[100 * 200 + 100 + right * 10];
+    assert.ok(Math.abs(found - right / 8 * deep) < 0.1, `${found} near at ${right}`);
+  }
+});
+
+test('every duck in a cape shares one picture of its cloth', () => {
+  const cloth = style => [...duckSvg({ ...plainStyle(), accessory: 'cape', ...style }).replace(/<mask.*?<\/mask>/, '').matchAll(/<g mask.*?<image href="([^"]+)"/g)].map(m => m[1]);
+  const [first] = cloth({});
+  assert.ok(first, 'the cloth is no picture');
+  for (const style of [{ colour: 'red' }, { hat: 'crown' }, { colour: 'gold', hat: 'beanie' }]) assert.deepEqual(cloth(style), [first]);
+});
+
 test('the duck hides the back of a collar and not its front', async () => {
   const svg = duckSvg({ ...plainStyle(), accessory: 'bowtie' });
   const found = svg.match(/<mask [^>]*>.*?<image href="(blob:[^"]+)" x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"/);
@@ -122,6 +145,8 @@ test('the duck hides the back of a collar and not its front', async () => {
   const band = loopAround(NECK.at, NECK.normal, 1.2).sort((a, b) => dot(a, view.toward) - dot(b, view.toward));
   assert.equal(hiddenAt(band[0]), 1);
   assert.equal(hiddenAt(band[band.length - 1]), 0);
+  // And well past the edge of what is hidden, or it shines through as a line where the duck is drawn small.
+  assert.equal(hiddenAt(band[0].map((x, k) => x + 5 * view.up[k])), 1);
   // With nothing worn there is nothing to hide.
   assert.ok(!duckSvg(plainStyle()).includes('<mask '));
 });

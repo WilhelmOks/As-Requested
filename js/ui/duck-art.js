@@ -36,8 +36,12 @@ const ICON_DETAIL = 0.5;
 const LEEWAY = 1.5;
 /** Over how much depth the duck comes through an extra behind it, so the line where they cross is soft. */
 const SOFT_DEPTH = 1;
-/** How far round an extra the duck hides, past where it is rasterised, to take in the soft rim it is drawn with. */
-const HIDE_REACH = 1;
+/**
+ * How far past an extra's edge its answer, hidden or not, still holds. Where a duck is drawn smallest
+ * this has to be wider than a pixel and what it is blended with, or the edges of what the duck hides
+ * shine through as thin lines.
+ */
+const HIDE_REACH = 6;
 /** Sorts the duck's shadow under the duck, whatever their depths. */
 const UNDER = 1e6;
 
@@ -127,7 +131,7 @@ function drawDuck(style, maskId) {
     const model = id ? optionById(kind.id, id).model : undefined;
     if (model) extras.push(...model(anchor).map(solid => ({ ...solid, tag: EXTRA_TAG })));
   }
-  const worn = render(extras, VIEW);
+  const worn = render(extras.map(clothAsPicture), VIEW);
   const bounds = union(bare.bounds, worn.bounds);
   const hidden = hiddenPart(extras);
   if (!hidden) return { defs: bare.defs + worn.defs, body: bare.body + worn.body, bounds, tagged: worn.tagged };
@@ -141,6 +145,40 @@ function drawDuck(style, maskId) {
   return { defs: bare.defs + worn.defs + mask, body: `${bare.body}<g mask="url(#${maskId})">${worn.body}</g>`, bounds, tagged: worn.tagged };
 }
 
+/** Each cloth drawn so far, as a picture of it, by its shape and colours. @type {Map<string, Solid>} */
+const cloths = new Map();
+
+/**
+ * A shell of cloth as a picture of it; any other solid as it is. Cloth is made of hundreds of little
+ * faces, so each is drawn once, as an image that every duck wearing it shares.
+ * @param {Solid} solid @returns {Solid}
+ */
+function clothAsPicture(solid) {
+  if (solid.type !== 'shell') return solid;
+  if (solid.behind) throw new Error('A shell with room between its two halves cannot be drawn as one picture.');
+  const key = JSON.stringify(solid);
+  let cloth = cloths.get(key);
+  if (!cloth) {
+    const drawing = render([solid], VIEW);
+    const [x0, y0, x1, y1] = drawing.bounds;
+    // With room for the faces' own outlines.
+    const frame = /** @type {Bounds} */ ([x0 - 1, y0 - 1, x1 + 1, y1 + 1]);
+    const points = solid.rings.flat();
+    cloth = { type: 'picture', c: scale(points.reduce(add), 1 / points.length), href: drawingHref(drawing, frame), frame, bias: solid.bias, tag: solid.tag };
+    cloths.set(key, cloth);
+  }
+  return cloth;
+}
+
+/**
+ * A drawing as an image the page holds in memory, which stays crisp at any size.
+ * @param {ReturnType<typeof render>} drawing @param {Bounds} box  the part of it the image shows
+ */
+export function drawingHref({ defs, body }, [x0, y0, x1, y1]) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${[x0, y0, x1 - x0, y1 - y0].map(x => x.toFixed(1)).join(' ')}"><defs>${defs}</defs>${body}</svg>`;
+  return URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+}
+
 /**
  * How much of the extras the duck hides, as a picture to mask them with: opaque where the duck
  * lies in front of them, clear elsewhere; null where it hides none of them.
@@ -151,33 +189,19 @@ function hiddenPart(extras) {
   const tr = bodyTrace();
   const { width, height, cover } = tr;
   const ahead = depthMap(extras, VIEW, tr);
+  const px = (tr.frame[2] - tr.frame[0]) / width;
+  const nearest = nearestWithin(HIDE_REACH / px, width, height, at => ahead[at] > -Infinity);
   const hide = new Float32Array(width * height);
   for (let at = 0; at < hide.length; at++) {
-    if (cover[at] === 0 || ahead[at] === -Infinity) continue;
-    hide[at] = cover[at] * Math.max(0, Math.min(1, (tr.depth[at] - ahead[at] - LEEWAY) / SOFT_DEPTH));
-  }
-  // An extra is drawn a little past the pixels it is rasterised at; where it is hidden, so is that
-  // rim. A pixel an extra lies on keeps its own answer.
-  const px = (tr.frame[2] - tr.frame[0]) / width;
-  const reach = Math.ceil(HIDE_REACH / px);
-  const grown = Float32Array.from(hide);
-  for (let j = 0; j < height; j++) {
-    for (let i = 0; i < width; i++) {
-      const amount = hide[j * width + i];
-      if (amount === 0) continue;
-      for (let dj = -reach; dj <= reach; dj++) {
-        for (let di = -reach; di <= reach; di++) {
-          const ni = i + di, nj = j + dj, n = nj * width + ni;
-          if (di * di + dj * dj > reach * reach || ni < 0 || nj < 0 || ni >= width || nj >= height || ahead[n] > -Infinity) continue;
-          grown[n] = Math.max(grown[n], amount * cover[n]);
-        }
-      }
-    }
+    // Beside an extra, as at its edge there.
+    const on = nearest[at];
+    if (on < 0 || cover[at] === 0 || cover[on] === 0) continue;
+    hide[at] = cover[at] * Math.max(0, Math.min(1, (tr.depth[on] - ahead[on] - LEEWAY) / SOFT_DEPTH));
   }
   let i0 = width, j0 = height, i1 = -1, j1 = -1;
   for (let j = 0; j < height; j++) {
     for (let i = 0; i < width; i++) {
-      if (grown[j * width + i] === 0) continue;
+      if (hide[j * width + i] === 0) continue;
       i0 = Math.min(i0, i); i1 = Math.max(i1, i);
       j0 = Math.min(j0, j); j1 = Math.max(j1, j);
     }
@@ -186,12 +210,38 @@ function hiddenPart(extras) {
   const w = i1 - i0 + 1, h = j1 - j0 + 1;
   const rgba = new Uint8ClampedArray(w * h * 4);
   for (let j = 0; j < h; j++) {
-    for (let i = 0; i < w; i++) rgba[(j * w + i) * 4 + 3] = Math.round(255 * grown[(j0 + j) * width + i0 + i]);
+    for (let i = 0; i < w; i++) rgba[(j * w + i) * 4 + 3] = Math.round(255 * hide[(j0 + j) * width + i0 + i]);
   }
   return {
     href: URL.createObjectURL(new Blob([encodePng(rgba, w, h)], { type: 'image/png' })),
     frame: [tr.frame[0] + i0 * px, tr.frame[1] + j0 * px, tr.frame[0] + (i1 + 1) * px, tr.frame[1] + (j1 + 1) * px],
   };
+}
+
+/**
+ * For each pixel of a picture the nearest one `marked`, itself where it is, or -1 with none in `reach`.
+ * Found in two sweeps, each pixel asking the neighbours already passed which theirs is.
+ * @param {number} reach  in pixels @param {number} width @param {number} height
+ * @param {(at: number) => boolean} marked
+ */
+function nearestWithin(reach, width, height, marked) {
+  const nearest = Int32Array.from({ length: width * height }, (_, at) => (marked(at) ? at : -1));
+  for (const way of [1, -1]) {
+    for (let n = 0; n < nearest.length; n++) {
+      const at = way > 0 ? n : nearest.length - 1 - n;
+      const i = at % width, j = (at - i) / width;
+      let best = nearest[at] < 0 ? Infinity : Math.hypot(nearest[at] % width - i, Math.floor(nearest[at] / width) - j);
+      for (const [di, dj] of [[-1, 0], [-1, -1], [0, -1], [1, -1]]) {
+        const ni = i + di * way, nj = j + dj * way;
+        if (ni < 0 || nj < 0 || ni >= width || nj >= height) continue;
+        const theirs = nearest[nj * width + ni];
+        if (theirs < 0) continue;
+        const away = Math.hypot(theirs % width - i, Math.floor(theirs / width) - j);
+        if (away < best && away <= reach) [best, nearest[at]] = [away, theirs];
+      }
+    }
+  }
+  return nearest;
 }
 
 /** @param {number} x */

@@ -222,10 +222,10 @@
   "styles": [
     "accessory",
     "accessory/bowtie",
+    "accessory/cape",
     "accessory/goldchain",
     "accessory/monocle",
     "accessory/pearls",
-    "accessory/scarf",
     "accessory/sunglasses",
     "colour",
     "colour/blue",
