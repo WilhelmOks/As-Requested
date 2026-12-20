@@ -124,7 +124,7 @@ export function netBag() {
 export function pouch() {
   const cloth = { base: '#35A56F', light: '#9BE0BC', dark: '#1B6B46' };
   const lining = { base: '#23784F', light: '#4FA97D', dark: '#12482F' };
-  const ribbon = '#FFC93C', folds = 15, x = -2, high = 60;
+  const tie = { base: '#FFC93C', light: '#FFE6A3', dark: '#C79C3A' }, folds = 15, x = -2, high = 60;
   // The neck falls on a ring of the cloth, so that the ribbon covers where it bends.
   const levels = 20, neck = 16 / levels;
   // Gathered at the neck, so the folds deepen towards it.
@@ -136,8 +136,16 @@ export function pouch() {
   const reach = (deg, h, r) => [x + 46 * r * Math.cos(rad(deg)), 39 * r * Math.sin(rad(deg)), 0.6 + high * h];
   /** @type {Round} */
   const at = (deg, h) => reach(deg, h, swell(h) * fold(deg, h));
+  // Above the neck the cloth flares out, so it hides the ribbon where that goes round the sides. It
+  // is parted a ring above the neck, which leaves the ribbon whole at the front.
+  const rings = ringsOf(at, levels, 90), parting = neck * levels + 1;
+  const ribbonAt = 200, flareAt = 250;
   /** @type {Solid[]} */
-  const solids = [roundShadow(x, 40), { type: 'shell', rings: ringsOf(at, levels, 90), mat: cloth, inside: lining, behind: 100 }];
+  const solids = [
+    roundShadow(x, 40),
+    { type: 'shell', rings: rings.slice(0, parting + 1), mat: cloth, inside: lining, behind: 100 },
+    { type: 'shell', rings: rings.slice(parting), mat: cloth, inside: lining, behind: 10, bias: flareAt },
+  ];
   // White dots, in staggered rows.
   for (let row = 0; row < 5; row++) {
     for (let k = 0; k < 14; k++) {
@@ -145,9 +153,20 @@ export function pouch() {
       solids.push({ type: 'decal', c: off(at, 0.4)(deg, h), normal: facing(at, deg, h), r: 2.5, colour: '#F3FFF7', opacity: 0.95, bias: 150 });
     }
   }
-  // The ribbon lies over the folds rather than in them; the cloth hides it round the far side.
-  solids.push({ type: 'loop', points: ringAt(deg => reach(deg, neck, swell(neck) * 1.045), neck, 72), colour: ribbon, width: 3.6, bias: 90, behind: 200 });
-  return [...solids, ...bow(add(at(FRONT, neck), scale(ahead, 2.4)), ahead, ribbon, 1.1)];
+  // The ribbon, as far round as it shows: a dark edge, its colour and a light crest, each a little
+  // higher than the one before.
+  const around = 88;
+  for (const [n, { colour, width, lift }] of [
+    { colour: tie.dark, width: 3.6, lift: 0 }, { colour: tie.base, width: 2.45, lift: 0.42 }, { colour: tie.light, width: 0.94, lift: 1.02 },
+  ].entries()) {
+    const points = Array.from({ length: 61 }, (_, i) => {
+      const deg = FRONT + around * (i / 30 - 1);
+      // Over the folds rather than in them.
+      return add(reach(deg, neck, swell(neck)), [1.9 * Math.cos(rad(deg)), 1.9 * Math.sin(rad(deg)), lift]);
+    });
+    solids.push({ type: 'line', points, colour, width, bias: ribbonAt + 3 * n });
+  }
+  return [...solids, ...bow(add(at(FRONT, neck), scale(ahead, 2.4)), ahead, tie.base, 1.1)];
 }
 
 /**
