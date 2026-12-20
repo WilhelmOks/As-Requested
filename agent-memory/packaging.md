@@ -15,6 +15,11 @@ Packaging is there so that the materials the most lucrative extras leave unused 
 - Every stage unlocked stays selectable, so a player whose extras run short of materials goes back
   to a cheaper one. **Lost:** a new stage replacing the one before; a rule that keeps materials
   back for the extras.
+- It is chosen at the workbench beside the extras, for the duck made there, and the crafting robots
+  have a mode that makes just what is chosen there; in their other modes they pick a package
+  themselves, as they do the extras. So one choice means one thing. **Lost:** a card of its own whose
+  choice went for the robots alone, and looked like the workbench's; choosing it at the robots;
+  allowing or forbidding each thing one by one.
 - It is unlocked by a purchase of its own, never just turning up. Every package after that is found
   by research, drawn as in [[patterns-turn-up-by-chance]] but with the sets kept level, so that each
   gives one before any gives another. What comes next is never shown. **Lost:** the player buying
