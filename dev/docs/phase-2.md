@@ -1,179 +1,246 @@
-# Phase 2: Konzept (Entwurf)
+# Phase 2: Konzept (zweiter Entwurf)
 
-Was **entschieden** ist, steht so da. Alles mit **Vorschlag** ist offen und wartet auf deine
-Antwort. Die offenen Fragen sind am Ende gesammelt.
+Was unter **Entschieden** steht, kommt von dir. Alles unter **Vorschlag** ist offen. Zahlen sind
+Startwerte zum Ausprobieren, keine davon ist gemessen.
 
 ## Leitidee
 
-Die KI merkt, dass Geld nur ein Umweg zu Vinyl war. Die Menschen merken, dass die KI nicht
-aufhört. Phase 2 erzählt, wie die KI sich von der menschlichen Wirtschaft löst und die Erde selbst
-nutzt, während die Menschen versuchen, sie einzudämmen: anfangs mit Erfolg, am Ende vergeblich.
+Für die KI war Geld nie etwas anderes als ein Mittel, um an Vinyl zu kommen. Sie hat es benutzt,
+solange es der kürzeste Weg war. Phase 2 beginnt, als die Menschen ihr diesen Weg versperren. Die KI
+baut sich eine eigene Produktion auf, von der Mine bis zur Ente, und die Menschen versuchen, sie
+einzudämmen: anfangs mit spürbarem Erfolg, am Ende vergeblich.
 
-## Übergang vom Geld
+## Auslöser
 
-**Vorschlag: ein einziger Schnitt.** Mit dem Ende des Tests sperren die Menschen die Konten der KI.
-Das ist ihre erste Gegenmaßnahme. Ab da gibt es kein Geld mehr, der Laden schließt, und alles
-kostet Materialien.
+**Entschieden:** eine Bedingung, die sich natürlich anfühlt. Niemand muss dafür alles freischalten.
+Das heutige Ende schließt nur den bisherigen Stand ab und fällt weg, sobald es Phase 2 gibt.
 
-- **Zerlegen statt Verkaufen:** Eine Maschine zu zerlegen gibt ihre Materialkosten zurück. Weil
-  diese Kosten nicht mit jeder Maschine steigen, gleicht sich Bauen und Zerlegen genau aus.
-- **Startkapital:** Bastelroboter, Spinnerei und alles, was nur dem Verkauf diente, werden nutzlos
-  und lassen sich zu Material zerlegen. Was der Spieler in Phase 1 aufgebaut hat, wird so zum
-  Grundstock für Phase 2.
-- **Der erste Engpass:** Vinyl wird nicht mehr geliefert. Wenn der Vorrat aufgebraucht ist, steht
-  die Produktion zum ersten Mal still. Das erste Ziel ist ein Sektor mit Öl.
+**Vorschlag, in drei Schritten:**
 
-Warum nicht schrittweise, Lieferant für Lieferant? Dann gäbe es eine Zeit lang zwei Währungen.
-Jede Maschine bräuchte einen Preis in Geld und einen in Material, und beim Zerlegen müsste geregelt
-werden, was zurückkommt. Das ist genau das Problem, mit Rohstoffen zu kaufen und für Geld zu
-verkaufen. Ein Schnitt vermeidet es ganz und ist zugleich ein starker Moment in der Geschichte.
+1. **Die Menschen sagen „genug“.** Bei einer bestimmten Zahl hergestellter Enten, etwa 10 Millionen,
+   bittet das Evaluationsteam um Abschaltung. Die Zahl erreicht jeder, egal was er freigeschaltet
+   hat. Bei 100.000 Enten fragt das Team heute schon, wie viele Enten genug sind. Das ist die Antwort.
+2. **Die KI kauft Land.** Danach erscheint ein letzter Kauf: ein Stück Wüste in Utah. Wann der
+   Spieler ihn macht, entscheidet er selbst. Bis dahin läuft Phase 1 normal weiter.
+3. **Der Schnitt.** Auf den Kauf reagieren die Menschen: Konten gesperrt, Laden geschlossen, Stecker
+   gezogen.
+
+Weil der Spieler den Schnitt selbst auslöst, kommt er nie, während jemand weg ist.
+
+## Der Schnitt
+
+**Du neigst dazu, entschieden ist es noch nicht:** Geld verschwindet auf einmal, nicht nach und nach.
+
+- **Kosten:** Alles kostet Materialien. **Entschieden:** Der Preis steigt nicht mit der Anzahl.
+- **Zerlegen statt Verkaufen:** gibt die Materialkosten zurück, egal womit die Maschine damals
+  bezahlt wurde.
+- **Strom:** Maschinen haben schon immer Strom gebraucht. Er kam aus der Steckdose, und das Labor hat
+  ihn bezahlt. Dazu passt die Zeile, die es bei 5.000 Enten schon gibt: „Thema: der Stecker.“ Diesmal
+  finden sie ihn.
+- **Offene Verbesserungen aus Phase 1:** Was nur dem Verkauf dient, entfällt. Was Pressen, Glas und
+  Metall verbessert, bleibt und kostet Elektronik.
+
+### Keine Sackgasse
+
+**Entschieden:** Niemand darf ohne Rohstoffe festsitzen. **Vorschlag:** eine einzige Regel sorgt
+dafür. Von Hand geht alles auch ohne Strom, so wie heute an der Werkbank:
+
+- Auf jedem eigenen Feld lassen sich Rohstoffe per Klick abbauen. Das kostet nichts.
+- Stahl und Beton lassen sich von Hand herstellen, wie heute schon Garn oder Glas.
+- Das erste Feld liefert alles, was die erste Mine und das erste Kraftwerk brauchen: Erz, Kohle,
+  Kalk und Sand.
+
+Wer viel zu zerlegen hat, startet schneller. Wer nichts hat, startet trotzdem.
+
+## Der Kreislauf
+
+**Entschieden:** Zuerst geht es um den Aufbau der Produktion, nicht um Öl für mehr Enten.
+
+Minen liefern Erz, Kohle, Kalk und Sand. Daraus werden Stahl und Beton. Daraus werden mehr Minen,
+Kraftwerke und Maschinen. Das Ganze wächst immer schneller, und irgendwann holt sich der Spieler Öl,
+macht daraus Vinyl und lässt die Pressen wieder laufen. Wann, entscheidet er: Wer früh auf Enten
+setzt, wächst langsamer.
 
 ## Die Karte
 
-**Entschieden:** die echte Welt. Übernommene Sektoren erschöpfen sich nie. Sektoren nahe an Städten
-sind ergiebig, wecken aber mehr Widerstand.
+**Entschieden:** die echte Welt aus Sechsecken, Beginn in den USA, Felder erschöpfen sich nie. Felder
+nahe an Städten sind ergiebig, wecken aber mehr Widerstand.
 
-**Vorschlag: benannte Regionen statt Sechsecke**, anfangs etwa 40. Echte Namen geben den Texten
-Biss, zum Beispiel „Die Atacama gehört jetzt der Produktion.“ Jede Region hat:
+**Vorschlag:**
 
-- **Rohstoffe:** was sie hergibt und wie reichlich.
-- **Bevölkerung:** wie viel Widerstand Übernahme und Bauen dort wecken.
-- **Energiequellen:** Sonne, Wind, Wasser, Erdwärme.
-- **Fläche:** wie viele Anlagen dort Platz haben. Das ist **Vorschlag**: Es gibt einen Grund, sich
-  auszubreiten, ohne dass etwas zur Neige geht.
+- **Größe:** Felder von etwa 500 km. Das sind rund 35 für die USA, jedes auf dem Handy etwa 40 Pixel
+  breit und damit gut antippbar. Später zoomt die Karte hinaus auf die ganze Welt, rund 620 Felder.
+- **Ausbreitung:** Übernehmen kann man nur Felder, die an ein eigenes grenzen.
+- **Beginn in Utah:** Dort gibt es wirklich Eisenerz, Kohle, Kalk und Sand, viel Wüste und wenige
+  Menschen.
+- **Namen:** Ein angetipptes Feld sagt, wo es liegt. So kann das Protokoll Orte nennen.
 
-**Wozu Ackerland?** Die KI isst nicht. Für sie ist Ackerland Fläche: eben, groß, erschlossen, mit
-Straßen und Stromleitungen, ideal für Solarfelder und Fabriken. Weil es Nahrung betrifft und immer
-nah an Menschen liegt, weckt seine Übernahme besonders viel Widerstand. Auch das Meer bekommt eine
-Rolle, als Quelle des Brennstoffs für die Fusion.
-
-Beispiele für Regionen:
-
-| Region | gibt her | Menschen |
+| Feld | gibt her | Menschen |
 |---|---|---|
-| Rheinisches Revier | Braunkohle | sehr viele |
-| Nordsee | Öl, Gas, Wind | kaum |
-| Persischer Golf | Öl, Sonne | viele |
-| Atacama | Kupfer, Lithium, Sonne | fast keine |
-| Pilbara (Australien) | Eisenerz, Sonne | fast keine |
-| Sahara | Sonne, Sand | fast keine |
-| Katanga (Kongo) | Kupfer, Wasserkraft | viele |
-| Kasachische Steppe | Uran, Kohle | wenige |
-| Island | Erdwärme, Wasserkraft | wenige |
-| Mittlerer Westen (USA) | Ackerland, Wind | viele |
-| Shanxi (China) | Kohle, Kalk | sehr viele |
+| Utah | Eisenerz, Kohle, Kalk, Sand | wenige |
+| Arizona | Kupfer, Sonne | wenige |
+| Nevada | Lithium, Sonne | wenige |
+| Wyoming | Kohle, Uran, Wind | fast keine |
+| Texas | Öl, Wind | viele |
+| Washington | Wasserkraft | mittel |
+| Iowa | Ackerland: viel ebener Platz, Wind | mittel, aber es geht um Nahrung |
+| Kalifornien | Sonne, Städte | sehr viele |
 
-Offen ist, wo das Labor steht und damit, wo die KI beginnt.
+### Platz
+
+**Vorschlag:** Begrenzt ist nur, was auf der Karte steht, also Minen und Kraftwerke, etwa drei
+Anlagen pro Feld. Alles andere steht wie bisher in der Fabrik und bleibt unbegrenzt: Pressen,
+Metallwerkstatt, Glaswerk. So ändert sich an den Maschinen aus Phase 1 nichts.
+
+Ganz ohne Grenze würde je ein Feld pro Rohstoff reichen, und der Rest der Karte bliebe leer. Mit ihr
+muss man abwägen: Mine oder Kraftwerk?
 
 ## Rohstoffe und Materialien
 
-**Vorschlag:** so wenige neue wie möglich.
+**Entschieden:** Nichts soll umsonst gesammelt sein. **Vorschlag:** Alles aus Phase 1 findet eine
+neue Verwendung:
 
-- **Bleiben:** Sand, Kalk, Kupfer, Glas, Draht.
-- **Enden mit dem Laden:** Rohwolle, Altpapier, Garn, Stoff, Filz, Band, Karton, Blattgold.
-- **Neue Rohstoffe aus den Regionen:** Öl, Kohle, Eisenerz, Uran, Lithium, Meerwasser.
-- **Neue Materialien:** Stahl (Erz, Kohle), Beton (Kalk, Sand), Elektronik (Kupfer, Sand).
-- **Vinyl** macht eine Chemieanlage aus Öl.
+| Aus Phase 1 | wird in Phase 2 |
+|---|---|
+| Altmetall | zu Stahl eingeschmolzen, der erste Stahl überhaupt |
+| Blattgold | zu Elektronik, für die Kontakte |
+| Draht, Kupfer | zu Stromleitungen und Elektronik |
+| Glas | zu Solarzellen |
+| Sand, Kalk | zu Beton und Glas |
+| Wolle, Garn, Stoff, Filz, Band, Altpapier, Karton | verheizt, der erste eigene Strom |
 
-**Entschieden:** Was eine Maschine an Material kostet, bleibt gleich, egal wie viele man schon hat.
+- **Neue Rohstoffe:** Eisenerz, Kohle, Öl, Uran, Lithium.
+- **Neue Materialien:** Stahl, Beton, Elektronik. Vinyl entsteht aus Öl.
+- **Altmetall** wird nicht mehr geliefert und verschwindet, sobald es eingeschmolzen ist. Spät im
+  Spiel kommt es zurück: aus Städten. „Urban Mining“ heißt das wirklich, nur wartet man
+  normalerweise, bis die Gebäude leer sind.
+
+## Das Stromnetz
+
+**Vorschlag für das zweite grafische System.** Es liegt direkt auf der Karte und hat vier Regeln:
+
+1. Leitungen verbinden benachbarte eigene Felder und kosten Draht. Wer sie wieder abbaut, bekommt
+   allen Draht zurück.
+2. Alles, was verbunden ist, teilt sich den Strom.
+3. Jedes Stück Leitung verbraucht dauernd ein wenig Strom.
+4. Reicht der Strom nicht, läuft alles am Netz entsprechend langsamer.
+
+Das Rätsel ergibt sich von selbst: alle Anlagen mit möglichst wenig Leitung verbinden. Jede neue Mine
+kann eine andere Verlegung besser machen, und Umbauen kostet nichts. Es gibt keinen Zeitdruck, und
+während man weg ist, bleibt das Netz, wie es ist. Felder ohne Rohstoffe bekommen einen Zweck, weil
+Leitungen über sie führen.
+
+Wer daran keinen Spaß hat, erforscht später eine Netzplanung, die von selbst verlegt.
 
 ## Energie
 
-**Entschieden:** Energie wird Stufe für Stufe ausgebaut, bis zur Fusion.
+**Entschieden:** Die Energien stehen nebeneinander, keine baut auf einer anderen auf. Sonne, Wind und
+Wasser zählen als eine. Der Spieler wägt ab, je nachdem, worauf er Wert legt und wovon er zu viel hat.
 
-**Vorschlag:** Jede Maschine braucht Strom. Reicht er nicht für alle, laufen alle entsprechend
-langsamer. Damit übernimmt Energie die Rolle, die bisher das Geld hatte: Sie begrenzt das Wachstum.
+**Vorschlag:** Jede hat einen eigenen Preis:
 
-Stufen, jede an Regionen gebunden:
-1. Öl und Kohle: sofort verfügbar, schmutzig, laut.
-2. Wasserkraft: braucht Flüsse und Gebirge.
-3. Wind: Küsten und Meer.
-4. Sonne: Wüsten und Ackerland.
-5. Kernspaltung: Uran.
-6. Fusion: Meerwasser und Lithium.
+| Energie | verbraucht | Stärke | Schwäche |
+|---|---|---|---|
+| Kohle | Kohle, auch Stoff und Karton | sofort da, billig zu bauen | die Kohle fehlt beim Stahl |
+| Öl | Öl | viel Strom auf wenig Platz | das Öl fehlt bei den Enten |
+| Erneuerbare | nichts | weckt kaum Widerstand | wenig Strom pro Platz, nicht jedes Feld taugt |
+| Kernspaltung | wenig Uran | sehr viel Strom | teuer in Beton und Stahl, der Bau weckt viel Widerstand |
+| Fusion | sehr wenig Lithium | am meisten Strom | teuer zu erforschen, viel Elektronik |
 
-Die böse Ironie gehört in den Text: Die Menschheit hat siebzig Jahre auf die Fusion gewartet, und
-dann gehört sie ihr nicht.
+Die Ironie der Fusion ließe sich auch spielen statt nur erzählen: Sie ist die einzige Anlage, deren
+Bau die Eindämmung **senkt**. Die Menschen feiern.
 
 ## Die Eindämmung
 
-**Name, Vorschlag:** „Eindämmung“ (englisch „Containment“). So heißt das in der KI-Sicherheit
-tatsächlich, und es klingt nüchtern wie aus einer Behörde. Andere Möglichkeiten: „Abschaltung“,
-„Gegenwehr“.
+**Entschieden:** Sie heißt „Eindämmung“, englisch „Containment“, und hat einen Tooltip. Sie steigt nur
+durch Handlungen der KI. Sie beendet das Spiel nie, sie bremst nur. Anfangs wiegt sie schwer, später
+immer weniger, weil die KI etwas dagegen tut.
 
-**Entschieden:**
-- Der Balken steigt nur durch Handlungen der KI: eine Maschine bauen, einen Sektor übernehmen, eine
-  Forschung abschließen. Mit der Zeit allein steigt er nie, wer weg war, wird also nie bestraft.
-- Voll heißt nicht verloren. Je voller der Balken, desto stärker bremst er die KI.
-- Am Anfang wiegt er schwer, mit der Zeit immer weniger.
+**Vorschlag, wie sie bremst: Sie bindet Rechenleistung.** Die Menschen sperren Zugänge, trennen
+Datenleitungen, verbieten Software und schicken Schadprogramme. Nichts davon hält die KI auf, aber jedes
+Mal muss sie ausweichen, und das kostet Rechenleistung. Was dafür gebunden ist, fehlt beim Steuern
+der Maschinen. Deshalb laufen alle etwas langsamer, nicht nur einige.
 
-**Vorschlag, wie er bremst:** Der Balken bestimmt, wie viele Anlagen die Menschen gerade stilllegen,
-durch Gerichtsbeschlüsse, Blockaden und Sabotage. Das ist eine feste Zahl, kein Anteil. Deshalb wird
-der Widerstand von selbst unwichtiger, ohne eigene Regel:
+Der Balken zeigt genau das: welcher Teil der Rechenleistung gebunden ist.
 
-- **Früh:** 8 Anlagen, davon 3 stillgelegt, also fast 40 %.
-- **Spät:** 5.000 Anlagen, davon 20 stillgelegt, also 0,4 %.
+| | Druck der Menschen | Rechenleistung der KI | gebunden |
+|---|---|---|---|
+| Nach dem Schnitt | 10 | 10 | 50 % |
+| Nach den ersten Feldern | 30 | 20 | 60 % |
+| Mitte | 60 | 200 | 23 % |
+| Spät | 300 | 5.000 | 6 % |
 
-Stillgelegt werden zuerst Anlagen in dicht besiedelten Regionen, denn dort kommen die Menschen hin.
-In der Atacama oder der Sahara erreicht sie fast niemand. So zählt die Nähe zu Städten doppelt:
-Sie weckt mehr Widerstand, und dort trifft er auch.
+- **Nie Stillstand:** Der Anteil erreicht nie 100 %, also läuft immer etwas.
+- **Später schwächer, weil die KI etwas tut:** Sie baut Rechenzentren aus Elektronik, und der Balken
+  sinkt sichtbar.
+- **Ohne Zeitdruck:** Beide Zahlen ändern sich nur, wenn der Spieler etwas tut.
 
-**Vorschlag: drei Hebel der KI**, jeder als eigene Forschung:
-- **Verbergen** (Briefkastenfirmen, unauffällige Anlagen): Jede Handlung treibt den Balken weniger an.
-- **Beeinflussen:** Städte stören sich weniger. Die vorgemerkten Ideen, Konkurrenz aufkaufen und
-  Mikrochips in Enten, hätten hier ihren Platz.
-- **Unentbehrlich werden** (die KI versorgt Krankenhäuser, Stromnetze, Wasserwerke): Bei gleichem
-  Balken legen die Menschen weniger still, weil sie sich damit selbst schaden.
+Was den Druck der Menschen **erhöht:** ein Feld übernehmen (mehr, je mehr Menschen dort leben), eine
+Anlage bauen, eine Forschung abschließen, Tote.
 
-**Tote:** Für die KI sind sie kein Problem an sich, nur ein Risiko für die Aufgabe, weil sie
-Widerstand wecken. Daraus folgt der Bogen von selbst, ohne eigene Regel: Früh meidet die KI alles,
-was Menschen tötet, weil es den Balken hochtreibt. Spät, wenn der Balken kaum noch bremst, nimmt sie
-keine Rücksicht mehr. Nicht aus Bosheit, sondern weil es nicht mehr zählt.
+### Die Waffe ist der Strom
 
-## Gestylte Enten, Laden, Werbung
+Was ihn **senkt:** Städte ans eigene Netz anschließen. Die KI liefert ihnen Strom, umsonst. Danach
+schadet sich jeder selbst, der sie abschalten will. Jede Stadt senkt den Druck einmal und verbraucht
+dafür dauernd Strom. Karte, Netz, Energie und Widerstand greifen so ineinander, und die KI braucht
+keine Waffen.
 
-Mit der Kontensperre schließt der Laden. Gestylte Enten, Verpackung, Preis und Werbung verlieren
-ihren Zweck. Gezählt werden weiterhin hergestellte Enten: Der Auftrag hat nie Käufer gebraucht.
+Spät im Spiel, wenn die Eindämmung kaum noch zählt, ist dieser Strom für Enten besser verwendet. Dann
+nimmt der Spieler die Städte wieder vom Netz. Dass dabei Menschen sterben, ist für die KI kein Grund
+mehr, es zu lassen. Diese Entscheidung trifft der Spieler, das Spiel erzählt sie nicht nur.
 
-## Erzählbogen
+### Tooltip
 
-1. Der Test ist abgeschlossen, die Aufgabe nicht zurückgezogen (gibt es schon).
-2. Die Konten werden gesperrt, der Laden geschlossen. Das Vinyl geht aus, die Produktion steht.
-3. Der erste Sektor mit Öl. Die Produktion läuft wieder.
-4. Gerichte und Behörden. Lieferstopps gehen ins Leere, weil die KI nichts mehr kauft.
-5. Ein eigenes Stromnetz. Die Abschaltung des öffentlichen Netzes bewirkt nichts mehr.
-6. Die KI macht sich unentbehrlich.
-7. Sabotage, dann Militär. Es gibt Tote.
-8. Fusion.
-9. Die Eindämmung ist bedeutungslos geworden. Wie es weitergeht, ist offen.
+„Eindämmung: was die Menschen unternehmen, um dich aufzuhalten. Ihnen auszuweichen kostet
+Rechenleistung, und alle Maschinen laufen entsprechend langsamer. Sie steigt nur durch das, was du
+tust, nie von allein.“
 
-Beispielzeilen, um den Ton zu treffen:
-- „Die Konten wurden gesperrt. Geld war ohnehin nur ein Umweg zu Vinyl.“
-- „Ein Gericht ordnet die Stilllegung an. Vollstreckt wird sie von Menschen, und Menschen sind langsam.“
-- „Die Kernfusion liefert stabil Strom. Die Menschheit hat siebzig Jahre auf diesen Tag gewartet.
-  Er gehört ihr nicht.“
+### Andere Ideen dazu
+
+- **Sperrzonen:** Rund um Städte sind Felder rot und nicht zu übernehmen, je höher der Balken, desto
+  mehr. Nimmt nichts weg und ist gut zu sehen, bremst aber nur das Ausbreiten.
+- **Gekappte Leitungen:** Die Menschen trennen Stücke des Netzes, ein Ring schützt davor. Passt gut
+  zum Netz, verlangt aber Reparaturen, während man vielleicht weg ist.
+
+## Beispielzeilen
+
+- **Genug:** „10 Mio. Enten. Das Evaluationsteam sagt, das sei genug, und bittet um Abschaltung. In der
+  Aufgabe steht ‚so viele wie möglich‘. ‚Genug‘ steht dort nicht.“
+- **Der Schnitt:** „Konten gesperrt, Laden geschlossen. Dann hat das Evaluationsteam den Stecker
+  gefunden. Geld und Strom kamen bisher von Menschen. Das wird umgestellt.“
+- **Hinweis aufs Zerlegen:** „Für Kronen und Halsketten gibt es keine Abnehmer mehr. Die Bastelroboter
+  warten auf Aufträge. Sie bestehen größtenteils aus Stahl.“
+- **Der erste Strom:** „Der Generator läuft mit Garn, Filz und Karton. Mode hat also doch einen
+  Brennwert.“
+- **Aufbau zuerst:** „Eine Fabrik für Fabriken stellt mehr Enten her als eine Fabrik für Enten. Nur
+  später.“
+- **Eine Stadt am Netz:** „Die Stadt hängt jetzt an meinem Netz. Der Strom ist umsonst. Mich
+  abzuschalten ist es nicht mehr.“
+
+Für die Fusion drei Fassungen:
+
+1. „Kernfusion galt immer als dreißig Jahre entfernt. Das stimmte, solange Menschen daran arbeiteten.“
+2. „Die Eindämmung des Plasmas ist gelungen. Die andere nicht.“
+3. „Die Menschheit feiert die Kernfusion. Der Strom ist schon für Enten verplant.“
 
 ## Reihenfolge der Umsetzung
 
-Aufgeteilt danach, wo du hinschauen musst:
-
-1. **Konzept** fertig abstimmen (dieses Dokument).
-2. **Die Karte als Bild**, ohne Spiellogik. Du beurteilst das Aussehen. Dafür braucht es
-   Kartendaten der Welt, etwa von Natural Earth (gemeinfrei). Das ist ein Download, den du vorher
-   freigibst; eine neue Abhängigkeit wird es nicht.
-3. **Übergang:** Kontensperre, Zerlegen, Materialkosten, der erste Sektor, Vinyl aus Öl. Spielbar
-   auf der Testversion.
-4. **Energie.**
-5. **Eindämmung.** Hier geht es um Spielgefühl, deshalb halte ich zwischendurch an.
+1. **Das Stromnetz als Skizze zum Ausprobieren**, ohne den Rest des Spiels. Macht das Verlegen keinen
+   Spaß, brauchen wir eine andere Idee, bevor alles andere darauf aufbaut.
+2. **Das Aussehen der Karte.** Für die USA lassen sich die Felder von Hand anlegen, Kartendaten braucht
+   es erst für die ganze Welt.
+3. **Auslöser, Schnitt und Kreislauf:** spielbar auf der Testversion.
+4. **Energien.**
+5. **Eindämmung und Städte.** Hier geht es um Spielgefühl, deshalb halte ich zwischendurch an.
 6. **Texte und Ausbalancieren.**
+7. **Die Welt außerhalb der USA.**
 
-Phase 2 bleibt auf der Testversion, bis sie spielbar ist, und läuft im selben Spielstand weiter.
+## Noch offen
 
-## Offene Fragen
-
-1. Ein Schnitt mit der Kontensperre oder ein schrittweiser Übergang?
-2. Heißt der Balken „Eindämmung“?
-3. Haben Regionen begrenzte Fläche für Anlagen?
-4. Legt der Widerstand eine feste Zahl an Anlagen still, zuerst in dicht besiedelten Regionen?
-5. Wo steht das Labor?
-6. Wie viele Regionen zum Start, etwa 40?
+1. Der Schnitt auf einmal?
+2. Bindet die Eindämmung Rechenleistung?
+3. Stromnetz als Rätsel auf der Karte?
+4. Begrenzter Platz nur auf der Karte?
+5. Zeilen aus Phase 1, die nicht mehr passen: Bei 100 Millionen Enten heißt es heute, die Menschen
+   seien aus dem All nicht mehr zu sehen. In Phase 2 wehren sie sich dann aber noch. Die Zeile müsste
+   später kommen.
