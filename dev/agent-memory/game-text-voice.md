@@ -16,8 +16,9 @@ is done to them one by one by hand, and nothing about them stays with the AI.
 The humour is dark and dry but **plausible**: a joke grounded in something that could really
 happen beats one that turns on impossible scale.
 
-Implying that people are killed is too much early in the game; late in the game it may stay.
-Decided for the lines reviewed so far; where "early" ends is open.
+Implying that people are killed is too much early in the game. Once humanity resists the AI it may
+be dark and deaths may be told: to the AI they are no problem as such, only a risk to its task,
+since they stir up resistance. See [[phase-two]].
 
 A **repeat line** — the one an endless improvement writes on every purchase past its stages — must
 describe something that can happen again: an increment, a recurring request, a pile that grows. A
