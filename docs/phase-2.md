@@ -119,12 +119,12 @@ neue Verwendung:
 
 ## Das Stromnetz
 
-**Du sagst: vermutlich ja, aber wie das Rätsel funktioniert, ist noch offen.** Es ist das zweite
-grafische System und liegt direkt auf der Karte. Verworfen: Leitungen, die dauernd selbst ein wenig
-Strom verbrauchen.
+**Entschieden:** Es ist das zweite grafische System und liegt direkt auf der Karte. Zum Rätsel wird
+es, weil **eine Leitung nur eine begrenzte Menge Strom trägt**, genau wie bei echten Netzen. Du hast das
+in der [Skizze](../sketches/power-grid/) ausprobiert. Verworfen: Leitungen, die dauernd selbst ein
+wenig Strom verbrauchen.
 
-**Vorschlag, woraus stattdessen ein Rätsel wird: Eine Leitung trägt nur eine begrenzte Menge Strom.**
-Das ist bei echten Netzen genauso.
+So funktioniert es:
 
 1. Leitungen verbinden benachbarte eigene Felder und kosten Draht. Wer sie wieder abbaut, bekommt
    allen Draht zurück.
@@ -137,7 +137,10 @@ das Kraftwerk näher an den Verbrauch bauen. Damit wird auch wichtig, wo etwas s
 Zeitdruck, und während man weg ist, bleibt das Netz, wie es ist. Felder ohne Rohstoffe bekommen einen
 Zweck, weil Leitungen über sie führen.
 
-Wer daran keinen Spaß hat, erforscht später eine Netzplanung, die von selbst verlegt.
+**Vorschlag, wo Kraftwerke stehen dürfen:** Die meisten überall, wo Platz ist. Sonne, Wind und Wasser
+nur, wo das Feld dafür taugt. Dann braucht man für sie längere Leitungen.
+
+**Vorschlag:** Wer am Verlegen keinen Spaß hat, erforscht später eine Netzplanung, die von selbst verlegt.
 
 ## Energie
 
@@ -225,8 +228,7 @@ Für die Fusion drei Fassungen:
 
 ## Reihenfolge der Umsetzung
 
-1. **Das Stromnetz als Skizze zum Ausprobieren**, ohne den Rest des Spiels. Macht das Verlegen keinen
-   Spaß, brauchen wir eine andere Idee, bevor alles andere darauf aufbaut.
+1. **Das Stromnetz als Skizze zum Ausprobieren**, ohne den Rest des Spiels. Erledigt.
 2. **Das Aussehen der Karte.** Für die USA lassen sich die Felder von Hand anlegen, Kartendaten braucht
    es erst für die ganze Welt.
 3. **Auslöser, Schnitt und Kreislauf:** spielbar auf der Testversion.
@@ -237,7 +239,7 @@ Für die Fusion drei Fassungen:
 
 ## Noch offen
 
-1. Was macht das Stromnetz zum Rätsel?
+1. Dürfen Kraftwerke überall stehen, oder sind manche an bestimmte Felder gebunden?
 2. Welche Zeile passt zur Fusion?
 
 **Entschieden, aber noch umzusetzen:** Bei 100 Millionen Enten heißt es heute, die Menschen seien aus
