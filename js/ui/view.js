@@ -26,7 +26,8 @@ import {
 import { packageById, packages } from '../game/packages.js';
 import { kindsOnShow } from '../game/shelf.js';
 import { kindById, optionById, optionsOf, plainStyle } from '../game/style.js';
-import { waitingCards } from '../game/cards.js';
+import { hasCome } from '../game/cards.js';
+import { nextLocks } from '../game/locks.js';
 import { nextStep } from '../game/plan.js';
 import { change, clock, count, fullCount, list, percent, priceTag, rateSign, roughMoney, signedRate, wholeMoney } from '../format.js';
 import { tr } from '../lang.js';
@@ -106,6 +107,11 @@ const shortageText = {
   choice: text.waitsChoice,
 };
 
+/** Stands before what is still locked, in place of a picture of it. */
+const PADLOCK = `<path d="M7.5 10.5 V7.5 A4.5 4.5 0 0 1 16.5 7.5 V10.5" stroke-width="2"/>
+  <rect x="4.5" y="10.5" width="15" height="11" rx="2.5" fill="#F2C14E"/>
+  <circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/><path d="M12 15.5 V18.2" stroke-width="1.8"/>`;
+
 /** The buttons that open an explanation in a bubble, which a tap anywhere else closes. */
 const hintActions = ['reorder-hint', 'status-hint'];
 
@@ -168,7 +174,6 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     shelfEmpty: byId('shelf-empty'),
     shelfLook: byId('shelf-look'),
     supplies: byId('supplies'),
-    machinesCard: byId('machines-card'),
     machines: byId('machines'),
     packaging: byId('packaging'),
     stylePart: byId('style-part'),
@@ -176,7 +181,6 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     researchMachines: byId('research-machines'),
     requisitionMachines: byId('requisition-machines'),
     researchReqs: byId('research-reqs'),
-    materialsCard: byId('materials-card'),
     materials: byId('materials'),
     research: /** @type {HTMLButtonElement} */ (byId('research')),
     researchBox: byId('research-box'),
@@ -224,6 +228,11 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     return { name: /** @type {string} */ (card.dataset.card), card, button };
   });
   const cardNames = cards.map(c => c.name);
+  /** The list of what is still locked in a card, by the card's name, for the cards that can have such. */
+  const lockLists = new Map(cards.flatMap(({ name, card }) => {
+    const list = /** @type {HTMLElement | null} */ (card.querySelector('[data-locks]'));
+    return list ? [[name, list]] : [];
+  }));
   const foldingParts = /** @type {HTMLElement[]} */ ([...document.querySelectorAll('[data-fold]')]);
 
   // Keys of what each rebuilt section last showed; a section is rebuilt only when its key changes.
@@ -260,7 +269,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   const machineCards = {
     machines: {
       container: el.machines,
-      hides: el.machinesCard,
+      hides: el.machines,
       markup: m => `
         <div class="row" data-machine="${m.id}">
           <div class="row-main">
@@ -674,6 +683,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     updateMaterials();
     updateResearch();
     updateRequisitions();
+    updateLocks();
     for (const view of Object.values(doneViews)) view.button.hidden = view.entries().length === 0;
     updateLog();
     toastNewLines();
@@ -681,9 +691,17 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     updateTabs();
   }
 
-  /** Shows the cards whose time has come, and the tabs that have a card to show, marking those with something new. */
+  /**
+   * Shows the cards that have come, and of those that have not, the ones with something locked to
+   * tell of, but nothing else in them; and the tabs that have a card to show, marking those with
+   * something new.
+   */
   function updateTabs() {
-    for (const { name, card } of cards) if (waitingCards.includes(name)) card.hidden = !state.cardsShown.includes(name);
+    for (const { name, card } of cards) {
+      const come = hasCome(state, name);
+      card.hidden = !come && (lockLists.get(name)?.hidden ?? true);
+      card.classList.toggle('is-locked', !come);
+    }
     // There is no money to show before the first sale, any more than a till.
     el.moneyBar.hidden = !state.cardsShown.includes('till');
     for (const tab of tabs) {
@@ -702,11 +720,11 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
 
   /**
    * What a card offers, each by a name that stays the same while it is offered: the card itself,
-   * and what can be bought, made or researched in it; nothing while it is not there.
+   * and what can be bought, made or researched in it; nothing while it has not come.
    * @param {HTMLElement} card
    */
   function offersIn(card) {
-    if (card.hidden) return [];
+    if (card.classList.contains('is-locked')) return [];
     const buttons = /** @type {HTMLElement[]} */ ([...card.querySelectorAll('.buy:not(.sell)')]);
     return [`card:${card.dataset.card}`,
       ...foldingParts.filter(part => card.contains(part) && !part.hidden).map(part => `part:${part.dataset.fold}`),
@@ -1211,7 +1229,6 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
 
   function updateMaterials() {
     const offered = materialsInUse(state);
-    el.materialsCard.hidden = offered.length === 0;
     const key = offered.map(m => m.id).join();
     if (key !== shown.materials) {
       shown.materials = key;
@@ -1308,6 +1325,41 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       setDisabled(button, state.funds < requisitionCost(state, req));
     }
     return offered.length > 0;
+  }
+
+  /** Shows, in the card each will be in, what the next things to unlock wait for, but not what they are. */
+  function updateLocks() {
+    const locks = nextLocks(state);
+    const stray = locks.find(({ card }) => !lockLists.has(card));
+    if (stray) throw new Error(`Something is locked in card "${stray.card}", which has no list for it.`);
+    for (const [card, list] of lockLists) {
+      const here = locks.filter(lock => lock.card === card);
+      drawLocks(list, here);
+      list.hidden = here.length === 0;
+    }
+  }
+
+  /** @param {HTMLElement} list @param {import('../game/locks.js').Lock[]} locks */
+  function drawLocks(list, locks) {
+    const rows = /** @type {HTMLCollectionOf<HTMLElement>} */ (list.children);
+    for (const row of [...rows]) if (!locks.some(lock => lock.count.id === row.dataset.lock)) row.remove();
+    // Those left are in order, so one that is not in its place is new. They stay as they are: built
+    // again, every one of them would seem to have just come.
+    locks.forEach(({ count: { id, name, isMoney }, have, goal }, i) => {
+      if (rows[i]?.dataset.lock !== id) {
+        const row = document.createElement('li');
+        row.className = 'lock';
+        row.dataset.lock = id;
+        row.innerHTML = `${iconSvg(PADLOCK)}<span class="lock-name">${tr(name)}</span><span class="lock-amount"></span>
+          <progress class="lock-bar" aria-label="${tr(name)}"></progress>`;
+        list.insertBefore(row, rows[i] ?? null);
+      }
+      const figure = isMoney ? wholeMoney : count;
+      setText(/** @type {Element} */ (rows[i].querySelector('.lock-amount')), tr(text.lockProgress, { have: figure(Math.floor(have)), goal: figure(goal) }));
+      const bar = /** @type {HTMLProgressElement} */ (rows[i].querySelector('.lock-bar'));
+      bar.max = goal;
+      bar.value = have;
+    });
   }
 
   function updateLog() {

@@ -1,0 +1,54 @@
+// What the player gathers that unlocks something once there is enough of it. Whatever has to be
+// unlocked names one of these and an amount as its `needs`: that decides when it is there, and is
+// what the player is told to work towards until then (see js/game/locks.js).
+
+import { machines } from './machines.js';
+import { packageSets } from './packages.js';
+import { requisitions, stagesBought } from './requisitions.js';
+import { patterns } from './styles.js';
+import { VINYL } from './supplies.js';
+
+/** @typedef {import('../game/state.js').GameState} GameState */
+
+/**
+ * What a thing waits for: an amount of one of the counts, or without an amount, all there is of it.
+ * @typedef {{ count: string, n?: number }} Needs
+ */
+
+/**
+ * @typedef {object} Count
+ * @property {string} id
+ * @property {import('../lang.js').Localized} name  what is counted, in few enough words to stand beside the amount
+ * @property {(state: GameState) => number} of  how much of it there is
+ * @property {number} [all]  all there is of it, for one that comes to an end
+ * @property {string} [resource]  what it is a kind of, for one of several kinds of the same resource;
+ *   without one, it is a resource of its own
+ * @property {(state: GameState) => boolean} [known]  whether the player has met it, for one they know of
+ *   without having any
+ * @property {boolean} [isMoney]
+ */
+
+/** @type {Count[]} */
+export const counts = [
+  { id: 'ducks-made', name: { en: 'Ducks made', de: 'Enten hergestellt' }, of: s => s.ducksMade, known: () => true },
+  { id: 'ducks-sold', name: { en: 'Ducks sold', de: 'Enten verkauft' }, of: s => s.ducksSold },
+  { id: 'funds', name: { en: 'Money', de: 'Geld' }, of: s => s.funds, known: s => s.totalEarned > 0, isMoney: true },
+  { id: 'vinyl-batches', name: { en: 'Vinyl orders', de: 'Vinyl-Lieferungen' }, of: s => s.batchesBought[VINYL] ?? 0 },
+  { id: 'styled-made', name: { en: 'Styled ducks made', de: 'Gestylte Enten hergestellt' }, of: s => s.styledMade },
+  { id: 'patterns', name: { en: 'Patterns found', de: 'Muster gefunden' }, of: s => s.patterns.length, all: patterns.length },
+  {
+    // The first package of each set comes with the packaging department.
+    id: 'packages', name: { en: 'Packages found', de: 'Verpackungen gefunden' }, of: s => s.packagesFound.length,
+    all: packageSets.flatMap(({ packages: [, ...found] }) => found).length,
+  },
+  ...machines.filter(machine => machine.output).map(({ id, name }) => (
+    { id, name, of: (/** @type {GameState} */ s) => s.owned[id] ?? 0, resource: 'machines' })),
+  {
+    // Any of those that take raw supplies: which one comes first is up to the player.
+    id: 'workshop-machines', name: { en: 'Workshop machines', de: 'Werkstattmaschinen' }, resource: 'machines',
+    of: s => machines.filter(({ output }) => output?.job === 'make' || output?.job === 'dress')
+      .reduce((sum, { id }) => sum + (s.owned[id] ?? 0), 0),
+  },
+  ...requisitions.map(req => (
+    { id: req.id, name: req.name, of: (/** @type {GameState} */ s) => stagesBought(s, req), all: req.stages?.length ?? 1, resource: 'requisitions' })),
+];

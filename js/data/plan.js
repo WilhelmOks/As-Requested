@@ -3,6 +3,7 @@
 // whose time it is shows, and none once the player knows the way.
 
 import { supplyById, batchPrice, level, machineById, machineCost, shopOpen } from '../game/derived.js';
+import { reached } from '../game/unlocks.js';
 import { VINYL } from './supplies.js';
 import { text } from './text.js';
 import { priceTag } from '../format.js';
@@ -45,7 +46,7 @@ export const plan = [
   },
   {
     id: 'press',
-    when: s => level(s, press.id) === 0 && press.reveal(s),
+    when: s => level(s, press.id) === 0 && reached(s, press.needs),
     text: {
       en: (/** @type {GameState} */ s) => `buy a moulding press ${pressHint(s)}. It makes ducks without me.`,
       de: (/** @type {GameState} */ s) => `eine Formpresse kaufen ${pressHint(s)}. Sie macht Enten ohne mich.`,

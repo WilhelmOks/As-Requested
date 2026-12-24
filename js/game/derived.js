@@ -12,6 +12,7 @@ import { packageById, packages, shelfPlace } from './packages.js';
 import { countOnShelf } from './shelf.js';
 import { optionsOf, plainStyle } from './style.js';
 import { steady, steadyFor } from './steady.js';
+import { reached } from './unlocks.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
 
@@ -721,13 +722,16 @@ function nextInOrders(orders, had, { mostAhead }) {
  * @param {GameState} state
  */
 export function visibleMachines(state) {
-  return machines.filter(machine => machine.reveal(state)
+  return machines.filter(machine => reached(state, machine.needs)
     && (machine.output?.job !== 'make' || neededInFamily(state, machine.output.family).length > 0));
 }
 
+/** What the shop waits for before it opens. @type {import('../data/counts.js').Needs} */
+export const shopNeeds = { count: 'ducks-made', n: tuning.shopOpensAfter };
+
 /** Whether the shop is open: until it is, nobody comes to buy. @param {GameState} state */
 export function shopOpen(state) {
-  return state.ducksMade >= tuning.shopOpensAfter;
+  return reached(state, shopNeeds);
 }
 
 /** Whether the test has begun: time runs only once the task has been accepted. @param {GameState} state */
@@ -740,9 +744,9 @@ export function boughtRequisitions(state) {
   return requisitions.filter(req => stagesBought(state, req) > 0);
 }
 
-/** Requisitions on offer: revealed, and not bought, or for one with stages not to its last. @param {GameState} state */
+/** Requisitions on offer: unlocked, and not bought, or for one with stages not to its last. @param {GameState} state */
 export function openRequisitions(state) {
-  return requisitions.filter(req => !fullyBought(state, req) && req.reveal(state));
+  return requisitions.filter(req => !fullyBought(state, req) && reached(state, req.needs));
 }
 
 /**
