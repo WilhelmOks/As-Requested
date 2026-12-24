@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Skizze: Stromnetz</title>
+  <link rel="stylesheet" href="page.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Stromnetz</h1>
+      <p class="tag">Skizze zum Ausprobieren</p>
+    </header>
+
+    <section>
+      <p id="step" class="step"></p>
+      <p id="task"></p>
+    </section>
+
+    <dl class="stock">
+      <div><dt>Kabel übrig</dt><dd id="cables"></dd></div>
+      <div><dt>Kraftwerke übrig</dt><dd id="plants"></dd></div>
+      <div><dt>Strom kommt an</dt><dd id="served"></dd></div>
+    </dl>
+
+    <svg id="map" role="img" aria-label="Karte der USA aus Sechsecken"></svg>
+    <p id="note" class="note" role="status"></p>
+
+    <div class="buttons">
+      <button id="next" type="button"></button>
+      <button id="clear" type="button">Alles abräumen</button>
+      <button id="restart" type="button">Von vorn</button>
+    </div>
+
+    <ul class="how">
+      <li>Freies Feld antippen: Kraftwerk bauen. Kraftwerk antippen: wieder abbauen.</li>
+      <li>Von Feld zu Feld ziehen: Kabel legen. Noch einmal darüber ziehen: ein zweites Kabel dazu.</li>
+      <li>Leitung antippen: ein Kabel zurückholen. Abbauen kostet nie etwas.</li>
+      <li>Ein Kabel trägt <span id="carries"></span> Strom, für jeden davon leuchtet ein Strang. Ein Kraftwerk macht <span id="makes"></span>.</li>
+      <li>Eine rote Leitung ist voll, und dahinter fehlt Strom.</li>
+    </ul>
+  </main>
+  <script type="module" src="page.js"></script>
+</body>
+</html>
