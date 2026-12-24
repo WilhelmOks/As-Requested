@@ -138,6 +138,11 @@ export const text = {
   suppliesTitle: { en: 'Supplies', de: 'Rohstoffe' },
   machinesTitle: { en: 'Machines', de: 'Maschinen' },
   materialsTitle: { en: 'Materials', de: 'Materialien' },
+  locksTitle: { en: 'Still locked', de: 'Noch gesperrt' },
+  lockProgress: {
+    en: (/** @type {{ have: string, goal: string }} */ { have, goal }) => `${have} / ${goal}`,
+    de: (/** @type {{ have: string, goal: string }} */ { have, goal }) => `${have} / ${goal}`,
+  },
   sellFor: {
     en: (/** @type {{ price: number }} */ { price }) => `Sell · ${priceTag(price)}`,
     de: (/** @type {{ price: number }} */ { price }) => `Verkaufen · ${priceTag(price)}`,

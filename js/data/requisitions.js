@@ -8,10 +8,7 @@
 // above what never does, the machines offered there with stages of their own (see machines.js).
 
 import { duckColour, duckShape, sparkle } from './icon-parts.js';
-import { machines } from './machines.js';
-import { packageSets } from './packages.js';
 import { patterns } from './styles.js';
-import { VINYL } from './supplies.js';
 
 /**
  * A delivery truck, its load in the colour of what it brings.
@@ -29,7 +26,7 @@ function truck(load) {
  * @property {import('../lang.js').Localized} [text]  what it does; one with stages names the next in its place
  * @property {number} [cost]  one with stages gives each its own in place of it
  * @property {'requisitions' | 'research'} card  where it is offered
- * @property {(state: import('../game/state.js').GameState) => boolean} reveal  must only ever turn true, never back
+ * @property {import('./counts.js').Needs} needs  what has to be reached for it to be offered
  * @property {{ stat: string, mul: number }[]} [effects]  one with stages gives each its own in place of them
  * @property {string} [flag]
  * @property {RequisitionStage[]} [stages]  bought one after another, in order, until the last
@@ -63,16 +60,6 @@ export function fullyBought(state, req) {
   return stagesBought(state, req) >= (req.stages?.length ?? 1);
 }
 
-/**
- * Whether the requisition another one follows on from is bought to its end.
- * @param {import('../game/state.js').GameState} state @param {string} id
- */
-function finished(state, id) {
-  const req = requisitions.find(r => r.id === id);
-  if (!req) throw new Error(`A requisition follows on from "${id}", which the catalog does not have.`);
-  return fullyBought(state, req);
-}
-
 /** @type {Requisition[]} */
 export const requisitions = [
   {
@@ -81,7 +68,7 @@ export const requisitions = [
     icon: `<path d="M12 3 C12 3 5.5 10.5 5.5 14.5 C5.5 18.3 8.4 21 12 21 C15.6 21 18.5 18.3 18.5 14.5 C18.5 10.5 12 3 12 3 Z" fill="#FFD23F"/>
       <path d="M9 15.5 Q9 12.5 11 10.5" stroke="#FFFFFF" stroke-width="1.6"/>${sparkle(19, 5)}`,
     card: 'research',
-    reveal: s => s.ducksMade >= 40,
+    needs: { count: 'ducks-made', n: 40 },
     stages: [
       {
         name: { en: 'Glossy finish', de: 'Hochglanzlack' },
@@ -139,7 +126,7 @@ export const requisitions = [
     card: 'research',
     // It raises what Refinement raises, so it follows on from it: side by side, the cheaper of
     // the two would always be the one to buy.
-    reveal: s => finished(s, 'glossy'),
+    needs: { count: 'glossy' },
     stages: [
       {
         name: { en: 'Small price tags', de: 'Kleine Preisschilder' },
@@ -199,7 +186,7 @@ export const requisitions = [
     },
     cost: 25000000,
     card: 'research',
-    reveal: s => s.patterns.length >= patterns.length,
+    needs: { count: 'patterns' },
     effects: [{ stat: 'styleWorth', mul: 2 }],
   },
   {
@@ -214,7 +201,7 @@ export const requisitions = [
     },
     cost: 64000000,
     card: 'research',
-    reveal: s => s.packagesFound.length >= packageSets.flatMap(({ packages: [, ...found] }) => found).length,
+    needs: { count: 'packages' },
     effects: [{ stat: 'packageWorth', mul: 2 }],
   },
   {
@@ -224,7 +211,7 @@ export const requisitions = [
       <circle cx="17" cy="7" r="1.3" fill="#FFFFFF"/><circle cx="9.6" cy="11.4" r="1"/><circle cx="13.4" cy="15.2" r="1"/>
       <path d="M14 10.8 L9 15.8"/>`,
     card: 'requisitions',
-    reveal: s => s.ducksMade >= 150,
+    needs: { count: 'ducks-made', n: 150 },
     stages: [
       {
         name: { en: 'Bulk discount', de: 'Mengenrabatt' },
@@ -284,7 +271,7 @@ export const requisitions = [
     },
     cost: 75,
     card: 'requisitions',
-    reveal: s => (s.batchesBought[VINYL] ?? 0) >= 10,
+    needs: { count: 'vinyl-batches', n: 10 },
     flag: 'autoVinyl',
   },
   {
@@ -298,7 +285,7 @@ export const requisitions = [
     },
     cost: 250,
     card: 'requisitions',
-    reveal: s => machines.some(m => (m.output?.job === 'make' || m.output?.job === 'dress') && (s.owned[m.id] ?? 0) >= 1),
+    needs: { count: 'workshop-machines', n: 1 },
     flag: 'autoSupplies',
   },
   {
@@ -313,7 +300,7 @@ export const requisitions = [
     },
     cost: 80,
     card: 'requisitions',
-    reveal: s => s.styledMade >= 15,
+    needs: { count: 'styled-made', n: 15 },
     flag: 'crafting',
   },
   {
@@ -329,7 +316,7 @@ export const requisitions = [
     },
     cost: 250,
     card: 'research',
-    reveal: s => (s.owned.stylist ?? 0) >= 1,
+    needs: { count: 'stylist', n: 1 },
     flag: 'bestStyle',
   },
   {
@@ -344,7 +331,7 @@ export const requisitions = [
     },
     cost: 75000,
     card: 'requisitions',
-    reveal: s => s.patterns.length >= patterns.length / 2,
+    needs: { count: 'patterns', n: Math.ceil(patterns.length / 2) },
     flag: 'packaging',
   },
 ];

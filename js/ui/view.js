@@ -27,6 +27,7 @@ import { packageById, packages } from '../game/packages.js';
 import { kindsOnShow } from '../game/shelf.js';
 import { kindById, optionById, optionsOf, plainStyle } from '../game/style.js';
 import { waitingCards } from '../game/cards.js';
+import { nextLocks } from '../game/locks.js';
 import { nextStep } from '../game/plan.js';
 import { change, clock, count, fullCount, list, percent, priceTag, rateSign, roughMoney, signedRate, wholeMoney } from '../format.js';
 import { tr } from '../lang.js';
@@ -106,6 +107,11 @@ const shortageText = {
   choice: text.waitsChoice,
 };
 
+/** Stands before what is still locked, in place of a picture of it. */
+const PADLOCK = `<path d="M7.5 10.5 V7.5 A4.5 4.5 0 0 1 16.5 7.5 V10.5" stroke-width="2"/>
+  <rect x="4.5" y="10.5" width="15" height="11" rx="2.5" fill="#F2C14E"/>
+  <circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/><path d="M12 15.5 V18.2" stroke-width="1.8"/>`;
+
 /** The buttons that open an explanation in a bubble, which a tap anywhere else closes. */
 const hintActions = ['reorder-hint', 'status-hint'];
 
@@ -170,6 +176,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     supplies: byId('supplies'),
     machinesCard: byId('machines-card'),
     machines: byId('machines'),
+    locksCard: byId('locks-card'),
+    locks: byId('locks'),
     packaging: byId('packaging'),
     stylePart: byId('style-part'),
     packagingPart: byId('packaging-part'),
@@ -674,6 +682,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     updateMaterials();
     updateResearch();
     updateRequisitions();
+    updateLocks();
     for (const view of Object.values(doneViews)) view.button.hidden = view.entries().length === 0;
     updateLog();
     toastNewLines();
@@ -1308,6 +1317,31 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       setDisabled(button, state.funds < requisitionCost(state, req));
     }
     return offered.length > 0;
+  }
+
+  /** Shows what the next things to unlock wait for, and how far along it is, but not what they are. */
+  function updateLocks() {
+    const locks = nextLocks(state);
+    el.locksCard.hidden = locks.length === 0;
+    const rows = /** @type {HTMLCollectionOf<HTMLElement>} */ (el.locks.children);
+    for (const row of [...rows]) if (!locks.some(lock => lock.count.id === row.dataset.lock)) row.remove();
+    // Those left are in order, so one that is not in its place is new. They stay as they are: built
+    // again, every one of them would seem to have just come.
+    locks.forEach(({ count: { id, name, isMoney }, have, goal }, i) => {
+      if (rows[i]?.dataset.lock !== id) {
+        const row = document.createElement('li');
+        row.className = 'lock';
+        row.dataset.lock = id;
+        row.innerHTML = `${iconSvg(PADLOCK)}<span class="lock-name">${tr(name)}</span><span class="lock-amount"></span>
+          <progress class="lock-bar" aria-label="${tr(name)}"></progress>`;
+        el.locks.insertBefore(row, rows[i] ?? null);
+      }
+      const figure = isMoney ? wholeMoney : count;
+      setText(/** @type {Element} */ (rows[i].querySelector('.lock-amount')), tr(text.lockProgress, { have: figure(Math.floor(have)), goal: figure(goal) }));
+      const bar = /** @type {HTMLProgressElement} */ (rows[i].querySelector('.lock-bar'));
+      bar.max = goal;
+      bar.value = have;
+    });
   }
 
   function updateLog() {

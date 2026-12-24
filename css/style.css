@@ -984,6 +984,48 @@ button, label, input { touch-action: manipulation; }
 .done-steps { margin: 2px 0; padding-left: 1.6em; font-size: 13px; color: var(--ink-2); }
 .req-list[hidden], .research-box[hidden] { display: none; }
 
+/* ---------- Still locked ---------- */
+
+.lock-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+/* What it waits for beside how much there is of it, over the bar. */
+.lock {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 6px 4px;
+  padding: 8px 10px;
+  border: 1.5px dashed #D6CCB3;
+  border-radius: 12px;
+  animation: pop-in .3s ease-out;
+}
+.lock .icon { grid-row: span 2; width: 26px; height: 26px; vertical-align: 0; }
+.lock-name { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.lock-amount { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.lock-bar {
+  grid-column: 2 / -1;
+  display: block;
+  width: 100%;
+  height: 8px;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  appearance: none;
+  background: var(--line);
+}
+/* Chrome and Safari draw the bar in parts of their own; Firefox takes the track from above. Neither
+   takes a rule that names a part of the other's. */
+.lock-bar::-webkit-progress-bar { background: var(--line); }
+.lock-bar::-webkit-progress-value { border-radius: 999px; background: var(--duck); transition: width .3s ease-out; }
+.lock-bar::-moz-progress-bar { border-radius: 999px; background: var(--duck); }
+
 /* ---------- System log ---------- */
 
 .console {
