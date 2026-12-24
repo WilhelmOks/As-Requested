@@ -48,7 +48,7 @@ export const OFF = { id: 'off', name: { en: 'Off', de: 'Aus' } };
  * @property {import('../lang.js').Localized} [text]  what it does; one with stages names the next in its place
  * @property {MachineCost} cost
  * @property {'machines' | 'research' | 'requisitions'} card
- * @property {(state: import('../game/state.js').GameState) => boolean} reveal  must only ever turn true, never back
+ * @property {import('./counts.js').Needs} needs  what has to be reached for it to be offered
  * @property {MachineOutput} [output]  a machine at a job can be switched off, and sold
  * @property {MachineMode[]} [modes]  the ways a machine at a job can work, where it has more than
  *   simply running; until one is chosen, it works in the first available
@@ -115,7 +115,7 @@ export const machines = [
     },
     cost: { money: 20, growth: 1.15 },
     card: 'machines',
-    reveal: s => s.ducksMade >= 20,
+    needs: { count: 'ducks-made', n: 20 },
     output: { stat: 'pressRate', job: 'mould', yieldStat: 'pressYield' },
   },
   {
@@ -129,7 +129,7 @@ export const machines = [
     },
     cost: { money: 50, growth: 1.2 },
     card: 'machines',
-    reveal: s => s.requisitions.includes('workshop'),
+    needs: { count: 'workshop' },
     output: { stat: 'stylingRate', job: 'dress' },
     modes: [
       { id: 'turns', name: { en: 'In turn', de: 'Abwechselnd' } },
@@ -146,7 +146,7 @@ export const machines = [
     text: { en: 'Spins, weaves and felts raw wool, the scarcest first.', de: 'Spinnt, webt und filzt Rohwolle, das Knappste zuerst.' },
     cost: { money: 60, growth: 1.2 },
     card: 'machines',
-    reveal: s => s.requisitions.includes('workshop'),
+    needs: { count: 'workshop' },
     output: { stat: 'spinningRate', job: 'make', family: 'fibre', yieldStat: 'spinningYield' },
   },
   {
@@ -160,7 +160,7 @@ export const machines = [
     text: { en: 'Melts glass and presses card, the scarcest first.', de: 'Schmilzt Glas und presst Karton, das Knappste zuerst.' },
     cost: { money: 40, growth: 1.2 },
     card: 'machines',
-    reveal: s => s.requisitions.includes('workshop'),
+    needs: { count: 'workshop' },
     output: { stat: 'glassPaperRate', job: 'make', family: 'glass-paper', yieldStat: 'glassPaperYield' },
   },
   {
@@ -172,7 +172,7 @@ export const machines = [
     text: { en: 'Draws wire and beats gold leaf, the scarcest first.', de: 'Zieht Draht und schlägt Blattgold, das Knappste zuerst.' },
     cost: { money: 300, growth: 1.2 },
     card: 'machines',
-    reveal: s => s.requisitions.includes('workshop'),
+    needs: { count: 'workshop' },
     output: { stat: 'metalworkRate', job: 'make', family: 'metal', yieldStat: 'metalworkYield' },
   },
   {
@@ -183,7 +183,7 @@ export const machines = [
       <path d="M17 5 V19" stroke-width="2.2"/><path d="M19.6 9.5 Q21 12 19.6 14.5 M21 7.2 Q23.2 12 21 16.8" stroke-width="1.3"/>`,
     cost: { money: 35, growth: 2.05 },
     card: 'requisitions',
-    reveal: s => s.ducksSold >= 25,
+    needs: { count: 'ducks-sold', n: 25 },
     effect: { stat: 'demand', mul: 1.4 },
     stages: [
       {
@@ -298,7 +298,7 @@ export const machines = [
       <circle cx="13" cy="14" r="7.3" fill="#FFFFFF"/><path d="M13 14 L15.8 10.8"/><circle cx="13" cy="14" r=".9" fill="#E8574F" stroke="none"/>`,
     cost: { money: 140, growth: 3.1 },
     card: 'requisitions',
-    reveal: s => (s.owned.press ?? 0) >= 2,
+    needs: { count: 'press', n: 2 },
     effect: { stat: 'pressRate', mul: 1.3 },
     stages: [
       {
@@ -362,7 +362,7 @@ export const machines = [
     icon: moreFrom(duckColour('yellow')),
     cost: { money: 210, growth: 2.9 },
     card: 'research',
-    reveal: s => (s.owned.press ?? 0) >= 2,
+    needs: { count: 'press', n: 2 },
     effect: { stat: 'pressYield', mul: 1.15 },
     stages: [
       {
@@ -398,7 +398,7 @@ export const machines = [
     icon: faster(FIBRE),
     cost: { money: 190, growth: 3.3 },
     card: 'requisitions',
-    reveal: s => (s.owned.mill ?? 0) >= 1,
+    needs: { count: 'mill', n: 1 },
     effect: { stat: 'spinningRate', mul: 1.35 },
     stages: [
       {
@@ -434,7 +434,7 @@ export const machines = [
     icon: faster(GLASS),
     cost: { money: 260, growth: 2.8 },
     card: 'requisitions',
-    reveal: s => (s.owned.glassworks ?? 0) >= 1,
+    needs: { count: 'glassworks', n: 1 },
     effect: { stat: 'glassPaperRate', mul: 1.25 },
     stages: [
       {
@@ -470,7 +470,7 @@ export const machines = [
     icon: faster(METAL),
     cost: { money: 650, growth: 3.6 },
     card: 'requisitions',
-    reveal: s => (s.owned.metalworks ?? 0) >= 1,
+    needs: { count: 'metalworks', n: 1 },
     effect: { stat: 'metalworkRate', mul: 1.4 },
     stages: [
       {
@@ -506,7 +506,7 @@ export const machines = [
     icon: moreFrom(FIBRE),
     cost: { money: 300, growth: 2.7 },
     card: 'research',
-    reveal: s => (s.owned.mill ?? 0) >= 1,
+    needs: { count: 'mill', n: 1 },
     effect: { stat: 'spinningYield', mul: 1.2 },
     stages: [
       {
@@ -542,7 +542,7 @@ export const machines = [
     icon: moreFrom(GLASS),
     cost: { money: 330, growth: 3.2 },
     card: 'research',
-    reveal: s => (s.owned.glassworks ?? 0) >= 1,
+    needs: { count: 'glassworks', n: 1 },
     effect: { stat: 'glassPaperYield', mul: 1.22 },
     stages: [
       {
@@ -585,7 +585,7 @@ export const machines = [
     icon: moreFrom(METAL),
     cost: { money: 950, growth: 3 },
     card: 'research',
-    reveal: s => (s.owned.metalworks ?? 0) >= 1,
+    needs: { count: 'metalworks', n: 1 },
     effect: { stat: 'metalworkYield', mul: 1.18 },
     stages: [
       {

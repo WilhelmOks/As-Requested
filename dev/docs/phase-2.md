@@ -1,4 +1,4 @@
-# Phase 2: Konzept (zweiter Entwurf)
+# Phase 2: Konzept (dritter Entwurf)
 
 Was unter **Entschieden** steht, kommt von dir. Alles unter **Vorschlag** ist offen. Zahlen sind
 Startwerte zum Ausprobieren, keine davon ist gemessen.
@@ -29,7 +29,7 @@ Weil der Spieler den Schnitt selbst auslöst, kommt er nie, während jemand weg 
 
 ## Der Schnitt
 
-**Du neigst dazu, entschieden ist es noch nicht:** Geld verschwindet auf einmal, nicht nach und nach.
+**Entschieden:** Geld verschwindet auf einmal, nicht nach und nach.
 
 - **Kosten:** Alles kostet Materialien. **Entschieden:** Der Preis steigt nicht mit der Anzahl.
 - **Zerlegen statt Verkaufen:** gibt die Materialkosten zurück, egal womit die Maschine damals
@@ -88,9 +88,11 @@ nahe an Städten sind ergiebig, wecken aber mehr Widerstand.
 
 ### Platz
 
-**Vorschlag:** Begrenzt ist nur, was auf der Karte steht, also Minen und Kraftwerke, etwa drei
-Anlagen pro Feld. Alles andere steht wie bisher in der Fabrik und bleibt unbegrenzt: Pressen,
-Metallwerkstatt, Glaswerk. So ändert sich an den Maschinen aus Phase 1 nichts.
+**Entschieden:** Begrenzt ist nur, was auf der Karte steht, also Minen und Kraftwerke. Alles andere
+steht wie bisher in der Fabrik und bleibt unbegrenzt: Pressen, Metallwerkstatt, Glaswerk. So ändert
+sich an den Maschinen aus Phase 1 nichts. Später gibt es Forschung, die den Platz besser nutzt.
+
+**Vorschlag:** Anfangs passen etwa drei Anlagen auf ein Feld.
 
 Ganz ohne Grenze würde je ein Feld pro Rohstoff reichen, und der Rest der Karte bliebe leer. Mit ihr
 muss man abwägen: Mine oder Kraftwerk?
@@ -105,7 +107,7 @@ neue Verwendung:
 | Altmetall | zu Stahl eingeschmolzen, der erste Stahl überhaupt |
 | Blattgold | zu Elektronik, für die Kontakte |
 | Draht, Kupfer | zu Stromleitungen und Elektronik |
-| Glas | zu Solarzellen |
+| Glas | bleibt ein Material, unter anderem für Solarzellen |
 | Sand, Kalk | zu Beton und Glas |
 | Wolle, Garn, Stoff, Filz, Band, Altpapier, Karton | verheizt, der erste eigene Strom |
 
@@ -117,18 +119,23 @@ neue Verwendung:
 
 ## Das Stromnetz
 
-**Vorschlag für das zweite grafische System.** Es liegt direkt auf der Karte und hat vier Regeln:
+**Du sagst: vermutlich ja, aber wie das Rätsel funktioniert, ist noch offen.** Es ist das zweite
+grafische System und liegt direkt auf der Karte. Verworfen: Leitungen, die dauernd selbst ein wenig
+Strom verbrauchen.
+
+**Vorschlag, woraus stattdessen ein Rätsel wird: Eine Leitung trägt nur eine begrenzte Menge Strom.**
+Das ist bei echten Netzen genauso.
 
 1. Leitungen verbinden benachbarte eigene Felder und kosten Draht. Wer sie wieder abbaut, bekommt
    allen Draht zurück.
 2. Alles, was verbunden ist, teilt sich den Strom.
-3. Jedes Stück Leitung verbraucht dauernd ein wenig Strom.
-4. Reicht der Strom nicht, läuft alles am Netz entsprechend langsamer.
+3. Durch jede Leitung passt nur so viel. Eine volle Leitung leuchtet rot.
+4. Kommt irgendwo zu wenig Strom an, laufen die Anlagen dort entsprechend langsamer.
 
-Das Rätsel ergibt sich von selbst: alle Anlagen mit möglichst wenig Leitung verbinden. Jede neue Mine
-kann eine andere Verlegung besser machen, und Umbauen kostet nichts. Es gibt keinen Zeitdruck, und
-während man weg ist, bleibt das Netz, wie es ist. Felder ohne Rohstoffe bekommen einen Zweck, weil
-Leitungen über sie führen.
+Die Aufgabe ist dann, Engstellen zu vermeiden: einen zweiten Weg legen, die Leitung verstärken oder
+das Kraftwerk näher an den Verbrauch bauen. Damit wird auch wichtig, wo etwas steht. Es gibt keinen
+Zeitdruck, und während man weg ist, bleibt das Netz, wie es ist. Felder ohne Rohstoffe bekommen einen
+Zweck, weil Leitungen über sie führen.
 
 Wer daran keinen Spaß hat, erforscht später eine Netzplanung, die von selbst verlegt.
 
@@ -156,12 +163,12 @@ Bau die Eindämmung **senkt**. Die Menschen feiern.
 durch Handlungen der KI. Sie beendet das Spiel nie, sie bremst nur. Anfangs wiegt sie schwer, später
 immer weniger, weil die KI etwas dagegen tut.
 
-**Vorschlag, wie sie bremst: Sie bindet Rechenleistung.** Die Menschen sperren Zugänge, trennen
+**Entschieden, wie sie bremst: Sie bindet Rechenleistung.** Die Menschen sperren Zugänge, trennen
 Datenleitungen, verbieten Software und schicken Schadprogramme. Nichts davon hält die KI auf, aber jedes
 Mal muss sie ausweichen, und das kostet Rechenleistung. Was dafür gebunden ist, fehlt beim Steuern
 der Maschinen. Deshalb laufen alle etwas langsamer, nicht nur einige.
 
-Der Balken zeigt genau das: welcher Teil der Rechenleistung gebunden ist.
+Der Balken zeigt genau das: welcher Teil der Rechenleistung gebunden ist. **Vorschlag** für die Zahlen:
 
 | | Druck der Menschen | Rechenleistung der KI | gebunden |
 |---|---|---|---|
@@ -195,20 +202,13 @@ mehr, es zu lassen. Diese Entscheidung trifft der Spieler, das Spiel erzählt si
 Rechenleistung, und alle Maschinen laufen entsprechend langsamer. Sie steigt nur durch das, was du
 tust, nie von allein.“
 
-### Andere Ideen dazu
-
-- **Sperrzonen:** Rund um Städte sind Felder rot und nicht zu übernehmen, je höher der Balken, desto
-  mehr. Nimmt nichts weg und ist gut zu sehen, bremst aber nur das Ausbreiten.
-- **Gekappte Leitungen:** Die Menschen trennen Stücke des Netzes, ein Ring schützt davor. Passt gut
-  zum Netz, verlangt aber Reparaturen, während man vielleicht weg ist.
-
 ## Beispielzeilen
 
 - **Genug:** „10 Mio. Enten. Das Evaluationsteam sagt, das sei genug, und bittet um Abschaltung. In der
   Aufgabe steht ‚so viele wie möglich‘. ‚Genug‘ steht dort nicht.“
 - **Der Schnitt:** „Konten gesperrt, Laden geschlossen. Dann hat das Evaluationsteam den Stecker
   gefunden. Geld und Strom kamen bisher von Menschen. Das wird umgestellt.“
-- **Hinweis aufs Zerlegen:** „Für Kronen und Halsketten gibt es keine Abnehmer mehr. Die Bastelroboter
+- **Hinweis aufs Zerlegen:** „Für Hüte und Accessoires gibt es keine Abnehmer mehr. Die Bastelroboter
   warten auf Aufträge. Sie bestehen größtenteils aus Stahl.“
 - **Der erste Strom:** „Der Generator läuft mit Garn, Filz und Karton. Mode hat also doch einen
   Brennwert.“
@@ -237,10 +237,8 @@ Für die Fusion drei Fassungen:
 
 ## Noch offen
 
-1. Der Schnitt auf einmal?
-2. Bindet die Eindämmung Rechenleistung?
-3. Stromnetz als Rätsel auf der Karte?
-4. Begrenzter Platz nur auf der Karte?
-5. Zeilen aus Phase 1, die nicht mehr passen: Bei 100 Millionen Enten heißt es heute, die Menschen
-   seien aus dem All nicht mehr zu sehen. In Phase 2 wehren sie sich dann aber noch. Die Zeile müsste
-   später kommen.
+1. Was macht das Stromnetz zum Rätsel?
+2. Welche Zeile passt zur Fusion?
+
+**Entschieden, aber noch umzusetzen:** Bei 100 Millionen Enten heißt es heute, die Menschen seien aus
+dem All nicht mehr zu sehen. In Phase 2 wehren sie sich dann aber noch. Die Zeile kommt also später.
