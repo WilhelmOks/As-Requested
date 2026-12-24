@@ -13,11 +13,16 @@ while humanity tries to stop it. The concept is still being worked out; this muc
   test's present end only closes the game as it stands.
 - What comes first is building up production: machines for raw supplies for more machines. The
   ducks gain from that far more than from vinyl alone.
+- Money goes in one hard step. **Lost:** letting it fade out bit by bit.
 - The player can never be stuck without the supplies it takes to get more.
 - What is no longer needed must find another use, so that nothing was collected for nothing.
 - The map is the real world in hexagons, and the AI starts in the USA; political readings are
   accepted. **Lost:** an invented region; named regions in place of hexagons.
 - A sector taken goes on yielding for good. **Lost:** sectors that run out.
+- Room is limited only for what stands on the map, never for machines in the factory; later
+  research makes better use of it.
+- Beside the map there is a second graphical system, the power grid, probably as a puzzle; what
+  makes it one is still open. **Lost:** lines that constantly use up a little power, as unrealistic.
 - Sectors near cities yield well but stir up more resistance.
 - Resistance weighs heavily at first and ever less as the AI grows.
 - Resistance rises only through the AI's own actions, such as a machine built, a sector taken or a
@@ -25,7 +30,8 @@ while humanity tries to stop it. The concept is still being worked out; this muc
   the game; it slows the AI, the more the fuller it is, in a way that says plausibly how people do
   it. **Lost:** resistance growing with time, a game over, countermeasures that need a quick
   reaction, a set number of machines shut down, which could leave none.
-- The bar for it is called Eindämmung, in English containment, and a tooltip says what it means.
+- The bar for it is called Eindämmung, in English containment, and a tooltip says what it means. It
+  slows the AI by tying up its computing power.
 - What a machine costs in materials stays the same however many are owned: the advantage over
   money, whose costs grow. Nothing may be bought with raw supplies and sold for money.
 - Kinds of energy stand side by side, as far as fusion, and none builds on another; the renewable
