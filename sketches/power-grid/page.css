@@ -1,0 +1,103 @@
+:root {
+  --bg: #F4F0E6;
+  --surface: #FFFFFF;
+  --ink: #1E2025;
+  --muted: #65686F;
+  --line: #E8E2D3;
+  --duck: #FFC93C;
+  --good: #14915A;
+  --night: #17181C;
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+main { max-width: 1000px; margin: 0 auto; padding: 16px; display: grid; gap: 12px; }
+p, h1, ul, dl, dd { margin: 0; }
+
+header { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+h1 { font-size: 22px; }
+.tag, .step, dt { color: var(--muted); font-size: 13px; }
+#task { font-size: 17px; font-weight: 600; }
+
+.stock { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stock > div { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; }
+dd { font-size: 20px; font-weight: 700; }
+
+/* ---------- Map ---------- */
+
+#map {
+  display: block;
+  width: 100%;
+  height: clamp(280px, 58vh, 620px);
+  background: var(--night);
+  border-radius: 16px;
+  cursor: pointer;
+  /* A finger on the map lays cables and does not move the page. */
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#map text { text-anchor: middle; font-weight: 700; pointer-events: none; }
+
+.field { fill: #1F2127; }
+.field.is-open { fill: #343841; }
+
+.name { fill: #A9ADB6; font-size: 10px; paint-order: stroke; stroke: #343841; stroke-width: 3px; }
+
+.strand, .lit, .flow { fill: none; stroke-width: 4; }
+.strand { stroke: #6A6E78; }
+.lit { stroke: #C98F00; }
+.flow { stroke: #FFDB73; stroke-dasharray: 10 10; animation: flow 1s linear infinite; }
+.glow { fill: none; stroke: #FF3B30; opacity: .4; }
+.is-tight .lit { stroke: #D4161C; }
+.is-tight .flow { stroke: #FF9A90; }
+.joint { fill: #6A6E78; }
+
+@keyframes flow { from { stroke-dashoffset: 20; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .flow { animation: none; } }
+
+.mine-back { fill: #FBF8F1; stroke: #8E8878; stroke-width: 8; }
+.mine-share { fill: none; stroke: #F08A24; stroke-width: 8; }
+.is-full .mine-share { stroke: #2FBF7C; }
+.mine-needs { fill: var(--ink); font-size: 26px; }
+.mine-raw { fill: #FFFFFF; font-size: 12px; paint-order: stroke; stroke: #343841; stroke-width: 4px; }
+
+.plant rect { fill: var(--duck); }
+.plant path { fill: var(--ink); }
+.plant text { fill: var(--ink); font-size: 15px; }
+
+/* On a phone the names would be too small to read; what a mine digs up still tells it apart. */
+@media (max-width: 700px) { .name { display: none; } }
+
+/* ---------- Below the map ---------- */
+
+/* Always two lines tall, so nothing below it moves when it says more. */
+.note { min-height: 2.8em; font-weight: 600; }
+.note.is-done { color: var(--good); }
+
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+button {
+  font: inherit;
+  font-weight: 600;
+  padding: 10px 16px;
+  border: 1px solid #CFC8B6;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+#next { min-width: 160px; }
+#next.is-ready { background: var(--duck); border-color: #E3A600; }
+
+.how { padding-left: 18px; color: var(--muted); display: grid; gap: 4px; }
