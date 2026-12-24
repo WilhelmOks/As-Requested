@@ -993,6 +993,12 @@ button, label, input { touch-action: manipulation; }
   display: grid;
   gap: 8px;
 }
+.lock-list[hidden] { display: none; }
+/* The last machine's row reaches down into the space below it, as at the foot of a card. */
+#machines:not([hidden]) + .lock-list { margin-top: 16px; }
+/* A card that has not come yet shows nothing but its heading and what is locked in it. */
+.card.is-locked > :not(.card-head, .lock-list) { display: none; }
+.card.is-locked > .lock-list { margin-top: 0; }
 
 /* What it waits for beside how much there is of it, over the bar. */
 .lock {

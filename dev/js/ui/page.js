@@ -35,7 +35,7 @@ const CHEVRON = `<svg class="chevron" viewBox="-6 -6 12 12" aria-hidden="true"><
 export const cardTitles = {
   shop: 'shopTitle', till: 'funds',
   supplies: 'suppliesTitle', materials: 'materialsTitle',
-  bench: 'benchTitle', machines: 'machinesTitle', locks: 'locksTitle',
+  bench: 'benchTitle', machines: 'machinesTitle',
   research: 'researchTitle', requisitions: 'requisitionsTitle', log: 'logTitle',
 };
 
@@ -63,6 +63,9 @@ const part = (name, title, body) => `
     <h3 class="part-head"><button type="button" class="fold" data-action="fold-part" data-id="${name}" aria-expanded="true"><span data-text="${title}"></span>${CHEVRON}</button></h3>
     ${body}
   </section>`;
+
+/** What is still locked in a card, under what has been unlocked there. */
+const LOCKS = '<ul class="lock-list list-after" data-locks hidden></ul>';
 
 /** A cog: teeth all the way round a ring. */
 const GEAR = `<svg class="gear" viewBox="-12 -12 24 24" aria-hidden="true">
@@ -117,6 +120,7 @@ export const pageMarkup = `
           <p class="shelf-empty" id="shelf-empty" data-text="shelfEmpty"></p>
           <p class="shelf-look" id="shelf-look" hidden></p>
         </div>
+        ${LOCKS}
       </section>
 
       <section class="card till" data-card="till" aria-labelledby="till-title">
@@ -127,6 +131,7 @@ export const pageMarkup = `
           <summary data-text="flowsTitle"></summary>
           <div class="flows-table" id="flows"></div>
         </details>
+        ${LOCKS}
       </section>
     </div>
 
@@ -134,9 +139,10 @@ export const pageMarkup = `
       <section class="card supplies" data-card="supplies" aria-labelledby="supplies-title">
         ${head('supplies')}
         <div id="supplies"></div>
+        ${LOCKS}
       </section>
 
-      <section class="card materials" id="materials-card" data-card="materials" aria-labelledby="materials-title" hidden>
+      <section class="card materials" data-card="materials" aria-labelledby="materials-title">
         ${head('materials')}
         <div id="materials"></div>
       </section>
@@ -157,14 +163,10 @@ export const pageMarkup = `
         <p class="bench-note" id="bench-note"></p>
       </section>
 
-      <section class="card machines" id="machines-card" data-card="machines" aria-labelledby="machines-title" hidden>
+      <section class="card machines" data-card="machines" aria-labelledby="machines-title">
         ${head('machines')}
         <div id="machines"></div>
-      </section>
-
-      <section class="card locks" id="locks-card" data-card="locks" aria-labelledby="locks-title" hidden>
-        ${head('locks')}
-        <ul class="lock-list" id="locks"></ul>
+        ${LOCKS}
       </section>
     </div>
 
@@ -189,6 +191,7 @@ export const pageMarkup = `
         </div>
         <ul class="req-list list-after" id="research-reqs" hidden></ul>
         <ul class="req-list list-after" id="research-machines" hidden></ul>
+        ${LOCKS}
         <button type="button" class="done-open" id="research-done" data-action="done" data-id="research" data-text="researchedSoFar" hidden></button>
       </section>
 
@@ -196,6 +199,7 @@ export const pageMarkup = `
         ${head('requisitions')}
         <ul class="req-list" id="requisitions" hidden></ul>
         <ul class="req-list list-after" id="requisition-machines" hidden></ul>
+        ${LOCKS}
         <button type="button" class="done-open" id="requisitions-done" data-action="done" data-id="requisitions" data-text="requisitionedSoFar" hidden></button>
       </section>
 
