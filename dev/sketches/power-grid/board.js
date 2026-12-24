@@ -1,5 +1,5 @@
+import { fieldNamed, lineId } from '../map/fields.js';
 import { balance, MOST_CABLES } from './grid.js';
-import { fieldNamed, lineId } from './map.js';
 import { steps } from './steps.js';
 
 /** What has been built so far, and what there is left to build with. Whatever is taken down comes back whole. */
