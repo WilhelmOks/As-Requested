@@ -1,10 +1,10 @@
-// Which of the page's cards the player has been shown. A card named here shows once its time has
-// come, and stays from then on, so nothing the player has met goes away again.
-// A card not named here shows from the start, or whenever it has anything in it, as its own list
-// decides.
+// Which of the page's cards have come to the player. One that waits for something comes once its
+// time has come, and stays from then on, so nothing the player has met goes away again; one that
+// lists things is there whenever it has any; and the others are there from the start.
+// A card that has not come can still show what is locked in it (see locks.js), but nothing else.
 
 import { patternResearch } from '../data/research.js';
-import { boughtRequisitions, openRequisitions, shopNeeds, visibleMachines } from './derived.js';
+import { boughtRequisitions, materialsInUse, openRequisitions, shopNeeds, visibleMachines } from './derived.js';
 import { reached } from './unlocks.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
@@ -28,14 +28,32 @@ const firstShown = {
   requisitions: { or: s => offersIn(s, 'requisitions') },
 };
 
+/**
+ * What the cards that show whenever they have something in them have there, by their name on the page.
+ * @type {Record<string, (state: GameState) => boolean>}
+ */
+const listing = {
+  machines: s => offersIn(s, 'machines'),
+  materials: s => materialsInUse(s).length > 0,
+};
+
+/**
+ * Whether a card has come, so that it shows what is in it and not only what is still locked there.
+ * @param {GameState} state @param {string} card
+ */
+export function hasCome(state, card) {
+  if (Object.hasOwn(firstShown, card)) return state.cardsShown.includes(card);
+  return listing[card]?.(state) ?? true;
+}
+
 /** Whether a card has something to buy in it, or had. @param {GameState} state @param {string} card */
 function offersIn(state, card) {
   return [...visibleMachines(state), ...openRequisitions(state), ...boughtRequisitions(state)].some(offer => offer.card === card);
 }
 
-/** What the cards not shown yet wait for, where that is an amount of something. @param {GameState} state */
-export function needsOfCardsToCome(state) {
-  return Object.entries(firstShown).flatMap(([card, { needs }]) => (needs && !state.cardsShown.includes(card) ? [needs] : []));
+/** The cards that have not come yet, with what they wait for, where that is an amount of something. @param {GameState} state */
+export function cardsToCome(state) {
+  return Object.entries(firstShown).flatMap(([card, { needs }]) => (needs && !hasCome(state, card) ? [{ card, needs }] : []));
 }
 
 /**
@@ -45,7 +63,7 @@ export function needsOfCardsToCome(state) {
  */
 export function showCards(state) {
   const now = Object.entries(firstShown)
-    .filter(([card, { needs, or }]) => !state.cardsShown.includes(card) && ((needs && reached(state, needs)) || or?.(state)))
+    .filter(([card, { needs, or }]) => !hasCome(state, card) && ((needs && reached(state, needs)) || or?.(state)))
     .map(([card]) => card);
   state.cardsShown.push(...now);
   return now;

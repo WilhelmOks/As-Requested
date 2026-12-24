@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createState } from '../js/game/state.js';
 import { advance } from '../js/game/sim.js';
 import { openRequisitions, shopNeeds, visibleMachines } from '../js/game/derived.js';
-import { waitingCards } from '../js/game/cards.js';
+import { hasCome, waitingCards } from '../js/game/cards.js';
 import { nextLocks } from '../js/game/locks.js';
 import { neededAmount } from '../js/game/unlocks.js';
 import { counts } from '../js/data/counts.js';
@@ -14,6 +14,7 @@ import { patternResearch } from '../js/data/research.js';
 import { requisitions } from '../js/data/requisitions.js';
 import { patterns } from '../js/data/styles.js';
 import { VINYL } from '../js/data/supplies.js';
+import { pageMarkup } from '../js/ui/page.js';
 
 const things = [...machines, ...requisitions];
 const lockOn = (state, count) => nextLocks(state).find(lock => lock.count.id === count);
@@ -51,6 +52,49 @@ test('what a lock says is what it takes: one short of it a thing is not on offer
     assert.ok(!offered(state).includes(id), `${id} is on offer before ${goal} of ${needs.count}`);
     gather(state, needs.count, goal);
     assert.ok(offered(state).includes(id), `${id} is not on offer with ${goal} of ${needs.count}`);
+  }
+});
+
+test('a lock stands in the card that has something new once it is reached', () => {
+  for (const { needs } of things) {
+    const state = createState();
+    if (needs.count !== 'patterns') gather(state, 'patterns', Infinity);
+    const goal = neededAmount(needs);
+    gather(state, needs.count, goal - 1);
+    const lock = lockOn(state, needs.count);
+    if (!lock) continue; // another of the same resource is nearer, or the player has not met it
+    const before = offered(state);
+    gather(state, needs.count, goal);
+    const come = things.filter(({ id }) => offered(state).includes(id) && !before.includes(id)).map(({ card }) => card);
+    assert.ok(come.includes(lock.card), `${needs.count} ${goal} is told of in ${lock.card}, but unlocks something in ${come}`);
+  }
+});
+
+test('the shop, before it has come, shows what it waits for in its own card', () => {
+  const state = createState();
+  assert.equal(lockOn(state, shopNeeds.count)?.card, 'shop');
+  assert.equal(hasCome(state, 'shop'), false);
+  gather(state, shopNeeds.count, neededAmount(shopNeeds));
+  advance(state, 0.1);
+  assert.equal(hasCome(state, 'shop'), true);
+  assert.notEqual(lockOn(state, shopNeeds.count)?.card, 'shop');
+});
+
+test('the machines have come once one is on offer, and before that only what is locked there shows', () => {
+  const state = createState();
+  gather(state, 'ducks-made', neededAmount(shopNeeds));
+  assert.equal(lockOn(state, 'ducks-made')?.card, 'machines');
+  assert.equal(hasCome(state, 'machines'), false);
+  gather(state, 'ducks-made', neededAmount(machines[0].needs));
+  assert.equal(hasCome(state, 'machines'), true);
+});
+
+test('every card something can be locked in has a list for it on the page', () => {
+  const lockedIn = new Set([...waitingCards, ...things.map(({ card }) => card)]);
+  const sections = pageMarkup.split('<section class="card ').slice(1);
+  for (const card of lockedIn) {
+    const section = sections.find(markup => markup.includes(`data-card="${card}"`));
+    assert.ok(section?.split('</section>\n')[0].includes('data-locks'), `${card} has no list of what is locked in it`);
   }
 });
 
