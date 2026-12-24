@@ -1,63 +1,34 @@
 // The map as SVG. A line is drawn as one strand for each unit of power it can carry, and a strand is
 // lit where one is carried, so what is still free can be seen without a number.
 
+import { fields } from '../map/fields.js';
+import { defs, FIELD, middle, surroundings, tile } from '../map/tiles.js';
 import { CABLE, PLANT } from './grid.js';
-import { fields } from './map.js';
 
-/** Width of a field on the drawing. */
-export const FIELD = 100;
-const CORNER = FIELD / Math.sqrt(3);
 /** How far the strands of a cable lie apart, middle to middle. */
 const PITCH = 5.5;
 /** The same between two cables of one line. */
 const CABLE_PITCH = 10;
-/** Room left round the open fields. */
-const MARGIN = 14;
-/** The least that is shown of the map, so that a few fields do not fill the screen. */
-const LEAST_WIDE = 5.5 * FIELD;
 
 const number = new Intl.NumberFormat('de', { maximumFractionDigits: 1 });
 /** @param {number} amount */
 export const power = amount => number.format(amount);
 
-/** @param {string} id */
-export const middle = id => {
-  const field = fields.get(id);
-  if (!field) throw new Error(`The map has no field ${id}.`);
-  return { x: field.x * FIELD, y: field.y * FIELD };
-};
-
-/** What part of the map is to be seen, as a view box. @param {Set<string>} open */
-export function view(open) {
-  const at = [...open].map(middle);
-  const [left, right] = [Math.min(...at.map(p => p.x)) - FIELD / 2, Math.max(...at.map(p => p.x)) + FIELD / 2];
-  const [top, foot] = [Math.min(...at.map(p => p.y)) - CORNER, Math.max(...at.map(p => p.y)) + CORNER];
-  const more = Math.max(0, LEAST_WIDE - (right - left)) / 2;
-  return [left - more - MARGIN, top - MARGIN, right - left + 2 * (more + MARGIN), foot - top + 2 * MARGIN].map(Math.round).join(' ');
-}
+/** The land under the net. @param {Set<string>} open */
+export const drawGround = open => defs + surroundings()
+  + [...fields.keys()].map(id => tile(id, { kind: open.has(id) ? '' : 'is-closed', showsYields: false })).join('');
 
 /** @param {import('./board.js').Board} board @param {import('./grid.js').Balance} balance */
 export function draw(board, balance) {
-  const open = board.fields;
   const mines = new Map(board.mines.map(mine => [mine.field, mine]));
   const ends = new Set(board.net.flatMap(({ a, b }) => [a, b]));
-  const ids = [...fields.keys()];
   return [
-    ...ids.map(id => hexagon(id, open.has(id))),
     ...board.net.map((line, i) => drawLine(line, balance.loads[i], balance.tight.has(i))),
     ...[...ends].filter(id => !mines.has(id) && !board.plants.has(id)).map(joint),
     ...[...mines.keys()].map(label),
     ...[...mines.values()].map(mine => drawMine(mine, balance.served.get(mine.field) ?? 0)),
     ...[...board.plants].map(id => drawPlant(id, balance.made.get(id) ?? 0)),
   ].join('');
-}
-
-/** @param {string} id @param {boolean} isOpen */
-function hexagon(id, isOpen) {
-  const { x, y } = middle(id);
-  const [w, h] = [FIELD / 2 - 2, CORNER - 2.3];
-  const corners = [[0, -h], [w, -h / 2], [w, h / 2], [0, h], [-w, h / 2], [-w, -h / 2]];
-  return `<polygon class="field${isOpen ? ' is-open' : ''}" points="${corners.map(([dx, dy]) => `${(x + dx).toFixed(1)},${(y + dy).toFixed(1)}`).join(' ')}"/>`;
 }
 
 /** @param {string} id */

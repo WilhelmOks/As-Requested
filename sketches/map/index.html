@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Skizze: Karte</title>
+  <link rel="stylesheet" href="tiles.css">
+  <link rel="stylesheet" href="page.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Karte</h1>
+      <p class="tag">Skizze zum Ausprobieren</p>
+      <div class="choice" role="group" aria-label="Farben">
+        <button id="night" type="button" aria-pressed="true">Nacht</button>
+        <button id="day" type="button" aria-pressed="false">Tag</button>
+      </div>
+      <div class="choice" role="group" aria-label="Ausschnitt">
+        <button id="part" type="button" aria-pressed="true">Umgebung</button>
+        <button id="all" type="button" aria-pressed="false">Ganze Karte</button>
+      </div>
+    </header>
+
+    <svg id="map" class="is-night" role="img" aria-label="Karte der USA aus Sechsecken"><g id="ground"></g><g id="marks"></g></svg>
+
+    <section class="field">
+      <div>
+        <h2 id="name"></h2>
+        <p id="land"></p>
+      </div>
+      <button id="take" type="button">Übernehmen</button>
+      <ul id="yields"></ul>
+      <p id="state" role="status"></p>
+    </section>
+
+    <button id="restart" type="button">Von vorn</button>
+  </main>
+  <script type="module" src="page.js"></script>
+</body>
+</html>

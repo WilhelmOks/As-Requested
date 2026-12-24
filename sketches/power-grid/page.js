@@ -1,9 +1,10 @@
 // The page round the map: what the finger or the mouse does on it, and what is said below it.
 
 import { Board } from './board.js';
-import { draw, FIELD, middle, power, view } from './draw.js';
+import { fields } from '../map/fields.js';
+import { FIELD, frame, middle } from '../map/tiles.js';
+import { draw, drawGround, power } from './draw.js';
 import { CABLE, PLANT } from './grid.js';
-import { fields } from './map.js';
 import { steps } from './steps.js';
 
 /** How near the middle of a field a pull has to come to have got there. */
@@ -20,7 +21,7 @@ const get = id => {
   return found;
 };
 const el = {
-  map: /** @type {SVGSVGElement} */ (/** @type {unknown} */ (get('map'))),
+  map: /** @type {SVGSVGElement} */ (/** @type {unknown} */ (get('map'))), ground: get('ground'), net: get('net'),
   step: get('step'), task: get('task'), cables: get('cables'), plants: get('plants'), served: get('served'), note: get('note'),
   next: /** @type {HTMLButtonElement} */ (get('next')), clear: get('clear'), restart: get('restart'),
 };
@@ -41,8 +42,7 @@ function update(said) {
   const needed = board.mines.reduce((sum, m) => sum + m.needs, 0);
   const served = [...balance.served.values()].reduce((sum, amount) => sum + amount, 0);
   const isDone = balance.short.size === 0;
-  el.map.setAttribute('viewBox', view(board.fields));
-  el.map.innerHTML = draw(board, balance);
+  el.net.innerHTML = draw(board, balance);
   el.step.textContent = `Schritt ${board.step + 1} von ${steps.length}`;
   el.task.textContent = `Neue Mine: ${mine.raw} in ${mine.field}, braucht ${mine.needs} Strom.`;
   el.cables.textContent = String(board.cablesLeft);
@@ -53,6 +53,12 @@ function update(said) {
   el.next.hidden = board.isLastStep;
   el.next.textContent = isDone ? 'Nächster Schritt' : 'Überspringen';
   el.next.classList.toggle('is-ready', isDone);
+}
+
+/** Draws the land anew, which only a new step changes. */
+function showLand() {
+  el.map.setAttribute('viewBox', frame(board.fields).map(Math.round).join(' '));
+  el.ground.innerHTML = drawGround(board.fields);
 }
 
 /** @param {import('./grid.js').Balance} balance */
@@ -152,7 +158,9 @@ function tap(point) {
 
 el.next.addEventListener('click', () => {
   const name = steps[board.step + 1].mine.field;
-  update(board.next() ? `Dein Kraftwerk in ${name} musste der neuen Mine weichen und liegt wieder bereit.` : undefined);
+  const madeWay = board.next();
+  showLand();
+  update(madeWay ? `Dein Kraftwerk in ${name} musste der neuen Mine weichen und liegt wieder bereit.` : undefined);
 });
 el.clear.addEventListener('click', () => {
   board.clear();
@@ -160,9 +168,11 @@ el.clear.addEventListener('click', () => {
 });
 el.restart.addEventListener('click', () => {
   board = new Board();
+  showLand();
   update();
 });
 
 get('carries').textContent = String(CABLE);
 get('makes').textContent = String(PLANT);
+showLand();
 update();

@@ -75,16 +75,8 @@ nahe an Städten sind ergiebig, wecken aber mehr Widerstand.
   Menschen.
 - **Namen:** Ein angetipptes Feld sagt, wo es liegt. So kann das Protokoll Orte nennen.
 
-| Feld | gibt her | Menschen |
-|---|---|---|
-| Utah | Eisenerz, Kohle, Kalk, Sand | wenige |
-| Arizona | Kupfer, Sonne | wenige |
-| Nevada | Lithium, Sonne | wenige |
-| Wyoming | Kohle, Uran, Wind | fast keine |
-| Texas | Öl, Wind | viele |
-| Washington | Wasserkraft | mittel |
-| Iowa | Ackerland: viel ebener Platz, Wind | mittel, aber es geht um Nahrung |
-| Kalifornien | Sonne, Städte | sehr viele |
+Was jedes Feld hergibt und wie viele Menschen dort leben, zeigt die [Skizze der Karte](../sketches/map/),
+wenn man es antippt. Die Liste dazu steht in [fields.js](../sketches/map/fields.js).
 
 ### Platz
 

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Skizze: Stromnetz</title>
+  <link rel="stylesheet" href="../map/tiles.css">
   <link rel="stylesheet" href="page.css">
 </head>
 <body>
@@ -25,7 +26,7 @@
       <div><dt>Strom kommt an</dt><dd id="served"></dd></div>
     </dl>
 
-    <svg id="map" role="img" aria-label="Karte der USA aus Sechsecken"></svg>
+    <svg id="map" class="is-night" role="img" aria-label="Karte der USA aus Sechsecken"><g id="ground"></g><g id="net"></g></svg>
     <p id="note" class="note" role="status"></p>
 
     <div class="buttons">
