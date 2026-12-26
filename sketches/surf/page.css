@@ -1,0 +1,72 @@
+:root {
+  --bg: #F4F0E6;
+  --surface: #FFFFFF;
+  --ink: #1E2025;
+  --muted: #65686F;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+main { max-width: 1100px; margin: 0 auto; padding: 16px; display: grid; gap: 12px; }
+p, h1, ul { margin: 0; }
+
+header { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+h1 { font-size: 22px; }
+.tag { color: var(--muted); font-size: 13px; }
+
+#stage {
+  position: relative;
+  height: clamp(320px, 62vh, 600px);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #1787B4;
+  cursor: pointer;
+  /* A finger that holds the duck down neither moves the page nor marks or opens anything. */
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+#stage > * { position: absolute; pointer-events: none; }
+#stage canvas { inset: 0; width: 100%; height: 100%; }
+#duck { left: 0; top: 0; will-change: transform; }
+#duck svg { display: block; width: 100%; height: 100%; }
+/* The shadow it stands on elsewhere; here it swims. */
+#duck svg > ellipse:first-of-type { display: none; }
+
+.figure {
+  top: 12px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: rgba(10, 30, 60, .55);
+  color: #FFFFFF;
+  font-size: 12px;
+}
+.figure strong { display: block; font-size: 24px; line-height: 1.15; }
+.is-price { left: 12px; }
+.is-earned { right: 12px; text-align: right; }
+
+/* Always two lines tall, so nothing below it moves when it says more. */
+.average { min-height: 2.8em; }
+
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+button {
+  font: inherit;
+  font-weight: 600;
+  padding: 10px 16px;
+  border: 1px solid #CFC8B6;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.how { padding-left: 18px; color: var(--muted); display: grid; gap: 4px; }
