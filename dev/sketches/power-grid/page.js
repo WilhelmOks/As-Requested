@@ -1,6 +1,7 @@
 // The page round the map: what the finger or the mouse does on it, and what is said below it.
 
 import { Board } from './board.js';
+import { followClock } from '../map/daylight.js';
 import { fields } from '../map/fields.js';
 import { FIELD, middle } from '../map/measure.js';
 import { frame } from '../map/tiles.js';
@@ -28,6 +29,8 @@ const el = {
 };
 
 let board = new Board();
+/** @type {import('../map/daylight.js').Look} */
+let look;
 
 /** @typedef {{ x: number, y: number }} Point */
 
@@ -56,10 +59,10 @@ function update(said) {
   el.next.classList.toggle('is-ready', isDone);
 }
 
-/** Draws the land anew, which only a new step changes. */
+/** Draws the land anew, which only a new step or the hour changes. */
 function showLand() {
   el.map.setAttribute('viewBox', frame(board.fields).map(Math.round).join(' '));
-  el.ground.innerHTML = drawGround(board.fields);
+  el.ground.innerHTML = drawGround(board.fields, look);
 }
 
 /** @param {import('./grid.js').Balance} balance */
@@ -175,5 +178,8 @@ el.restart.addEventListener('click', () => {
 
 get('carries').textContent = String(CABLE);
 get('makes').textContent = String(PLANT);
-showLand();
+followClock(el.map, now => {
+  look = now;
+  showLand();
+});
 update();

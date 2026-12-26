@@ -15,8 +15,8 @@ const number = new Intl.NumberFormat('de', { maximumFractionDigits: 1 });
 /** @param {number} amount */
 export const power = amount => number.format(amount);
 
-/** The land under the net. @param {Set<string>} open */
-export const drawGround = open => defs + land('night') + veil(open)
+/** The land under the net. @param {Set<string>} open @param {import('../map/daylight.js').Look} look */
+export const drawGround = (open, look) => defs + land(look) + veil(open)
   + [...fields.keys()].map(id => tile(id, { kind: open.has(id) ? '' : 'is-closed', showsYields: false })).join('');
 
 /** @param {import('./board.js').Board} board @param {import('./grid.js').Balance} balance */
@@ -50,8 +50,9 @@ function drawLine({ a, b, cables }, load, isTight) {
   const [from, to] = load < 0 ? [middle(b), middle(a)] : [middle(a), middle(b)];
   const [dx, dy] = [(to.x - from.x) / FIELD, (to.y - from.y) / FIELD];
   const wide = (CABLE - 1) * PITCH;
+  const breadth = cables * wide + (cables - 1) * CABLE_PITCH;
   const offsets = Array.from({ length: cables }, (_, cable) => Array.from({ length: CABLE }, (_, strand) =>
-    strand * PITCH + cable * (wide + CABLE_PITCH) - (cables * wide + (cables - 1) * CABLE_PITCH) / 2)).flat();
+    strand * PITCH + cable * (wide + CABLE_PITCH) - breadth / 2)).flat();
   /** @param {number} offset */
   const way = offset => {
     const [ox, oy] = [-dy * offset, dx * offset];
@@ -62,8 +63,8 @@ function drawLine({ a, b, cables }, load, isTight) {
     const lit = Math.min(1, Math.max(0, Math.abs(load) - i));
     return `<path class="strand" d="${way(offset)}"/>${lit > 0.01 ? `<g opacity="${lit.toFixed(2)}"><path class="lit" d="${way(offset)}"/><path class="flow" d="${way(offset)}"/></g>` : ''}`;
   }).join('');
-  const glow = isTight ? `<path class="glow" stroke-width="${cables * wide + (cables - 1) * CABLE_PITCH + 16}" d="${way(0)}"/>` : '';
-  return `<g${isTight ? ' class="is-tight"' : ''}>${glow}${strands}</g>`;
+  const glow = isTight ? `<path class="glow" stroke-width="${breadth + 18}" d="${way(0)}"/>` : '';
+  return `<g${isTight ? ' class="is-tight"' : ''}><path class="back" stroke-width="${breadth + 9}" d="${way(0)}"/>${glow}${strands}</g>`;
 }
 
 /** @param {{ field: string, raw: string, needs: number }} mine @param {number} served */

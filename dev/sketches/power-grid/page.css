@@ -56,6 +56,8 @@ dd { font-size: 20px; font-weight: 700; }
 
 .name { fill: #C4C8D2; font-size: 10px; paint-order: stroke; stroke: #1B1E27; stroke-width: 3px; }
 
+/* What sets a line off from the land, which by day is as bright as the power on it. */
+.back { fill: none; stroke: #1E2025; opacity: .72; }
 .strand, .lit, .flow { fill: none; stroke-width: 4; }
 .strand { stroke: #6A6E78; }
 .lit { stroke: #C98F00; }
@@ -63,7 +65,7 @@ dd { font-size: 20px; font-weight: 700; }
 .glow { fill: none; stroke: #FF3B30; opacity: .4; }
 .is-tight .lit { stroke: #D4161C; }
 .is-tight .flow { stroke: #FF9A90; }
-.joint { fill: #6A6E78; }
+.joint { fill: #6A6E78; stroke: #1E2025; stroke-width: 3; }
 
 @keyframes flow { from { stroke-dashoffset: 20; } to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .flow { animation: none; } }

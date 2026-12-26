@@ -1,5 +1,6 @@
-// The page round the map: picking a field, taking it over, and the two ways to look at it all.
+// The page round the map: picking a field, taking it over, and how much of the map is looked at.
 
+import { followClock } from './daylight.js';
 import { fieldNamed, fields } from './fields.js';
 import { FIELD, middle } from './measure.js';
 import { border, canReadYields, defs, frame, land, pick, tile, veil } from './tiles.js';
@@ -37,7 +38,7 @@ const everything = () => [...fields.keys()];
 /** The fields the map keeps in sight as they become more; none once it was moved by hand. @type {(() => string[]) | null} */
 let kept = territory;
 
-/** @param {'day' | 'night'} look */
+/** @param {import('./daylight.js').Look} look */
 function drawLand(look) {
   el.land.innerHTML = land(look);
 }
@@ -112,18 +113,13 @@ function either(first, second, choose) {
   }));
   return press;
 }
-either('night', 'day', isDay => {
-  el.map.classList.toggle('is-day', isDay);
-  el.map.classList.toggle('is-night', !isDay);
-  drawLand(isDay ? 'day' : 'night');
-});
 const pressPart = either('part', 'all', isAll => {
   kept = isAll ? everything : territory;
   lookThere();
 });
 
 get('defs').innerHTML = defs;
-drawLand('night');
+followClock(el.map, drawLand);
 drawFields();
 showPicked();
 lookThere();

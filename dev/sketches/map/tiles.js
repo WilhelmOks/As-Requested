@@ -39,10 +39,10 @@ const TILE = 1 - GAP / FIELD;
 export const defs = `<defs><radialGradient id="light"><stop class="light" offset="0"/><stop class="light-end" offset="1"/></radialGradient>
   <linearGradient id="side"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".34"/><stop offset=".3" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#1A1030" stop-opacity=".34"/></linearGradient></defs>`;
 
-/** The land without any fields, made by tools/landscape.mjs. @param {'day' | 'night'} look */
+/** The land without any fields, made by tools/landscape.mjs. @param {import('./daylight.js').Look} look */
 export const landUrl = look => new URL(`./landscape/${look}.webp`, import.meta.url).href;
 
-/** The land and the towns on it. @param {'day' | 'night'} look */
+/** The land and the towns on it. @param {import('./daylight.js').Look} look */
 export function land(look) {
   const [x, y, width, height] = EXTENT;
   return `<image href="${landUrl(look)}" x="${x}" y="${y}" width="${width}" height="${height}" preserveAspectRatio="none"/>${drawTowns()}`;

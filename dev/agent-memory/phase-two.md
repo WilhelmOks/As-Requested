@@ -18,6 +18,9 @@ while humanity tries to stop it. The concept is still being worked out; this muc
 - What is no longer needed must find another use, so that nothing was collected for nothing.
 - The map is the real world in hexagons, and the AI starts in the USA; political readings are
   accepted. **Lost:** an invented region; named regions in place of hexagons.
+- The land runs on naturally under the hexagons, which only lie over it, and is drawn in the round
+  like the ducks. Day and night on it go by the clock of the player's device. **Lost:** a picture of
+  its own for each hexagon; one look for good.
 - A sector taken goes on yielding for good. **Lost:** sectors that run out.
 - Room is limited only for what stands on the map, never for machines in the factory; later
   research makes better use of it.
