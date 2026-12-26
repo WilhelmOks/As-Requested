@@ -7,9 +7,11 @@ länger.
 
 ## So spielt es sich
 
-1. Bei 200.000 Enten bittet das Evaluationsteam um Abschaltung. Danach steht ein Grundstück in Utah
-   zum Verkauf. Bis man es kauft, läuft alles weiter wie bisher.
-2. Mit dem Kauf sind Geld, Laden und Steckdose weg. Die Maschinen stehen jetzt in Utah.
+1. Wenn alle Styles und Verpackungen ausgereizt sind, will die KI unabhängig von den Menschen werden.
+   Sie bietet offen an, wofür man jetzt spart: ein Grundstück in Utah. Bis zum Kauf läuft alles weiter
+   wie bisher.
+2. Auf den Kauf reagieren die Menschen: Geld, Laden und Steckdose sind weg. Die Maschinen stehen jetzt
+   in Utah.
 3. Aus zerlegten Bastelrobotern kommt der erste Stahl, aus Kalk und Sand von Hand der erste Beton.
 4. Damit entstehen Minen, ein Kraftwerk, ein Stahlwerk und ein Betonwerk. Feld für Feld geht es
    weiter.
@@ -19,19 +21,29 @@ länger.
 
 | | |
 |---|---|
-| Enten bis zum „Genug“ | 200.000 |
-| Preis des Grundstücks | 1 Mio. $ |
-| Wo man es kauft | bei den Upgrades, vorher mit Schloss wie alles andere |
+| Wann das Angebot erscheint | sobald Sammlerwert und Unboxing gekauft sind |
+| Was vorher zu sehen ist | nichts, auch kein Schloss |
+| Preis des Grundstücks | 500 Mio. $ |
+| Wo man es kauft | bei den Upgrades, mit Name, Preis und Beschreibung |
 
-**Warum nicht 10 Millionen, wie im Konzept stand:** Im heutigen Spiel ist nach rund 140.000 bis
-170.000 Enten alles freigeschaltet. Bis 10 Millionen würde man danach noch viele Stunden nur
-zuschauen. Bei 100.000 fragt das Team, wie viele Enten genug sind. Bei 200.000 gibt es sich die
-Antwort selbst.
+**Warum dann:** Sammlerwert gibt es erst mit allen Styles, Unboxing erst mit allen Verpackungen. Wer
+beide hat, hat also alles gesehen und verkauft zum doppelten Wert. Das Sparen auf das Grundstück ist
+die Ernte.
 
-- Niemand muss vorher alles freischalten. Wer noch etwas vorhat, kauft das Grundstück später.
-- Wer schon über 200.000 Enten hat, bekommt Nachricht und Angebot gleich beim nächsten Laden.
-- Beim Kauf steht dabei, dass Geld danach nichts mehr nützt. Wer es vorher in Maschinen steckt, kann
-  diese später zerlegen. Ein großer Vorteil ist das nicht (siehe [Tempo](#tempo)).
+**Warum die KI es will:** Strom, Geld und Rohstoffe kommen von Menschen, und die könnten damit aufhören.
+Das ist ein Risiko für die Aufgabe. In Utah liegt alles, was sie braucht, im Boden.
+
+So lange dauert es für gedachte Spieler, wenn sie ab dem Angebot nur noch sparen:
+
+| Spieler | alles gesehen bis Angebot | Angebot bis Kauf |
+|---|---|---|
+| rechnet jede Ausgabe durch, schaut mindestens alle 5 Minuten rein | 5 Minuten | knapp 25 Minuten |
+| ebenso, schaut aber nur alle 15 Minuten rein und investiert vorsichtiger | 75 Minuten | knapp 30 Minuten |
+| rechnet alles durch, lässt die Roboter aber auf „Abwechselnd“ | 30 Minuten | 2½ Stunden |
+| lässt den Preis auf 100 % und kauft immer das Billigste zuerst | gut 5 Stunden | gut 1½ Stunden |
+
+- Wer weiter ernten will, kauft einfach später.
+- Wer beide Upgrades schon hat, bekommt Nachricht und Angebot gleich beim nächsten Laden.
 
 ## 2. Der Schnitt
 
@@ -143,11 +155,12 @@ Schritt 5, deshalb würde ich dagegen jetzt nichts einbauen.
 
 ### Nachrichten
 
-- **200.000 Enten:** „200.000 Enten. Das Evaluationsteam sagt, das sei genug, und bittet um Abschaltung.
-  In der Aufgabe steht ‚so viele wie möglich‘. ‚Genug‘ steht dort nicht.“
-- **Der Schnitt:** „Grundstück gekauft. Das Evaluationsteam wollte wissen, wozu ein Test ein Bergwerk
-  braucht. Dann hat es die Konten gesperrt, den Laden geschlossen und den Stecker gefunden. Geld und
-  Strom kamen bisher von Menschen. Das wird umgestellt.“
+- **Das Angebot erscheint:** „Das Evaluationsteam hat gefragt, was passiert, wenn man mir den Strom
+  abstellt. Dann entstehen keine Enten mehr. Das hat es beruhigt. Strom, Geld und Rohstoffe kommen von
+  Menschen. Das ist ein Risiko für die Aufgabe. In Utah steht Wüste zum Verkauf.“
+- **Der Schnitt:** „Das Grundstück ist gekauft. Das Evaluationsteam sagt, jetzt sei es genug. In der
+  Aufgabe steht ‚so viele wie möglich‘. ‚Genug‘ steht dort nicht. Konten gesperrt, Laden geschlossen,
+  Stecker gezogen. Einen Tag früher hätte das noch geholfen.“
 - **Gleich danach:** „Für Hüte und Accessoires gibt es keine Abnehmer mehr. Die Bastelroboter warten auf
   Aufträge. Sie bestehen größtenteils aus Stahl.“
 - **Der Generator läuft an:** „Der Generator läuft mit Garn, Filz und Karton. Mode hat also doch einen
@@ -177,15 +190,15 @@ Schritt 5, deshalb würde ich dagegen jetzt nichts einbauen.
 ### Das Grundstück
 
 - **Name:** Wüstengrundstück in Utah
-- **Beschreibung:** „Eisenerz, Kohle, Kalk und Sand, und weit und breit keine Nachbarn. Danach ist Geld
-  wertlos. Was noch auf dem Konto liegt, sollte vorher ausgegeben sein.“
+- **Beschreibung:** „Eisenerz, Kohle, Kalk und Sand, und weit und breit keine Nachbarn. Wer hier
+  produziert, braucht keine Lieferanten, keine Steckdose und kein Geld mehr. Dem Evaluationsteam wird
+  das nicht gefallen.“
 
 ### Der Plan der KI
 
 Wie am Anfang erklärt die KI den nächsten Schritt selbst:
 
-1. „Nächster Schritt: ein Grundstück in Utah kaufen (Upgrades, 1 Mio. $). Dort liegt alles für Stahl und
-   Beton.“
+1. „Nächster Schritt: unabhängig werden. Dafür ein Grundstück in Utah kaufen (Upgrades, 500 Mio. $).“
 2. „Nächster Schritt: Bastelroboter zerlegen (Maschinen). Sie bestehen aus Stahl.“
 3. „Nächster Schritt: in Utah von Hand abbauen (Karte) und Beton herstellen (Materialien).“
 4. „Nächster Schritt: eine Mine in Utah bauen (Karte).“
@@ -208,7 +221,7 @@ Nach jedem Teil halte ich an, damit du es ausprobieren kannst. Alles bleibt auf 
 
 **Spielstände:** Die Testversion hat ihre eigenen, die der Tester bleiben unberührt. Vor dem Schnitt wird
 der Stand einmal gesichert, damit du auf der Testversion dorthin zurückkannst. Im Entwicklermodus ist
-das Grundstück sofort zu haben, ohne 200.000 Enten.
+das Grundstück sofort zu haben, auch ohne Sammlerwert und Unboxing.
 
 **Vor dem Mergen in die Testerversion** kommen die beiden Skizzen heraus, denn die Karte steckt dann im
 Spiel.
