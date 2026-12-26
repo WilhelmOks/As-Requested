@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Skizze: Wellenreiten</title>
+  <link rel="stylesheet" href="page.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Wellenreiten</h1>
+      <p class="tag">Skizze zum Ausprobieren</p>
+    </header>
+
+    <div id="stage" role="img" aria-label="Eine Ente auf hohen Wellen">
+      <canvas id="back"></canvas>
+      <div id="duck"></div>
+      <canvas id="front"></canvas>
+      <p class="figure is-price">Käufer zahlen <strong id="price"></strong></p>
+      <p class="figure is-earned">Zusätzlich verdient <strong id="earned"></strong></p>
+    </div>
+    <p id="average" class="average"></p>
+
+    <div class="buttons">
+      <button id="restart" type="button">Von vorn</button>
+      <button id="dress" type="button">Andere Ente</button>
+    </div>
+
+    <ul class="how">
+      <li>Drücken und halten macht die Ente schwer. Das geht mit Maus, Finger oder Leertaste.</li>
+      <li>Die Welle hinunter halten, vor dem nächsten Kamm loslassen: So wird sie schneller und hebt ab.</li>
+      <li>Auf einem Hang landen, der nach unten führt: Dann zahlen Käufer mehr. Lange Flüge bringen am meisten.</li>
+      <li>Ein Bauchplatscher setzt den Preis zurück. Schlimmer kann es nicht kommen, und ohne Wellenreiten läuft alles wie immer.</li>
+      <li>Was in einer Blase steckt, zeigt sich erst beim Platzen. Goldene hängen höher und bringen mehr.</li>
+    </ul>
+  </main>
+  <script type="module" src="page.js"></script>
+</body>
+</html>
