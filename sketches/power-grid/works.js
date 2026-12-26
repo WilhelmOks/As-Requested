@@ -69,11 +69,42 @@ function house([west, east], [south, north], tall, ridge, { wall, roof, window }
   ];
 }
 
+/** The slices a wheel is drawn in, from the far side to the near one. */
+const SLICES = 6;
+
+/**
+ * An upright wheel facing south, on an axle held by a post before and behind it.
+ * Its rim is drawn in whole slices: a ring would come apart into a near and a far half, with the frame between them.
+ * @param {Vec3} c @param {number} r @param {number} foot  how high the posts stand @param {Paints} paints @returns {Solid[]}
+ */
+function wheel([x, y, z], r, foot, { steel, dark }) {
+  const rim = r * .26, half = r * .15, post = r * .13, gap = half + post * 1.6;
+  const round = (/** @type {number} */ size, /** @type {number} */ at) => Array.from({ length: 48 }, (_, i) => {
+    const angle = i * Math.PI / 24;
+    return /** @type {Vec3} */ ([x + size * Math.cos(angle), at, z + size * Math.sin(angle)]);
+  });
+  const upright = (/** @type {number} */ at) => block([x - post, at - post * .6, foot], [x + post, at + post * .6, z + post], steel);
+  return [
+    upright(y + gap),
+    ...Array.from({ length: SLICES }, (_, i) => {
+      const at = y + half - 2 * half * i / (SLICES - 1);
+      const face = i === SLICES - 1 ? { colour: dark.base, edge: dark.light, width: r * .05 } : { colour: dark.dark };
+      return /** @type {Solid} */ ({ type: 'panel', ...face, points: round(r, at), holes: [round(r - rim, at)] });
+    }),
+    ...[0, 60, 120].map(deg => {
+      const [across, up] = [Math.cos(deg * Math.PI / 180), Math.sin(deg * Math.PI / 180)].map(part => part * (r - rim / 2));
+      return /** @type {Solid} */ ({ type: 'line', colour: dark.base, width: r * .13, points: [[x - across, y, z - up], [x + across, y, z + up]] });
+    }),
+    // It stands lower than the wheel it is in front of.
+    { ...upright(y - gap), bias: r },
+  ];
+}
+
 // ---------- Works ----------
 
 /** A pit: the headframe with its wheel, the house it is wound from, and a heap of what comes up. @param {Paints} paints @param {string} heap @returns {Solid[]} */
 function pit(paints, heap) {
-  const { steel, dark, mat } = paints, raw = mat(heap);
+  const { steel, mat } = paints, raw = mat(heap);
   const top = 21, at = /** @type {Vec3} */ ([-5, 2, top]);
   const feet = /** @type {Vec3[]} */ ([[-9.5, -2, 0], [-9.5, 6, 0], [-1, -2, 0], [-1, 6, 0]]);
   return [
@@ -83,11 +114,7 @@ function pit(paints, heap) {
     bar([5, 2, 0], [at[0] + 1, at[1], top - 1], .85, steel),
     bar([-7.6, -.4, 9.5], [-2.6, -.4, 9.5], .6, steel),
     block([at[0] - 2.8, at[1] - 2.6, top - 1], [at[0] + 2.8, at[1] + 2.6, top], steel),
-    { type: 'ring', c: [at[0], at[1] - .6, top + 3.6], normal: [0, 1, 0], r: 4, colour: dark.base, width: 1.5, bias: 6 },
-    ...[0, 60, 120].map(deg => /** @type {Solid} */ ({
-      type: 'line', colour: dark.base, width: .6, bias: 5,
-      points: [-1, 1].map(end => [at[0] + end * 4 * Math.cos(deg * Math.PI / 180), at[1] - .6, top + 3.6 + end * 4 * Math.sin(deg * Math.PI / 180)]),
-    })),
+    ...wheel([at[0], at[1], top + 5.2], 4.8, top, paints),
     { type: 'cylinder', c: [6, -7, 0], axis: [0, 0, 6.6], r0: 8, r1: 1.2, mat: raw, bias: 4 },
     lump([6, -7, 6.4], 1.9, 20, raw), lump([3.6, -9.4, 4], 1.7, 65, raw), lump([8.4, -9.8, 3.4], 1.8, 40, raw),
     lump([1.4, -11.6, 1.2], 1.6, 10, raw), lump([6.4, -13.2, 1.3], 1.9, 75, raw), lump([12.2, -11.6, 1.2], 1.5, 50, raw),
@@ -142,15 +169,20 @@ const steam = ({ steam: mat }) => [[5, 6, 24, 4.6], [8.5, 7, 28.5, 4], [6.4, 8, 
 
 // ---------- Drawing ----------
 
-/** The shadow a solid throws on the ground, in the light of the land. @param {Solid} solid @returns {Solid[]} */
+const SHADOW = '#131A2C';
+
+/** The shadow a solid throws on the ground, in the light of the land; of the panels only those with holes throw one. @param {Solid} solid @returns {Solid[]} */
 function shadowOf(solid) {
-  if (solid.type !== 'box' && solid.type !== 'cylinder') return [];
+  const pierced = solid.type === 'panel' && solid.holes;
+  if (solid.type !== 'box' && solid.type !== 'cylinder' && !pierced) return [];
   const south = /** @type {Vec3} */ ([VIEW.toward[0], VIEW.toward[1], 0]);
   // On the page it falls as far as that of a house, so what the slant takes off its way south is made up for.
   const slant = -(south[0] * VIEW.up[0] + south[1] * VIEW.up[1]);
   const cast = add(scale(VIEW.right, -LIGHT[0] / LIGHT[2]), scale(south, -LIGHT[1] / LIGHT[2] / slant));
   /** @param {Vec3} p @returns {Vec3} */
   const fallen = p => add([p[0], p[1], 0], scale(cast, p[2]));
+  // With an edge, so that the slices of a wheel lit from its side run together.
+  if (pierced) return [{ type: 'panel', colour: SHADOW, edge: SHADOW, width: .5, points: solid.points.map(fallen), holes: pierced.map(hole => hole.map(fallen)) }];
   /** @type {Vec3[]} */
   let points;
   if (solid.type === 'box') {
@@ -159,7 +191,7 @@ function shadowOf(solid) {
     const ring = (/** @type {Vec3} */ c, /** @type {number} */ r) => Array.from({ length: 16 }, (_, i) => add(c, [r * Math.cos(i * Math.PI / 8), r * Math.sin(i * Math.PI / 8), 0]));
     points = [...ring(solid.c, solid.r0 ?? solid.r ?? 0), ...ring(add(solid.c, solid.axis), solid.r1 ?? solid.r ?? 0)];
   }
-  return [{ type: 'panel', hull: true, colour: '#131A2C', points: points.map(fallen) }];
+  return [{ type: 'panel', hull: true, colour: SHADOW, points: points.map(fallen) }];
 }
 
 /** @param {string} id @param {Solid[]} solids @returns {string} */
