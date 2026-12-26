@@ -67,14 +67,15 @@ setzt, wächst langsamer.
 nahe an Städten sind ergiebig, wecken aber mehr Widerstand.
 
 Die Landschaft verläuft natürlich, mit Gebirgszügen, Flüssen und Seen über die Felder hinweg. Die
-Sechsecke liegen nur darüber.
+Sechsecke liegen nur darüber. Gezeichnet ist sie räumlich, wie die Enten und Verpackungen.
+
+Ob auf der Karte Tag oder Nacht ist, richtet sich nach der Uhr des Geräts.
 
 **Vorschlag:**
 
 - **Größe:** Felder von etwa 500 km. Das sind rund 35 für die USA, jedes auf dem Handy etwa 40 Pixel
   breit und damit gut antippbar. Später zoomt die Karte hinaus auf die ganze Welt, rund 620 Felder.
 - **Ausbreitung:** Übernehmen kann man nur Felder, die an ein eigenes grenzen.
-- **Look:** räumlich, wie die Enten und Verpackungen. So sieht ihn die Skizze zum Ausprobieren vor.
 - **Beginn in Utah:** Dort gibt es wirklich Eisenerz, Kohle, Kalk und Sand, viel Wüste und wenige
   Menschen.
 - **Namen:** Ein angetipptes Feld sagt, wo es liegt. So kann das Protokoll Orte nennen.
@@ -225,8 +226,8 @@ Für die Fusion drei Fassungen:
 ## Reihenfolge der Umsetzung
 
 1. **Das Stromnetz als Skizze zum Ausprobieren**, ohne den Rest des Spiels. Erledigt.
-2. **Das Aussehen der Karte.** Für die USA lassen sich die Felder von Hand anlegen, Kartendaten braucht
-   es erst für die ganze Welt.
+2. **Das Aussehen der Karte**, ebenfalls als Skizze. Erledigt. Für die USA sind die Felder von Hand
+   angelegt, Kartendaten braucht es erst für die ganze Welt.
 3. **Auslöser, Schnitt und Kreislauf:** spielbar auf der Testversion.
 4. **Energien.**
 5. **Eindämmung und Städte.** Hier geht es um Spielgefühl, deshalb halte ich zwischendurch an.
@@ -237,7 +238,6 @@ Für die Fusion drei Fassungen:
 
 1. Dürfen Kraftwerke überall stehen, oder sind manche an bestimmte Felder gebunden?
 2. Welche Zeile passt zur Fusion?
-3. Spielt die Karte bei Nacht oder bei Tag? Das entscheidest du später, die Skizze kann beides.
 
 **Entschieden, aber noch umzusetzen:** Bei 100 Millionen Enten heißt es heute, die Menschen seien aus
 dem All nicht mehr zu sehen. In Phase 2 wehren sie sich dann aber noch. Die Zeile kommt also später.
