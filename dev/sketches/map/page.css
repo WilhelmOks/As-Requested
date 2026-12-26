@@ -38,7 +38,10 @@ button {
   border-radius: 16px;
   background: var(--sea);
   cursor: pointer;
-  touch-action: manipulation;
+  /* A finger on the map moves the map and not the page. */
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 @media (max-width: 700px) { #map { aspect-ratio: 1; } }
 

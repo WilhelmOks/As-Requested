@@ -1,13 +1,12 @@
 // The page round the map: picking a field, taking it over, and the two ways to look at it all.
 
 import { fieldNamed, fields } from './fields.js';
-import { border, defs, FIELD, frame, middle, pick, surroundings, tile } from './tiles.js';
+import { border, canReadYields, defs, FIELD, frame, middle, pick, surroundings, tile } from './tiles.js';
+import { View } from './view.js';
 import { yieldOf } from './yields.js';
 
 /** Where the player begins. */
 const HOME = 'Utah';
-/** How long the map takes to move to another part, in milliseconds. */
-const GLIDE = 450;
 
 /** @type {Record<import('./fields.js').Terrain, string>} */
 const terrains = { mountains: 'Gebirge', desert: 'Wüste', plains: 'Grasland', farmland: 'Ackerland', forest: 'Wald' };
@@ -28,10 +27,14 @@ const el = {
 
 let own = new Set([fieldNamed(HOME).id]);
 let picked = fieldNamed(HOME).id;
-let showsAll = false;
 
 /** The fields that can be taken over: those that touch one of the player's. */
 const inReach = () => new Set([...own].flatMap(id => fields.get(id)?.neighbours ?? []).filter(id => !own.has(id)));
+
+const territory = () => [...own, ...inReach()];
+const everything = () => [...fields.keys()];
+/** The fields the map keeps in sight as they become more; none once it was moved by hand. @type {(() => string[]) | null} */
+let kept = territory;
 
 function drawGround() {
   const near = inReach();
@@ -54,42 +57,23 @@ function showPicked() {
   el.state.textContent = own.has(picked) ? 'Gehört dir.' : canTake ? '' : 'Zu weit weg. Übernehmen kannst du nur, was an deine Felder grenzt.';
 }
 
-/** @type {[number, number, number, number] | null} */
-let shown = null;
-let glide = 0;
-
-/** Moves the map to the part that matters now. */
-function lookThere() {
-  const goal = frame(showsAll ? fields.keys() : [...own, ...inReach()]);
-  cancelAnimationFrame(glide);
-  const from = shown;
-  if (!from || matchMedia('(prefers-reduced-motion: reduce)').matches) return look(goal);
-  const start = performance.now();
-  /** @param {number} now */
-  const step = now => {
-    const part = Math.min(1, Math.max(0, (now - start) / GLIDE));
-    const eased = 1 - (1 - part) ** 3;
-    look(/** @type {[number, number, number, number]} */ (goal.map((to, i) => from[i] + (to - from[i]) * eased)));
-    if (part < 1) glide = requestAnimationFrame(step);
-  };
-  glide = requestAnimationFrame(step);
-}
-
-/** @param {[number, number, number, number]} box */
-function look(box) {
-  shown = box;
-  el.map.setAttribute('viewBox', box.map(value => value.toFixed(1)).join(' '));
-}
-
-el.map.addEventListener('click', event => {
-  const matrix = el.map.getScreenCTM();
-  if (!matrix) throw new Error('The map is not on the page.');
-  const { x, y } = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
-  const near = [...fields.keys()].map(id => ({ id, off: Math.hypot(middle(id).x - x, middle(id).y - y) })).sort((p, q) => p.off - q.off)[0];
-  if (near.off > FIELD * .55) return;
-  picked = near.id;
-  showPicked();
+const view = new View(el.map, frame(everything()), {
+  tapped({ x, y }) {
+    const near = everything().map(id => ({ id, off: Math.hypot(middle(id).x - x, middle(id).y - y) })).sort((p, q) => p.off - q.off)[0];
+    if (near.off > FIELD * .55) return;
+    picked = near.id;
+    showPicked();
+  },
+  moved() {
+    kept = null;
+    pressPart(null);
+  },
+  zoomed: scale => el.map.classList.toggle('hides-yields', !canReadYields(scale)),
 });
+
+function lookThere() {
+  if (kept) view.show(frame(kept()));
+}
 
 el.take.addEventListener('click', () => {
   own.add(picked);
@@ -101,28 +85,34 @@ el.take.addEventListener('click', () => {
 el.restart.addEventListener('click', () => {
   own = new Set([fieldNamed(HOME).id]);
   picked = fieldNamed(HOME).id;
+  kept = territory;
+  pressPart(0);
   drawGround();
   showPicked();
   lookThere();
 });
 
 /**
- * A pair of buttons of which one is pressed.
+ * A pair of buttons of which one is pressed, or neither.
  * @param {string} first @param {string} second @param {(isSecond: boolean) => void} choose
+ * @returns {(which: number | null) => void}  shows one as pressed without choosing it
  */
 function either(first, second, choose) {
   const both = [get(first), get(second)];
+  /** @param {number | null} which */
+  const press = which => both.forEach((button, i) => button.setAttribute('aria-pressed', String(i === which)));
   both.forEach((button, i) => button.addEventListener('click', () => {
-    both.forEach((other, j) => other.setAttribute('aria-pressed', String(i === j)));
+    press(i);
     choose(i === 1);
   }));
+  return press;
 }
 either('night', 'day', isDay => {
   el.map.classList.toggle('is-day', isDay);
   el.map.classList.toggle('is-night', !isDay);
 });
-either('part', 'all', isAll => {
-  showsAll = isAll;
+const pressPart = either('part', 'all', isAll => {
+  kept = isAll ? everything : territory;
   lookThere();
 });
 

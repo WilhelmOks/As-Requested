@@ -14,9 +14,14 @@ const GAP = 2;
 /** Room left round what is shown. */
 const MARGIN = 14;
 /** The least that is shown of the map, so that a few fields do not fill the screen. */
-const LEAST_WIDE = 5.5 * FIELD;
+const LEAST_WIDE = 3.5 * FIELD;
 /** How big the icon of a yield is. */
 const ICON = 19;
+/** How many pixels such an icon needs on the screen to be told apart from the others. */
+const READABLE = 16;
+
+/** Whether the icons of the yields are big enough to be read. @param {number} scale  how many pixels one unit of the map takes */
+export const canReadYields = scale => ICON * scale >= READABLE;
 
 /** @param {string} id */
 export function middle(id) {
@@ -69,8 +74,8 @@ export function tile(id, { kind = '', showsYields = true } = {}) {
 function badge(ids) {
   if (ids.length === 0) return '';
   const wide = ids.length * (ICON + 1) + 7;
-  return `<rect class="badge" x="${-wide / 2}" y="11" width="${wide}" height="${ICON + 4}" rx="${(ICON + 4) / 2}"/>`
-    + ids.map((id, i) => `<g class="yield" transform="translate(${-wide / 2 + 4 + i * (ICON + 1)} 13) scale(${(ICON / 24).toFixed(3)})">${yieldOf(id).icon}</g>`).join('');
+  return `<g class="yields"><rect class="badge" x="${-wide / 2}" y="11" width="${wide}" height="${ICON + 4}" rx="${(ICON + 4) / 2}"/>`
+    + ids.map((id, i) => `<g class="yield" transform="translate(${-wide / 2 + 4 + i * (ICON + 1)} 13) scale(${(ICON / 24).toFixed(3)})">${yieldOf(id).icon}</g>`).join('') + '</g>';
 }
 
 /** The line round some fields taken together. @param {Set<string>} ids */
