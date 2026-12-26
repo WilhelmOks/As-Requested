@@ -12,7 +12,7 @@ h1, h2, p, ul { margin: 0; }
 header { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; }
 h1 { font-size: 22px; }
 h2 { font-size: 18px; }
-.tag, #land { color: #65686F; }
+.tag, #nature { color: #65686F; }
 
 button {
   font: inherit;
@@ -44,9 +44,6 @@ button {
   user-select: none;
 }
 @media (max-width: 700px) { #map { aspect-ratio: 1; } }
-
-/* Land out of reach is there to plan by, and steps back behind what can be had now. */
-.is-far { opacity: .55; }
 
 .field {
   width: 100%;

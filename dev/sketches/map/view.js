@@ -1,6 +1,6 @@
 // The part of the map that is looked at: gliding there, and zooming and moving it by wheel, mouse or fingers.
 
-import { FIELD } from './tiles.js';
+import { FIELD } from './measure.js';
 
 /** How long the map takes to glide to another part, in milliseconds. */
 const GLIDE = 450;

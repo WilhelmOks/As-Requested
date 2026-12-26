@@ -2,7 +2,8 @@
 // lit where one is carried, so what is still free can be seen without a number.
 
 import { fields } from '../map/fields.js';
-import { defs, FIELD, middle, surroundings, tile } from '../map/tiles.js';
+import { FIELD, middle } from '../map/measure.js';
+import { defs, land, tile, veil } from '../map/tiles.js';
 import { CABLE, PLANT } from './grid.js';
 
 /** How far the strands of a cable lie apart, middle to middle. */
@@ -15,7 +16,7 @@ const number = new Intl.NumberFormat('de', { maximumFractionDigits: 1 });
 export const power = amount => number.format(amount);
 
 /** The land under the net. @param {Set<string>} open */
-export const drawGround = open => defs + surroundings()
+export const drawGround = open => defs + land('night') + veil(open)
   + [...fields.keys()].map(id => tile(id, { kind: open.has(id) ? '' : 'is-closed', showsYields: false })).join('');
 
 /** @param {import('./board.js').Board} board @param {import('./grid.js').Balance} balance */

@@ -1,14 +1,10 @@
-// The fields of the map as tiles. Everything a page shows on the map is laid out in the measure used
-// here, in which a field is FIELD wide.
+// The land, and the fields as plates lying over it, which only mark where one ends and the next begins.
 
-import { abroad, fields, lakes } from './fields.js';
-import { scenery } from './scenery.js';
+import { fields } from './fields.js';
+import { CORNER, EXTENT, FIELD, middle } from './measure.js';
+import { drawTowns } from './towns.js';
 import { yieldOf } from './yields.js';
 
-/** Width of a field on the drawing. */
-export const FIELD = 100;
-/** How far a field's corners are from its middle. */
-export const CORNER = FIELD / Math.sqrt(3);
 /** The gap between two tiles. */
 const GAP = 2;
 /** Room left round what is shown. */
@@ -22,13 +18,6 @@ const READABLE = 16;
 
 /** Whether the icons of the yields are big enough to be read. @param {number} scale  how many pixels one unit of the map takes */
 export const canReadYields = scale => ICON * scale >= READABLE;
-
-/** @param {string} id */
-export function middle(id) {
-  const field = fields.get(id);
-  if (!field) throw new Error(`The map has no field ${id}.`);
-  return { x: field.x * FIELD, y: field.y * FIELD };
-}
 
 /** The part of the map that holds some fields. @param {Iterable<string>} ids @returns {[number, number, number, number]} as a view box */
 export function frame(ids) {
@@ -46,28 +35,27 @@ const corners = size => [[0, -1], [.5, -.5], [.5, .5], [0, 1], [-.5, .5], [-.5, 
 const outline = size => corners(size).map(({ x, y }) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
 const TILE = 1 - GAP / FIELD;
 
-/** What the drawings refer to; once on every page that shows tiles. */
-export const defs = `<defs><clipPath id="tile"><polygon points="${outline(TILE)}"/></clipPath>
-  <radialGradient id="light"><stop class="light" offset="0"/><stop class="light-end" offset="1"/></radialGradient></defs>`;
+/** What the drawings refer to; once on every page that shows the map. */
+export const defs = `<defs><radialGradient id="light"><stop class="light" offset="0"/><stop class="light-end" offset="1"/></radialGradient>
+  <linearGradient id="side"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".34"/><stop offset=".3" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#1A1030" stop-opacity=".34"/></linearGradient></defs>`;
+
+/** The land without any fields, made by tools/landscape.mjs. @param {'day' | 'night'} look */
+export const landUrl = look => new URL(`./landscape/${look}.webp`, import.meta.url).href;
+
+/** The land and the towns on it. @param {'day' | 'night'} look */
+export function land(look) {
+  const [x, y, width, height] = EXTENT;
+  return `<image href="${landUrl(look)}" x="${x}" y="${y}" width="${width}" height="${height}" preserveAspectRatio="none"/>${drawTowns()}`;
+}
 
 /** @param {{ x: number, y: number }} at  in widths of a field @param {string} drawn */
 const put = (at, drawn) => `<g transform="translate(${(at.x * FIELD).toFixed(1)} ${(at.y * FIELD).toFixed(1)})">${drawn}</g>`;
 
-/** The shallows along the coast, the lakes, and the land of others. */
-export function surroundings() {
-  const land = [...fields.values(), ...abroad, ...lakes];
-  return land.map(at => put(at, `<polygon class="shallows" points="${outline(1.24)}"/>`)).join('')
-    + abroad.map(at => put(at, `<polygon class="abroad" points="${outline(TILE)}"/>`)).join('')
-    + lakes.map(at => put(at, `<polygon class="lake" points="${outline(TILE)}"/>`
-      + [[-18, -16], [12, -2], [-10, 16]].map(([x, y]) => `<path class="wave" d="M${x - 14} ${y}q7-6 14 0t14 0"/>`).join(''))).join('');
-}
-
-/** A field with all that is on it. @param {string} id @param {{ kind?: string, showsYields?: boolean }} [how] */
+/** A field's plate, with what the field yields. @param {string} id @param {{ kind?: string, showsYields?: boolean }} [how] */
 export function tile(id, { kind = '', showsYields = true } = {}) {
   const field = fields.get(id);
   if (!field) throw new Error(`The map has no field ${id}.`);
-  return put(field, `<g class="tile ${kind}"><g clip-path="url(#tile)"><polygon class="ground ground-${field.terrain}" points="${outline(1)}"/>${scenery(field)}</g>`
-    + `${showsYields ? badge(field.yields) : ''}</g>`);
+  return put(field, `<g class="${kind}"><polygon class="plate" points="${outline(TILE)}"/>${showsYields ? badge(field.yields) : ''}</g>`);
 }
 
 /** @param {string[]} ids */
@@ -76,6 +64,16 @@ function badge(ids) {
   const wide = ids.length * (ICON + 1) + 7;
   return `<g class="yields"><rect class="badge" x="${-wide / 2}" y="11" width="${wide}" height="${ICON + 4}" rx="${(ICON + 4) / 2}"/>`
     + ids.map((id, i) => `<g class="yield" transform="translate(${-wide / 2 + 4 + i * (ICON + 1)} 13) scale(${(ICON / 24).toFixed(3)})">${yieldOf(id).icon}</g>`).join('') + '</g>';
+}
+
+/** How far beyond the fields the shade goes, so that no screen shows its end. */
+const BEYOND = 20 * FIELD;
+
+/** A shade over all the map but some fields. @param {Iterable<string>} ids */
+export function veil(ids) {
+  const around = corners(1);
+  const holes = [...new Set(ids)].map(middle).map(({ x, y }) => `M${around.map(p => `${(x + p.x).toFixed(1)} ${(y + p.y).toFixed(1)}`).join('L')}Z`).join('');
+  return `<path class="veil" d="M${-BEYOND} ${-BEYOND}H${BEYOND}V${BEYOND}H${-BEYOND}Z${holes}"/>`;
 }
 
 /** The line round some fields taken together. @param {Set<string>} ids */
@@ -91,7 +89,8 @@ export function border(ids) {
       return [`M${(here.x + from.x).toFixed(1)} ${(here.y + from.y).toFixed(1)}L${(here.x + to.x).toFixed(1)} ${(here.y + to.y).toFixed(1)}`];
     });
   });
-  return `<path class="border" d="${edges.join('')}"/>`;
+  const way = edges.join('');
+  return `<path class="border-back" d="${way}"/><path class="border" d="${way}"/>`;
 }
 
 /** The mark on the field picked. @param {string} id */

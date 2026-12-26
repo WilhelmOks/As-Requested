@@ -1,64 +1,59 @@
-/* The colours of the map, by day and by night. What is drawn is the same in both. */
+/* The colours of what lies on the land, by day and by night. The land itself is a picture for each
+   (see landscape/relief.js), and the sea goes on in the colour the picture has at its edge. */
 
 .is-night {
-  --sea: #0C111D; --shallows: #131B2B; --lake: #15233C; --wave: #2B4066; --abroad: #171A22;
-  --rock-ground: #262A38; --rock-lit: #525B76; --rock-shade: #353C52; --snow: #9BA6C4;
-  --desert-ground: #37313A; --dune: #524854; --mesa: #6B4C4A; --mesa-shade: #4C383D;
-  --plains-ground: #29352F; --tuft: #4C6353;
-  --crop-0: #333C2E; --crop-1: #2A3329; --crop-2: #3D4630; --crop-3: #2E3B33;
-  --forest-ground: #1E2C2A; --tree: #35564A; --tree-shade: #28433B;
-  --house-0: #12141C; --house-1: #1A1D28; --house-2: #0D0F16; --window: #FFD76A; --light: #FFC54A;
+  --sea: #132E5F;
+  --plate: #C4D2FF; --plate-strength: .34; --veil: #060A16; --veil-strength: .36;
+  --wall-0: #3E5678; --wall-1: #566079; --wall-2: #5F5563; --wall-3: #37475E;
+  --top-0: #5C7BA6; --top-1: #7D88A3; --top-2: #867888; --top-3: #55698A; --hatch: #2A3247;
+  --house-0: #6C7087; --house-1: #766B78; --house-2: #5E6A82; --roof: #6E3F4C;
+  --window: #1C2438; --lit: #FFD76A; --light: #FFC54A; --shade: #04060E;
 }
 .is-day {
-  --sea: #9CCAE2; --shallows: #BBDDED; --lake: #86BBDA; --wave: #C2E1F0; --abroad: #DAD5C7;
-  --rock-ground: #BDB7A4; --rock-lit: #E0DACB; --rock-shade: #948D7C; --snow: #FFFFFF;
-  --desert-ground: #EBCB8F; --dune: #D3A964; --mesa: #D0804C; --mesa-shade: #AC6139;
-  --plains-ground: #C9D28B; --tuft: #93A54B;
-  --crop-0: #DCCF76; --crop-1: #C5BE62; --crop-2: #A9C06B; --crop-3: #E8DE9E;
-  --forest-ground: #A4C182; --tree: #558A5B; --tree-shade: #3F6E4C;
-  --house-0: #F5EEE0; --house-1: #DD9A78; --house-2: #CBD5DE; --window: #6F7F90; --light: transparent;
+  --sea: #4697D6;
+  --plate: #FFFFFF; --plate-strength: .7; --veil: #1B2C4A; --veil-strength: .26;
+  --wall-0: #6FA9DB; --wall-1: #EFE6D6; --wall-2: #E2A184; --wall-3: #8E9DB4;
+  --top-0: #A9D0F0; --top-1: #FFFDF7; --top-2: #F6C8B2; --top-3: #BAC5D6; --hatch: #8B93A3;
+  --house-0: #FBF3E2; --house-1: #F3DFC0; --house-2: #E3EAF1; --roof: #D9583F;
+  --window: #4B6485; --lit: #4B6485; --light: transparent; --shade: #1D2A3A;
 }
 
-.shallows { fill: var(--shallows); }
-.lake { fill: var(--lake); }
-.wave { fill: none; stroke: var(--wave); stroke-width: 2; stroke-linecap: round; }
-.abroad { fill: var(--abroad); }
+/* ---------- Towns ---------- */
 
-.ground-mountains { fill: var(--rock-ground); }
-.ground-desert { fill: var(--desert-ground); }
-.ground-plains { fill: var(--plains-ground); }
-.ground-farmland { fill: var(--crop-1); }
-.ground-forest { fill: var(--forest-ground); }
-
-.rock-lit { fill: var(--rock-lit); }
-.rock-shade { fill: var(--rock-shade); }
-.snow { fill: var(--snow); }
-.dune { fill: none; stroke: var(--dune); stroke-width: 2; stroke-linecap: round; }
-.mesa { fill: var(--mesa); }
-.mesa-shade { fill: var(--mesa-shade); }
-.tuft { fill: none; stroke: var(--tuft); stroke-width: 1.5; stroke-linecap: round; }
-.crop-0 { fill: var(--crop-0); }
-.crop-1 { fill: var(--crop-1); }
-.crop-2 { fill: var(--crop-2); }
-.crop-3 { fill: var(--crop-3); }
-.tree { fill: var(--tree); }
-.tree-shade { fill: var(--tree-shade); }
-
-.house-0 { fill: var(--house-0); }
-.house-1 { fill: var(--house-1); }
-.house-2 { fill: var(--house-2); }
+.wall-0 { fill: var(--wall-0); }
+.wall-1 { fill: var(--wall-1); }
+.wall-2 { fill: var(--wall-2); }
+.wall-3 { fill: var(--wall-3); }
+.top-0 { fill: var(--top-0); }
+.top-1 { fill: var(--top-1); }
+.top-2 { fill: var(--top-2); }
+.top-3 { fill: var(--top-3); }
+.hatch { fill: var(--hatch); fill-opacity: .55; }
+.wall-house-0 { fill: var(--house-0); }
+.wall-house-1 { fill: var(--house-1); }
+.wall-house-2 { fill: var(--house-2); }
+.roof { fill: var(--roof); }
+.side { fill: url(#side); }
 .window { fill: var(--window); }
-.light { stop-color: var(--light); }
+.window.is-lit { fill: var(--lit); }
+.shade { fill: var(--shade); opacity: .3; }
+.lamplight { fill: url(#light); }
+.light { stop-color: var(--light); stop-opacity: .5; }
 .light-end { stop-color: var(--light); stop-opacity: 0; }
-.glow-small { opacity: .3; }
-.glow-big { opacity: .55; }
+
+/* ---------- Fields ---------- */
+
+.plate { fill: none; stroke: var(--plate); stroke-width: 1.3; stroke-opacity: var(--plate-strength); stroke-linejoin: round; }
+/* What is out of reach is there to plan by, and steps back behind what can be had now. */
+.veil { fill: var(--veil); fill-opacity: var(--veil-strength); fill-rule: evenodd; }
+.is-far .plate { stroke-opacity: calc(var(--plate-strength) * .6); }
 
 .badge { fill: #F6F1E4; stroke: #1E2025; stroke-width: 1; }
 .yield { color: #1E2025; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-
 .yields { transition: opacity .2s; }
+.is-far .yields { opacity: .6; }
 .hides-yields .yields { opacity: 0; }
 
-.border { fill: none; stroke: #FFC93C; stroke-width: 5; stroke-linecap: round; }
+.border, .border-back { fill: none; stroke: #FFC93C; stroke-width: 4; stroke-linecap: round; }
+.border-back { stroke: #1E2025; stroke-width: 7; stroke-opacity: .5; }
 .pick { fill: none; stroke: #FFFFFF; stroke-width: 3; stroke-linejoin: round; }
-.is-day .border { stroke: #1E2025; }
