@@ -18,23 +18,37 @@
       <canvas id="back"></canvas>
       <div id="duck"></div>
       <canvas id="front"></canvas>
-      <p class="figure is-price">Käufer zahlen <strong id="price"></strong></p>
+      <p class="figure is-price">Verkaufspreis <strong id="price"></strong><span class="meter"><span id="meter"></span></span></p>
       <p class="figure is-earned">Zusätzlich verdient <strong id="earned"></strong></p>
     </div>
     <p id="average" class="average"></p>
+    <p id="pace" class="pace"></p>
 
     <div class="buttons">
       <button id="restart" type="button">Von vorn</button>
       <button id="dress" type="button">Andere Ente</button>
     </div>
 
-    <ul class="how">
-      <li>Drücken und halten macht die Ente schwer. Das geht mit Maus, Finger oder Leertaste.</li>
-      <li>Die Welle hinunter halten, vor dem nächsten Kamm loslassen: So wird sie schneller und hebt ab.</li>
-      <li>Auf einem Hang landen, der nach unten führt: Dann zahlen Käufer mehr. Lange Flüge bringen am meisten.</li>
-      <li>Ein Bauchplatscher setzt den Preis zurück. Schlimmer kann es nicht kommen, und ohne Wellenreiten läuft alles wie immer.</li>
-      <li>Was in einer Blase steckt, zeigt sich erst beim Platzen. Goldene hängen höher und bringen mehr.</li>
-    </ul>
+    <section>
+      <h2>Steuerung</h2>
+      <ul>
+        <li>Drücken und halten macht die Ente schwer. Das geht mit Maus, Finger oder Leertaste.</li>
+        <li>Die Welle hinunter halten, vor dem nächsten Kamm loslassen: So wird sie schneller und hebt ab.</li>
+        <li>In der Luft lässt Drücken sie schneller fallen. So triffst du den nächsten Hang, der nach unten führt.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Belohnung</h2>
+      <ul>
+        <li>Der Verkaufspreis oben links gilt für alle Enten, die gerade verkauft werden. Bei ×2 bringt jede doppelt so viel Geld.</li>
+        <li>Im Flug zählt neben der Ente ein Bonus hoch. Je länger der Flug, desto schneller wächst er.</li>
+        <li>Die Landung entscheidet: Trifft die Ente einen Hang, der nach unten führt, kommt der Bonus zum Preis dazu. Bei einer perfekten Landung zählt er doppelt.</li>
+        <li>Landet sie schief, ist der Bonus weg. Nach einem Bauchplatscher ist auch der Preis wieder normal.</li>
+        <li>Der Preis sinkt von selbst langsam wieder auf ×1. Darunter fällt er nie.</li>
+        <li>Welche Styles die Ente trägt, macht hier keinen Unterschied. „Andere Ente“ ändert nur ihr Aussehen.</li>
+        <li>In Blasen steckt Geld oder ein höherer Preis. Goldene hängen höher und bringen mehr.</li>
+      </ul>
+    </section>
   </main>
   <script type="module" src="page.js"></script>
 </body>

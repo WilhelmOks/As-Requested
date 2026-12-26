@@ -5,8 +5,16 @@ import { Sea } from './sea.js';
 
 /** @typedef {import('../map/chance.js').Chance} Chance */
 /** @typedef {import('./bubbles.js').Bubble} Bubble */
-/** @typedef {'perfect' | 'clean' | 'flop' | 'bubble' | 'weather'} Kind */
-/** @typedef {{ kind: Kind, text: string, x: number, y: number, force: number }} Event  something to show, and how hard it hit the water */
+/** @typedef {'perfect' | 'clean' | 'rough' | 'flop' | 'bubble' | 'weather'} Kind */
+/**
+ * @typedef {object} Event  something that happened, and where
+ * @property {Kind} kind
+ * @property {number} x @property {number} y
+ * @property {number} [force]  how hard the duck hit the water
+ * @property {number} [more]  what it added to what buyers pay
+ * @property {number} [seconds]  worth of takings it brought at once
+ * @property {string} [name]  of what was in a bubble, or of the weather
+ */
 
 /** One step of the reckoning, in seconds. */
 export const STEP = 1 / 120;
@@ -31,7 +39,7 @@ const PAYS = .3, BOLD = 1.5;
 /** How much more a perfect one adds. */
 const PERFECT_PAYS = 2;
 /** The most that buyers pay, as a multiple of the usual price. */
-const MOST = 10;
+export const MOST = 10;
 /** How long it takes until half of what they pay on top is gone again, in seconds. */
 const FADES = 11;
 
@@ -48,7 +56,10 @@ export class Ride {
       const bubble = bubbleOver(crest, chance);
       if (bubble) this.bubbles.push(bubble);
     };
-    this.x = 4; this.y = 0; this.vx = DRIFT; this.vy = 0;
+    this.x = 4; this.y = 0;
+    /** Where it was a step ago. */
+    this.was = { x: 0, y: 0 };
+    this.vx = DRIFT; this.vy = 0;
     /** Seconds since it left the water, zero while it swims. */
     this.flying = 0;
     /** What buyers pay, as a multiple of the usual price. */
@@ -58,6 +69,7 @@ export class Ride {
     this.earned = 0;
     this.sea.reach(this.x, this.x);
     this.y = this.sea.height(this.x);
+    this.was = { x: this.x, y: this.y };
     this.weather = this.sea.weatherAt(this.x);
   }
 
@@ -65,11 +77,27 @@ export class Ride {
     return Math.hypot(this.vx, this.vy);
   }
 
+  /** What a clean landing would add right now. */
+  get pending() {
+    return this.flying > FLIGHT ? PAYS * this.flying ** BOLD : 0;
+  }
+
+  /**
+   * Where the duck is between its last two steps. Pictures seldom fall on a step, and showing the
+   * nearest one instead makes the duck jerk.
+   * @param {number} share  how much of the way from the one to the other
+   */
+  between(share) {
+    const { was } = this;
+    return { x: was.x + (this.x - was.x) * share, y: was.y + (this.y - was.y) * share, vx: this.vx, vy: this.vy, speed: this.speed };
+  }
+
   /** @param {boolean} held  whether the player makes the duck heavy @returns {Event[]} what happened meanwhile */
   step(held) {
     /** @type {Event[]} */
     const events = [];
     this.sea.reach(this.x, this.x);
+    this.was = { x: this.x, y: this.y };
     const swims = this.flying === 0;
     this.vy -= (held ? HEAVY : LIGHT) * STEP;
     const slowed = Math.max(0, 1 - (swims ? WATER : AIR) * this.speed * STEP);
@@ -84,7 +112,7 @@ export class Ride {
     this.time += STEP;
     this.burst(events);
     const weather = this.sea.weatherAt(this.x);
-    if (weather !== this.weather) events.push({ kind: 'weather', text: weather.name, x: this.x, y: this.y, force: 0 });
+    if (weather !== this.weather) events.push({ kind: 'weather', name: weather.name, x: this.x, y: this.y });
     this.weather = weather;
     return events;
   }
@@ -105,14 +133,12 @@ export class Ride {
   judge(lost, flight, force) {
     const at = { x: this.x, y: this.y, force };
     if (lost >= FLOP && force >= HARD) {
-      const had = this.price;
       this.price = 1;
-      return [{ kind: 'flop', text: had > 1.5 ? 'Bauchplatscher! Zurück auf ×1' : 'Bauchplatscher!', ...at }];
+      return [{ kind: 'flop', ...at }];
     }
-    if (lost >= CLEAN) return [];
+    if (lost >= CLEAN) return [{ kind: 'rough', ...at }];
     const perfect = lost < PERFECT;
-    const more = this.raise(PAYS * flight ** BOLD * (perfect ? PERFECT_PAYS : 1));
-    return [{ kind: perfect ? 'perfect' : 'clean', text: `${perfect ? 'Perfekt' : 'Sauber'} +${shown(more)}`, ...at }];
+    return [{ kind: perfect ? 'perfect' : 'clean', more: this.raise(PAYS * flight ** BOLD * (perfect ? PERFECT_PAYS : 1)), ...at }];
   }
 
   /** @param {number} by @returns {number} what it came to */
@@ -126,22 +152,10 @@ export class Ride {
   burst(events) {
     this.bubbles = this.bubbles.filter(({ x, y, golden, prize }) => {
       if (Math.hypot(x - this.x, y - this.y - 1) > TOUCH) return x > this.x - 40;
-      const times = golden ? GOLDEN : 1;
-      if (prize.hype) events.push({ kind: 'bubble', text: `${prize.name}: +${shown(this.raise(prize.hype * times))}`, x, y, force: 0 });
-      if (prize.seconds) {
-        this.earned += prize.seconds * times;
-        events.push({ kind: 'bubble', text: `${prize.name}: +${spell(prize.seconds * times)}`, x, y, force: 0 });
-      }
+      const times = golden ? GOLDEN : 1, { name, hype = 0, seconds = 0 } = prize;
+      this.earned += seconds * times;
+      events.push({ kind: 'bubble', name, x, y, ...(hype && { more: this.raise(hype * times) }), ...(seconds && { seconds: seconds * times }) });
       return false;
     });
   }
-}
-
-/** A multiple of the price. @param {number} times */
-export const shown = times => times.toFixed(1).replace('.', ',');
-
-/** A span of takings. @param {number} seconds */
-export function spell(seconds) {
-  const whole = Math.floor(seconds);
-  return whole < 60 ? `${whole} s` : `${Math.floor(whole / 60)} min${whole % 60 ? ` ${whole % 60} s` : ''}`;
 }
