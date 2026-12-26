@@ -125,7 +125,7 @@ export class Stage {
   drawBubbles(ride) {
     const { camera, time, g } = this;
     for (const { x, y, golden } of ride.bubbles) {
-      const left = camera.left(x), top = camera.top(y + .25 * Math.sin(time * 1.7 + x)), r = camera.scale * (golden ? 1.25 : 1);
+      const left = camera.left(x), top = camera.top(y + .25 * Math.sin(time * 1.7 + x)), r = camera.scale * (golden ? 1.5 : 1.2);
       if (left < -r || left > camera.width + r || top < -r) continue;
       const film = g.createRadialGradient(left - r * .3, top - r * .35, r * .1, left, top, r);
       film.addColorStop(0, golden ? 'rgba(255,246,200,.75)' : 'rgba(255,255,255,.55)');
@@ -158,9 +158,9 @@ export class Stage {
     const beside = camera.left(duck.x) + large * 2.6, above = Math.max(large * 4, camera.top(duck.y) - large * 2);
     g.textBaseline = 'middle'; g.lineJoin = 'round'; g.textAlign = 'left';
     // What the flight is worth so far, until the landing decides on it.
-    if (ride.pending > 0) {
+    if (ride.bonus > 0) {
       g.font = `800 ${large * 1.15}${FONT}`;
-      written(g, `Bonus +${times(ride.pending)}`, beside, above, large, '#FFFFFF', .92);
+      written(g, `Bonus +${times(ride.bonus)}`, beside, above, large, '#FFFFFF', .92);
     }
     g.font = `800 ${large}${FONT}`;
     this.words = this.words.filter(word => {

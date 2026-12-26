@@ -25,7 +25,7 @@ export const weathers = [
 /** How far a trough may lie off the water at rest, either way. */
 const TROUGHS = .5;
 /** How far ahead of what is asked for the sea is made up, and how far behind it is kept. */
-const AHEAD = 170, BEHIND = 160;
+const AHEAD = 320, BEHIND = 160;
 
 /** @param {Chance} chance @param {[number, number]} range */
 const between = (chance, [from, to]) => from + (to - from) * chance();

@@ -3,11 +3,11 @@
 // real mountain does not when one takes a few steps back.
 
 /** Where the water at rest is seen in the duck's lane, where the horizon is, and where the duck keeps, as shares of the stage. */
-const WATER_AT = .77, HORIZON_AT = .4, DUCK_AT = .27;
+const WATER_AT = .77, HORIZON_AT = .4, DUCK_AT = .2;
 /** How far off a thing as tall as the stage would fill it, in heights of the stage: more is a longer lens. */
 const LENS = .95;
 /** The least of the sea that is seen from side to side, how much more for the duck's speed, and the least from the water up. */
-const WIDE = 20, AHEAD = .4, TALL = 12;
+const WIDE = 34, AHEAD = .5, TALL = 16;
 /** Room over a duck in the air, and how far ahead of its climb the view is, in seconds. */
 const OVER = 5, CLIMBS = .45;
 /** How fast the view widens and narrows again, each second as a share of what is missing. */
