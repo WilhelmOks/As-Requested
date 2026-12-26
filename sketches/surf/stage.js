@@ -9,7 +9,7 @@ import { said, times } from './words.js';
 /** @typedef {import('./ride.js').Event} Event */
 /** @typedef {import('../map/daylight.js').Look} Look */
 /** @typedef {{ x: number, y: number, vx: number, vy: number, r: number, left: number }} Drop */
-/** @typedef {{ text: string, risen: number, age: number, colour: string }} Word  beside the duck, as high over it as it has risen */
+/** @typedef {{ text: string, risen: number, age: number, colour: string, size: number }} Word  beside the duck, as high over it as it has risen */
 
 /** The finest and the coarsest the sea is drawn, in pixels to one of the page's: finer costs more than it shows, coarser frays its edges. */
 const FINEST = 2, COARSEST = 1.5;
@@ -24,7 +24,9 @@ const TURNS = 14, TURNS_FLYING = 7, SETTLES = 16;
 /** The pull on a drop of water, how long a word beside the duck stays, and how long the name of the weather, in seconds. */
 const FALLS = 16, STAYS = 1.6, NAMED = 2.6;
 /** How fast a word rises, in pixels a second, and how far one keeps from the next. */
-const RISES = 34, LINE = 28;
+const RISES = 34, LINE = 36;
+/** How much larger than the others the word for a bubble is. */
+const FOUND = 1.4;
 /** How fast the light follows the weather, each second as a share of what is missing. */
 const DARKENS = .7;
 const FONT = 'px ui-sans-serif, system-ui, sans-serif';
@@ -76,7 +78,7 @@ export class Stage {
         // Words still standing where the new one begins make room for it.
         const room = Math.max(0, ...this.words.map(word => LINE - word.risen));
         for (const word of this.words) word.risen += room;
-        this.words.push({ text, risen: 0, age: 0, colour });
+        this.words.push({ text, risen: 0, age: 0, colour, size: kind === 'bubble' ? FOUND : 1 });
       }
       if (force) this.splash(x, y, force, kind === 'flop' ? 38 : 14);
       if (kind === 'bubble') for (let i = 0; i < 14; i++) this.drops.push({ x, y, vx: 7 * Math.cos(i * .45), vy: 7 * Math.sin(i * .45), r: .07, left: .5 });
@@ -162,11 +164,15 @@ export class Stage {
       g.font = `800 ${large * 1.15}${FONT}`;
       written(g, `Bonus +${times(ride.bonus)}`, beside, above, large, '#FFFFFF', .92);
     }
-    g.font = `800 ${large}${FONT}`;
     this.words = this.words.filter(word => {
+      let size = large * word.size;
+      g.font = `800 ${size}${FONT}`;
+      // Smaller where the stage is too narrow for it.
+      const wide = g.measureText(word.text).width, fits = Math.min(1, (camera.width - 16) / wide);
+      if (fits < 1) { size *= fits; g.font = `800 ${size}${FONT}`; }
       word.age += seconds; word.risen += RISES * seconds;
-      const left = Math.max(8, Math.min(camera.width - g.measureText(word.text).width - 8, beside));
-      written(g, word.text, left, above - large * 1.5 - word.risen, large, word.colour, Math.min(1, (STAYS - word.age) * 3));
+      const left = Math.max(8, Math.min(camera.width - wide * fits - 8, beside));
+      written(g, word.text, left, above - large * 1.7 - word.risen, size, word.colour, Math.min(1, (STAYS - word.age) * 3));
       return word.age < STAYS;
     });
     if (named.age < NAMED) {

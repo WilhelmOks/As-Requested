@@ -9,13 +9,13 @@
  */
 /** @typedef {{ x: number, y: number, golden: boolean, prize: Prize }} Bubble */
 
-/** @type {Prize[]} */
+/** The least of them is worth more than most flights, or no one would go out of their way for one. @type {Prize[]} */
 const prizes = [
-  { name: 'Laufkundschaft', likely: 50, bonus: .2 },
-  { name: 'Großbestellung', likely: 24, bonus: .4 },
-  { name: 'Schlagzeile', likely: 18, bonus: .8 },
-  { name: 'Staatsauftrag', likely: 7, bonus: 1.6 },
-  { name: 'Weltweiter Entenmangel', likely: 1, bonus: 5 },
+  { name: 'Laufkundschaft', likely: 50, bonus: 1 },
+  { name: 'Großbestellung', likely: 24, bonus: 2 },
+  { name: 'Schlagzeile', likely: 18, bonus: 3 },
+  { name: 'Staatsauftrag', likely: 7, bonus: 5 },
+  { name: 'Weltweiter Entenmangel', likely: 1, bonus: 9 },
 ];
 
 /** How much more a golden bubble holds. They float where only a long flight gets to. */
