@@ -11,8 +11,7 @@ import { Sea } from './sea.js';
  * @property {Kind} kind
  * @property {number} x @property {number} y
  * @property {number} [force]  how hard the duck hit the water
- * @property {number} [more]  what it added to what buyers pay
- * @property {number} [seconds]  worth of takings it brought at once
+ * @property {number} [more]  what it added to what buyers pay, or a bubble to the bonus
  * @property {string} [name]  of what was in a bubble, or of the weather
  */
 
@@ -35,16 +34,16 @@ const PERFECT = .16, CLEAN = .34, FLOP = .62;
 /** How hard it has to hit the water for that; a little hop hurts no one. */
 const HARD = 12;
 /** What a clean landing after a second in the air adds to what buyers pay, and how much faster than the flight that grows: one long flight pays more than two short ones. */
-const PAYS = .3, BOLD = 1.5;
-/** How much more a perfect one adds. */
-const PERFECT_PAYS = 2;
+const PAYS = .12, BOLD = 2;
+/** How much more a perfect one adds, and what is left after a fault: of the bonus, and after a belly flop also of what they already paid on top. */
+const PERFECT_PAYS = 2, LEFT = .5;
 /** The most that buyers pay, as a multiple of the usual price. */
 export const MOST = 10;
 /** How long it takes until half of what they pay on top is gone again, in seconds. */
 const FADES = 11;
 
 /** How near the duck has to come to a bubble to burst it. */
-const TOUCH = 2.1;
+const TOUCH = 2.8;
 
 export class Ride {
   /** @param {Chance} chance */
@@ -62,6 +61,8 @@ export class Ride {
     this.vx = DRIFT; this.vy = 0;
     /** Seconds since it left the water, zero while it swims. */
     this.flying = 0;
+    /** What the bubbles of this flight added to its bonus. */
+    this.found = 0;
     /** What buyers pay, as a multiple of the usual price. */
     this.price = 1;
     this.time = 0;
@@ -77,9 +78,9 @@ export class Ride {
     return Math.hypot(this.vx, this.vy);
   }
 
-  /** What a clean landing would add right now. */
-  get pending() {
-    return this.flying > FLIGHT ? PAYS * this.flying ** BOLD : 0;
+  /** The bonus so far, which a clean landing would add to the price. */
+  get bonus() {
+    return this.found + (this.flying > FLIGHT ? PAYS * this.flying ** BOLD : 0);
   }
 
   /**
@@ -121,24 +122,25 @@ export class Ride {
   meet(water) {
     const slope = this.sea.slope(this.x), long = Math.hypot(1, slope);
     const along = (this.vx + this.vy * slope) / long, into = Math.max(0, (this.vx * slope - this.vy) / long);
-    const lost = into / Math.max(1, this.speed), flight = this.flying;
+    const lost = into / Math.max(1, this.speed), { bonus } = this;
     let kept = Math.min(FASTEST, along);
     if (kept < DRIFT) kept = Math.min(DRIFT, Math.max(DRIFT / 2, kept) + CURRENT * STEP);
     this.vx = kept / long; this.vy = kept * slope / long;
-    this.y = water; this.flying = 0;
-    return flight > FLIGHT ? this.judge(lost, flight, into) : [];
+    this.y = water; this.flying = 0; this.found = 0;
+    return bonus > 0 ? this.judge(lost, bonus, into) : [];
   }
 
-  /** @param {number} lost  share of the speed the water took @param {number} flight  in seconds @param {number} force @returns {Event[]} */
-  judge(lost, flight, force) {
+  /** @param {number} lost  share of the speed the water took @param {number} bonus @param {number} force @returns {Event[]} */
+  judge(lost, bonus, force) {
     const at = { x: this.x, y: this.y, force };
     if (lost >= FLOP && force >= HARD) {
-      this.price = 1;
+      this.price = 1 + (this.price - 1) * LEFT;
+      this.raise(bonus * LEFT);
       return [{ kind: 'flop', ...at }];
     }
-    if (lost >= CLEAN) return [{ kind: 'rough', ...at }];
+    if (lost >= CLEAN) return [{ kind: 'rough', more: this.raise(bonus * LEFT), ...at }];
     const perfect = lost < PERFECT;
-    return [{ kind: perfect ? 'perfect' : 'clean', more: this.raise(PAYS * flight ** BOLD * (perfect ? PERFECT_PAYS : 1)), ...at }];
+    return [{ kind: perfect ? 'perfect' : 'clean', more: this.raise(bonus * (perfect ? PERFECT_PAYS : 1)), ...at }];
   }
 
   /** @param {number} by @returns {number} what it came to */
@@ -152,9 +154,9 @@ export class Ride {
   burst(events) {
     this.bubbles = this.bubbles.filter(({ x, y, golden, prize }) => {
       if (Math.hypot(x - this.x, y - this.y - 1) > TOUCH) return x > this.x - 40;
-      const times = golden ? GOLDEN : 1, { name, hype = 0, seconds = 0 } = prize;
-      this.earned += seconds * times;
-      events.push({ kind: 'bubble', name, x, y, ...(hype && { more: this.raise(hype * times) }), ...(seconds && { seconds: seconds * times }) });
+      const more = prize.bonus * (golden ? GOLDEN : 1);
+      this.found += more;
+      events.push({ kind: 'bubble', name: prize.name, more, x, y });
       return false;
     });
   }
