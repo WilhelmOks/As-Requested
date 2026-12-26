@@ -5,6 +5,7 @@ import { followClock } from '../map/daylight.js';
 import { fields } from '../map/fields.js';
 import { FIELD, middle } from '../map/measure.js';
 import { frame } from '../map/tiles.js';
+import { yieldOf } from '../map/yields.js';
 import { draw, drawGround, power } from './draw.js';
 import { CABLE, PLANT } from './grid.js';
 import { steps } from './steps.js';
@@ -48,7 +49,7 @@ function update(said) {
   const isDone = balance.short.size === 0;
   el.net.innerHTML = draw(board, balance);
   el.step.textContent = `Schritt ${board.step + 1} von ${steps.length}`;
-  el.task.textContent = `Neue Mine: ${mine.raw} in ${mine.field}, braucht ${mine.needs} Strom.`;
+  el.task.textContent = `Neue Mine: ${yieldOf(mine.raw).name} in ${mine.field}, braucht ${mine.needs} Strom.`;
   el.cables.textContent = String(board.cablesLeft);
   el.plants.textContent = String(board.plantsLeft);
   el.served.textContent = `${power(served)} von ${needed}`;
@@ -68,7 +69,7 @@ function showLand() {
 /** @param {import('./grid.js').Balance} balance */
 function diagnosis({ short }) {
   /** @param {'line' | 'plants' | 'apart'} reason */
-  const names = reason => board.mines.filter(mine => short.get(mine.field) === reason).map(mine => `${mine.raw} in ${nameOf(mine.field)}`).join(', ');
+  const names = reason => board.mines.filter(mine => short.get(mine.field) === reason).map(mine => `${yieldOf(mine.raw).name} in ${nameOf(mine.field)}`).join(', ');
   if (names('apart')) return `Nicht mit einem Kraftwerk verbunden: ${names('apart')}.`;
   if (names('line')) return `Die rote Leitung ist voll. Zu wenig Strom für: ${names('line')}.`;
   if (names('plants')) return `Die angeschlossenen Kraftwerke schaffen nicht mehr. Zu wenig Strom für: ${names('plants')}.`;

@@ -58,30 +58,35 @@ dd { font-size: 20px; font-weight: 700; }
 
 /* What sets a line off from the land, which by day is as bright as the power on it. */
 .back { fill: none; stroke: #1E2025; opacity: .72; }
-.strand, .lit, .flow { fill: none; stroke-width: 4; }
+.strand, .lit, .flow { fill: none; stroke-width: 3.2; }
 .strand { stroke: #6A6E78; }
 .lit { stroke: #C98F00; }
-.flow { stroke: #FFDB73; stroke-dasharray: 10 10; animation: flow 1s linear infinite; }
+.flow { stroke: #FFDB73; stroke-dasharray: 8 8; animation: flow 1s linear infinite; }
 .glow { fill: none; stroke: #FF3B30; opacity: .4; }
 .is-tight .lit { stroke: #D4161C; }
 .is-tight .flow { stroke: #FF9A90; }
 .joint { fill: #6A6E78; stroke: #1E2025; stroke-width: 3; }
 
-@keyframes flow { from { stroke-dashoffset: 20; } to { stroke-dashoffset: 0; } }
+@keyframes flow { from { stroke-dashoffset: 16; } to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .flow { animation: none; } }
 
-.mine-back { fill: #FBF8F1; stroke: #8E8878; stroke-width: 8; }
-.mine-share { fill: none; stroke: #F08A24; stroke-width: 8; }
-.is-full .mine-share { stroke: #2FBF7C; }
-.mine-needs { fill: var(--ink); font-size: 26px; }
-.mine-raw { fill: #FFFFFF; font-size: 12px; paint-order: stroke; stroke: #1B1E27; stroke-width: 4px; }
+.raw { fill: #FFFFFF; font-size: 11px; paint-order: stroke; stroke: #1B1E27; stroke-width: 3.5px; }
 
-.plant rect { fill: var(--duck); }
-.plant path { fill: var(--ink); }
-.plant text { fill: var(--ink); font-size: 15px; }
+.sign rect { stroke: #1E2025; stroke-width: 1.4; }
+.sign text { fill: #FFFFFF; font-size: 12.5px; }
+.sign.is-full rect { fill: #14804F; }
+.sign.is-short rect { fill: #C9470F; }
+.sign.is-plant rect { fill: var(--duck); }
+.sign.is-plant text { fill: var(--ink); }
 
-/* On a phone the names would be too small to read; what a mine digs up still tells it apart. */
-@media (max-width: 700px) { .name { display: none; } }
+/* On a phone the names would be too small to read; what a mine digs up still tells it apart. That and
+   the signs are drawn larger there. */
+@media (max-width: 700px) {
+  #map { height: auto; aspect-ratio: 1; }
+  .name { display: none; }
+  .sign { transform: scale(1.5); transform-box: fill-box; transform-origin: 50% 20%; }
+  .raw { font-size: 16px; transform: translateY(11px); }
+}
 
 /* ---------- Below the map ---------- */
 

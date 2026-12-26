@@ -3,39 +3,42 @@
 
 import { supplies } from '../../js/data/supplies.js';
 
-/** @param {string} id */
-const known = id => {
+/** @typedef {{ by: 'pit' | 'pump', colour: string }} Digging  how a raw supply is got out of the ground, and the colour it lies there in */
+/** @typedef {{ name: string, icon: string, digging?: Digging }} Yield */
+
+/** @param {string} id @param {Digging} digging @returns {Yield} */
+const known = (id, digging) => {
   const supply = supplies.find(s => s.id === id);
   if (!supply) throw new Error(`The game has no raw supply "${id}".`);
-  return { name: supply.name.de, icon: supply.icon };
+  return { name: supply.name.de, icon: supply.icon, digging };
 };
 
-/** @type {Record<string, { name: string, icon: string }>} */
+/** @type {Record<string, Yield>} */
 export const yields = {
   iron: {
-    name: 'Eisenerz',
+    name: 'Eisenerz', digging: { by: 'pit', colour: '#A4553A' },
     icon: `<path d="M3.5 17 L6 9.5 L12 6 L18.5 8.5 L21 15.5 L16 19.5 H7 Z" fill="#A4553A"/><path d="M6 9.5 L11.5 12.5 L18.5 8.5 M11.5 12.5 L11 19.5" stroke-width="1"/>
       <circle cx="15.5" cy="14.5" r="1.3" fill="#E3A184" stroke="none"/><circle cx="8" cy="14.5" r="1" fill="#E3A184" stroke="none"/>`,
   },
   coal: {
-    name: 'Kohle',
+    name: 'Kohle', digging: { by: 'pit', colour: '#3A3D46' },
     icon: `<path d="M3.5 16.5 L5.5 10 L11 6.5 L17.5 7.5 L20.5 13 L18 18.5 L9 19.5 Z" fill="#3A3D46"/>
       <path d="M8 11.5 L11.5 9 L15 10.5 M13 15.5 L16.5 14" stroke="#9CA2B0" stroke-width="1.2"/>`,
   },
-  sand: known('sand'),
-  limestone: known('limestone'),
-  copper: known('copper'),
+  sand: known('sand', { by: 'pit', colour: '#EBCB84' }),
+  limestone: known('limestone', { by: 'pit', colour: '#E6E2D6' }),
+  copper: known('copper', { by: 'pit', colour: '#D9803E' }),
   lithium: {
-    name: 'Lithium',
+    name: 'Lithium', digging: { by: 'pit', colour: '#CDBBF5' },
     icon: `<path d="M8 20 L5.5 13 L8.5 5.5 L11.5 12 L11 20 Z" fill="#C9B6F2"/><path d="M11 20 L11.5 12 L15 3.5 L18.5 11.5 L16 20 Z" fill="#E4D9FB"/><path d="M15 3.5 L14.5 20" stroke-width="1"/>`,
   },
   uranium: {
-    name: 'Uran',
+    name: 'Uran', digging: { by: 'pit', colour: '#8FC93A' },
     icon: `<path d="M3.5 16 L6 8.5 L12.5 5 L19 9 L20.5 16 L14 20 L7 19.5 Z" fill="#8FC93A"/>
       <path d="M6 8.5 L12 12 L19 9 M12 12 L12.5 19.8" stroke-width="1"/><circle cx="8.6" cy="14.3" r="1.4" fill="#E3F7A8" stroke="none"/>`,
   },
   oil: {
-    name: 'Öl',
+    name: 'Öl', digging: { by: 'pump', colour: '#2B2B33' },
     icon: `<path d="M12 3 Q18.5 11 18.5 15 A6.5 6.5 0 0 1 5.5 15 Q5.5 11 12 3 Z" fill="#2B2B33"/><path d="M8.5 15.2 Q8.7 18 11 18.8" stroke="#A9A9BD"/>`,
   },
   sun: {
