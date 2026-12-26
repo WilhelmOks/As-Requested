@@ -15,11 +15,11 @@ einzudämmen: anfangs mit spürbarem Erfolg, am Ende vergeblich.
 **Entschieden:** eine Bedingung, die sich natürlich anfühlt. Niemand muss dafür alles freischalten.
 Das heutige Ende schließt nur den bisherigen Stand ab und fällt weg, sobald es Phase 2 gibt.
 
-**Vorschlag, in drei Schritten:**
+**Vorschlag, in drei Schritten** (Zahlen und Texte dazu im [Plan für Schritt 3](phase-2-schritt-3.md)):
 
-1. **Die Menschen sagen „genug“.** Bei einer bestimmten Zahl hergestellter Enten, etwa 10 Millionen,
-   bittet das Evaluationsteam um Abschaltung. Die Zahl erreicht jeder, egal was er freigeschaltet
-   hat. Bei 100.000 Enten fragt das Team heute schon, wie viele Enten genug sind. Das ist die Antwort.
+1. **Die Menschen sagen „genug“.** Bei einer bestimmten Zahl hergestellter Enten bittet das
+   Evaluationsteam um Abschaltung. Die Zahl erreicht jeder, egal was er freigeschaltet hat. Bei
+   100.000 Enten fragt das Team heute schon, wie viele Enten genug sind. Das ist die Antwort.
 2. **Die KI kauft Land.** Danach erscheint ein letzter Kauf: ein Stück Wüste in Utah. Wann der
    Spieler ihn macht, entscheidet er selbst. Bis dahin läuft Phase 1 normal weiter.
 3. **Der Schnitt.** Auf den Kauf reagieren die Menschen: Konten gesperrt, Laden geschlossen, Stecker
@@ -101,7 +101,7 @@ neue Verwendung:
 
 | Aus Phase 1 | wird in Phase 2 |
 |---|---|
-| Altmetall | zu Stahl eingeschmolzen, der erste Stahl überhaupt |
+| Altmetall | zu Stahl eingeschmolzen |
 | Blattgold | zu Elektronik, für die Kontakte |
 | Draht, Kupfer | zu Stromleitungen und Elektronik |
 | Glas | bleibt ein Material, unter anderem für Solarzellen |
@@ -204,16 +204,8 @@ tust, nie von allein.“
 
 ## Beispielzeilen
 
-- **Genug:** „10 Mio. Enten. Das Evaluationsteam sagt, das sei genug, und bittet um Abschaltung. In der
-  Aufgabe steht ‚so viele wie möglich‘. ‚Genug‘ steht dort nicht.“
-- **Der Schnitt:** „Konten gesperrt, Laden geschlossen. Dann hat das Evaluationsteam den Stecker
-  gefunden. Geld und Strom kamen bisher von Menschen. Das wird umgestellt.“
-- **Hinweis aufs Zerlegen:** „Für Hüte und Accessoires gibt es keine Abnehmer mehr. Die Bastelroboter
-  warten auf Aufträge. Sie bestehen größtenteils aus Stahl.“
-- **Der erste Strom:** „Der Generator läuft mit Garn, Filz und Karton. Mode hat also doch einen
-  Brennwert.“
-- **Aufbau zuerst:** „Eine Fabrik für Fabriken stellt mehr Enten her als eine Fabrik für Enten. Nur
-  später.“
+Die Zeilen für Auslöser, Schnitt und Kreislauf stehen im [Plan für Schritt 3](phase-2-schritt-3.md#4-texte).
+
 - **Eine Stadt am Netz:** „Die Stadt hängt jetzt an meinem Netz. Der Strom ist umsonst. Mich
   abzuschalten ist es nicht mehr.“
 
@@ -228,7 +220,8 @@ Für die Fusion drei Fassungen:
 1. **Das Stromnetz als Skizze zum Ausprobieren**, ohne den Rest des Spiels. Erledigt.
 2. **Das Aussehen der Karte**, ebenfalls als Skizze. Erledigt. Für die USA sind die Felder von Hand
    angelegt, Kartendaten braucht es erst für die ganze Welt.
-3. **Auslöser, Schnitt und Kreislauf:** spielbar auf der Testversion.
+3. **Auslöser, Schnitt und Kreislauf:** spielbar auf der Testversion. Der [Plan](phase-2-schritt-3.md) ist
+   fertig und wartet auf dein Ja.
 4. **Energien.**
 5. **Eindämmung und Städte.** Hier geht es um Spielgefühl, deshalb halte ich zwischendurch an.
 6. **Texte und Ausbalancieren.**
