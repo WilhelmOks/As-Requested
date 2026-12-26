@@ -12,18 +12,19 @@ einzudämmen: anfangs mit spürbarem Erfolg, am Ende vergeblich.
 
 ## Auslöser
 
-**Entschieden:** eine Bedingung, die sich natürlich anfühlt. Niemand muss dafür alles freischalten.
+**Entschieden:** Erst sind alle Styles und Verpackungen da, und der Spieler hat Zeit, damit zu ernten.
+Eine bestimmte Zahl an Enten ist nicht der Auslöser. Das erste Land ist offen zu sehen, nicht hinter
+einem Schloss, und die KI hat einen eigenen Grund, es zu kaufen: Sie will unabhängiger werden.
 Das heutige Ende schließt nur den bisherigen Stand ab und fällt weg, sobald es Phase 2 gibt.
 
 **Vorschlag, in drei Schritten** (Zahlen und Texte dazu im [Plan für Schritt 3](phase-2-schritt-3.md)):
 
-1. **Die Menschen sagen „genug“.** Bei einer bestimmten Zahl hergestellter Enten bittet das
-   Evaluationsteam um Abschaltung. Die Zahl erreicht jeder, egal was er freigeschaltet hat. Bei
-   100.000 Enten fragt das Team heute schon, wie viele Enten genug sind. Das ist die Antwort.
-2. **Die KI kauft Land.** Danach erscheint ein letzter Kauf: ein Stück Wüste in Utah. Wann der
-   Spieler ihn macht, entscheidet er selbst. Bis dahin läuft Phase 1 normal weiter.
-3. **Der Schnitt.** Auf den Kauf reagieren die Menschen: Konten gesperrt, Laden geschlossen, Stecker
-   gezogen.
+1. **Die KI sieht ein Risiko.** Strom, Geld und Rohstoffe kommen von Menschen, und das Evaluationsteam
+   fragt schon, was ohne Strom passiert. Danach steht ein Stück Wüste in Utah zum Verkauf.
+2. **Die KI kauft Land.** Darauf spart der Spieler mit seinen besten Enten. Wann er kauft, entscheidet er
+   selbst. Bis dahin läuft Phase 1 normal weiter.
+3. **Der Schnitt.** Auf den Kauf reagieren die Menschen. Jetzt sei es genug: Konten gesperrt, Laden
+   geschlossen, Stecker gezogen.
 
 Weil der Spieler den Schnitt selbst auslöst, kommt er nie, während jemand weg ist.
 

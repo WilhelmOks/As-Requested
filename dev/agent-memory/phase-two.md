@@ -9,8 +9,10 @@ The phase after the test: the AI stops depending on money and takes its resource
 while humanity tries to stop it. The concept is still being worked out; this much is decided.
 
 - The AI has always known that money is only a means; the story never has it finding that out.
-- The phase begins on a condition that feels natural, never on having unlocked everything. The
-  test's present end only closes the game as it stands.
+- The phase begins only once every style and package has been there to see and the player has had
+  time to enjoy what they earn. **Lost:** a number of ducks made as the trigger.
+- The purchase that begins it is there to read, never behind a lock, and the AI has a reason of its
+  own for it, such as depending on people less.
 - What comes first is building up production: machines for raw supplies for more machines. The
   ducks gain from that far more than from vinyl alone.
 - Money goes in one hard step. **Lost:** letting it fade out bit by bit.
