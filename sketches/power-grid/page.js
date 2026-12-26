@@ -2,7 +2,8 @@
 
 import { Board } from './board.js';
 import { fields } from '../map/fields.js';
-import { FIELD, frame, middle } from '../map/tiles.js';
+import { FIELD, middle } from '../map/measure.js';
+import { frame } from '../map/tiles.js';
 import { draw, drawGround, power } from './draw.js';
 import { CABLE, PLANT } from './grid.js';
 import { steps } from './steps.js';

@@ -1,7 +1,8 @@
 // The page round the map: picking a field, taking it over, and the two ways to look at it all.
 
 import { fieldNamed, fields } from './fields.js';
-import { border, canReadYields, defs, FIELD, frame, middle, pick, surroundings, tile } from './tiles.js';
+import { FIELD, middle } from './measure.js';
+import { border, canReadYields, defs, frame, land, pick, tile, veil } from './tiles.js';
 import { View } from './view.js';
 import { yieldOf } from './yields.js';
 
@@ -20,8 +21,8 @@ const get = id => {
   return found;
 };
 const el = {
-  map: /** @type {SVGSVGElement} */ (/** @type {unknown} */ (get('map'))), ground: get('ground'), marks: get('marks'),
-  name: get('name'), land: get('land'), yields: get('yields'), state: get('state'),
+  map: /** @type {SVGSVGElement} */ (/** @type {unknown} */ (get('map'))), land: get('land'), fields: get('fields'), marks: get('marks'),
+  name: get('name'), nature: get('nature'), yields: get('yields'), state: get('state'),
   take: /** @type {HTMLButtonElement} */ (get('take')), restart: get('restart'),
 };
 
@@ -36,10 +37,14 @@ const everything = () => [...fields.keys()];
 /** The fields the map keeps in sight as they become more; none once it was moved by hand. @type {(() => string[]) | null} */
 let kept = territory;
 
-function drawGround() {
+/** @param {'day' | 'night'} look */
+function drawLand(look) {
+  el.land.innerHTML = land(look);
+}
+
+function drawFields() {
   const near = inReach();
-  el.ground.innerHTML = defs + surroundings()
-    + [...fields.keys()].map(id => tile(id, { kind: own.has(id) || near.has(id) ? '' : 'is-far' })).join('') + border(own);
+  el.fields.innerHTML = veil([...own, ...near]) + [...fields.keys()].map(id => tile(id, { kind: own.has(id) || near.has(id) ? '' : 'is-far' })).join('') + border(own);
 }
 
 function showPicked() {
@@ -48,7 +53,7 @@ function showPicked() {
   const canTake = inReach().has(picked);
   el.marks.innerHTML = pick(picked);
   el.name.textContent = field.name;
-  el.land.textContent = `${terrains[field.terrain]}, ${crowds[field.people]}`;
+  el.nature.textContent = `${terrains[field.terrain]}, ${crowds[field.people]}`;
   el.yields.innerHTML = field.yields.map(id => {
     const { name, icon } = yieldOf(id);
     return `<li><svg class="yield" viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>${name}</li>`;
@@ -77,7 +82,7 @@ function lookThere() {
 
 el.take.addEventListener('click', () => {
   own.add(picked);
-  drawGround();
+  drawFields();
   showPicked();
   lookThere();
 });
@@ -87,7 +92,7 @@ el.restart.addEventListener('click', () => {
   picked = fieldNamed(HOME).id;
   kept = territory;
   pressPart(0);
-  drawGround();
+  drawFields();
   showPicked();
   lookThere();
 });
@@ -110,12 +115,15 @@ function either(first, second, choose) {
 either('night', 'day', isDay => {
   el.map.classList.toggle('is-day', isDay);
   el.map.classList.toggle('is-night', !isDay);
+  drawLand(isDay ? 'day' : 'night');
 });
 const pressPart = either('part', 'all', isAll => {
   kept = isAll ? everything : territory;
   lookThere();
 });
 
-drawGround();
+get('defs').innerHTML = defs;
+drawLand('night');
+drawFields();
 showPicked();
 lookThere();

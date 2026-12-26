@@ -66,11 +66,15 @@ setzt, wächst langsamer.
 **Entschieden:** die echte Welt aus Sechsecken, Beginn in den USA, Felder erschöpfen sich nie. Felder
 nahe an Städten sind ergiebig, wecken aber mehr Widerstand.
 
+Die Landschaft verläuft natürlich, mit Gebirgszügen, Flüssen und Seen über die Felder hinweg. Die
+Sechsecke liegen nur darüber.
+
 **Vorschlag:**
 
 - **Größe:** Felder von etwa 500 km. Das sind rund 35 für die USA, jedes auf dem Handy etwa 40 Pixel
   breit und damit gut antippbar. Später zoomt die Karte hinaus auf die ganze Welt, rund 620 Felder.
 - **Ausbreitung:** Übernehmen kann man nur Felder, die an ein eigenes grenzen.
+- **Look:** räumlich, wie die Enten und Verpackungen. So sieht ihn die Skizze zum Ausprobieren vor.
 - **Beginn in Utah:** Dort gibt es wirklich Eisenerz, Kohle, Kalk und Sand, viel Wüste und wenige
   Menschen.
 - **Namen:** Ein angetipptes Feld sagt, wo es liegt. So kann das Protokoll Orte nennen.
