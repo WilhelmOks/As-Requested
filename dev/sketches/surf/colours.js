@@ -16,11 +16,11 @@ export const css = ([r, g, b], alpha = 1) => `rgba(${r | 0},${g | 0},${b | 0},${
 const palettes = {
   day: {
     top: rgb('#3F9BDC'), low: rgb('#CDEBF3'), light: rgb('#FFF6D8'), cloud: rgb('#FFFFFF'), isle: rgb('#8FB9C6'),
-    deep: rgb('#0A5688'), water: rgb('#1787B4'), lit: rgb('#5CC8D8'), glow: rgb('#7FE6D0'), foam: rgb('#FFFFFF'), floor: rgb('#063A66'),
+    deep: rgb('#0A5688'), water: rgb('#1787B4'), lit: rgb('#5CC8D8'), glow: rgb('#7FE6D0'), foam: rgb('#FFFFFF'), ground: rgb('#063A66'),
   },
   night: {
     top: rgb('#0B1230'), low: rgb('#33497C'), light: rgb('#E9EEFF'), cloud: rgb('#5A6A98'), isle: rgb('#1E2C54'),
-    deep: rgb('#0A1C40'), water: rgb('#17406E'), lit: rgb('#4C83B4'), glow: rgb('#4FA5B8'), foam: rgb('#DCE8FF'), floor: rgb('#060F28'),
+    deep: rgb('#0A1C40'), water: rgb('#17406E'), lit: rgb('#4C83B4'), glow: rgb('#4FA5B8'), foam: rgb('#DCE8FF'), ground: rgb('#060F28'),
   },
 };
 /** What a storm turns the sky, the clouds and the water towards, and how far. */

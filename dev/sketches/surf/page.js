@@ -4,11 +4,14 @@ import { styleKinds } from '../../js/data/styles.js';
 import { duckSvg } from '../../js/ui/duck-art.js';
 import { chanceOf } from '../map/chance.js';
 import { followClock } from '../map/daylight.js';
-import { Ride, STEP, shown, spell } from './ride.js';
+import { MOST, Ride, STEP } from './ride.js';
 import { Stage } from './stage.js';
+import { TAKINGS, count, money, percent, times } from './words.js';
 
 /** The longest a picture may take to follow the last; after a longer break the ride goes on where it was. */
 const LONGEST = .1;
+/** Over how long it is told how evenly the pictures come, in seconds. */
+const PACED = 2;
 
 /** @template {HTMLElement} T @param {string} id @param {new () => T} type @returns {T} */
 function part(id, type) {
@@ -16,11 +19,13 @@ function part(id, type) {
   if (!(found instanceof type)) throw new Error(`The page has no "${id}".`);
   return found;
 }
-const sea = part('stage', HTMLElement), price = part('price', HTMLElement), earned = part('earned', HTMLElement), average = part('average', HTMLElement);
+const sea = part('stage', HTMLElement), price = part('price', HTMLElement), meter = part('meter', HTMLElement), earned = part('earned', HTMLElement);
+const average = part('average', HTMLElement), pace = part('pace', HTMLElement);
 const stage = new Stage({ back: part('back', HTMLCanvasElement), duck: part('duck', HTMLElement), front: part('front', HTMLCanvasElement) });
 
 const start = () => new Ride(chanceOf(String(Math.random())));
 let ride = start(), held = false, behind = 0, last = performance.now();
+let pictures = 0, longest = 0, since = last, told = -1;
 /** @type {import('../map/daylight.js').Look} */
 let look = 'day';
 followClock(sea, now => { look = now; });
@@ -49,18 +54,33 @@ new ResizeObserver(([{ contentRect: { width, height } }]) => {
 /** @param {HTMLElement} at @param {string} text */
 const write = (at, text) => { if (at.textContent !== text) at.textContent = text; };
 
+/** How evenly the pictures came lately, which only the device itself can tell. @param {number} now */
+function countPicture(now) {
+  pictures++; longest = Math.max(longest, now - last);
+  if (now - since < PACED * 1000) return;
+  write(pace, `Bildrate: ${count(pictures / (now - since) * 1000)} Bilder pro Sekunde, längster Abstand ${count(longest)} ms.`);
+  pictures = 0; longest = 0; since = now;
+}
+
 /** @param {number} now */
 function picture(now) {
   const seconds = Math.min(LONGEST, (now - last) / 1000);
+  countPicture(now);
   last = now;
   for (behind += seconds; behind >= STEP; behind -= STEP) stage.tell(ride.step(held));
-  stage.show(ride, held, look, seconds);
-  write(price, `×${shown(ride.price)}`);
-  write(earned, `+${spell(ride.earned)}`);
-  // Before the first second there is nothing to compare with.
-  write(average, ride.time < 1 ? '' : `In ${spell(ride.time)} hat das Wellenreiten so viel gebracht wie ${spell(ride.earned)} normale Einnahmen. Das sind ${Math.round(ride.earned / ride.time * 100)} % mehr.`);
+  stage.show(ride, behind / STEP, held, look, seconds);
+  write(price, `×${times(ride.price)}`);
+  meter.style.transform = `scaleX(${(ride.price - 1) / (MOST - 1)})`;
+  write(earned, `+${money(ride.earned)}`);
   requestAnimationFrame(picture);
+  // Once a second, or no one could read it.
+  if (Math.floor(ride.time) === told) return;
+  told = Math.floor(ride.time);
+  const gain = ride.earned / ride.time;
+  write(average, told < 1 ? '' : `Beispiel: Das Spiel nimmt ohne Wellenreiten ${count(TAKINGS)} $ pro Sekunde ein. Mit deinem Wellenreiten sind es bisher im Schnitt ${money(1 + gain)}, also ${percent(gain)} mehr.`);
 }
 
 dress();
-requestAnimationFrame(now => { last = now; picture(now); });
+// Known before the first picture, so the duck is made as large as it will ever be shown.
+stage.resize(sea.clientWidth, sea.clientHeight, devicePixelRatio);
+requestAnimationFrame(now => { last = since = now; picture(now); });
