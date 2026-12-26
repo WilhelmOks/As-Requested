@@ -56,6 +56,9 @@
 .badge { fill: #F6F1E4; stroke: #1E2025; stroke-width: 1; }
 .yield { color: #1E2025; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
+.yields { transition: opacity .2s; }
+.hides-yields .yields { opacity: 0; }
+
 .border { fill: none; stroke: #FFC93C; stroke-width: 5; stroke-linecap: round; }
 .pick { fill: none; stroke: #FFFFFF; stroke-width: 3; stroke-linejoin: round; }
 .is-day .border { stroke: #1E2025; }

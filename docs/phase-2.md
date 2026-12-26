@@ -233,6 +233,7 @@ Für die Fusion drei Fassungen:
 
 1. Dürfen Kraftwerke überall stehen, oder sind manche an bestimmte Felder gebunden?
 2. Welche Zeile passt zur Fusion?
+3. Spielt die Karte bei Nacht oder bei Tag? Das entscheidest du später, die Skizze kann beides.
 
 **Entschieden, aber noch umzusetzen:** Bei 100 Millionen Enten heißt es heute, die Menschen seien aus
 dem All nicht mehr zu sehen. In Phase 2 wehren sie sich dann aber noch. Die Zeile kommt also später.
