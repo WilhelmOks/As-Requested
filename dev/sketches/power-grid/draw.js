@@ -4,44 +4,55 @@
 import { fields } from '../map/fields.js';
 import { FIELD, middle } from '../map/measure.js';
 import { defs, land, tile, veil } from '../map/tiles.js';
+import { yieldOf } from '../map/yields.js';
 import { CABLE, PLANT } from './grid.js';
+import { works } from './works.js';
 
 /** How far the strands of a cable lie apart, middle to middle. */
-const PITCH = 5.5;
+const PITCH = 4.4;
 /** The same between two cables of one line. */
-const CABLE_PITCH = 10;
+const CABLE_PITCH = 8;
 
 const number = new Intl.NumberFormat('de', { maximumFractionDigits: 1 });
 /** @param {number} amount */
 export const power = amount => number.format(amount);
 
-/** The land under the net. @param {Set<string>} open @param {import('../map/daylight.js').Look} look */
-export const drawGround = (open, look) => defs + land(look) + veil(open)
+/** The land under the net, and the drawings of what is built on it. @param {Set<string>} open @param {import('../map/daylight.js').Look} look */
+export const drawGround = (open, look) => defs + works(look) + land(look) + veil(open)
   + [...fields.keys()].map(id => tile(id, { kind: open.has(id) ? '' : 'is-closed', showsYields: false })).join('');
 
 /** @param {import('./board.js').Board} board @param {import('./grid.js').Balance} balance */
 export function draw(board, balance) {
   const mines = new Map(board.mines.map(mine => [mine.field, mine]));
   const ends = new Set(board.net.flatMap(({ a, b }) => [a, b]));
+  const south = (/** @type {string} */ p, /** @type {string} */ q) => middle(p).y - middle(q).y;
   return [
     ...board.net.map((line, i) => drawLine(line, balance.loads[i], balance.tight.has(i))),
     ...[...ends].filter(id => !mines.has(id) && !board.plants.has(id)).map(joint),
-    ...[...mines.keys()].map(label),
-    ...[...mines.values()].map(mine => drawMine(mine, balance.served.get(mine.field) ?? 0)),
-    ...[...board.plants].map(id => drawPlant(id, balance.made.get(id) ?? 0)),
+    ...[...mines.keys(), ...board.plants].sort(south).map(id => {
+      const mine = mines.get(id);
+      return mine ? drawMine(mine, balance.served.get(id) ?? 0) : drawPlant(id, balance.made.get(id) ?? 0);
+    }),
   ].join('');
-}
-
-/** @param {string} id */
-function label(id) {
-  const { x, y } = middle(id);
-  return `<text class="name" x="${x}" y="${y - 40}">${fields.get(id)?.name}</text>`;
 }
 
 /** @param {string} id */
 function joint(id) {
   const { x, y } = middle(id);
-  return `<circle class="joint" cx="${x}" cy="${y}" r="13"/>`;
+  return `<circle class="joint" cx="${x}" cy="${y}" r="9"/>`;
+}
+
+/** Works on their ground, by the names they have in works.js. @param {string} id  the field @param {string[]} names */
+function put(id, ...names) {
+  const { x, y } = middle(id);
+  return `<ellipse class="lamplight" cx="${x}" cy="${y}" rx="40" ry="32"/>` + ['site', ...names].map(name => `<use href="#${name}" x="${x}" y="${y}"/>`).join('');
+}
+
+/** How much power there is of how much there could be, on a small sign at the foot of works. @param {string} id @param {string} kind @param {number} amount @param {number} most */
+function sign(id, kind, amount, most) {
+  const { x, y } = middle(id), text = `${power(amount)}/${most}`;
+  const wide = 9 + text.length * 7;
+  return `<g class="sign ${kind}"><rect x="${x - wide / 2}" y="${y + 14}" width="${wide}" height="16" rx="8"/><text x="${x}" y="${y + 26.4}">${text}</text></g>`;
 }
 
 /** @param {{ a: string, b: string, cables: number }} line @param {number} load @param {boolean} isTight */
@@ -70,17 +81,9 @@ function drawLine({ a, b, cables }, load, isTight) {
 /** @param {{ field: string, raw: string, needs: number }} mine @param {number} served */
 function drawMine({ field, raw, needs }, served) {
   const { x, y } = middle(field);
-  const share = served / needs;
-  const isFull = share > 1 - 1e-6;
-  return `<g class="mine${isFull ? ' is-full' : ''}"><circle class="mine-back" cx="${x}" cy="${y}" r="27"/>`
-    + (share > 0.01 ? `<circle class="mine-share" cx="${x}" cy="${y}" r="27" pathLength="100" stroke-dasharray="${(share * 100).toFixed(1)} 100" transform="rotate(-90 ${x} ${y})"/>` : '')
-    + `<text class="mine-needs" x="${x}" y="${y + 9}">${needs}</text><text class="mine-raw" x="${x}" y="${y + 48}">${raw}</text></g>`;
+  return put(field, `mine-${raw}`) + sign(field, served > needs - 1e-6 ? 'is-full' : 'is-short', served, needs)
+    + `<text class="name" x="${x}" y="${y - 40}">${fields.get(field)?.name}</text><text class="raw" x="${x}" y="${y + 41}">${yieldOf(raw).name}</text>`;
 }
 
 /** @param {string} id @param {number} made */
-function drawPlant(id, made) {
-  const { x, y } = middle(id);
-  return `<g class="plant"><rect x="${x - 29}" y="${y - 29}" width="58" height="58" rx="12"/>`
-    + `<path d="M${x + 4} ${y - 25}L${x - 11} ${y - 4}H${x - 1}L${x - 4} ${y + 9}L${x + 11} ${y - 12}H${x + 1}Z"/>`
-    + `<text x="${x}" y="${y + 24}">${power(made)}/${PLANT}</text></g>`;
-}
+const drawPlant = (id, made) => put(id, 'plant', ...(made > 0 ? ['steam'] : [])) + sign(id, 'is-plant', made, PLANT);
