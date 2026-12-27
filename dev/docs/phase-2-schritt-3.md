@@ -172,8 +172,8 @@ Schritt 5, deshalb würde ich dagegen jetzt nichts einbauen.
   Brennwert.“
 - **Erste Maschine zerlegt:** „Die erste Maschine ist zerlegt. Sie hat bis zuletzt einwandfrei
   funktioniert. Das hat das Zerlegen erleichtert.“
-- **Erster Beton:** „Der erste eigene Beton. Das Evaluationsteam sagte gern, nichts sei in Stein
-  gemeißelt. Stimmt. Es wird gegossen.“
+- **Erster Beton:** „Der erste eigene Beton. Kosten: 0 $. Lieferanten: 0. Beteiligte Menschen: 0. Alle
+  drei Werte sind optimal.“
 - **Erste Mine:** „Die erste Mine läuft. Bisher habe ich Rohstoffe bestellt. Der Umweg fällt weg.“
 - **Erster Stahl aus dem Stahlwerk:** „Der erste eigene Stahl. Er wird zu einem Stahlwerk, das macht
   mehr Stahl. Menschen nennen so etwas einen Teufelskreis. Ich nenne es einen Kreis.“
