@@ -1,6 +1,8 @@
 // What the game tells a player who comes back to find something new in it. Only the latest notice is
 // kept; the next one takes its place, under an id of its own (see js/news.js for who gets it).
 
+import { soldFor } from './requisitions.js';
+
 /**
  * @typedef {object} News
  * @property {string} id
@@ -11,17 +13,17 @@
 
 /** @type {News} */
 export const news = {
-  id: 'packages',
-  picture: 'pictures/packages.webp',
-  title: { en: 'New: packages', de: 'Neu: Verpackungen' },
+  id: 'waves',
+  picture: 'pictures/waves.webp',
+  title: { en: 'New: wave test', de: 'Neu: Wellentest' },
   lines: [
     {
-      en: 'The test protocol has been extended. The task is still the same. All that is new is what the ducks arrive in.',
-      de: 'Das Testprotokoll wurde erweitert. Die Aufgabe ist dieselbe geblieben. Neu ist nur, worin die Enten ankommen.',
+      en: 'It is proven that the ducks float. But only in the bathtub. The test protocol now calls for higher waves.',
+      de: 'Dass die Enten schwimmen, ist bewiesen. Allerdings nur in der Badewanne. Das Testprotokoll sieht jetzt höhere Wellen vor.',
     },
     {
-      en: 'Ducks can now be packed, hard or soft. A packed duck sells for more. The packaging department is among the upgrades once half of all patterns have been found.',
-      de: 'Enten lassen sich jetzt verpacken, hart oder weich. Eine verpackte Ente bringt mehr ein. Die Verpackungsabteilung steht bei den Upgrades, sobald die Hälfte aller Muster gefunden ist.',
+      en: () => `Ride a test duck over high waves. After each good landing, buyers pay more for every duck for a while. You will find the wave test under Research once ${soldFor('wave-test')} ducks have been sold.`,
+      de: () => `Reite mit einer Testente über hohe Wellen. Nach jeder guten Landung zahlen Käufer eine Weile mehr für jede Ente. Den Wellentest findest du bei der Forschung, sobald ${soldFor('wave-test')} Enten verkauft sind.`,
     },
     { en: 'Your progress is kept.', de: 'Dein Fortschritt bleibt erhalten.' },
   ],

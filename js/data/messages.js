@@ -7,7 +7,7 @@
 import { tuning } from './tuning.js';
 import { machines } from './machines.js';
 import { packageSets } from './packages.js';
-import { requisitions, stagesBought } from './requisitions.js';
+import { requisitions, soldFor, stagesBought } from './requisitions.js';
 import { styleKinds } from './styles.js';
 import { VINYL } from './supplies.js';
 import { text } from './text.js';
@@ -84,13 +84,6 @@ function stageAgainLine({ machine }) {
   const line = machines.find(m => m.id === machine)?.stageAgainLog;
   if (!line) throw new Error(`The log names a machine "${machine}" that reaches no stage again.`);
   return tr(line);
-}
-
-/** How many ducks had to be sold for a requisition to be offered. @param {string} id */
-function soldFor(id) {
-  const needs = requisitions.find(req => req.id === id)?.needs;
-  if (needs?.count !== 'ducks-sold' || needs.n === undefined) throw new Error(`The log names how many ducks "${id}" waits for, but it waits for none to be sold.`);
-  return count(needs.n);
 }
 
 /** The task as quoted in the log, in this language's quotation marks. */
