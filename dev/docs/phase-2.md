@@ -111,6 +111,10 @@ neue Verwendung:
 
 - **Neue Rohstoffe:** Eisenerz, Kohle, Öl, Uran, Lithium.
 - **Neue Materialien:** Stahl, Beton, Elektronik. Vinyl entsteht aus Öl.
+- **Entschieden:** Neues Blattgold für die Elektronik macht die Metallwerkstatt aus Kupfer, weil es das
+  Altmetall dafür nicht mehr gibt. Kupfererz enthält etwas Gold, eine der größten Kupferminen der Welt
+  liegt in Utah und liefert es als Nebenprodukt. Übriges Blattgold aus Phase 1 wird zuerst verbraucht.
+  Verworfen: Gold als eigener Rohstoff mit eigenen Minen, Elektronik ohne Gold.
 - **Altmetall** wird nicht mehr geliefert und verschwindet, sobald es eingeschmolzen ist. Spät im
   Spiel kommt es zurück: aus Städten. „Urban Mining“ heißt das wirklich, nur wartet man
   normalerweise, bis die Gebäude leer sind.
