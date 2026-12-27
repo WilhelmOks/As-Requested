@@ -226,6 +226,7 @@ export const pageMarkup = `
             <p data-text="wavesHold"></p>
             <p data-text="wavesFly"></p>
             <p data-text="wavesLand"></p>
+            <p data-text="wavesMore"></p>
           </div>
         </div>
       </section>

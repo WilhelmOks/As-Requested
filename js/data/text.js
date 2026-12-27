@@ -138,19 +138,20 @@ export const text = {
   wavesTitle: { en: 'Wave test', de: 'Wellentest' },
   wavesPrice: { en: 'Price of every duck', de: 'Preis aller Enten' },
   wavesStage: {
-    en: 'A test duck on high waves. Press and hold to make it heavy.',
-    de: 'Eine Testente auf hohen Wellen. Drücken und halten macht sie schwer.',
+    en: 'A test duck on high waves. Press and hold to bring it down faster.',
+    de: 'Eine Testente auf hohen Wellen. Drücken und halten lässt sie schneller sinken.',
   },
   wavesAsk: { en: 'How is it played?', de: 'Wie wird gespielt?' },
-  wavesHold: { en: 'Press and hold: the duck becomes heavy.', de: 'Drücken und halten: Die Ente wird schwer.' },
+  wavesHold: { en: 'Press and hold: the duck comes down faster.', de: 'Drücken und halten: Die Ente sinkt schneller.' },
   wavesFly: {
-    en: 'Hold on the way down and let go before the next crest, and it takes off.',
-    de: 'Halte bergab und lass vor dem nächsten Kamm los, dann hebt sie ab.',
+    en: 'Hold on the way down and let go on the way up. With enough speed it takes off.',
+    de: 'Halte, wenn es bergab geht, und lass los, wenn es bergauf geht. Mit genug Schwung hebt sie ab.',
   },
   wavesLand: {
     en: 'If it lands where the wave leads down, buyers pay more for every duck for a while.',
-    de: 'Landet sie dort, wo die Welle abfällt, zahlen Käufer eine Weile mehr für jede Ente.',
+    de: 'Landet sie dort, wo es bergab geht, zahlen Käufer eine Weile mehr für jede Ente.',
   },
+  wavesMore: { en: 'Long flights and bubbles bring in more.', de: 'Lange Flüge und Blasen bringen mehr.' },
   wavesUnseen: {
     en: 'This browser cannot draw the sea: it has no WebGL 2.',
     de: 'Dieser Browser kann das Meer nicht zeichnen: Ihm fehlt WebGL 2.',
