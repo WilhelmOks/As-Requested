@@ -20,7 +20,7 @@ import {
   batchPrice, benchLacks, benchPackage, boughtRequisitions, canMakeByHand, dearestDuck, demand, duckNeeds, duckPrice, duckWorth, effectAt, hasChoice, hasFlag, hasWork, isKnown, isMakeable, isRunning, level, looksMatter,
   machineMode, openModes, packageCost, packagesHad, patternCost,
   machineCost, materialBatchPrice, materialById, materialsListed, needed, needOnHand, onHand, openRequisitions, optionNeeds, optionWorth, packageWorth,
-  handBatch, hasPresses, nextStage, pressesIdle, rateOfOne, reorders, requisitionCost, requisitionEffects, resaleValue, shipBlocker, shopOpen, shopStock, stageAt, stat,
+  handBatch, hasPresses, nextStage, pressesIdle, rateOfOne, reorders, requisitionCost, requisitionEffects, resaleValue, shipBlocker, shopOpen, shopStock, stageAt,
   statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPackages, unfoundPatterns, unsoldDucks, visibleMachines,
 } from '../game/derived.js';
 import { circuit } from '../game/circuit.js';
@@ -1003,7 +1003,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     const stock = kindsOnShow(waiting, tuning.shelfRoom, shelfShows, shelfChoice);
     shelfShows = new Set(stock.map(look => look.place));
     const more = waiting.length - stock.length;
-    const key = `${more}/${stock.map(look => `${look.place}×${look.n}`).join()}/${state.pricePercent}/${stat(state, 'fairPrice')}/${shelfChoice}`;
+    const key = `${more}/${stock.map(look => `${look.place}×${look.n} ${duckPrice(state, look.style, look.packedIn)}`).join()}/${shelfChoice}`;
     if (key === shown.shelf) return;
     shown.shelf = key;
 

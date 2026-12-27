@@ -37,12 +37,11 @@ So lange dauert es für gedachte Spieler vom Angebot bis zum Kauf, mit dem Welle
 
 | Spieler | ohne Wellentest | ein Viertel der Zeit auf den Wellen |
 |---|---|---|
-| rechnet jede Ausgabe durch, schaut alle 5 Minuten rein | 32 Minuten | 33 Minuten |
-| ebenso, schaut aber nur alle 15 Minuten rein | 33 Minuten | 26 Minuten |
+| rechnet jede Ausgabe durch, schaut alle 5 Minuten rein | 15 Minuten | 16 Minuten |
+| ebenso, schaut aber nur alle 15 Minuten rein | 15 Minuten | 13 Minuten |
 
-Wer ständig reitet, hat das Geld nach 15 Minuten. Schwächere Spieler brauchen länger: gut 1½ Stunden,
-wer den Preis auf 100 % lässt und immer das Billigste zuerst kauft, und 3 Stunden, wer die Roboter auf
-„Abwechselnd“ lässt. Seit das Nachholen von Haus aus aus ist, zählt davon nur die Zeit, in der das Spiel
+Wer ständig reitet, hat das Geld nach 8 Minuten. Schwächere Spieler brauchen länger: gut eine Stunde,
+wer den Preis auf 100 % lässt und immer das Billigste zuerst kauft. Seit das Nachholen von Haus aus aus ist, zählt davon nur die Zeit, in der das Spiel
 offen ist.
 
 - Wer weiter ernten will, kauft einfach später.

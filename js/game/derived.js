@@ -173,15 +173,15 @@ export function packageWorth(state, pack) {
 }
 
 /**
- * What a duck is worth to buyers, its fair price: what a plain one is and whatever its style adds, and
- * on top of the two the share its package adds.
+ * What a duck is worth to buyers, its fair price: what a plain one is and whatever its style adds, on
+ * top of the two the share its package adds, and all of that times what buyers have been brought to pay.
  * @param {GameState} state @param {import('./style.js').DuckStyle} style
  * @param {string | null} [packedIn]  the id of its package, if it is in one
  */
 export function duckWorth(state, style, packedIn) {
   const packed = packedIn ? 1 + packageWorth(state, packageById(packedIn)) / 100 : 1;
   const worn = optionsOf(style).reduce((sum, option) => sum + optionWorth(state, option), 0);
-  return (stat(state, 'fairPrice') + worn) * packed;
+  return (stat(state, 'fairPrice') + worn) * packed * stat(state, 'wholeWorth');
 }
 
 /**
