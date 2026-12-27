@@ -31,7 +31,9 @@ const ride = new Ride(Math.random);
  * @param {import('../../game/state.js').GameState} state @param {Parts} parts
  * @param {() => void} onPress  called whenever the player presses the ride
  * @param {AbortSignal} signal
- * @returns {{ update: () => void }}  brings the price and the duck's looks up to date with the state
+ * @returns {{ update: () => void, riding: () => boolean }}
+ *   `update` brings the price and the duck's looks up to date with the state; `riding` says whether
+ *   the ride is going on
  */
 export function playWaves(state, { box, back, duck, front, price, meter, unseen }, onPress, signal) {
   /** Made when the card is first in sight, as it takes the graphics card a moment. @type {Stage | null} */
@@ -152,5 +154,5 @@ export function playWaves(state, { box, back, duck, front, price, meter, unseen 
     stage?.picture.close();
     stage = null;
   });
-  return { update };
+  return { update, riding: () => playing };
 }

@@ -1395,8 +1395,15 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     }));
   }
 
-  /** Offers each line written since the last look as a toast, oldest first. */
+  /**
+   * Offers each line written since the last look as a toast, oldest first. While the player rides
+   * the waves none is in sight, as it would lie over the picture and take the presses meant for it:
+   * the lines written meanwhile wait until the ride stands still.
+   */
   function toastNewLines() {
+    const riding = waves.riding();
+    el.toasts.classList.toggle('is-waiting', riding);
+    if (riding) return;
     const written = [];
     for (const entry of state.log) {
       if (entry === lastToasted) break;

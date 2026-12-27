@@ -1250,6 +1250,8 @@ button, label, input { touch-action: manipulation; }
   /* The space between two toasts and beside them is no toast. */
   pointer-events: none;
 }
+/* Out of sight and out of reach, though time runs on for those that go by themselves. */
+.toasts.is-waiting { visibility: hidden; }
 /* Stops a tap on it from reaching what lies under it, though only its button closes it. */
 .toast {
   pointer-events: auto;
