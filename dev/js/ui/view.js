@@ -8,7 +8,7 @@ import { news } from '../data/news.js';
 import { VINYL } from '../data/supplies.js';
 import { home } from '../data/fields.js';
 import { packageSets } from '../data/packages.js';
-import { LAND, requisitionById, stagesBought } from '../data/requisitions.js';
+import { LAND, stagesBought } from '../data/requisitions.js';
 import { text } from '../data/text.js';
 import { tuning } from '../data/tuning.js';
 import { build, release } from '../data/version.js';
@@ -125,7 +125,7 @@ const hintActions = ['reorder-hint', 'status-hint', 'waves-hint'];
  *   chooseFolding: (folding: Folding) => void, chooseToasts: (id: string) => void,
  *   chooseToastStay: (id: string) => void, chooseOffline: (on: boolean) => void,
  *   stopCatchingUp: () => void, newsRead: () => void, landIsBought: () => void, canGoBack: () => boolean,
- *   goBack: () => void }} hooks
+ *   goBack: () => void, skipToLand: (() => void) | null }} hooks  the last is null where no game can be kept
  * @param {Folding} folding  which cards and parts of them start folded, kept by the caller across views
  * @param {import('./toasts.js').ToastChoice} toastChoice  which log lines come up as toasts, kept
  *   by the caller too
@@ -143,6 +143,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     plan: byId('plan'),
     nextStep: byId('next-step'),
     versionLabel: byId('version-label'),
+    skipToLand: byId('skip-to-land'),
     devMode: /** @type {HTMLInputElement} */ (byId('dev-mode')),
     devModeSetting: byId('dev-mode-setting'),
     wayBackSetting: byId('way-back-setting'),
@@ -510,6 +511,9 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       case 'go-back':
         hooks.goBack();
         break;
+      case 'skip-to-land':
+        if (window.confirm(tr(text.skipToLandWarning))) hooks.skipToLand?.();
+        break;
       case 'dev-mode':
         hooks.chooseDevMode(el.devMode.checked);
         showDevMode();
@@ -550,6 +554,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   function showDevMode() {
     const version = tr(text.versionLabel, { release, build });
     setText(el.versionLabel, devMode() ? `${version} · ${tr(text.devMark)}` : version);
+    el.skipToLand.hidden = !(devMode() && hooks.skipToLand);
     el.devMode.checked = devMode();
   }
 
@@ -736,7 +741,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
    */
   function updateTabs() {
     for (const { name, card } of cards) {
-      const come = hasCome(state, name) || requisitionsOffered().some(req => req.id === LAND && req.card === name);
+      const come = hasCome(state, name);
       card.hidden = !come && (lockLists.get(name)?.hidden ?? true);
       card.classList.toggle('is-locked', !come);
     }
@@ -1363,18 +1368,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     setDisabled(button, state.funds < cost);
   }
 
-  /**
-   * The requisitions on offer. In developer mode the land is from the start, so that what comes after
-   * it can be tried at once.
-   */
-  function requisitionsOffered() {
-    const open = openRequisitions(state);
-    const land = requisitionById(LAND);
-    return devMode() && !isIndependent(state) && !open.includes(land) ? [...open, land] : open;
-  }
-
   function updateRequisitions() {
-    const open = requisitionsOffered();
+    const open = openRequisitions(state);
     const stray = open.find(r => r.card !== 'requisitions' && r.card !== 'research');
     if (stray) throw new Error(`Requisition "${stray.id}" is offered in card "${stray.card}", which the page does not have.`);
     el.requisitions.hidden = !drawRequisitions('requisitions', el.requisitions, open.filter(r => r.card === 'requisitions'));

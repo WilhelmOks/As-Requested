@@ -1531,17 +1531,38 @@ button, label, input { touch-action: manipulation; }
 
 /* The version that runs, and whether developer mode is on: quiet, in the masthead's top corner,
    taking no room of its own. */
-.version-label {
+.version-line {
   position: absolute;
-  top: 6px;
+  top: 3px;
   left: calc(24px + env(safe-area-inset-left));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 16px;
   font-size: 10px;
   font-weight: 600;
   letter-spacing: .06em;
   color: #A9ACB4;
-  opacity: .7;
   pointer-events: none;
 }
+.version-line > span { opacity: .7; }
+
+/* Beside it in developer mode: a game to go on from, moments before the land. */
+.skip-to-land {
+  position: relative;
+  padding: 0 7px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  line-height: 13px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.skip-to-land[hidden] { display: none; }
+.skip-to-land:hover { color: var(--duck); }
+/* Small as it looks, a finger finds it. */
+.skip-to-land::after { content: ''; position: absolute; inset: -5px -8px -12px; }
 
 .settings-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .quiet { border: 1.5px solid var(--line); background: none; color: var(--ink); }

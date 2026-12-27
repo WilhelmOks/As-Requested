@@ -228,8 +228,8 @@ Nach jedem Teil halte ich an, damit du es ausprobieren kannst. Alles bleibt auf 
    Wahl zwischen Ausbau und Enten interessant?
 
 **Spielstände:** Die Testversion hat ihre eigenen, die der Tester bleiben unberührt. Vor dem Schnitt wird
-der Stand einmal gesichert, damit du auf der Testversion dorthin zurückkannst. Im Entwicklermodus ist
-das Grundstück sofort zu haben, auch ohne Sammlerwert und Unboxing.
+der Stand einmal gesichert, damit du auf der Testversion dorthin zurückkannst. Im Entwicklermodus lädt
+ein Knopf neben der Version einen fertigen Spielstand, in dem das Geld für das Grundstück in wenigen Sekunden reicht.
 
 **Vor dem Mergen in die Testerversion** muss Phase 2 mindestens so weit sein, dass niemand nach dem Kauf
 in einer Sackgasse steht. Kleine Korrekturen für die Tester lassen sich bis dahin einzeln übernehmen. Außerdem
