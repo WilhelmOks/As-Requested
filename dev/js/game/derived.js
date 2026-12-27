@@ -363,14 +363,13 @@ export const neededInFamily = steadyFor((/** @type {GameState} */ state, /** @ty
 
 /**
  * What the batches would cost that bring the supplies up to these amounts; nothing when they are
- * all on hand.
+ * all on hand, whether or not anybody sells them.
  * @param {GameState} state @param {Record<string, number>} uses  supply id → amount
  */
 function reorderCost(state, uses) {
-  return Object.entries(uses).reduce((sum, [id, amount]) => {
+  return Object.entries(uses).filter(([id, amount]) => state.supplies[id] < amount).reduce((sum, [id, amount]) => {
     const supply = supplyById(id);
-    const batches = Math.ceil(Math.max(0, amount - state.supplies[id]) / supply.batchSize);
-    return sum + batches * batchPrice(state, supply);
+    return sum + Math.ceil((amount - state.supplies[id]) / supply.batchSize) * batchPrice(state, supply);
   }, 0);
 }
 

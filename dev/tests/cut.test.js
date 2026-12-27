@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 import { buyRequisition, dismantleMachines, makeMaterial, mineByHand, shipDuck } from '../js/game/actions.js';
 import { hasCome, showCards } from '../js/game/cards.js';
-import { isMakeable, level, materialById, materialsListed, onHand, openRequisitions, suppliesInUse, unsoldDucks } from '../js/game/derived.js';
+import { canMakeByHand, isMakeable, level, materialById, materialsListed, onHand, openRequisitions, suppliesInUse, unsoldDucks } from '../js/game/derived.js';
 import { nextLocks } from '../js/game/locks.js';
 import { nextStep } from '../js/game/plan.js';
 import { bringBackBeforeLand, clearSave, hasBeforeLand, keepBeforeLand, loadGame, saveGame } from '../js/game/save.js';
@@ -182,6 +182,21 @@ test('a player who only does what the plan says comes from the offer of the land
     assert.ok(ends, `stuck at "${steps.at(-1)}"`);
     assert.deepEqual(steps, leaves ? ['land', 'dismantle', 'concrete'] : ['land', 'concrete']);
     assert.equal(nextStep(state), null, 'the plan goes on after the end');
+  }
+});
+
+test('whatever the AI builds with is made by hand from what it mines, without any money, however much has been mined', () => {
+  for (const material of materials.filter(({ builds }) => builds)) {
+    const state = independent();
+    state.funds = 0;
+    const before = onHand(state, material);
+    for (let i = 0; i < 100; i++) {
+      canMakeByHand(state, material); // the page asks whenever it is drawn, whatever there is by then
+      mineByHand(state);
+    }
+    assert.ok(canMakeByHand(state, material), `${material.id} with all it takes on hand`);
+    assert.ok(makeMaterial(state, material.id));
+    assert.equal(onHand(state, material), before + material.batchSize);
   }
 });
 
