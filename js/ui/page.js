@@ -81,7 +81,8 @@ export const pageMarkup = `
     <div class="masthead-inner">
       <div class="version-line">
         <span id="version-label"></span>
-        <button type="button" class="skip-to-land" id="skip-to-land" data-action="skip-to-land" data-text="skipToLand" hidden></button>
+        <button type="button" class="dev-button" id="pause" data-action="pause" hidden></button>
+        <button type="button" class="dev-button" id="skip-to-land" data-action="skip-to-land" data-text="skipToLand" hidden></button>
       </div>
       <div class="brand">
         <h1 class="brand-mark">As Requested</h1>
