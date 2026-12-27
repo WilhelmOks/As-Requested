@@ -143,6 +143,7 @@ export const text = {
   },
   wavesAsk: { en: 'How is it played?', de: 'Wie wird gespielt?' },
   wavesHold: { en: 'Press and hold: the duck comes down faster.', de: 'Drücken und halten: Die Ente sinkt schneller.' },
+  wavesKey: { en: 'After a click on the picture, the space bar works too.', de: 'Nach einem Klick ins Bild geht auch die Leertaste.' },
   wavesFly: {
     en: 'Hold on the way down and let go on the way up. With enough speed it takes off.',
     de: 'Halte, wenn es bergab geht, und lass los, wenn es bergauf geht. Mit genug Schwung hebt sie ab.',

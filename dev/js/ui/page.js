@@ -224,6 +224,7 @@ export const pageMarkup = `
           <button type="button" class="hint-button waves-ask" id="waves-ask" data-action="waves-hint" data-id="waves" data-label="wavesAsk" aria-expanded="false">?</button>
           <div class="hint-bubble waves-help" role="tooltip" id="waves-help" hidden>
             <p data-text="wavesHold"></p>
+            <p class="waves-key" data-text="wavesKey"></p>
             <p data-text="wavesFly"></p>
             <p data-text="wavesLand"></p>
             <p data-text="wavesMore"></p>
