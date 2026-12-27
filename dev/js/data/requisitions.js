@@ -73,7 +73,7 @@ export const requisitions = [
     icon: `<path d="M12 3 C12 3 5.5 10.5 5.5 14.5 C5.5 18.3 8.4 21 12 21 C15.6 21 18.5 18.3 18.5 14.5 C18.5 10.5 12 3 12 3 Z" fill="#FFD23F"/>
       <path d="M9 15.5 Q9 12.5 11 10.5" stroke="#FFFFFF" stroke-width="1.6"/>${sparkle(19, 5)}`,
     card: 'research',
-    needs: { count: 'ducks-made', n: 40 },
+    needs: { count: 'ducks-made', n: 60 },
     stages: [
       {
         name: { en: 'Glossy finish', de: 'Hochglanzlack' },
