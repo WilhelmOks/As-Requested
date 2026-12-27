@@ -8,7 +8,7 @@ import { hasCome, waitingCards } from '../js/game/cards.js';
 import { nextLocks } from '../js/game/locks.js';
 import { neededAmount } from '../js/game/unlocks.js';
 import { counts } from '../js/data/counts.js';
-import { machines } from '../js/data/machines.js';
+import { machinesSold as machines } from '../js/data/machines.js';
 import { packageSets } from '../js/data/packages.js';
 import { patternResearch } from '../js/data/research.js';
 import { LAND, requisitions } from '../js/data/requisitions.js';

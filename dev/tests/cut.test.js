@@ -1,24 +1,29 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { buyRequisition, dismantleMachines, makeMaterial, mineByHand, shipDuck } from '../js/game/actions.js';
+import { buildMachine, buildWork, buyRequisition, dismantleMachines, layCable, makeMaterial, mineByHand, shipDuck, takeField } from '../js/game/actions.js';
 import { hasCome, showCards } from '../js/game/cards.js';
+import { circuit } from '../js/game/circuit.js';
 import { canMakeByHand, isMakeable, level, materialById, materialsListed, onHand, openRequisitions, suppliesInUse, unsoldDucks } from '../js/game/derived.js';
+import { fieldCost, fieldsInReach } from '../js/game/land.js';
 import { nextLocks } from '../js/game/locks.js';
 import { nextStep } from '../js/game/plan.js';
 import { bringBackBeforeLand, clearSave, hasBeforeLand, keepBeforeLand, loadGame, saveGame } from '../js/game/save.js';
 import { advance } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
 import { counts } from '../js/data/counts.js';
-import { machines } from '../js/data/machines.js';
+import { fieldById, fields, HOME } from '../js/data/fields.js';
+import { machines, machinesSold } from '../js/data/machines.js';
 import { CONCRETE, materials, STEEL } from '../js/data/materials.js';
 import { messages } from '../js/data/messages.js';
 import { LAND, requisitionById } from '../js/data/requisitions.js';
 import { SCRAP, supplies, VINYL } from '../js/data/supplies.js';
 import { tuning } from '../js/data/tuning.js';
+import { cable, workById } from '../js/data/works.js';
 
 const land = requisitionById(LAND);
 const working = machines.filter(machine => machine.output);
+const sold = machinesSold.filter(machine => machine.output);
 
 /** Storage as a browser gives it. */
 function memoryStorage() {
@@ -36,7 +41,7 @@ function farAlong() {
   state.ducksMade = tuning.shopOpensAfter;
   state.patterns = ['crown', 'red'];
   state.requisitions = ['workshop', 'packaging', 'wave-test', 'collector-value', 'unboxing'];
-  for (const machine of working) state.owned[machine.id] = 4;
+  for (const machine of sold) state.owned[machine.id] = 4;
   for (const supply of supplies) state.supplies[supply.id] = supply.start === undefined ? 0 : 500;
   for (const id of ['iron-ore', 'coal']) state.supplies[id] = 0;
   state.stockPlain = 300;
@@ -84,19 +89,21 @@ test('a player who had both upgrades before there was the land is told of it on 
   assert.equal(logged(loaded, 'land-offered'), 1);
 });
 
-test('once the land is bought, nothing is earned, bought or made by a machine any more', () => {
+test('once the land is bought, nothing is earned or bought any more, and nothing made but from what is left over', () => {
   const state = independent();
-  const { ducksMade, ducksSold, totalEarned } = state;
-  const waiting = unsoldDucks(state);
-  assert.ok(waiting > 0, 'there were no ducks left to stay unsold');
-  const before = structuredClone({ supplies: state.supplies, materials: state.materials });
+  const { ducksSold, totalEarned } = state;
+  assert.ok(unsoldDucks(state) > 0, 'there were no ducks left to stay unsold');
   advance(state, 600);
   assert.equal(state.funds, 0);
-  assert.deepEqual([state.ducksMade, state.ducksSold, state.totalEarned], [ducksMade, ducksSold, totalEarned]);
+  assert.deepEqual([state.ducksSold, state.totalEarned], [ducksSold, totalEarned]);
+  const waiting = unsoldDucks(state);
+  const { ducksMade, supplies: before } = structuredClone(state);
+  advance(state, 600);
+  assert.equal(state.ducksMade, ducksMade, 'ducks are still made though the vinyl has run out');
   assert.equal(unsoldDucks(state), waiting, 'the ducks left are gone');
-  assert.deepEqual({ supplies: state.supplies, materials: state.materials }, before, 'a machine still works');
+  for (const id of Object.keys(before)) assert.ok(state.supplies[id] <= before[id], `there is more ${id}`);
   for (const card of ['shop', 'till', 'research', 'requisitions', 'waves']) assert.ok(!hasCome(state, card), `${card} is still there`);
-  assert.ok(hasCome(state, 'utah') && hasCome(state, 'machines') && hasCome(state, 'supplies') && hasCome(state, 'materials'));
+  assert.ok(hasCome(state, 'map') && hasCome(state, 'machines') && hasCome(state, 'supplies') && hasCome(state, 'materials'));
   assert.deepEqual(nextLocks(state), [], 'something is still locked');
   assert.deepEqual(showCards(state), []);
 });
@@ -121,18 +128,20 @@ test('the scrap metal there is becomes as much steel', () => {
   assert.equal(state.supplies[SCRAP], 0);
 });
 
-test('every machine at a job can be dismantled for its steel, but only once there is the land, and only one there is', () => {
+test('every machine at a job can be dismantled for what it is made of, but only once there is the land, and only one there is', () => {
   const before = farAlong();
-  for (const { id } of working) assert.equal(dismantleMachines(before, id, 1), false, `${id} before the land is bought`);
+  for (const { id } of sold) assert.equal(dismantleMachines(before, id, 1), false, `${id} before the land is bought`);
   const state = independent();
-  for (const { id } of working) {
+  for (const { id } of working) state.owned[id] = 4;
+  for (const { id, madeOf } of working) {
     const steel = onHand(state, materialById(STEEL));
     const owned = level(state, id);
+    assert.ok(madeOf[STEEL] > 0, `${id} has no steel in it`);
     assert.ok(dismantleMachines(state, id, 1));
-    assert.equal(onHand(state, materialById(STEEL)), steel + tuning.dismantledSteel);
+    assert.equal(onHand(state, materialById(STEEL)), steel + madeOf[STEEL]);
     assert.equal(dismantleMachines(state, id, owned), false, 'more than there are');
     assert.ok(dismantleMachines(state, id, owned - 1));
-    assert.equal(onHand(state, materialById(STEEL)), steel + owned * tuning.dismantledSteel);
+    assert.equal(onHand(state, materialById(STEEL)), steel + owned * madeOf[STEEL]);
     assert.equal(level(state, id), 0);
   }
   assert.equal(logged(state, 'machine-dismantled'), 1);
@@ -162,17 +171,43 @@ test('a player who only does what the plan says comes from the offer of the land
     state.explainedAt = 0;
     state.ducksMade += 1e6;
     for (const id of Object.keys(state.supplies)) state.supplies[id] = 0;
+    // Whoever cannot pay for something makes what is missing by hand, and digs up what that takes.
+    const gather = cost => {
+      const lacking = Object.keys(cost).find(id => onHand(state, materialById(id)) < cost[id]);
+      if (lacking === undefined || makeMaterial(state, lacking)) return;
+      for (const id of fields.keys()) mineByHand(state, id);
+    };
+    const buildAt = (field, work) => buildWork(state, field, work) || gather(workById(work).cost);
+    const [beside] = fieldsInReach({ ...state, requisitions: [...state.requisitions, LAND] });
     const follow = {
       land: () => {
         assert.ok(buyRequisition(state, LAND));
         if (!leaves) for (const machine of working) state.owned[machine.id] = 0;
       },
       dismantle: () => dismantleMachines(state, 'stylist', 1),
-      concrete: () => makeMaterial(state, CONCRETE) || mineByHand(state),
+      concrete: () => gather({ [CONCRETE]: 1 }),
+      mine: () => buildAt(HOME, 'mine-iron-ore'),
+      plant: () => {
+        if (!state.works[HOME].includes('mine-coal')) buildAt(HOME, 'mine-coal');
+        else if (!state.fieldsTaken.includes(beside)) takeField(state, beside) || gather(fieldCost(beside));
+        else buildAt(beside, 'coal-plant');
+      },
+      // Copper lies on a field farther off; whoever has no wire left digs it up there.
+      connect: () => {
+        const copper = [...fields.values()].find(({ id, yields, neighbours }) => yields.includes('copper') && neighbours.includes(HOME)).id;
+        if (!state.fieldsTaken.includes(copper)) takeField(state, copper) || gather(fieldCost(copper));
+        else layCable(state, HOME, beside) || gather(cable.cost);
+      },
+      cycle: () => ['steelworks', 'concrete-works'].filter(id => level(state, id) === 0)
+        .forEach(id => buildMachine(state, id) || gather(machines.find(machine => machine.id === id).madeOf)),
+      expand: () => {
+        const next = fieldsInReach(state).sort((a, b) => fieldCost(a)[STEEL] - fieldCost(b)[STEEL])[0];
+        takeField(state, next) || gather(fieldCost(next));
+      },
     };
     const steps = [];
     let ends = false;
-    for (let i = 0; i < 200 && !ends; i++) {
+    for (let i = 0; i < 20000 && !ends; i++) {
       const step = nextStep(state);
       assert.ok(step && follow[step.id], `nobody could follow "${step?.id}"`);
       if (steps.at(-1) !== step.id) steps.push(step.id);
@@ -180,7 +215,8 @@ test('a player who only does what the plan says comes from the offer of the land
       ends = advance(state, 0.5).logged.some(id => messages.find(message => message.id === id)?.endsForNow);
     }
     assert.ok(ends, `stuck at "${steps.at(-1)}"`);
-    assert.deepEqual(steps, leaves ? ['land', 'dismantle', 'concrete'] : ['land', 'concrete']);
+    assert.deepEqual(steps, ['land', ...(leaves ? ['dismantle'] : []), 'concrete', 'mine', 'plant', 'connect', 'cycle', 'expand']);
+    assert.ok(circuit(state).fromPlants > 0 || circuit(state).burnt > 0, 'nothing makes any power');
     assert.equal(nextStep(state), null, 'the plan goes on after the end');
   }
 });
@@ -189,10 +225,11 @@ test('whatever the AI builds with is made by hand from what it mines, without an
   for (const material of materials.filter(({ builds }) => builds)) {
     const state = independent();
     state.funds = 0;
+    state.fieldsTaken = fieldById(HOME).neighbours;
     const before = onHand(state, material);
     for (let i = 0; i < 100; i++) {
       canMakeByHand(state, material); // the page asks whenever it is drawn, whatever there is by then
-      mineByHand(state);
+      for (const id of fields.keys()) mineByHand(state, id);
     }
     assert.ok(canMakeByHand(state, material), `${material.id} with all it takes on hand`);
     assert.ok(makeMaterial(state, material.id));
@@ -203,7 +240,7 @@ test('whatever the AI builds with is made by hand from what it mines, without an
 test('nothing is mined by hand before there is any land', () => {
   const state = farAlong();
   const before = { ...state.supplies };
-  assert.equal(mineByHand(state), false);
+  for (const id of fields.keys()) assert.equal(mineByHand(state, id), false);
   assert.deepEqual(state.supplies, before);
 });
 

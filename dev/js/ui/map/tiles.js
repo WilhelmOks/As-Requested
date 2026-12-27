@@ -1,9 +1,9 @@
 // The land, and the fields as plates lying over it, which only mark where one ends and the next begins.
 
-import { fields } from './fields.js';
+import { fieldById } from '../../data/fields.js';
+import { yieldById } from '../../data/yields.js';
 import { CORNER, EXTENT, FIELD, middle } from './measure.js';
 import { drawTowns } from './towns.js';
-import { yieldOf } from './yields.js';
 
 /** The gap between two tiles. */
 const GAP = 2;
@@ -35,14 +35,14 @@ const corners = size => [[0, -1], [.5, -.5], [.5, .5], [0, 1], [-.5, .5], [-.5, 
 const outline = size => corners(size).map(({ x, y }) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
 const TILE = 1 - GAP / FIELD;
 
-/** What the drawings refer to; once on every page that shows the map. */
-export const defs = `<defs><radialGradient id="light"><stop class="light" offset="0"/><stop class="light-end" offset="1"/></radialGradient>
-  <linearGradient id="side"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".34"/><stop offset=".3" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#1A1030" stop-opacity=".34"/></linearGradient></defs>`;
+/** What the drawings refer to; once on the page. */
+export const defs = `<defs><radialGradient id="map-light"><stop class="light" offset="0"/><stop class="light-end" offset="1"/></radialGradient>
+  <linearGradient id="map-side"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".34"/><stop offset=".3" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#1A1030" stop-opacity=".34"/></linearGradient></defs>`;
 
-/** The land without any fields, made by tools/landscape.mjs. @param {import('./daylight.js').Look} look */
-export const landUrl = look => new URL(`./landscape/${look}.webp`, import.meta.url).href;
+/** The land without any fields, made by tools/landscape.mjs. @param {import('../daylight.js').Look} look */
+const landUrl = look => new URL(`../../../pictures/map/${look}.webp`, import.meta.url).href;
 
-/** The land and the towns on it. @param {import('./daylight.js').Look} look */
+/** The land and the towns on it. @param {import('../daylight.js').Look} look */
 export function land(look) {
   const [x, y, width, height] = EXTENT;
   return `<image href="${landUrl(look)}" x="${x}" y="${y}" width="${width}" height="${height}" preserveAspectRatio="none"/>${drawTowns()}`;
@@ -53,8 +53,7 @@ const put = (at, drawn) => `<g transform="translate(${(at.x * FIELD).toFixed(1)}
 
 /** A field's plate, with what the field yields. @param {string} id @param {{ kind?: string, showsYields?: boolean }} [how] */
 export function tile(id, { kind = '', showsYields = true } = {}) {
-  const field = fields.get(id);
-  if (!field) throw new Error(`The map has no field ${id}.`);
+  const field = fieldById(id);
   return put(field, `<g class="${kind}"><polygon class="plate" points="${outline(TILE)}"/>${showsYields ? badge(field.yields) : ''}</g>`);
 }
 
@@ -63,7 +62,7 @@ function badge(ids) {
   if (ids.length === 0) return '';
   const wide = ids.length * (ICON + 1) + 7;
   return `<g class="yields"><rect class="badge" x="${-wide / 2}" y="11" width="${wide}" height="${ICON + 4}" rx="${(ICON + 4) / 2}"/>`
-    + ids.map((id, i) => `<g class="yield" transform="translate(${-wide / 2 + 4 + i * (ICON + 1)} 13) scale(${(ICON / 24).toFixed(3)})">${yieldOf(id).icon}</g>`).join('') + '</g>';
+    + ids.map((id, i) => `<g class="yield" transform="translate(${-wide / 2 + 4 + i * (ICON + 1)} 13) scale(${(ICON / 24).toFixed(3)})">${yieldById(id).icon}</g>`).join('') + '</g>';
 }
 
 /** How far beyond the fields the shade goes, so that no screen shows its end. */
@@ -95,5 +94,5 @@ export function border(ids) {
 
 /** The mark on the field picked. @param {string} id */
 export function pick(id) {
-  return put(/** @type {import('./fields.js').Field} */ (fields.get(id)), `<polygon class="pick" points="${outline(TILE - .03)}"/>`);
+  return put(fieldById(id), `<polygon class="pick" points="${outline(TILE - .03)}"/>`);
 }

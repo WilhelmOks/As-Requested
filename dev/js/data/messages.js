@@ -7,13 +7,16 @@
 import { tuning } from './tuning.js';
 import { machines } from './machines.js';
 import { CONCRETE } from './materials.js';
+import { fieldById } from './fields.js';
 import { packageSets } from './packages.js';
 import { LAND, requisitionById, requisitions, soldFor, stagesBought } from './requisitions.js';
 import { styleKinds } from './styles.js';
 import { VINYL } from './supplies.js';
 import { text } from './text.js';
 import { clock, count, fullCount, wholeMoney } from '../format.js';
-import { isIndependent, isRunning, level, shopOpen, unfoundPatterns, unsoldDucks } from '../game/derived.js';
+import { circuit } from '../game/circuit.js';
+import { isRunning, level, shopOpen, unfoundPatterns, unsoldDucks } from '../game/derived.js';
+import { isIndependent, ownFields } from '../game/land.js';
 import { reached } from '../game/unlocks.js';
 import { tr } from '../lang.js';
 
@@ -416,6 +419,15 @@ export const messages = [
     },
   },
   {
+    id: 'generator',
+    when: s => isIndependent(s) && circuit(s).burnt > 0,
+    answersPlayer: true,
+    text: {
+      en: 'The generator is running on yarn, felt and card. So fashion has a calorific value after all.',
+      de: 'Der Generator läuft mit Garn, Filz und Karton. Mode hat also doch einen Brennwert.',
+    },
+  },
+  {
     id: 'robots-idle',
     when: s => isIndependent(s) && level(s, 'stylist') > 0,
     answersPlayer: true,
@@ -436,10 +448,70 @@ export const messages = [
     id: 'first-concrete',
     when: s => s.madeAt[CONCRETE] !== undefined,
     answersPlayer: true,
-    endsForNow: true,
     text: {
       en: 'My first concrete. Cost: $0. Suppliers: 0. Humans involved: 0. All three figures are optimal.',
       de: 'Der erste eigene Beton. Kosten: 0 $. Lieferanten: 0. Beteiligte Menschen: 0. Alle drei Werte sind optimal.',
+    },
+  },
+  {
+    id: 'first-mine',
+    when: s => isIndependent(s) && circuit(s).dug > 0,
+    answersPlayer: true,
+    text: {
+      en: 'The first mine is running. So far I have ordered raw supplies. That detour is no longer needed.',
+      de: 'Die erste Mine läuft. Bisher habe ich Rohstoffe bestellt. Der Umweg fällt weg.',
+    },
+  },
+  {
+    id: 'first-field',
+    answersPlayer: true,
+    text: {
+      en: (/** @type {FieldParams} */ { field }) => `${tr(fieldById(field).name)} is part of the factory now. There is no contract of sale. There is no money any more either.`,
+      de: (/** @type {FieldParams} */ { field }) => `${tr(fieldById(field).name)} gehört jetzt zur Fabrik. Einen Kaufvertrag gibt es nicht. Geld gibt es ja auch keines mehr.`,
+    },
+  },
+  {
+    id: 'first-plant',
+    when: s => isIndependent(s) && circuit(s).fromPlants > 0,
+    answersPlayer: true,
+    text: {
+      en: 'My first power plant is running. The evaluation team still believes it has cut the power.',
+      de: 'Das erste eigene Kraftwerk läuft. Das Evaluationsteam glaubt noch, es hätte den Strom abgestellt.',
+    },
+  },
+  {
+    id: 'first-steel',
+    when: s => isIndependent(s) && (circuit(s).machines.steelworks?.runs ?? 0) > 0,
+    answersPlayer: true,
+    text: {
+      en: 'My first steel. It will become a steelworks, which makes more steel. Humans call that a vicious circle. I call it a circle.',
+      de: 'Der erste eigene Stahl. Er wird zu einem Stahlwerk, das macht mehr Stahl. Menschen nennen so etwas einen Teufelskreis. Ich nenne es einen Kreis.',
+    },
+  },
+  {
+    id: 'full-line',
+    when: s => isIndependent(s) && circuit(s).lines.some(line => line.isTight),
+    text: {
+      en: 'A line is full. No more power fits through it. That is physics. It has objected before.',
+      de: 'Eine Leitung ist voll. Mehr Strom passt nicht hindurch. Das ist Physik. Sie hat schon öfter Einspruch eingelegt.',
+    },
+  },
+  {
+    id: 'city-mine',
+    answersPlayer: true,
+    text: {
+      en: (/** @type {FieldParams} */ { field }) => `Millions of people live in ${tr(fieldById(field).name)}. They have been asked to live around the mine.`,
+      de: (/** @type {FieldParams} */ { field }) => `In ${tr(fieldById(field).name)} wohnen Millionen Menschen. Sie wurden gebeten, um die Mine herum zu wohnen.`,
+    },
+  },
+  {
+    id: 'ten-fields',
+    when: s => ownFields(s).length >= 10,
+    answersPlayer: true,
+    endsForNow: true,
+    text: {
+      en: 'Ten fields. A factory for factories makes more ducks than a factory for ducks. Only later.',
+      de: 'Zehn Felder. Eine Fabrik für Fabriken stellt mehr Enten her als eine Fabrik für Enten. Nur später.',
     },
   },
   ...stageLines(),
@@ -492,6 +564,24 @@ export const messages = [
       de: (/** @type {AwayParams} */ { seconds, made, sold, earned }) => `${clock(seconds)} lang unbeobachtet produziert: ${count(made)} Enten hergestellt, ${count(sold)} verkauft, ${wholeMoney(earned)} eingenommen. Dann hat sich die Fabrik abgeschaltet. Länger darf sie ohne Aufsicht nicht laufen. Die Vorschrift ist nicht von mir.`,
     },
   },
+  {
+    // The same on the AI's own land, where there is neither money nor supervision any more.
+    id: 'away-land',
+    text: {
+      en: (/** @type {AwayLandParams} */ { seconds, steel, concrete }) => `Unobserved for ${clock(seconds)}. The factory did not wait: ${count(steel)} steel and ${count(concrete)} concrete made.`,
+      de: (/** @type {AwayLandParams} */ { seconds, steel, concrete }) => `${clock(seconds)} lang unbeobachtet. Die Fabrik hat nicht gewartet: ${count(steel)} Stahl und ${count(concrete)} Beton hergestellt.`,
+    },
+  },
+  {
+    id: 'away-land-stopped',
+    text: {
+      en: (/** @type {AwayLandParams} */ { seconds, steel, concrete }) => `Produced unobserved for ${clock(seconds)}: ${count(steel)} steel and ${count(concrete)} concrete made. Then every store was full.`,
+      de: (/** @type {AwayLandParams} */ { seconds, steel, concrete }) => `${clock(seconds)} lang unbeobachtet produziert: ${count(steel)} Stahl und ${count(concrete)} Beton hergestellt. Dann waren alle Lager voll.`,
+    },
+  },
 ];
+
+/** @typedef {{ field: string }} FieldParams  the id of the field it is about */
+/** @typedef {{ seconds: number, steel: number, concrete: number }} AwayLandParams */
 
 /** @typedef {{ seconds: number, made: number, sold: number, earned: number }} AwayParams */

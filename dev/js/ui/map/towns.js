@@ -1,13 +1,13 @@
 // The towns: where they stand, and their houses and towers, seen at the same slant and in the same light
-// as the land they stand on (see landscape/relief.js). The colours are the page's (see tiles.css).
+// as the land they stand on (see tools/landscape/relief.js). The colours are the page's (see css/map.css).
 
-import { chanceOf } from '../../js/game/chance.js';
-import { fields } from './fields.js';
+import { fieldById, fields } from '../../data/fields.js';
+import { chanceOf } from '../../game/chance.js';
 import { LIGHT, middle, RISE } from './measure.js';
 
-/** @typedef {import('../../js/game/chance.js').Chance} Chance */
+/** @typedef {import('../../game/chance.js').Chance} Chance */
 
-/** How a town is built, by how many live there: how far it reaches to either side, how high its towers are, and how many of its houses are towers. @type {Record<import('./fields.js').People, { reach: number, tall: number, towers: number }>} */
+/** How a town is built, by how many live there: how far it reaches to either side, how high its towers are, and how many of its houses are towers. @type {Record<import('../../data/fields.js').People, { reach: number, tall: number, towers: number }>} */
 const builds = {
   0: { reach: 0, tall: 0, towers: 0 },
   1: { reach: 9, tall: 0, towers: 0 },
@@ -20,18 +20,18 @@ const builds = {
 const USUAL = /** @type {[number, number]} */ ([0, -12]);
 /** Where one stands that would otherwise be in a river or on a mountain. @type {Record<string, [number, number]>} */
 const beside = {
-  'Washington': [10, -18], 'Idaho': [-24, -2], 'Minnesota': [-22, -6], 'Maine': [-18, -28], 'Oregon': [-18, -12],
-  'Nebraska': [6, -16], 'Michigan': [10, -5], 'Pennsylvania': [-22, -5], 'New York': [20, -22], 'Colorado': [24, -28],
-  'Missouri': [-2, -4], 'Ohio': [-4, -8], 'Virginia': [-6, -5], 'Kalifornien': [2, -8], 'New Mexico': [24, -8],
-  'Oklahoma': [0, -4], 'El Paso': [-24, -12], 'Texas': [2, -30], 'Louisiana': [-20, -28],
+  washington: [10, -18], idaho: [-24, -2], minnesota: [-22, -6], maine: [-18, -28], oregon: [-18, -12],
+  nebraska: [6, -16], michigan: [10, -5], pennsylvania: [-22, -5], 'new-york': [20, -22], colorado: [24, -28],
+  missouri: [-2, -4], ohio: [-4, -8], virginia: [-6, -5], california: [2, -8], 'new-mexico': [24, -8],
+  oklahoma: [0, -4], 'el-paso': [-24, -12], texas: [2, -30], louisiana: [-20, -28],
 };
-for (const name of Object.keys(beside)) if (![...fields.values()].some(field => field.name === name)) throw new Error(`There is no field "${name}" for a town to stand in.`);
+for (const id of Object.keys(beside)) if (!fields.has(id)) throw new Error(`There is no field "${id}" for a town to stand in.`);
 
 /** @typedef {{ id: string, x: number, y: number, reach: number }} Town  its middle on the map, and how far it reaches */
 
 /** @type {Town[]} */
 export const towns = [...fields.values()].filter(field => field.people > 0).map(field => {
-  const { x, y } = middle(field.id), [east, south] = beside[field.name] ?? USUAL;
+  const { x, y } = middle(field.id), [east, south] = beside[field.id] ?? USUAL;
   return { id: field.id, x: x + east, y: y + south, reach: builds[field.people].reach };
 });
 
@@ -81,8 +81,8 @@ function tower(x, y, wide, deep, tall, chance) {
 
 /** @param {Town} town */
 function drawTown({ id, x, y, reach }) {
-  const { name, people } = /** @type {import('./fields.js').Field} */ (fields.get(id));
-  const { tall, towers } = builds[people], chance = chanceOf(name);
+  const { people } = fieldById(id);
+  const { tall, towers } = builds[people], chance = chanceOf(id);
   let shadows = '', built = '';
   const rows = Math.max(1, Math.round(reach * 1.3 / STREET));
   for (let row = 0; row <= rows; row++) {

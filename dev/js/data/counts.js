@@ -2,7 +2,7 @@
 // unlocked names one of these and an amount as its `needs`: that decides when it is there, and is
 // what the player is told to work towards until then (see js/game/locks.js).
 
-import { machines } from './machines.js';
+import { machinesSold } from './machines.js';
 import { packageSets } from './packages.js';
 import { requisitions, stagesBought } from './requisitions.js';
 import { patterns } from './styles.js';
@@ -46,12 +46,12 @@ export const counts = [
     id: 'packages', name: { en: 'Packages found', de: 'Verpackungen gefunden' }, of: s => s.packagesFound.length,
     all: packageSets.flatMap(({ packages: [, ...found] }) => found).length,
   },
-  ...machines.filter(machine => machine.output).map(({ id, name }) => (
+  ...machinesSold.filter(machine => machine.output).map(({ id, name }) => (
     { id, name, of: (/** @type {GameState} */ s) => s.owned[id] ?? 0, resource: 'machines' })),
   {
     // Any of those that take raw supplies: which one comes first is up to the player.
     id: 'workshop-machines', name: { en: 'Workshop machines', de: 'Werkstattmaschinen' }, resource: 'machines',
-    of: s => machines.filter(({ output }) => output?.job === 'make' || output?.job === 'dress')
+    of: s => machinesSold.filter(({ output }) => output?.job === 'make' || output?.job === 'dress')
       .reduce((sum, { id }) => sum + (s.owned[id] ?? 0), 0),
   },
   {

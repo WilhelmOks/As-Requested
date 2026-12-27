@@ -5,7 +5,8 @@
 // A card that has not come can still show what is locked in it (see locks.js), but nothing else.
 
 import { patternResearch } from '../data/research.js';
-import { boughtRequisitions, hasFlag, isIndependent, materialsListed, openRequisitions, shopNeeds, visibleMachines } from './derived.js';
+import { boughtRequisitions, hasFlag, materialsListed, openRequisitions, shopNeeds, visibleMachines } from './derived.js';
+import { isIndependent } from './land.js';
 import { reached } from './unlocks.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
@@ -37,7 +38,7 @@ const listing = {
   machines: s => offersIn(s, 'machines'),
   materials: s => materialsListed(s).length > 0,
   waves: s => hasFlag(s, 'waves'),
-  utah: isIndependent,
+  map: isIndependent,
 };
 
 /** The cards that are about money, or that everything in costs money: gone once there is none any more. */

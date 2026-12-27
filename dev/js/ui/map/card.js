@@ -1,0 +1,378 @@
+// The card of the map: the AI's land and what stands on it, beside it what can be done with the field
+// picked, and over it the lines between the fields, which are laid by pulling from field to field.
+
+import { fieldById, fields, HOME, lineEnds, lineId, peopleNames, terrainNames } from '../../data/fields.js';
+import { CONCRETE, STEEL } from '../../data/materials.js';
+import { text } from '../../data/text.js';
+import { cable, MOST_WORKS } from '../../data/works.js';
+import { yieldById } from '../../data/yields.js';
+import { pressedFree } from '../../dev.js';
+import { count, list } from '../../format.js';
+import { layCable, takeCable } from '../../game/actions.js';
+import { materialById, onHand } from '../../game/derived.js';
+import { fieldCost, fieldsInReach, ownFields, rawIn, worksFor, worksOn } from '../../game/land.js';
+import { tr } from '../../lang.js';
+import { setAttr, setDisabled, setText } from '../dom.js';
+import { iconSvg } from '../icon.js';
+import { followClock } from './clock.js';
+import { FIELD, middle } from './measure.js';
+import { models } from './models.js';
+import { drawLines, drawSigns, drawWorks } from './net.js';
+import { border, canReadYields, defs, frame, land, pick, tile, veil } from './tiles.js';
+import { View } from './viewport.js';
+
+/** @typedef {import('../../game/circuit.js').Circuit} Circuit */
+/** @typedef {import('../daylight.js').Look} Look */
+/** @typedef {{ x: number, y: number }} Point */
+
+/** How near the middle of a field a pull has to come to have got there. */
+const ARRIVED = 0.38 * FIELD;
+/** How far from the middle of a field a press still means that field. */
+const MEANT = 0.55 * FIELD;
+/** How far apart a pull is looked at, so that a quick one misses no field on its way. */
+const STRIDE = 0.15 * FIELD;
+/** How many pixels one unit of the map takes below which the signs are drawn larger, to stay readable. */
+const SIGNS_FROM = 1.15;
+
+/** The materials whose stock is shown over the map: all that is needed to build on it. */
+const stocked = [...new Set([STEEL, CONCRETE, ...Object.keys(cable.cost)])];
+
+// What the player looks at, kept while the page is built again for another language.
+let picked = HOME;
+let laysLines = false;
+/** The part of the map that is kept in sight as the land grows; none once the map was moved by hand. @type {'near' | 'whole' | null} */
+let kept = 'near';
+
+/** @param {Point} p @param {Point} q */
+const apart = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
+
+/** The field nearest a place, unless even that is too far off. @param {Point} place @param {number} within */
+function fieldAt(place, within) {
+  const near = [...fields.keys()].map(id => ({ id, off: apart(middle(id), place) })).sort((p, q) => p.off - q.off)[0];
+  return near.off <= within ? near.id : null;
+}
+
+/**
+ * @typedef {object} Parts
+ * @property {SVGSVGElement} map
+ * @property {HTMLElement} stock  what there is to build with
+ * @property {HTMLElement} panel  what is known of the field picked, or of the lines, and what can be done there
+ * @property {HTMLElement} lines  the button that says whether lines are laid
+ * @property {HTMLElement[]} looks  the buttons for the parts of the map there are to look at, by their `data-id`
+ */
+
+/**
+ * Shows the map in its card until `signal` aborts. It is drawn only while it is in sight.
+ * @param {import('../../game/state.js').GameState} state @param {Parts} parts
+ * @param {{ pressed: () => void, changed: () => void }} on
+ *   pressed: the player put a finger on the map; changed: something was laid or taken up on it
+ * @param {AbortSignal} signal
+ */
+export function showMap(state, { map, stock, panel, lines, looks }, on, signal) {
+  const layers = Object.fromEntries(['models', 'land', 'fields', 'pick', 'lines', 'works', 'signs'].map(name => [name, '']));
+  map.innerHTML = defs + Object.keys(layers).map(name => `<g data-layer="${name}"></g>`).join('');
+  /** Draws a layer of the map anew if it is not what is there already. @param {string} name @param {string} drawn */
+  const draw = (name, drawn) => {
+    if (layers[name] === drawn) return;
+    layers[name] = drawn;
+    find(map, `[data-layer="${name}"]`).innerHTML = drawn;
+  };
+
+  let inSight = false;
+  /** The hour's look the map is to have, and the one it was drawn in. */
+  let look = /** @type {Look} */ ('day'), drawnLook = /** @type {Look | null} */ (null);
+  /** What is going on on the land; null while there is none. */
+  let now = /** @type {Circuit | null} */ (null);
+  /** What the panel was built for, and which fields the map was set to show. */
+  let builtFor = '', framed = '';
+  /** What is said about the last pull, in place of how the power stands. */
+  let said = '';
+
+  stock.innerHTML = stocked.map(id => {
+    const { name, icon } = materialById(id);
+    return `<span class="land-stocked" data-stock="${id}" title="${tr(name)}">${iconSvg(icon)}<strong data-have></strong> <span data-rate></span></span>`;
+  }).join('');
+
+  const view = new View(map, frame(fields.keys()), {
+    tapped(place) {
+      if (laysLines) return takeAt(place);
+      const field = fieldAt(place, MEANT);
+      if (!field) return;
+      picked = field;
+      on.changed();
+    },
+    moved() {
+      kept = null;
+      markButtons();
+    },
+    zoomed(scale) {
+      map.classList.toggle('hides-yields', !canReadYields(scale));
+      map.style.setProperty('--sign-scale', Math.max(1, SIGNS_FROM / scale).toFixed(2));
+    },
+    pulled: pull,
+  }, signal);
+
+  /** The fields one pull went over, and whether a cable was laid on the way to each. */
+  let way = /** @type {{ field: string, isLaid: boolean }[]} */ ([]);
+  let last = /** @type {Point | null} */ (null);
+
+  /** @param {Point | null} place */
+  function pull(place) {
+    if (!place) {
+      last = null;
+      return;
+    }
+    if (!last) {
+      last = place;
+      way = [];
+      said = '';
+      const field = fieldAt(place, MEANT);
+      if (field && ownFields(state).includes(field)) way.push({ field, isLaid: false });
+      return;
+    }
+    const strides = Math.ceil(apart(last, place) / STRIDE);
+    for (let i = 1; i <= strides; i++) {
+      const field = fieldAt({ x: last.x + (place.x - last.x) * i / strides, y: last.y + (place.y - last.y) * i / strides }, ARRIVED);
+      if (field) arrive(field);
+    }
+    last = place;
+  }
+
+  /** Takes a pull on to a field: a cable is laid there, or the last one taken up again where it turns back. @param {string} field */
+  function arrive(field) {
+    const here = way[way.length - 1], before = way[way.length - 2];
+    if (field === here?.field) return;
+    if (!ownFields(state).includes(field)) return say(here ? tr(text.cableOwnOnly) : '');
+    if (!here) {
+      way.push({ field, isLaid: false });
+      return;
+    }
+    if (field === before?.field) {
+      if (here.isLaid) takeCable(state, lineId(before.field, here.field));
+      way.pop();
+      return say('');
+    }
+    if (!fieldById(here.field).neighbours.includes(field)) return;
+    const isFull = (state.cables[lineId(here.field, field)] ?? 0) >= cable.most;
+    const isLaid = !isFull && (layCable(state, here.field, field)
+      || (pressedFree({ shift: false, greyed: true }) && layCable(state, here.field, field, true)));
+    // One there is no material for ends the pull there; over a full line it goes on.
+    if (!isLaid && !isFull) return say(tr(text.cableTooDear));
+    way.push({ field, isLaid });
+    say(isFull ? tr(text.cableNoRoom) : '');
+  }
+
+  /** @param {string} words */
+  function say(words) {
+    said = words;
+    on.changed();
+  }
+
+  /** Takes up a cable of the line tapped: whichever has its middle nearest is meant, a line or a field. @param {Point} place */
+  function takeAt(place) {
+    const line = Object.keys(state.cables).map(id => {
+      const [p, q] = lineEnds(id).map(middle);
+      return { id, off: apart({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }, place) };
+    }).sort((p, q) => p.off - q.off)[0];
+    if (!line || line.off > Math.min(...[...fields.keys()].map(id => apart(middle(id), place)))) return;
+    takeCable(state, line.id);
+    say('');
+  }
+
+  function markButtons() {
+    setAttr(lines, 'aria-pressed', String(laysLines));
+    for (const button of looks) setAttr(button, 'aria-pressed', String(button.dataset.id === kept));
+  }
+
+  /** Has the map show the part it is to keep in sight, if that has changed. */
+  function lookThere() {
+    // A map moved by hand before the page was built again begins close up.
+    const part = kept ?? (framed ? null : 'near');
+    if (!part) return;
+    const there = part === 'whole' ? [...fields.keys()] : [...ownFields(state), ...fieldsInReach(state)];
+    if (framed === there.join()) return;
+    framed = there.join();
+    view.show(frame(there));
+  }
+
+  function drawMap() {
+    if (!now) return;
+    if (drawnLook !== look) {
+      drawnLook = look;
+      draw('models', models(look));
+      draw('land', land(look));
+    }
+    const own = new Set(ownFields(state)), near = new Set(fieldsInReach(state));
+    draw('fields', veil([...own, ...near]) + [...fields.keys()].map(id => tile(id, {
+      kind: own.has(id) || near.has(id) ? '' : 'is-far',
+      showsYields: worksOn(state, id).length === 0,
+    })).join('') + border(own));
+    draw('pick', laysLines ? '' : pick(picked));
+    draw('lines', drawLines(state, now));
+    draw('works', drawWorks(state, now));
+    draw('signs', drawSigns(now));
+    map.classList.toggle('lays-lines', laysLines);
+    view.pulls = laysLines;
+  }
+
+  /** Builds the panel where it is about something else than before, and fills in what goes on there. */
+  function drawPanel() {
+    if (!now) return;
+    const isOwn = ownFields(state).includes(picked);
+    const key = laysLines ? 'lines' : [picked, isOwn, fieldsInReach(state).includes(picked), ...state.works[picked] ?? []].join();
+    if (key !== builtFor) {
+      builtFor = key;
+      panel.innerHTML = laysLines ? linesMarkup() : fieldMarkup(state, picked);
+      panel.scrollTop = 0;
+    }
+    if (laysLines) {
+      const all = [...now.fields.values()];
+      const sum = (/** @type {'gets' | 'needs'} */ of) => all.reduce((total, field) => total + field[of], 0);
+      setText(find(panel, '[data-power]'), tr(text.powerOf, { have: sum('gets'), most: sum('needs') }));
+      const note = find(panel, '[data-note]');
+      const { words, isFine } = said ? { words: said, isFine: false } : diagnosis(now);
+      setText(note, words);
+      note.classList.toggle('is-fine', isFine);
+      return;
+    }
+    const { gets = 0, needs = 0 } = now.fields.get(picked) ?? {}, brings = now.works.get(picked) ?? [];
+    worksOn(state, picked).forEach(({ takes, gives }, place) => {
+      const amount = brings[place] ?? 0;
+      const lacksFuel = gives !== undefined && now?.lacksFuel;
+      setText(find(panel, `[data-work="${place}"]`), gives !== undefined
+        ? tr(text.makesPower, { have: amount, most: gives }) + (lacksFuel ? ` · ${tr(text.lacksCoal)}` : '')
+        : `${tr(text.perSecond, { n: amount })} · ${tr(text.getsPower, { have: needs > 0 ? (takes ?? 0) * gets / needs : 0, most: takes ?? 0 })}`);
+    });
+  }
+
+  /** Marks what there is too little of, and greys out the buttons that need it. */
+  function checkCosts() {
+    for (const cost of /** @type {NodeListOf<HTMLElement>} */ (panel.querySelectorAll('[data-cost]'))) {
+      cost.classList.toggle('is-lacking', onHand(state, materialById(/** @type {string} */ (cost.dataset.cost))) < Number(cost.dataset.n));
+    }
+    for (const button of /** @type {NodeListOf<HTMLButtonElement>} */ (panel.querySelectorAll('.buy'))) {
+      setDisabled(button, button.querySelector('.is-lacking') !== null);
+    }
+  }
+
+  function drawStock() {
+    for (const id of stocked) {
+      const row = find(stock, `[data-stock="${id}"]`);
+      setText(find(row, '[data-have]'), count(onHand(state, materialById(id))));
+      setText(find(row, '[data-rate]'), now?.materials[id] ? tr(text.perSecond, { n: now.materials[id] }) : '');
+    }
+  }
+
+  /** Shows what there is to build with now, and what that is enough for. */
+  function restock() {
+    if (!inSight || !now) return;
+    drawStock();
+    checkCosts();
+  }
+
+  /** Brings all of the card up to date. */
+  function redraw() {
+    if (!inSight || !now) return;
+    markButtons();
+    lookThere();
+    drawMap();
+    drawPanel();
+    restock();
+  }
+
+  followClock(map, to => {
+    look = to;
+    if (inSight) drawMap();
+  }, signal);
+  const sight = new IntersectionObserver(entries => {
+    inSight = entries[entries.length - 1].isIntersecting;
+    redraw();
+  });
+  sight.observe(map);
+  signal.addEventListener('abort', () => sight.disconnect());
+  map.addEventListener('pointerdown', on.pressed, { signal });
+  map.addEventListener('contextmenu', event => event.preventDefault(), { signal });
+  // As with the waves: iOS marks text at a finger held down unless the touch is taken from it.
+  map.addEventListener('touchstart', event => event.preventDefault(), { signal, passive: false });
+
+  return {
+    restock,
+    /** @param {Circuit | null} circuit  what is going on on the land; null while there is none */
+    update(circuit) {
+      now = circuit;
+      redraw();
+    },
+    /** Goes over to laying lines, or back to picking fields. */
+    switchLines() {
+      laysLines = !laysLines;
+      said = '';
+    },
+    /** @param {string} part  the `data-id` of one of the buttons to look at a part of the map */
+    lookAt(part) {
+      if (part !== 'near' && part !== 'whole') throw new Error(`The map has no part "${part}".`);
+      kept = part;
+      framed = '';
+    },
+  };
+}
+
+/** @param {Element} parent @param {string} selector */
+function find(parent, selector) {
+  const found = parent.querySelector(selector);
+  if (!found) throw new Error(`The map was built without "${selector}".`);
+  return /** @type {HTMLElement} */ (found);
+}
+
+/** What something takes, each material with its picture. @param {Record<string, number>} amounts */
+function costMarkup(amounts) {
+  return `<span class="land-costs">${Object.entries(amounts).map(([id, n]) => {
+    const { name, icon } = materialById(id);
+    return `<span class="land-cost" data-cost="${id}" data-n="${n}" title="${tr(text.amount, { n, name: tr(name) })}">${iconSvg(icon)}${count(n)}</span>`;
+  }).join('')}</span>`;
+}
+
+/** @param {import('../../game/state.js').GameState} state @param {string} id */
+function fieldMarkup(state, id) {
+  const { name, terrain, people, yields } = fieldById(id);
+  const ground = yields.length === 0 ? tr(text.fieldYieldsNothing)
+    : `${tr(text.fieldYields)} ${yields.map(yieldById).map(found => `<span class="land-yield">${iconSvg(found.icon)}${tr(found.name)}</span>`).join(' ')}`;
+  const about = `<h3 class="land-name">${tr(name)}</h3>
+    <p>${tr(terrainNames[terrain])}, ${tr(peopleNames[people])}</p>
+    <p>${ground}</p>`;
+  if (!ownFields(state).includes(id)) {
+    return about + (fieldsInReach(state).includes(id)
+      ? `<button type="button" class="buy land-buy" data-action="take-field" data-id="${id}"><span>${tr(text.takeField)}</span>${costMarkup(fieldCost(id))}</button>`
+      : `<p>${tr(text.fieldFar)}</p>${costMarkup(fieldCost(id))}`);
+  }
+  const there = worksOn(state, id), room = MOST_WORKS - there.length;
+  return about
+    + (rawIn(id).length > 0 ? `<button type="button" class="buy land-dig" data-action="mine" data-id="${id}"><span>${tr(text.mine)}</span><small>${tr(text.mineYields, { names: list(rawIn(id).map(raw => tr(raw.name))) })}</small></button>` : '')
+    + there.map((work, place) => `<div class="land-work">${iconSvg(work.icon)}
+        <span class="land-work-main"><strong>${tr(work.name)}</strong><span class="land-work-now" data-work="${place}"></span></span>
+        <button type="button" class="land-raze" data-action="raze-work" data-id="${id}" data-place="${place}" title="${tr(text.razeWork)}" aria-label="${tr(text.razeWork)}">×</button>
+      </div>`).join('')
+    + (room > 0 ? `<h4 class="land-room">${tr(text.buildHere, { room })}</h4>${worksFor(id).map(work =>
+      `<button type="button" class="buy land-buy" data-action="build-work" data-id="${work.id}" data-field="${id}"><span>${iconSvg(work.icon)}${tr(work.name)}</span>${costMarkup(work.cost)}</button>`).join('')}` : '');
+}
+
+function linesMarkup() {
+  return `<h3 class="land-name">${tr(text.layLines)}</h3>
+    <p>${tr(text.linesHow)}</p>
+    <p><strong>${tr(text.cable)}</strong> ${costMarkup(cable.cost)}</p>
+    <p>${tr(text.cableCarries, { carries: cable.carries, most: cable.most })}</p>
+    <p><strong>${tr(text.power)}</strong> <span data-power></span></p>
+    <p class="land-note" data-note></p>`;
+}
+
+/** How the power on the land stands, the worst that is wrong first. @param {Circuit} now */
+function diagnosis({ fields: used, lacksFuel }) {
+  /** @param {import('../../game/grid.js').Lack} why */
+  const lacking = why => [...used].filter(([, { lack }]) => lack === why).map(([id]) => tr(fieldById(id).name)).join(', ');
+  const [cut, tight, short] = [lacking('apart'), lacking('line'), lacking('power')];
+  const words = cut ? tr(text.powerApart, { names: cut })
+    : tight ? tr(text.powerLine, { names: tight })
+      : short ? tr(lacksFuel ? text.powerFuel : text.powerShort, { names: short })
+        : null;
+  if (words) return { words, isFine: false };
+  return { words: tr([...used.values()].some(({ needs }) => needs > 0) ? text.powerFine : text.powerUnused), isFine: true };
+}

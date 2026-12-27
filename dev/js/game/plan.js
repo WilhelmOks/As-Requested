@@ -1,7 +1,7 @@
 // Which step of the AI's plan it is at, and when it had nothing left to explain.
 
 import { independence, opening } from '../data/plan.js';
-import { isIndependent } from './derived.js';
+import { isIndependent } from './land.js';
 
 /** The first step of the plan whose time it is, or null once there is none left. @param {import('./state.js').GameState} state */
 export function nextStep(state) {

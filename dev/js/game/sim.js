@@ -6,6 +6,7 @@ import { messages } from '../data/messages.js';
 import { styleKinds } from '../data/styles.js';
 import { VINYL } from '../data/supplies.js';
 import { buySupply, reorderNeeds, runMaterial } from './actions.js';
+import { runLand } from './circuit.js';
 import {
   demand, duckPrice, isStuck, machineMode, machineRate, nextMaterial, reorders, runYield,
   shopOpen, supplyById, toPackIn, toWear, wearNeeds,
@@ -16,6 +17,7 @@ import { isPlain, plainStyle } from './style.js';
 import { steady, whileTimeRuns } from './steady.js';
 import { dressDuck, produceDuck } from './produce.js';
 import { takeFromShelf } from './shelf.js';
+import { isIndependent } from './land.js';
 import { addLog, logOnce } from './log.js';
 import { book } from './ledger.js';
 import { fade, paidOnTop } from './waves/surcharge.js';
@@ -34,7 +36,8 @@ import { fade, paidOnTop } from './waves/surcharge.js';
 
 /**
  * How a machine's runs went: how many its machines had time for, how many of those found
- * something to work on, and what the last one that found nothing was missing.
+ * something to work on, and what the last one that found nothing was missing. On the AI's own land
+ * runs are counted in parts, as machines there slow down with what there is.
  * @typedef {object} MachineRuns
  * @property {number} due
  * @property {number} done
@@ -43,9 +46,9 @@ import { fade, paidOnTop } from './waves/surcharge.js';
 
 /**
  * What a machine can run short of: vinyl to mould, raw supplies to make materials from, plain ducks
- * to dress, the raw supplies and materials to dress them in, or anything chosen at the workbench
- * where it goes by that.
- * @typedef {'vinyl' | 'supplies' | 'ducks' | 'materials' | 'choice'} Shortage
+ * to dress, the raw supplies and materials to dress them in, anything chosen at the workbench
+ * where it goes by that, or power, once the AI makes its own.
+ * @typedef {'vinyl' | 'supplies' | 'ducks' | 'materials' | 'choice' | 'power'} Shortage
  */
 
 /**
@@ -98,7 +101,7 @@ export function tick(state, dt) {
   // stays at least until the shelf has been shown with it.
   const { sold, revenue } = serveBuyers(state, dt);
   fade(state, dt);
-  const runs = runMachines(state, dt);
+  const runs = isIndependent(state) ? runLand(state, dt) : runMachines(state, dt);
   // The team answers what the log has just noticed, so its lines come after.
   const logged = [...checkMessages(state), ...helpWhenStuck(state), ...openShop(state)];
   notePlanExplained(state);

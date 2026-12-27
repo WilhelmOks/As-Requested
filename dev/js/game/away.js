@@ -2,7 +2,9 @@
 // on what the factory did meanwhile, written once that time has been run.
 
 import { tuning } from '../data/tuning.js';
-import { hasPower } from './derived.js';
+import { CONCRETE, STEEL } from '../data/materials.js';
+import { materialById, onHand } from './derived.js';
+import { isIndependent } from './land.js';
 import { addLog } from './log.js';
 
 /**
@@ -22,24 +24,30 @@ export function timeOwed(owed, passed, runsOffline) {
 
 /**
  * What the game stood at as the player went away.
- * @typedef {{ time: number, made: number, sold: number, earned: number }} AwayStart
+ * @typedef {{ time: number, made: number, sold: number, earned: number, steel: number, concrete: number }} AwayStart
  */
 
 /** @param {import('./state.js').GameState} state @returns {AwayStart} */
 export function wentAway(state) {
-  return { time: state.time, made: state.ducksMade, sold: state.ducksSold, earned: state.totalEarned };
+  const [steel, concrete] = [STEEL, CONCRETE].map(id => onHand(state, materialById(id)));
+  return { time: state.time, made: state.ducksMade, sold: state.ducksSold, earned: state.totalEarned, steel, concrete };
 }
 
 /**
  * Writes the log's line on what was done since the player went away, now that that time has been
- * run; an absence too short to be worth a line passes without one, and so does one in which the
- * machines had no power to do anything.
+ * run; an absence too short to be worth a line passes without one, and so does one on the AI's own
+ * land in which nothing was made to build with.
  * @param {import('./state.js').GameState} state @param {AwayStart} start
  * @param {boolean} stoodStill  whether the factory stopped before the player was back
  */
 export function logTimeAway(state, start, stoodStill) {
   const seconds = state.time - start.time;
-  if (seconds < tuning.awaySeconds || !hasPower(state)) return;
+  if (seconds < tuning.awaySeconds) return;
+  if (isIndependent(state)) {
+    const now = wentAway(state), steel = now.steel - start.steel, concrete = now.concrete - start.concrete;
+    if (steel >= 1 || concrete >= 1) addLog(state, stoodStill ? 'away-land-stopped' : 'away-land', { seconds, steel, concrete });
+    return;
+  }
   addLog(state, stoodStill ? 'away-stopped' : 'away', {
     seconds,
     made: state.ducksMade - start.made,

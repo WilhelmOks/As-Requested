@@ -81,8 +81,8 @@ Ob auf der Karte Tag oder Nacht ist, richtet sich nach der Uhr des Geräts.
   Menschen.
 - **Namen:** Ein angetipptes Feld sagt, wo es liegt. So kann das Protokoll Orte nennen.
 
-Was jedes Feld hergibt und wie viele Menschen dort leben, zeigt die [Skizze der Karte](../sketches/map/),
-wenn man es antippt. Die Liste dazu steht in [fields.js](../sketches/map/fields.js).
+Was jedes Feld hergibt und wie viele Menschen dort leben, zeigt die Karte im Spiel,
+wenn man es antippt. Die Liste dazu steht in [fields.js](../js/data/fields.js).
 
 ### Platz
 
@@ -119,7 +119,7 @@ neue Verwendung:
 
 **Entschieden:** Es ist das zweite grafische System und liegt direkt auf der Karte. Zum Rätsel wird
 es, weil **eine Leitung nur eine begrenzte Menge Strom trägt**, genau wie bei echten Netzen. Du hast das
-in der [Skizze](../sketches/power-grid/) ausprobiert. Verworfen: Leitungen, die dauernd selbst ein
+in einer Skizze ausprobiert. Verworfen: Leitungen, die dauernd selbst ein
 wenig Strom verbrauchen.
 
 So funktioniert es:

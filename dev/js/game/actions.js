@@ -2,19 +2,19 @@
 // an ordinary state and returns false; naming something that does not exist is a wiring error
 // and throws.
 
-import { home } from '../data/fields.js';
+import { fieldById, lineId } from '../data/fields.js';
 import { fullyBought, LAND, requisitionById } from '../data/requisitions.js';
 import { OFF } from '../data/machines.js';
-import { STEEL } from '../data/materials.js';
-import { tuning } from '../data/tuning.js';
+import { cable, workById } from '../data/works.js';
 import { packageById } from './packages.js';
 import { kindById, optionById, isPlain } from './style.js';
 import {
-  batchPrice, batchesShort, benchNeeds, benchPackage, canHaveSupplies, handBatch, hasFor, isIndependent, isKnown, isMakeable, isPrice, level, looksMatter, machineById,
+  batchPrice, batchesShort, benchNeeds, benchPackage, canHaveSupplies, handBatch, hasFor, hasWork, isKnown, isMakeable, isPrice, level, looksMatter, machineById,
   machineCost, materialBatchPrice, nextPackages, nextPatterns, requisitionCost, materialById, onHand, openModes, packageCost,
   allPackagesHad, patternCost, resaleValue, runYield, shipBlocker, steppedPrice, supplyById,
 } from './derived.js';
 import { cutTies } from './cut.js';
+import { cablesBetween, fieldCost, fieldsInReach, hasRoom, isIndependent, ownFields, rawIn, worksFor } from './land.js';
 import { addLog, logOnce } from './log.js';
 import { book } from './ledger.js';
 import { produceDuck } from './produce.js';
@@ -258,8 +258,31 @@ export function sellMachine(state, machineId) {
   return true;
 }
 
+/** What a machine is made of. @param {import('../data/machines.js').Machine} machine */
+function partsOf(machine) {
+  if (!machine.madeOf) throw new Error(`Machine "${machine.id}" is made of nothing, so it can be neither built nor dismantled.`);
+  return machine.madeOf;
+}
+
+/** Puts materials back in stock, amounts by id. @param {GameState} state @param {Record<string, number>} amounts */
+function giveBack(state, amounts) {
+  for (const [id, n] of Object.entries(amounts)) state.materials[id] = onHand(state, materialById(id)) + n;
+}
+
 /**
- * Takes machines at a job apart for the steel in them, once there is nobody to sell them to; there
+ * Builds a machine from materials, once there is nobody to buy it from; only one there is work for.
+ * @param {GameState} state @param {string} machineId @param {boolean} [free]  use no materials
+ */
+export function buildMachine(state, machineId, free = false) {
+  const machine = machineById(machineId);
+  if (!isIndependent(state) || !hasWork(state, machine)) return false;
+  if (!use(state.materials, partsOf(machine), free)) return false;
+  state.owned[machine.id] = level(state, machine.id) + 1;
+  return true;
+}
+
+/**
+ * Takes machines at a job apart for what they are made of, once there is nobody to sell them to; there
  * must be as many to take apart.
  * @param {GameState} state @param {string} machineId @param {number} n
  */
@@ -268,15 +291,83 @@ export function dismantleMachines(state, machineId, n) {
   if (!machine.output) throw new Error(`Machine "${machine.id}" makes nothing, so there is none to take apart.`);
   if (!isIndependent(state) || n < 1 || level(state, machine.id) < n) return false;
   state.owned[machine.id] -= n;
-  state.materials[STEEL] = onHand(state, materialById(STEEL)) + n * tuning.dismantledSteel;
+  giveBack(state, Object.fromEntries(Object.entries(partsOf(machine)).map(([id, amount]) => [id, n * amount])));
   logOnce(state, 'machine-dismantled');
   return true;
 }
 
-/** Mines one of everything in the ground of the AI's own land by hand, once it has any. @param {GameState} state */
-export function mineByHand(state) {
-  if (!isIndependent(state)) return false;
-  for (const id of home.yields) state.supplies[supplyById(id).id] += 1;
+/**
+ * Mines one of every raw supply in the ground of a field by hand, where it is the AI's own and has any.
+ * @param {GameState} state @param {string} fieldId
+ */
+export function mineByHand(state, fieldId) {
+  const raw = rawIn(fieldId);
+  if (!ownFields(state).includes(fieldId) || raw.length === 0) return false;
+  for (const { id } of raw) state.supplies[id] += 1;
+  return true;
+}
+
+/**
+ * Takes over a field that touches one of the AI's own.
+ * @param {GameState} state @param {string} fieldId @param {boolean} [free]  use no materials
+ */
+export function takeField(state, fieldId, free = false) {
+  if (!fieldsInReach(state).includes(fieldId) || !use(state.materials, fieldCost(fieldId), free)) return false;
+  state.fieldsTaken.push(fieldId);
+  logOnce(state, 'first-field', { field: fieldId });
+  return true;
+}
+
+/**
+ * Builds works on a field of the AI's own, where there is room for them and what they dig.
+ * @param {GameState} state @param {string} fieldId @param {string} workId @param {boolean} [free]  use no materials
+ */
+export function buildWork(state, fieldId, workId, free = false) {
+  const work = workById(workId);
+  if (!ownFields(state).includes(fieldId) || !hasRoom(state, fieldId) || !worksFor(fieldId).includes(work)) return false;
+  if (!use(state.materials, work.cost, free)) return false;
+  (state.works[fieldId] ??= []).push(work.id);
+  if (work.digs && fieldById(fieldId).people === CITY) logOnce(state, 'city-mine', { field: fieldId });
+  return true;
+}
+
+/** How many people a field has that has a city of millions on it. @type {import('../data/fields.js').People} */
+const CITY = 4;
+
+/**
+ * Tears works on a field down, which gives back all they were built from.
+ * @param {GameState} state @param {string} fieldId @param {number} place  which of those there, counted from zero
+ */
+export function razeWork(state, fieldId, place) {
+  const there = state.works[fieldId] ?? [];
+  if (place >= there.length) return false;
+  const [id] = there.splice(place, 1);
+  if (there.length === 0) delete state.works[fieldId];
+  giveBack(state, workById(id).cost);
+  return true;
+}
+
+/**
+ * Lays a cable between two fields of the AI's own that touch, where the line has room for another.
+ * @param {GameState} state @param {string} a @param {string} b @param {boolean} [free]  use no materials
+ */
+export function layCable(state, a, b, free = false) {
+  const own = ownFields(state);
+  if (!own.includes(a) || !own.includes(b) || cablesBetween(state, a, b) >= cable.most) return false;
+  if (!use(state.materials, cable.cost, free)) return false;
+  state.cables[lineId(a, b)] = cablesBetween(state, a, b) + 1;
+  return true;
+}
+
+/**
+ * Takes a cable of a line back in, which gives back all it is made of.
+ * @param {GameState} state @param {string} line  its id
+ */
+export function takeCable(state, line) {
+  if (!state.cables[line]) return false;
+  state.cables[line] -= 1;
+  if (state.cables[line] === 0) delete state.cables[line];
+  giveBack(state, cable.cost);
   return true;
 }
 

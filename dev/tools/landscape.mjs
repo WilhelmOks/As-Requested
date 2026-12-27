@@ -1,4 +1,4 @@
-// Draws the land of the map sketch by day and by night (see sketches/map/landscape/relief.js). Run it
+// Draws the land of the map by day and by night (see landscape/relief.js). Run it
 // again whenever the fields, the towns, the geography or the relief change:
 //
 //   node tools/landscape.mjs
@@ -11,9 +11,9 @@ import { availableParallelism } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMainThread, parentPort, Worker } from 'node:worker_threads';
-import { mountainsAt, renderPiece, shoreOf } from '../sketches/map/landscape/relief.js';
-import { EXTENT } from '../sketches/map/measure.js';
-import { towns } from '../sketches/map/towns.js';
+import { mountainsAt, renderPiece, shoreOf } from './landscape/relief.js';
+import { EXTENT } from '../js/ui/map/measure.js';
+import { towns } from '../js/ui/map/towns.js';
 
 /** How many pixels a unit of the map gets in the picture. */
 const DETAIL = 3;
@@ -72,7 +72,7 @@ async function draw() {
   })));
 
   await Promise.all(Object.entries(pictures).map(async ([look, picture]) => {
-    await pack(picture, wide, high, resolve(dirname(fileURLToPath(import.meta.url)), `../sketches/map/landscape/${look}.webp`));
+    await pack(picture, wide, high, resolve(dirname(fileURLToPath(import.meta.url)), `../pictures/map/${look}.webp`));
     const corner = [...picture.subarray(0, 3)].map(value => value.toString(16).padStart(2, '0')).join('');
     console.log(`${look}.webp, ${wide} x ${high}. The sea at its edge is #${corner}.`);
   }));
@@ -94,7 +94,7 @@ Image.frombytes('RGB', (${wide}, ${high}), sys.stdin.buffer.read()).save(sys.arg
 function checkTowns() {
   for (const { id, x, y, reach } of towns) {
     const shore = shoreOf(x - reach - 2, y - reach - 2, 2 * reach + 4, 2 * reach + 4);
-    if (shore(x, y) < reach * .4) throw new Error(`The town in field ${id} stands in water; move it in sketches/map/towns.js.`);
-    if (mountainsAt(x, y) > .9) throw new Error(`The town in field ${id} stands on a mountain; move it in sketches/map/towns.js.`);
+    if (shore(x, y) < reach * .4) throw new Error(`The town in field ${id} stands in water; move it in js/ui/map/towns.js.`);
+    if (mountainsAt(x, y) > .9) throw new Error(`The town in field ${id} stands on a mountain; move it in js/ui/map/towns.js.`);
   }
 }

@@ -1,7 +1,7 @@
 // The measure of the map, and how all of it is seen: everything is laid out in units of which a field
 // is FIELD wide, looked down on at a slant, and lit from one side.
 
-import { fields } from './fields.js';
+import { fieldById } from '../../data/fields.js';
 
 /** Width of a field on the drawing. */
 export const FIELD = 100;
@@ -23,7 +23,6 @@ export function unit(v) {
 
 /** @param {string} id */
 export function middle(id) {
-  const field = fields.get(id);
-  if (!field) throw new Error(`The map has no field ${id}.`);
-  return { x: field.x * FIELD, y: field.y * FIELD };
+  const { x, y } = fieldById(id);
+  return { x: x * FIELD, y: y * FIELD };
 }

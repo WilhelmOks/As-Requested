@@ -1,7 +1,7 @@
 # Phase 2, Schritt 3: Auslöser, Schnitt und Kreislauf
 
-**Stand:** Teil 1 ist gebaut und auf der Testversion. Teil 2 und 3 folgen erst nach deinem Urteil über
-Teil 1, ihre Zahlen sind so lange Vorschlag. Was schon entschieden ist, steht im [Konzept](phase-2.md). Die Zeiten kommen aus einer Rechnung mit einem gedachten Spieler auf der
+**Stand:** Teil 1 und 2 sind gebaut und auf der Testversion. Teil 3 folgt erst nach deinem Urteil über
+Teil 2, seine Zahlen sind so lange Vorschlag. Was schon entschieden ist, steht im [Konzept](phase-2.md). Die Zeiten kommen aus einer Rechnung mit einem gedachten Spieler auf der
 echten Karte. Er macht keine Fehler, und seine Leitungen sind nie zu dünn. Echte Spieler brauchen also
 länger.
 
@@ -133,16 +133,17 @@ Ohne diese Staffelung wäre die ganze Karte nach kurzer Zeit gekauft.
 
 | | gedachter Spieler |
 |---|---|
-| Erste Mine | 1 Minute |
-| Erstes Kraftwerk | 6 Minuten |
-| Stahlwerk und Betonwerk | 8 Minuten |
-| Pressen laufen wieder, wenn Öl zuerst kommt | 12 Minuten |
-| Pressen laufen wieder, wenn der Ausbau zuerst kommt | 30 Minuten |
-| 10 Felder | 30 Minuten |
-| 20 von 40 Feldern | rund 2½ Stunden |
+| Erste Mine | ½ Minute |
+| Erstes Kraftwerk | 2½ Minuten |
+| Stahlwerk und Betonwerk | 3½ Minuten |
+| 10 Felder | 21 Minuten |
+| 20 von 40 Feldern | knapp 3½ Stunden |
 
-- **Der Start ist fair.** Mit 1.600 Stahl aus zerlegten Maschinen ist man nur wenige Minuten schneller
-  als mit gar keinem. Es fehlt am Anfang nämlich Beton, nicht Stahl.
+Das ist mit den fertigen Regeln von Teil 2 gerechnet, also mit echten Leitungen. Wann die Pressen wieder
+laufen, rechnet Teil 3 neu.
+
+- **Der Start ist fair.** Ganz ohne Maschinen zum Zerlegen steht das erste Kraftwerk nach gut 4 Minuten
+  und Stahlwerk und Betonwerk nach 10 bis 11.
 - **Später bremsen Eisen und Kalk.** Im Westen gibt es Eisen nur in Utah. Der Weg führt deshalb nach
   Missouri und weiter nach Norden.
 - **Enten:** Vorher waren es im gerechneten Spiel 77 je Sekunde. Zwei Stunden nach dem Schnitt sind es
@@ -209,11 +210,13 @@ Wie am Anfang erklärt die KI den nächsten Schritt selbst:
 2. „Nächster Schritt: Bastelroboter zerlegen (Maschinen). Sie bestehen aus Stahl.“
 3. „Nächster Schritt: in Utah von Hand abbauen (Karte) und Beton herstellen (Materialien).“
 4. „Nächster Schritt: eine Mine in Utah bauen (Karte).“
-5. „Nächster Schritt: ein Feld mit Kohle übernehmen und ein Kraftwerk bauen (Karte).“
+5. „Nächster Schritt: Kohle abbauen, ein Feld übernehmen und dort ein Kraftwerk bauen (Karte).“ Kohle
+   gibt es in Utah selbst, in den Feldern ringsum nicht.
 6. „Nächster Schritt: Kraftwerk und Minen mit Utah verbinden (Karte).“
 7. „Nächster Schritt: Stahlwerk und Betonwerk bauen (Maschinen).“
-8. „Nächster Schritt: Öl finden. Dann laufen die Pressen wieder.“
-9. „Nächster Schritt: mehr Enten.“
+8. „Nächster Schritt: mehr Felder übernehmen und bebauen (Karte).“ Bis zu zehn Feldern, wo Teil 2 endet.
+9. Mit Teil 3: „Nächster Schritt: Öl finden. Dann laufen die Pressen wieder.“
+10. Mit Teil 3: „Nächster Schritt: mehr Enten.“
 
 ## 5. Bauen in drei Teilen
 
@@ -232,6 +235,4 @@ der Stand einmal gesichert, damit du auf der Testversion dorthin zurückkannst. 
 ein Knopf neben der Version einen fertigen Spielstand, in dem das Geld für das Grundstück in wenigen Sekunden reicht.
 
 **Vor dem Mergen in die Testerversion** muss Phase 2 mindestens so weit sein, dass niemand nach dem Kauf
-in einer Sackgasse steht. Kleine Korrekturen für die Tester lassen sich bis dahin einzeln übernehmen. Außerdem
-kommen die beiden Skizzen heraus, denn die Karte steckt dann im
-Spiel.
+in einer Sackgasse steht. Kleine Korrekturen für die Tester lassen sich bis dahin einzeln übernehmen.

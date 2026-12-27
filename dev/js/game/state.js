@@ -50,6 +50,9 @@ import { plainStyle } from './style.js';
  * @property {Record<string, number>} materials  material id → amount on hand
  * @property {Record<string, number>} madeAt  material id → the game time it was last made
  * @property {string[]} lastWorn  ids of the style options and packages the crafting robots have given a duck, the one longest ago first
+ * @property {string[]} fieldsTaken  ids of the fields the AI has taken over, besides the land it bought
+ * @property {Record<string, string[]>} works  field id → ids of the works on it, in the order they were built
+ * @property {Record<string, number>} cables  line id → how many cables lie there
  * @property {string[]} firedMessages
  * @property {string[]} cardsShown  cards that wait for something before they first show, once shown, by name
  * @property {number | null} explainedAt  how many ducks were made when the AI's plan had nothing left to explain; null before
@@ -85,6 +88,9 @@ export function createState() {
     materials: {},
     madeAt: {},
     lastWorn: [],
+    fieldsTaken: [],
+    works: {},
+    cables: {},
     firedMessages: [],
     cardsShown: [],
     explainedAt: null,

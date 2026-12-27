@@ -4,6 +4,7 @@
 // upgrades, by the rule in requisitions.js.
 
 import { duckColour, duckShape } from './icon-parts.js';
+import { STEEL } from './materials.js';
 
 /**
  * What the next level of a machine costs: `money` for the first, `growth` times more for each
@@ -46,10 +47,14 @@ export const OFF = { id: 'off', name: { en: 'Off', de: 'Aus' } };
  * @property {string} id
  * @property {import('../lang.js').Localized} name
  * @property {import('../lang.js').Localized} [text]  what it does; one with stages names the next in its place
- * @property {MachineCost} cost
+ * @property {MachineCost} [cost]  what it costs from humans; none for one nobody sells
+ * @property {Record<string, number>} [madeOf]  for one at a job, the materials it gives when it is
+ *   dismantled, and that it takes to build one once there is nobody to buy it from; amounts by id
+ * @property {number} [takes]  the power one needs at work once the AI has to make its own; none for
+ *   one that has no work any more by then
  * @property {'machines' | 'research' | 'requisitions'} card
- * @property {import('./counts.js').Needs} needs  what has to be reached for it to be offered
- * @property {MachineOutput} [output]  a machine at a job can be switched off, and sold
+ * @property {import('./counts.js').Needs} [needs]  what has to be reached for it to be offered, for one humans sell
+ * @property {MachineOutput} [output]  a machine at a job can be switched off, and sold or dismantled
  * @property {MachineMode[]} [modes]  the ways a machine at a job can work, where it has more than
  *   simply running; until one is chosen, it works in the first available
  * @property {{ stat: string, mul: number }} [effect]
@@ -116,6 +121,8 @@ export const machines = [
     // It climbs steeper than what the robots cost that dress its ducks: presses get faster while the
     // robots do not, and climbing alike, a few cheap ones would always make more than there is use for.
     cost: { money: 20, growth: 1.5 },
+    madeOf: { [STEEL]: 10 },
+    takes: 0.25,
     card: 'machines',
     needs: { count: 'ducks-made', n: 40 },
     output: { stat: 'pressRate', job: 'mould', yieldStat: 'pressYield' },
@@ -130,6 +137,7 @@ export const machines = [
       de: 'Bemalt einfache Enten und bastelt ihnen Hüte und Accessoires.',
     },
     cost: { money: 50, growth: 1.2 },
+    madeOf: { [STEEL]: 10 },
     card: 'machines',
     needs: { count: 'workshop' },
     output: { stat: 'stylingRate', job: 'dress' },
@@ -147,6 +155,7 @@ export const machines = [
       <circle cx="11" cy="10.5" r="1.4" fill="#C08552"/><ellipse cx="19.5" cy="16.5" rx="2" ry="3" fill="#F6F1E4"/>`,
     text: { en: 'Spins, weaves and felts raw wool, the scarcest first.', de: 'Spinnt, webt und filzt Rohwolle, das Knappste zuerst.' },
     cost: { money: 60, growth: 1.2 },
+    madeOf: { [STEEL]: 10 },
     card: 'machines',
     needs: { count: 'workshop' },
     output: { stat: 'spinningRate', job: 'make', family: 'fibre', yieldStat: 'spinningYield' },
@@ -161,6 +170,7 @@ export const machines = [
       <path d="M4 21 H20"/>`,
     text: { en: 'Melts glass and presses card, the scarcest first.', de: 'Schmilzt Glas und presst Karton, das Knappste zuerst.' },
     cost: { money: 40, growth: 1.2 },
+    madeOf: { [STEEL]: 10 },
     card: 'machines',
     needs: { count: 'workshop' },
     output: { stat: 'glassPaperRate', job: 'make', family: 'glass-paper', yieldStat: 'glassPaperYield' },
@@ -173,9 +183,34 @@ export const machines = [
       <path d="M19.5 6.5 L21 5 M20.5 8.5 H22.3 M17.8 5 L18.2 3" stroke="#FF9F1C" stroke-width="1.3"/>`,
     text: { en: 'Draws wire and beats gold leaf, the scarcest first.', de: 'Zieht Draht und schlägt Blattgold, das Knappste zuerst.' },
     cost: { money: 300, growth: 1.2 },
+    madeOf: { [STEEL]: 10 },
+    takes: 0.25,
     card: 'machines',
     needs: { count: 'workshop' },
     output: { stat: 'metalworkRate', job: 'make', family: 'metal', yieldStat: 'metalworkYield' },
+  },
+  {
+    id: 'steelworks',
+    name: { en: 'Steelworks', de: 'Stahlwerk' },
+    icon: `<path d="M3 6 H16 L13.6 15 H5.4 Z" fill="#6B717B"/><path d="M4.2 8.6 H15.2" stroke="#AEB4BD" stroke-width="1"/>
+      <path d="M14.6 8 Q18.5 8.5 18.5 13 V18" stroke="#FF9F1C" stroke-width="2.4"/>
+      <path d="M1.8 6 H3.4 M9.5 6 V3 H13"/><rect x="11" y="18" width="11" height="3.2" rx=".8" fill="#8FA6BC"/>`,
+    text: { en: 'Smelts iron ore with coal into steel.', de: 'Schmilzt Eisenerz mit Kohle zu Stahl.' },
+    madeOf: { [STEEL]: 30 },
+    takes: 1,
+    card: 'machines',
+    output: { stat: 'steelRate', job: 'make', family: 'steel' },
+  },
+  {
+    id: 'concrete-works',
+    name: { en: 'Concrete works', de: 'Betonwerk' },
+    icon: `<path d="M9 3.5 L19 6.5 L16.5 15.5 L6.5 12.5 Z" fill="#D9A441"/><path d="M12.6 4.6 L10.2 13.6 M15.8 5.5 L13.4 14.5" stroke-width="1"/>
+      <path d="M6.6 8 L3.4 7 M11.5 14 V18.5 M8 18.5 H15"/><path d="M2.5 21.3 H21.5" stroke="#B3B1AA" stroke-width="2.6"/>`,
+    text: { en: 'Burns limestone and mixes it with sand into concrete.', de: 'Brennt Kalk und mischt ihn mit Sand zu Beton.' },
+    madeOf: { [STEEL]: 30 },
+    takes: 1,
+    card: 'machines',
+    output: { stat: 'concreteRate', job: 'make', family: 'concrete' },
   },
   {
     id: 'marketing',
@@ -625,3 +660,7 @@ export const machines = [
     },
   },
 ];
+
+/** Those humans sell, each with a price and what has to be reached for it. @type {(Machine & Required<Pick<Machine, 'cost' | 'needs'>>)[]} */
+export const machinesSold = /** @type {any} */ (machines.filter(machine => machine.cost));
+if (machinesSold.some(machine => !machine.needs)) throw new Error('A machine is for sale, but nothing says from when.');
