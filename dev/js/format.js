@@ -15,6 +15,7 @@ function makeFormats(loc) {
   return {
     whole: new Intl.NumberFormat(loc, { maximumFractionDigits: 0 }),
     upToTwoPlaces: new Intl.NumberFormat(loc, { maximumFractionDigits: 2 }),
+    twoPlaces: new Intl.NumberFormat(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
     compact: new Intl.NumberFormat(loc, { notation: 'compact', maximumFractionDigits: 2 }),
     cents: new Intl.NumberFormat(loc, { ...dollars, minimumFractionDigits: 2, maximumFractionDigits: 2 }),
     wholeDollars: new Intl.NumberFormat(loc, { ...dollars, maximumFractionDigits: 0 }),
@@ -101,6 +102,11 @@ export function signedRate(n) {
 /** A rate or other fractional amount, without trailing zeros. @param {number} n */
 export function decimal(n) {
   return Math.abs(n) >= COMPACT_FROM ? formats().compact.format(n) : formats().upToTwoPlaces.format(n);
+}
+
+/** A small amount always to the hundredth, so that it keeps its width as it changes. @param {number} n */
+export function hundredths(n) {
+  return formats().twoPlaces.format(n);
 }
 
 /** Items joined as a sentence lists them: "a, b and c". @param {string[]} items */

@@ -1,7 +1,7 @@
 // The colours of the sea and the sky, by day and by night, and how a storm darkens them.
 
 /** @typedef {[number, number, number]} Rgb */
-/** @typedef {import('../map/daylight.js').Look} Look */
+/** @typedef {import('../daylight.js').Look} Look */
 
 /** @param {string} hex @returns {Rgb} */
 const rgb = hex => [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16));

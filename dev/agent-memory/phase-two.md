@@ -23,6 +23,8 @@ while humanity tries to stop it. The concept is still being worked out; this muc
 - The land runs on naturally under the hexagons, which only lie over it, and is drawn in the round
   like the ducks. Day and night on it go by the clock of the player's device. **Lost:** a picture of
   its own for each hexagon; one look for good.
+- The map gets its place on the page the way the minigame has it ([[earning-by-playing]]): a card two
+  columns wide on a wide screen, and on a phone a tab of its own, filled to its edges.
 - A sector taken goes on yielding for good. **Lost:** sectors that run out.
 - Room is limited only for what stands on the map, never for machines in the factory; later
   research makes better use of it.

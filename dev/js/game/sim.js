@@ -18,6 +18,7 @@ import { dressDuck, produceDuck } from './produce.js';
 import { takeFromShelf } from './shelf.js';
 import { addLog, logOnce } from './log.js';
 import { book } from './ledger.js';
+import { fade, paidOnTop } from './waves/surcharge.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
 
@@ -96,6 +97,7 @@ export function tick(state, dt) {
   // Buyers take what stood on the shelf as the step began, so a duck the machines put there
   // stays at least until the shelf has been shown with it.
   const { sold, revenue } = serveBuyers(state, dt);
+  fade(state, dt);
   const runs = runMachines(state, dt);
   // The team answers what the log has just noticed, so its lines come after.
   const logged = [...checkMessages(state), ...helpWhenStuck(state), ...openShop(state), ...reportEnd(state)];
@@ -257,7 +259,10 @@ function serveBuyers(state, dt) {
   if (styled) book(state, 'sale', 'styled', styledRevenue);
   if (plain) book(state, 'sale', 'plain', plainRevenue);
 
-  const revenue = styledRevenue + plainRevenue;
+  const onTop = paidOnTop(state, styledRevenue + plainRevenue);
+  if (onTop) book(state, 'sale', 'waves', onTop);
+
+  const revenue = styledRevenue + plainRevenue + onTop;
   const sold = styled + plain;
   state.ducksSold += sold;
   state.funds += revenue;

@@ -1,25 +1,26 @@
-// How the duck rides the sea, and what buyers pay for it. Nothing here draws or asks for the time.
+// How the duck of the wave test rides the sea, and what each flight is worth. What buyers make of it is
+// in surcharge.js; nothing here draws or asks for the time.
 
-import { GOLDEN, bubbleOver } from './bubbles.js';
+import { tuning } from '../../data/tuning.js';
+import { GOLDEN } from '../../data/waves.js';
+import { bubbleOver } from './bubbles.js';
 import { Sea } from './sea.js';
 
-/** @typedef {import('../map/chance.js').Chance} Chance */
+/** @typedef {import('../chance.js').Chance} Chance */
 /** @typedef {import('./bubbles.js').Bubble} Bubble */
-/** @typedef {'perfect' | 'clean' | 'rough' | 'flop' | 'bubble' | 'weather'} Kind */
-/**
- * @typedef {object} Event  something that happened, and where
- * @property {Kind} kind
- * @property {number} x @property {number} y
- * @property {number} [force]  how hard the duck hit the water
- * @property {number} [more]  what it added to what buyers pay, or a bubble to the bonus
- * @property {string} [name]  of what was in a bubble, or of the weather
- */
+/** @typedef {import('./surcharge.js').Landing} Landing */
+/** @typedef {import('../../lang.js').Localized} Localized */
+/** @typedef {{ x: number, y: number }} Place */
+/** @typedef {Place & { kind: Landing, bonus: number, force: number }} Landed  the duck came down: with what bonus, and how hard it hit the water */
+/** @typedef {Place & { kind: 'bubble', name: Localized, bonus: number }} Burst  a bubble burst: what was in it, and what that adds to the bonus */
+/** @typedef {Place & { kind: 'weather', name: Localized }} Changed  the waves are of another kind from here on */
+/** @typedef {Landed | Burst | Changed} RideEvent */
 
 /** One step of the reckoning, in seconds. */
 export const STEP = 1 / 120;
 
 /** How strongly the duck is pulled down by itself, and while the player holds. */
-const LIGHT = 9, HEAVY = 34;
+export const LIGHT = 9, HEAVY = 34;
 /** What the air and the water take off its speed each second, as a share of it; both grow with the speed itself. */
 const AIR = .0012, WATER = .0032;
 /** The current that carries a duck nobody steers, and how fast it brings it up to that. */
@@ -33,15 +34,6 @@ const FLIGHT = .35;
 const PERFECT = .16, CLEAN = .34, FLOP = .62;
 /** How hard it has to hit the water for that; a little hop hurts no one. */
 const HARD = 12;
-/** What a clean landing after a second in the air adds to what buyers pay, and how much faster than the flight that grows: one long flight pays more than two short ones. */
-const PAYS = .12, BOLD = 2;
-/** How much more a perfect one adds, and what is left after a fault: of the bonus, and after a belly flop also of what they already paid on top. */
-const PERFECT_PAYS = 2, LEFT = .5;
-/** The most that buyers pay, as a multiple of the usual price. */
-export const MOST = 10;
-/** How long it takes until half of what they pay on top is gone again, in seconds. */
-const FADES = 11;
-
 /** How near the duck has to come to a bubble to burst it. */
 const TOUCH = 2.8;
 
@@ -63,11 +55,6 @@ export class Ride {
     this.flying = 0;
     /** What the bubbles of this flight added to its bonus. */
     this.found = 0;
-    /** What buyers pay, as a multiple of the usual price. */
-    this.price = 1;
-    this.time = 0;
-    /** What the ride has brought on top so far, in seconds of the usual takings. */
-    this.earned = 0;
     this.sea.reach(this.x, this.x);
     this.y = this.sea.height(this.x);
     this.was = { x: this.x, y: this.y };
@@ -78,9 +65,10 @@ export class Ride {
     return Math.hypot(this.vx, this.vy);
   }
 
-  /** The bonus so far, which a clean landing would add to the price. */
+  /** The bonus of the flight so far, which a clean landing would add to the price. */
   get bonus() {
-    return this.found + (this.flying > FLIGHT ? PAYS * this.flying ** BOLD : 0);
+    const { flightPays, flightGrows } = tuning.waves;
+    return this.found + (this.flying > FLIGHT ? flightPays * this.flying ** flightGrows : 0);
   }
 
   /**
@@ -93,9 +81,9 @@ export class Ride {
     return { x: was.x + (this.x - was.x) * share, y: was.y + (this.y - was.y) * share, vx: this.vx, vy: this.vy, speed: this.speed };
   }
 
-  /** @param {boolean} held  whether the player makes the duck heavy @returns {Event[]} what happened meanwhile */
+  /** @param {boolean} held  whether the player makes the duck heavy @returns {RideEvent[]} what happened meanwhile */
   step(held) {
-    /** @type {Event[]} */
+    /** @type {RideEvent[]} */
     const events = [];
     this.sea.reach(this.x, this.x);
     this.was = { x: this.x, y: this.y };
@@ -108,9 +96,6 @@ export class Ride {
     if (this.y <= water) events.push(...this.meet(water));
     else this.flying += STEP;
 
-    this.price = 1 + (this.price - 1) * .5 ** (STEP / FADES);
-    this.earned += (this.price - 1) * STEP;
-    this.time += STEP;
     this.burst(events);
     const weather = this.sea.weatherAt(this.x);
     if (weather !== this.weather) events.push({ kind: 'weather', name: weather.name, x: this.x, y: this.y });
@@ -118,7 +103,7 @@ export class Ride {
     return events;
   }
 
-  /** The duck meets the water: what speed goes into it is lost, and the rest carries on along it. @param {number} water */
+  /** The duck meets the water: what speed goes into it is lost, and the rest carries on along it. @param {number} water @returns {Landed[]} */
   meet(water) {
     const slope = this.sea.slope(this.x), long = Math.hypot(1, slope);
     const along = (this.vx + this.vy * slope) / long, into = Math.max(0, (this.vx * slope - this.vy) / long);
@@ -127,37 +112,23 @@ export class Ride {
     if (kept < DRIFT) kept = Math.min(DRIFT, Math.max(DRIFT / 2, kept) + CURRENT * STEP);
     this.vx = kept / long; this.vy = kept * slope / long;
     this.y = water; this.flying = 0; this.found = 0;
-    return bonus > 0 ? this.judge(lost, bonus, into) : [];
+    return bonus > 0 ? [{ kind: judged(lost, into), bonus, force: into, x: this.x, y: this.y }] : [];
   }
 
-  /** @param {number} lost  share of the speed the water took @param {number} bonus @param {number} force @returns {Event[]} */
-  judge(lost, bonus, force) {
-    const at = { x: this.x, y: this.y, force };
-    if (lost >= FLOP && force >= HARD) {
-      this.price = 1 + (this.price - 1) * LEFT;
-      this.raise(bonus * LEFT);
-      return [{ kind: 'flop', ...at }];
-    }
-    if (lost >= CLEAN) return [{ kind: 'rough', more: this.raise(bonus * LEFT), ...at }];
-    const perfect = lost < PERFECT;
-    return [{ kind: perfect ? 'perfect' : 'clean', more: this.raise(bonus * (perfect ? PERFECT_PAYS : 1)), ...at }];
-  }
-
-  /** @param {number} by @returns {number} what it came to */
-  raise(by) {
-    const was = this.price;
-    this.price = Math.min(MOST, was + by);
-    return this.price - was;
-  }
-
-  /** @param {Event[]} events */
+  /** @param {RideEvent[]} events */
   burst(events) {
     this.bubbles = this.bubbles.filter(({ x, y, golden, prize }) => {
       if (Math.hypot(x - this.x, y - this.y - 1) > TOUCH) return x > this.x - 40;
-      const more = prize.bonus * (golden ? GOLDEN : 1);
-      this.found += more;
-      events.push({ kind: 'bubble', name: prize.name, more, x, y });
+      const bonus = prize.bonus * (golden ? GOLDEN : 1);
+      this.found += bonus;
+      events.push({ kind: 'bubble', name: prize.name, bonus, x, y });
       return false;
     });
   }
+}
+
+/** @param {number} lost  share of its speed the water took @param {number} force @returns {Landing} */
+function judged(lost, force) {
+  if (lost >= FLOP && force >= HARD) return 'flop';
+  return lost >= CLEAN ? 'rough' : lost >= PERFECT ? 'clean' : 'perfect';
 }

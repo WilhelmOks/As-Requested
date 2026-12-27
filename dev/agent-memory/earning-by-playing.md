@@ -18,9 +18,8 @@ Being active has to earn more than waiting, through a graphical minigame. What t
 - Rewards are relative to what the game earns, never fixed sums: those are too much early on and too
   little later.
 
-The user's own idea, to be judged by playing it: a duck rides waves of water, pressing makes it
-heavy, good timing gives it speed, and that multiplies what buyers pay. **Lost:** steering a duck
-race, infecting a crowd with a trend, blowing up a price bubble; do not propose them again.
+Decided on is the user's own idea, a duck riding waves. **Lost:** steering a duck race, infecting a
+crowd with a trend, blowing up a price bubble; do not propose them again.
 
 More buyers alone are no reward: later in the game the ducks worth having are sold as they are made.
 It belongs to the phase that still has money: [[phase-two]].

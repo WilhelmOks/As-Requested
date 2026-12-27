@@ -1,11 +1,11 @@
 // The towns: where they stand, and their houses and towers, seen at the same slant and in the same light
 // as the land they stand on (see landscape/relief.js). The colours are the page's (see tiles.css).
 
-import { chanceOf } from './chance.js';
+import { chanceOf } from '../../js/game/chance.js';
 import { fields } from './fields.js';
 import { LIGHT, middle, RISE } from './measure.js';
 
-/** @typedef {import('./chance.js').Chance} Chance */
+/** @typedef {import('../../js/game/chance.js').Chance} Chance */
 
 /** How a town is built, by how many live there: how far it reaches to either side, how high its towers are, and how many of its houses are towers. @type {Record<import('./fields.js').People, { reach: number, tall: number, towers: number }>} */
 const builds = {
