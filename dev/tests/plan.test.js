@@ -6,7 +6,7 @@ import { advance } from '../js/game/sim.js';
 import { buyMachine, buyMaterial, buySupply, pickStyle, researchPattern, shipDuck } from '../js/game/actions.js';
 import { shipBlocker, shopOpen, visibleMachines } from '../js/game/derived.js';
 import { nextStep } from '../js/game/plan.js';
-import { plan } from '../js/data/plan.js';
+import { independence, opening } from '../js/data/plan.js';
 import { machines } from '../js/data/machines.js';
 import { styleKinds } from '../js/data/styles.js';
 import { VINYL } from '../js/data/supplies.js';
@@ -51,7 +51,7 @@ test('a player who only does what the plan says gets from the first duck to a st
     follow[id].do(state);
     advance(state, 0.5);
   }
-  assert.deepEqual(steps, plan.slice(0, -1).map(step => step.id), `by ${Math.round(state.time)} seconds`);
+  assert.deepEqual(steps, opening.slice(0, -1).map(step => step.id), `by ${Math.round(state.time)} seconds`);
   assert.ok(state.styledMade > 0, `stuck at "${steps.at(-1)}"`);
 });
 
@@ -110,7 +110,7 @@ test('every step reads as a whole sentence in every language, with its price and
   try {
     for (const { id } of languages) {
       setLanguage(id);
-      for (const step of plan) {
+      for (const step of [...opening, ...independence]) {
         const line = tr(step.text, createState());
         assert.match(line, /\.$/, `${step.id} in ${id}`);
         assert.doesNotMatch(line, /undefined|NaN|\[object|=>/, `${step.id} in ${id}`);

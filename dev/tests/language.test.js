@@ -11,6 +11,8 @@ import { messages } from '../js/data/messages.js';
 import { news } from '../js/data/news.js';
 import { tuning } from '../js/data/tuning.js';
 import { text } from '../js/data/text.js';
+import { home } from '../js/data/fields.js';
+import { materials } from '../js/data/materials.js';
 import { counts } from '../js/data/counts.js';
 import { pickLanguage, setLanguage, tr } from '../js/lang.js';
 import { change, count, fullCount, money, priceTag, roughMoney, signedRate, wholeMoney } from '../js/format.js';
@@ -30,7 +32,7 @@ function localizedIn(value, path, found = []) {
   return found;
 }
 
-const catalogs = { styleKinds, packageSets, machines, requisitions, supplies, messages, news, tuning, text, counts };
+const catalogs = { styleKinds, packageSets, machines, requisitions, supplies, messages, news, tuning, text, counts, materials, home };
 const everyText = Object.entries(catalogs).flatMap(([name, catalog]) => localizedIn(catalog, name));
 
 /**

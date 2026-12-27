@@ -48,8 +48,8 @@ function workshopWith(patterns) {
   return state;
 }
 
-test('every material belongs to a family that exactly one machine makes', () => {
-  for (const material of materials) {
+test('every material a duck is dressed or packed in belongs to a family that exactly one machine makes', () => {
+  for (const material of materials.filter(m => m.price !== undefined)) {
     assert.equal(makers.filter(m => m.output?.job === 'make' && m.output.family === material.family).length, 1,
       `${material.id} (${material.family})`);
   }

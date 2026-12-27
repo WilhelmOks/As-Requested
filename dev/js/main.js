@@ -5,7 +5,7 @@ import { text } from './data/text.js';
 import { createState } from './game/state.js';
 import { advance } from './game/sim.js';
 import { hasBegun } from './game/derived.js';
-import { clearSave, loadGame, saveGame, UNREADABLE_KEY } from './game/save.js';
+import { bringBackBeforeLand, clearSave, hasBeforeLand, keepBeforeLand, loadGame, saveGame, UNREADABLE_KEY } from './game/save.js';
 import { addLog, noticeHour } from './game/log.js';
 import { logTimeAway, timeOwed, wentAway } from './game/away.js';
 import { pickLanguage, setLanguage, tr } from './lang.js';
@@ -172,6 +172,7 @@ function save() {
 function openView() {
   const hooks = {
     reset, chooseLanguage, chooseDevMode, chooseFolding, chooseToasts, chooseToastStay, chooseOffline, stopCatchingUp, newsRead,
+    landIsBought, canGoBack: () => storage !== null && hasBeforeLand(storage), goBack,
   };
   const opened = createView(state, hooks, folding, toastChoice, toastStay, runsOffline);
   if (!storage) opened.saved(tr(text.storageRefused));
@@ -248,12 +249,34 @@ function useLanguage(id) {
 }
 
 function reset() {
-  // Nothing may write the old game back on the way out.
+  leaveGame();
+  if (storage) clearSave(storage);
+  location.reload();
+}
+
+/** Stops the game for the page to be loaded with another: nothing may write this one back on the way out. */
+function leaveGame() {
   window.clearInterval(timer);
   document.removeEventListener('visibilitychange', saveWhenHidden);
   document.removeEventListener('visibilitychange', noteAway);
   window.removeEventListener('pagehide', save);
-  if (storage) clearSave(storage);
+}
+
+/** Called right before the land is bought in developer mode, for which the game is kept as it still stands. */
+function landIsBought() {
+  if (!storage) return;
+  try {
+    keepBeforeLand(state, storage);
+  } catch (error) {
+    view.saved(error instanceof Error ? error.message : String(error));
+  }
+}
+
+/** Goes back to the game from before the land was bought. */
+function goBack() {
+  if (!storage) throw new Error('Without storage no game was kept to go back to.');
+  leaveGame();
+  bringBackBeforeLand(storage);
   location.reload();
 }
 

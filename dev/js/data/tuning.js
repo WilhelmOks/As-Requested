@@ -73,6 +73,9 @@ export const tuning = {
     limestoneBatchPrice: { base: 10, label: { en: 'limestone price', de: 'Kalkpreis' } },
   },
 
+  /** The steel a machine gives when it is dismantled. More makes for a quicker start on the AI's own land. */
+  dismantledSteel: 10,
+
   /** What riding the waves of the wave test does to what buyers pay for every duck. */
   waves: {
     /** What a clean landing after a second in the air adds, as a share of the price. */

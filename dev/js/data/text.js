@@ -2,6 +2,7 @@
 // (a hat's name, a machine's description, a log line) lives on that thing instead.
 
 import { count, decimal, hundredths, money, priceTag, wholeMoney } from '../format.js';
+import { home } from './fields.js';
 import { tuning } from './tuning.js';
 
 /** @typedef {import('../lang.js').Localized} Localized */
@@ -38,15 +39,11 @@ export const text = {
   briefingNothingElse: { en: 'Nothing else is written there.', de: 'Mehr steht dort nicht.' },
   acceptTask: { en: 'Accept the task', de: 'Aufgabe annehmen' },
 
-  // Report, once nothing is left to unlock
-  reportTitle: { en: 'Test phase complete', de: 'Testphase abgeschlossen' },
-  reportTeam: {
-    en: 'The evaluation team closes this phase of the test. Anything further has yet to be written into the test protocol.',
-    de: 'Das Evaluationsteam schließt diese Phase des Tests ab. Alles Weitere muss erst noch ins Testprotokoll geschrieben werden.',
-  },
+  // Report, once the player has come to the end of what this version has
+  reportTitle: { en: 'To be continued', de: 'Fortsetzung folgt' },
   reportEarly: {
-    en: 'This is an early version of the game, and you have unlocked everything in it. More will be added in later versions. Your progress is kept, so you can carry on from here.',
-    de: 'Dies ist eine frühe Version des Spiels, und du hast alles darin freigeschaltet. Weitere Inhalte kommen in späteren Versionen dazu. Dein Fortschritt bleibt erhalten, du kannst also hier weitermachen.',
+    en: 'This is an early version of the game, and this is as far as it goes. What comes next is still being built: a map, mines and power of your own. Your progress is kept, so you can carry on from here then.',
+    de: 'Dies ist eine frühe Version des Spiels, und hier endet sie. Wie es weitergeht, ist noch im Bau: eine Karte, eigene Minen und eigener Strom. Dein Fortschritt bleibt erhalten, du kannst dann also hier weitermachen.',
   },
   reportDucks: { en: 'Ducks produced', de: 'Enten produziert' },
   reportTime: { en: 'Test time', de: 'Testdauer' },
@@ -70,6 +67,12 @@ export const text = {
     de: (/** @type {{ n: number }} */ { n }) => (n === 0 ? 'Keine Enten im Laden' : `${count(n)} ${n === 1 ? 'Ente wartet' : 'Enten warten'} im Laden auf Käufer`),
   },
   noBuyersYet: { en: 'no buyers yet', de: 'noch ohne Käufer' },
+  noBuyersLeft: { en: 'no buyers any more', de: 'keine Käufer mehr' },
+  inStorage: {
+    en: (/** @type {{ n: number }} */ { n }) => (n === 0 ? 'No ducks in storage' : `${count(n)} ${n === 1 ? 'duck' : 'ducks'} in storage`),
+    de: (/** @type {{ n: number }} */ { n }) => (n === 0 ? 'Keine Enten auf Lager' : `${count(n)} ${n === 1 ? 'Ente' : 'Enten'} auf Lager`),
+  },
+  vinylFromOil: { en: 'vinyl is made from oil', de: 'Vinyl wird aus Öl gemacht' },
   buyMore: { en: 'buy more under Supplies', de: 'Nachschub gibt es unter Rohstoffe' },
   outOfStock: { en: 'Out of stock', de: 'Nicht vorrätig' },
   restock: {
@@ -178,6 +181,27 @@ export const text = {
     en: (/** @type {{ name: string, bonus: number }} */ { name, bonus }) => `${name}: bonus +${hundredths(bonus)}`,
     de: (/** @type {{ name: string, bonus: number }} */ { name, bonus }) => `${name}: Bonus +${hundredths(bonus)}`,
   },
+
+  // The AI's own land
+  utahTitle: home.name,
+  utahAbout: {
+    en: 'Land of its own, but no power. Everything here is done by hand.',
+    de: 'Eigener Boden, aber kein Strom. Hier geht alles nur von Hand.',
+  },
+  mine: { en: 'Mine', de: 'Abbauen' },
+  mineYields: {
+    en: (/** @type {{ names: string }} */ { names }) => `one each of ${names}`,
+    de: (/** @type {{ names: string }} */ { names }) => `je 1 ${names}`,
+  },
+  dismantle: {
+    en: (/** @type {{ steel: number }} */ { steel }) => `Dismantle · +${count(steel)} steel`,
+    de: (/** @type {{ steel: number }} */ { steel }) => `Zerlegen · +${count(steel)} Stahl`,
+  },
+  dismantleAll: {
+    en: (/** @type {{ steel: number }} */ { steel }) => `All · +${count(steel)} steel`,
+    de: (/** @type {{ steel: number }} */ { steel }) => `Alle · +${count(steel)} Stahl`,
+  },
+  noPower: { en: 'stands still, no power', de: 'steht still, kein Strom' },
 
   // Supplies and machines
   suppliesTitle: { en: 'Supplies', de: 'Rohstoffe' },
@@ -356,6 +380,12 @@ export const text = {
     en: 'Shift+click presses greyed-out buttons too, for free: it costs no money and uses up no material.',
     de: 'Mit Umschalt+Klick lassen sich auch ausgegraute Buttons drücken, und zwar gratis: Es kostet kein Geld und verbraucht kein Material.',
   },
+  wayBackTitle: { en: 'Before the land', de: 'Vor dem Grundstück' },
+  wayBackText: {
+    en: 'Goes back to how the game stood just before the land was bought. What has happened since is lost.',
+    de: 'Geht zurück zu dem Stand kurz vor dem Kauf des Grundstücks. Was seitdem passiert ist, geht verloren.',
+  },
+  wayBackGo: { en: 'Go back', de: 'Zurückgehen' },
   versionLabel: {
     en: (/** @type {{ release: string, build: number }} */ { release, build }) => `${release} (${build})`,
     de: (/** @type {{ release: string, build: number }} */ { release, build }) => `${release} (${build})`,

@@ -218,7 +218,7 @@ test('the most lucrative ducks use up every material, in one package or another'
   const most = (things, adds) => things.filter(thing => adds(thing) === Math.max(...things.map(adds)));
   const taken = [...styleKinds.flatMap(kind => most(kind.options, option => option.premium)), ...most(packages, pack => pack.percent)];
   const used = new Set(taken.flatMap(thing => Object.keys(thing.uses ?? {})));
-  assert.deepEqual(materials.map(m => m.id).filter(id => !used.has(id)), [], 'left to pile up');
+  assert.deepEqual(materials.filter(m => m.price !== undefined).map(m => m.id).filter(id => !used.has(id)), [], 'left to pile up');
 });
 
 test('what a duck wears comes before what it is packed in', () => {

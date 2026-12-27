@@ -24,6 +24,10 @@ import { tuning } from '../js/data/tuning.js';
 import { pageMarkup } from '../js/ui/page.js';
 import { shelvedDucks } from './shelved.js';
 
+/** What can be bought: some raw supplies are only ever mined, and some materials only ever made by the AI for itself. */
+const suppliesSold = supplies.filter(supply => supply.priceStat !== undefined);
+const materialsSold = materials.filter(material => material.price !== undefined);
+
 /** A fresh test with the shop already open, for what happens once ducks sell. */
 function withShop() {
   const state = createState();
@@ -336,7 +340,7 @@ test('the bench duck lacks everything it cannot have, and nothing that the stand
   state.materials = {};
   for (const supply of supplies) state.supplies[supply.id] = 0;
   state.funds = 1e6;
-  state.requisitions.push('workshop', ...requisitions.filter(r => supplies.some(s => s.orderFlag === r.flag)).map(r => r.id));
+  state.requisitions.push('workshop', ...requisitions.filter(r => suppliesSold.some(s => s.orderFlag === r.flag)).map(r => r.id));
   assert.deepEqual(benchLacks(state), new Set(), 'with the standing orders to bring it all');
 });
 
@@ -353,7 +357,7 @@ test('a material there is enough of for one thing the bench duck wears, but not 
 });
 
 test('a material is bought a batch at a time, for what the batch costs', () => {
-  for (const material of materials) {
+  for (const material of materialsSold) {
     const state = createState();
     state.funds = materialBatchPrice(material);
     assert.ok(buyMaterial(state, material.id), material.id);
@@ -382,7 +386,7 @@ test('every recipe names materials and supplies that exist, in whole numbers', (
 });
 
 test('every material is used by something, and every raw supply goes into a duck, a paint or a material', () => {
-  for (const material of materials) {
+  for (const material of materials.filter(m => !m.builds)) {
     assert.ok(items.some(option => Object.hasOwn(option.uses, material.id)), `${material.id} is used by nothing`);
   }
   const recipes = [...materials.map(material => material.made.uses), ...worn.map(option => option.paint ?? {})];
@@ -394,7 +398,7 @@ test('every material is used by something, and every raw supply goes into a duck
 test('whatever belongs to a family of materials is listed in the order of the machines that make them', () => {
   const makers = machines.filter(machine => machine.output?.job === 'make');
   const places = {
-    materials: materials.map(material => makers.findIndex(maker => maker.output.family === material.family)),
+    materials: materialsSold.map(material => makers.findIndex(maker => maker.output.family === material.family)),
     'sets of packages': packageSets.map(set => makers.findIndex(maker => (
       set.packages.every(pack => Object.keys(pack.uses).every(id => materialById(id).family === maker.output.family))))),
     ...Object.fromEntries(['research', 'requisitions'].map(card => [`improvements under ${card}`, machines.filter(machine => machine.card === card)
@@ -404,6 +408,7 @@ test('whatever belongs to a family of materials is listed in the order of the ma
     assert.ok(order.length > 1 && !order.includes(-1), `${what}: ${order}`);
     assert.deepEqual(order, [...order].sort((a, b) => a - b), what);
   }
+  assert.deepEqual(materials.slice(0, materialsSold.length), materialsSold, 'what no machine makes stands among what one does');
   const taken = materials.flatMap(material => Object.keys(material.made.uses));
   assert.deepEqual(supplies.map(supply => supply.id), [VINYL, ...new Set(taken)], 'the raw supplies do not follow the materials they go into');
 });
@@ -516,7 +521,7 @@ test('no hat or accessory takes more than three different materials', () => {
 
 test('the workshop makes materials from raw supplies, for less than buying them', () => {
   const state = createState();
-  for (const material of materials) {
+  for (const material of materialsSold) {
     assert.ok(makeCost(state, material) < material.price, `${material.id} costs ${makeCost(state, material)} made, ${material.price} bought`);
   }
 
@@ -585,7 +590,7 @@ test('price psychology is on offer only once refinement is finished, and raises 
 
 test('every price the player pays is whole dollars', () => {
   const whole = (/** @type {number} */ price, /** @type {string} */ what) => assert.ok(Number.isInteger(price), `${what} costs ${price}`);
-  for (const material of materials) whole(materialBatchPrice(material), material.id);
+  for (const material of materialsSold) whole(materialBatchPrice(material), material.id);
   for (const { costs } of [patternResearch, packageResearch]) for (const cost of costs) whole(cost, 'a find');
   for (const requisition of requisitions) {
     for (const cost of requisition.stages ? requisition.stages.map(stage => stage.cost) : [requisition.cost]) whole(cost, requisition.id);
@@ -601,7 +606,7 @@ test('every price the player pays is whole dollars', () => {
   for (const mix of mixes) {
     const state = createState();
     state.requisitions = mix;
-    for (const supply of supplies) whole(batchPrice(state, supply), `${supply.id} with ${mix.join(', ') || 'no upgrades'}`);
+    for (const supply of suppliesSold) whole(batchPrice(state, supply), `${supply.id} with ${mix.join(', ') || 'no upgrades'}`);
   }
   const state = createState();
   for (const machine of machines) {
@@ -695,7 +700,7 @@ test('shipping by hand reorders what its paint is mixed from, and makes the mate
 });
 
 test('shipping by hand buys nothing unless there is the money for all it lacks, the vinyl included', () => {
-  const orders = requisitions.filter(r => supplies.some(s => s.orderFlag === r.flag));
+  const orders = requisitions.filter(r => suppliesSold.some(s => s.orderFlag === r.flag));
   const state = createState();
   state.requisitions.push(...orders.map(order => order.id));
   state.patterns.push(painted.id);

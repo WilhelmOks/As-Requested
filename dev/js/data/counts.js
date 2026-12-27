@@ -26,7 +26,12 @@ import { VINYL } from './supplies.js';
  * @property {(state: GameState) => boolean} [known]  whether the player has met it, for one they know of
  *   without having any
  * @property {boolean} [isMoney]
+ * @property {boolean} [untold]  whether the player is not told that something waits for it, as what it
+ *   unlocks is to come unannounced
  */
+
+/** What raises the worth of all styles and of all packages, each on offer only once all of those are found. */
+const VALUE_UPGRADES = ['collector-value', 'unboxing'];
 
 /** @type {Count[]} */
 export const counts = [
@@ -48,6 +53,11 @@ export const counts = [
     id: 'workshop-machines', name: { en: 'Workshop machines', de: 'Werkstattmaschinen' }, resource: 'machines',
     of: s => machines.filter(({ output }) => output?.job === 'make' || output?.job === 'dress')
       .reduce((sum, { id }) => sum + (s.owned[id] ?? 0), 0),
+  },
+  {
+    // With both, the player has seen everything ducks can be sold with.
+    id: 'value-upgrades', name: { en: 'Value upgrades', de: 'Wertsteigerungen' }, all: VALUE_UPGRADES.length, untold: true,
+    of: s => VALUE_UPGRADES.filter(id => s.requisitions.includes(id)).length,
   },
   ...requisitions.map(req => (
     { id: req.id, name: req.name, of: (/** @type {GameState} */ s) => stagesBought(s, req), all: req.stages?.length ?? 1, resource: 'requisitions' })),

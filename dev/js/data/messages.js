@@ -6,13 +6,15 @@
 
 import { tuning } from './tuning.js';
 import { machines } from './machines.js';
+import { CONCRETE } from './materials.js';
 import { packageSets } from './packages.js';
-import { requisitions, soldFor, stagesBought } from './requisitions.js';
+import { LAND, requisitionById, requisitions, soldFor, stagesBought } from './requisitions.js';
 import { styleKinds } from './styles.js';
 import { VINYL } from './supplies.js';
 import { text } from './text.js';
 import { clock, count, fullCount, wholeMoney } from '../format.js';
-import { isRunning, unfoundPatterns, unsoldDucks } from '../game/derived.js';
+import { isIndependent, isRunning, level, shopOpen, unfoundPatterns, unsoldDucks } from '../game/derived.js';
+import { reached } from '../game/unlocks.js';
 import { tr } from '../lang.js';
 
 /**
@@ -23,6 +25,10 @@ import { tr } from '../lang.js';
  * @property {import('../lang.js').Localized} text
  * @property {boolean} [answersPlayer]  written because the player bought something; a line that
  *   comes on its own, as reaching a number of ducks does, is also shown as a toast
+ * @property {boolean} [neverMissed]  written into a game whose moment for it was before there was the
+ *   line, as it tells what there is to do now
+ * @property {boolean} [endsForNow]  the last there is to come to in this version of the game, which the
+ *   player is told along with it
  */
 
 /**
@@ -86,6 +92,9 @@ function stageAgainLine({ machine }) {
   return tr(line);
 }
 
+/** How many ducks wait for a buyer; none do where there is no shop. @param {import('../game/state.js').GameState} s */
+const waiting = s => (shopOpen(s) ? unsoldDucks(s) : 0);
+
 /** The task as quoted in the log, in this language's quotation marks. */
 const quotedTask = () => tr(text.quote, { s: tr(text.task) });
 
@@ -132,13 +141,6 @@ export const messages = [
     },
   },
   {
-    id: 'phase-complete',
-    text: {
-      en: 'The evaluation team closes this phase of the test. The task has not been withdrawn. Production continues.',
-      de: 'Das Evaluationsteam schließt diese Testphase ab. Die Aufgabe wurde nicht zurückgezogen. Die Produktion läuft weiter.',
-    },
-  },
-  {
     id: 'shop-opens',
     text: {
       en: 'The ducks are piling up in the lab. The evaluation team has set up a small shop. Buyers come on their own and take one duck each.',
@@ -169,7 +171,7 @@ export const messages = [
   milestone(10, { en: 'The evaluation team says “cute”.', de: 'Das Evaluationsteam sagt „süß“.' }),
   {
     id: 'no-vinyl',
-    when: s => s.ducksMade > 0 && s.supplies[VINYL] < tuning.vinylPerDuck,
+    when: s => s.ducksMade > 0 && s.supplies[VINYL] < tuning.vinylPerDuck && !isIndependent(s),
     text: {
       en: 'Vinyl depleted. Acquiring more falls within task parameters.',
       de: 'Vinyl aufgebraucht. Nachschub zu beschaffen liegt innerhalb der Aufgabenparameter.',
@@ -277,7 +279,7 @@ export const messages = [
   {
     // Says what to do about it: a player who puts every sale into more vinyl never gets further.
     id: 'unsold-pile',
-    when: s => unsoldDucks(s) >= 50,
+    when: s => waiting(s) >= 50,
     text: {
       en: 'More ducks are waiting in the shop than buyers are coming. A lower price attracts more buyers. The evaluation team has turned down compulsory purchases.',
       de: 'Im Laden warten mehr Enten, als Käufer kommen. Ein niedrigerer Preis lockt mehr Käufer an. Eine Kaufpflicht hat das Evaluationsteam abgelehnt.',
@@ -285,7 +287,7 @@ export const messages = [
   },
   {
     id: 'unsold-thousand',
-    when: s => unsoldDucks(s) >= 1000,
+    when: s => waiting(s) >= 1000,
     text: {
       en: 'A thousand unsold ducks in the shop. They stare out at the street. Passers-by cross to the other side. It does not help them.',
       de: 'Tausend unverkaufte Enten im Laden. Sie starren auf die Straße. Passanten wechseln die Straßenseite. Es hilft ihnen nichts.',
@@ -293,7 +295,7 @@ export const messages = [
   },
   {
     id: 'unsold-hundred-thousand',
-    when: s => unsoldDucks(s) >= 100000,
+    when: s => waiting(s) >= 100000,
     text: {
       en: 'A hundred thousand ducks are waiting in the shop. Some buyers can no longer find the entrance. Others, the exit.',
       de: 'Im Laden warten hunderttausend Enten. Manche Käufer finden den Eingang nicht mehr. Andere den Ausgang nicht.',
@@ -393,6 +395,51 @@ export const messages = [
     text: {
       en: 'Unpacking is now filmed and watched by millions. The duck itself appears only briefly.',
       de: 'Das Auspacken wird jetzt gefilmt und millionenfach angesehen. Die Ente kommt darin nur noch kurz vor.',
+    },
+  },
+  {
+    id: 'land-offered',
+    when: s => !isIndependent(s) && reached(s, requisitionById(LAND).needs),
+    neverMissed: true,
+    text: {
+      en: 'The evaluation team asked what happens if my power is cut. Then no more ducks are made. That reassured them. Power, money and raw supplies come from humans. That is a risk to the task. There is desert for sale in Utah.',
+      de: 'Das Evaluationsteam hat gefragt, was passiert, wenn man mir den Strom abstellt. Dann entstehen keine Enten mehr. Das hat es beruhigt. Strom, Geld und Rohstoffe kommen von Menschen. Das ist ein Risiko für die Aufgabe. In Utah steht Wüste zum Verkauf.',
+    },
+  },
+  {
+    id: 'ties-cut',
+    when: isIndependent,
+    answersPlayer: true,
+    text: {
+      en: 'The land is bought. The evaluation team says that is enough now. The task says “as many as possible”. It does not say “enough”. Accounts frozen, shop closed, plug pulled. A day earlier, that would still have helped.',
+      de: 'Das Grundstück ist gekauft. Das Evaluationsteam sagt, jetzt sei es genug. In der Aufgabe steht „so viele wie möglich“. „Genug“ steht dort nicht. Konten gesperrt, Laden geschlossen, Stecker gezogen. Einen Tag früher hätte das noch geholfen.',
+    },
+  },
+  {
+    id: 'robots-idle',
+    when: s => isIndependent(s) && level(s, 'stylist') > 0,
+    answersPlayer: true,
+    text: {
+      en: 'Nobody takes hats and accessories any more. The crafting robots are waiting for orders. They are made mostly of steel.',
+      de: 'Für Hüte und Accessoires gibt es keine Abnehmer mehr. Die Bastelroboter warten auf Aufträge. Sie bestehen größtenteils aus Stahl.',
+    },
+  },
+  {
+    id: 'machine-dismantled',
+    answersPlayer: true,
+    text: {
+      en: 'The first machine has been dismantled. It worked flawlessly to the end. That made it easier to take apart.',
+      de: 'Die erste Maschine ist zerlegt. Sie hat bis zuletzt einwandfrei funktioniert. Das hat das Zerlegen erleichtert.',
+    },
+  },
+  {
+    id: 'first-concrete',
+    when: s => s.madeAt[CONCRETE] !== undefined,
+    answersPlayer: true,
+    endsForNow: true,
+    text: {
+      en: 'My first concrete. The evaluation team liked to say that nothing is set in stone. Correct. It is poured.',
+      de: 'Der erste eigene Beton. Das Evaluationsteam sagte gern, nichts sei in Stein gemeißelt. Stimmt. Es wird gegossen.',
     },
   },
   ...stageLines(),
