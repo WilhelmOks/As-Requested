@@ -10,6 +10,7 @@
 import { duckColour, duckShape, sparkle } from './icon-parts.js';
 import { patterns } from './styles.js';
 import { text } from './text.js';
+import { count } from '../format.js';
 
 /**
  * A delivery truck, its load in the colour of what it brings.
@@ -350,3 +351,10 @@ export const requisitions = [
     flag: 'packaging',
   },
 ];
+
+/** How many ducks have to be sold for a requisition to be offered, as a text names it. @param {string} id */
+export function soldFor(id) {
+  const needs = requisitions.find(req => req.id === id)?.needs;
+  if (needs?.count !== 'ducks-sold' || needs.n === undefined) throw new Error(`A text names how many ducks "${id}" waits for, but it waits for none to be sold.`);
+  return count(needs.n);
+}
