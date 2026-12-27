@@ -213,17 +213,20 @@ export const pageMarkup = `
     <div class="column" id="column-waves">
       <section class="card is-wide" data-card="waves" aria-labelledby="waves-title">
         ${head('waves')}
-        <div class="wide-body waves" id="waves" role="button" tabindex="0" data-label="wavesStage">
-          <canvas id="waves-back"></canvas>
-          <div class="waves-duck" id="waves-duck"></div>
-          <canvas id="waves-front"></canvas>
-          <p class="waves-price"><span data-text="wavesPrice"></span> <strong id="waves-price"></strong><span class="waves-meter"><span id="waves-meter"></span></span></p>
-          <div class="waves-note" id="waves-rest" hidden>
-            <p class="waves-hold" data-text="wavesHold"></p>
+        <div class="wide-body">
+          <div class="waves" id="waves" role="button" tabindex="0" data-label="wavesStage">
+            <canvas id="waves-back"></canvas>
+            <div class="waves-duck" id="waves-duck"></div>
+            <canvas id="waves-front"></canvas>
+            <p class="waves-price"><span data-text="wavesPrice"></span> <strong id="waves-price"></strong><span class="waves-meter"><span id="waves-meter"></span></span></p>
+            <p class="waves-unseen" id="waves-unseen" data-text="wavesUnseen" hidden></p>
+          </div>
+          <button type="button" class="hint-button waves-ask" id="waves-ask" data-action="waves-hint" data-id="waves" data-label="wavesAsk" aria-expanded="false">?</button>
+          <div class="hint-bubble waves-help" role="tooltip" id="waves-help" hidden>
+            <p data-text="wavesHold"></p>
             <p data-text="wavesFly"></p>
             <p data-text="wavesLand"></p>
           </div>
-          <p class="waves-note" id="waves-unseen" data-text="wavesUnseen" hidden></p>
         </div>
       </section>
     </div>

@@ -21,7 +21,6 @@ const ride = new Ride(Math.random);
  * @property {HTMLElement} box  holds the others; it is what the player presses
  * @property {HTMLCanvasElement} back @property {HTMLElement} duck @property {HTMLCanvasElement} front
  * @property {HTMLElement} price @property {HTMLElement} meter
- * @property {HTMLElement} rest  how it is played, shown while the ride stands still
  * @property {HTMLElement} unseen  shown where the browser cannot draw the sea
  */
 
@@ -29,10 +28,12 @@ const ride = new Ride(Math.random);
  * Lets the wave test be played in its card until `signal` aborts. The ride goes on only while the
  * player does: it stands still some time after the last press and as soon as the card is out of
  * sight, and the next press sets it going again.
- * @param {import('../../game/state.js').GameState} state @param {Parts} parts @param {AbortSignal} signal
+ * @param {import('../../game/state.js').GameState} state @param {Parts} parts
+ * @param {() => void} onPress  called whenever the player presses the ride
+ * @param {AbortSignal} signal
  * @returns {{ update: () => void }}  brings the price and the duck's looks up to date with the state
  */
-export function playWaves(state, { box, back, duck, front, price, meter, rest, unseen }, signal) {
+export function playWaves(state, { box, back, duck, front, price, meter, unseen }, onPress, signal) {
   /** Made when the card is first in sight, as it takes the graphics card a moment. @type {Stage | null} */
   let stage = null;
   let inSight = false, playing = false, held = false;
@@ -66,12 +67,12 @@ export function playWaves(state, { box, back, duck, front, price, meter, rest, u
   }
 
   function press() {
+    onPress();
     if (!stage) return;
     held = true;
     touched = performance.now();
     if (playing) return;
     playing = true;
-    rest.hidden = true;
     last = touched;
     frame = requestAnimationFrame(next);
   }
@@ -85,7 +86,6 @@ export function playWaves(state, { box, back, duck, front, price, meter, rest, u
   function stop() {
     cancelAnimationFrame(frame);
     playing = held = false;
-    rest.hidden = stage === null;
   }
 
   function open() {
@@ -95,7 +95,6 @@ export function playWaves(state, { box, back, duck, front, price, meter, rest, u
     stage = new Stage({ back, card, duck, front, onBack: () => draw(0) });
     // Known before the first picture, so the duck is made as large as it will ever be shown.
     stage.resize(box.clientWidth, box.clientHeight, devicePixelRatio);
-    rest.hidden = false;
   }
 
   /** The duck looks like the one set up at the workbench. */
