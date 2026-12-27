@@ -1481,6 +1481,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   function drawTabs() {
     const shown = openTab();
     for (const column of columns) column.classList.toggle('is-current', column.id === shown);
+    document.documentElement.classList.toggle('wide-tab-open', byId(shown).querySelector(':scope > .is-wide') !== null);
     for (const tab of tabs) tab.setAttribute('aria-current', String(tab.dataset.id === shown));
   }
 
