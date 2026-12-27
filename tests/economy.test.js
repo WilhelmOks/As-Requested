@@ -17,7 +17,7 @@ import { patterns, styleKinds } from '../js/data/styles.js';
 import { packageResearch, patternResearch } from '../js/data/research.js';
 import { materials } from '../js/data/materials.js';
 import { packageSets } from '../js/data/packages.js';
-import { machines } from '../js/data/machines.js';
+import { machines, machinesSold } from '../js/data/machines.js';
 import { requisitions } from '../js/data/requisitions.js';
 import { supplies, VINYL } from '../js/data/supplies.js';
 import { tuning } from '../js/data/tuning.js';
@@ -609,7 +609,7 @@ test('every price the player pays is whole dollars', () => {
     for (const supply of suppliesSold) whole(batchPrice(state, supply), `${supply.id} with ${mix.join(', ') || 'no upgrades'}`);
   }
   const state = createState();
-  for (const machine of machines) {
+  for (const machine of machinesSold) {
     for (let owned = 0; owned <= 60; owned++) {
       state.owned[machine.id] = owned;
       whole(machineCost(state, machine), `${machine.id} number ${owned + 1}`);

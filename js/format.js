@@ -81,7 +81,7 @@ export function roughMoney(n) {
 }
 
 /**
- * Which way money that moves per second goes as shown: 1 in, -1 out, 0 where it shows as none.
+ * Which way an amount that moves per second goes as shown: 1 in, -1 out, 0 where it shows as none.
  * @param {number} n
  */
 export function rateSign(n) {
@@ -102,6 +102,12 @@ export function signedRate(n) {
 /** A rate or other fractional amount, without trailing zeros. @param {number} n */
 export function decimal(n) {
   return Math.abs(n) >= COMPACT_FROM ? formats().compact.format(n) : formats().upToTwoPlaces.format(n);
+}
+
+/** A rate with a plus or a minus before it; no sign before what shows as none. @param {number} n */
+export function signedDecimal(n) {
+  const sign = rateSign(n);
+  return sign > 0 ? `+${decimal(n)}` : sign < 0 ? `−${decimal(Math.abs(n))}` : decimal(0);
 }
 
 /** A small amount always to the hundredth, so that it keeps its width as it changes. @param {number} n */

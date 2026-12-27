@@ -1,0 +1,105 @@
+/* The map of the AI's land, and what stands under it. The colours of what lies on the land are given
+   for day and for night. The land itself is a picture for each (see tools/landscape/relief.js), and the
+   sea goes on in the colour the picture has at its edge. */
+
+.map.is-night {
+  --sea: #132E5F;
+  --plate: #C4D2FF; --plate-strength: .34; --veil: #060A16; --veil-strength: .36;
+  --wall-0: #3E5678; --wall-1: #566079; --wall-2: #5F5563; --wall-3: #37475E;
+  --top-0: #5C7BA6; --top-1: #7D88A3; --top-2: #867888; --top-3: #55698A; --hatch: #2A3247;
+  --house-0: #6C7087; --house-1: #766B78; --house-2: #5E6A82; --roof: #6E3F4C;
+  --window: #1C2438; --lit: #FFD76A; --light: #FFC54A; --shade: #04060E;
+}
+.map.is-day {
+  --sea: #4697D6;
+  --plate: #FFFFFF; --plate-strength: .7; --veil: #1B2C4A; --veil-strength: .26;
+  --wall-0: #6FA9DB; --wall-1: #EFE6D6; --wall-2: #E2A184; --wall-3: #8E9DB4;
+  --top-0: #A9D0F0; --top-1: #FFFDF7; --top-2: #F6C8B2; --top-3: #BAC5D6; --hatch: #8B93A3;
+  --house-0: #FBF3E2; --house-1: #F3DFC0; --house-2: #E3EAF1; --roof: #D9583F;
+  --window: #4B6485; --lit: #4B6485; --light: transparent; --shade: #1D2A3A;
+}
+
+.map {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--sea);
+  cursor: pointer;
+  /* A finger on the map moves the map, or lays a cable, and does not move the page. */
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.map text { text-anchor: middle; font-weight: 700; pointer-events: none; }
+
+/* ---------- Towns ---------- */
+
+.map .wall-0 { fill: var(--wall-0); }
+.map .wall-1 { fill: var(--wall-1); }
+.map .wall-2 { fill: var(--wall-2); }
+.map .wall-3 { fill: var(--wall-3); }
+.map .top-0 { fill: var(--top-0); }
+.map .top-1 { fill: var(--top-1); }
+.map .top-2 { fill: var(--top-2); }
+.map .top-3 { fill: var(--top-3); }
+.map .hatch { fill: var(--hatch); fill-opacity: .55; }
+.map .wall-house-0 { fill: var(--house-0); }
+.map .wall-house-1 { fill: var(--house-1); }
+.map .wall-house-2 { fill: var(--house-2); }
+.map .roof { fill: var(--roof); }
+.map .side { fill: url(#map-side); }
+.map .window { fill: var(--window); }
+.map .window.is-lit { fill: var(--lit); }
+.map .shade { fill: var(--shade); opacity: .3; }
+.map .lamplight { fill: url(#map-light); }
+.map .light { stop-color: var(--light); stop-opacity: .5; }
+.map .light-end { stop-color: var(--light); stop-opacity: 0; }
+
+/* ---------- Fields ---------- */
+
+.map .plate { fill: none; stroke: var(--plate); stroke-width: 1.3; stroke-opacity: var(--plate-strength); stroke-linejoin: round; }
+/* What is out of reach is there to plan by, and steps back behind what can be had now. */
+.map .veil { fill: var(--veil); fill-opacity: var(--veil-strength); fill-rule: evenodd; }
+.map .is-far .plate { stroke-opacity: calc(var(--plate-strength) * .6); }
+
+.map .badge { fill: #F6F1E4; stroke: #1E2025; stroke-width: 1; }
+.map .yield { color: #1E2025; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.map .yields { transition: opacity .2s; }
+.map .is-far .yields { opacity: .6; }
+.map.hides-yields .yields { opacity: 0; }
+
+.map .border, .map .border-back { fill: none; stroke: #FFC93C; stroke-width: 4; stroke-linecap: round; }
+.map .border-back { stroke: #1E2025; stroke-width: 7; stroke-opacity: .5; }
+.map .pick { fill: none; stroke: #FFFFFF; stroke-width: 3; stroke-linejoin: round; }
+
+/* ---------- Lines and works ---------- */
+
+/* What sets a line off from the land, which by day is as bright as the power on it. */
+.map .back { fill: none; stroke: #1E2025; opacity: .72; }
+.map .strand, .map .lit, .map .current { fill: none; stroke-width: 2.4; }
+.map .strand { stroke: #6A6E78; }
+.map .lit { stroke: #FFC93C; }
+.map .current { display: none; stroke: #FFF1BF; stroke-dasharray: 7 9; animation: map-current 1s linear infinite; }
+.map .glow { fill: none; stroke: #FF3B30; opacity: .45; }
+.map .is-tight .lit { stroke: #FF4A3F; }
+.map .is-tight .current { stroke: #FFC1BB; }
+.map .joint { fill: #6A6E78; stroke: #1E2025; stroke-width: 2.4; }
+.map .stub { fill: none; stroke: #1E2025; stroke-width: 3.4; stroke-linecap: round; }
+
+/* The power moves along the lines only while they are being laid: a picture that moves for as long as
+   the map is in sight would keep the graphics card busy for nothing. */
+.map.lays-lines { cursor: crosshair; }
+.map.lays-lines .current { display: inline; }
+.map.lays-lines .yields { opacity: 0; }
+
+@keyframes map-current { from { stroke-dashoffset: 16; } to { stroke-dashoffset: 0; } }
+
+/* Drawn larger the farther off the map is, so that they can still be read. */
+.map .power-signs { transform: scale(var(--sign-scale, 1)); }
+.map .power-sign rect { stroke: #1E2025; stroke-width: 1.2; }
+.map .power-sign text { fill: #FFFFFF; font-size: 10.5px; }
+.map .power-sign.is-full rect { fill: #14804F; }
+.map .power-sign.is-short rect { fill: #C9470F; }
+.map .power-sign.is-plant rect { fill: #FFC93C; }
+.map .power-sign.is-plant text { fill: #1E2025; }

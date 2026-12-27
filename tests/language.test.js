@@ -11,7 +11,9 @@ import { messages } from '../js/data/messages.js';
 import { news } from '../js/data/news.js';
 import { tuning } from '../js/data/tuning.js';
 import { text } from '../js/data/text.js';
-import { home } from '../js/data/fields.js';
+import { fields, peopleNames, terrainNames } from '../js/data/fields.js';
+import { works } from '../js/data/works.js';
+import { yields } from '../js/data/yields.js';
 import { materials } from '../js/data/materials.js';
 import { counts } from '../js/data/counts.js';
 import { pickLanguage, setLanguage, tr } from '../js/lang.js';
@@ -32,18 +34,19 @@ function localizedIn(value, path, found = []) {
   return found;
 }
 
-const catalogs = { styleKinds, packageSets, machines, requisitions, supplies, messages, news, tuning, text, counts, materials, home };
+const catalogs = { styleKinds, packageSets, machines, requisitions, supplies, messages, news, tuning, text, counts, materials, land: [...fields.values()], terrainNames, peopleNames, works, yields };
 const everyText = Object.entries(catalogs).flatMap(([name, catalog]) => localizedIn(catalog, name));
 
 /**
  * Parameters for any text: every value asked for is a number, which every builder can format,
  * except an `option`, which names a style option by its id, a `pack`, which names a package research
- * finds, a `machine`, which names one with stages, and a `name`, which is text.
+ * finds, a `machine`, which names one with stages, a `field` of the map, and a `name`, which is text.
  */
 const named = {
   option: styleKinds[0].options[0].id,
   pack: packageSets[0].packages[1].id,
   machine: machines.find(machine => machine.stages)?.id,
+  field: [...fields.keys()][0],
   name: 'Name',
 };
 const anyParams = new Proxy({}, { get: (_, key) => (Object.hasOwn(named, key) ? named[key] : 1) });

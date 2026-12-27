@@ -2,9 +2,10 @@
 // nobody explains to the player but the AI itself, by planning out loud. The first step whose time it
 // is shows, and none once the player knows the way: first the opening, then how it becomes independent.
 
-import { batchPrice, isIndependent, level, machineById, machineCost, openRequisitions, requisitionCost, shopOpen, supplyById } from '../game/derived.js';
+import { batchPrice, level, machineById, machineCost, openRequisitions, requisitionCost, shopOpen, supplyById } from '../game/derived.js';
+import { fieldsApart, isIndependent, ownFields, worksOn } from '../game/land.js';
 import { reached } from '../game/unlocks.js';
-import { home } from './fields.js';
+import { fieldById, HOME } from './fields.js';
 import { CONCRETE } from './materials.js';
 import { LAND, requisitionById } from './requisitions.js';
 import { VINYL } from './supplies.js';
@@ -82,6 +83,10 @@ export const opening = [
 
 const land = requisitionById(LAND);
 const robot = machineById('stylist');
+const home = fieldById(HOME);
+
+/** All works on the AI's fields. @param {GameState} s */
+const allWorks = s => ownFields(s).flatMap(id => worksOn(s, id));
 
 /** The way to do without humans, from when it can be had. @type {PlanStep[]} */
 export const independence = [
@@ -106,8 +111,51 @@ export const independence = [
     id: 'concrete',
     when: s => isIndependent(s) && s.madeAt[CONCRETE] === undefined,
     text: {
-      en: () => `mine by hand in ${tr(home.name)} and make concrete ${under(text.materialsTitle)}.`,
-      de: () => `in ${tr(home.name)} von Hand abbauen und Beton herstellen ${under(text.materialsTitle)}.`,
+      en: () => `mine by hand in ${tr(home.name)} ${under(text.mapTitle)} and make concrete ${under(text.materialsTitle)}.`,
+      de: () => `in ${tr(home.name)} von Hand abbauen ${under(text.mapTitle)} und Beton herstellen ${under(text.materialsTitle)}.`,
+    },
+  },
+  {
+    id: 'mine',
+    when: s => isIndependent(s) && !allWorks(s).some(work => work.digs),
+    text: {
+      en: () => `build a mine in ${tr(home.name)} ${under(text.mapTitle)}.`,
+      de: () => `eine Mine in ${tr(home.name)} bauen ${under(text.mapTitle)}.`,
+    },
+  },
+  {
+    // The coal can come from anywhere, so a mine in the first field does for a plant beside it.
+    id: 'plant',
+    when: s => isIndependent(s) && !allWorks(s).some(work => work.gives),
+    text: {
+      en: () => `mine coal, take over a field and build a power plant there ${under(text.mapTitle)}.`,
+      de: () => `Kohle abbauen, ein Feld übernehmen und dort ein Kraftwerk bauen ${under(text.mapTitle)}.`,
+    },
+  },
+  {
+    // Whatever stands apart, whether it is a plant that gives nobody power or a mine that gets none.
+    id: 'connect',
+    when: s => isIndependent(s) && fieldsApart(s).length > 0,
+    text: {
+      en: () => `connect the power plant and the mines to ${tr(home.name)} ${under(text.mapTitle)}.`,
+      de: () => `Kraftwerk und Minen mit ${tr(home.name)} verbinden ${under(text.mapTitle)}.`,
+    },
+  },
+  {
+    id: 'cycle',
+    when: s => isIndependent(s) && ['steelworks', 'concrete-works'].some(id => level(s, id) === 0),
+    text: {
+      en: () => `build a steelworks and a concrete works ${under(text.machinesTitle)}.`,
+      de: () => `Stahlwerk und Betonwerk bauen ${under(text.machinesTitle)}.`,
+    },
+  },
+  {
+    // To the last there is to come to in this version of the game.
+    id: 'expand',
+    when: s => isIndependent(s) && !s.firedMessages.includes('ten-fields'),
+    text: {
+      en: () => `take over more fields and build on them ${under(text.mapTitle)}.`,
+      de: () => `mehr Felder übernehmen und bebauen ${under(text.mapTitle)}.`,
     },
   },
 ];

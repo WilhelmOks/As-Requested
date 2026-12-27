@@ -6,7 +6,6 @@ import { styleKinds } from '../data/styles.js';
 import { messages } from '../data/messages.js';
 import { news } from '../data/news.js';
 import { VINYL } from '../data/supplies.js';
-import { home } from '../data/fields.js';
 import { packageSets } from '../data/packages.js';
 import { LAND, stagesBought } from '../data/requisitions.js';
 import { text } from '../data/text.js';
@@ -14,16 +13,18 @@ import { tuning } from '../data/tuning.js';
 import { build, release } from '../data/version.js';
 import { machines, OFF } from '../data/machines.js';
 import {
-  buyMachine, buyMaterial, buyRequisition, buySupply, makeMaterial, pickStyle, researchPackage, researchPattern, sellMachine, shipDuck,
-  chooseMachineMode, choosePackage, dismantleMachines, mineByHand, setPrice, stepPrice, switchReorder,
+  buildMachine, buildWork, buyMachine, buyMaterial, buyRequisition, buySupply, makeMaterial, pickStyle, researchPackage, researchPattern, sellMachine, shipDuck,
+  chooseMachineMode, choosePackage, dismantleMachines, mineByHand, razeWork, setPrice, stepPrice, switchReorder, takeField,
 } from '../game/actions.js';
 import {
-  batchPrice, benchLacks, benchPackage, boughtRequisitions, canMakeByHand, demand, duckNeeds, duckPrice, effectAt, hasChoice, hasFlag, hasPower, isIndependent, isKnown, isMakeable, isRunning, level, looksMatter,
+  batchPrice, benchLacks, benchPackage, boughtRequisitions, canMakeByHand, demand, duckNeeds, duckPrice, effectAt, hasChoice, hasFlag, hasWork, isKnown, isMakeable, isRunning, level, looksMatter,
   machineMode, openModes, packageCost, packagesHad, patternCost,
-  machineCost, materialBatchPrice, materialsListed, needed, needOnHand, onHand, openRequisitions, optionNeeds, optionWorth, packageWorth,
+  machineCost, materialBatchPrice, materialById, materialsListed, needed, needOnHand, onHand, openRequisitions, optionNeeds, optionWorth, packageWorth,
   handBatch, hasPresses, nextStage, pressesIdle, rateOfOne, reorders, requisitionCost, requisitionEffects, resaleValue, shipBlocker, shopOpen, shopStock, stageAt, stat,
   statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPackages, unfoundPatterns, unsoldDucks, visibleMachines,
 } from '../game/derived.js';
+import { circuit } from '../game/circuit.js';
+import { isIndependent } from '../game/land.js';
 import { packageById, packages } from '../game/packages.js';
 import { kindsOnShow } from '../game/shelf.js';
 import { kindById, optionById, optionsOf, plainStyle } from '../game/style.js';
@@ -38,6 +39,7 @@ import { noPackageSign, packageImage } from './package-art.js';
 import { pageMarkup } from './page.js';
 import { flowRows, netOf } from './flows.js';
 import { cadenceMeter } from './cadence.js';
+import { setAttr, setDisabled, setText } from './dom.js';
 import { chooseOneOpen, foldOrOpen, foldOrOpenPart } from './folding.js';
 import { toastChoiceFrom, toastChoices, toastSeconds, toastStayFrom, toastStays } from './toasts.js';
 import { takeBooked } from '../game/ledger.js';
@@ -54,6 +56,7 @@ import { newVersionUp, reloadFresh } from './new-version.js';
 import { feedbackForm } from './feedback.js';
 import { errorKind } from '../data/feedback.js';
 import { REPORT_ERROR } from './error-line.js';
+import { showMap } from './map/card.js';
 import { playWaves } from './waves/card.js';
 
 /** @typedef {import('../game/state.js').GameState} GameState */
@@ -105,7 +108,7 @@ const workloads = new Map();
 
 /** What each thing a machine can run short of reads as in its status. @type {Record<import('../game/sim.js').Shortage, import('../lang.js').Localized>} */
 const shortageText = {
-  vinyl: text.waitsVinyl, supplies: text.waitsSupplies, materials: text.waitsMaterials, ducks: text.waitsDucks,
+  power: text.waitsPower, vinyl: text.waitsVinyl, supplies: text.waitsSupplies, materials: text.waitsMaterials, ducks: text.waitsDucks,
   choice: text.waitsChoice,
 };
 
@@ -223,7 +226,6 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   };
 
   el.taskQuote.textContent = tr(text.quote, { s: tr(text.task) });
-  byId('mine-yields').textContent = tr(text.mineYields, { names: list(home.yields.map(id => tr(supplyById(id).name))) });
   buildPickers(el.pickers);
   buildPackaging(el.packaging);
   el.languages.innerHTML = languageButtons();
@@ -287,8 +289,9 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
           <div class="row-actions">
             <button type="button" class="buy" data-action="buy-machine" data-id="${m.id}"></button>
             <button type="button" class="buy sell" data-action="sell-machine" data-id="${m.id}"></button>
-            <button type="button" class="buy" data-action="dismantle" data-id="${m.id}"></button>
-            <button type="button" class="buy" data-action="dismantle-all" data-id="${m.id}"></button>
+            <button type="button" class="buy" data-action="build-machine" data-id="${m.id}"></button>
+            <button type="button" class="buy sell" data-action="dismantle" data-id="${m.id}"></button>
+            <button type="button" class="buy sell" data-action="dismantle-all" data-id="${m.id}"></button>
           </div>
           ${footMarkup(m)}
         </div>`,
@@ -313,6 +316,9 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   let hintFor = /** @type {string | null} */ (null);
   /** Seconds of play since the figures of money per second were drawn; none have been yet. */
   let sinceRates = Infinity;
+  /** What is going on on the AI's own land, null while it has none, and seconds of play since that was looked at. */
+  let land = /** @type {import('../game/circuit.js').Circuit | null} */ (null);
+  let sinceLand = Infinity;
   /** The newest line of the log already offered as a toast; lines older than this view are not news to it. */
   let lastToasted = state.log[0] ?? null;
 
@@ -328,6 +334,19 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     if (hintFor === null && !met) return;
     hintFor = null;
     update(null);
+  }, listening.signal);
+  const map = showMap(state, {
+    map: /** @type {SVGSVGElement} */ (/** @type {unknown} */ (byId('map'))), stock: byId('land-stock'), panel: byId('land-panel'),
+    lines: byId('map-lines'), looks: /** @type {HTMLElement[]} */ ([...document.querySelectorAll('[data-action="map-part"]')]),
+  }, {
+    pressed() {
+      // Nor does a press on the map come to a click.
+      const met = meetCard(byId('map'));
+      if (hintFor === null && !met) return;
+      hintFor = null;
+      update(null);
+    },
+    changed: () => update(null),
   }, listening.signal);
   // Reporting the error in the error line opens the form as a bug, the error written in already.
   window.addEventListener(REPORT_ERROR, event => {
@@ -429,8 +448,26 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       case 'dismantle-all':
         dismantleMachines(state, /** @type {string} */ (id), level(state, /** @type {string} */ (id)));
         break;
+      case 'build-machine':
+        buildMachine(state, /** @type {string} */ (id), free);
+        break;
       case 'mine':
-        mineByHand(state);
+        mineByHand(state, /** @type {string} */ (id));
+        break;
+      case 'take-field':
+        takeField(state, /** @type {string} */ (id), free);
+        break;
+      case 'build-work':
+        buildWork(state, /** @type {string} */ (target.dataset.field), /** @type {string} */ (id), free);
+        break;
+      case 'raze-work':
+        razeWork(state, /** @type {string} */ (id), Number(target.dataset.place));
+        break;
+      case 'map-lines':
+        map.switchLines();
+        break;
+      case 'map-part':
+        map.lookAt(/** @type {string} */ (id));
         break;
       case 'machine-mode':
         chooseMachineMode(state, /** @type {string} */ (id), /** @type {HTMLSelectElement} */ (target).value);
@@ -717,6 +754,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     updatePickers(lacks);
     updatePackaging(lacks);
     updateShop();
+    updateLand(report);
     updateSupplies();
     updateMachines();
     updateMaterials();
@@ -768,7 +806,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
    */
   function offersIn(card) {
     if (card.classList.contains('is-locked')) return [];
-    const buttons = /** @type {HTMLElement[]} */ ([...card.querySelectorAll('.buy:not(.sell)')]);
+    // What stands in a part marked quiet comes and goes with what the player looks at, and is no news.
+    const buttons = /** @type {HTMLElement[]} */ ([...card.querySelectorAll('.buy:not(.sell, [data-quiet] *)')]);
     return [`card:${card.dataset.card}`,
       ...foldingParts.filter(part => card.contains(part) && !part.hidden).map(part => `part:${part.dataset.fold}`),
       ...buttons.filter(button => !button.closest('[hidden]')).map(button => `${button.dataset.action}:${button.dataset.id ?? ''}`)];
@@ -907,6 +946,24 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     el.rate.classList.toggle('is-falling', falling);
     el.barRate.classList.toggle('is-falling', falling);
     updateFlows(current);
+  }
+
+  /**
+   * Looks at the land after a click, and otherwise once a stretch of play has passed since the last
+   * time: what is dug, burnt and made there per second changes a little all the time.
+   * @param {TickReport | null} report
+   */
+  function updateLand(report) {
+    if (report) sinceLand += report.seconds;
+    if (report && sinceLand < tuning.rateShownSeconds) return map.restock();
+    sinceLand = 0;
+    land = isIndependent(state) ? circuit(state) : null;
+    map.update(land);
+  }
+
+  /** How fast the stock of something grows or shrinks on the AI's own land, after its amount. @param {number | undefined} perSecond */
+  function netRate(perSecond) {
+    return perSecond ? tr(text.perSecond, { n: perSecond }) : '';
   }
 
   function updateShop() {
@@ -1075,7 +1132,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       el.supplies.innerHTML = supplies.map(s => `
         <div class="row" data-supply="${s.id}">
           <div class="row-main">
-            <div class="row-title">${iconSvg(s.icon)}${tr(s.name)} <span class="row-level" data-amount></span></div>
+            <div class="row-title">${iconSvg(s.icon)}${tr(s.name)} <span class="row-level" data-amount></span> <span class="row-rate" data-rate></span></div>
           </div>
           <button type="button" class="buy" data-action="buy-supply" data-id="${s.id}"></button>
           <div class="row-foot" data-foot hidden>
@@ -1101,6 +1158,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       const ordered = sold && supply.orderFlag !== undefined && hasFlag(state, supply.orderFlag);
       row.classList.toggle('is-warning', idle);
       setText(/** @type {Element} */ (row.querySelector('[data-amount]')), count(state.supplies[supply.id]));
+      setText(/** @type {Element} */ (row.querySelector('[data-rate]')), netRate(land?.supplies[supply.id]));
       // The foot is there while its note can show, so the warning coming and going never moves the
       // page: for vinyl while there are presses to stand idle. A bought standing order adds its switch.
       const foot = /** @type {HTMLElement} */ (row.querySelector('[data-foot]'));
@@ -1149,10 +1207,10 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       setText(/** @type {Element} */ (row.querySelector('[data-level]')), owned && !machine.stages ? count(owned) : '');
       setText(/** @type {Element} */ (row.querySelector('[data-about]')), machineAbout(machine, owned));
       setText(/** @type {Element} */ (row.querySelector('[data-effect]')), machineEffect(machine, owned));
-      row.classList.toggle('is-still', machine.output !== undefined && !hasPower(state));
+      row.classList.toggle('is-still', machine.output !== undefined && !hasWork(state, machine));
 
       if (isIndependent(state)) {
-        drawIdleMachine(row, machine, owned);
+        drawOwnMachine(row, machine, owned);
         continue;
       }
       const buy = /** @type {HTMLButtonElement} */ (row.querySelector('[data-action="buy-machine"]'));
@@ -1162,7 +1220,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
 
       const sell = /** @type {HTMLButtonElement} */ (row.querySelector('[data-action="sell-machine"]'));
       sell.hidden = !machine.output || owned === 0;
-      for (const button of dismantling(row)) button.hidden = true;
+      for (const button of outOfHand(row)) button.hidden = true;
       if (!sell.hidden) setText(sell, tr(text.sellFor, { price: resaleValue(state, machine) }));
 
       // The foot stays while the machine is owned, whatever its status says, so the status
@@ -1178,24 +1236,41 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     return offered.length > 0;
   }
 
-  /** The buttons that take a machine apart, one or all of its kind; none where machines without a job are. @param {Element} row */
-  function dismantling(row) {
-    return /** @type {HTMLButtonElement[]} */ ([...row.querySelectorAll('[data-action="dismantle"], [data-action="dismantle-all"]')]);
+  /**
+   * The buttons to build a machine from materials, and to take one or all of its kind apart again; none
+   * where machines without a job are.
+   * @param {Element} row
+   */
+  function outOfHand(row) {
+    return /** @type {HTMLButtonElement[]} */ (['build-machine', 'dismantle', 'dismantle-all'].flatMap(action => [...row.querySelectorAll(`[data-action="${action}"]`)]));
   }
 
   /**
-   * Finishes the row of a machine once there is nobody to buy it from or sell it to: it can only be
-   * taken apart, and has nothing to be set to while it has no power.
+   * Finishes the row of a machine once there is nobody to buy it from or sell it to: it is built from
+   * materials and gives them back when it is taken apart, which is all there is to do with one that
+   * has no work any more.
    * @param {Element} row @param {import('../data/machines.js').Machine} machine @param {number} owned
    */
-  function drawIdleMachine(row, machine, owned) {
+  function drawOwnMachine(row, machine, owned) {
     for (const action of ['buy-machine', 'sell-machine']) /** @type {HTMLElement} */ (row.querySelector(`[data-action="${action}"]`)).hidden = true;
-    /** @type {HTMLElement} */ (row.querySelector('[data-foot]')).hidden = true;
-    const [one, all] = dismantling(row);
-    setText(one, tr(text.dismantle, { steel: tuning.dismantledSteel }));
-    setText(all, tr(text.dismantleAll, { steel: owned * tuning.dismantledSteel }));
+    const parts = machine.madeOf;
+    if (!parts) throw new Error(`Machine "${machine.id}" does not say what it is made of.`);
+    const worth = (/** @type {number} */ n) => list(Object.entries(parts).map(([id, each]) => tr(text.amount, { n: n * each, name: tr(materialById(id).name) })));
+    const [make, one, all] = outOfHand(row);
+    const works = hasWork(state, machine);
+    make.hidden = !works;
+    setText(make, tr(text.buildMachine, { cost: worth(1) }));
+    setDisabled(make, Object.entries(parts).some(([id, n]) => onHand(state, materialById(id)) < n));
+    setText(one, tr(text.dismantle, { parts: worth(1) }));
+    setText(all, tr(text.dismantleAll, { parts: worth(owned) }));
     setDisabled(one, owned === 0);
     setDisabled(all, owned === 0);
+    const foot = /** @type {HTMLElement} */ (row.querySelector('[data-foot]'));
+    foot.hidden = !works || owned === 0;
+    if (!works) return;
+    const running = isRunning(state, machine);
+    drawModes(foot, machine, running);
+    drawStatus(foot, machine, running);
   }
 
   /**
@@ -1251,7 +1326,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
    */
   function machineEffect(machine, owned, where = 'offer') {
     const parts = [];
-    if (machine.output && !hasPower(state)) return owned ? tr(text.noPower) : '';
+    if (machine.output && !hasWork(state, machine)) return tr(text.noWork);
     if (machine.output) {
       // A machine that makes counts its runs, each of which may yield several; the others
       // count the ducks they work on.
@@ -1261,6 +1336,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       if (!owned) parts.push(tr(text.rateEach, { each, unit }));
       else if (!isRunning(state, machine)) parts.push(tr(text.rateOff, { each, unit }));
       else parts.push(tr(text.rateTotal, { total: each * owned, each, unit }));
+      if (machine.takes !== undefined && isIndependent(state)) parts.push(tr(text.takesPower, { power: machine.takes }));
     }
     if (machine.effect && where === 'offer') parts.push(tr(text.perLevel, { effect: effectLine(machine.effect) }));
     if (machine.effect && where === 'done') {
@@ -1312,7 +1388,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       el.materials.innerHTML = offered.map(m => `
         <div class="row" data-material="${m.id}">
           <div class="row-main">
-            <div class="row-title">${iconSvg(m.icon)}${tr(m.name)} <span class="row-level" data-amount></span></div>
+            <div class="row-title">${iconSvg(m.icon)}${tr(m.name)} <span class="row-level" data-amount></span> <span class="row-rate" data-rate></span></div>
             <div class="row-text" data-recipe>
               ${tr(text.madeFrom)}
               <ul class="recipe-list">${Object.keys(m.made.uses).map(id => `<li data-supply="${id}"></li>`).join('')}</ul>
@@ -1328,6 +1404,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       const row = el.materials.querySelector(`[data-material="${material.id}"]`);
       if (!row) throw new Error(`Row for material "${material.id}" was not built.`);
       setText(/** @type {Element} */ (row.querySelector('[data-amount]')), count(onHand(state, material)));
+      setText(/** @type {Element} */ (row.querySelector('[data-rate]')), netRate(land?.materials[material.id]));
       const [buy, make] = /** @type {HTMLButtonElement[]} */ ([...row.querySelectorAll('button')]);
       buy.hidden = !sold;
       if (sold) {
@@ -1853,24 +1930,4 @@ function byId(id) {
   const found = document.getElementById(id);
   if (!found) throw new Error(`The page has no element #${id}.`);
   return found;
-}
-
-/** @param {Element} node @param {string} value */
-function setText(node, value) {
-  if (node.textContent !== value) node.textContent = value;
-}
-
-/** @param {Element} node @param {string} name @param {string} value */
-function setAttr(node, name, value) {
-  if (node.getAttribute(name) !== value) node.setAttribute(name, value);
-}
-
-/**
- * Greys a button out, or back in. It is marked rather than disabled, so that it still hears a
- * click: the click handler is where a greyed-out button is turned away, or in developer mode
- * pressed anyway.
- * @param {HTMLButtonElement} button @param {boolean} greyed
- */
-function setDisabled(button, greyed) {
-  setAttr(button, 'aria-disabled', String(greyed));
 }

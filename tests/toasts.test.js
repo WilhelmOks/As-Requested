@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { messages } from '../js/data/messages.js';
-import { machines } from '../js/data/machines.js';
+import { machinesSold } from '../js/data/machines.js';
 import { requisitions } from '../js/data/requisitions.js';
 import { createState } from '../js/game/state.js';
 import { tick } from '../js/game/sim.js';
@@ -32,7 +32,7 @@ function linesWrittenBy(buy) {
 test('everything a purchase writes to the log is marked as answering the player', () => {
   const purchases = [
     // One level past its last stage, for a machine that has stages.
-    ...machines.map(m => (/** @type {any} */ state) => {
+    ...machinesSold.map(m => (/** @type {any} */ state) => {
       for (let i = 0; i <= (m.stages?.length ?? 0); i++) buyMachine(state, m.id, true);
     }),
     ...requisitions.map(r => (/** @type {any} */ state) => buyRequisition(state, r.id, true)),

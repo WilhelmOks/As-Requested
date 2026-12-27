@@ -314,6 +314,83 @@ button, label, input { touch-action: manipulation; }
   overflow: hidden;
 }
 
+/* The map of the AI's land beside what can be done on it, which keeps its place and scrolls in itself,
+   so that no field picked ever moves the map or lies under anything. */
+.land { display: flex; background: var(--surface-2); }
+.land-view { position: relative; flex: 1; min-width: 0; min-height: 0; overflow: hidden; }
+.land-view > .map { position: absolute; inset: 0; }
+.land-panel { flex: none; width: 260px; padding: 10px 12px; overflow-y: auto; overscroll-behavior: contain; font-size: 13px; color: var(--ink-2); }
+
+/* What there is to build with, over the map; a press goes through it to the map. */
+.land-stock {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: calc(100% - 16px);
+  pointer-events: none;
+}
+.land-stocked {
+  padding: 3px 9px 3px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .9);
+  font-size: 12.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.land-stocked strong { color: var(--ink); }
+.land-tools { position: absolute; bottom: 8px; left: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+.land-tool {
+  padding: 7px 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .92);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.land-tool:hover { background: #fff; }
+.land-tool[aria-pressed="true"] { background: var(--duck); }
+
+.land-panel p { margin: 0 0 6px; }
+.land-name { margin: 0; font-size: 16px; font-weight: 700; color: var(--ink); }
+.land-yield { display: inline-block; margin-right: 4px; color: var(--ink); white-space: nowrap; }
+.land-yield .icon { width: 17px; height: 17px; margin: 0 3px 0 0; }
+.land-panel .buy { display: flex; width: 100%; white-space: normal; text-align: left; }
+.land-panel .land-dig { flex-direction: column; align-items: center; margin-bottom: 8px; text-align: center; }
+.land-dig small { font-size: 11.5px; font-weight: 600; opacity: .75; }
+.land-panel .land-buy { flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 8px; margin-top: 5px; padding: 6px 10px; }
+.land-buy .icon { width: 18px; height: 18px; color: inherit; }
+.land-room { margin: 10px 0 0; font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
+.land-costs { display: inline-flex; gap: 8px; font-weight: 700; }
+.land-cost { display: inline-flex; align-items: center; }
+.land-cost .icon { width: 17px; height: 17px; margin-right: 3px; }
+.land-cost.is-lacking { color: var(--alarm); }
+.land-work { display: flex; align-items: center; gap: 2px; padding: 5px 0; border-top: 1px solid var(--line); }
+.land-work .icon { flex: none; }
+.land-work-main { flex: 1; min-width: 0; }
+.land-work-main strong { display: block; color: var(--ink); }
+.land-work-now { font-size: 12.5px; }
+.land-raze {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
+}
+.land-raze:hover { background: var(--line); color: var(--ink); }
+.land-panel .land-note { margin: 0; font-weight: 600; color: var(--warn); }
+.land-panel .land-note.is-fine { color: var(--good); }
+
 /* The word on what something new waits behind: a card, or something to buy, make or research. */
 .new-mark {
   display: none;
@@ -544,10 +621,6 @@ button, label, input { touch-action: manipulation; }
 }
 
 .bench-note + .bench-note { margin-top: 2px; }
-
-/* ---------- The AI's own land ---------- */
-
-.utah-about { margin: 0; font-size: 13px; color: var(--ink-2); }
 
 /* ---------- Till ---------- */
 
@@ -807,10 +880,12 @@ button, label, input { touch-action: manipulation; }
   stroke-linejoin: round;
 }
 .row-level { margin-left: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+/* How fast that grows or shrinks by itself, on the AI's own land. */
+.row-rate { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
 .row-text { font-size: 13px; color: var(--ink-2); }
 .recipe-list { margin: 2px 0 0; padding-left: 1.4em; }
 .row-effect { margin-top: 2px; font-size: 12.5px; font-weight: 600; color: var(--good); }
-/* A machine without power. */
+/* A machine there is no work for any more. */
 .row.is-still .row-effect { color: var(--muted); }
 
 .row-actions { flex: none; display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
@@ -1709,6 +1784,11 @@ button, label, input { touch-action: manipulation; }
   .wide-tab-open .is-wide { flex: 1; display: flex; min-width: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
   .wide-tab-open .is-wide > .card-head { display: none; }
   .wide-tab-open .is-wide > .wide-body { flex: 1; display: block; width: auto; max-height: none; aspect-ratio: auto; border-radius: 0; }
+  /* The map lies over what can be done on it, or beside it on a phone held sideways. */
+  .wide-tab-open .is-wide > .land { display: flex; flex-direction: column; min-height: 0; }
+  .wide-tab-open .land-view { flex: 58 1 0; }
+  .wide-tab-open .land-panel { flex: 42 1 0; width: auto; min-height: 0; border-top: var(--bar-line) solid var(--duck); }
+  .wide-tab-open .land-stock { top: calc(8px + env(safe-area-inset-top)); }
   /* What went wrong with saving stands between the picture and the tabs. */
   .wide-tab-open .footer { width: 100%; margin: 0; padding-block: 6px; background: var(--bg); }
 
@@ -1746,6 +1826,11 @@ button, label, input { touch-action: manipulation; }
   from { transform: scale(0); }
   60% { transform: scale(1.4); }
   to { transform: none; }
+}
+
+@media (max-width: 720px) and (orientation: landscape) {
+  .wide-tab-open .is-wide > .land { flex-direction: row; }
+  .wide-tab-open .land-panel { min-width: 0; border-top: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

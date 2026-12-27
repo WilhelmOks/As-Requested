@@ -1,11 +1,11 @@
 // The landscape under the fields, worked out as one relief: how high every place is and what colour
 // it has, lit the way the ducks are (see js/ui/raymarch.js) and seen from above at a slant. What a field
-// is like is taken from ../fields.js and flows into its neighbours; what runs across fields comes from
+// is like is taken from js/data/fields.js and flows into its neighbours; what runs across fields comes from
 // geography.js. A picture can be made in pieces, which fit together.
 
-import { abroad, fields, lakes as lakeFields } from '../fields.js';
-import { EXTENT, FIELD, LIGHT, RISE, unit } from '../measure.js';
-import { towns } from '../towns.js';
+import { abroad, fields, lakes as lakeFields } from '../../js/data/fields.js';
+import { EXTENT, FIELD, LIGHT, RISE, unit } from '../../js/ui/map/measure.js';
+import { towns } from '../../js/ui/map/towns.js';
 import { bays, lakes, ranges, rivers } from './geography.js';
 import { hash, layered, noise, ridged } from './noise.js';
 

@@ -15,6 +15,8 @@ import { supplies } from '../js/data/supplies.js';
 import { machines, RUNNING } from '../js/data/machines.js';
 import { materials } from '../js/data/materials.js';
 import { styleKinds } from '../js/data/styles.js';
+import { fields as land, lineIds } from '../js/data/fields.js';
+import { works } from '../js/data/works.js';
 import { packages } from '../js/game/packages.js';
 import { requisitions } from '../js/data/requisitions.js';
 import { messages } from '../js/data/messages.js';
@@ -36,6 +38,9 @@ const groups = {
   requisitions: () => requisitions.flatMap(req => Array.from({ length: req.stages?.length ?? 1 }, (_, i) => `${req.id}/${i + 1}`)),
   messages: () => messages.map(message => message.id),
   cards: () => [...waitingCards],
+  land: () => [...land.keys()],
+  lines: () => [...lineIds],
+  works: () => works.map(work => work.id),
 };
 
 /**
@@ -69,10 +74,13 @@ export const fields = {
   materials: ['materials'],
   madeAt: ['materials'],
   lastWorn: ['styles', 'packages'],
+  fieldsTaken: ['land'],
+  works: ['land', 'works'],
+  cables: ['lines'],
   firedMessages: ['messages'],
   cardsShown: ['cards'],
   explainedAt: [],
-  log: ['messages', 'machines', 'styles', 'packages'],
+  log: ['messages', 'machines', 'styles', 'packages', 'land'],
   time: [],
 };
 

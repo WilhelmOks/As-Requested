@@ -12,7 +12,7 @@ import {
 import { plainStyle } from '../js/game/style.js';
 import { styleKinds } from '../js/data/styles.js';
 import { machines, OFF } from '../js/data/machines.js';
-import { requisitions } from '../js/data/requisitions.js';
+import { LAND, requisitions } from '../js/data/requisitions.js';
 import { VINYL } from '../js/data/supplies.js';
 import { materials } from '../js/data/materials.js';
 import { messages } from '../js/data/messages.js';
@@ -298,6 +298,7 @@ test('a machine switched off does nothing until it is switched back on', () => {
     state.pricePercent = 1e9;
     state.owned[machine.id] = 3;
     state.requisitions.push('workshop');
+    if (!machine.cost) state.requisitions.push(LAND); // one only the AI builds, on land of its own
     state.patterns.push(...styleKinds.flatMap(kind => kind.options.map(option => option.id)));
     for (const id of Object.keys(state.supplies)) state.supplies[id] = 1000;
     for (const material of materials) state.materials[material.id] = 1000;

@@ -1,13 +1,14 @@
 // Values worked out from the state and the catalogs, never stored.
 
 import { tuning } from '../data/tuning.js';
-import { machines, RUNNING } from '../data/machines.js';
-import { fullyBought, LAND, requisitions, stagesBought } from '../data/requisitions.js';
+import { machines, machinesSold, RUNNING } from '../data/machines.js';
+import { fullyBought, requisitions, stagesBought } from '../data/requisitions.js';
 import { supplies, VINYL } from '../data/supplies.js';
 import { materials } from '../data/materials.js';
 import { packageResearch, patternResearch } from '../data/research.js';
 import { patterns, patternsOf, styleKinds } from '../data/styles.js';
 import { packageSets } from '../data/packages.js';
+import { isIndependent } from './land.js';
 import { packageById, packages, shelfPlace } from './packages.js';
 import { countOnShelf } from './shelf.js';
 import { optionsOf, plainStyle } from './style.js';
@@ -57,15 +58,6 @@ export function effectAt(machine, owned) {
 /** Whether a requisition that sets a flag has been bought. */
 export const hasFlag = steadyFor((/** @type {GameState} */ state, /** @type {string} */ flag) => (
   requisitions.some(req => req.flag === flag && state.requisitions.includes(req.id))));
-
-/**
- * Whether the AI has land of its own, and with it no more dealings with humans: no money, nobody to
- * sell to or buy from, no power from the wall (see cut.js for what else ended with it).
- * @param {GameState} state
- */
-export function isIndependent(state) {
-  return state.requisitions.includes(LAND);
-}
 
 /** Buyers per second at the shop's current price. @param {GameState} state */
 export function demand(state) {
@@ -123,9 +115,13 @@ export function looksMatter(state) {
   return !isIndependent(state);
 }
 
-/** Whether the machines have power: humans supply it, and stop once the AI is independent. @param {GameState} state */
-export function hasPower(state) {
-  return !isIndependent(state);
+/**
+ * Whether a machine has any work: on its own land the AI has none for some, which it can only
+ * dismantle any more.
+ * @param {GameState} state @param {import('../data/machines.js').Machine} machine
+ */
+export function hasWork(state, machine) {
+  return !isIndependent(state) || machine.takes !== undefined;
 }
 
 /**
@@ -140,12 +136,12 @@ export function rateOfOne(state, machine) {
 }
 
 /**
- * Runs per second a machine does at its job: none while it is switched off or without power, or for
- * one with no job.
+ * Runs per second a machine does at its job while it is supplied: none while it is switched off, or
+ * for one with no job.
  * @param {GameState} state @param {import('../data/machines.js').Machine} machine
  */
 export function machineRate(state, machine) {
-  if (!machine.output || !isRunning(state, machine) || !hasPower(state)) return 0;
+  if (!machine.output || !isRunning(state, machine)) return 0;
   return level(state, machine.id) * rateOfOne(state, machine);
 }
 
@@ -683,6 +679,7 @@ export function resaleValue(state, machine) {
  * @param {import('../data/machines.js').Machine} machine @param {number} owned
  */
 function costAt(machine, owned) {
+  if (!machine.cost) throw new Error(`Nobody sells "${machine.id}", so it has no price.`);
   return Math.round(machine.cost.money * machine.cost.growth ** owned);
 }
 
@@ -784,13 +781,16 @@ function nextInOrders(orders, had, { mostAhead }) {
 
 /**
  * The machines on offer. One that makes materials only once one of them is needed, since until then
- * it would have nothing to make. Once the AI is independent, every one that works at a job, bought or
- * not: they are its own, and what they can still be used for is up to the player.
+ * it would have nothing to make. Once the AI is independent, every one there is work for, and after
+ * them those of the others there are any of, to be dismantled.
  * @param {GameState} state
  */
 export function visibleMachines(state) {
-  if (isIndependent(state)) return machines.filter(machine => machine.output);
-  return machines.filter(machine => reached(state, machine.needs)
+  if (isIndependent(state)) {
+    const [working, idle] = [true, false].map(works => machines.filter(machine => machine.output && hasWork(state, machine) === works));
+    return [...working, ...idle.filter(machine => level(state, machine.id) > 0)];
+  }
+  return machinesSold.filter(machine => reached(state, machine.needs)
     && (machine.output?.job !== 'make' || neededInFamily(state, machine.output.family).length > 0));
 }
 
@@ -853,11 +853,12 @@ export function hasPresses(state) {
 }
 
 /**
- * Presses that cannot run: there is output but no vinyl, and nothing will reorder it.
+ * Presses that cannot run: there is output but no vinyl, and nothing will reorder it. Not once there
+ * is nobody left to buy any from, when there is nothing the player could do about it.
  * @param {GameState} state
  */
 export function pressesIdle(state) {
-  if (outputRate(state, 'mould') === 0 || state.supplies[VINYL] >= tuning.vinylPerDuck) return false;
+  if (isIndependent(state) || outputRate(state, 'mould') === 0 || state.supplies[VINYL] >= tuning.vinylPerDuck) return false;
   const vinyl = supplyById(VINYL);
   return !(reorders(state, vinyl) && state.funds >= batchPrice(state, vinyl));
 }

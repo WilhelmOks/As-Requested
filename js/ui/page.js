@@ -34,7 +34,7 @@ const CHEVRON = `<svg class="chevron" viewBox="-6 -6 12 12" aria-hidden="true"><
  */
 export const cardTitles = {
   shop: 'shopTitle', till: 'funds',
-  utah: 'utahTitle', supplies: 'suppliesTitle', materials: 'materialsTitle',
+  map: 'mapTitle', supplies: 'suppliesTitle', materials: 'materialsTitle',
   bench: 'benchTitle', machines: 'machinesTitle',
   research: 'researchTitle', requisitions: 'requisitionsTitle', log: 'logTitle',
   waves: 'wavesTitle',
@@ -139,16 +139,25 @@ export const pageMarkup = `
       </section>
     </div>
 
-    <div class="column" id="column-storage">
-      <section class="card" data-card="utah" aria-labelledby="utah-title">
-        ${head('utah')}
-        <p class="utah-about" data-text="utahAbout"></p>
-        <button type="button" class="ship" data-action="mine">
-          <span class="ship-label" data-text="mine"></span>
-          <span class="ship-price" id="mine-yields"></span>
-        </button>
+    <div class="column" id="column-map">
+      <section class="card is-wide" data-card="map" aria-labelledby="map-title">
+        ${head('map')}
+        <div class="wide-body land">
+          <div class="land-view">
+            <svg class="map" id="map" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="map-title"></svg>
+            <div class="land-stock" id="land-stock"></div>
+            <div class="land-tools">
+              <button type="button" class="land-tool" id="map-lines" data-action="map-lines" data-text="layLines" aria-pressed="false"></button>
+              <button type="button" class="land-tool" data-action="map-part" data-id="near" data-text="mapNear" aria-pressed="false"></button>
+              <button type="button" class="land-tool" data-action="map-part" data-id="whole" data-text="mapWhole" aria-pressed="false"></button>
+            </div>
+          </div>
+          <div class="land-panel" id="land-panel" data-quiet></div>
+        </div>
       </section>
+    </div>
 
+    <div class="column" id="column-storage">
       <section class="card supplies" data-card="supplies" aria-labelledby="supplies-title">
         ${head('supplies')}
         <div id="supplies"></div>
@@ -254,6 +263,7 @@ export const pageMarkup = `
     <nav class="tabs" id="tabs" data-label="tabs">
       <button type="button" class="tab" data-action="tab" data-id="column-shop" aria-controls="column-shop">${markedName('tabShop')}</button>
       <button type="button" class="tab" data-action="tab" data-id="column-waves" aria-controls="column-waves">${markedName('tabWaves')}</button>
+      <button type="button" class="tab" data-action="tab" data-id="column-map" aria-controls="column-map">${markedName('tabMap')}</button>
       <button type="button" class="tab" data-action="tab" data-id="column-storage" aria-controls="column-storage">${markedName('tabStorage')}</button>
       <button type="button" class="tab" data-action="tab" data-id="column-factory" aria-controls="column-factory">${markedName('tabFactory')}</button>
       <button type="button" class="tab" data-action="tab" data-id="column-office" aria-controls="column-office">${markedName('tabOffice')}</button>

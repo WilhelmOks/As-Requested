@@ -14,6 +14,7 @@ import { duckColour } from './icon-parts.js';
  * @property {number} [batchSize]  how many one purchase buys; none for one nobody sells
  * @property {string} [priceStat]  the stat holding the price of one batch; none for one nobody sells
  * @property {string} [orderFlag]  the requisition flag of the standing order that reorders it; none for one nobody sells
+ * @property {boolean} [fuel]  whether the AI has no use for it on its own land but to burn it
  * @property {string} icon       its picture beside its name (see js/ui/icon.js)
  */
 
@@ -38,12 +39,12 @@ export const supplies = [
       <circle cx="12" cy="13.4" r="1.7" fill="${duckColour('yellow')}"/>`,
   },
   {
-    id: 'raw-wool', name: { en: 'Raw wool', de: 'Rohwolle' }, start: 0, batchSize: 50, priceStat: 'rawWoolBatchPrice', orderFlag: 'autoSupplies',
+    id: 'raw-wool', name: { en: 'Raw wool', de: 'Rohwolle' }, start: 0, batchSize: 50, priceStat: 'rawWoolBatchPrice', orderFlag: 'autoSupplies', fuel: true,
     icon: `<path d="M6.5 18 Q3 18 3.3 14.5 Q3.7 11.2 7 11.8 Q7.5 7.5 11.5 7.5 Q15.2 7.5 16.2 10.8 Q20.7 10.5 20.7 14.4 Q20.7 18 17 18 Z" fill="#F6F1E4"/>
       <path d="M8.5 14.5 Q10 13 11.5 14.5 Q13 16 14.5 14.5" stroke="#B8AE96"/>`,
   },
   {
-    id: 'paper', name: { en: 'Waste paper', de: 'Altpapier' }, start: 0, batchSize: 50, priceStat: 'paperBatchPrice', orderFlag: 'autoSupplies',
+    id: 'paper', name: { en: 'Waste paper', de: 'Altpapier' }, start: 0, batchSize: 50, priceStat: 'paperBatchPrice', orderFlag: 'autoSupplies', fuel: true,
     icon: `<path d="M6 4.5 L17.5 3 L19.5 17.5 L8 19 Z" fill="#E4DFD3"/><path d="M4 6.5 H13.5 L17 10 V21 H4 Z" fill="#F7F5F0"/>
       <path d="M13.5 6.5 V10 H17 Z" fill="#E4DFD3"/><path d="M6.5 11 H11 M6.5 14 H14.5 M6.5 17 H13" stroke="#B9B4A8" stroke-width="1"/>`,
   },

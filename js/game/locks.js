@@ -2,10 +2,11 @@
 // in, what they wait for and how far along that is.
 
 import { counts } from '../data/counts.js';
-import { machines } from '../data/machines.js';
+import { machinesSold } from '../data/machines.js';
 import { requisitions } from '../data/requisitions.js';
 import { cardsToCome } from './cards.js';
-import { isIndependent, openRequisitions, visibleMachines } from './derived.js';
+import { openRequisitions, visibleMachines } from './derived.js';
+import { isIndependent } from './land.js';
 import { neededAmount, neededCount, reached } from './unlocks.js';
 
 /**
@@ -27,7 +28,7 @@ import { neededAmount, neededCount, reached } from './unlocks.js';
 export function nextLocks(state) {
   if (isIndependent(state)) return [];
   const onOffer = new Set([...visibleMachines(state), ...openRequisitions(state)].map(({ id }) => id));
-  const locks = [...cardsToCome(state), ...machines, ...requisitions]
+  const locks = [...cardsToCome(state), ...machinesSold, ...requisitions]
     .filter(({ needs }) => !reached(state, needs))
     .map(({ card, needs }) => {
       const count = neededCount(needs);

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 
 import { buyRequisition } from '../js/game/actions.js';
 import { cardsToCome } from '../js/game/cards.js';
-import { isIndependent, level, machineById, materialById, onHand, openRequisitions, unfoundPackages, unfoundPatterns } from '../js/game/derived.js';
+import { level, machineById, materialById, onHand, openRequisitions, unfoundPackages, unfoundPatterns } from '../js/game/derived.js';
+import { isIndependent } from '../js/game/land.js';
 import { nextLocks } from '../js/game/locks.js';
 import { gameNearLand } from '../js/game/near-land.js';
 import { nextStep } from '../js/game/plan.js';

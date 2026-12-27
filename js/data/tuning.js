@@ -48,6 +48,10 @@ export const tuning = {
     glassPaperRate: { base: 0.2, label: { en: 'glass and paper speed', de: 'Glas- und Papiertempo' } },
     /** Runs per second one metal workshop makes, each the recipe of one material once. */
     metalworkRate: { base: 0.2, label: { en: 'metalworking speed', de: 'Metalltempo' } },
+    /** Runs per second one steelworks makes, each the recipe of steel once. */
+    steelRate: { base: 0.5, label: { en: 'steelmaking speed', de: 'Stahltempo' } },
+    /** Runs per second one concrete works makes, each the recipe of concrete once. */
+    concreteRate: { base: 0.5, label: { en: 'concrete speed', de: 'Betontempo' } },
     /** How many ducks a press moulds from the vinyl of one, in the time of one: above one, more of them, each from less. */
     pressYield: { base: 1, label: { en: 'press yield', de: 'Pressenausbeute' } },
     /** What one run of a spinning mill makes, as a multiple of what the recipe makes. */
@@ -72,9 +76,6 @@ export const tuning = {
     sandBatchPrice: { base: 10, label: { en: 'sand price', de: 'Sandpreis' } },
     limestoneBatchPrice: { base: 10, label: { en: 'limestone price', de: 'Kalkpreis' } },
   },
-
-  /** The steel a machine gives when it is dismantled. More makes for a quicker start on the AI's own land. */
-  dismantledSteel: 10,
 
   /** What riding the waves of the wave test does to what buyers pay for every duck. */
   waves: {
@@ -114,6 +115,13 @@ export const tuning = {
    * a change; a slow machine needs it long enough to hold several of its runs.
    */
   workloadSeconds: 30,
+
+  /**
+   * How many seconds' worth of what it takes a machine on the AI's own land has to have on hand to run
+   * at full speed; with less it slows down as far as that is short, and takes that much less power.
+   * Longer evens out what comes in unevenly, and leaves more lying about.
+   */
+  steadySeconds: 1,
 
   /**
    * Seconds between asking the host, while the page is in sight, whether a newer version of the

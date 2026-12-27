@@ -1,6 +1,6 @@
 // What runs across the fields of the map: ranges, rivers and lakes. Placed by hand so that they lie
 // roughly where they do in the world, in the measure of the map, in which a field is FIELD wide
-// (see ../tiles.js) and the first field of the first row stands at its row's beginning (see ../fields.js).
+// (see js/ui/map/measure.js) and the first field of the first row stands at its row's beginning (see js/data/fields.js).
 
 /** @typedef {[number, number]} Place  east and south */
 

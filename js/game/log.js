@@ -19,12 +19,13 @@ export function addLog(state, id, params) {
 /**
  * Writes a line that is written only once in a game, unless it has been.
  * @param {import('./state.js').GameState} state @param {string} id
+ * @param {object} [params]  values its text is built from
  * @returns {boolean} whether it was written now
  */
-export function logOnce(state, id) {
+export function logOnce(state, id, params) {
   if (state.firedMessages.includes(id)) return false;
   state.firedMessages.push(id);
-  addLog(state, id);
+  addLog(state, id, params);
   return true;
 }
 

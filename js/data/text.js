@@ -1,8 +1,7 @@
 // Text on the page itself, in every language. Text that belongs to one thing in a catalog
 // (a hat's name, a machine's description, a log line) lives on that thing instead.
 
-import { count, decimal, hundredths, money, priceTag, wholeMoney } from '../format.js';
-import { home } from './fields.js';
+import { count, decimal, hundredths, money, priceTag, signedDecimal, wholeMoney } from '../format.js';
 import { tuning } from './tuning.js';
 
 /** @typedef {import('../lang.js').Localized} Localized */
@@ -42,8 +41,8 @@ export const text = {
   // Report, once the player has come to the end of what this version has
   reportTitle: { en: 'To be continued', de: 'Fortsetzung folgt' },
   reportEarly: {
-    en: 'This is an early version of the game, and this is as far as it goes. What comes next is still being built: a map, mines and power of your own. Your progress is kept, so you can carry on from here then.',
-    de: 'Dies ist eine frühe Version des Spiels, und hier endet sie. Wie es weitergeht, ist noch im Bau: eine Karte, eigene Minen und eigener Strom. Dein Fortschritt bleibt erhalten, du kannst dann also hier weitermachen.',
+    en: 'This is an early version of the game, and this is as far as it goes. What comes next is still being built: oil, and with it ducks from your own land. Your progress is kept, so you can carry on from here then.',
+    de: 'Dies ist eine frühe Version des Spiels, und hier endet sie. Wie es weitergeht, ist noch im Bau: Öl, und damit Enten von eigenem Boden. Dein Fortschritt bleibt erhalten, du kannst dann also hier weitermachen.',
   },
   reportDucks: { en: 'Ducks produced', de: 'Enten produziert' },
   reportTime: { en: 'Test time', de: 'Testdauer' },
@@ -183,25 +182,90 @@ export const text = {
   },
 
   // The AI's own land
-  utahTitle: home.name,
-  utahAbout: {
-    en: 'Land of its own, but no power. Everything here is done by hand.',
-    de: 'Eigener Boden, aber kein Strom. Hier geht alles nur von Hand.',
-  },
-  mine: { en: 'Mine', de: 'Abbauen' },
+  mapTitle: { en: 'Map', de: 'Karte' },
+  mine: { en: 'Mine by hand', de: 'Von Hand abbauen' },
   mineYields: {
     en: (/** @type {{ names: string }} */ { names }) => `one each of ${names}`,
     de: (/** @type {{ names: string }} */ { names }) => `je 1 ${names}`,
   },
   dismantle: {
-    en: (/** @type {{ steel: number }} */ { steel }) => `Dismantle · +${count(steel)} steel`,
-    de: (/** @type {{ steel: number }} */ { steel }) => `Zerlegen · +${count(steel)} Stahl`,
+    en: (/** @type {{ parts: string }} */ { parts }) => `Dismantle · +${parts}`,
+    de: (/** @type {{ parts: string }} */ { parts }) => `Zerlegen · +${parts}`,
   },
   dismantleAll: {
-    en: (/** @type {{ steel: number }} */ { steel }) => `All · +${count(steel)} steel`,
-    de: (/** @type {{ steel: number }} */ { steel }) => `Alle · +${count(steel)} Stahl`,
+    en: (/** @type {{ parts: string }} */ { parts }) => `All · +${parts}`,
+    de: (/** @type {{ parts: string }} */ { parts }) => `Alle · +${parts}`,
   },
-  noPower: { en: 'stands still, no power', de: 'steht still, kein Strom' },
+  buildMachine: {
+    en: (/** @type {{ cost: string }} */ { cost }) => `Build · ${cost}`,
+    de: (/** @type {{ cost: string }} */ { cost }) => `Bauen · ${cost}`,
+  },
+  noWork: { en: 'has no work any more', de: 'hat keine Arbeit mehr' },
+  takesPower: {
+    en: (/** @type {{ power: number }} */ { power }) => `takes ${decimal(power)} power each`,
+    de: (/** @type {{ power: number }} */ { power }) => `braucht je ${decimal(power)} Strom`,
+  },
+  perSecond: {
+    en: (/** @type {{ n: number }} */ { n }) => `${signedDecimal(n)}/s`,
+    de: (/** @type {{ n: number }} */ { n }) => `${signedDecimal(n)}/s`,
+  },
+  power: { en: 'Power', de: 'Strom' },
+  powerOf: {
+    en: (/** @type {{ have: number, most: number }} */ { have, most }) => `${decimal(have)} of ${decimal(most)}`,
+    de: (/** @type {{ have: number, most: number }} */ { have, most }) => `${decimal(have)} von ${decimal(most)}`,
+  },
+  getsPower: {
+    en: (/** @type {{ have: number, most: number }} */ { have, most }) => `${decimal(have)} of ${decimal(most)} power`,
+    de: (/** @type {{ have: number, most: number }} */ { have, most }) => `${decimal(have)} von ${decimal(most)} Strom`,
+  },
+  makesPower: {
+    en: (/** @type {{ have: number, most: number }} */ { have, most }) => `makes ${decimal(have)} of ${decimal(most)} power`,
+    de: (/** @type {{ have: number, most: number }} */ { have, most }) => `erzeugt ${decimal(have)} von ${decimal(most)} Strom`,
+  },
+  mapNear: { en: 'Close up', de: 'Umgebung' },
+  mapWhole: { en: 'Whole map', de: 'Ganze Karte' },
+  layLines: { en: 'Power lines', de: 'Leitungen' },
+  fieldYields: { en: 'In the ground:', de: 'Im Boden:' },
+  fieldYieldsNothing: { en: 'Nothing in the ground.', de: 'Nichts im Boden.' },
+  fieldFar: { en: 'Does not touch any field of your own yet.', de: 'Grenzt noch an kein eigenes Feld.' },
+  takeField: { en: 'Take over', de: 'Übernehmen' },
+  lacksCoal: { en: 'short of coal', de: 'Kohle fehlt' },
+  buildHere: {
+    en: (/** @type {{ room: number }} */ { room }) => `Build · ${room === 1 ? 'one site' : `${count(room)} sites`} free`,
+    de: (/** @type {{ room: number }} */ { room }) => `Bauen · ${room === 1 ? 'ein Platz' : `${count(room)} Plätze`} frei`,
+  },
+  razeWork: { en: 'Tear down', de: 'Abreißen' },
+  cable: { en: 'Cable', de: 'Kabel' },
+  linesHow: {
+    en: 'Drag from field to field to lay a cable. Dragging back or tapping a line takes one up again. All of the material comes back.',
+    de: 'Ziehe von Feld zu Feld, um ein Kabel zu legen. Zurückziehen oder Antippen nimmt eines wieder weg. Das Material kommt vollständig zurück.',
+  },
+  cableCarries: {
+    en: (/** @type {{ carries: number, most: number }} */ { carries, most }) => `Carries ${decimal(carries)} power, at most ${count(most)} side by side.`,
+    de: (/** @type {{ carries: number, most: number }} */ { carries, most }) => `Trägt ${decimal(carries)} Strom, höchstens ${count(most)} nebeneinander.`,
+  },
+  cableTooDear: { en: 'Not enough material for a cable.', de: 'Für ein Kabel reicht das Material nicht.' },
+  cableNoRoom: { en: 'No more cables fit here.', de: 'Mehr Kabel passen hier nicht.' },
+  cableOwnOnly: { en: 'Lines join only fields of your own.', de: 'Leitungen verbinden nur eigene Felder.' },
+  // How the power on the land stands, under the map.
+  powerUnused: { en: 'Nothing needs any power at the moment.', de: 'Im Moment braucht nichts Strom.' },
+  powerFine: { en: 'Everything has power.', de: 'Alles hat Strom.' },
+  powerApart: {
+    en: (/** @type {{ names: string }} */ { names }) => `Not joined to a power plant: ${names}.`,
+    de: (/** @type {{ names: string }} */ { names }) => `Mit keinem Kraftwerk verbunden: ${names}.`,
+  },
+  powerLine: {
+    en: (/** @type {{ names: string }} */ { names }) => `Red lines are full. Too little power: ${names}.`,
+    de: (/** @type {{ names: string }} */ { names }) => `Rote Leitungen sind voll. Zu wenig Strom: ${names}.`,
+  },
+  powerFuel: {
+    en: (/** @type {{ names: string }} */ { names }) => `The power plants are short of coal. Too little power: ${names}.`,
+    de: (/** @type {{ names: string }} */ { names }) => `Den Kraftwerken fehlt Kohle. Zu wenig Strom: ${names}.`,
+  },
+  powerShort: {
+    en: (/** @type {{ names: string }} */ { names }) => `More power plants are needed. Too little power: ${names}.`,
+    de: (/** @type {{ names: string }} */ { names }) => `Es fehlen Kraftwerke. Zu wenig Strom: ${names}.`,
+  },
 
   // Supplies and machines
   suppliesTitle: { en: 'Supplies', de: 'Rohstoffe' },
@@ -222,6 +286,7 @@ export const text = {
     en: (/** @type {{ share: string }} */ { share }) => `Workload ${share}`,
     de: (/** @type {{ share: string }} */ { share }) => `Auslastung ${share}`,
   },
+  waitsPower: { en: 'waiting for power', de: 'wartet auf Strom' },
   waitsVinyl: { en: 'waiting for vinyl', de: 'wartet auf Vinyl' },
   waitsSupplies: { en: 'waiting for raw supplies', de: 'wartet auf Rohstoffe' },
   waitsDucks: { en: 'waiting for ducks', de: 'wartet auf Enten' },
@@ -338,6 +403,7 @@ export const text = {
   tabStorage: { en: 'Storage', de: 'Lager' },
   tabFactory: { en: 'Factory', de: 'Fabrik' },
   tabOffice: { en: 'Office', de: 'Büro' },
+  tabMap: { en: 'Map', de: 'Karte' },
   tabWaves: { en: 'Waves', de: 'Wellen' },
   close: { en: 'Close', de: 'Schließen' },
   language: { en: 'Language', de: 'Sprache' },

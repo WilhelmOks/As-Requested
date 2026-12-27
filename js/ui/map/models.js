@@ -1,16 +1,17 @@
-// What the player builds on a field, as small models: a pit with its headframe, a pump, a power plant.
-// They are drawn the way the ducks are (see js/ui/solid.js), at the slant of the land and in its light.
+// What stands on the AI's land, as small models: a pit with its headframe, a pump, a power plant, and
+// the factory. They are drawn the way the ducks are (see solid.js), at the slant of the land and in its light.
 // +x is east, +y is north, and each stands round the middle of its field.
 
-import { camera, mix, render } from '../../js/ui/solid.js';
-import { add, cross, dir, scale } from '../../js/vec3.js';
-import { LIGHT } from '../map/measure.js';
-import { yields } from '../map/yields.js';
+import { workById, works } from '../../data/works.js';
+import { yieldById } from '../../data/yields.js';
+import { add, cross, dir, scale } from '../../vec3.js';
+import { camera, mix, render } from '../solid.js';
+import { LIGHT } from './measure.js';
 
-/** @typedef {import('../../js/vec3.js').Vec3} Vec3 */
-/** @typedef {import('../../js/ui/solid.js').Solid} Solid */
-/** @typedef {import('../../js/ui/solid.js').Material} Material */
-/** @typedef {import('../map/daylight.js').Look} Look */
+/** @typedef {import('../../vec3.js').Vec3} Vec3 */
+/** @typedef {import('../solid.js').Solid} Solid */
+/** @typedef {import('../solid.js').Material} Material */
+/** @typedef {import('../daylight.js').Look} Look */
 
 /** Turned a little, so that two sides of a building show. */
 const VIEW = camera(-62, 42);
@@ -167,6 +168,26 @@ function plant(paints) {
 const steam = ({ steam: mat }) => [[5, 6, 24, 4.6], [8.5, 7, 28.5, 4], [6.4, 8, 32, 3], [10.5, 9, 34.5, 2.2]].map(([x, y, z, r], i) =>
   /** @type {Solid} */ ({ type: 'ellipsoid', c: [x, y, z], r: [r * 1.15, r, r * .85], mat, shine: 0, bias: i }));
 
+/** The factory: a long hall under a roof of saw teeth, a chimney at its side, and the duck's yellow over the gate. @param {Paints} paints @returns {Solid[]} */
+function factory(paints) {
+  const { hall, wall, concrete, roof, steel, window, dark } = paints;
+  const [west, east, south, north, tall] = [-17, 17, -8, 7, 10], teeth = 4, wide = (east - west) / teeth;
+  return [
+    ...[0, 1, 2, 3, 4].map(i => /** @type {Solid} */ ({ type: 'cylinder', c: [-12, 11, .8 + i * 5.4], axis: [0, 0, 5.4], r0: 2.3 - i * .13, r1: 2.17 - i * .13, mat: i % 2 ? roof : concrete, bias: i * .01 })),
+    block([west, south, 0], [east, north, tall], wall),
+    ...Array.from({ length: teeth }, (_, i) => {
+      const x = west + i * wide;
+      return /** @type {Solid[]} */ ([
+        { type: 'panel', normal: [0, -1, 0], mat: wall, bias: 5 + i * .1, points: [[x, south, tall], [x + wide, south, tall], [x, south, tall + 5]] },
+        { type: 'panel', normal: [5, 0, wide], mat: steel, bias: 5 + i * .1, points: [[x, south, tall + 5], [x, north, tall + 5], [x + wide, north, tall], [x + wide, south, tall]] },
+      ]);
+    }).flat(),
+    { type: 'panel', normal: [0, -1, 0], colour: hall.base, bias: 9, points: [[west, south, 6.8], [east, south, 6.8], [east, south, 9], [west, south, 9]] },
+    { type: 'panel', normal: [0, -1, 0], colour: dark.base, bias: 9, points: [[-3.4, south, 0], [3.4, south, 0], [3.4, south, 5.6], [-3.4, south, 5.6]] },
+    ...[-14.4, -9.4, 6.6, 11.6].map(x => /** @type {Solid} */ ({ type: 'panel', normal: [0, -1, 0], colour: window, bias: 9, points: [[x, south, 2.4], [x + 2.8, south, 2.4], [x + 2.8, south, 5.2], [x, south, 5.2]] })),
+  ];
+}
+
 // ---------- Drawing ----------
 
 const SHADOW = '#131A2C';
@@ -202,18 +223,24 @@ function symbol(id, solids) {
 /** The levelled ground works stand on, where the cables end. @param {Paints} paints */
 function site({ ground }) {
   const { defs, body } = render([{ type: 'cylinder', c: [0, 0, -.8], axis: [0, 0, .8], r: SITE, mat: ground }], VIEW);
-  return `${defs}<g id="site" transform="scale(${SIZE})">${body}</g>`;
+  return `${defs}<g id="model-site" transform="scale(${SIZE})">${body}</g>`;
 }
 
 const builds = { pit, pump };
 
 /**
- * The works as drawings to be put on the map by name, once on the page: `site` under any of them,
- * `plant`, the `steam` over it, and `mine-` with the id of what is dug up.
+ * The models to be put on the map by the names they have here, once on the page: `model-` with the id of
+ * each of the works, `model-site` under any of them, `model-steam` over a plant, and `model-factory`.
  * @param {Look} look
  */
-export function works(look) {
+export function models(look) {
   const paints = paintsOf(look);
-  return `<defs>${site(paints)}${symbol('plant', plant(paints))}${symbol('steam', steam(paints))}${Object.entries(yields).map(([id, { digging }]) =>
-    digging ? symbol(`mine-${id}`, builds[digging.by](paints, digging.colour)) : '').join('')}</defs>`;
+  const drawn = works.map(({ id }) => {
+    const { digs } = workById(id);
+    if (!digs) return symbol(`model-${id}`, plant(paints));
+    const { digging } = yieldById(digs);
+    if (!digging) throw new Error(`"${digs}" is mined, but nothing says how it is got out of the ground.`);
+    return symbol(`model-${id}`, builds[digging.by](paints, digging.colour));
+  });
+  return `<defs>${site(paints)}${symbol('model-steam', steam(paints))}${symbol('model-factory', factory(paints))}${drawn.join('')}</defs>`;
 }

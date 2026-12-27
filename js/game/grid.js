@@ -1,32 +1,31 @@
 // How power spreads over a net of lines that each carry only so much. It takes the best way there is
-// by itself, and what cannot be supplied in full is shared fairly: no mine goes short while another
+// by itself, and what cannot be supplied in full is shared fairly: nobody goes short while another
 // behind the same lack gets a larger share of what it needs.
-
-/** Power one cable carries. */
-export const CABLE = 3;
-/** Cables one line can have side by side. */
-export const MOST_CABLES = 2;
-/** Power one plant makes at most. */
-export const PLANT = 8;
 
 const NOTHING = 1e-9;
 
 /**
- * @typedef {{ a: string, b: string, cables: number }} Line  between two neighbouring fields
- * @typedef {{ field: string, needs: number }} Mine
- * @typedef {{ lines: Line[], plants: string[], mines: Mine[] }} Net
+ * @typedef {{ a: string, b: string, carries: number }} Line  between two neighbouring fields
+ * @typedef {{ field: string, gives: number }} Source  the most power it makes
+ * @typedef {{ field: string, needs: number }} User  the power it needs, which has to be more than none
+ * @typedef {{ lines: Line[], sources: Source[], users: User[] }} Net  any number of sources and users on a field
  */
 
 /**
  * What the net does.
  * @typedef {object} Balance
- * @property {Map<string, number>} served  the power each mine gets, by its field
- * @property {Map<string, number>} made  the power each plant makes, by its field
+ * @property {number[]} served  the share of what it needs that each user gets
+ * @property {number[]} made  the power each source makes
  * @property {number[]} loads  the power in each line, below zero where it runs from b to a
- * @property {Set<number>} tight  the full lines, by their place, that would bring a mine more if they
+ * @property {Set<number>} tight  the full lines, by their place, that would bring a user more if they
  *   were thicker
- * @property {Map<string, 'line' | 'plants' | 'apart'>} short  why a mine gets less than it needs:
- *   full lines on the way, too little power made, or no plant it is connected to
+ * @property {(Lack | null)[]} short  why each user gets less than it needs; null for one that does not
+ */
+
+/**
+ * Why there is too little power somewhere: full lines on the way, too little of it made, or no source
+ * that place is connected to.
+ * @typedef {'line' | 'power' | 'apart'} Lack
  */
 
 /** A graph power is sent through from a source to a sink. */
@@ -131,20 +130,20 @@ class Pipes {
 }
 
 /**
- * Sends the mines the power asked for, as far as it goes.
- * @param {Net} net @param {(mine: Mine) => number} asked
+ * Sends the users the power asked for, as far as it goes.
+ * @param {Net} net @param {(user: User) => number} asked
  */
-function send({ lines, plants, mines }, asked) {
-  const fields = [...new Set([...plants, ...mines.map(m => m.field), ...lines.flatMap(({ a, b }) => [a, b])])];
+function send({ lines, sources, users }, asked) {
+  const fields = [...new Set([...[...sources, ...users].map(({ field }) => field), ...lines.flatMap(({ a, b }) => [a, b])])];
   const pipes = new Pipes(fields);
   const at = (/** @type {string} */ field) => /** @type {number} */ (pipes.place.get(field));
-  const outs = plants.map(field => pipes.add(pipes.source, at(field), PLANT));
+  const outs = sources.map(({ field, gives }) => pipes.add(pipes.source, at(field), gives));
   // Every line costs its way, so the power takes the shortest and never goes round in circles.
-  const ways = lines.map(({ a, b, cables }) => [pipes.add(at(a), at(b), cables * CABLE, 1), pipes.add(at(b), at(a), cables * CABLE, 1)]);
+  const ways = lines.map(({ a, b, carries }) => [pipes.add(at(a), at(b), carries, 1), pipes.add(at(b), at(a), carries, 1)]);
   let wanted = 0;
-  for (const mine of mines) {
-    wanted += asked(mine);
-    pipes.add(at(mine.field), pipes.sink, asked(mine));
+  for (const user of users) {
+    wanted += asked(user);
+    pipes.add(at(user.field), pipes.sink, asked(user));
   }
   const sent = pipes.fill();
   return { pipes, at, enough: sent > wanted - 1e-6, sent, outs, ways };
@@ -152,48 +151,49 @@ function send({ lines, plants, mines }, asked) {
 
 /** @param {Net} net @returns {Balance} */
 export function balance(net) {
-  const { lines, plants, mines } = net;
-  /** The share of what it needs that each mine gets, once that is settled. @type {Map<Mine, number>} */
+  const { lines, sources, users } = net;
+  /** The share of what it needs that each user gets, once that is settled. @type {Map<User, number>} */
   const settled = new Map();
 
-  while (settled.size < mines.length) {
-    // All mines not settled yet get the same share. Where that is too much, the places no more power
+  while (settled.size < users.length) {
+    // All users not settled yet get the same share. Where that is too much, the places no more power
     // gets to are held up by something, and the share comes down to what that lets through.
     let share = 1;
-    let heldUp = mines.filter(mine => !settled.has(mine));
+    let heldUp = users.filter(user => !settled.has(user));
     for (;;) {
-      const { pipes, at, enough } = send(net, mine => (settled.get(mine) ?? share) * mine.needs);
+      const { pipes, at, enough } = send(net, user => (settled.get(user) ?? share) * user.needs);
       if (enough) break;
       const reach = pipes.reachable();
       const cutOff = (/** @type {string} */ field) => !reach.has(at(field));
-      const through = lines.reduce((sum, { a, b, cables }) => sum + (cutOff(a) !== cutOff(b) ? cables * CABLE : 0), 0)
-        + plants.filter(cutOff).length * PLANT;
-      const behind = mines.filter(mine => cutOff(mine.field));
-      const taken = behind.reduce((sum, mine) => sum + (settled.get(mine) ?? 0) * mine.needs, 0);
-      heldUp = behind.filter(mine => !settled.has(mine));
-      if (heldUp.length === 0) throw new Error('Mines already settled no longer get the power they were given.');
-      share = Math.max(0, (through - taken) / heldUp.reduce((sum, mine) => sum + mine.needs, 0));
+      const through = lines.reduce((sum, { a, b, carries }) => sum + (cutOff(a) !== cutOff(b) ? carries : 0), 0)
+        + sources.reduce((sum, { field, gives }) => sum + (cutOff(field) ? gives : 0), 0);
+      const behind = users.filter(user => cutOff(user.field));
+      const taken = behind.reduce((sum, user) => sum + (settled.get(user) ?? 0) * user.needs, 0);
+      heldUp = behind.filter(user => !settled.has(user));
+      if (heldUp.length === 0) throw new Error('Users already settled no longer get the power they were given.');
+      share = Math.max(0, (through - taken) / heldUp.reduce((sum, user) => sum + user.needs, 0));
     }
-    for (const mine of heldUp) settled.set(mine, share);
+    for (const user of heldUp) settled.set(user, share);
   }
 
-  const { pipes, at, outs, ways } = send(net, mine => /** @type {number} */ (settled.get(mine)) * mine.needs);
-  const lacking = mines.filter(mine => /** @type {number} */ (settled.get(mine)) < 1 - 1e-6);
+  const shareOf = (/** @type {User} */ user) => /** @type {number} */ (settled.get(user));
+  const { pipes, at, outs, ways } = send(net, user => shareOf(user) * user.needs);
+  const isLacking = (/** @type {User} */ user) => shareOf(user) < 1 - 1e-6;
   const full = new Map(ways.flatMap((way, i) => way.map(arc => [arc, i])));
-  const { tight, reached } = pipes.widening(full, lacking.map(mine => at(mine.field)));
+  const { tight, reached } = pipes.widening(full, users.filter(isLacking).map(user => at(user.field)));
   const through = (/** @type {number} */ at) => pipes.arcs[at ^ 1].room;
   return {
-    served: new Map(mines.map(mine => [mine.field, /** @type {number} */ (settled.get(mine)) * mine.needs])),
-    made: new Map(plants.map((field, i) => [field, through(outs[i])])),
+    served: users.map(shareOf),
+    made: outs.map(through),
     loads: ways.map(([there, back]) => through(there) - through(back)),
     tight,
-    short: new Map(lacking.map(mine => [mine.field, reached.has(at(mine.field)) ? 'line'
-      : connected(lines, mine.field).some(field => plants.includes(field)) ? 'plants' : 'apart'])),
+    short: users.map(user => (!isLacking(user) ? null : reached.has(at(user.field)) ? 'line'
+      : connected(lines, user.field).some(field => sources.some(source => source.field === field)) ? 'power' : 'apart')),
   };
 }
 
 /** Every field the lines connect a field to, itself among them. @param {Line[]} lines @param {string} field */
-function connected(lines, field) {
+export function connected(lines, field) {
   const seen = new Set([field]);
   for (const at of seen) for (const { a, b } of lines) {
     if (a === at) seen.add(b);
