@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 
 import { createState } from '../js/game/state.js';
 import { advance } from '../js/game/sim.js';
-import { shipDuck } from '../js/game/actions.js';
+import { sellMachine, shipDuck } from '../js/game/actions.js';
 import { loadGame, saveGame, SAVE_FORMAT, SAVE_KEY, UNREADABLE_KEY } from '../js/game/save.js';
-import { hasBegun, machineById, machineMode, nextPackages, packageCost, packagesHad, shopStock } from '../js/game/derived.js';
+import { hasBegun, level, machineById, machineMode, nextPackages, packageCost, packagesHad, shopStock } from '../js/game/derived.js';
 import { packageResearch } from '../js/data/research.js';
 import { plainStyle } from '../js/game/style.js';
 import { styleKinds } from '../js/data/styles.js';
@@ -198,6 +198,31 @@ test('whoever had the scarf has the cape that came in its place, and so do the d
   assert.deepEqual(loaded.bench, wearing('cape'));
   assert.deepEqual(loaded.stockStyled, [{ style: wearing('cape'), n: 3 }, { style: wearing('cape'), packedIn, n: 2 }, { style: wearing('bowtie'), n: 1 }]);
   assert.deepEqual(loaded.log.map(entry => entry.params), [{ option: 'cape' }], 'the log lost the find');
+});
+
+test('presses bought while they were cheap become as many as that money buys now, so that none can be sold for a fortune', () => {
+  const storage = memoryStorage();
+  const press = machineById('press');
+  const paid = n => Array.from({ length: n }, (_, i) => Math.round(20 * 1.15 ** i)).reduce((sum, cost) => sum + cost, 0);
+  const presses = 60;
+  storage.setItem(SAVE_KEY, JSON.stringify({ format: 10, state: { ...createState(), owned: { press: presses, stylist: 3 }, funds: 0 } }));
+  const loaded = loadGame(storage).state;
+  const left = level(loaded, press.id);
+  assert.ok(left > 0 && left < presses, `${left} presses left`);
+  assert.equal(level(loaded, 'stylist'), 3);
+  assert.deepEqual(loaded.log.map(line => [line.id, line.params]), [['presses-exchanged', { n: presses, left }]]);
+  sellMachine(loaded, press.id);
+  const dearest = loaded.funds;
+  while (sellMachine(loaded, press.id)) { /* down to the last */ }
+  assert.ok(loaded.funds >= paid(presses) && loaded.funds - dearest < paid(presses), `sold for ${loaded.funds}, bought for ${paid(presses)}`);
+});
+
+test('whoever has only the first few presses keeps them all, and is told nothing', () => {
+  const storage = memoryStorage();
+  storage.setItem(SAVE_KEY, JSON.stringify({ format: 10, state: { ...createState(), owned: { press: 2 } } }));
+  const loaded = loadGame(storage).state;
+  assert.equal(level(loaded, 'press'), 2);
+  assert.deepEqual(loaded.log, []);
 });
 
 test('a field the game no longer has is dropped on load', () => {

@@ -129,17 +129,28 @@ export function hasPower(state) {
 }
 
 /**
+ * Runs per second one of a machine at a job does while it runs. A press moulds one duck a run, so
+ * getting more ducks out of the same vinyl has it do more runs in the same time.
+ * @param {GameState} state @param {import('../data/machines.js').Machine} machine
+ */
+export function rateOfOne(state, machine) {
+  if (!machine.output) throw new Error(`Machine "${machine.id}" makes nothing, so it does no runs.`);
+  const rate = stat(state, machine.output.stat);
+  return machine.output.job === 'mould' ? rate * runYield(state, machine) : rate;
+}
+
+/**
  * Runs per second a machine does at its job: none while it is switched off or without power, or for
  * one with no job.
  * @param {GameState} state @param {import('../data/machines.js').Machine} machine
  */
 export function machineRate(state, machine) {
   if (!machine.output || !isRunning(state, machine) || !hasPower(state)) return 0;
-  return level(state, machine.id) * stat(state, machine.output.stat);
+  return level(state, machine.id) * rateOfOne(state, machine);
 }
 
 /**
- * What one run of a machine gets out of what it uses, as a multiple of what it otherwise would:
+ * What a machine gets out of the same supplies in the same time, as a multiple of what it otherwise would:
  * its yield stat, for a machine that has one.
  * @param {GameState} state @param {import('../data/machines.js').Machine} machine
  */

@@ -21,7 +21,7 @@ import {
   batchPrice, benchLacks, benchPackage, boughtRequisitions, canMakeByHand, demand, duckNeeds, duckPrice, effectAt, hasChoice, hasFlag, hasPower, isIndependent, isKnown, isMakeable, isRunning, level, looksMatter,
   machineMode, openModes, packageCost, packagesHad, patternCost,
   machineCost, materialBatchPrice, materialsListed, needed, needOnHand, onHand, openRequisitions, optionNeeds, optionWorth, packageWorth,
-  handBatch, hasPresses, nextStage, pressesIdle, reorders, requisitionCost, requisitionEffects, resaleValue, shipBlocker, shopOpen, shopStock, stageAt, stat,
+  handBatch, hasPresses, nextStage, pressesIdle, rateOfOne, reorders, requisitionCost, requisitionEffects, resaleValue, shipBlocker, shopOpen, shopStock, stageAt, stat,
   statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPackages, unfoundPatterns, unsoldDucks, visibleMachines,
 } from '../game/derived.js';
 import { packageById, packages } from '../game/packages.js';
@@ -1252,7 +1252,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       // count the ducks they work on.
       const runs = machine.output.job === 'make';
       const unit = tr(runs ? text.runsPerSecond : text.ducksPerSecond);
-      const each = stat(state, machine.output.stat);
+      const each = rateOfOne(state, machine);
       if (!owned) parts.push(tr(text.rateEach, { each, unit }));
       else if (!isRunning(state, machine)) parts.push(tr(text.rateOff, { each, unit }));
       else parts.push(tr(text.rateTotal, { total: each * owned, each, unit }));

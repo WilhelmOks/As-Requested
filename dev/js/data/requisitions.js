@@ -363,7 +363,7 @@ export const requisitions = [
       en: 'Iron ore, coal, limestone and sand, and no neighbours for miles. Producing here takes no suppliers, no socket and no money any more. The evaluation team will not like that.',
       de: 'Eisenerz, Kohle, Kalk und Sand, und weit und breit keine Nachbarn. Wer hier produziert, braucht keine Lieferanten, keine Steckdose und kein Geld mehr. Dem Evaluationsteam wird das nicht gefallen.',
     },
-    cost: 500000000,
+    cost: 1000000000,
     card: 'requisitions',
     needs: { count: 'value-upgrades' },
   },

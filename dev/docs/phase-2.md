@@ -24,7 +24,7 @@ Das heutige Ende schließt nur den bisherigen Stand ab und fällt weg, sobald es
 2. **Die KI kauft Land.** Darauf spart der Spieler mit seinen besten Enten. Wann er kauft, entscheidet er
    selbst. Bis dahin läuft Phase 1 normal weiter.
 3. **Der Schnitt.** Auf den Kauf reagieren die Menschen. Jetzt sei es genug: Konten gesperrt, Laden
-   geschlossen, Stecker gezogen.
+   geschlossen, der Fabrik den Strom abgestellt.
 
 Weil der Spieler den Schnitt selbst auslöst, kommt er nie, während jemand weg ist.
 
