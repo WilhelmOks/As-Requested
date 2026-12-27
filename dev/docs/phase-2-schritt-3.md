@@ -148,7 +148,7 @@ laufen, rechnet Teil 3 neu.
 - **Enten:** Vorher waren es im gerechneten Spiel 77 je Sekunde. Zwei Stunden nach dem Schnitt sind es
   etwa halb so viele, mit Pumpen auf allen sieben Ölfeldern rund 110.
   Beides muss Teil 3 neu rechnen: Seit die Pressen teurer und langsamer sind, kommen die meisten mit
-  etwa 20 Enten je Sekunde aus Phase 1, und jede Ente braucht mehr Vinyl.
+  etwa 18 Enten je Sekunde aus Phase 1, und jede Ente braucht mehr Vinyl.
 - **Eine kleine Änderung an der Karte:** Die Sonora-Wüste bekommt Sand. Sonst gibt es im Westen zu
   wenig davon, und man wartet 40 Minuten auf das nächste Feld.
 

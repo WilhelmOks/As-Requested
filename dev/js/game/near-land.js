@@ -13,11 +13,11 @@ import { createState } from './state.js';
  * factory has run for a while, and its income decides how much money is still short.
  */
 export function gameNearLand() {
-  const { secondsLeft, settleSeconds, time, ducksMade, styledMade, pricePercent, machineModes, owned, materials } = nearLand;
+  const { secondsLeft, settleSeconds, time, ducksMade, styledMade, batchesBought, pricePercent, machineModes, owned, materials } = nearLand;
   const land = requisitionById(LAND);
   const state = Object.assign(createState(), {
     time, ducksMade, styledMade, ducksSold: ducksMade, pricePercent,
-    machineModes: { ...machineModes }, owned: { ...owned }, materials: { ...materials },
+    batchesBought: { ...batchesBought }, machineModes: { ...machineModes }, owned: { ...owned }, materials: { ...materials },
     requisitions: requisitions.filter(req => req !== land).flatMap(req => (req.stages ?? [req]).map(() => req.id)),
     patterns: patterns.map(pattern => pattern.id),
     explainedAt: 0, // the plan has long had nothing left to explain

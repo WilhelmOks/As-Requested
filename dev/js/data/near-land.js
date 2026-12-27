@@ -11,12 +11,14 @@ export const nearLand = {
   ducksMade: 50000,
   /** How many of them the AI dressed itself, at the workbench. */
   styledMade: 50,
+  /** Deliveries bought so far, of what something waits for having been bought. @type {Record<string, number>} */
+  batchesBought: { vinyl: 600 },
   pricePercent: 400,
   /** @type {Record<string, string>} */
   machineModes: { stylist: 'best' },
   /** @type {Record<string, number>} */
   owned: {
-    press: 17, marketing: 19, stylist: 57, mill: 20, glassworks: 36, metalworks: 12,
+    press: 18, marketing: 19, stylist: 57, mill: 20, glassworks: 36, metalworks: 12,
     curing: 8, 'moulding-methods': 8, 'faster-spinning': 10, 'spinning-methods': 11,
     'hotter-furnaces': 11, 'recycling-methods': 10, 'heavier-hammers': 8, metallurgy: 9,
   },
