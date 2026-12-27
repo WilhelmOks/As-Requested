@@ -31,7 +31,7 @@ import { nextLocks } from '../game/locks.js';
 import { nextStep } from '../game/plan.js';
 import { change, clock, count, fullCount, list, percent, priceTag, rateSign, roughMoney, signedRate, wholeMoney } from '../format.js';
 import { tr } from '../lang.js';
-import { DEV_PASSPHRASE, devMode, devModeSwitchShown, findDevMode } from '../dev.js';
+import { DEV_PASSPHRASE, devMode, devModeSwitchShown, findDevMode, pressedFree } from '../dev.js';
 import { duckSvg } from './duck-art.js';
 import { noPackageSign, packageImage } from './package-art.js';
 import { pageMarkup } from './page.js';
@@ -338,9 +338,9 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       if (closesHint) update(null);
       return;
     }
-    // In developer mode Shift presses any button, greyed out or not, and what it does is free.
-    const free = devMode() && event.shiftKey;
-    if (target.getAttribute('aria-disabled') === 'true' && !free) return;
+    const greyed = target.getAttribute('aria-disabled') === 'true';
+    const free = pressedFree({ shift: event.shiftKey, greyed });
+    if (greyed && !free) return;
     act(target, free);
     // A language choice replaces this view, and the new one has drawn itself already.
     if (!listening.signal.aborted) update(null);
