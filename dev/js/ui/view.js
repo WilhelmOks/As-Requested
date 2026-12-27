@@ -156,6 +156,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     oneOpen: /** @type {HTMLInputElement} */ (byId('one-open')),
     offline: /** @type {HTMLInputElement} */ (byId('offline')),
     ducksMade: byId('ducks-made'),
+    ducksRate: byId('ducks-rate'),
     moneyBar: byId('money-bar'),
     tabs: byId('tabs'),
     benchDuck: byId('bench-duck'),
@@ -958,6 +959,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     if (report && sinceLand < tuning.rateShownSeconds) return map.restock();
     sinceLand = 0;
     land = isIndependent(state) ? circuit(state) : null;
+    // With no money left to earn, it is ducks that come in by the second.
+    setText(el.ducksRate, land?.ducks ? tr(text.tallyRate, { n: land.ducks }) : '');
     map.update(land);
   }
 
@@ -1332,10 +1335,9 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     const parts = [];
     if (machine.output && !hasWork(state, machine)) return tr(text.noWork);
     if (machine.output) {
-      // A machine that makes counts its runs, each of which may yield several; the others
-      // count the ducks they work on.
-      const runs = machine.output.job === 'make';
-      const unit = tr(runs ? text.runsPerSecond : text.ducksPerSecond);
+      // Those that work on ducks count these; the others their runs, each of which may yield several.
+      const onDucks = machine.output.job === 'mould' || machine.output.job === 'dress';
+      const unit = tr(onDucks ? text.ducksPerSecond : text.runsPerSecond);
       const each = rateOfOne(state, machine);
       if (!owned) parts.push(tr(text.rateEach, { each, unit }));
       else if (!isRunning(state, machine)) parts.push(tr(text.rateOff, { each, unit }));

@@ -52,6 +52,8 @@ export const tuning = {
     steelRate: { base: 0.5, label: { en: 'steelmaking speed', de: 'Stahltempo' } },
     /** Runs per second one concrete works makes, each the recipe of concrete once. */
     concreteRate: { base: 0.5, label: { en: 'concrete speed', de: 'Betontempo' } },
+    /** Runs per second one refinery makes, each the recipe of vinyl once. */
+    refiningRate: { base: 1, label: { en: 'refining speed', de: 'Raffinerietempo' } },
     /** How many ducks a press moulds from the vinyl of one, in the time of one: above one, more of them, each from less. */
     pressYield: { base: 1, label: { en: 'press yield', de: 'Pressenausbeute' } },
     /** What one run of a spinning mill makes, as a multiple of what the recipe makes. */

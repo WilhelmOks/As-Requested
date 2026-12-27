@@ -218,13 +218,13 @@ export function isMakeable(state, material) {
 
 /**
  * The supplies to list: those something takes, which is vinyl for every duck, what the paint of a
- * found colour is mixed from, and what a material that can be made is made from; and below them what
- * is left of others, once the AI is independent and has no other use for them.
+ * found colour is mixed from, and what a material that can be made is made from, or once the AI is
+ * independent vinyl itself; and below them what is left of others, for which it has no other use then.
  * @param {GameState} state
  */
 export function suppliesInUse(state) {
   const recipes = [
-    ...(isIndependent(state) ? [] : foundOptions(state).map(option => option.paint ?? {})),
+    ...(isIndependent(state) ? supplies.map(supply => supply.made?.uses ?? {}) : foundOptions(state).map(option => option.paint ?? {})),
     ...materialsListed(state).filter(material => isMakeable(state, material)).map(material => material.made.uses),
   ];
   const used = new Set([VINYL, ...recipes.flatMap(uses => Object.keys(uses))]);

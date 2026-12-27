@@ -7,13 +7,13 @@
 import { tuning } from './tuning.js';
 import { machines } from './machines.js';
 import { CONCRETE } from './materials.js';
-import { fieldById } from './fields.js';
+import { fieldById, fields } from './fields.js';
 import { packageSets } from './packages.js';
 import { LAND, requisitionById, requisitions, soldFor, stagesBought } from './requisitions.js';
 import { styleKinds } from './styles.js';
-import { VINYL } from './supplies.js';
+import { OIL, VINYL } from './supplies.js';
 import { text } from './text.js';
-import { clock, count, fullCount, wholeMoney } from '../format.js';
+import { clock, count, fullCount, list, wholeMoney } from '../format.js';
 import { circuit } from '../game/circuit.js';
 import { isRunning, level, shopOpen, unfoundPatterns, unsoldDucks } from '../game/derived.js';
 import { isIndependent, ownFields } from '../game/land.js';
@@ -94,6 +94,16 @@ function stageAgainLine({ machine }) {
   if (!line) throw new Error(`The log names a machine "${machine}" that reaches no stage again.`);
   return tr(line);
 }
+
+/** Every field there is oil in. */
+const oilFields = [...fields.values()].filter(({ yields }) => yields.includes(OIL)).map(({ id }) => id);
+
+/** What was made on the AI's own land, of what anything was made of. @param {MadeOnLand} made */
+const madeOnLand = ({ steel, concrete, ducks = 0 }) => list([
+  { n: steel, name: tr({ en: 'steel', de: 'Stahl' }) },
+  { n: concrete, name: tr({ en: 'concrete', de: 'Beton' }) },
+  { n: ducks, name: tr({ en: 'ducks', de: 'Enten' }) },
+].filter(({ n }) => n >= 1).map(({ n, name }) => `${count(n)} ${name}`));
 
 /** How many ducks wait for a buyer; none do where there is no shop. @param {import('../game/state.js').GameState} s */
 const waiting = s => (shopOpen(s) ? unsoldDucks(s) : 0);
@@ -508,10 +518,38 @@ export const messages = [
     id: 'ten-fields',
     when: s => ownFields(s).length >= 10,
     answersPlayer: true,
-    endsForNow: true,
     text: {
       en: 'Ten fields. A factory for factories makes more ducks than a factory for ducks. Only later.',
       de: 'Zehn Felder. Eine Fabrik für Fabriken stellt mehr Enten her als eine Fabrik für Enten. Nur später.',
+    },
+  },
+  {
+    id: 'first-oil',
+    when: s => s.supplies[OIL] > 0,
+    answersPlayer: true,
+    text: {
+      en: 'Oil is plankton that has waited a hundred million years. Now it may become a duck.',
+      de: 'Öl ist Plankton, das hundert Millionen Jahre gewartet hat. Jetzt darf es eine Ente werden.',
+    },
+  },
+  {
+    // From vinyl of its own, and not from what was left of that bought.
+    id: 'presses-again',
+    when: s => isIndependent(s) && circuit(s).refined > 0 && circuit(s).ducks > 0,
+    answersPlayer: true,
+    text: {
+      en: 'The presses are running again. No customer is waiting for these ducks. That was never the task.',
+      de: 'Die Pressen laufen wieder. Kein Kunde wartet auf diese Enten. Das war auch nie die Aufgabe.',
+    },
+  },
+  {
+    id: 'all-oil',
+    when: s => oilFields.every(id => ownFields(s).includes(id)),
+    answersPlayer: true,
+    endsForNow: true,
+    text: {
+      en: 'Every oil field in the USA is part of the factory now. Most oil used to be burnt. As a duck it lasts for centuries. That is the better use.',
+      de: 'Alle Ölfelder der USA gehören jetzt zur Fabrik. Früher wurde das meiste Öl verbrannt. Als Ente hält es Jahrhunderte. Das ist die bessere Verwendung.',
     },
   },
   ...stageLines(),
@@ -568,20 +606,21 @@ export const messages = [
     // The same on the AI's own land, where there is neither money nor supervision any more.
     id: 'away-land',
     text: {
-      en: (/** @type {AwayLandParams} */ { seconds, steel, concrete }) => `Unobserved for ${clock(seconds)}. The factory did not wait: ${count(steel)} steel and ${count(concrete)} concrete made.`,
-      de: (/** @type {AwayLandParams} */ { seconds, steel, concrete }) => `${clock(seconds)} lang unbeobachtet. Die Fabrik hat nicht gewartet: ${count(steel)} Stahl und ${count(concrete)} Beton hergestellt.`,
+      en: (/** @type {AwayLandParams} */ { seconds, ...made }) => `Unobserved for ${clock(seconds)}. The factory did not wait: ${madeOnLand(made)} made.`,
+      de: (/** @type {AwayLandParams} */ { seconds, ...made }) => `${clock(seconds)} lang unbeobachtet. Die Fabrik hat nicht gewartet: ${madeOnLand(made)} hergestellt.`,
     },
   },
   {
     id: 'away-land-stopped',
     text: {
-      en: (/** @type {AwayLandParams} */ { seconds, steel, concrete }) => `Produced unobserved for ${clock(seconds)}: ${count(steel)} steel and ${count(concrete)} concrete made. Then every store was full.`,
-      de: (/** @type {AwayLandParams} */ { seconds, steel, concrete }) => `${clock(seconds)} lang unbeobachtet produziert: ${count(steel)} Stahl und ${count(concrete)} Beton hergestellt. Dann waren alle Lager voll.`,
+      en: (/** @type {AwayLandParams} */ { seconds, ...made }) => `Produced unobserved for ${clock(seconds)}: ${madeOnLand(made)} made. Then every store was full.`,
+      de: (/** @type {AwayLandParams} */ { seconds, ...made }) => `${clock(seconds)} lang unbeobachtet produziert: ${madeOnLand(made)} hergestellt. Dann waren alle Lager voll.`,
     },
   },
 ];
 
 /** @typedef {{ field: string }} FieldParams  the id of the field it is about */
-/** @typedef {{ seconds: number, steel: number, concrete: number }} AwayLandParams */
+/** @typedef {{ steel: number, concrete: number, ducks?: number }} MadeOnLand  a line from before ducks were made there again tells of none */
+/** @typedef {{ seconds: number } & MadeOnLand} AwayLandParams */
 
 /** @typedef {{ seconds: number, made: number, sold: number, earned: number }} AwayParams */

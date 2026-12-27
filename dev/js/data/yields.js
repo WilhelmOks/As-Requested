@@ -2,7 +2,7 @@
 // has a supply for can be mined, and shows with that supply's name and icon; the rest is there to be
 // seen until there is a use for it. The icons are drawn on the game's grid (see js/ui/icon.js).
 
-import { supplies } from './supplies.js';
+import { OIL, supplies } from './supplies.js';
 
 /** @typedef {{ by: 'pit' | 'pump', colour: string }} Digging  how a raw supply is got out of the ground, and the colour it lies there in */
 
@@ -28,6 +28,7 @@ export const yields = [
   supplied('limestone', { by: 'pit', colour: '#E6E2D6' }),
   supplied('sand', { by: 'pit', colour: '#EBCB84' }),
   supplied('copper', { by: 'pit', colour: '#D9803E' }),
+  supplied(OIL, { by: 'pump', colour: '#2B2B33' }),
   {
     id: 'lithium', name: { en: 'Lithium', de: 'Lithium' }, digging: { by: 'pit', colour: '#CDBBF5' },
     icon: `<path d="M8 20 L5.5 13 L8.5 5.5 L11.5 12 L11 20 Z" fill="#C9B6F2"/><path d="M11 20 L11.5 12 L15 3.5 L18.5 11.5 L16 20 Z" fill="#E4D9FB"/><path d="M15 3.5 L14.5 20" stroke-width="1"/>`,
@@ -36,10 +37,6 @@ export const yields = [
     id: 'uranium', name: { en: 'Uranium', de: 'Uran' }, digging: { by: 'pit', colour: '#8FC93A' },
     icon: `<path d="M3.5 16 L6 8.5 L12.5 5 L19 9 L20.5 16 L14 20 L7 19.5 Z" fill="#8FC93A"/>
       <path d="M6 8.5 L12 12 L19 9 M12 12 L12.5 19.8" stroke-width="1"/><circle cx="8.6" cy="14.3" r="1.4" fill="#E3F7A8" stroke="none"/>`,
-  },
-  {
-    id: 'oil', name: { en: 'Oil', de: 'Öl' }, digging: { by: 'pump', colour: '#2B2B33' },
-    icon: `<path d="M12 3 Q18.5 11 18.5 15 A6.5 6.5 0 0 1 5.5 15 Q5.5 11 12 3 Z" fill="#2B2B33"/><path d="M8.5 15.2 Q8.7 18 11 18.8" stroke="#A9A9BD"/>`,
   },
   {
     id: 'sun', name: { en: 'Sun', de: 'Sonne' },
@@ -63,4 +60,5 @@ export function yieldById(id) {
 }
 
 /** What can be mined: what is dug up and the game has a supply for. */
-export const mineable = yields.filter(({ id, digging }) => digging && supplies.some(supply => supply.id === id));
+export const mineable = /** @type {(Yield & { digging: Digging })[]} */ (
+  yields.filter(({ id, digging }) => digging && supplies.some(supply => supply.id === id)));

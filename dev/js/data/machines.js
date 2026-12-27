@@ -4,7 +4,7 @@
 // upgrades, by the rule in requisitions.js.
 
 import { duckColour, duckShape } from './icon-parts.js';
-import { STEEL } from './materials.js';
+import { CONCRETE, STEEL } from './materials.js';
 
 /**
  * What the next level of a machine costs: `money` for the first, `growth` times more for each
@@ -18,8 +18,8 @@ import { STEEL } from './materials.js';
  * from raw supplies and crafts it a hat and an accessory from the materials on hand; one that makes
  * turns raw supplies into a material of its `family`. A `yieldStat` multiplies what comes out of the
  * same supplies in the same time: a press moulds that many times the ducks, a machine that makes
- * turns out that many times what the recipe makes.
- * @typedef {{ stat: string, job: 'mould' | 'dress', yieldStat?: string }
+ * turns out that many times what the recipe makes. One that refines makes vinyl, on the AI's own land.
+ * @typedef {{ stat: string, job: 'mould' | 'dress' | 'refine', yieldStat?: string }
  *   | { stat: string, job: 'make', family: string, yieldStat?: string }} MachineOutput
  */
 
@@ -211,6 +211,18 @@ export const machines = [
     takes: 1,
     card: 'machines',
     output: { stat: 'concreteRate', job: 'make', family: 'concrete' },
+  },
+  {
+    id: 'refinery',
+    name: { en: 'Refinery', de: 'Raffinerie' },
+    icon: `<rect x="3" y="4.5" width="5.5" height="16.5" rx="2.4" fill="#C3C8CF"/><path d="M3 9.5 H8.5 M3 14.5 H8.5" stroke-width="1"/>
+      <path d="M8.5 7.5 H13 V13"/><rect x="10.5" y="13" width="11" height="8" rx="1.6" fill="#E9DFC7"/><path d="M18.3 13 V9"/>
+      <path d="M18.3 9 Q15.9 6.8 18.3 2.8 Q20.7 6.8 18.3 9 Z" fill="#FF9F1C" stroke-width="1.1"/>`,
+    text: { en: 'Turns oil into vinyl.', de: 'Macht aus Öl Vinyl.' },
+    madeOf: { [STEEL]: 40, [CONCRETE]: 20 },
+    takes: 1,
+    card: 'machines',
+    output: { stat: 'refiningRate', job: 'refine' },
   },
   {
     id: 'marketing',

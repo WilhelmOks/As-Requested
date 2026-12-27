@@ -126,8 +126,8 @@ function helpWhenStuck(state) {
  * What each job does with the runs due, in the order the jobs run each step, so that what one
  * puts in a stock the next can use in the same step. A run with nothing to work on is simply
  * lost. Each says how many of the runs it did, and what it ran short of when it could not do them
- * all.
- * @type {Record<import('../data/machines.js').MachineOutput['job'],
+ * all. What only the AI's own land has work for is not among them (see circuit.js).
+ * @type {Record<Exclude<import('../data/machines.js').MachineOutput['job'], 'refine'>,
  *   (state: GameState, machine: import('../data/machines.js').Machine, due: number) => { done: number, short: Shortage | null }>}
  */
 const jobs = {

@@ -304,11 +304,12 @@ test('a machine switched off does nothing until it is switched back on', () => {
     for (const material of materials) state.materials[material.id] = 1000;
     state.stockPlain = 100;
     stock(state, 'colour', 1000);
-    // What the machine's work shows in: ducks moulded, materials made, or ducks dressed.
+    // What the machine's work shows in: ducks moulded, materials or vinyl made, or ducks dressed.
     const total = (/** @type {Record<string, number>} */ amounts) => Object.values(amounts).reduce((sum, n) => sum + n, 0);
     const measure = {
       mould: () => state.ducksMade,
       make: () => total(state.materials),
+      refine: () => state.supplies[VINYL],
       dress: () => shelvedDucks(state).length,
     }[machine.output.job];
     const before = measure();

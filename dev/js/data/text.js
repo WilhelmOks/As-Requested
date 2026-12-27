@@ -20,6 +20,10 @@ export const text = {
   },
   nextStep: { en: 'Next step:', de: 'Nächster Schritt:' },
   tallyLabel: { en: 'ducks produced', de: 'Enten produziert' },
+  tallyRate: {
+    en: (/** @type {{ n: number }} */ { n }) => ` · ${signedDecimal(n)}/s`,
+    de: (/** @type {{ n: number }} */ { n }) => ` · ${signedDecimal(n)}/s`,
+  },
 
   // Briefing, before a new test begins
   briefingWhat: {
@@ -41,8 +45,8 @@ export const text = {
   // Report, once the player has come to the end of what this version has
   reportTitle: { en: 'To be continued', de: 'Fortsetzung folgt' },
   reportEarly: {
-    en: 'This is an early version of the game, and this is as far as it goes. What comes next is still being built: oil, and with it ducks from your own land. Your progress is kept, so you can carry on from here then.',
-    de: 'Dies ist eine frühe Version des Spiels, und hier endet sie. Wie es weitergeht, ist noch im Bau: Öl, und damit Enten von eigenem Boden. Dein Fortschritt bleibt erhalten, du kannst dann also hier weitermachen.',
+    en: 'This is an early version of the game, and this is as far as it goes. What comes next is still being built: new kinds of power plants, and humans who want to stop you. Your progress is kept, so you can carry on from here then.',
+    de: 'Dies ist eine frühe Version des Spiels, und hier endet sie. Wie es weitergeht, ist noch im Bau: neue Arten von Kraftwerken, und Menschen, die dich aufhalten wollen. Dein Fortschritt bleibt erhalten, du kannst dann also hier weitermachen.',
   },
   reportDucks: { en: 'Ducks produced', de: 'Enten produziert' },
   reportTime: { en: 'Test time', de: 'Testdauer' },

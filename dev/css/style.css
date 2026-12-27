@@ -161,6 +161,7 @@ button, label, input { touch-action: manipulation; }
   text-transform: uppercase;
   color: var(--duck);
 }
+.tally-rate { letter-spacing: 0; text-transform: none; }
 
 /* ---------- Briefing ---------- */
 

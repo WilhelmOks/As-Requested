@@ -405,7 +405,7 @@ test('every material is used by something, and every raw supply goes into a duck
   for (const material of materials.filter(m => !m.builds)) {
     assert.ok(items.some(option => Object.hasOwn(option.uses, material.id)), `${material.id} is used by nothing`);
   }
-  const recipes = [...materials.map(material => material.made.uses), ...worn.map(option => option.paint ?? {})];
+  const recipes = [...[...materials, ...supplies].map(thing => thing.made?.uses ?? {}), ...worn.map(option => option.paint ?? {})];
   for (const supply of supplies.filter(s => s.id !== VINYL)) {
     assert.ok(recipes.some(uses => Object.hasOwn(uses, supply.id)), `${supply.id} goes into nothing`);
   }
@@ -425,7 +425,7 @@ test('whatever belongs to a family of materials is listed in the order of the ma
     assert.deepEqual(order, [...order].sort((a, b) => a - b), what);
   }
   assert.deepEqual(materials.slice(0, materialsSold.length), materialsSold, 'what no machine makes stands among what one does');
-  const taken = materials.flatMap(material => Object.keys(material.made.uses));
+  const taken = [supplyById(VINYL), ...materials].flatMap(({ made }) => Object.keys(made.uses));
   assert.deepEqual(supplies.map(supply => supply.id), [VINYL, ...new Set(taken)], 'the raw supplies do not follow the materials they go into');
 });
 
@@ -662,7 +662,7 @@ test('making by hand reorders the missing supplies through the standing order, a
   const state = createState();
   state.funds = 1e6;
   assert.ok(buyRequisition(state, 'workshop'));
-  const order = requisitions.find(r => r.flag === supplies.find(s => s.id !== VINYL)?.orderFlag);
+  const order = requisitions.find(r => r.flag === supplies.find(s => s.id !== VINYL && s.orderFlag)?.orderFlag);
   assert.ok(order && buyRequisition(state, order.id));
   const material = materials.find(m => Object.keys(m.made.uses).every(id => supplyById(id).orderFlag === order.flag));
   assert.ok(material, 'no material is made from supplies the standing order covers');
@@ -683,7 +683,7 @@ test('making by hand reorders the missing supplies through the standing order, a
 });
 
 test('shipping by hand reorders what its paint is mixed from, and makes the materials it is short of first', () => {
-  const order = requisitions.find(r => r.flag === supplies.find(s => s.id !== VINYL)?.orderFlag);
+  const order = requisitions.find(r => r.flag === supplies.find(s => s.id !== VINYL && s.orderFlag)?.orderFlag);
   assert.ok(order);
   for (const option of worn) {
     const state = createState();

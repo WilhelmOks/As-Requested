@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { buildMachine, buildWork, buyRequisition, layCable, mineByHand, razeWork, takeCable, takeField } from '../js/game/actions.js';
 import { logTimeAway, wentAway } from '../js/game/away.js';
 import { circuit } from '../js/game/circuit.js';
-import { materialById, onHand } from '../js/game/derived.js';
+import { machineById, materialById, onHand, rateOfOne, runYield, supplyById } from '../js/game/derived.js';
 import { fieldCost, fieldsApart, fieldsInReach, ownFields, worksFor } from '../js/game/land.js';
 import { loadGame, saveGame } from '../js/game/save.js';
 import { advance } from '../js/game/sim.js';
@@ -13,7 +13,9 @@ import { fields, HOME, lineEnds, lineId, lineIds } from '../js/data/fields.js';
 import { machines } from '../js/data/machines.js';
 import { CONCRETE, materials, STEEL } from '../js/data/materials.js';
 import { LAND } from '../js/data/requisitions.js';
-import { VINYL } from '../js/data/supplies.js';
+import { OIL, VINYL } from '../js/data/supplies.js';
+import { messages } from '../js/data/messages.js';
+import { tuning } from '../js/data/tuning.js';
 import { cable, generator, MOST_WORKS, workById, works } from '../js/data/works.js';
 import { mineable, yieldById } from '../js/data/yields.js';
 
@@ -156,6 +158,55 @@ test('presses still mould whole ducks from the vinyl there is, once there is pow
   assert.ok(state.supplies[VINYL] >= 0 && state.supplies[VINYL] < 2, `${state.supplies[VINYL]} vinyl left`);
 });
 
+test('oil becomes vinyl and the vinyl ducks, as many as the yield of the presses makes of it, and none of it gets lost', () => {
+  const state = landed();
+  state.owned[machines.find(({ effect }) => effect?.stat === 'pressYield').id] = 3;
+  state.owned.press = 10;
+  assert.ok(buildMachine(state, 'refinery'));
+  const oil = 1000, { ducksMade } = state, press = machineById('press'), { made } = supplyById(VINYL);
+  state.supplies[OIL] = oil;
+  advance(state, 60);
+  assert.deepEqual([state.supplies[OIL], state.supplies[VINYL], circuit(state).machines.refinery.short], [oil, 0, 'power']);
+
+  state.materials.felt = 1e6;
+  const seconds = 120;
+  advance(state, seconds);
+  const used = oil - state.supplies[OIL];
+  assert.ok(Math.abs(used - seconds * rateOfOne(state, machineById('refinery')) * made.uses[OIL]) < 1e-6, `${used} oil used`);
+  const ducks = state.ducksMade - ducksMade, each = tuning.vinylPerDuck / runYield(state, press);
+  assert.ok(runYield(state, press) > 1.2, 'the yield is too small to tell');
+  assert.ok(Math.abs(used * made.makes - state.supplies[VINYL] - ducks * each) < 1e-6, 'vinyl came from nowhere or got lost');
+  assert.ok(state.supplies[VINYL] < 5 && ducks > used * 1.2, `${ducks} ducks of ${used} oil`);
+  const { ducks: perSecond } = circuit(state);
+  assert.ok(Math.abs(ducks / seconds - perSecond) < perSecond * .05, `${perSecond} said to be made per second`);
+});
+
+test('a refinery with neither oil nor presses to work for says what it lacks, and hoards the vinyl', () => {
+  const state = landed();
+  state.materials.felt = 1e6;
+  assert.ok(buildMachine(state, 'refinery'));
+  advance(state, 10);
+  assert.deepEqual([state.supplies[VINYL], circuit(state).machines.refinery.short], [0, 'supplies']);
+  state.supplies[OIL] = 100;
+  advance(state, 10);
+  assert.ok(state.supplies[VINYL] > 5 && circuit(state).ducks === 0);
+});
+
+test('a pump beside a plant brings up oil, and nothing else does but digging by hand where there is some', () => {
+  const state = landed();
+  const field = [...fields.values()].find(({ yields }) => yields.includes(OIL)).id;
+  state.fieldsTaken = [...fields.keys()].filter(id => id !== HOME);
+  assert.ok(buildWork(state, field, works.find(work => work.digs === OIL).id) && buildWork(state, field, PLANT));
+  state.supplies.coal = 100;
+  advance(state, 60);
+  assert.ok(state.supplies[OIL] > 50, `${state.supplies[OIL]} oil`);
+  const before = state.supplies[OIL];
+  assert.ok(mineByHand(state, HOME));
+  assert.equal(state.supplies[OIL], before);
+  assert.ok(mineByHand(state, field));
+  assert.equal(state.supplies[OIL], before + 1);
+});
+
 test('plants take coal before the steelworks do, so that a shortage slows down those alone and not all there is', () => {
   const state = landed();
   // Enough coal for the power, but not for the steelworks as well.
@@ -216,7 +267,7 @@ test('land, works and lines come back from a save as they were', () => {
   assert.deepEqual(circuit(loaded), circuit(state));
 });
 
-test('a player who was away is told what was made to build with, and nothing where nothing was', () => {
+test('a player who was away is told what was made, ducks too, and nothing where nothing was', () => {
   const state = landed();
   const idle = wentAway(state);
   advance(state, 3600);
@@ -229,7 +280,20 @@ test('a player who was away is told what was made to build with, and nothing whe
   advance(state, 3600);
   logTimeAway(state, start, false);
   const line = state.log.find(({ id }) => id === 'away-land');
-  assert.ok(line.params.concrete > 1000 && line.params.steel === 0, JSON.stringify(line));
+  assert.ok(line.params.concrete > 1000 && line.params.steel === 0 && line.params.ducks === 0, JSON.stringify(line));
+
+  state.owned.press = 4;
+  state.supplies[VINYL] = 500;
+  const later = wentAway(state);
+  advance(state, 3600);
+  logTimeAway(state, later, true);
+  const { params } = state.log.find(({ id }) => id === 'away-land-stopped');
+  assert.ok(params.ducks >= 499, JSON.stringify(params));
+  // Only what there was some of is named; a line from before ducks were made there again has none.
+  const { text } = messages.find(({ id }) => id === 'away-land-stopped');
+  assert.match(text.en(params), /concrete and \S+ ducks made/);
+  assert.doesNotMatch(text.en(params), /steel/);
+  assert.match(text.en({ seconds: 3600, steel: 5, concrete: 7 }), /: 5 steel and 7 concrete made/);
 });
 
 test('what the AI has no use for but to burn is neither built with nor taken by a machine still at work', () => {

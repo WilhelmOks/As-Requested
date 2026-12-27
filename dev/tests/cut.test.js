@@ -4,22 +4,22 @@ import assert from 'node:assert/strict';
 import { buildMachine, buildWork, buyRequisition, dismantleMachines, layCable, makeMaterial, mineByHand, shipDuck, takeField } from '../js/game/actions.js';
 import { hasCome, showCards } from '../js/game/cards.js';
 import { circuit } from '../js/game/circuit.js';
-import { canMakeByHand, isMakeable, level, materialById, materialsListed, onHand, openRequisitions, suppliesInUse, unsoldDucks } from '../js/game/derived.js';
-import { fieldCost, fieldsInReach } from '../js/game/land.js';
+import { canMakeByHand, isMakeable, level, materialById, materialsListed, onHand, openRequisitions, suppliesInUse, supplyById, unsoldDucks } from '../js/game/derived.js';
+import { fieldCost, fieldsApart, fieldsInReach, ownFields } from '../js/game/land.js';
 import { nextLocks } from '../js/game/locks.js';
 import { nextStep } from '../js/game/plan.js';
 import { bringBackBeforeLand, clearSave, hasBeforeLand, keepBeforeLand, loadGame, saveGame } from '../js/game/save.js';
 import { advance } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
 import { counts } from '../js/data/counts.js';
-import { fieldById, fields, HOME } from '../js/data/fields.js';
+import { fieldById, fields, HOME, lineId } from '../js/data/fields.js';
 import { machines, machinesSold } from '../js/data/machines.js';
 import { CONCRETE, materials, STEEL } from '../js/data/materials.js';
 import { messages } from '../js/data/messages.js';
 import { LAND, requisitionById } from '../js/data/requisitions.js';
-import { SCRAP, supplies, VINYL } from '../js/data/supplies.js';
+import { OIL, SCRAP, supplies, VINYL } from '../js/data/supplies.js';
 import { tuning } from '../js/data/tuning.js';
-import { cable, workById } from '../js/data/works.js';
+import { cable, workById, works } from '../js/data/works.js';
 
 const land = requisitionById(LAND);
 const working = machines.filter(machine => machine.output);
@@ -153,7 +153,7 @@ test('what is listed after the cut is what the AI builds with and what that is m
   state.materials = {};
   const building = materials.filter(material => material.builds);
   assert.deepEqual(materialsListed(state), building);
-  const takes = new Set([VINYL, ...building.flatMap(material => Object.keys(material.made.uses))]);
+  const takes = new Set([VINYL, ...[supplyById(VINYL), ...building].flatMap(({ made }) => Object.keys(made.uses))]);
   assert.deepEqual(new Set(suppliesInUse(state).map(supply => supply.id)), takes);
 
   const other = materials.find(material => !material.builds);
@@ -178,6 +178,24 @@ test('a player who only does what the plan says comes from the offer of the land
       for (const id of fields.keys()) mineByHand(state, id);
     };
     const buildAt = (field, work) => buildWork(state, field, work) || gather(workById(work).cost);
+    const build = id => buildMachine(state, id) || gather(machines.find(machine => machine.id === id).madeOf);
+    const pump = works.find(work => work.digs === OIL).id;
+    const oily = id => fieldById(id).yields.includes(OIL);
+    // The shortest way from one of some fields to another there is something about.
+    const wayTo = (from, isThere, goesOver = () => true) => {
+      const before = new Map(from.map(id => [id, null]));
+      for (const id of before.keys()) {
+        if (!from.includes(id) && isThere(id)) {
+          const way = [id];
+          while (before.get(way[0])) way.unshift(before.get(way[0]));
+          return way;
+        }
+        for (const other of fieldById(id).neighbours) if (!before.has(other) && goesOver(other)) before.set(other, id);
+      }
+      throw new Error('There is no way there.');
+    };
+    const toOil = () => wayTo(ownFields(state), oily)[1];
+    const take = id => takeField(state, id) || gather(fieldCost(id));
     const [beside] = fieldsInReach({ ...state, requisitions: [...state.requisitions, LAND] });
     const follow = {
       land: () => {
@@ -196,13 +214,27 @@ test('a player who only does what the plan says comes from the offer of the land
       connect: () => {
         const copper = [...fields.values()].find(({ id, yields, neighbours }) => yields.includes('copper') && neighbours.includes(HOME)).id;
         if (!state.fieldsTaken.includes(copper)) takeField(state, copper) || gather(fieldCost(copper));
-        else layCable(state, HOME, beside) || gather(cable.cost);
+        else {
+          const [apart] = fieldsApart(state);
+          const way = wayTo([HOME], id => id === apart, id => ownFields(state).includes(id));
+          const gap = way.findIndex((id, i) => i > 0 && !state.cables[lineId(way[i - 1], id)]);
+          layCable(state, way[gap - 1], way[gap]) || gather(cable.cost);
+        }
       },
-      cycle: () => ['steelworks', 'concrete-works'].filter(id => level(state, id) === 0)
-        .forEach(id => buildMachine(state, id) || gather(machines.find(machine => machine.id === id).madeOf)),
-      expand: () => {
-        const next = fieldsInReach(state).sort((a, b) => fieldCost(a)[STEEL] - fieldCost(b)[STEEL])[0];
-        takeField(state, next) || gather(fieldCost(next));
+      cycle: () => ['steelworks', 'concrete-works'].filter(id => level(state, id) === 0).forEach(build),
+      expand: () => take(fieldsInReach(state).sort((a, b) => fieldCost(a)[STEEL] - fieldCost(b)[STEEL])[0]),
+      oil: () => {
+        const found = ownFields(state).find(oily);
+        if (found) buildAt(found, pump);
+        else take(toOil());
+      },
+      refinery: () => build('refinery'),
+      presses: () => build('press'),
+      // All there is to do for these fields is to wait, for longer than a test should take.
+      'all-oil': () => {
+        const next = toOil();
+        for (const [id, n] of Object.entries(fieldCost(next))) state.materials[id] = onHand(state, materialById(id)) + n;
+        assert.ok(takeField(state, next));
       },
     };
     const steps = [];
@@ -215,7 +247,13 @@ test('a player who only does what the plan says comes from the offer of the land
       ends = advance(state, 0.5).logged.some(id => messages.find(message => message.id === id)?.endsForNow);
     }
     assert.ok(ends, `stuck at "${steps.at(-1)}"`);
-    assert.deepEqual(steps, ['land', ...(leaves ? ['dismantle'] : []), 'concrete', 'mine', 'plant', 'connect', 'cycle', 'expand']);
+    assert.deepEqual(steps, [
+      'land', ...(leaves ? ['dismantle'] : []), 'concrete', 'mine', 'plant', 'connect', 'cycle', 'expand',
+      'oil', 'connect', 'refinery', ...(leaves ? [] : ['presses']), 'all-oil',
+    ]);
+    const { ducksMade } = state;
+    advance(state, 600);
+    assert.ok(state.ducksMade > ducksMade, 'no ducks are made at the end of it');
     assert.ok(circuit(state).fromPlants > 0 || circuit(state).burnt > 0, 'nothing makes any power');
     assert.equal(nextStep(state), null, 'the plan goes on after the end');
   }

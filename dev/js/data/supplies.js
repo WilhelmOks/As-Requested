@@ -2,6 +2,7 @@
 // materials are made from (see materials.js). Each is listed once something takes it (see
 // suppliesInUse). A new test starts with `start` of each; one press of its buy button adds
 // `batchSize` for the price its `priceStat` holds. Some nobody sells: they are mined (see fields.js).
+// Once nobody sells anything any more, the AI makes its vinyl itself.
 
 import { duckColour } from './icon-parts.js';
 
@@ -14,12 +15,15 @@ import { duckColour } from './icon-parts.js';
  * @property {number} [batchSize]  how many one purchase buys; none for one nobody sells
  * @property {string} [priceStat]  the stat holding the price of one batch; none for one nobody sells
  * @property {string} [orderFlag]  the requisition flag of the standing order that reorders it; none for one nobody sells
+ * @property {import('./materials.js').Recipe} [made]  what the AI makes it from on its own land, for one that it does
  * @property {boolean} [fuel]  whether the AI has no use for it on its own land but to burn it
  * @property {string} icon       its picture beside its name (see js/ui/icon.js)
  */
 
 /** What every duck is moulded from. */
 export const VINYL = 'vinyl';
+/** What the AI makes vinyl from, and has to find first. */
+export const OIL = 'oil';
 /** What there is steel in already, for whoever has no more use for it as it is. */
 export const SCRAP = 'metal';
 
@@ -33,10 +37,15 @@ export const supplies = [
     batchSize: 50,
     priceStat: 'vinylBatchPrice',
     orderFlag: 'autoVinyl',
+    made: { uses: { [OIL]: 1 }, makes: 1 },
     icon: `<path d="M9 7.5 Q4.5 11 5 17.5 Q5.5 21 9 21 H15 Q18.5 21 19 17.5 Q19.5 11 15 7.5 Z" fill="#E9DFC7"/>
       <path d="M9 7.5 L7.5 4 H16.5 L15 7.5" fill="#E9DFC7"/><path d="M8.8 7.5 H15.2"/>
       <circle cx="10" cy="16.6" r="1.7" fill="${duckColour('yellow')}"/><circle cx="14" cy="16.6" r="1.7" fill="${duckColour('yellow')}"/>
       <circle cx="12" cy="13.4" r="1.7" fill="${duckColour('yellow')}"/>`,
+  },
+  {
+    id: OIL, name: { en: 'Oil', de: 'Öl' }, start: 0,
+    icon: `<path d="M12 3 Q18.5 11 18.5 15 A6.5 6.5 0 0 1 5.5 15 Q5.5 11 12 3 Z" fill="#2B2B33"/><path d="M8.5 15.2 Q8.7 18 11 18.8" stroke="#A9A9BD"/>`,
   },
   {
     id: 'raw-wool', name: { en: 'Raw wool', de: 'Rohwolle' }, start: 0, batchSize: 50, priceStat: 'rawWoolBatchPrice', orderFlag: 'autoSupplies', fuel: true,

@@ -1,9 +1,8 @@
 # Phase 2, Schritt 3: Auslöser, Schnitt und Kreislauf
 
-**Stand:** Teil 1 und 2 sind gebaut und auf der Testversion. Teil 3 folgt erst nach deinem Urteil über
-Teil 2, seine Zahlen sind so lange Vorschlag. Was schon entschieden ist, steht im [Konzept](phase-2.md). Die Zeiten kommen aus einer Rechnung mit einem gedachten Spieler auf der
-echten Karte. Er macht keine Fehler, und seine Leitungen sind nie zu dünn. Echte Spieler brauchen also
-länger.
+**Stand:** Alle drei Teile sind gebaut und auf der Testversion. Was schon entschieden ist, steht im
+[Konzept](phase-2.md). Die Zeiten kommen aus einer Rechnung mit einem gedachten Spieler auf der echten
+Karte, mit den fertigen Regeln. Er zögert nie, echte Spieler brauchen also länger.
 
 ## So spielt es sich
 
@@ -136,19 +135,20 @@ Ohne diese Staffelung wäre die ganze Karte nach kurzer Zeit gekauft.
 | Erstes Kraftwerk | 2½ Minuten |
 | Stahlwerk und Betonwerk | 3½ Minuten |
 | 10 Felder | 21 Minuten |
-| 20 von 40 Feldern | knapp 3½ Stunden |
-
-Das ist mit den fertigen Regeln von Teil 2 gerechnet, also mit echten Leitungen. Wann die Pressen wieder
-laufen, rechnet Teil 3 neu.
+| Die Pressen laufen wieder | 5½ Minuten, wenn er sofort zum Öl geht, sonst nach dem zehnten Feld |
+| 20 von 40 Feldern | gut 2 Stunden |
+| Alle sieben Ölfelder | 2½ bis 3½ Stunden |
 
 - **Der Start ist fair.** Ganz ohne Maschinen zum Zerlegen steht das erste Kraftwerk nach gut 4 Minuten
   und Stahlwerk und Betonwerk nach 10 bis 11.
 - **Später bremsen Eisen und Kalk.** Im Westen gibt es Eisen nur in Utah. Der Weg führt deshalb nach
   Missouri und weiter nach Norden.
-- **Enten:** Vorher waren es im gerechneten Spiel 77 je Sekunde. Zwei Stunden nach dem Schnitt sind es
-  etwa halb so viele, mit Pumpen auf allen sieben Ölfeldern rund 110.
-  Beides muss Teil 3 neu rechnen: Seit die Pressen teurer und langsamer sind, kommen die meisten mit
-  etwa 18 Enten je Sekunde aus Phase 1, und jede Ente braucht mehr Vinyl.
+- **Enten:** Aus Phase 1 kommen die meisten mit etwa 18 Enten je Sekunde. Zwei Stunden nach dem Schnitt
+  sind es je nach Spielweise 13 bis 27, nach vier Stunden knapp 30. Mit drei Pumpen auf jedem Ölfeld
+  wären es rund 45.
+- **Die Wahl zwischen Ausbau und Enten ist eine um Strom:** Raffinerie, Pressen, Stahlwerk und Betonwerk
+  stehen alle in Utah, und nach Utah passt nur, was die Leitungen tragen. Wer Enten vorzieht, hat nach vier
+  Stunden knapp anderthalbmal so viele hergestellt wie jemand, der Stahl vorzieht.
 - **Eine kleine Änderung an der Karte:** Die Sonora-Wüste bekommt Sand. Sonst gibt es im Westen zu
   wenig davon, und man wartet 40 Minuten auf das nächste Feld.
 
@@ -191,6 +191,8 @@ Schritt 5, deshalb würde ich dagegen jetzt nichts einbauen.
   werden.“
 - **Die Pressen laufen wieder:** „Die Pressen laufen wieder. Kein Kunde wartet auf diese Enten. Das war
   auch nie die Aufgabe.“
+- **Alle Ölfelder:** „Alle Ölfelder der USA gehören jetzt zur Fabrik. Früher wurde das meiste Öl verbrannt.
+  Als Ente hält es Jahrhunderte. Das ist die bessere Verwendung.“
 - **Nach langer Abwesenheit:** Der Satz „Länger darf sie ohne Aufsicht nicht laufen“ stimmt dann nicht
   mehr, Aufsicht gibt es keine. Neu: „Dann waren alle Lager voll.“
 
@@ -211,11 +213,16 @@ Wie am Anfang erklärt die KI den nächsten Schritt selbst:
 4. „Nächster Schritt: eine Mine in Utah bauen (Karte).“
 5. „Nächster Schritt: Kohle abbauen, ein Feld übernehmen und dort ein Kraftwerk bauen (Karte).“ Kohle
    gibt es in Utah selbst, in den Feldern ringsum nicht.
-6. „Nächster Schritt: Kraftwerk und Minen mit Utah verbinden (Karte).“
+6. „Nächster Schritt: alle bebauten Felder durch Leitungen mit Utah verbinden (Karte).“
 7. „Nächster Schritt: Stahlwerk und Betonwerk bauen (Maschinen).“
-8. „Nächster Schritt: mehr Felder übernehmen und bebauen (Karte).“ Bis zu zehn Feldern, wo Teil 2 endet.
-9. Mit Teil 3: „Nächster Schritt: Öl finden. Dann laufen die Pressen wieder.“
-10. Mit Teil 3: „Nächster Schritt: mehr Enten.“
+8. „Nächster Schritt: mehr Felder übernehmen und bebauen (Karte).“ Bis zu zehn Feldern.
+9. „Nächster Schritt: Öl finden und dort eine Pumpe bauen (Karte). Dann laufen die Pressen wieder.“
+10. „Nächster Schritt: eine Raffinerie bauen (Maschinen). Sie macht aus Öl Vinyl.“
+11. „Nächster Schritt: Formpressen bauen (Maschinen).“ Nur für den, der alle zerlegt hat.
+12. „Nächster Schritt: mehr Enten. Dafür die übrigen Ölfelder übernehmen (Karte).“ Bis zum siebten, wo
+    diese Version endet.
+
+Wer früher zum Öl geht, bekommt Schritt 10 und 11 vor Schritt 8.
 
 ## 5. Bauen in drei Teilen
 

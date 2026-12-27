@@ -190,6 +190,7 @@
     "moulding-methods",
     "press",
     "recycling-methods",
+    "refinery",
     "spinning-methods",
     "steelworks",
     "stylist"
@@ -208,6 +209,7 @@
   ],
   "messages": [
     "all-gold",
+    "all-oil",
     "all-patterns",
     "away",
     "away-land",
@@ -246,6 +248,7 @@
     "first-duck",
     "first-field",
     "first-mine",
+    "first-oil",
     "first-plant",
     "first-press",
     "first-sale",
@@ -295,6 +298,7 @@
     "package-found",
     "packaging-department",
     "pattern-found",
+    "presses-again",
     "presses-exchanged",
     "presses-ten",
     "price-floor",
@@ -338,6 +342,7 @@
     "metalworks/on",
     "mill/on",
     "press/on",
+    "refinery/on",
     "steelworks/on",
     "stylist/bench",
     "stylist/best",
@@ -411,6 +416,7 @@
     "iron-ore",
     "limestone",
     "metal",
+    "oil",
     "paper",
     "raw-wool",
     "sand",
@@ -422,6 +428,7 @@
     "mine-copper",
     "mine-iron-ore",
     "mine-limestone",
-    "mine-sand"
+    "mine-sand",
+    "pump-oil"
   ]
 }
