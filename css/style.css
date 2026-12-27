@@ -1668,6 +1668,10 @@ button, label, input { touch-action: manipulation; }
     min-height: 0;
     padding: 0;
     background: var(--masthead);
+    /* Nor is there text to mark beside the picture, for a finger held down near its edge. */
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
   }
   .wide-tab-open :is(.masthead, .card-bar) { display: none; }
   .wide-tab-open .dock { position: static; order: 1; }

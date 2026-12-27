@@ -315,8 +315,9 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     back: /** @type {HTMLCanvasElement} */ (byId('waves-back')), front: /** @type {HTMLCanvasElement} */ (byId('waves-front')),
     unseen: byId('waves-unseen'),
   }, () => {
-    // A press held for long never comes to the click that closes an open explanation.
-    if (hintFor === null) return;
+    // A press on the picture need not come to a click, which does both of these elsewhere.
+    const met = meetCard(byId('waves'));
+    if (hintFor === null && !met) return;
     hintFor = null;
     update(null);
   }, listening.signal);

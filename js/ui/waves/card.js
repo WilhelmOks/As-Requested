@@ -134,6 +134,10 @@ export function playWaves(state, { box, back, duck, front, price, meter, unseen 
 
   box.addEventListener('pointerdown', event => { if (event.button === 0) press(); }, { signal });
   box.addEventListener('contextmenu', event => event.preventDefault(), { signal });
+  // iOS answers a finger held down, or put down twice, by marking the nearest text it can, even
+  // where the picture itself allows none; it leaves that be only if the touch is taken from it.
+  // The pointer's events still come, but no click does.
+  box.addEventListener('touchstart', event => event.preventDefault(), { signal, passive: false });
   box.addEventListener('keydown', event => {
     if (event.code !== 'Space') return;
     event.preventDefault();
