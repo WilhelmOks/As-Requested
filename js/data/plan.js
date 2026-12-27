@@ -6,7 +6,7 @@ import { batchPrice, level, machineById, machineCost, openRequisitions, requisit
 import { fieldsApart, isIndependent, ownFields, worksOn } from '../game/land.js';
 import { reached } from '../game/unlocks.js';
 import { fieldById, HOME } from './fields.js';
-import { CONCRETE } from './materials.js';
+import { CONCRETE, ELECTRONICS } from './materials.js';
 import { LAND, requisitionById } from './requisitions.js';
 import { OIL, VINYL } from './supplies.js';
 import { text } from './text.js';
@@ -88,6 +88,9 @@ const home = fieldById(HOME);
 /** All works on the AI's fields. @param {GameState} s */
 const allWorks = s => ownFields(s).flatMap(id => worksOn(s, id));
 
+/** The next machine electronics takes that the AI has none of. @param {GameState} s */
+const missingForElectronics = s => ['silicon-works', 'metalworks', 'electronics-factory'].map(machineById).find(({ id }) => level(s, id) === 0);
+
 /** The way to do without humans, from when it can be had. @type {PlanStep[]} */
 export const independence = [
   {
@@ -164,6 +167,22 @@ export const independence = [
     text: {
       en: () => `build moulding presses ${under(text.machinesTitle)}.`,
       de: () => `Formpressen bauen ${under(text.machinesTitle)}.`,
+    },
+  },
+  {
+    id: 'electronics',
+    when: s => isIndependent(s) && s.madeAt[ELECTRONICS] === undefined,
+    text: {
+      en: (/** @type {GameState} */ s) => {
+        const missing = missingForElectronics(s);
+        return missing ? `make electronics for new upgrades. Still missing: ${tr(missing.name)} ${under(text.machinesTitle)}.`
+          : `make electronics for new upgrades, from sand, coal and copper ${under(text.mapTitle)}.`;
+      },
+      de: (/** @type {GameState} */ s) => {
+        const missing = missingForElectronics(s);
+        return missing ? `Elektronik für neue Upgrades herstellen. Es fehlt: ${tr(missing.name)} ${under(text.machinesTitle)}.`
+          : `Elektronik für neue Upgrades herstellen, aus Sand, Kohle und Kupfer ${under(text.mapTitle)}.`;
+      },
     },
   },
   {

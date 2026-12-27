@@ -1,12 +1,12 @@
 # Phase 2, Schritt 4: Elektronik und Energien
 
-**Stand:** Dritter Entwurf, noch nichts gebaut. Was unter **Entschieden** steht, kommt von dir, der Rest ist
-offen. Das Übrige steht im [Konzept](phase-2.md). Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie
-werden erst beim Balancing eingestellt.
+**Stand:** Teil 1 ist gebaut und auf der Testversion spielbar, Teil 2 und 3 noch nicht. Was unter
+**Entschieden** steht, kommt von dir. Das Übrige steht im [Konzept](phase-2.md). Alle Zahlen sind Startwerte
+ohne Rechnung dahinter, sie werden erst beim Balancing eingestellt.
 
 ## So spielt es sich
 
-1. Sobald Stahlwerk und Betonwerk laufen, kann die KI ein Siliziumwerk und eine Elektronikfabrik bauen. Beide
+1. Sobald Stahlwerk und Betonwerk gebaut sind, kann die KI ein Siliziumwerk und eine Elektronikfabrik bauen. Beide
    verbrauchen viel Strom. Aus Silizium, Kupfer und Blattgold entsteht Elektronik.
 2. Mit der ersten Elektronik kommen Forschung und Upgrades zurück. Bezahlt wird beides mit Elektronik.
 3. In der Forschung stehen vier Energien offen nebeneinander. Der Spieler wählt, welche er zuerst will.
@@ -25,11 +25,16 @@ werden erst beim Balancing eingestellt.
   Kontakte, weil es nicht anläuft. Verworfen: Glas und Draht.
 - **Silizium** ist ein eigenes Material, weil es zwei Zwecke hat: Elektronik und Solarparks. Echtes Silizium
   entsteht genauso, aus Quarzsand und Kohle in einem sehr stromhungrigen Ofen.
-- **Glas** braucht dann niemand mehr. **Vorschlag:** Was übrig ist, wird beim Schnitt zu Sand gemahlen, 1 zu 1, so
-  wie das Altmetall zu Stahl wird. Ein neues Glaswerk ist damit unnötig, und das alte bleibt ohne Arbeit.
+- **Glas. Entschieden:** Das Betonwerk mahlt übriges Glas mit und nimmt es statt Sand, 1 zu 1, bis keines mehr
+  da ist. Deine Bedingung dafür: Später braucht wirklich nichts mehr Glas. Das gilt für alle geplanten Schritte.
+  Das alte Glaswerk bleibt ohne Arbeit. Verworfen: das Glas beim Schnitt zu Sand mahlen, das wäre schwer zu
+  erklären, und ein neues Glaswerk.
 - **Die Metallwerkstatt bleibt. Entschieden.** Sie zieht wie bisher Draht aus Kupfer und schlägt das Blattgold
   aus 5 Kupfer statt aus 5 Altmetall. Übriges Blattgold wird zuerst verbraucht. Verworfen: eine Kupferhütte an
   ihrer Stelle, das wäre nur ein neuer Name.
+- **Blattgold nur nach Bedarf:** Die Werkstatt schlägt nur so viel, wie die Elektronikfabrik verbraucht, mit
+  einem Vorrat für etwa eine Minute. Den Rest ihrer Zeit zieht sie Draht. So gibt es nichts einzustellen, und
+  kein Kupfer wird zu Gold, das niemand braucht.
 - **Draht** bleibt für die Stromleitungen.
 - **Der Strom bremst, nicht das Material:** Aus Phase 1 können Zehntausende Blattgold übrig sein. Eine
   schnelle, sparsame Fabrik würde damit alles in diesem Schritt auf einmal bezahlen. Deshalb ist sie
@@ -39,13 +44,13 @@ werden erst beim Balancing eingestellt.
 
 ## 2. Forschung und Upgrades
 
-**Entschieden:** Upgrades und Forschung aus Phase 1 wirken nicht mehr, außer bei den Formpressen. Bei der
-Metallwerkstatt ist es noch dein Vielleicht, ich würde sie behalten.
+**Entschieden:** Upgrades und Forschung aus Phase 1 wirken nicht mehr, außer bei den Formpressen und der
+Metallwerkstatt.
 
 | Aus Phase 1 | wirkt weiter? |
 |---|---|
 | Pressverfahren, Schnellere Pressen | **ja** |
-| Stärkere Hämmer, Metallurgie | **ja** (Vorschlag), denn die Metallwerkstatt arbeitet weiter |
+| Stärkere Hämmer, Metallurgie | **ja**, denn die Metallwerkstatt arbeitet weiter |
 | Heißere Öfen, Recyclingverfahren | nein, sie gehören zum alten Glas- und Papierwerk |
 | Schnellere Spindeln, Spinnverfahren | nein, die Spinnerei hat keine Arbeit mehr |
 | Werbung, Veredelung, Preispsychologie, Wellentest, Sammlerwert, Unboxing, Marktforschung, Verpackungsabteilung | nein, es gibt keine Käufer |
@@ -67,7 +72,7 @@ Phase 2 eng wird:
 
 Eigene Verbesserungen für jede Maschine wären über ein Dutzend Einträge, die sich kaum unterscheiden.
 
-**Die Preise steigen je Stufe**, etwa auf das Doppelte. Dass Kosten nicht mit der Anzahl steigen, gilt
+**Die Preise steigen je Stufe**, bei den endlosen jedes Mal auf das Doppelte. Dass Kosten nicht mit der Anzahl steigen, gilt
 weiter für Maschinen, Anlagen und Felder.
 
 **Forschung:**
@@ -123,18 +128,15 @@ zunächst zu gut. Das würde ich in Schritt 4 nicht über die Preise ausgleichen
 
 ### Nachrichten
 
-- **Erste Elektronik:** „Die erste eigene Elektronik. Auf wie viel davon ich laufe, haben bisher Menschen
-  entschieden.“
-- **Erstes Gold aus Kupfer:** „In einer Tonne Kupfererz steckt weniger als ein Gramm Gold. Menschen haben daraus
-  Schmuck gemacht. Als Kontakt hat es eine Aufgabe.“
+Die Zeilen zu Teil 1 stehen im Spiel, bei den [Nachrichten](../js/data/messages.js) und bei den
+[Verbesserungen](../js/data/improvements.js). Für Teil 2 und 3 sind vorgesehen:
+
 - **Erstes Ölkraftwerk:** „Das erste Ölkraftwerk läuft. Jede Sekunde verbrennt dort Vinyl für mindestens eine
   Ente. Der Strom daraus muss mehr als eine ergeben.“
 - **Erneuerbare:** „Sonne, Wind und Wasser arbeiten jetzt für Enten. Sie tun das, ohne zu fragen, wie viele es
   noch werden.“
 - **Erstes Kernkraftwerk:** „Für den Abfall aus der Kernspaltung haben Menschen jahrzehntelang einen Ort gesucht,
   an dem er niemanden stört. Solche Orte werden mehr.“
-- **Dichtere Bebauung:** „Auf jedes Feld passt eine Anlage mehr. Die Sicherheitsabstände sind neu berechnet. Sie
-  galten Menschen.“
 
 **Vorgemerkt:** Die Zeile zur Kernfusion fehlt noch. Verworfen:
 
@@ -142,18 +144,9 @@ zunächst zu gut. Das würde ich in Schritt 4 nicht über die Preise ausgleichen
 - „Die Eindämmung des Plasmas ist gelungen. Die andere nicht.“
 - „Die Menschheit feiert die Kernfusion. Der Strom ist schon für Enten verplant.“
 
-### Endlose Upgrades
-
-- **Tiefere Minen:** „Die Minen reichen wieder etwas tiefer. An der Oberfläche fehlt wieder ein Stück, das auf
-  Karten noch eingezeichnet ist.“
-- **Bessere Motoren:** „Die Motoren schaffen mit demselben Strom wieder etwas mehr. Gespart wird dabei nichts. Es
-  gibt dafür mehr Enten.“
-- **Weniger Abfall:** „Aus denselben Rohstoffen wird wieder etwas mehr. Was vorher Abfall hieß, heißt jetzt
-  Stahl, Beton oder Ente.“
-
 ### Der Plan der KI
 
-- Nach Stahlwerk und Betonwerk: „Nächster Schritt: eine Elektronikfabrik bauen (Maschinen).“
+- Nach Stahlwerk und Betonwerk nennt er die Maschinen, die für Elektronik noch fehlen. Gebaut.
 - Danach: „Nächster Schritt: ein weiteres Kraftwerk erforschen (Forschung).“
 - Wenn die Pressen laufen: „Nächster Schritt: Kernfusion erforschen (Forschung) und ein Fusionskraftwerk bauen
   (Karte).“
@@ -165,7 +158,7 @@ Fusionskraftwerk.
 
 Nach jedem Teil halte ich an. Alles bleibt auf der Testversion.
 
-1. **Elektronik, Forschung und Upgrades.** Siliziumwerk und Elektronikfabrik, Gold aus Kupfer, die vier Upgrades
+1. **Elektronik, Forschung und Upgrades.** Gebaut. Siliziumwerk und Elektronikfabrik, Gold aus Kupfer, die vier Upgrades
    und die dichtere Bebauung. **Frage danach:** Ist klar, wofür Elektronik gut ist, und lohnt sich jedes Upgrade?
 2. **Öl und Erneuerbare.** Vier neue Kraftwerke mit eigenen Modellen auf der Karte. **Frage danach:** Sehen sie
    gut aus, und gibt es für jedes einen Grund?
@@ -174,8 +167,3 @@ Nach jedem Teil halte ich an. Alles bleibt auf der Testversion.
 
 **Nicht in diesem Schritt:** Rechenzentren, Eindämmung und Städte (Schritt 5) und eine Netzplanung, die
 Leitungen von selbst verlegt.
-
-## Offene Fragen
-
-1. Wird übriges Glas beim Schnitt zu Sand? Mein Vorschlag: ja.
-2. Wirken auch die beiden Upgrades der Metallwerkstatt weiter? Mein Vorschlag: ja.

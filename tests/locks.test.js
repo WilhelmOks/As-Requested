@@ -30,6 +30,7 @@ function gather(state, count, n) {
     patterns: () => { state.patterns = patterns.slice(0, n).map(({ id }) => id); },
     packages: () => { state.packagesFound = packageSets.flatMap(({ packages: [, ...found] }) => found).slice(0, n).map(({ id }) => id); },
     'workshop-machines': () => { state.owned.stylist = n; },
+    'basic-works': () => { for (const id of ['steelworks', 'concrete-works'].slice(0, n)) state.owned[id] = 1; },
     'value-upgrades': () => { state.requisitions = ['collector-value', 'unboxing'].slice(0, n); },
   }[count];
   if (how) return how();

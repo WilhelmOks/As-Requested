@@ -33,7 +33,8 @@ export const tuning = {
   /**
    * The stats that requisitions and machine levels multiply: a base value, and the name an
    * effect on it is shown under. Every stat a catalog names must be here; asking for one that
-   * is not is an error.
+   * is not is an error. An effect shows as the change it makes in percent, and on a stat marked
+   * `isCount`, which counts whole things, as how many it comes to.
    */
   stats: {
     /** Buyers arriving per second while the price is fair. Each buys one duck if there is one; otherwise they leave. */
@@ -54,6 +55,20 @@ export const tuning = {
     concreteRate: { base: 0.5, label: { en: 'concrete speed', de: 'Betontempo' } },
     /** Runs per second one refinery makes, each the recipe of vinyl once. */
     refiningRate: { base: 1, label: { en: 'refining speed', de: 'Raffinerietempo' } },
+    /** Runs per second one silicon works makes, each the recipe of silicon once. */
+    siliconRate: { base: 0.5, label: { en: 'silicon speed', de: 'Siliziumtempo' } },
+    /** Runs per second one electronics factory makes, each the recipe of electronics once. Slow, as it is what all improvements on the AI's own land cost. */
+    electronicsRate: { base: 0.2, label: { en: 'electronics speed', de: 'Elektroniktempo' } },
+    /** What each mine and pump brings up with the same power, as a multiple of what it otherwise would. */
+    miningYield: { base: 1, label: { en: 'mining output', de: 'Förderung' } },
+    /** How fast every machine at work on the AI's own land runs with the same power, as a multiple of its own speed. */
+    factorySpeed: { base: 1, label: { en: 'speed of all machines', de: 'Tempo aller Maschinen' } },
+    /** What each of those makes of the same supplies, as a multiple of what it otherwise would. */
+    factoryYield: { base: 1, label: { en: 'yield of all machines', de: 'Ausbeute aller Maschinen' } },
+    /** The power one cable carries. */
+    cableCarries: { base: 3, isCount: true, label: { en: 'power per cable', de: 'Strom je Kabel' } },
+    /** How many works there is room for on a field. */
+    worksPerField: { base: 3, isCount: true, label: { en: 'works per field', de: 'Anlagen je Feld' } },
     /** How many ducks a press moulds from the vinyl of one, in the time of one: above one, more of them, each from less. */
     pressYield: { base: 1, label: { en: 'press yield', de: 'Pressenausbeute' } },
     /** What one run of a spinning mill makes, as a multiple of what the recipe makes. */
@@ -126,6 +141,13 @@ export const tuning = {
    * Longer evens out what comes in unevenly, and leaves more lying about.
    */
   steadySeconds: 1,
+
+  /**
+   * For how many seconds a machine there that makes a part for others keeps them supplied with it before
+   * it goes on to what else it makes. Longer leaves more of the part lying about; much shorter, and
+   * the others wait for it.
+   */
+  partsSeconds: 60,
 
   /**
    * Seconds between asking the host, while the page is in sight, whether a newer version of the

@@ -53,6 +53,7 @@ import { plainStyle } from './style.js';
  * @property {string[]} fieldsTaken  ids of the fields the AI has taken over, besides the land it bought
  * @property {Record<string, string[]>} works  field id → ids of the works on it, in the order they were built
  * @property {Record<string, number>} cables  line id → how many cables lie there
+ * @property {Record<string, number>} improved  improvement id → how often the AI has bought it on its own land
  * @property {string[]} firedMessages
  * @property {string[]} cardsShown  cards that wait for something before they first show, once shown, by name
  * @property {number | null} explainedAt  how many ducks were made when the AI's plan had nothing left to explain; null before
@@ -91,6 +92,7 @@ export function createState() {
     fieldsTaken: [],
     works: {},
     cables: {},
+    improved: {},
     firedMessages: [],
     cardsShown: [],
     explainedAt: null,

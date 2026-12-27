@@ -53,14 +53,9 @@ export function workById(id) {
   return work;
 }
 
-/** How many works there is room for on a field. */
-export const MOST_WORKS = 3;
-
-/** The cable a line between two fields is made of. */
+/** The cable a line between two fields is made of. What one carries is a stat, `cableCarries` in tuning.js. */
 export const cable = {
   cost: { [STEEL]: 10, wire: 50 },
-  /** The power one carries. */
-  carries: 3,
   /** How many one line can have side by side. */
   most: 2,
 };

@@ -4,17 +4,20 @@
 
 import { fieldById, lineId } from '../data/fields.js';
 import { fullyBought, LAND, requisitionById } from '../data/requisitions.js';
+import { improvementById } from '../data/improvements.js';
 import { OFF } from '../data/machines.js';
+import { ELECTRONICS } from '../data/materials.js';
 import { cable, workById } from '../data/works.js';
 import { packageById } from './packages.js';
 import { kindById, optionById, isPlain } from './style.js';
 import {
-  batchPrice, batchesShort, benchNeeds, benchPackage, canHaveSupplies, handBatch, hasFor, hasWork, isKnown, isMakeable, isPrice, level, looksMatter, machineById,
+  batchPrice, batchesShort, benchNeeds, benchPackage, canHaveSupplies, handBatch, hasFor, isBuildable, isHandMade, isKnown, isMakeable, isPrice, level, looksMatter, machineById,
   machineCost, materialBatchPrice, nextPackages, nextPatterns, requisitionCost, materialById, onHand, openModes, packageCost,
-  allPackagesHad, patternCost, resaleValue, runYield, shipBlocker, steppedPrice, supplyById,
+  allPackagesHad, patternCost, resaleValue, roomOn, runYield, shipBlocker, steppedPrice, supplyById,
 } from './derived.js';
 import { cutTies } from './cut.js';
-import { cablesBetween, fieldCost, fieldsInReach, hasRoom, isIndependent, ownFields, rawIn, worksFor } from './land.js';
+import { improvementCost, openImprovements } from './improvements.js';
+import { cablesBetween, fieldCost, fieldsInReach, isIndependent, ownFields, rawIn, worksFor } from './land.js';
 import { addLog, logOnce } from './log.js';
 import { book } from './ledger.js';
 import { produceDuck } from './produce.js';
@@ -116,7 +119,7 @@ export function buyMaterial(state, materialId, free = false) {
  */
 export function makeMaterial(state, materialId, free = false) {
   const material = materialById(materialId);
-  return makeFrom(state, material, handBatch(material), free);
+  return isHandMade(state, material) && makeFrom(state, material, handBatch(material), free);
 }
 
 /**
@@ -270,12 +273,13 @@ function giveBack(state, amounts) {
 }
 
 /**
- * Builds a machine from materials, once there is nobody to buy it from; only one there is work for.
+ * Builds a machine from materials, once there is nobody to buy it from; only one there is work for and
+ * that is on offer by now.
  * @param {GameState} state @param {string} machineId @param {boolean} [free]  use no materials
  */
 export function buildMachine(state, machineId, free = false) {
   const machine = machineById(machineId);
-  if (!isIndependent(state) || !hasWork(state, machine)) return false;
+  if (!isBuildable(state, machine)) return false;
   if (!use(state.materials, partsOf(machine), free)) return false;
   state.owned[machine.id] = level(state, machine.id) + 1;
   return true;
@@ -324,7 +328,7 @@ export function takeField(state, fieldId, free = false) {
  */
 export function buildWork(state, fieldId, workId, free = false) {
   const work = workById(workId);
-  if (!ownFields(state).includes(fieldId) || !hasRoom(state, fieldId) || !worksFor(fieldId).includes(work)) return false;
+  if (!ownFields(state).includes(fieldId) || roomOn(state, fieldId) < 1 || !worksFor(fieldId).includes(work)) return false;
   if (!use(state.materials, work.cost, free)) return false;
   (state.works[fieldId] ??= []).push(work.id);
   if (work.digs && fieldById(fieldId).people === CITY) logOnce(state, 'city-mine', { field: fieldId });
@@ -409,6 +413,20 @@ export function choosePackage(state, packageId) {
   if (!looksMatter(state)) return false;
   if (packageId !== null && !allPackagesHad(state).includes(packageById(packageId))) return false;
   state.benchPackage = packageId;
+  return true;
+}
+
+/**
+ * Buys an improvement once more, or its next stage, for electronics.
+ * @param {GameState} state @param {string} improvementId @param {boolean} [free]  pay nothing
+ */
+export function buyImprovement(state, improvementId, free = false) {
+  const improvement = improvementById(improvementId);
+  if (!openImprovements(state).includes(improvement)) return false;
+  const cost = /** @type {number} */ (improvementCost(state, improvement));
+  if (!use(state.materials, { [ELECTRONICS]: cost }, free)) return false;
+  state.improved[improvement.id] = (state.improved[improvement.id] ?? 0) + 1;
+  addLog(state, 'improved', { improvement: improvement.id, times: state.improved[improvement.id] });
   return true;
 }
 

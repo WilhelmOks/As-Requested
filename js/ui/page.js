@@ -65,6 +65,9 @@ const part = (name, title, body) => `
     ${body}
   </section>`;
 
+/** What the AI can improve on its own land in a card, and the electronics it pays for it in; the view fills it. @param {string} card */
+const improving = card => `<div class="improving" data-improving="${card}" hidden></div>`;
+
 /** What is still locked in a card, under what has been unlocked there. */
 const LOCKS = '<ul class="lock-list list-after" data-locks hidden></ul>';
 
@@ -220,6 +223,7 @@ export const pageMarkup = `
         </div>
         <ul class="req-list list-after" id="research-reqs" hidden></ul>
         <ul class="req-list list-after" id="research-machines" hidden></ul>
+        ${improving('research')}
         ${LOCKS}
         <button type="button" class="done-open" id="research-done" data-action="done" data-id="research" data-text="researchedSoFar" hidden></button>
       </section>
@@ -228,6 +232,7 @@ export const pageMarkup = `
         ${head('requisitions')}
         <ul class="req-list" id="requisitions" hidden></ul>
         <ul class="req-list list-after" id="requisition-machines" hidden></ul>
+        ${improving('requisitions')}
         ${LOCKS}
         <button type="button" class="done-open" id="requisitions-done" data-action="done" data-id="requisitions" data-text="requisitionedSoFar" hidden></button>
       </section>

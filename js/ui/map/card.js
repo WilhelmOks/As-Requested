@@ -4,12 +4,12 @@
 import { fieldById, fields, HOME, lineEnds, lineId, peopleNames, terrainNames } from '../../data/fields.js';
 import { CONCRETE, STEEL } from '../../data/materials.js';
 import { text } from '../../data/text.js';
-import { cable, generator, MOST_WORKS } from '../../data/works.js';
+import { cable, generator } from '../../data/works.js';
 import { yieldById } from '../../data/yields.js';
 import { pressedFree } from '../../dev.js';
 import { count, list } from '../../format.js';
 import { layCable, takeCable } from '../../game/actions.js';
-import { materialById, onHand } from '../../game/derived.js';
+import { materialById, onHand, roomOn, stat } from '../../game/derived.js';
 import { fieldCost, fieldsInReach, ownFields, rawIn, worksFor, worksOn } from '../../game/land.js';
 import { tr } from '../../lang.js';
 import { setAttr, setDisabled, setText } from '../dom.js';
@@ -219,10 +219,11 @@ export function showMap(state, { map, stock, panel, lines, looks }, on, signal) 
   function drawPanel() {
     if (!now) return;
     const isOwn = ownFields(state).includes(picked);
-    const key = laysLines ? 'lines' : [picked, isOwn, fieldsInReach(state).includes(picked), ...state.works[picked] ?? []].join();
+    const key = laysLines ? `lines, ${stat(state, 'cableCarries')}`
+      : [picked, isOwn, fieldsInReach(state).includes(picked), roomOn(state, picked), ...state.works[picked] ?? []].join();
     if (key !== builtFor) {
       builtFor = key;
-      panel.innerHTML = laysLines ? linesMarkup() : fieldMarkup(state, picked);
+      panel.innerHTML = laysLines ? linesMarkup(state) : fieldMarkup(state, picked);
       panel.scrollTop = 0;
     }
     if (laysLines) {
@@ -346,7 +347,7 @@ function fieldMarkup(state, id) {
       ? `<button type="button" class="buy land-buy" data-action="take-field" data-id="${id}"><span>${tr(text.takeField)}</span>${costMarkup(fieldCost(id))}</button>`
       : `<p>${tr(text.fieldFar)}</p>${costMarkup(fieldCost(id))}`);
   }
-  const there = worksOn(state, id), room = MOST_WORKS - there.length;
+  const there = worksOn(state, id), room = roomOn(state, id);
   return about
     + (rawIn(id).length > 0 ? `<button type="button" class="buy land-dig" data-action="mine" data-id="${id}"><span>${tr(text.mine)}</span><small>${tr(text.mineYields, { names: list(rawIn(id).map(raw => tr(raw.name))) })}</small></button>` : '')
     // It was there before the land was, takes up no room and cannot be torn down.
@@ -361,11 +362,12 @@ function fieldMarkup(state, id) {
       `<button type="button" class="buy land-buy" data-action="build-work" data-id="${work.id}" data-field="${id}"><span>${iconSvg(work.icon)}${tr(work.name)}</span>${costMarkup(work.cost)}</button>`).join('')}` : '');
 }
 
-function linesMarkup() {
+/** @param {import('../../game/state.js').GameState} state */
+function linesMarkup(state) {
   return `<h3 class="land-name">${tr(text.layLines)}</h3>
     <p>${tr(text.linesHow)}</p>
     <p><strong>${tr(text.cable)}</strong> ${costMarkup(cable.cost)}</p>
-    <p>${tr(text.cableCarries, { carries: cable.carries, most: cable.most })}</p>
+    <p>${tr(text.cableCarries, { carries: stat(state, 'cableCarries'), most: cable.most })}</p>
     <p><strong>${tr(text.power)}</strong> <span data-power></span></p>
     <p class="land-note" data-note></p>`;
 }

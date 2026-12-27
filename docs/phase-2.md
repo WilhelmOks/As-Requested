@@ -38,9 +38,9 @@ Weil der Spieler den Schnitt selbst auslöst, kommt er nie, während jemand weg 
 - **Strom:** Maschinen haben schon immer Strom gebraucht. Er kam aus der Steckdose, und das Labor hat
   ihn bezahlt. Dazu passt die Zeile, die es bei 5.000 Enten schon gibt: „Thema: der Stecker.“ Diesmal
   finden sie ihn.
-- **Verbesserungen aus Phase 1. Entschieden:** Sie wirken nicht mehr, außer bei den Formpressen. Stattdessen
-  gibt es neue, die für alles gelten und Elektronik kosten. Die Metallwerkstatt ist im
-  [Plan für Schritt 4](phase-2-schritt-4.md#2-forschung-und-upgrades) noch offen.
+- **Verbesserungen aus Phase 1. Entschieden:** Sie wirken nicht mehr, außer bei den Formpressen und der
+  Metallwerkstatt. Stattdessen gibt es [neue](phase-2-schritt-4.md#2-forschung-und-upgrades), die für alles
+  gelten und Elektronik kosten.
 
 ### Keine Sackgasse
 
@@ -106,7 +106,7 @@ neue Verwendung:
 | Blattgold | zu Elektronik, für die Kontakte |
 | Kupfer | zu Draht, Blattgold und Elektronik |
 | Draht | zu Stromleitungen |
-| Glas | zu Sand gemahlen (Vorschlag) |
+| Glas | vom Betonwerk gemahlen und statt Sand genommen |
 | Sand, Kalk | zu Beton, Sand auch zu Silizium |
 | Wolle, Garn, Stoff, Filz, Band, Altpapier, Karton | verheizt, der erste eigene Strom |
 
@@ -223,7 +223,8 @@ Die Zeilen für Auslöser, Schnitt und Kreislauf stehen im [Plan für Schritt 3]
    angelegt, Kartendaten braucht es erst für die ganze Welt.
 3. **Auslöser, Schnitt und Kreislauf.** Gebaut nach dem [Plan](phase-2-schritt-3.md), spielbar auf der
    Testversion.
-4. **Elektronik und Energien.** Der [Plan](phase-2-schritt-4.md) ist ein Entwurf und wartet auf deine Meinung.
+4. **Elektronik und Energien.** Von den drei Teilen im [Plan](phase-2-schritt-4.md) ist der erste gebaut,
+   spielbar auf der Testversion.
 5. **Eindämmung und Städte.** Hier geht es um Spielgefühl, deshalb halte ich zwischendurch an.
 6. **Texte und Ausbalancieren.**
 7. **Die Welt außerhalb der USA.**
@@ -232,7 +233,6 @@ Die Zeilen für Auslöser, Schnitt und Kreislauf stehen im [Plan für Schritt 3]
 
 - **Vorgemerkt:** eine Zeile zur Kernfusion. Welche Fassungen verworfen sind, steht im
   [Plan für Schritt 4](phase-2-schritt-4.md#nachrichten).
-- Zwei [Fragen zu Schritt 4](phase-2-schritt-4.md#offene-fragen), jede mit einem Vorschlag.
 
 **Entschieden, aber noch umzusetzen:** Bei 100 Millionen Enten heißt es heute, die Menschen seien aus
 dem All nicht mehr zu sehen. In Phase 2 wehren sie sich dann aber noch. Die Zeile kommt also später.

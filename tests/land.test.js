@@ -5,7 +5,7 @@ import { buildMachine, buildWork, buyRequisition, layCable, mineByHand, razeWork
 import { logTimeAway, wentAway } from '../js/game/away.js';
 import { hasCome } from '../js/game/cards.js';
 import { circuit } from '../js/game/circuit.js';
-import { leftToBurn, machineById, materialById, onHand, rateOfOne, runYield, supplyById } from '../js/game/derived.js';
+import { leftToBurn, machineById, materialById, onHand, rateOfOne, roomOn, runYield, supplyById } from '../js/game/derived.js';
 import { fieldCost, fieldsApart, fieldsInReach, ownFields, worksFor } from '../js/game/land.js';
 import { loadGame, saveGame } from '../js/game/save.js';
 import { advance } from '../js/game/sim.js';
@@ -17,7 +17,7 @@ import { LAND } from '../js/data/requisitions.js';
 import { COAL, OIL, VINYL } from '../js/data/supplies.js';
 import { messages } from '../js/data/messages.js';
 import { tuning } from '../js/data/tuning.js';
-import { cable, generator, heat, MOST_WORKS, workById, works } from '../js/data/works.js';
+import { cable, generator, heat, workById, works } from '../js/data/works.js';
 import { mineable, yieldById } from '../js/data/yields.js';
 
 const PLANT = works.find(work => work.gives).id;
@@ -29,7 +29,7 @@ function landed() {
   const state = createState();
   assert.ok(buyRequisition(state, LAND, true));
   for (const id of Object.keys(state.supplies)) state.supplies[id] = 0;
-  state.materials = Object.fromEntries(materials.filter(({ builds }) => builds).map(({ id }) => [id, 1e6]));
+  state.materials = Object.fromEntries(materials.filter(({ onLand }) => onLand === 'by-hand').map(({ id }) => [id, 1e6]));
   return state;
 }
 const have = (state, id) => onHand(state, materialById(id));
@@ -76,9 +76,11 @@ test('works stand only on own fields, with room, and mines only where there is w
     assert.deepEqual(worksFor(id).filter(work => work.digs).map(work => work.digs).sort(), yields.filter(raw => mineable.some(one => one.id === raw)).sort());
   }
   assert.equal(buildWork(state, HOME, mineOf('copper')), false, 'a mine for what is not there');
-  for (let i = 0; i < MOST_WORKS; i++) assert.ok(buildWork(state, HOME, mineOf('coal')));
+  const room = roomOn(state, HOME);
+  assert.ok(room > 1);
+  for (let i = 0; i < room; i++) assert.ok(buildWork(state, HOME, mineOf('coal')));
   assert.equal(buildWork(state, HOME, mineOf('coal')), false, 'without room');
-  for (let i = 0; i < MOST_WORKS; i++) assert.ok(razeWork(state, HOME, 0));
+  for (let i = 0; i < room; i++) assert.ok(razeWork(state, HOME, 0));
   assert.equal(razeWork(state, HOME, 0), false);
   assert.deepEqual(stocks(state), before);
   assert.deepEqual(state.works, {});
@@ -356,9 +358,10 @@ test('a player who was away is told what was made, ducks too, and nothing where 
 });
 
 test('what the AI has no use for but to burn is neither built with nor taken by a machine still at work', () => {
-  const recipes = materials.filter(({ builds }) => builds).flatMap(({ made }) => Object.keys(made.uses));
+  const recipes = materials.filter(({ onLand }) => onLand).map(({ made, madeOnLand }) => madeOnLand ?? made)
+    .flatMap(({ uses, parts = {}, instead = {} }) => [...Object.keys(uses), ...Object.keys(parts), ...Object.values(instead)]);
   const fuels = materials.filter(({ fuel }) => fuel);
   assert.ok(fuels.length > 0);
-  for (const { id, builds } of fuels) assert.ok(!builds && !recipes.includes(id), id);
+  for (const { id, onLand } of fuels) assert.ok(!onLand && !recipes.includes(id), id);
   for (const machine of machines) if (machine.takes) assert.ok(machine.madeOf, `${machine.id} works on, but could not be built`);
 });

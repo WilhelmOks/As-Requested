@@ -32,6 +32,8 @@ import { VINYL } from './supplies.js';
 
 /** What raises the worth of all styles and of all packages, each on offer only once all of those are found. */
 const VALUE_UPGRADES = ['collector-value', 'unboxing'];
+/** The machines that make what all else on the AI's own land is built from. */
+const BASIC_WORKS = ['steelworks', 'concrete-works'];
 
 /** @type {Count[]} */
 export const counts = [
@@ -58,6 +60,11 @@ export const counts = [
     // With both, the player has seen everything ducks can be sold with.
     id: 'value-upgrades', name: { en: 'Value upgrades', de: 'Wertsteigerungen' }, all: VALUE_UPGRADES.length, untold: true,
     of: s => VALUE_UPGRADES.filter(id => s.requisitions.includes(id)).length,
+  },
+  {
+    // Ever built, so that what waits for them stays though they are taken apart.
+    id: 'basic-works', name: { en: 'Steelworks and concrete works', de: 'Stahlwerk und Betonwerk' }, all: BASIC_WORKS.length,
+    of: s => BASIC_WORKS.filter(id => s.owned[id] !== undefined).length,
   },
   ...requisitions.map(req => (
     { id: req.id, name: req.name, of: (/** @type {GameState} */ s) => stagesBought(s, req), all: req.stages?.length ?? 1, resource: 'requisitions' })),

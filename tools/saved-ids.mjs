@@ -19,6 +19,7 @@ import { fields as land, lineIds } from '../js/data/fields.js';
 import { works } from '../js/data/works.js';
 import { packages } from '../js/game/packages.js';
 import { requisitions } from '../js/data/requisitions.js';
+import { improvements } from '../js/data/improvements.js';
 import { messages } from '../js/data/messages.js';
 import { waitingCards } from '../js/game/cards.js';
 
@@ -41,6 +42,8 @@ const groups = {
   land: () => [...land.keys()],
   lines: () => [...lineIds],
   works: () => works.map(work => work.id),
+  // An improvement is kept as how often it was bought, so each stage is a name too.
+  improvements: () => improvements.flatMap(({ id, stages }) => (stages ? stages.map((_, i) => `${id}/${i + 1}`) : [id])),
 };
 
 /**
@@ -77,10 +80,11 @@ export const fields = {
   fieldsTaken: ['land'],
   works: ['land', 'works'],
   cables: ['lines'],
+  improved: ['improvements'],
   firedMessages: ['messages'],
   cardsShown: ['cards'],
   explainedAt: [],
-  log: ['messages', 'machines', 'styles', 'packages', 'land'],
+  log: ['messages', 'machines', 'styles', 'packages', 'land', 'improvements'],
   time: [],
 };
 

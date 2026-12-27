@@ -1,11 +1,13 @@
 // Which of the page's cards have come to the player. One that waits for something comes once its
 // time has come, and stays from then on, so nothing the player has met goes away again; one that
 // lists things is there whenever it has any; and the others are there from the start. Only once does
-// the player lose any: when the AI becomes independent, those that deal in money go.
+// the player lose any: when the AI becomes independent, those that deal in money go, and of them only
+// those with something to pay for in electronics come back.
 // A card that has not come can still show what is locked in it (see locks.js), but nothing else.
 
 import { patternResearch } from '../data/research.js';
 import { boughtRequisitions, hasFlag, leftToBurn, materialsListed, openRequisitions, shopNeeds, visibleMachines } from './derived.js';
+import { madeImprovements, openImprovements } from './improvements.js';
 import { isIndependent } from './land.js';
 import { reached } from './unlocks.js';
 
@@ -42,15 +44,21 @@ const listing = {
   map: isIndependent,
 };
 
-/** The cards that are about money, or that everything in costs money: gone once there is none any more. */
-const dealInMoney = ['shop', 'till', 'research', 'requisitions', 'waves'];
+/** The cards that are about money: gone once there is none any more. */
+const dealInMoney = ['shop', 'till', 'waves'];
+
+/** The cards that go with the money too, but come back with the first that is offered in them for electronics. */
+const comeBack = ['research', 'requisitions'];
 
 /**
  * Whether a card has come, so that it shows what is in it and not only what is still locked there.
  * @param {GameState} state @param {string} card
  */
 export function hasCome(state, card) {
-  if (isIndependent(state) && dealInMoney.includes(card)) return false;
+  if (isIndependent(state)) {
+    if (dealInMoney.includes(card)) return false;
+    if (comeBack.includes(card)) return [...openImprovements(state), ...madeImprovements(state)].some(improvement => improvement.card === card);
+  }
   if (Object.hasOwn(firstShown, card)) return state.cardsShown.includes(card);
   return listing[card]?.(state) ?? true;
 }

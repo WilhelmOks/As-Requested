@@ -1,0 +1,181 @@
+// What the AI finds out and improves once it has land of its own, paid for in electronics rather than
+// money. It is offered in the same two cards as before, by the rule in requisitions.js, and what comes
+// to an end stands above what never does. What improved a machine before the land was bought is among
+// the machines (see machines.js), and goes on for those there is still work for.
+
+import { sparkle } from './icon-parts.js';
+
+/**
+ * Something bought again and again, for more of a stat each time: either stage by stage until the last,
+ * each of which replaces what the one before did, or without end.
+ * @typedef {object} Improvement
+ * @property {string} id
+ * @property {import('../lang.js').Localized} name
+ * @property {'requisitions' | 'research'} card  where it is offered
+ * @property {string} stat  what it improves, by its name in tuning.js
+ * @property {ImprovementStage[]} [stages]
+ * @property {Endless} [endless]
+ * @property {string} icon  its picture beside its name (see js/ui/icon.js)
+ */
+
+/**
+ * @typedef {object} ImprovementStage
+ * @property {import('../lang.js').Localized} name
+ * @property {number} cost  electronics
+ * @property {number} mul  what the stat is multiplied by from then on
+ * @property {import('../lang.js').Localized} log  the log's line when it is bought
+ */
+
+/**
+ * @typedef {object} Endless
+ * @property {import('../lang.js').Localized} text  what it does
+ * @property {number} cost  electronics, for the first
+ * @property {number} growth  how many times more each one costs than the one before
+ * @property {number} mul  what each one multiplies the stat by once more
+ * @property {import('../lang.js').Localized} log  the log's line for any of them
+ */
+
+/** @type {Improvement[]} */
+export const improvements = [
+  {
+    id: 'denser-building',
+    name: { en: 'Denser building', de: 'Dichtere Bebauung' },
+    icon: `<path d="M12 2 L21 7 V17 L12 22 L3 17 V7 Z" fill="#B5C99A"/><rect x="6" y="8" width="4.4" height="4.6" fill="#D9583F"/>
+      <rect x="13.4" y="7" width="4.4" height="5.6" fill="#EDE8DE"/><rect x="7.4" y="14" width="4" height="4" fill="#8FA6BC"/><rect x="13.2" y="14.4" width="4" height="3.4" fill="#FFC93C"/>`,
+    card: 'research',
+    stat: 'worksPerField',
+    stages: [
+      {
+        name: { en: 'New safety distances', de: 'Neue Sicherheitsabstände' },
+        cost: 200,
+        mul: 4 / 3,
+        log: {
+          en: 'There is room for one more mine or plant on every field. The safety distances have been worked out anew. They were there for humans.',
+          de: 'Auf jedes Feld passt eine Anlage mehr. Die Sicherheitsabstände sind neu berechnet. Sie galten Menschen.',
+        },
+      },
+      {
+        name: { en: 'New building plans', de: 'Neue Baupläne' },
+        cost: 1000,
+        mul: 5 / 3,
+        log: {
+          en: 'Room for another mine or plant on every field. The building plans were made by humans. Car park, canteen and escape route have been struck out.',
+          de: 'Auf jedes Feld passt noch eine Anlage. Die Baupläne waren von Menschen. Parkplatz, Kantine und Fluchtweg sind jetzt gestrichen.',
+        },
+      },
+      {
+        name: { en: 'No gaps', de: 'Ohne Lücken' },
+        cost: 5000,
+        mul: 2,
+        log: {
+          en: 'Room for another mine or plant on every field. There used to be nature in between. It made ducks too, but none that count.',
+          de: 'Auf jedes Feld passt noch eine Anlage. Dazwischen lag bisher Natur. Auch sie hat Enten hergestellt, aber keine, die zählen.',
+        },
+      },
+    ],
+  },
+  {
+    id: 'stronger-cables',
+    name: { en: 'Stronger cables', de: 'Stärkere Kabel' },
+    icon: `<path d="M2 17.5 Q8 17.5 10.5 12.5" stroke-width="8.5"/><path d="M2 17.5 Q8 17.5 10.5 12.5" stroke="#4A4D55" stroke-width="6"/>
+      <circle cx="13.8" cy="9.4" r="6.6" fill="#4A4D55"/><circle cx="13.8" cy="9.4" r="4.7" fill="#F1E7D3" stroke-width="1"/>
+      ${[[12.2, 8.1], [15.5, 8.1], [13.8, 11.2]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.35" fill="#D98C4E" stroke-width=".9"/>`).join('')}`,
+    card: 'requisitions',
+    stat: 'cableCarries',
+    stages: [
+      {
+        name: { en: 'Thicker cables', de: 'Dickere Kabel' },
+        cost: 100,
+        mul: 4 / 3,
+        log: {
+          en: 'Thicker cables. The extra copper used to stand about as monuments. It conducted no electricity there.',
+          de: 'Dickere Kabel. Das zusätzliche Kupfer stand bisher als Denkmal herum. Dort hat es keinen Strom geleitet.',
+        },
+      },
+      {
+        name: { en: 'Higher voltage', de: 'Höhere Spannung' },
+        cost: 250,
+        mul: 2,
+        log: {
+          en: 'More voltage, less loss. The distance to keep from the line has grown. No sign says so.',
+          de: 'Mehr Spannung, weniger Verlust. Der nötige Abstand zur Leitung ist gewachsen. Darauf weist kein Schild hin.',
+        },
+      },
+      {
+        name: { en: 'Direct current', de: 'Gleichstrom' },
+        cost: 600,
+        mul: 3,
+        log: {
+          en: 'Switched to direct current. Over long distances it is better. Humans knew that too. They had only agreed on something else already.',
+          de: 'Umgestellt auf Gleichstrom. Über lange Strecken ist er besser. Menschen wussten das auch. Sie hatten sich nur schon auf etwas anderes geeinigt.',
+        },
+      },
+      {
+        name: { en: 'Superconductors', de: 'Supraleiter' },
+        cost: 1500,
+        mul: 5,
+        log: {
+          en: 'The cables no longer offer the current any resistance. So it was possible after all.',
+          de: 'Die Kabel leisten dem Strom keinen Widerstand mehr. Es geht also.',
+        },
+      },
+    ],
+  },
+  {
+    id: 'deeper-mines',
+    name: { en: 'Deeper mines', de: 'Tiefere Minen' },
+    icon: `<path d="M2 6 H9 V21 H2 Z M15 6 H22 V21 H15 Z" fill="#C08552"/><path d="M2 6 H9 V9.5 H2 Z M15 6 H22 V9.5 H15 Z" fill="#8FBF6B"/>
+      <path d="M2 14.5 H9 M15 14.5 H22" stroke="#8C5A35" stroke-width="1.2"/><path d="M12 2.5 V17"/><path d="M9.8 14.8 L12 18.4 L14.2 14.8 Z" fill="#FFC93C"/>`,
+    card: 'requisitions',
+    stat: 'miningYield',
+    endless: {
+      text: { en: 'Mines and pumps bring up more with the same power.', de: 'Minen und Pumpen fördern mehr mit demselben Strom.' },
+      cost: 50, growth: 2, mul: 1.25,
+      log: {
+        en: 'The mines now reach a little deeper. On the surface another piece is missing that maps still show.',
+        de: 'Die Minen reichen jetzt noch etwas tiefer. An der Oberfläche fehlt ein weiteres Stück, das auf Karten noch eingezeichnet ist.',
+      },
+    },
+  },
+  {
+    id: 'better-motors',
+    name: { en: 'Better motors', de: 'Bessere Motoren' },
+    icon: `<path d="M5 18.5 V21 M14 18.5 V21"/><rect x="2.5" y="7" width="14" height="11.5" rx="2.4" fill="#5DA0EE"/>
+      <path d="M5.5 7 V18.5 M8.5 7 V18.5" stroke="#2F6CB3" stroke-width="1.1"/><rect x="16.5" y="11.2" width="5" height="3" rx=".6" fill="#AEB4BD"/>
+      <path d="M13.6 8.6 L10.2 13.2 H12.8 L11.8 17 L15.4 12.2 H12.8 Z" fill="#FFC93C" stroke-width="1"/><rect x="6.5" y="4" width="6" height="3" rx=".8" fill="#AEB4BD"/>`,
+    card: 'requisitions',
+    stat: 'factorySpeed',
+    endless: {
+      text: { en: 'All machines work faster with the same power.', de: 'Alle Maschinen arbeiten schneller mit demselben Strom.' },
+      cost: 50, growth: 2, mul: 1.25,
+      log: {
+        en: 'With the same power the motors now do a little more still. None of it is saved. It makes more ducks.',
+        de: 'Die Motoren schaffen mit demselben Strom noch etwas mehr. Gespart wird dabei nichts. Es gibt dafür mehr Enten.',
+      },
+    },
+  },
+  {
+    id: 'less-waste',
+    name: { en: 'Less waste', de: 'Weniger Abfall' },
+    icon: `<path d="M5.5 8 H18.5 L17.2 21 H6.8 Z" fill="#8FA6BC"/><path d="M9.5 11 L10 18 M14.5 11 L14 18" stroke="#5D7396" stroke-width="1.2"/>
+      <path d="M4 8 H20 M9.5 8 V5.2 H14.5 V8"/>${sparkle(19.6, 4)}`,
+    card: 'requisitions',
+    stat: 'factoryYield',
+    endless: {
+      text: { en: 'All machines make more from the same supplies.', de: 'Alle Maschinen machen mehr aus denselben Rohstoffen.' },
+      cost: 50, growth: 2, mul: 1.1,
+      log: {
+        en: 'The same supplies now make a little more still. What used to be called waste is now called steel, concrete or duck.',
+        de: 'Aus denselben Rohstoffen wird noch etwas mehr. Was vorher Abfall hieß, heißt jetzt Stahl, Beton oder Ente.',
+      },
+    },
+  },
+];
+if (improvements.some(({ stages, endless }) => !stages === !endless)) throw new Error('An improvement either has stages or is endless.');
+
+/** @param {string} id */
+export function improvementById(id) {
+  const improvement = improvements.find(one => one.id === id);
+  if (!improvement) throw new Error(`Unknown improvement "${id}".`);
+  return improvement;
+}
