@@ -1243,9 +1243,12 @@ button, label, input { touch-action: manipulation; }
   align-items: flex-end;
   gap: 8px;
   width: min(380px, calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  /* The space between two toasts and beside them is no toast. */
   pointer-events: none;
 }
+/* Stops a tap on it from reaching what lies under it, though only its button closes it. */
 .toast {
+  pointer-events: auto;
   padding: 10px 14px;
   border: 0;
   border-left: 3px solid var(--duck);
@@ -1284,7 +1287,6 @@ button, label, input { touch-action: manipulation; }
   font-size: 20px;
   line-height: 1;
   cursor: pointer;
-  pointer-events: auto;
 }
 
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
