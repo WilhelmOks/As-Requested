@@ -36,7 +36,8 @@
     "supplies",
     "switchedOff",
     "time",
-    "totalEarned"
+    "totalEarned",
+    "waveSurcharge"
   ],
   "machines": [
     "curing",
@@ -172,7 +173,8 @@
     "unsold-pile",
     "unsold-thousand",
     "vinyl-gift",
-    "vinyl-hundred"
+    "vinyl-hundred",
+    "wave-test"
   ],
   "modes": [
     "glassworks/on",
@@ -217,6 +219,7 @@
     "supplier/5",
     "supply-order/1",
     "unboxing/1",
+    "wave-test/1",
     "workshop/1"
   ],
   "styles": [

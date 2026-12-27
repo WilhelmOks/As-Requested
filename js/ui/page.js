@@ -37,6 +37,7 @@ export const cardTitles = {
   supplies: 'suppliesTitle', materials: 'materialsTitle',
   bench: 'benchTitle', machines: 'machinesTitle',
   research: 'researchTitle', requisitions: 'requisitionsTitle', log: 'logTitle',
+  waves: 'wavesTitle',
 };
 
 /**
@@ -208,6 +209,29 @@ export const pageMarkup = `
         <ol class="log" id="log" aria-live="polite"></ol>
       </section>
     </div>
+
+    <div class="column" id="column-waves">
+      <section class="card is-wide" data-card="waves" aria-labelledby="waves-title">
+        ${head('waves')}
+        <div class="wide-body">
+          <div class="waves" id="waves" role="button" tabindex="0" data-label="wavesStage">
+            <canvas id="waves-back"></canvas>
+            <div class="waves-duck" id="waves-duck"></div>
+            <canvas id="waves-front"></canvas>
+            <p class="waves-price"><span data-text="wavesPrice"></span> <strong id="waves-price"></strong><span class="waves-meter"><span id="waves-meter"></span></span></p>
+            <p class="waves-unseen" id="waves-unseen" data-text="wavesUnseen" hidden></p>
+          </div>
+          <button type="button" class="hint-button waves-ask" id="waves-ask" data-action="waves-hint" data-id="waves" data-label="wavesAsk" aria-expanded="false">?</button>
+          <div class="hint-bubble waves-help" role="tooltip" id="waves-help" hidden>
+            <p data-text="wavesHold"></p>
+            <p class="waves-key" data-text="wavesKey"></p>
+            <p data-text="wavesFly"></p>
+            <p data-text="wavesLand"></p>
+            <p data-text="wavesMore"></p>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
 
   <div class="dock">
@@ -217,6 +241,7 @@ export const pageMarkup = `
     </nav>
     <nav class="tabs" id="tabs" data-label="tabs">
       <button type="button" class="tab" data-action="tab" data-id="column-shop" aria-controls="column-shop">${markedName('tabShop')}</button>
+      <button type="button" class="tab" data-action="tab" data-id="column-waves" aria-controls="column-waves">${markedName('tabWaves')}</button>
       <button type="button" class="tab" data-action="tab" data-id="column-storage" aria-controls="column-storage">${markedName('tabStorage')}</button>
       <button type="button" class="tab" data-action="tab" data-id="column-factory" aria-controls="column-factory">${markedName('tabFactory')}</button>
       <button type="button" class="tab" data-action="tab" data-id="column-office" aria-controls="column-office">${markedName('tabOffice')}</button>

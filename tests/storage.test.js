@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 import { clearSave, loadGame, saveGame } from '../js/game/save.js';
 import { createState } from '../js/game/state.js';
-import { DEV_FOLDER, storageFor } from '../js/storage.js';
+import { DEV_FOLDER, inDevelopment, storageFor } from '../js/storage.js';
 
 /** One host's storage, as a browser gives it to all of that host's pages. */
 function hostStorage() {
@@ -18,6 +18,11 @@ function hostStorage() {
 
 /** A game with some ducks made, to tell it from another by. @param {number} ducksMade */
 const gameWith = ducksMade => ({ ...createState(), ducksMade });
+
+test('only a page in the folder of the version in development is taken for it', () => {
+  for (const page of ['', 'index.html']) assert.ok(inDevelopment(`/As-Requested/${DEV_FOLDER}/${page}`));
+  for (const path of ['/', '/index.html', '/As-Requested/', '/As-Requested/index.html', `/As-Requested/${DEV_FOLDER}`]) assert.ok(!inDevelopment(path), path);
+});
 
 test('the released game and the one in development keep their saves apart, though the host gives them one storage', () => {
   const host = hostStorage();

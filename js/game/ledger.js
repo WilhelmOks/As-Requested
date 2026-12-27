@@ -12,7 +12,7 @@
 /**
  * @typedef {object} Booking
  * @property {AccountKind} kind
- * @property {string} id  which thing of its kind; for a sale, which ducks
+ * @property {string} id  which thing of its kind; for a sale, which ducks, or what buyers paid on top for
  * @property {number} amount  money in, or out where it is below zero
  */
 

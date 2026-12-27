@@ -1,5 +1,5 @@
 // Puts the game up. GitHub Pages serves one branch of a repository, so the branch `pages` holds both
-// versions: the released one, `main`, just as it is, and in a folder of its own the one in
+// versions: the released one, `main`, but for the sketches, and in a folder of its own the one in
 // development, `dev`. Nothing is ever edited on `pages`; this makes it anew from the other two, and
 // pushes all three together or none. Only what is committed is put up.
 //
@@ -12,6 +12,9 @@ import { join } from 'node:path';
 
 import { DEV_FOLDER } from '../js/storage.js';
 import { buildIn } from '../js/ui/new-version.js';
+
+/** Where what is only being tried out lies, which gives away what is still to come. */
+const SKETCHES = 'sketches';
 
 /** @param {string[]} args @param {Record<string, string>} [env] */
 const git = (args, env) => execFileSync('git', args, {
@@ -29,6 +32,7 @@ let tree;
 try {
   const index = { GIT_INDEX_FILE: join(scratch, 'index') };
   git(['read-tree', 'main'], index);
+  git(['rm', '-r', '--quiet', '--cached', '--force', '--ignore-unmatch', SKETCHES], index);
   git(['read-tree', `--prefix=${DEV_FOLDER}/`, 'dev'], index);
   // Both manifests name the same app, so a browser would take the version in development for an
   // update of the installed game. Without one it stays a page.

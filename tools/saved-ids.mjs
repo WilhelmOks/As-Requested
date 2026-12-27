@@ -57,6 +57,7 @@ export const fields = {
   bench: ['styles'],
   benchPackage: ['packages'],
   buyerProgress: [],
+  waveSurcharge: [],
   progress: ['machines'],
   switchedOff: ['machines'],
   machineModes: ['machines', 'modes'],

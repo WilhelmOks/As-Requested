@@ -31,7 +31,7 @@ import { nextLocks } from '../game/locks.js';
 import { nextStep } from '../game/plan.js';
 import { change, clock, count, fullCount, list, percent, priceTag, rateSign, roughMoney, signedRate, wholeMoney } from '../format.js';
 import { tr } from '../lang.js';
-import { DEV_PASSPHRASE, devMode, devModeSwitchShown, findDevMode } from '../dev.js';
+import { DEV_PASSPHRASE, devMode, devModeSwitchShown, findDevMode, pressedFree } from '../dev.js';
 import { duckSvg } from './duck-art.js';
 import { noPackageSign, packageImage } from './package-art.js';
 import { pageMarkup } from './page.js';
@@ -53,6 +53,7 @@ import { newVersionUp, reloadFresh } from './new-version.js';
 import { feedbackForm } from './feedback.js';
 import { errorKind } from '../data/feedback.js';
 import { REPORT_ERROR } from './error-line.js';
+import { playWaves } from './waves/card.js';
 
 /** @typedef {import('../game/state.js').GameState} GameState */
 /** @typedef {import('../game/sim.js').TickReport} TickReport */
@@ -113,7 +114,7 @@ const PADLOCK = `<path d="M7.5 10.5 V7.5 A4.5 4.5 0 0 1 16.5 7.5 V10.5" stroke-w
   <circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/><path d="M12 15.5 V18.2" stroke-width="1.8"/>`;
 
 /** The buttons that open an explanation in a bubble, which a tap anywhere else closes. */
-const hintActions = ['reorder-hint', 'status-hint'];
+const hintActions = ['reorder-hint', 'status-hint', 'waves-hint'];
 
 /**
  * Builds the page for the state, in the current language. Choosing another language closes this
@@ -309,6 +310,17 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
 
   const listening = new AbortController();
   const feedback = feedbackForm(state, listening.signal);
+  const waves = playWaves(state, {
+    box: byId('waves'), duck: byId('waves-duck'), price: byId('waves-price'), meter: byId('waves-meter'),
+    back: /** @type {HTMLCanvasElement} */ (byId('waves-back')), front: /** @type {HTMLCanvasElement} */ (byId('waves-front')),
+    unseen: byId('waves-unseen'),
+  }, () => {
+    // A press on the picture need not come to a click, which does both of these elsewhere.
+    const met = meetCard(byId('waves'));
+    if (hintFor === null && !met) return;
+    hintFor = null;
+    update(null);
+  }, listening.signal);
   // Reporting the error in the error line opens the form as a bug, the error written in already.
   window.addEventListener(REPORT_ERROR, event => {
     const error = /** @type {CustomEvent<string>} */ (event).detail;
@@ -327,9 +339,9 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       if (closesHint) update(null);
       return;
     }
-    // In developer mode Shift presses any button, greyed out or not, and what it does is free.
-    const free = devMode() && event.shiftKey;
-    if (target.getAttribute('aria-disabled') === 'true' && !free) return;
+    const greyed = target.getAttribute('aria-disabled') === 'true';
+    const free = pressedFree({ shift: event.shiftKey, greyed });
+    if (greyed && !free) return;
     act(target, free);
     // A language choice replaces this view, and the new one has drawn itself already.
     if (!listening.signal.aborted) update(null);
@@ -377,7 +389,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
         if (shipDuck(state, free)) benchEntrance = 'is-arriving';
         break;
       case 'reorder-hint':
-      case 'status-hint': {
+      case 'status-hint':
+      case 'waves-hint': {
         const key = `${action}:${id}`;
         hintFor = hintFor === key ? null : key;
         break;
@@ -683,6 +696,10 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     updateMaterials();
     updateResearch();
     updateRequisitions();
+    waves.update();
+    const wavesExplained = hintFor === 'waves-hint:waves';
+    byId('waves-help').hidden = !wavesExplained;
+    byId('waves-ask').setAttribute('aria-expanded', String(wavesExplained));
     updateLocks();
     for (const view of Object.values(doneViews)) view.button.hidden = view.entries().length === 0;
     updateLog();
@@ -1378,8 +1395,15 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     }));
   }
 
-  /** Offers each line written since the last look as a toast, oldest first. */
+  /**
+   * Offers each line written since the last look as a toast, oldest first. While the player rides
+   * the waves none is in sight, as it would lie over the picture and take the presses meant for it:
+   * the lines written meanwhile wait until the ride stands still.
+   */
   function toastNewLines() {
+    const riding = waves.riding();
+    el.toasts.classList.toggle('is-waiting', riding);
+    if (riding) return;
     const written = [];
     for (const entry of state.log) {
       if (entry === lastToasted) break;
@@ -1465,6 +1489,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   function drawTabs() {
     const shown = openTab();
     for (const column of columns) column.classList.toggle('is-current', column.id === shown);
+    document.documentElement.classList.toggle('wide-tab-open', byId(shown).querySelector(':scope > .is-wide') !== null);
     for (const tab of tabs) tab.setAttribute('aria-current', String(tab.dataset.id === shown));
   }
 

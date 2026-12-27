@@ -302,6 +302,18 @@ button, label, input { touch-action: manipulation; }
 }
 .fold:hover { color: var(--ink); }
 
+/* A card with a picture in it to play on: two columns wide where the board is spread over a wide
+   screen, and on a phone the only one in its tab, which it fills. */
+.wide-body {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  /* On a phone held sideways the page is a wide one, and the picture must not be taller than it. */
+  max-height: 80vh;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
 /* The word on what something new waits behind: a card, or something to buy, make or research. */
 .new-mark {
   display: none;
@@ -1032,6 +1044,78 @@ button, label, input { touch-action: manipulation; }
 .lock-bar::-webkit-progress-value { border-radius: 999px; background: var(--duck); transition: width .3s ease-out; }
 .lock-bar::-moz-progress-bar { border-radius: 999px; background: var(--duck); }
 
+/* ---------- Wave test ---------- */
+
+.waves {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #1787B4;
+  cursor: pointer;
+  /* A finger that holds the duck down neither moves the page nor marks or opens anything. */
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.waves:focus-visible { outline-offset: -3px; }
+.waves > * { position: absolute; pointer-events: none; }
+.waves canvas { inset: 0; width: 100%; height: 100%; }
+/* Moved by the graphics card without being painted anew; what of the duck is under water is cut off. */
+.waves-duck { left: 0; top: 0; overflow: hidden; will-change: transform; }
+.waves-duck svg { display: block; will-change: transform; }
+/* The shadow it stands on elsewhere; here it swims. */
+.waves-duck svg > ellipse:first-of-type { display: none; }
+
+.waves-price {
+  top: 10px;
+  left: 10px;
+  min-width: 124px;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: rgba(10, 30, 60, .55);
+  color: #FFFFFF;
+  font-size: 12px;
+}
+.waves-price strong { display: block; font-size: 24px; line-height: 1.15; }
+.waves-meter { display: block; height: 5px; margin: 3px 0 2px; border-radius: 3px; background: rgba(255, 255, 255, .22); overflow: hidden; }
+#waves-meter { display: block; height: 100%; background: var(--duck); transform-origin: left; }
+
+/* Says how it is played. Unlike other explanations it is no tooltip anywhere, so a mouse needs its
+   button too; and it is for a finger in the middle of playing, so it is larger than those. */
+.waves-ask {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  font-size: 18px;
+  touch-action: manipulation;
+}
+.waves-help { top: 52px; right: 10px; left: auto; max-width: min(340px, 100% - 20px); padding: 9px 12px; font-size: 14px; }
+.waves-help p { margin: 0; }
+.waves-help p + p { margin-top: 6px; }
+/* A touch screen has no key to press. */
+@media (hover: none) {
+  .waves-key { display: none; }
+}
+
+/* That it cannot be played, across the lower part of the picture. */
+.waves-unseen {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  margin: 0;
+  padding: 12px 16px;
+  background: rgba(10, 30, 60, .66);
+  color: #FFFFFF;
+  font-size: 14px;
+  text-align: center;
+}
+.waves-unseen[hidden] { display: none; }
+
 /* ---------- System log ---------- */
 
 .console {
@@ -1163,9 +1247,14 @@ button, label, input { touch-action: manipulation; }
   align-items: flex-end;
   gap: 8px;
   width: min(380px, calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  /* The space between two toasts and beside them is no toast. */
   pointer-events: none;
 }
+/* Out of sight and out of reach, though time runs on for those that go by themselves. */
+.toasts.is-waiting { visibility: hidden; }
+/* Stops a tap on it from reaching what lies under it, though only its button closes it. */
 .toast {
+  pointer-events: auto;
   padding: 10px 14px;
   border: 0;
   border-left: 3px solid var(--duck);
@@ -1204,7 +1293,6 @@ button, label, input { touch-action: manipulation; }
   font-size: 20px;
   line-height: 1;
   cursor: pointer;
-  pointer-events: auto;
 }
 
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
@@ -1568,6 +1656,34 @@ button, label, input { touch-action: manipulation; }
      shifts nothing. */
   .is-new > .new-mark { display: block; position: absolute; top: 2px; right: 4px; animation: new-mark .5s ease-out; }
   .card-jump.is-new > .new-mark { top: -3px; right: 0; }
+
+  /* In the tab of a wide card its picture fills all there is between the bar at the top and the
+     tabs, folded or not, as there is nothing here to fold it for. The page is spread over the
+     screen and the tabs stand in it, under the picture, rather than over a strip kept clear for
+     them, which would come into sight whenever a phone moves the page a little under its bars. */
+  .wide-tab-open { --card-bar-height: 0px; }
+  .wide-tab-open body {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 0;
+    background: var(--masthead);
+    /* Nor is there text to mark beside the picture, for a finger held down near its edge. */
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .wide-tab-open :is(.masthead, .card-bar) { display: none; }
+  .wide-tab-open .dock { position: static; order: 1; }
+  .wide-tab-open .board { flex: 1; display: flex; align-items: stretch; width: 100%; min-height: 0; margin: 0; padding: 0; }
+  .wide-tab-open .column.is-current { flex: 1; display: flex; min-width: 0; }
+  .wide-tab-open .is-wide { flex: 1; display: flex; min-width: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+  .wide-tab-open .is-wide > .card-head { display: none; }
+  .wide-tab-open .is-wide > .wide-body { flex: 1; display: block; width: auto; max-height: none; aspect-ratio: auto; border-radius: 0; }
+  /* What went wrong with saving stands between the picture and the tabs. */
+  .wide-tab-open .footer { width: 100%; margin: 0; padding-block: 6px; background: var(--bg); }
 
   .toast-tab { display: inline; }
 

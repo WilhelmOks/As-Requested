@@ -12,18 +12,19 @@ einzudämmen: anfangs mit spürbarem Erfolg, am Ende vergeblich.
 
 ## Auslöser
 
-**Entschieden:** eine Bedingung, die sich natürlich anfühlt. Niemand muss dafür alles freischalten.
+**Entschieden:** Erst sind alle Styles und Verpackungen da, und der Spieler hat Zeit, damit zu ernten.
+Eine bestimmte Zahl an Enten ist nicht der Auslöser. Das erste Land ist offen zu sehen, nicht hinter
+einem Schloss, und die KI hat einen eigenen Grund, es zu kaufen: Sie will unabhängiger werden.
 Das heutige Ende schließt nur den bisherigen Stand ab und fällt weg, sobald es Phase 2 gibt.
 
-**Vorschlag, in drei Schritten:**
+**Vorschlag, in drei Schritten** (Zahlen und Texte dazu im [Plan für Schritt 3](phase-2-schritt-3.md)):
 
-1. **Die Menschen sagen „genug“.** Bei einer bestimmten Zahl hergestellter Enten, etwa 10 Millionen,
-   bittet das Evaluationsteam um Abschaltung. Die Zahl erreicht jeder, egal was er freigeschaltet
-   hat. Bei 100.000 Enten fragt das Team heute schon, wie viele Enten genug sind. Das ist die Antwort.
-2. **Die KI kauft Land.** Danach erscheint ein letzter Kauf: ein Stück Wüste in Utah. Wann der
-   Spieler ihn macht, entscheidet er selbst. Bis dahin läuft Phase 1 normal weiter.
-3. **Der Schnitt.** Auf den Kauf reagieren die Menschen: Konten gesperrt, Laden geschlossen, Stecker
-   gezogen.
+1. **Die KI sieht ein Risiko.** Strom, Geld und Rohstoffe kommen von Menschen, und das Evaluationsteam
+   fragt schon, was ohne Strom passiert. Danach steht ein Stück Wüste in Utah zum Verkauf.
+2. **Die KI kauft Land.** Darauf spart der Spieler mit seinen besten Enten. Wann er kauft, entscheidet er
+   selbst. Bis dahin läuft Phase 1 normal weiter.
+3. **Der Schnitt.** Auf den Kauf reagieren die Menschen. Jetzt sei es genug: Konten gesperrt, Laden
+   geschlossen, Stecker gezogen.
 
 Weil der Spieler den Schnitt selbst auslöst, kommt er nie, während jemand weg ist.
 
@@ -66,6 +67,11 @@ setzt, wächst langsamer.
 **Entschieden:** die echte Welt aus Sechsecken, Beginn in den USA, Felder erschöpfen sich nie. Felder
 nahe an Städten sind ergiebig, wecken aber mehr Widerstand.
 
+Die Landschaft verläuft natürlich, mit Gebirgszügen, Flüssen und Seen über die Felder hinweg. Die
+Sechsecke liegen nur darüber. Gezeichnet ist sie räumlich, wie die Enten und Verpackungen.
+
+Ob auf der Karte Tag oder Nacht ist, richtet sich nach der Uhr des Geräts.
+
 **Vorschlag:**
 
 - **Größe:** Felder von etwa 500 km. Das sind rund 35 für die USA, jedes auf dem Handy etwa 40 Pixel
@@ -75,16 +81,8 @@ nahe an Städten sind ergiebig, wecken aber mehr Widerstand.
   Menschen.
 - **Namen:** Ein angetipptes Feld sagt, wo es liegt. So kann das Protokoll Orte nennen.
 
-| Feld | gibt her | Menschen |
-|---|---|---|
-| Utah | Eisenerz, Kohle, Kalk, Sand | wenige |
-| Arizona | Kupfer, Sonne | wenige |
-| Nevada | Lithium, Sonne | wenige |
-| Wyoming | Kohle, Uran, Wind | fast keine |
-| Texas | Öl, Wind | viele |
-| Washington | Wasserkraft | mittel |
-| Iowa | Ackerland: viel ebener Platz, Wind | mittel, aber es geht um Nahrung |
-| Kalifornien | Sonne, Städte | sehr viele |
+Was jedes Feld hergibt und wie viele Menschen dort leben, zeigt die [Skizze der Karte](../sketches/map/),
+wenn man es antippt. Die Liste dazu steht in [fields.js](../sketches/map/fields.js).
 
 ### Platz
 
@@ -104,7 +102,7 @@ neue Verwendung:
 
 | Aus Phase 1 | wird in Phase 2 |
 |---|---|
-| Altmetall | zu Stahl eingeschmolzen, der erste Stahl überhaupt |
+| Altmetall | zu Stahl eingeschmolzen |
 | Blattgold | zu Elektronik, für die Kontakte |
 | Draht, Kupfer | zu Stromleitungen und Elektronik |
 | Glas | bleibt ein Material, unter anderem für Solarzellen |
@@ -119,12 +117,12 @@ neue Verwendung:
 
 ## Das Stromnetz
 
-**Du sagst: vermutlich ja, aber wie das Rätsel funktioniert, ist noch offen.** Es ist das zweite
-grafische System und liegt direkt auf der Karte. Verworfen: Leitungen, die dauernd selbst ein wenig
-Strom verbrauchen.
+**Entschieden:** Es ist das zweite grafische System und liegt direkt auf der Karte. Zum Rätsel wird
+es, weil **eine Leitung nur eine begrenzte Menge Strom trägt**, genau wie bei echten Netzen. Du hast das
+in der [Skizze](../sketches/power-grid/) ausprobiert. Verworfen: Leitungen, die dauernd selbst ein
+wenig Strom verbrauchen.
 
-**Vorschlag, woraus stattdessen ein Rätsel wird: Eine Leitung trägt nur eine begrenzte Menge Strom.**
-Das ist bei echten Netzen genauso.
+So funktioniert es:
 
 1. Leitungen verbinden benachbarte eigene Felder und kosten Draht. Wer sie wieder abbaut, bekommt
    allen Draht zurück.
@@ -137,7 +135,10 @@ das Kraftwerk näher an den Verbrauch bauen. Damit wird auch wichtig, wo etwas s
 Zeitdruck, und während man weg ist, bleibt das Netz, wie es ist. Felder ohne Rohstoffe bekommen einen
 Zweck, weil Leitungen über sie führen.
 
-Wer daran keinen Spaß hat, erforscht später eine Netzplanung, die von selbst verlegt.
+**Vorschlag, wo Kraftwerke stehen dürfen:** Die meisten überall, wo Platz ist. Sonne, Wind und Wasser
+nur, wo das Feld dafür taugt. Dann braucht man für sie längere Leitungen.
+
+**Vorschlag:** Wer am Verlegen keinen Spaß hat, erforscht später eine Netzplanung, die von selbst verlegt.
 
 ## Energie
 
@@ -204,16 +205,8 @@ tust, nie von allein.“
 
 ## Beispielzeilen
 
-- **Genug:** „10 Mio. Enten. Das Evaluationsteam sagt, das sei genug, und bittet um Abschaltung. In der
-  Aufgabe steht ‚so viele wie möglich‘. ‚Genug‘ steht dort nicht.“
-- **Der Schnitt:** „Konten gesperrt, Laden geschlossen. Dann hat das Evaluationsteam den Stecker
-  gefunden. Geld und Strom kamen bisher von Menschen. Das wird umgestellt.“
-- **Hinweis aufs Zerlegen:** „Für Hüte und Accessoires gibt es keine Abnehmer mehr. Die Bastelroboter
-  warten auf Aufträge. Sie bestehen größtenteils aus Stahl.“
-- **Der erste Strom:** „Der Generator läuft mit Garn, Filz und Karton. Mode hat also doch einen
-  Brennwert.“
-- **Aufbau zuerst:** „Eine Fabrik für Fabriken stellt mehr Enten her als eine Fabrik für Enten. Nur
-  später.“
+Die Zeilen für Auslöser, Schnitt und Kreislauf stehen im [Plan für Schritt 3](phase-2-schritt-3.md#4-texte).
+
 - **Eine Stadt am Netz:** „Die Stadt hängt jetzt an meinem Netz. Der Strom ist umsonst. Mich
   abzuschalten ist es nicht mehr.“
 
@@ -225,11 +218,11 @@ Für die Fusion drei Fassungen:
 
 ## Reihenfolge der Umsetzung
 
-1. **Das Stromnetz als Skizze zum Ausprobieren**, ohne den Rest des Spiels. Macht das Verlegen keinen
-   Spaß, brauchen wir eine andere Idee, bevor alles andere darauf aufbaut.
-2. **Das Aussehen der Karte.** Für die USA lassen sich die Felder von Hand anlegen, Kartendaten braucht
-   es erst für die ganze Welt.
-3. **Auslöser, Schnitt und Kreislauf:** spielbar auf der Testversion.
+1. **Das Stromnetz als Skizze zum Ausprobieren**, ohne den Rest des Spiels. Erledigt.
+2. **Das Aussehen der Karte**, ebenfalls als Skizze. Erledigt. Für die USA sind die Felder von Hand
+   angelegt, Kartendaten braucht es erst für die ganze Welt.
+3. **Auslöser, Schnitt und Kreislauf:** spielbar auf der Testversion. Der [Plan](phase-2-schritt-3.md) ist
+   fertig und wartet auf dein Ja.
 4. **Energien.**
 5. **Eindämmung und Städte.** Hier geht es um Spielgefühl, deshalb halte ich zwischendurch an.
 6. **Texte und Ausbalancieren.**
@@ -237,7 +230,7 @@ Für die Fusion drei Fassungen:
 
 ## Noch offen
 
-1. Was macht das Stromnetz zum Rätsel?
+1. Dürfen Kraftwerke überall stehen, oder sind manche an bestimmte Felder gebunden?
 2. Welche Zeile passt zur Fusion?
 
 **Entschieden, aber noch umzusetzen:** Bei 100 Millionen Enten heißt es heute, die Menschen seien aus

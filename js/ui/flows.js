@@ -20,8 +20,8 @@ import { cardTitles } from './page.js';
  * @property {number} rate  money per second; below zero where it goes out
  */
 
-/** What the ducks of each sale account are called. @type {Record<string, import('../lang.js').Localized>} */
-const saleNames = { plain: text.plainDucks, styled: text.styledDucks };
+/** What each sale account is called: the ducks it is for, or what buyers pay on top of them for. @type {Record<string, import('../lang.js').Localized>} */
+const saleNames = { plain: text.plainDucks, styled: text.styledDucks, waves: text.wavesTitle };
 
 /** The kinds of account money comes in by; every other kind is spending. */
 const INCOME = ['sale', 'resale'];
@@ -47,7 +47,7 @@ export function accountPlace({ kind, id }) {
   switch (kind) {
     case 'sale': {
       const name = saleNames[id];
-      if (!name) throw new Error(`No name for ducks sold as "${id}".`);
+      if (!name) throw new Error(`No name for the sale account "${id}".`);
       return { card: 'shop', name: tr(name) };
     }
     case 'resale':

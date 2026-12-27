@@ -3,22 +3,47 @@
 // the window has room for one, and carries on under the group before only where it would otherwise
 // need more columns than fit side by side, or taller ones. Each column is as tall as the window lets it be before the page would scroll;
 // where the cards do not fit that way, the columns are made just tall enough to hold them all.
-// Where only one column fits, the page's own columns stand as they are.
+// A wide card, marked `is-wide`, lies over two columns at the top, and the cards poured down those
+// begin under it. Where only one column fits, the page's own columns stand as they are.
+
+/**
+ * Finds the wide cards their places, one after another: each over two columns, as far up as there
+ * is room for it and then as far left. The first column is left to the cards the page begins with,
+ * unless there are only the two.
+ * @param {number[]} heights
+ * @param {{ columns: number, gap: number }} room  at least two columns
+ * @returns {{ places: { column: number, top: number }[], starts: number[] }}
+ *   the left one of the two columns each lies over, and where in each column the cards under them begin
+ */
+export function placeWide(heights, { columns, gap }) {
+  const starts = Array.from({ length: columns }, () => 0);
+  const places = heights.map(height => {
+    let place = { column: 0, top: Infinity };
+    for (let column = columns > 2 ? 1 : 0; column + 1 < columns; column++) {
+      const top = Math.max(starts[column], starts[column + 1]);
+      if (top < place.top) place = { column, top };
+    }
+    starts[place.column] = starts[place.column + 1] = place.top + height + gap;
+    return place;
+  });
+  return { places, starts };
+}
 
 /**
  * Plans the columns: the cards in order, each column taking them while it stays no taller than
- * the tallest a column may be, and always at least one. That height is `limit` where the cards
- * fit into `columns` columns so, and otherwise the least that fits them. A group starts a new
- * column wherever the cards from it on still fit into the columns left. Order is kept, reading down each column and then across.
+ * the tallest a column may be, and always at least one, unless it begins under a wide card: there
+ * it may stay empty. That height is `limit` where the cards fit into `columns` columns so, and
+ * otherwise the least that fits them. A group starts a new column wherever the cards from it on
+ * still fit into the columns left. Order is kept, reading down each column and then across.
  * @template T
  * @param {T[][]} groups  the cards in reading order, group by group
  * @param {(card: T) => number} heightOf
- * @param {{ limit: number, columns: number, gap: number }} room
+ * @param {{ limit: number, columns: number, gap: number, starts?: number[] }} room
  *   how tall a column may grow before the page would scroll, how many columns fit side by side,
- *   and the space between two cards
+ *   the space between two cards, and where each column begins, at the top unless said otherwise
  * @returns {T[][]}
  */
-export function planColumns(groups, heightOf, { limit, columns, gap }) {
+export function planColumns(groups, heightOf, { limit, columns, gap, starts = [] }) {
   const cards = groups.flat();
   /** Where in `cards` each group begins. */
   const groupStarts = new Set();
@@ -29,56 +54,50 @@ export function planColumns(groups, heightOf, { limit, columns, gap }) {
   }
 
   /**
-   * The cards from `from` on, each column taking them while they fit, whatever group they are in:
-   * as few columns as that height allows.
-   * @param {number} from @param {number} most @returns {T[][]}
+   * The cards from `from` on, poured into the columns from `first` on, each taking them while they
+   * fit: as few columns as that height allows, but for the cards sent on to the next one.
+   * @param {number} from @param {number} first @param {number} most
+   * @param {(card: number, next: number) => boolean} [apart]  whether a card goes on to the next
+   *   column though it would fit under the one before it
+   * @returns {T[][]}
    */
-  const pour = (from, most) => {
+  const pour = (from, first, most, apart = () => false) => {
     /** @type {T[][]} */
     const plan = [];
     let column = /** @type {T[]} */ ([]), height = 0;
-    for (const card of cards.slice(from)) {
-      if (column.length > 0 && height + gap + heightOf(card) > most) {
-        plan.push(column);
-        column = [];
-      }
-      height = column.length > 0 ? height + gap + heightOf(card) : heightOf(card);
+    const next = () => {
+      plan.push(column);
+      column = [];
+    };
+    /** How tall the column would be with one more card in it. @param {T} card */
+    const grown = card => (column.length > 0 ? height + gap : starts[first + plan.length] ?? 0) + heightOf(card);
+    for (let i = from; i < cards.length; i++) {
+      const card = cards[i];
+      if (column.length > 0 && apart(i, first + plan.length + 1)) next();
+      // A column that begins at the top takes any card, however tall.
+      while (grown(card) > most && (column.length > 0 || starts[first + plan.length])) next();
+      height = grown(card);
       column.push(card);
     }
     if (column.length > 0) plan.push(column);
     return plan;
   };
-  const most = pour(0, limit).length <= columns ? limit : leastFitting();
-
-  /** @type {T[][]} */
-  const plan = [];
-  let column = /** @type {T[]} */ ([]), height = 0;
-  cards.forEach((card, i) => {
-    if (column.length > 0) {
-      const full = height + gap + heightOf(card) > most;
-      const apart = groupStarts.has(i) && pour(i, most).length <= columns - plan.length - 1;
-      if (full || apart) {
-        plan.push(column);
-        column = [];
-      }
-    }
-    height = column.length > 0 ? height + gap + heightOf(card) : heightOf(card);
-    column.push(card);
-  });
-  if (column.length > 0) plan.push(column);
-  return plan;
+  const most = pour(0, 0, limit).length <= columns ? limit : leastFitting();
+  return pour(0, 0, most, (i, next) => groupStarts.has(i) && pour(i, next, most).length <= columns - next);
 
   /** The least height a column may have for the cards to fit into `columns` columns. */
   function leastFitting() {
-    // It is the height of some run of cards one after another: try them from the lowest up. They
-    // are summed as pour sums them, so the run that is the answer fits.
+    // It is the height of some run of cards one after another, from where some column begins: try
+    // them from the lowest up. They are summed as pour sums them, so the run that is the answer fits.
     const runs = [];
-    for (let first = 0; first < cards.length; first++) {
-      let run = heightOf(cards[first]);
-      runs.push(run);
-      for (let next = first + 1; next < cards.length; next++) runs.push(run += gap + heightOf(cards[next]));
+    for (const start of new Set([0, ...starts])) {
+      for (let first = 0; first < cards.length; first++) {
+        let run = start + heightOf(cards[first]);
+        runs.push(run);
+        for (let next = first + 1; next < cards.length; next++) runs.push(run = run + gap + heightOf(cards[next]));
+      }
     }
-    const least = runs.filter(run => run > limit).sort((a, b) => a - b).find(run => pour(0, run).length <= columns);
+    const least = runs.filter(run => run > limit).sort((a, b) => a - b).find(run => pour(0, 0, run).length <= columns);
     if (least === undefined) throw new Error('No column height fits the cards, though one column of them all must.');
     return least;
   }
@@ -97,6 +116,7 @@ export function spreadBoard(board, signal) {
   if (groups.length === 0) throw new Error('The board has no columns to spread.');
   const cards = groups.flat();
   const root = document.documentElement;
+  const isWide = (/** @type {HTMLElement} */ card) => card.classList.contains('is-wide');
 
   function unspread() {
     if (!board.classList.contains('is-spread')) return;
@@ -122,24 +142,32 @@ export function spreadBoard(board, signal) {
     const width = (room - (columns - 1) * gap) / columns;
     // Spread first, so every card is measured at the width it will have.
     board.classList.add('is-spread');
-    for (const card of cards) card.style.width = `${width}px`;
+    for (const card of cards) card.style.width = `${isWide(card) ? 2 * width + gap : width}px`;
     const limit = window.innerHeight - (board.getBoundingClientRect().top + window.scrollY);
     const shown = groups.map(group => group.filter(card => !card.hidden));
     const heights = new Map(shown.flat().map(card => [card, card.getBoundingClientRect().height]));
-    const plan = planColumns(shown, card => /** @type {number} */ (heights.get(card)), { limit, columns, gap: rowGap });
+    const heightOf = (/** @type {HTMLElement} */ card) => /** @type {number} */ (heights.get(card));
+    const wide = shown.flat().filter(isWide);
+    const { places, starts } = placeWide(wide.map(heightOf), { columns, gap: rowGap });
+    const plan = planColumns(shown.map(group => group.filter(card => !isWide(card))), heightOf, { limit, columns, gap: rowGap, starts });
 
     let tallest = 0;
+    /** Puts a card where it goes, and says how far down it reaches. @param {HTMLElement} card @param {number} column @param {number} top */
+    const put = (card, column, top) => {
+      card.style.left = `${parseFloat(style.paddingLeft) + column * (width + gap)}px`;
+      card.style.top = `${top}px`;
+      const foot = top + heightOf(card);
+      tallest = Math.max(tallest, foot);
+      return foot;
+    };
+    wide.forEach((card, i) => put(card, places[i].column, places[i].top));
     plan.forEach((column, c) => {
-      let top = 0;
-      for (const card of column) {
-        card.style.left = `${parseFloat(style.paddingLeft) + c * (width + gap)}px`;
-        card.style.top = `${top}px`;
-        top += /** @type {number} */ (heights.get(card)) + rowGap;
-      }
-      tallest = Math.max(tallest, top - rowGap);
+      let top = starts[c];
+      for (const card of column) top = put(card, c, top) + rowGap;
     });
+    const used = Math.max(plan.length, ...places.map(({ column }) => column + 2));
     board.style.height = `${tallest}px`;
-    root.style.setProperty('--page-width', `${plan.length * width + (plan.length - 1) * gap + padding}px`);
+    root.style.setProperty('--page-width', `${used * width + (used - 1) * gap + padding}px`);
   }
 
   // A card growing or folding lays the board out again, once a frame however many changed.

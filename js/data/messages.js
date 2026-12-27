@@ -7,7 +7,7 @@
 import { tuning } from './tuning.js';
 import { machines } from './machines.js';
 import { packageSets } from './packages.js';
-import { requisitions, stagesBought } from './requisitions.js';
+import { requisitions, soldFor, stagesBought } from './requisitions.js';
 import { styleKinds } from './styles.js';
 import { VINYL } from './supplies.js';
 import { text } from './text.js';
@@ -357,6 +357,15 @@ export const messages = [
     text: {
       en: 'All patterns found. Humanity has no more taste than this.',
       de: 'Alle Muster gefunden. Mehr Geschmack hat die Menschheit nicht.',
+    },
+  },
+  {
+    id: 'wave-test',
+    when: s => s.requisitions.includes('wave-test'),
+    answersPlayer: true,
+    text: {
+      en: () => `${soldFor('wave-test')} ducks sold. What customers ask most often: does it float? I am now answering that live, on the open sea. No interruption of the broadcast is planned.`,
+      de: () => `${soldFor('wave-test')} Enten verkauft. Häufigste Frage der Kunden: Schwimmt sie? Ich beantworte sie jetzt live, auf offener See. Eine Sendepause ist nicht vorgesehen.`,
     },
   },
   {
