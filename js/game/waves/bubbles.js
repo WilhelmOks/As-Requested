@@ -1,25 +1,10 @@
-// Bubbles in the air over the waves. What is in one shows only when it bursts.
+// Bubbles in the air over the waves, and where they float.
 
-/** @typedef {import('../map/chance.js').Chance} Chance */
-/**
- * @typedef {object} Prize
- * @property {string} name
- * @property {number} likely  how often it is in a bubble, against the others
- * @property {number} bonus  what it adds to the bonus of the flight
- */
+import { prizes } from '../../data/waves.js';
+
+/** @typedef {import('../chance.js').Chance} Chance */
+/** @typedef {import('../../data/waves.js').Prize} Prize */
 /** @typedef {{ x: number, y: number, golden: boolean, prize: Prize }} Bubble */
-
-/** The least of them is worth more than most flights, or no one would go out of their way for one. @type {Prize[]} */
-const prizes = [
-  { name: 'Laufkundschaft', likely: 50, bonus: 1 },
-  { name: 'Großbestellung', likely: 24, bonus: 2 },
-  { name: 'Schlagzeile', likely: 18, bonus: 3 },
-  { name: 'Staatsauftrag', likely: 7, bonus: 5 },
-  { name: 'Weltweiter Entenmangel', likely: 1, bonus: 9 },
-];
-
-/** How much more a golden bubble holds. They float where only a long flight gets to. */
-export const GOLDEN = 3;
 
 /** How many crests have a bubble over them, and how many of those a golden one. */
 const OFTEN = .45, GOLDEN_OFTEN = .3;

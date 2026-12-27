@@ -86,6 +86,13 @@ function stageAgainLine({ machine }) {
   return tr(line);
 }
 
+/** How many ducks had to be sold for a requisition to be offered. @param {string} id */
+function soldFor(id) {
+  const needs = requisitions.find(req => req.id === id)?.needs;
+  if (needs?.count !== 'ducks-sold' || needs.n === undefined) throw new Error(`The log names how many ducks "${id}" waits for, but it waits for none to be sold.`);
+  return count(needs.n);
+}
+
 /** The task as quoted in the log, in this language's quotation marks. */
 const quotedTask = () => tr(text.quote, { s: tr(text.task) });
 
@@ -357,6 +364,15 @@ export const messages = [
     text: {
       en: 'All patterns found. Humanity has no more taste than this.',
       de: 'Alle Muster gefunden. Mehr Geschmack hat die Menschheit nicht.',
+    },
+  },
+  {
+    id: 'wave-test',
+    when: s => s.requisitions.includes('wave-test'),
+    answersPlayer: true,
+    text: {
+      en: () => `${soldFor('wave-test')} ducks sold. What customers ask most often: does it float? I am now answering that live, on the open sea. No interruption of the broadcast is planned.`,
+      de: () => `${soldFor('wave-test')} Enten verkauft. Häufigste Frage der Kunden: Schwimmt sie? Ich beantworte sie jetzt live, auf offener See. Eine Sendepause ist nicht vorgesehen.`,
     },
   },
   {

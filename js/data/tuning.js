@@ -73,6 +73,27 @@ export const tuning = {
     limestoneBatchPrice: { base: 10, label: { en: 'limestone price', de: 'Kalkpreis' } },
   },
 
+  /** What riding the waves of the wave test does to what buyers pay for every duck. */
+  waves: {
+    /** What a clean landing after a second in the air adds, as a share of the price. */
+    flightPays: 0.12,
+    /** The power of its length a flight is worth: above one, one long flight pays more than two short ones. */
+    flightGrows: 2,
+    /** How much more a perfect landing adds than a clean one. */
+    perfectPays: 2,
+    /** What a fault leaves: of the flight's bonus, and after a belly flop of what buyers already pay on top, too. */
+    faultLeaves: 0.5,
+    /** The most buyers pay, as a multiple of what the shop asks. */
+    mostPrice: 10,
+    /** Seconds until half of what they pay on top is gone again. Longer rewards a good flight for more of the time after it. */
+    halfLife: 11,
+    /**
+     * Seconds after the player's last press or release until the ride stands still. Longer leaves more
+     * time to look on; standing still costs the device nothing.
+     */
+    restsAfter: 20,
+  },
+
   /**
    * How many of an account's latest intervals between payments its money per second is averaged
    * over. More is steadier and slower to follow a change.

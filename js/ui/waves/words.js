@@ -1,30 +1,33 @@
-// What the sketch says about the ride. It has no game behind it, so the money is an example.
+// What is said beside the duck about what happens to it.
 
-/** @typedef {import('./ride.js').Event} Event */
+import { text } from '../../data/text.js';
+import { tr } from '../../lang.js';
 
-/** What the game of the example takes in without the ride, in dollars a second. */
-export const TAKINGS = 1000;
+/** @typedef {import('../../game/waves/ride.js').RideEvent} RideEvent */
 
-const whole = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 });
-const hundredths = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/** What is said of each landing, given what it raised the price by, and in which colour. */
+const landings = {
+  perfect: { says: text.wavesPerfect, colour: '#FFE27A' },
+  clean: { says: text.wavesClean, colour: '#FFFFFF' },
+  rough: { says: text.wavesRough, colour: '#C9D6E4' },
+  flop: { says: text.wavesFlop, colour: '#FFB4A6' },
+};
 
-/** @param {number} seconds  worth of takings */
-export const money = seconds => `${whole.format(seconds * TAKINGS)} $`;
-/** A multiple of the price, or what is added to it. @param {number} times */
-export const times = times => hundredths.format(times);
-/** @param {number} share */
-export const percent = share => `${whole.format(share * 100)} %`;
-/** @param {number} number */
-export const count = number => whole.format(number);
-
-/** @param {Event} event @returns {{ text: string, colour: string }} */
-export function said({ kind, more = 0, name = '' }) {
-  switch (kind) {
-    case 'perfect': return { text: `Perfekt, doppelter Bonus: Preis +${times(more)}`, colour: '#FFE27A' };
-    case 'clean': return { text: `Sauber: Preis +${times(more)}`, colour: '#FFFFFF' };
-    case 'rough': return { text: `Schief, halber Bonus: Preis +${times(more)}`, colour: '#C9D6E4' };
-    case 'flop': return { text: 'Bauchplatscher: alles halbiert', colour: '#FFB4A6' };
-    case 'bubble': return { text: `${name}: Bonus +${times(more)}`, colour: '#B9FFD9' };
-    case 'weather': return { text: name, colour: '#FFFFFF' };
+/**
+ * @param {RideEvent} event
+ * @param {number} more  what a landing raised the price by
+ * @returns {{ text: string, colour: string }}
+ */
+export function said(event, more) {
+  switch (event.kind) {
+    case 'bubble': return { text: tr(text.wavesBubble, { name: tr(event.name), bonus: event.bonus }), colour: '#B9FFD9' };
+    case 'weather': return { text: tr(event.name), colour: '#FFFFFF' };
+    default: {
+      const { says, colour } = landings[event.kind];
+      return { text: tr(says, { more }), colour };
+    }
   }
 }
+
+/** What the flight is worth so far. @param {number} bonus */
+export const bonusSoFar = bonus => tr(text.wavesBonus, { bonus });

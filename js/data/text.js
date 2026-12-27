@@ -1,7 +1,7 @@
 // Text on the page itself, in every language. Text that belongs to one thing in a catalog
 // (a hat's name, a machine's description, a log line) lives on that thing instead.
 
-import { count, decimal, money, priceTag, wholeMoney } from '../format.js';
+import { count, decimal, hundredths, money, priceTag, wholeMoney } from '../format.js';
 import { tuning } from './tuning.js';
 
 /** @typedef {import('../lang.js').Localized} Localized */
@@ -132,6 +132,48 @@ export const text = {
   shelfMore: {
     en: (/** @type {{ n: number }} */ { n }) => `and ${count(n)} more ${n === 1 ? 'kind' : 'kinds'}`,
     de: (/** @type {{ n: number }} */ { n }) => `und ${count(n)} weitere ${n === 1 ? 'Sorte' : 'Sorten'}`,
+  },
+
+  // The wave test
+  wavesTitle: { en: 'Wave test', de: 'Wellentest' },
+  wavesPrice: { en: 'Price of every duck', de: 'Preis aller Enten' },
+  wavesStage: {
+    en: 'A test duck on high waves. Press and hold to make it heavy.',
+    de: 'Eine Testente auf hohen Wellen. Drücken und halten macht sie schwer.',
+  },
+  wavesHold: { en: 'Press and hold: the duck becomes heavy.', de: 'Drücken und halten: Die Ente wird schwer.' },
+  wavesFly: {
+    en: 'Hold on the way down and let go before the next crest, and it takes off.',
+    de: 'Halte bergab und lass vor dem nächsten Kamm los, dann hebt sie ab.',
+  },
+  wavesLand: {
+    en: 'If it lands where the wave leads down, buyers pay more for every duck for a while.',
+    de: 'Landet sie dort, wo die Welle abfällt, zahlen Käufer eine Weile mehr für jede Ente.',
+  },
+  wavesUnseen: {
+    en: 'This browser cannot draw the sea: it has no WebGL 2.',
+    de: 'Dieser Browser kann das Meer nicht zeichnen: Ihm fehlt WebGL 2.',
+  },
+  wavesBonus: {
+    en: (/** @type {{ bonus: number }} */ { bonus }) => `Bonus +${hundredths(bonus)}`,
+    de: (/** @type {{ bonus: number }} */ { bonus }) => `Bonus +${hundredths(bonus)}`,
+  },
+  wavesPerfect: {
+    en: (/** @type {{ more: number }} */ { more }) => `Perfect, double bonus: price +${hundredths(more)}`,
+    de: (/** @type {{ more: number }} */ { more }) => `Perfekt, doppelter Bonus: Preis +${hundredths(more)}`,
+  },
+  wavesClean: {
+    en: (/** @type {{ more: number }} */ { more }) => `Clean: price +${hundredths(more)}`,
+    de: (/** @type {{ more: number }} */ { more }) => `Sauber: Preis +${hundredths(more)}`,
+  },
+  wavesRough: {
+    en: (/** @type {{ more: number }} */ { more }) => `Off balance, half the bonus: price +${hundredths(more)}`,
+    de: (/** @type {{ more: number }} */ { more }) => `Schief, halber Bonus: Preis +${hundredths(more)}`,
+  },
+  wavesFlop: { en: 'Belly flop: everything halved', de: 'Bauchplatscher: alles halbiert' },
+  wavesBubble: {
+    en: (/** @type {{ name: string, bonus: number }} */ { name, bonus }) => `${name}: bonus +${hundredths(bonus)}`,
+    de: (/** @type {{ name: string, bonus: number }} */ { name, bonus }) => `${name}: Bonus +${hundredths(bonus)}`,
   },
 
   // Supplies and machines
@@ -269,6 +311,7 @@ export const text = {
   tabStorage: { en: 'Storage', de: 'Lager' },
   tabFactory: { en: 'Factory', de: 'Fabrik' },
   tabOffice: { en: 'Office', de: 'Büro' },
+  tabWaves: { en: 'Waves', de: 'Wellen' },
   close: { en: 'Close', de: 'Schließen' },
   language: { en: 'Language', de: 'Sprache' },
   privacyTitle: { en: 'Privacy', de: 'Datenschutz' },

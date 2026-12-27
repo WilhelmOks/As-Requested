@@ -1,26 +1,10 @@
-// An endless sea, made up by chance just ahead of the duck and forgotten behind it. Lengths are in
-// units a little shorter than the duck, heights are above the water at rest.
+// An endless sea, made up by chance just ahead of the duck and forgotten behind it.
 
-/** @typedef {import('../map/chance.js').Chance} Chance */
-/**
- * @typedef {object} Weather  what the waves are like for a while
- * @property {string} name
- * @property {number} likely  how often it comes, against the others
- * @property {[number, number]} waves  how many it lasts, from and to
- * @property {[number, number]} length  from a trough to its crest
- * @property {[number, number]} height  of a crest
- * @property {number} gloom  how dark the sky is over it, from none (0) to a storm's (1)
- */
+import { weathers } from '../../data/waves.js';
+
+/** @typedef {import('../chance.js').Chance} Chance */
+/** @typedef {import('../../data/waves.js').Weather} Weather */
 /** @typedef {{ x: number, h: number, weather: Weather }} Turn  a crest or a trough, where the water is level */
-
-/** @type {Weather[]} */
-export const weathers = [
-  { name: 'Ruhige See', likely: 3, waves: [3, 5], length: [7, 9], height: [2.6, 3.4], gloom: 0 },
-  { name: 'Lange Dünung', likely: 3, waves: [3, 5], length: [10, 13], height: [4.4, 6], gloom: .1 },
-  { name: 'Kabbelige See', likely: 2, waves: [4, 7], length: [4.5, 6.5], height: [1.6, 2.8], gloom: .3 },
-  { name: 'Sturm', likely: 2, waves: [4, 7], length: [8, 11], height: [5.4, 8], gloom: 1 },
-  { name: 'Riesenwelle', likely: 1, waves: [1, 1], length: [18, 21], height: [13, 16], gloom: .5 },
-];
 
 /** How far a trough may lie off the water at rest, either way. */
 const TROUGHS = .5;

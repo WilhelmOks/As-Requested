@@ -53,6 +53,7 @@ import { newVersionUp, reloadFresh } from './new-version.js';
 import { feedbackForm } from './feedback.js';
 import { errorKind } from '../data/feedback.js';
 import { REPORT_ERROR } from './error-line.js';
+import { playWaves } from './waves/card.js';
 
 /** @typedef {import('../game/state.js').GameState} GameState */
 /** @typedef {import('../game/sim.js').TickReport} TickReport */
@@ -309,6 +310,11 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
 
   const listening = new AbortController();
   const feedback = feedbackForm(state, listening.signal);
+  const waves = playWaves(state, {
+    box: byId('waves'), duck: byId('waves-duck'), price: byId('waves-price'), meter: byId('waves-meter'),
+    back: /** @type {HTMLCanvasElement} */ (byId('waves-back')), front: /** @type {HTMLCanvasElement} */ (byId('waves-front')),
+    rest: byId('waves-rest'), unseen: byId('waves-unseen'),
+  }, listening.signal);
   // Reporting the error in the error line opens the form as a bug, the error written in already.
   window.addEventListener(REPORT_ERROR, event => {
     const error = /** @type {CustomEvent<string>} */ (event).detail;
@@ -683,6 +689,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     updateMaterials();
     updateResearch();
     updateRequisitions();
+    waves.update();
     updateLocks();
     for (const view of Object.values(doneViews)) view.button.hidden = view.entries().length === 0;
     updateLog();

@@ -38,6 +38,7 @@ import { plainStyle } from './style.js';
  * @property {import('./style.js').DuckStyle} bench  how the duck made at the workbench is styled
  * @property {string | null} benchPackage  the id of the package chosen for it there; null for none
  * @property {number} buyerProgress  fraction of the next buyer
+ * @property {number} waveSurcharge  what buyers pay on top for the sake of the wave test, as a share of what the shop asks
  * @property {Record<string, number>} progress  machine id → fraction of its next run
  * @property {string[]} switchedOff  ids of machines the player has switched off
  * @property {Record<string, string>} machineModes  machine id → the id of the mode last chosen for it
@@ -74,6 +75,7 @@ export function createState() {
     bench: plainStyle(),
     benchPackage: null,
     buyerProgress: 0,
+    waveSurcharge: 0,
     progress: {},
     switchedOff: [],
     machineModes: {},

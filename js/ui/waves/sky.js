@@ -1,7 +1,7 @@
 // What stands in the sky: clouds and islands, drawn once onto strips the picture of the sea lays
 // round the horizon. A strip joins up with itself, so it never ends.
 
-import { chanceOf } from '../map/chance.js';
+import { chanceOf } from '../../game/chance.js';
 
 /** A strip's size in pixels; both strips are as wide, and as tall as the sky. */
 const WIDE = 2048, TALL = 512;

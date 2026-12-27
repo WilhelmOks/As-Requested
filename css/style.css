@@ -302,6 +302,18 @@ button, label, input { touch-action: manipulation; }
 }
 .fold:hover { color: var(--ink); }
 
+/* A card with a picture in it to play on: two columns wide where the board is spread over a wide
+   screen, and on a phone the only one in its tab, which it fills. */
+.wide-body {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  /* On a phone held sideways the page is a wide one, and the picture must not be taller than it. */
+  max-height: 80vh;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
 /* The word on what something new waits behind: a card, or something to buy, make or research. */
 .new-mark {
   display: none;
@@ -1032,6 +1044,57 @@ button, label, input { touch-action: manipulation; }
 .lock-bar::-webkit-progress-value { border-radius: 999px; background: var(--duck); transition: width .3s ease-out; }
 .lock-bar::-moz-progress-bar { border-radius: 999px; background: var(--duck); }
 
+/* ---------- Wave test ---------- */
+
+.waves {
+  background: #1787B4;
+  cursor: pointer;
+  /* A finger that holds the duck down neither moves the page nor marks or opens anything. */
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.waves:focus-visible { outline-offset: -3px; }
+.waves > * { position: absolute; pointer-events: none; }
+.waves canvas { inset: 0; width: 100%; height: 100%; }
+/* Moved by the graphics card without being painted anew; what of the duck is under water is cut off. */
+.waves-duck { left: 0; top: 0; overflow: hidden; will-change: transform; }
+.waves-duck svg { display: block; will-change: transform; }
+/* The shadow it stands on elsewhere; here it swims. */
+.waves-duck svg > ellipse:first-of-type { display: none; }
+
+.waves-price {
+  top: 10px;
+  left: 10px;
+  min-width: 124px;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: rgba(10, 30, 60, .55);
+  color: #FFFFFF;
+  font-size: 12px;
+}
+.waves-price strong { display: block; font-size: 24px; line-height: 1.15; }
+.waves-meter { display: block; height: 5px; margin: 3px 0 2px; border-radius: 3px; background: rgba(255, 255, 255, .22); overflow: hidden; }
+#waves-meter { display: block; height: 100%; background: var(--duck); transform-origin: left; }
+
+/* How it is played, or that it cannot be, across the lower part of the picture. */
+.waves-note {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  margin: 0;
+  padding: 12px 16px;
+  background: rgba(10, 30, 60, .66);
+  color: #FFFFFF;
+  font-size: 14px;
+  text-align: center;
+}
+.waves-note[hidden] { display: none; }
+.waves-note p { margin: 2px 0 0; }
+.waves-note .waves-hold { margin: 0; font-size: 16px; font-weight: 700; }
+
 /* ---------- System log ---------- */
 
 .console {
@@ -1569,6 +1632,28 @@ button, label, input { touch-action: manipulation; }
   .is-new > .new-mark { display: block; position: absolute; top: 2px; right: 4px; animation: new-mark .5s ease-out; }
   .card-jump.is-new > .new-mark { top: -3px; right: 0; }
 
+  /* In the tab of a wide card its picture fills all there is between the bar at the top and the
+     tabs, folded or not, as there is nothing here to fold it for. */
+  :root:has(.column.is-current > .is-wide) { --card-bar-height: 0px; }
+  body:has(.column.is-current > .is-wide) {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  body:has(.column.is-current > .is-wide) :is(.masthead, .card-bar) { display: none; }
+  .column > .is-wide { height: 100%; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+  .is-wide > .card-head { display: none; }
+  .is-wide > .wide-body, .card.is-wide.is-folded > .wide-body {
+    display: block;
+    height: 100%;
+    max-height: none;
+    aspect-ratio: auto;
+    border-radius: 0;
+  }
+
   .toast-tab { display: inline; }
 
   .masthead-inner { flex-direction: column; align-items: flex-start; gap: 10px; padding-bottom: 14px; }
@@ -1590,6 +1675,8 @@ button, label, input { touch-action: manipulation; }
   }
   .board { grid-template-columns: 1fr; padding: 0 calc(14px + env(safe-area-inset-right)) 0 calc(14px + env(safe-area-inset-left)); gap: 10px; }
   .column { gap: 10px; }
+  .board:has(> .is-current > .is-wide) { flex: 1; display: block; width: 100%; min-height: 0; margin: 0; padding: 0; }
+  .column.is-current:has(> .is-wide) { display: block; height: 100%; }
   .footer { padding: 0 calc(14px + env(safe-area-inset-right)) 0 calc(14px + env(safe-area-inset-left)); }
 }
 

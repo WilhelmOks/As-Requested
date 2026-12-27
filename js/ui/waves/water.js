@@ -6,7 +6,7 @@ import { cloudStrip, isleStrip } from './sky.js';
 
 /** @typedef {import('./camera.js').Camera} Camera */
 /** @typedef {import('./colours.js').Colours} Colours */
-/** @typedef {import('./sea.js').Sea} Sea */
+/** @typedef {import('../../game/waves/sea.js').Sea} Sea */
 /**
  * @typedef {object} Scene
  * @property {Camera} camera
@@ -167,18 +167,19 @@ void main() {
   colour = vec4(c, 1.);
 }`;
 
+/** What a canvas is drawn on with the graphics card; null where the browser cannot. @param {HTMLCanvasElement} canvas */
+export const cardOf = canvas => canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
+
 export class Picture {
-  /** @param {HTMLCanvasElement} canvas */
-  constructor(canvas) {
+  /** @param {HTMLCanvasElement} canvas @param {WebGL2RenderingContext} g  its own @param {() => void} onBack  called once the card can draw again after it had dropped everything */
+  constructor(canvas, g, onBack) {
     this.canvas = canvas;
-    const g = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
-    if (!g) throw new Error('This browser has no WebGL 2, which draws the sea.');
     this.g = g;
     this.heights = new Float32Array(POINTS * 2);
     this.prepare();
     // The card may drop everything, for instance while a phone sleeps; it says when it is back.
     canvas.addEventListener('webglcontextlost', event => event.preventDefault());
-    canvas.addEventListener('webglcontextrestored', () => this.prepare());
+    canvas.addEventListener('webglcontextrestored', () => { this.prepare(); onBack(); });
   }
 
   prepare() {
@@ -205,6 +206,11 @@ export class Picture {
       g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, strip);
     }
     g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  }
+
+  /** Lets go of the graphics card, which has room for only so many. */
+  close() {
+    this.g.getExtension('WEBGL_lose_context')?.loseContext();
   }
 
   /** @param {number} unit @param {string} name @param {number} wraps */

@@ -3,11 +3,11 @@
 import { Camera } from './camera.js';
 import { coloursOf, css } from './colours.js';
 import { Picture } from './water.js';
-import { said, times } from './words.js';
+import { bonusSoFar, said } from './words.js';
 
-/** @typedef {import('./ride.js').Ride} Ride */
-/** @typedef {import('./ride.js').Event} Event */
-/** @typedef {import('../map/daylight.js').Look} Look */
+/** @typedef {import('../../game/waves/ride.js').Ride} Ride */
+/** @typedef {import('../../game/waves/ride.js').RideEvent} RideEvent */
+/** @typedef {import('../daylight.js').Look} Look */
 /** @typedef {{ x: number, y: number, vx: number, vy: number, r: number, left: number }} Drop */
 /** @typedef {{ text: string, risen: number, age: number, colour: string, size: number }} Word  beside the duck, as high over it as it has risen */
 
@@ -32,9 +32,9 @@ const DARKENS = .7;
 const FONT = 'px ui-sans-serif, system-ui, sans-serif';
 
 export class Stage {
-  /** @param {{ back: HTMLCanvasElement, duck: HTMLElement, front: HTMLCanvasElement }} parts */
-  constructor({ back, duck, front }) {
-    this.picture = new Picture(back);
+  /** @param {{ back: HTMLCanvasElement, card: WebGL2RenderingContext, duck: HTMLElement, front: HTMLCanvasElement, onBack: () => void }} parts  `card` and `onBack` as Picture takes them */
+  constructor({ back, card, duck, front, onBack }) {
+    this.picture = new Picture(back, card, onBack);
     this.back = back; this.front = front; this.duck = duck;
     const g = front.getContext('2d');
     if (!g) throw new Error('There is no canvas to draw on.');
@@ -58,7 +58,7 @@ export class Stage {
     this.camera.width = width; this.camera.height = height; this.camera.scale = 0;
   }
 
-  /** @param {string} svg  as ui/duck-art.js draws it, framed round the duck */
+  /** @param {string} svg  as duck-art.js draws it, framed round the duck */
   wear(svg) {
     this.duck.innerHTML = svg;
     this.worn = /** @type {SVGSVGElement} */ (this.duck.firstElementChild);
@@ -69,20 +69,19 @@ export class Stage {
     this.duck.style.transformOrigin = `${-box.x}px ${-box.y - MIDDLE}px`;
   }
 
-  /** @param {Event[]} events */
-  tell(events) {
-    for (const event of events) {
-      const { kind, x, y, force } = event, { text, colour } = said(event);
-      if (kind === 'weather') this.named = { text, age: 0 };
-      else {
-        // Words still standing where the new one begins make room for it.
-        const room = Math.max(0, ...this.words.map(word => LINE - word.risen));
-        for (const word of this.words) word.risen += room;
-        this.words.push({ text, risen: 0, age: 0, colour, size: kind === 'bubble' ? FOUND : 1 });
-      }
-      if (force) this.splash(x, y, force, kind === 'flop' ? 38 : 14);
-      if (kind === 'bubble') for (let i = 0; i < 14; i++) this.drops.push({ x, y, vx: 7 * Math.cos(i * .45), vy: 7 * Math.sin(i * .45), r: .07, left: .5 });
+  /** @param {RideEvent} event @param {number} more  what a landing raised the price by */
+  tell(event, more) {
+    const { kind, x, y } = event, { text, colour } = said(event, more);
+    if (kind === 'weather') {
+      this.named = { text, age: 0 };
+      return;
     }
+    // Words still standing where the new one begins make room for it.
+    const room = Math.max(0, ...this.words.map(word => LINE - word.risen));
+    for (const word of this.words) word.risen += room;
+    this.words.push({ text, risen: 0, age: 0, colour, size: kind === 'bubble' ? FOUND : 1 });
+    if (kind !== 'bubble') this.splash(x, y, event.force, kind === 'flop' ? 38 : 14);
+    else for (let i = 0; i < 14; i++) this.drops.push({ x, y, vx: 7 * Math.cos(i * .45), vy: 7 * Math.sin(i * .45), r: .07, left: .5 });
   }
 
   /** @param {number} x @param {number} y @param {number} force @param {number} count */
@@ -162,7 +161,7 @@ export class Stage {
     // What the flight is worth so far, until the landing decides on it.
     if (ride.bonus > 0) {
       g.font = `800 ${large * 1.15}${FONT}`;
-      written(g, `Bonus +${times(ride.bonus)}`, beside, above, large, '#FFFFFF', .92);
+      written(g, bonusSoFar(ride.bonus), beside, above, large, '#FFFFFF', .92);
     }
     this.words = this.words.filter(word => {
       let size = large * word.size;

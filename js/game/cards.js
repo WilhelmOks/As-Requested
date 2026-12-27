@@ -4,7 +4,7 @@
 // A card that has not come can still show what is locked in it (see locks.js), but nothing else.
 
 import { patternResearch } from '../data/research.js';
-import { boughtRequisitions, materialsInUse, openRequisitions, shopNeeds, visibleMachines } from './derived.js';
+import { boughtRequisitions, hasFlag, materialsInUse, openRequisitions, shopNeeds, visibleMachines } from './derived.js';
 import { reached } from './unlocks.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
@@ -35,6 +35,7 @@ const firstShown = {
 const listing = {
   machines: s => offersIn(s, 'machines'),
   materials: s => materialsInUse(s).length > 0,
+  waves: s => hasFlag(s, 'waves'),
 };
 
 /**
