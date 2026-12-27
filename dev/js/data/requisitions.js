@@ -187,7 +187,7 @@ export const requisitions = [
     },
     cost: 150,
     card: 'research',
-    needs: { count: 'ducks-sold', n: 500 },
+    needs: { count: 'ducks-sold', n: 300 },
     flag: 'waves',
   },
   {
