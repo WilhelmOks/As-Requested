@@ -128,7 +128,8 @@ const hintActions = ['reorder-hint', 'status-hint', 'waves-hint'];
  *   chooseFolding: (folding: Folding) => void, chooseToasts: (id: string) => void,
  *   chooseToastStay: (id: string) => void, chooseOffline: (on: boolean) => void,
  *   stopCatchingUp: () => void, newsRead: () => void, landIsBought: () => void, canGoBack: () => boolean,
- *   goBack: () => void, skipToLand: (() => void) | null }} hooks  the last is null where no game can be kept
+ *   goBack: () => void, skipToLand: (() => void) | null, isPaused: () => boolean,
+ *   pause: (on: boolean) => void }} hooks  `skipToLand` is null where no game can be kept
  * @param {Folding} folding  which cards and parts of them start folded, kept by the caller across views
  * @param {import('./toasts.js').ToastChoice} toastChoice  which log lines come up as toasts, kept
  *   by the caller too
@@ -147,6 +148,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     nextStep: byId('next-step'),
     versionLabel: byId('version-label'),
     skipToLand: byId('skip-to-land'),
+    pause: byId('pause'),
     devMode: /** @type {HTMLInputElement} */ (byId('dev-mode')),
     devModeSetting: byId('dev-mode-setting'),
     wayBackSetting: byId('way-back-setting'),
@@ -547,6 +549,10 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       case 'go-back':
         hooks.goBack();
         break;
+      case 'pause':
+        hooks.pause(!hooks.isPaused());
+        showDevMode();
+        break;
       case 'skip-to-land':
         if (window.confirm(tr(text.skipToLandWarning))) hooks.skipToLand?.();
         break;
@@ -590,6 +596,9 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   function showDevMode() {
     const version = tr(text.versionLabel, { release, build });
     setText(el.versionLabel, devMode() ? `${version} · ${tr(text.devMark)}` : version);
+    el.pause.hidden = !devMode();
+    setText(el.pause, tr(hooks.isPaused() ? text.goOn : text.pause));
+    el.pause.classList.toggle('is-on', hooks.isPaused());
     el.skipToLand.hidden = !(devMode() && hooks.skipToLand);
     el.devMode.checked = devMode();
   }
@@ -1772,6 +1781,7 @@ function footMarkup(machine) {
  * @param {TickReport} report
  */
 function recordWorkloads(report) {
+  if (report.seconds === 0) return; // time stands still
   for (const machine of machines) {
     if (!machine.output) continue;
     let work = workloads.get(machine.id);

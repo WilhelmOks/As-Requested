@@ -1627,8 +1627,8 @@ button, label, input { touch-action: manipulation; }
 }
 .version-line > span { opacity: .7; }
 
-/* Beside it in developer mode: a game to go on from, moments before the land. */
-.skip-to-land {
+/* Beside it in developer mode: what is only there to try the game out with. */
+.dev-button {
   position: relative;
   padding: 0 7px;
   border: 1px solid currentColor;
@@ -1639,10 +1639,10 @@ button, label, input { touch-action: manipulation; }
   cursor: pointer;
   pointer-events: auto;
 }
-.skip-to-land[hidden] { display: none; }
-.skip-to-land:hover { color: var(--duck); }
+.dev-button[hidden] { display: none; }
+.dev-button:hover, .dev-button.is-on { color: var(--duck); }
 /* Small as it looks, a finger finds it. */
-.skip-to-land::after { content: ''; position: absolute; inset: -5px -8px -12px; }
+.dev-button::after { content: ''; position: absolute; inset: -5px -4px -12px; }
 
 .settings-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .quiet { border: 1.5px solid var(--line); background: none; color: var(--ink); }

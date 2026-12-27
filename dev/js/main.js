@@ -64,6 +64,9 @@ let toastStay = toastStayFrom(storage?.getItem(TOAST_STAY_KEY));
 /** Whether time spent with the game closed is run when it is opened again: only where the player turned that on. */
 let runsOffline = storage?.getItem(OFFLINE_KEY) === 'on';
 
+/** Whether time stands still, which only developer mode can have it do; a reload sets it running again. */
+let paused = false;
+
 const loaded = storage ? loadGame(storage) : { state: null, asOf: null, problem: null };
 const state = loaded.state ?? createState();
 const unreadable = loaded.problem ? addLog(state, 'save-unreadable', { reason: loaded.problem, key: UNREADABLE_KEY }) : null;
@@ -126,7 +129,7 @@ function tick() {
   const now = performance.now();
   const seconds = (now - last) / 1000;
   last = now;
-  owe(seconds);
+  if (!paused) owe(seconds);
   const until = now + tuning.catchUpWorkSeconds * 1000;
   const report = advance(state, owed, () => performance.now() < until);
   owed -= report.seconds;
@@ -174,7 +177,7 @@ function openView() {
   const hooks = {
     reset, chooseLanguage, chooseDevMode, chooseFolding, chooseToasts, chooseToastStay, chooseOffline, stopCatchingUp, newsRead,
     landIsBought, canGoBack: () => storage !== null && hasBeforeLand(storage), goBack,
-    skipToLand: storage && skipToLand,
+    skipToLand: storage && skipToLand, isPaused: () => paused, pause,
   };
   const opened = createView(state, hooks, folding, toastChoice, toastStay, runsOffline);
   if (!storage) opened.saved(tr(text.storageRefused));
@@ -194,6 +197,13 @@ function chooseLanguage(id) {
 function chooseDevMode(on) {
   setDevMode(on);
   storage?.setItem(DEV_MODE_KEY, on ? 'on' : 'off');
+  // The button to set time running again goes with it.
+  if (!on) pause(false);
+}
+
+/** Has time stand still, or run again. What the player does meanwhile still counts. @param {boolean} on */
+function pause(on) {
+  paused = on;
 }
 
 /** @param {import('./ui/folding.js').Folding} next */
