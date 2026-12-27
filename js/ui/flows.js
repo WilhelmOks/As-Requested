@@ -20,7 +20,7 @@ import { cardTitles } from './page.js';
  * @property {number} rate  money per second; below zero where it goes out
  */
 
-/** What each sale account is called: the ducks it is for, or what buyers pay on top of them for. @type {Record<string, import('../lang.js').Localized>} */
+/** What each sale account is called, in the order they are listed: the ducks it is for, or what buyers pay on top of them for. @type {Record<string, import('../lang.js').Localized>} */
 const saleNames = { plain: text.plainDucks, styled: text.styledDucks, waves: text.wavesTitle };
 
 /** The kinds of account money comes in by; every other kind is spending. */
@@ -88,11 +88,15 @@ export function netOf(all) {
 }
 
 /**
- * Where an account comes among those on its card: raw supplies as their own card lists them, every
- * other kind as given.
+ * Where an account comes among those on its card, whichever had money first: sales as they are named
+ * above, raw supplies as their own card lists them. The other kinds are none the breakdown shows.
  * @param {Account} account
  */
-const placeOf = ({ kind, id }) => (kind === 'supply' ? supplies.indexOf(supplyById(id)) : 0);
+function placeOf({ kind, id }) {
+  if (kind === 'sale') return Object.keys(saleNames).indexOf(id);
+  if (kind === 'supply') return supplies.indexOf(supplyById(id));
+  throw new Error(`No order in the breakdown for an account of kind "${kind}".`);
+}
 
 /**
  * The breakdown's rows: income, then spending, each with its cards in the order the page shows
