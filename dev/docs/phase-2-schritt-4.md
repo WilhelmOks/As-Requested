@@ -1,13 +1,13 @@
 # Phase 2, Schritt 4: Elektronik und Energien
 
-**Stand:** Zweiter Entwurf, noch nichts gebaut. Was unter **Entschieden** steht, kommt von dir, der Rest ist
+**Stand:** Dritter Entwurf, noch nichts gebaut. Was unter **Entschieden** steht, kommt von dir, der Rest ist
 offen. Das Übrige steht im [Konzept](phase-2.md). Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie
 werden erst beim Balancing eingestellt.
 
 ## So spielt es sich
 
-1. Sobald Stahlwerk und Betonwerk laufen, kann die KI eine Elektronikfabrik bauen. Sie verbraucht viel
-   Strom und macht aus Sand, Kupfer und Blattgold Elektronik.
+1. Sobald Stahlwerk und Betonwerk laufen, kann die KI ein Siliziumwerk und eine Elektronikfabrik bauen. Beide
+   verbrauchen viel Strom. Aus Silizium, Kupfer und Blattgold entsteht Elektronik.
 2. Mit der ersten Elektronik kommen Forschung und Upgrades zurück. Bezahlt wird beides mit Elektronik.
 3. In der Forschung stehen vier Energien offen nebeneinander. Der Spieler wählt, welche er zuerst will.
 4. Mehr Strom heißt mehr Fabrik, und der Strom muss nach Utah. Je größer die Kraftwerke, desto wichtiger
@@ -18,45 +18,42 @@ werden erst beim Balancing eingestellt.
 
 | | kostet | macht | braucht |
 |---|---|---|---|
-| Elektronikfabrik | 60 Stahl, 20 Beton | 2 Sand + 1 Kupfer + 1 Blattgold → 1 Elektronik, alle 5 Sekunden | 2 Strom |
-| Kupferhütte | 30 Stahl | 1 Kupfer → 2 Draht oder 5 Kupfer → 1 Blattgold, das Knappste zuerst, alle 2 Sekunden | 1 Strom |
+| Siliziumwerk | 30 Stahl | 2 Sand + 1 Kohle → 1 Silizium, alle 2 Sekunden | 2 Strom |
+| Elektronikfabrik | 60 Stahl, 20 Beton | 1 Silizium + 1 Kupfer + 1 Blattgold → 1 Elektronik, alle 5 Sekunden | 2 Strom |
 
-- **Warum diese drei:** Aus Sand wird Silizium für die Chips, aus Kupfer werden die Leiterbahnen, aus Gold die
-  Kontakte, weil es nicht anläuft. Jedes hat eine eigene Aufgabe, und so ist es auch in echter Elektronik.
-  Verworfen: Glas und Draht. Silizium als eigenes Material wäre eine Maschine mehr, ohne dass man etwas Neues
-  zu entscheiden hätte.
+- **Entschieden, warum diese drei:** Aus Silizium sind die Chips, aus Kupfer die Leiterbahnen, aus Gold die
+  Kontakte, weil es nicht anläuft. Verworfen: Glas und Draht.
+- **Silizium** ist ein eigenes Material, weil es zwei Zwecke hat: Elektronik und Solarparks. Echtes Silizium
+  entsteht genauso, aus Quarzsand und Kohle in einem sehr stromhungrigen Ofen.
+- **Glas** braucht dann niemand mehr. **Vorschlag:** Was übrig ist, wird beim Schnitt zu Sand gemahlen, 1 zu 1, so
+  wie das Altmetall zu Stahl wird. Ein neues Glaswerk ist damit unnötig, und das alte bleibt ohne Arbeit.
+- **Die Metallwerkstatt bleibt. Entschieden.** Sie zieht wie bisher Draht aus Kupfer und schlägt das Blattgold
+  aus 5 Kupfer statt aus 5 Altmetall. Übriges Blattgold wird zuerst verbraucht. Verworfen: eine Kupferhütte an
+  ihrer Stelle, das wäre nur ein neuer Name.
 - **Draht** bleibt für die Stromleitungen.
-- **Die Kupferhütte ersetzt die Metallwerkstatt** (Vorschlag). Die alte hat Altmetall verarbeitet, und das gibt
-  es nicht mehr. Dass Gold als Nebenprodukt aus Kupfer kommt, passt zu einer Hütte besser als zu einer Werkstatt.
-  Übriges Blattgold wird zuerst verbraucht.
-- **Damit gilt eine einfache Regel:** Von den Maschinen aus Phase 1 arbeiten nur die Formpressen weiter. Alle
-  anderen zerlegt man zu Stahl.
 - **Der Strom bremst, nicht das Material:** Aus Phase 1 können Zehntausende Blattgold übrig sein. Eine
   schnelle, sparsame Fabrik würde damit alles in diesem Schritt auf einmal bezahlen. Deshalb ist sie
   langsam und braucht viel Strom.
-- **Nicht von Hand:** Elektronik und Blattgold entstehen nur in Maschinen, denn ein Klick wäre schneller als
-  die Fabrik. Festsitzen kann trotzdem niemand, weil die Fabrik nur Stahl und Beton kostet.
+- **Nicht von Hand:** Silizium, Blattgold und Elektronik entstehen nur in Maschinen, denn ein Klick wäre
+  schneller als die Fabrik. Festsitzen kann trotzdem niemand, weil alle drei Maschinen nur Stahl und Beton kosten.
 
 ## 2. Forschung und Upgrades
 
-**Entschieden:** Upgrades und Forschung aus Phase 1 wirken nicht mehr. Du entscheidest, ob einzelne davon
-bleiben. Durchgesehen habe ich alle:
+**Entschieden:** Upgrades und Forschung aus Phase 1 wirken nicht mehr, außer bei den Formpressen. Bei der
+Metallwerkstatt ist es noch dein Vielleicht, ich würde sie behalten.
 
-| Aus Phase 1 | in Phase 2 sinnvoll? |
+| Aus Phase 1 | wirkt weiter? |
 |---|---|
-| Pressverfahren (mehr Enten aus demselben Vinyl) | **ja**, dieselben Pressen, dasselbe Vinyl |
-| Schnellere Pressen | **ja**, dieselben Pressen |
-| Stärkere Hämmer, Metallurgie | nur, wenn die Metallwerkstatt bleibt. Metallurgie handelt von Altmetall |
+| Pressverfahren, Schnellere Pressen | **ja** |
+| Stärkere Hämmer, Metallurgie | **ja** (Vorschlag), denn die Metallwerkstatt arbeitet weiter |
 | Heißere Öfen, Recyclingverfahren | nein, sie gehören zum alten Glas- und Papierwerk |
 | Schnellere Spindeln, Spinnverfahren | nein, die Spinnerei hat keine Arbeit mehr |
 | Werbung, Veredelung, Preispsychologie, Wellentest, Sammlerwert, Unboxing, Marktforschung, Verpackungsabteilung | nein, es gibt keine Käufer |
 | Lieferantenrabatt, beide Daueraufträge | nein, es gibt keine Lieferanten |
 | Eigene Werkstatt | nein, von Hand herstellen kann man in Phase 2 ohnehin |
 
-**Vorschlag:** Die beiden für die Pressen wirken weiter, neue Stufen davon gibt es nicht. Wer am Ende von Phase 1
-üblicherweise je acht Stufen hat, macht damit gut doppelt so viele Enten aus demselben Vinyl, und jede Presse
-schafft gut das Sechsfache. Ohne sie wären dieselben Pressen nach dem Schnitt plötzlich schlechter, und das
-müsste das Spiel erklären.
+Damit gilt eine einfache Regel, die niemand erklären muss: **Was eine Maschine verbessert, die weiterarbeitet,
+wirkt weiter.** Neue Stufen davon gibt es nicht, dafür sind die neuen Upgrades da.
 
 **Entschieden: vier neue Upgrades, die für alles gelten.** Jedes greift an einer Stelle an, an der es in
 Phase 2 eng wird:
@@ -78,7 +75,7 @@ weiter für Maschinen, Anlagen und Felder.
 | Forschung | bringt | Elektronik |
 |---|---|---|
 | Ölkraftwerk | das Kraftwerk | 50 |
-| Erneuerbare Energien | Solarpark, Windpark und Wasserkraftwerk auf einmal, dazu die Glashütte | 100 |
+| Erneuerbare Energien | Solarpark, Windpark und Wasserkraftwerk auf einmal | 100 |
 | Kernspaltung | Kernkraftwerk und Uranminen | 1.000 |
 | Kernfusion | Fusionskraftwerk und Lithiumminen | 10.000 |
 | Dichtere Bebauung | 4, 5 und 6 statt 3 Anlagen je Feld, in drei Stufen | 200 bis 5.000 |
@@ -92,17 +89,14 @@ Schloss gibt es hier nicht.
 |---|---|---|---|---|
 | Verbrennungskraftwerk (gibt es schon) | 40 Stahl, 60 Beton | 8 | Brennmaterial, dann 1 Kohle in 2 Sekunden | überall |
 | Ölkraftwerk | 80 Stahl, 40 Beton | 16 | 1 Öl je Sekunde | überall |
-| Solarpark | 20 Stahl, 60 Glas, 10 Elektronik | 4 | nichts | bei Sonne |
+| Solarpark | 20 Stahl, 60 Silizium, 10 Elektronik | 4 | nichts | bei Sonne |
 | Windpark | 80 Stahl, 20 Beton | 4 | nichts | bei Wind |
 | Wasserkraftwerk | 20 Stahl, 150 Beton | 4 | nichts | am Wasser |
 | Kernkraftwerk | 200 Stahl, 400 Beton, 50 Elektronik | 40 | 1 Uran in 20 Sekunden | am Wasser |
 | Fusionskraftwerk | 400 Stahl, 400 Beton, 500 Elektronik | 100 | 1 Lithium in 60 Sekunden | am Wasser |
 
-- **Erneuerbare** liefern alle gleich viel und unterscheiden sich im Material: Glas, Stahl oder Beton. Man
+- **Erneuerbare** liefern alle gleich viel und unterscheiden sich im Material: Silizium, Stahl oder Beton. Man
   baut, wovon man zu viel hat.
-- **Glas** braucht nur der Solarpark. **Entschieden:** Es kommt aus einem neuen Werk, denn das alte machte Glas
-  und Karton. **Vorschlag:** die Glashütte für 30 Stahl. Sie macht aus 2 Sand und 1 Kalk 1 Glas, alle 2 Sekunden
-  mit 1 Strom. Übriges Glas aus Phase 1 wird zuerst verbraucht.
 - **Nachts liefert der Solarpark genauso viel.** Ein Speicher gehört dazu. Die Karte richtet sich nach der
   Uhr des Geräts, und wer nur abends spielt, hätte sonst nie Sonnenstrom.
 - **Uran** liegt schon in Colorado, gleich neben Utah. **Lithium** liegt in Nevada und Ost-Oregon.
@@ -171,9 +165,9 @@ Fusionskraftwerk.
 
 Nach jedem Teil halte ich an. Alles bleibt auf der Testversion.
 
-1. **Elektronik, Forschung und Upgrades.** Kupferhütte und Elektronikfabrik, die vier Upgrades und die dichtere
-   Bebauung. Upgrades aus Phase 1 hören auf zu wirken. **Frage danach:** Ist klar, wofür Elektronik gut ist, und lohnt sich jedes Upgrade?
-2. **Öl und Erneuerbare.** Glashütte und vier neue Kraftwerke mit eigenen Modellen auf der Karte. **Frage danach:** Sehen sie
+1. **Elektronik, Forschung und Upgrades.** Siliziumwerk und Elektronikfabrik, Gold aus Kupfer, die vier Upgrades
+   und die dichtere Bebauung. **Frage danach:** Ist klar, wofür Elektronik gut ist, und lohnt sich jedes Upgrade?
+2. **Öl und Erneuerbare.** Vier neue Kraftwerke mit eigenen Modellen auf der Karte. **Frage danach:** Sehen sie
    gut aus, und gibt es für jedes einen Grund?
 3. **Kernspaltung und Kernfusion.** Uran, Lithium, Kühlwasser und das neue Ende. **Frage danach:** Macht es
    Spaß, die großen Kraftwerke anzuschließen?
@@ -183,6 +177,5 @@ Leitungen von selbst verlegt.
 
 ## Offene Fragen
 
-1. Elektronik aus Sand, Kupfer und Blattgold? Mein Vorschlag: ja.
-2. Ersetzt eine Kupferhütte die Metallwerkstatt? Mein Vorschlag: ja.
-3. Welche Upgrades aus Phase 1 wirken weiter? Mein Vorschlag: nur die beiden der Pressen.
+1. Wird übriges Glas beim Schnitt zu Sand? Mein Vorschlag: ja.
+2. Wirken auch die beiden Upgrades der Metallwerkstatt weiter? Mein Vorschlag: ja.

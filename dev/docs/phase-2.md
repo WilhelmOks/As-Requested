@@ -38,8 +38,8 @@ Weil der Spieler den Schnitt selbst auslöst, kommt er nie, während jemand weg 
 - **Strom:** Maschinen haben schon immer Strom gebraucht. Er kam aus der Steckdose, und das Labor hat
   ihn bezahlt. Dazu passt die Zeile, die es bei 5.000 Enten schon gibt: „Thema: der Stecker.“ Diesmal
   finden sie ihn.
-- **Verbesserungen aus Phase 1. Entschieden:** Sie wirken nicht mehr. Stattdessen gibt es neue, die für
-  alles gelten und Elektronik kosten. Ob einzelne aus Phase 1 bleiben, ist im
+- **Verbesserungen aus Phase 1. Entschieden:** Sie wirken nicht mehr, außer bei den Formpressen. Stattdessen
+  gibt es neue, die für alles gelten und Elektronik kosten. Die Metallwerkstatt ist im
   [Plan für Schritt 4](phase-2-schritt-4.md#2-forschung-und-upgrades) noch offen.
 
 ### Keine Sackgasse
@@ -106,13 +106,13 @@ neue Verwendung:
 | Blattgold | zu Elektronik, für die Kontakte |
 | Kupfer | zu Draht, Blattgold und Elektronik |
 | Draht | zu Stromleitungen |
-| Glas | zu Solarparks |
-| Sand, Kalk | zu Beton und Glas, Sand auch zu Elektronik |
+| Glas | zu Sand gemahlen (Vorschlag) |
+| Sand, Kalk | zu Beton, Sand auch zu Silizium |
 | Wolle, Garn, Stoff, Filz, Band, Altpapier, Karton | verheizt, der erste eigene Strom |
 
 - **Neue Rohstoffe:** Eisenerz, Kohle, Öl, Uran, Lithium.
-- **Neue Materialien:** Stahl, Beton, Elektronik. Vinyl entsteht aus Öl.
-- **Entschieden:** Neues Blattgold für die Elektronik entsteht aus Kupfer, weil es das
+- **Neue Materialien:** Stahl, Beton, Silizium, Elektronik. Vinyl entsteht aus Öl.
+- **Entschieden:** Neues Blattgold für die Elektronik macht die Metallwerkstatt aus Kupfer, weil es das
   Altmetall dafür nicht mehr gibt. Kupfererz enthält etwas Gold, eine der größten Kupferminen der Welt
   liegt in Utah und liefert es als Nebenprodukt. Übriges Blattgold aus Phase 1 wird zuerst verbraucht.
   Verworfen: Gold als eigener Rohstoff mit eigenen Minen, Elektronik ohne Gold.
@@ -232,7 +232,7 @@ Die Zeilen für Auslöser, Schnitt und Kreislauf stehen im [Plan für Schritt 3]
 
 - **Vorgemerkt:** eine Zeile zur Kernfusion. Welche Fassungen verworfen sind, steht im
   [Plan für Schritt 4](phase-2-schritt-4.md#nachrichten).
-- Drei [Fragen zu Schritt 4](phase-2-schritt-4.md#offene-fragen), jede mit einem Vorschlag.
+- Zwei [Fragen zu Schritt 4](phase-2-schritt-4.md#offene-fragen), jede mit einem Vorschlag.
 
 **Entschieden, aber noch umzusetzen:** Bei 100 Millionen Enten heißt es heute, die Menschen seien aus
 dem All nicht mehr zu sehen. In Phase 2 wehren sie sich dann aber noch. Die Zeile kommt also später.
