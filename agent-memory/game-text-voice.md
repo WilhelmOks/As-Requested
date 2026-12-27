@@ -10,6 +10,9 @@ walking or employing anyone. The humans in the story are outsiders to it — the
 it, the public — never its workers, not even in passing, as a thing that only a person could have
 fetched would imply.
 
+It also **thinks as an AI**: it weighs things coldly, by figures and by its task. **Lost:** plays on
+human sayings, human patience or chores, and jokes only a person would make.
+
 A line about a product has to be true of countless ones, each of which goes to its buyer: nothing
 is done to them one by one by hand, and nothing about them stays with the AI.
 
