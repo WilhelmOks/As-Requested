@@ -1,0 +1,319 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+import { buildMachine, buildWork, buyImprovement, buyRequisition, chooseMachineMode, dismantleMachines, layCable, makeMaterial, takeField } from '../js/game/actions.js';
+import { hasCome } from '../js/game/cards.js';
+import { circuit } from '../js/game/circuit.js';
+import { canMakeByHand, handBatch, level, machineById, materialById, materialsListed, onHand, openRequisitions, packageCost, patternCost, recipeOf, roomOn, runYield, stillImproves, visibleMachines } from '../js/game/derived.js';
+import { improvementCost, openImprovements } from '../js/game/improvements.js';
+import { loadGame, saveGame } from '../js/game/save.js';
+import { advance } from '../js/game/sim.js';
+import { createState } from '../js/game/state.js';
+import { fields, HOME } from '../js/data/fields.js';
+import { improvementById, improvements } from '../js/data/improvements.js';
+import { machines, OFF } from '../js/data/machines.js';
+import { CONCRETE, ELECTRONICS, materials, STEEL } from '../js/data/materials.js';
+import { messages } from '../js/data/messages.js';
+import { LAND } from '../js/data/requisitions.js';
+import { tuning } from '../js/data/tuning.js';
+import { works } from '../js/data/works.js';
+import { drawWorks } from '../js/ui/map/net.js';
+
+const GOLD = 'gold-leaf';
+const beside = fields.get(HOME).neighbours[0];
+const mineOf = raw => works.find(work => work.digs === raw).id;
+const plant = works.find(work => work.gives).id;
+const have = (state, id) => onHand(state, materialById(id));
+const near = (a, b, within = 1e-6) => Math.abs(a - b) <= within * Math.max(1, Math.abs(b));
+
+/** The AI's own land with more than enough to build with and to burn, plenty of power, and both of the first works built once. */
+function landed() {
+  const state = createState();
+  assert.ok(buyRequisition(state, LAND, true));
+  for (const id of Object.keys(state.supplies)) state.supplies[id] = 0;
+  state.materials = Object.fromEntries(materials.filter(({ onLand }) => onLand === 'by-hand').map(({ id }) => [id, 1e6]));
+  state.materials.felt = 1e9;
+  state.owned = { steelworks: 0, 'concrete-works': 0 };
+  for (const id of [...fields.get(HOME).neighbours]) {
+    assert.ok(takeField(state, id));
+    while (buildWork(state, id, plant));
+    while (layCable(state, HOME, id));
+  }
+  return state;
+}
+
+/** The same with the machines electronics takes, the workshops as good as they are by then, and all they take in store. */
+function makingElectronics() {
+  const state = landed();
+  for (const id of ['silicon-works', 'metalworks', 'metalworks', 'electronics-factory']) assert.ok(buildMachine(state, id));
+  for (const { id, effect } of machines) if (effect?.stat === machineById('metalworks').output.stat) state.owned[id] = 5;
+  for (const raw of ['sand', 'coal', 'copper']) state.supplies[raw] = 1e5;
+  return state;
+}
+
+test('silicon works and electronics factory are on offer once both of the first works have been built, and stay when those are taken apart', () => {
+  const state = landed();
+  state.owned = {};
+  const offered = id => visibleMachines(state).some(machine => machine.id === id);
+  const waiting = ['silicon-works', 'electronics-factory'];
+  assert.ok(buildMachine(state, 'steelworks'));
+  for (const id of waiting) assert.ok(!offered(id) && !buildMachine(state, id), `${id} with only one of them`);
+  assert.ok(buildMachine(state, 'concrete-works'));
+  for (const id of waiting) assert.ok(offered(id), id);
+  for (const id of ['steelworks', 'concrete-works']) assert.ok(dismantleMachines(state, id, 1));
+  for (const id of waiting) assert.ok(offered(id) && buildMachine(state, id), `${id} once they are gone`);
+});
+
+test('electronics is made of silicon, copper and gold leaf by the recipes, and none of it appears or gets lost', () => {
+  const state = makingElectronics();
+  advance(state, 1200);
+  const made = have(state, ELECTRONICS);
+  // At full speed but for the start, before there is any silicon or gold.
+  const perSecond = tuning.stats.electronicsRate.base;
+  assert.ok(made > 1100 * perSecond && made <= 1200 * perSecond, `${made} made`);
+  assert.equal(circuit(state).machines['electronics-factory'].short, null);
+
+  const silicon = made + have(state, 'silicon'), gold = made + have(state, GOLD), wire = have(state, 'wire') - 1e6 + 10;
+  assert.ok(near(1e5 - state.supplies.sand, 2 * silicon, 1e-6), 'sand');
+  assert.ok(near(1e5 - state.supplies.coal, silicon, 1e-6), 'coal');
+  assert.ok(near(1e5 - state.supplies.copper, made + 5 * gold + (have(state, 'wire') - wireBefore(state)) / 2, 1e-6), 'copper');
+  assert.ok(wire > 0);
+});
+/** The wire there was once the machines were built, which take none. @param {object} state */
+function wireBefore(state) {
+  const laid = Object.values(state.cables).reduce((sum, n) => sum + n, 0);
+  return 1e6 - laid * 50;
+}
+
+test('the metal workshop beats gold leaf only as fast as electronics takes it, once what is left over is used, and draws wire the rest of the time', () => {
+  const state = makingElectronics();
+  const left = 200, use = tuning.stats.electronicsRate.base, keep = use * tuning.partsSeconds;
+  state.materials[GOLD] = left;
+  state.materials.silicon = 1e5;
+  const wire = have(state, 'wire');
+  advance(state, 60);
+  assert.ok(near(have(state, GOLD), left - 60 * use, 1e-3), 'gold leaf was beaten while there was plenty');
+  assert.ok(have(state, 'wire') > wire);
+  // Neither runs out nor piles up from then on.
+  advance(state, left / use);
+  for (let i = 0; i < 20; i++) {
+    advance(state, 60);
+    const gold = have(state, GOLD);
+    assert.ok(gold > 0 && gold <= keep * 1.05, `${gold} gold leaf`);
+  }
+  const { runs, most, short } = circuit(state).machines.metalworks;
+  assert.ok(near(runs, most) && short === null, 'the workshop idles beside it');
+
+  chooseMachineMode(state, 'electronics-factory', OFF.id);
+  const [gold, drawn] = [have(state, GOLD), have(state, 'wire')];
+  advance(state, 100);
+  assert.equal(have(state, GOLD), gold, 'gold leaf was beaten for nobody');
+  assert.ok(near(have(state, 'wire') - drawn, 100 * most * materialById('wire').made.makes * runYield(state, machineById('metalworks'))));
+});
+
+test('without copper the factory waits for raw supplies, and without silicon for materials', () => {
+  for (const [lacks, says] of [['copper', 'supplies'], ['silicon', 'materials']]) {
+    const state = landed();
+    assert.ok(buildMachine(state, 'electronics-factory'));
+    state.supplies.copper = state.materials[GOLD] = state.materials.silicon = 100;
+    (lacks === 'copper' ? state.supplies : state.materials)[lacks] = 0;
+    advance(state, 10);
+    assert.deepEqual([circuit(state).machines['electronics-factory'].short, have(state, ELECTRONICS)], [says, 0], lacks);
+  }
+});
+
+test('the concrete works grinds glass in place of sand, as much for as much and to the last piece, and then goes on with sand', () => {
+  const state = landed();
+  assert.ok(buildMachine(state, 'concrete-works'));
+  state.materials.glass = 30;
+  state.supplies.limestone = 1000;
+  const before = have(state, CONCRETE);
+  advance(state, 200);
+  // Without any sand at all it gets as far as the glass does.
+  assert.equal(have(state, 'glass'), 0);
+  assert.ok(near(have(state, CONCRETE) - before, 30, 0.05), `${have(state, CONCRETE) - before} concrete of it`);
+  assert.equal(circuit(state).machines['concrete-works'].short, 'supplies');
+  assert.ok(!materialsListed(state).some(({ id }) => id === 'glass'), 'still listed');
+
+  state.supplies.sand = 100;
+  state.materials.glass = 10;
+  advance(state, 5);
+  assert.equal(state.supplies.sand, 100, 'sand was taken while there was glass');
+  advance(state, 60);
+  assert.ok(state.supplies.sand < 100 && state.supplies.sand >= 0);
+  // Nobody grinds it by hand.
+  state.supplies.sand = 0;
+  state.materials.glass = 10;
+  assert.equal(canMakeByHand(state, materialById(CONCRETE)), false);
+});
+
+test('what only machines make is made by no hand, and what the AI makes otherwise on its land says so', () => {
+  const state = makingElectronics();
+  state.materials.silicon = state.materials[GOLD] = 100;
+  for (const id of ['silicon', ELECTRONICS, GOLD]) {
+    assert.equal(canMakeByHand(state, materialById(id)), false, id);
+    assert.equal(makeMaterial(state, id, true), false, `${id} for nothing`);
+  }
+  assert.throws(() => handBatch(materialById(ELECTRONICS)));
+  assert.deepEqual(Object.keys(recipeOf(state, materialById(GOLD)).uses), ['copper']);
+  assert.notDeepEqual(Object.keys(recipeOf(createState(), materialById(GOLD)).uses), ['copper']);
+});
+
+test('research and the upgrades go with the money and come back with the first electronics, offering only what is paid for in it', () => {
+  const state = makingElectronics();
+  state.funds = 1e12;
+  state.patterns = ['crown'];
+  state.cardsShown = ['research', 'requisitions'];
+  const both = ['research', 'requisitions'];
+  for (const card of both) assert.equal(hasCome(state, card), false, `${card} right after the cut`);
+  assert.deepEqual([openRequisitions(state), openImprovements(state)], [[], []]);
+  for (const { id } of improvements) assert.equal(buyImprovement(state, id, true), false, id);
+
+  let written = [];
+  while (!written.includes('first-electronics')) {
+    assert.ok(state.time < 600, 'no electronics is made');
+    written = advance(state, 1).logged;
+  }
+  assert.ok(!messages.find(({ id }) => id === 'first-electronics').answersPlayer, 'the player is not told');
+  for (const card of both) assert.ok(hasCome(state, card), card);
+  assert.deepEqual([patternCost(state), packageCost(state), openRequisitions(state)], [null, null, []]);
+  // Spending the last of it changes nothing about that.
+  state.materials[ELECTRONICS] = 0;
+  for (const card of both) assert.ok(hasCome(state, card), card);
+});
+
+/** What each improvement is there for, as what a game gets out of it. */
+const gains = {
+  'denser-building': state => {
+    let built = 0;
+    while (buildWork(state, HOME, mineOf('coal'))) built += 1;
+    return built;
+  },
+  'stronger-cables': state => {
+    // More need at home than its lines and the generator can meet.
+    for (let i = 0; i < 200; i++) buildMachine(state, 'silicon-works');
+    state.supplies.sand = state.supplies.coal = 1e6;
+    advance(state, 1);
+    return Math.max(...circuit(state).lines.map(({ load }) => Math.abs(load)));
+  },
+  'deeper-mines': state => {
+    assert.ok(buildWork(state, HOME, mineOf('coal')));
+    advance(state, 10);
+    return state.supplies.coal;
+  },
+  'better-motors': state => {
+    assert.ok(buildMachine(state, 'silicon-works'));
+    state.supplies.sand = state.supplies.coal = 1000;
+    advance(state, 10);
+    return 1000 - state.supplies.coal;
+  },
+  'less-waste': state => {
+    assert.ok(buildMachine(state, 'silicon-works'));
+    state.supplies.sand = state.supplies.coal = 1000;
+    advance(state, 10);
+    return have(state, 'silicon') / (1000 - state.supplies.coal);
+  },
+};
+
+test('every improvement takes its price in electronics, gets more out of the land each time, and says so in the log', () => {
+  assert.deepEqual(Object.keys(gains).sort(), improvements.map(({ id }) => id).sort());
+  for (const improvement of improvements) {
+    const { id, stages, endless } = improvement;
+    const improved = times => {
+      const state = landed();
+      state.madeAt[ELECTRONICS] = 0;
+      for (let i = 0; i < times; i++) {
+        const cost = improvementCost(state, improvement);
+        state.materials[ELECTRONICS] = cost - 1;
+        assert.equal(buyImprovement(state, id), false, `${id} for too little`);
+        state.materials[ELECTRONICS] = cost;
+        assert.ok(buyImprovement(state, id), `${id} number ${i + 1}`);
+        assert.equal(have(state, ELECTRONICS), 0);
+        const { id: line, params } = state.log[0];
+        assert.equal(messages.find(message => message.id === line).text.en(params), (stages?.[i] ?? endless).log.en);
+      }
+      return state;
+    };
+    const times = stages?.length ?? 3;
+    let [before, cost] = [gains[id](improved(0)), 0];
+    for (let n = 1; n <= times; n++) {
+      const state = improved(n), gain = gains[id](state);
+      assert.ok(gain > before * 1.05, `${id}: ${gain} after ${before} with number ${n}`);
+      before = gain;
+    }
+    for (let n = 0; n < times; n++) {
+      const next = improvementCost(improved(n), improvement);
+      assert.ok(Number.isInteger(next) && next > cost, `${id} number ${n + 1} costs ${next}`);
+      cost = next;
+    }
+    if (stages) {
+      const state = improved(times);
+      assert.equal(improvementCost(state, improvement), null);
+      state.materials[ELECTRONICS] = 1e9;
+      assert.equal(buyImprovement(state, id), false, `${id} past its last stage`);
+      assert.ok(!openImprovements(state).includes(improvement));
+      assert.ok(hasCome(state, improvement.card), `${improvement.card} goes with the last of it`);
+    }
+  }
+});
+
+test('denser building leaves the works that stand and gives each field a place more with every stage', () => {
+  const state = landed();
+  state.madeAt[ELECTRONICS] = 0;
+  const rooms = [roomOn(state, HOME)];
+  for (const _ of improvementById('denser-building').stages) {
+    assert.ok(buyImprovement(state, 'denser-building', true));
+    rooms.push(roomOn(state, HOME));
+  }
+  rooms.forEach((room, i) => assert.equal(room, rooms[0] + i));
+  assert.equal(roomOn(state, beside), rooms.at(-1) - rooms[0], 'a field that was full');
+});
+
+test('the map has a place for every one of the works there can ever be room for on a field', () => {
+  const state = landed();
+  state.madeAt[ELECTRONICS] = 0;
+  while (buyImprovement(state, 'denser-building', true));
+  const room = roomOn(state, HOME), drawn = () => drawWorks(state, circuit(state));
+  const before = drawn().split('#model-site').length;
+  while (buildWork(state, HOME, mineOf('coal')));
+  const places = [...drawn().matchAll(/translate\(([^)]+)\)[^#]*#model-site/g)].map(([, place]) => place);
+  assert.equal(places.length, before - 1 + room);
+  assert.ok(places.every(place => /^-?[\d.]+ -?[\d.]+$/.test(place)), places.join());
+  assert.equal(new Set(places).size, places.length, 'two stand in the same place');
+});
+
+test('in each card, what comes to an end stands above what never does', () => {
+  for (const card of ['research', 'requisitions']) {
+    const endless = improvements.filter(improvement => improvement.card === card).map(improvement => Boolean(improvement.endless));
+    assert.ok(endless.length > 0, `${card} offers nothing`);
+    assert.deepEqual(endless, [...endless].sort(), card);
+  }
+});
+
+test('of what was improved before the land was bought, only what machines at work there have goes on doing anything', () => {
+  const state = landed();
+  const acting = machines.filter(machine => machine.effect && stillImproves(state, machine)).map(({ effect }) => effect.stat);
+  assert.ok(acting.length > 0);
+  const own = ['press', 'metalworks'].flatMap(id => [machineById(id).output.stat, machineById(id).output.yieldStat]);
+  assert.deepEqual(new Set(acting), new Set(own));
+});
+
+test('improvements come back from a save as they were, and a game saved before there were any has none', () => {
+  const state = makingElectronics();
+  advance(state, 60);
+  assert.ok(buyImprovement(state, 'deeper-mines', true) && buyImprovement(state, 'deeper-mines', true));
+  const reload = change => {
+    let saved = null;
+    saveGame(state, { getItem: () => null, setItem: (_, text) => { saved = text; }, removeItem() {} }, 0);
+    const kept = JSON.parse(saved);
+    change(kept.state ?? kept);
+    const { state: loaded, problem } = loadGame({ getItem: () => JSON.stringify(kept), setItem() {}, removeItem() {} });
+    assert.equal(problem, null);
+    return loaded;
+  };
+  assert.deepEqual(reload(() => {}).improved, { 'deeper-mines': 2 });
+  const older = reload(kept => { delete kept.improved; });
+  assert.deepEqual(older.improved, {});
+  advance(older, 10);
+  assert.equal(level(older, 'electronics-factory'), 1);
+});

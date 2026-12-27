@@ -15,12 +15,13 @@ import { countOnShelf, putOnShelf } from '../js/game/shelf.js';
 import { plainStyle } from '../js/game/style.js';
 import { patterns, styleKinds } from '../js/data/styles.js';
 import { packageResearch, patternResearch } from '../js/data/research.js';
-import { materials } from '../js/data/materials.js';
+import { ELECTRONICS, materials } from '../js/data/materials.js';
 import { packageSets } from '../js/data/packages.js';
 import { machines, machinesSold } from '../js/data/machines.js';
-import { requisitions } from '../js/data/requisitions.js';
+import { LAND, requisitions } from '../js/data/requisitions.js';
 import { supplies, VINYL } from '../js/data/supplies.js';
 import { tuning } from '../js/data/tuning.js';
+import { cable, works } from '../js/data/works.js';
 import { pageMarkup } from '../js/ui/page.js';
 import { shelvedDucks } from './shelved.js';
 
@@ -395,16 +396,24 @@ test('every recipe names materials and supplies that exist, in whole numbers', (
     for (const id of Object.keys(option.paint)) supplyById(id);
   }
   for (const material of materials) {
-    assert.ok(whole([material.made.makes, ...Object.values(material.made.uses)]), material.id);
+    for (const { makes, uses, parts = {}, instead = {} } of [material.made, material.madeOnLand ?? material.made]) {
+      assert.ok(whole([makes, ...Object.values(uses), ...Object.values(parts)]), material.id);
+      for (const id of [...Object.keys(uses), ...Object.keys(instead)]) supplyById(id);
+      for (const id of [...Object.keys(parts), ...Object.values(instead)]) materialById(id);
+    }
+    // One that is neither sold nor made by hand comes in no batches.
+    if (material.price === undefined && material.onLand === 'by-machine') continue;
     assert.ok(Number.isInteger(material.batchSize) && material.batchSize >= 1, `${material.id} comes in a batch of ${material.batchSize}`);
-    for (const id of Object.keys(material.made.uses)) supplyById(id);
   }
 });
 
 test('every material is used by something, and every raw supply goes into a duck, a paint or a material', () => {
-  for (const material of materials.filter(m => !m.builds)) {
-    assert.ok(items.some(option => Object.hasOwn(option.uses, material.id)), `${material.id} is used by nothing`);
-  }
+  // Ducks and their packages, whatever the AI builds, what is made of other materials, and improvements.
+  const taken = [
+    ...items.map(option => option.uses), ...machines.map(machine => machine.madeOf ?? {}), ...works.map(work => work.cost), cable.cost,
+    ...materials.map(material => material.made.parts ?? {}), { [ELECTRONICS]: 1 },
+  ];
+  for (const material of materials) assert.ok(taken.some(uses => Object.hasOwn(uses, material.id)), `${material.id} is used by nothing`);
   const recipes = [...[...materials, ...supplies].map(thing => thing.made?.uses ?? {}), ...worn.map(option => option.paint ?? {})];
   for (const supply of supplies.filter(s => s.id !== VINYL)) {
     assert.ok(recipes.some(uses => Object.hasOwn(uses, supply.id)), `${supply.id} goes into nothing`);
@@ -566,7 +575,7 @@ test('an upgrade with stages is bought one stage after another, each costing its
     const base = stat(state, statId);
     // As far along as anything waits for: many ducks made, one of every machine owned, and every
     // other upgrade bought to its end.
-    const others = requisitions.filter(r => r !== staged).flatMap(r => Array(r.stages?.length ?? 1).fill(r.id));
+    const others = requisitions.filter(r => r !== staged && r.id !== LAND).flatMap(r => Array(r.stages?.length ?? 1).fill(r.id));
     const farAlong = () => ({
       ...state, ducksMade: 1e9, owned: Object.fromEntries(machines.map(m => [m.id, 1])), requisitions: [...state.requisitions, ...others],
     });

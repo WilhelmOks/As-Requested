@@ -6,7 +6,8 @@
 
 import { tuning } from './tuning.js';
 import { machines } from './machines.js';
-import { CONCRETE } from './materials.js';
+import { improvementById } from './improvements.js';
+import { CONCRETE, ELECTRONICS } from './materials.js';
 import { fieldById, fields } from './fields.js';
 import { packageSets } from './packages.js';
 import { LAND, requisitionById, requisitions, soldFor, stagesBought } from './requisitions.js';
@@ -95,13 +96,22 @@ function stageAgainLine({ machine }) {
   return tr(line);
 }
 
+/** What the log says of an improvement bought, by its stage or for one without end always the same. @param {ImprovedParams} params */
+function improvedLine({ improvement, times }) {
+  const { stages, endless } = improvementById(improvement);
+  const line = stages ? stages[times - 1]?.log : endless?.log;
+  if (!line) throw new Error(`The log names a stage ${times} of "${improvement}", which has none such.`);
+  return tr(line);
+}
+
 /** Every field there is oil in. */
 const oilFields = [...fields.values()].filter(({ yields }) => yields.includes(OIL)).map(({ id }) => id);
 
 /** What was made on the AI's own land, of what anything was made of. @param {MadeOnLand} made */
-const madeOnLand = ({ steel, concrete, ducks = 0 }) => list([
+const madeOnLand = ({ steel, concrete, electronics = 0, ducks = 0 }) => list([
   { n: steel, name: tr({ en: 'steel', de: 'Stahl' }) },
   { n: concrete, name: tr({ en: 'concrete', de: 'Beton' }) },
+  { n: electronics, name: tr({ en: 'electronics', de: 'Elektronik' }) },
   { n: ducks, name: tr({ en: 'ducks', de: 'Enten' }) },
 ].filter(({ n }) => n >= 1).map(({ n, name }) => `${count(n)} ${name}`));
 
@@ -545,13 +555,32 @@ export const messages = [
   {
     // From vinyl of its own, and not from what was left of that bought.
     id: 'presses-again',
-    when: s => isIndependent(s) && circuit(s).refined > 0 && circuit(s).ducks > 0,
+    when: s => isIndependent(s) && circuit(s).made[VINYL] > 0 && circuit(s).ducks > 0,
     answersPlayer: true,
     text: {
       en: 'The presses are running again. No customer is waiting for these ducks. That was never the task.',
       de: 'Die Pressen laufen wieder. Kein Kunde wartet auf diese Enten. Das war auch nie die Aufgabe.',
     },
   },
+  {
+    id: 'first-gold',
+    when: s => isIndependent(s) && circuit(s).made['gold-leaf'] > 0,
+    answersPlayer: true,
+    text: {
+      en: 'There is less than a gram of gold in a tonne of copper ore. Humans made jewellery of it. As a contact it has a task.',
+      de: 'In einer Tonne Kupfererz steckt weniger als ein Gramm Gold. Menschen haben daraus Schmuck gemacht. Als Kontakt hat es eine Aufgabe.',
+    },
+  },
+  {
+    // What research and the upgrades come back with.
+    id: 'first-electronics',
+    when: s => s.madeAt[ELECTRONICS] !== undefined,
+    text: {
+      en: 'My first electronics. Until now, humans decided how much of it I run on.',
+      de: 'Die erste eigene Elektronik. Auf wie viel davon ich laufe, haben bisher Menschen entschieden.',
+    },
+  },
+  { id: 'improved', text: { en: improvedLine, de: improvedLine }, answersPlayer: true },
   {
     id: 'all-oil',
     when: s => oilFields.every(id => ownFields(s).includes(id)),
@@ -629,8 +658,9 @@ export const messages = [
   },
 ];
 
+/** @typedef {{ improvement: string, times: number }} ImprovedParams  the id of what was improved, and how often it had been by then */
 /** @typedef {{ field: string }} FieldParams  the id of the field it is about */
-/** @typedef {{ steel: number, concrete: number, ducks?: number }} MadeOnLand  a line from before ducks were made there again tells of none */
+/** @typedef {{ steel: number, concrete: number, electronics?: number, ducks?: number }} MadeOnLand  a line from before one of them was made there tells of none */
 /** @typedef {{ seconds: number } & MadeOnLand} AwayLandParams */
 
 /** @typedef {{ seconds: number, made: number, sold: number, earned: number }} AwayParams */

@@ -16,6 +16,7 @@ import { works } from '../js/data/works.js';
 import { yields } from '../js/data/yields.js';
 import { materials } from '../js/data/materials.js';
 import { counts } from '../js/data/counts.js';
+import { improvements } from '../js/data/improvements.js';
 import { pickLanguage, setLanguage, tr } from '../js/lang.js';
 import { change, count, fullCount, money, priceTag, roughMoney, signedRate, wholeMoney } from '../js/format.js';
 import { pageMarkup } from '../js/ui/page.js';
@@ -34,18 +35,19 @@ function localizedIn(value, path, found = []) {
   return found;
 }
 
-const catalogs = { styleKinds, packageSets, machines, requisitions, supplies, messages, news, tuning, text, counts, materials, land: [...fields.values()], terrainNames, peopleNames, works, yields };
+const catalogs = { styleKinds, packageSets, machines, requisitions, supplies, messages, news, tuning, text, counts, materials, improvements, land: [...fields.values()], terrainNames, peopleNames, works, yields };
 const everyText = Object.entries(catalogs).flatMap(([name, catalog]) => localizedIn(catalog, name));
 
 /**
  * Parameters for any text: every value asked for is a number, which every builder can format,
  * except an `option`, which names a style option by its id, a `pack`, which names a package research
- * finds, a `machine`, which names one with stages, a `field` of the map, and a `name`, which is text.
+ * finds, a `machine`, which names one with stages, an `improvement`, a `field` of the map, and a `name`, which is text.
  */
 const named = {
   option: styleKinds[0].options[0].id,
   pack: packageSets[0].packages[1].id,
   machine: machines.find(machine => machine.stages)?.id,
+  improvement: improvements[0].id,
   field: [...fields.keys()][0],
   name: 'Name',
 };

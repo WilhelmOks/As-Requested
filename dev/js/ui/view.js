@@ -12,18 +12,20 @@ import { text } from '../data/text.js';
 import { tuning } from '../data/tuning.js';
 import { build, release } from '../data/version.js';
 import { machines, OFF } from '../data/machines.js';
+import { ELECTRONICS } from '../data/materials.js';
 import {
-  buildMachine, buildWork, buyMachine, buyMaterial, buyRequisition, buySupply, makeMaterial, pickStyle, researchPackage, researchPattern, sellMachine, shipDuck,
+  buildMachine, buildWork, buyImprovement, buyMachine, buyMaterial, buyRequisition, buySupply, makeMaterial, pickStyle, researchPackage, researchPattern, sellMachine, shipDuck,
   chooseMachineMode, choosePackage, dismantleMachines, mineByHand, razeWork, setPrice, stepPrice, switchReorder, takeField,
 } from '../game/actions.js';
 import {
-  batchPrice, benchLacks, benchPackage, boughtRequisitions, canMakeByHand, dearestDuck, demand, dismantledAtOnce, duckNeeds, duckPrice, duckWorth, effectAt, hasChoice, hasFlag, hasWork, isKnown, isMakeable, isRunning, leftToBurn, level, looksMatter,
+  batchPrice, benchLacks, benchPackage, boughtRequisitions, canMakeByHand, dearestDuck, demand, dismantledAtOnce, duckNeeds, duckPrice, duckWorth, effectAt, effectCount, hasChoice, hasFlag, hasWork, isHandMade, isKnown, isMakeable, isRunning, leftToBurn, level, looksMatter,
   machineMode, openModes, packageCost, packagesHad, patternCost,
   machineById, machineCost, materialBatchPrice, materialById, materialsListed, needed, needOnHand, onHand, openRequisitions, optionNeeds, optionWorth, packageWorth,
-  handBatch, hasPresses, nextStage, pressesIdle, rateOfOne, reorders, requisitionCost, requisitionEffects, resaleValue, shipBlocker, shopOpen, shopStock, stageAt,
-  statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPackages, unfoundPatterns, unsoldDucks, visibleMachines,
+  handBatch, hasPresses, nextStage, pressesIdle, rateOfOne, recipeOf, reorders, requisitionCost, requisitionEffects, resaleValue, shipBlocker, shopOpen, shopStock, stageAt,
+  statLabel, steppedPrice, stillImproves, supplyById, suppliesInUse, unfoundPackages, unfoundPatterns, unsoldDucks, visibleMachines,
 } from '../game/derived.js';
 import { circuit } from '../game/circuit.js';
+import { improvedBy, improvementCost, madeImprovements, openImprovements, timesImproved } from '../game/improvements.js';
 import { isIndependent } from '../game/land.js';
 import { packageById, packages } from '../game/packages.js';
 import { kindsOnShow } from '../game/shelf.js';
@@ -309,7 +311,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   const shown = {
     bench: null, benchPackage: /** @type {string | null} */ (null), costs: /** @type {Record<string, string>} */ ({}), shelf: null, supplies: null, machines: /** @type {Record<string, string>} */ ({}),
     materials: null, fuel: null, packaging: /** @type {Record<string, number>} */ ({}), packageCosts: /** @type {string | null} */ (null),
-    requisitions: /** @type {Record<string, string>} */ ({}), log: null, flows: null,
+    requisitions: /** @type {Record<string, string>} */ ({}), improvements: /** @type {Record<string, string>} */ ({}), log: null, flows: null,
   };
   let benchEntrance = '';
   /** The catalog place of the look tapped on the shelf, whose line shows under it; null for none. */
@@ -491,6 +493,9 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       case 'buy-requisition':
         if (id === LAND && devMode()) hooks.landIsBought();
         buyRequisition(state, /** @type {string} */ (id), free);
+        break;
+      case 'buy-improvement':
+        buyImprovement(state, /** @type {string} */ (id), free);
         break;
       case 'settings':
         openSettings();
@@ -679,8 +684,9 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     el.done.showModal();
   }
 
-  /** What research has done: the patterns it found, kind by kind, the packages, then what was bought in its card. @returns {DoneEntry[]} */
+  /** What research has done: the patterns it found, kind by kind, the packages, then what was bought in its card. Where looks do not matter any more, only that. @returns {DoneEntry[]} */
   function researched() {
+    if (!looksMatter(state)) return doneIn('research');
     const found = styleKinds.flatMap(kind => {
       const options = kind.options.filter(option => state.patterns.includes(option.id));
       return options.length ? [{ name: tr(kind.label), text: list(options.map(option => tr(option.name))), effect: '' }] : [];
@@ -690,23 +696,36 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     return [...found, ...doneIn('research')];
   }
 
-  /** The requisitions bought and the machines owned that a card offers, in the order it offers them. @param {string} card @returns {DoneEntry[]} */
+  /**
+   * What was bought of all a card offers, in the order it offers it: requisitions and machines, or once
+   * the AI is independent, what it has improved, and what was bought before that still does something.
+   * @param {string} card @returns {DoneEntry[]}
+   */
   function doneIn(card) {
-    const owned = visibleMachines(state).filter(m => m.card === card && level(state, m.id) > 0).map(m => {
+    const own = isIndependent(state);
+    const improved = madeImprovements(state).filter(improvement => improvement.card === card).map(improvement => {
+      const { name, icon, stat, stages, endless } = improvement, times = timesImproved(state, improvement);
+      const total = effectLine({ stat, mul: improvedBy(improvement, times) });
+      if (stages) return { name: `${iconSvg(icon)}${tr(name)}`, text: '', list: stages.slice(0, times).map(stage => tr(stage.name)), effect: total };
+      const { text: about, mul } = /** @type {import('../data/improvements.js').Endless} */ (endless);
+      return { name: `${iconSvg(icon)}${tr(name)} ${count(times)}`, text: tr(about), effect: tr(text.appliedSoFar, { effect: effectLine({ stat, mul }), n: times, total }) };
+    });
+    const acting = own ? machines.filter(m => stillImproves(state, m)) : visibleMachines(state);
+    const owned = acting.filter(m => m.card === card && level(state, m.id) > 0).map(m => {
       const owned = level(state, m.id);
       const effect = machineEffect(m, owned, 'done');
       // One with stages lists every stage it has reached in place of a count and what it does.
       if (m.stages) return { name: `${iconSvg(m.icon)}${tr(m.name)}`, text: '', list: stagesReached(m, owned), effect };
-      return { name: `${iconSvg(m.icon)}${tr(m.name)} ${count(owned)}`, text: machineAbout(m, owned), effect };
+      return { name: `${iconSvg(m.icon)}${tr(m.name)} ${count(owned)}`, text: machineAbout(state, m, owned), effect };
     });
-    const bought = boughtRequisitions(state).filter(r => r.card === card).map(r => {
+    const bought = own ? [] : boughtRequisitions(state).filter(r => r.card === card).map(r => {
       const name = `${iconSvg(r.icon)}${tr(r.name)}`;
       const effect = requisitionEffects(state, r).map(effectLine).join(' · ');
       // One with stages lists every stage it has bought in place of what it does.
       if (r.stages) return { name, text: '', list: r.stages.slice(0, stagesBought(state, r)).map(stage => tr(stage.name)), effect };
       return { name, text: requisitionAbout(state, r), effect };
     });
-    return [...bought, ...owned];
+    return [...improved, ...bought, ...owned];
   }
 
   /** Decided as the settings open and when the passphrase is typed, never by the switch itself, which would hide it under the click. */
@@ -769,6 +788,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     updateFuel();
     updateResearch();
     updateRequisitions();
+    updateImprovements();
     waves.update();
     const wavesExplained = hintFor === 'waves-hint:waves';
     byId('waves-help').hidden = !wavesExplained;
@@ -1220,7 +1240,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       const owned = level(state, machine.id);
       // One with stages tells its level by the stage it reaches next, in place of what it does.
       setText(/** @type {Element} */ (row.querySelector('[data-level]')), owned && !machine.stages ? count(owned) : '');
-      setText(/** @type {Element} */ (row.querySelector('[data-about]')), machineAbout(machine, owned));
+      setText(/** @type {Element} */ (row.querySelector('[data-about]')), machineAbout(state, machine, owned));
       setText(/** @type {Element} */ (row.querySelector('[data-effect]')), machineEffect(machine, owned));
       row.classList.toggle('is-still', machine.output !== undefined && !hasWork(state, machine));
 
@@ -1403,7 +1423,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
             <div class="row-title">${iconSvg(m.icon)}${tr(m.name)} <span class="row-level" data-amount></span> <span class="row-rate" data-rate></span></div>
             <div class="row-text" data-recipe>
               ${tr(text.madeFrom)}
-              <ul class="recipe-list">${Object.keys(m.made.uses).map(id => `<li data-supply="${id}"></li>`).join('')}</ul>
+              <ul class="recipe-list">${takenFor(m).map(({ id }) => `<li data-part="${id}"></li>`).join('')}</ul>
             </div>
           </div>
           <div class="row-actions">
@@ -1426,16 +1446,26 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       // The recipe is a list of its own rather than part of the button: a list of any length grows
       // there, where in a button it would push the card wider.
       const recipe = /** @type {HTMLElement} */ (row.querySelector('[data-recipe]'));
-      make.hidden = recipe.hidden = !isMakeable(state, material);
-      const batch = handBatch(material);
-      for (const [id, n] of Object.entries(batch.uses)) {
-        const line = recipe.querySelector(`[data-supply="${id}"]`);
+      recipe.hidden = !isMakeable(state, material);
+      make.hidden = !isHandMade(state, material);
+      for (const { id, n, name, have } of takenFor(material)) {
+        const line = recipe.querySelector(`[data-part="${id}"]`);
         if (!line) throw new Error(`Recipe line for "${id}" in "${material.id}" was not built.`);
-        setText(line, tr(text.amountHave, { n, name: tr(supplyById(id).name), have: state.supplies[id] ?? 0 }));
+        setText(line, tr(text.amountHave, { n, name: tr(name), have }));
       }
-      setText(make, tr(text.makeGo, { n: batch.makes }));
+      if (make.hidden) continue;
+      setText(make, tr(text.makeGo, { n: handBatch(material).makes }));
       setDisabled(make, !canMakeByHand(state, material));
     }
+  }
+
+  /** What a material takes, and how much of it there is: for as many as are made by hand at a time, or for one run of its machine. @param {import('../data/materials.js').Material} material */
+  function takenFor(material) {
+    const { uses, parts = {} } = isHandMade(state, material) ? handBatch(material) : recipeOf(state, material);
+    return [
+      ...Object.entries(uses).map(([id, n]) => ({ id, n, name: supplyById(id).name, have: state.supplies[id] ?? 0 })),
+      ...Object.entries(parts).map(([id, n]) => ({ id, n, name: materialById(id).name, have: onHand(state, materialById(id)) })),
+    ];
   }
 
   /** What there is no other use for than to burn it, the first of which is what is burnt at the moment. */
@@ -1517,6 +1547,48 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       setDisabled(button, state.funds < requisitionCost(state, req));
     }
     return offered.length > 0;
+  }
+
+  /** Shows what the AI can improve on its own land, in the two cards it is offered in, and above it the electronics there are to pay with. */
+  function updateImprovements() {
+    const open = openImprovements(state);
+    for (const part of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('[data-improving]'))) {
+      const card = /** @type {string} */ (part.dataset.improving), offered = open.filter(improvement => improvement.card === card);
+      part.hidden = offered.length === 0;
+      if (part.hidden) continue;
+      const electronics = materialById(ELECTRONICS), have = onHand(state, electronics);
+      // One more bought redraws the part, for what it offers and costs next.
+      const key = offered.map(improvement => `${improvement.id}:${timesImproved(state, improvement)}`).join();
+      if (key !== shown.improvements[card]) {
+        shown.improvements[card] = key;
+        part.innerHTML = `
+          <div class="row-title">${iconSvg(electronics.icon)}${tr(electronics.name)} <span class="row-level" data-amount></span> <span class="row-rate" data-rate></span></div>
+          <ul class="req-list">${offered.map(improvementMarkup).join('')}</ul>`;
+      }
+      setText(/** @type {Element} */ (part.querySelector('[data-amount]')), count(have));
+      setText(/** @type {Element} */ (part.querySelector('[data-rate]')), netRate(land?.materials[ELECTRONICS]));
+      for (const improvement of offered) {
+        const button = part.querySelector(`[data-id="${improvement.id}"]`);
+        if (!(button instanceof HTMLButtonElement)) throw new Error(`Row for improvement "${improvement.id}" was not built.`);
+        setDisabled(button, have < /** @type {number} */ (improvementCost(state, improvement)));
+      }
+    }
+  }
+
+  /** An improvement as a box: the stage it reaches next, or for one without end what each does. @param {import('../data/improvements.js').Improvement} improvement */
+  function improvementMarkup(improvement) {
+    const { id, name, icon, stat, stages, endless } = improvement, times = timesImproved(state, improvement);
+    const next = /** @type {{ mul: number }} */ (stages?.[times] ?? endless);
+    const effect = effectLine({ stat, mul: next.mul });
+    return `
+      <li class="req">
+        <div class="req-main">
+          <div class="req-name">${iconSvg(icon)}${tr(name)}${endless && times > 0 ? ` <span class="row-level">${count(times)}</span>` : ''}</div>
+          <div class="req-text">${tr(stages ? stages[times].name : /** @type {import('../data/improvements.js').Endless} */ (endless).text)}</div>
+          <div class="req-effect">${stages ? effect : tr(text.perLevel, { effect })}</div>
+        </div>
+        <button type="button" class="buy" data-action="buy-improvement" data-id="${id}">${tr(text.amount, { n: improvementCost(state, improvement), name: tr(materialById(ELECTRONICS).name) })}</button>
+      </li>`;
   }
 
   /** Shows, in the card each will be in, what the next things to unlock wait for, but not what they are. */
@@ -1736,9 +1808,10 @@ function textEntry(key) {
   return entry;
 }
 
-/** @param {{ stat: string, mul: number }} effect */
+/** What an effect comes to: how many of what counts whole things, or how much more or less of anything else. @param {{ stat: string, mul: number }} effect */
 function effectLine(effect) {
-  return `${change(effect.mul)} ${tr(statLabel(effect.stat))}`;
+  const n = effectCount(effect);
+  return `${n === null ? change(effect.mul) : count(n)} ${tr(statLabel(effect.stat))}`;
 }
 
 /**
@@ -1884,10 +1957,11 @@ function requisitionAbout(state, req) {
 /**
  * What a machine's tile says of it: what it does, or for one with stages, the stage buying another
  * level reaches.
- * @param {import('../data/machines.js').Machine} machine @param {number} owned
+ * @param {GameState} state @param {import('../data/machines.js').Machine} machine @param {number} owned
  */
-function machineAbout(machine, owned) {
+function machineAbout(state, machine, owned) {
   if (machine.stages) return stageName(machine, owned + 1);
+  if (machine.textOnLand && isIndependent(state)) return tr(machine.textOnLand);
   if (!machine.text) throw new Error(`Machine "${machine.id}" says neither what it does nor what its stages are.`);
   return tr(machine.text);
 }

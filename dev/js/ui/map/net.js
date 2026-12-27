@@ -1,9 +1,8 @@
 // What stands and lies on the AI's land, as SVG over the map: its works, its factory, and the lines
-// between them. A line is drawn as one strand for each unit of power it can carry, and a strand is lit
-// where one is carried, so what is still free can be seen without a number.
+// between them. A line is drawn as strands that each carry as much, and as many of them are lit as the
+// power in it takes, so what is still free can be seen without a number.
 
 import { HOME } from '../../data/fields.js';
-import { cable } from '../../data/works.js';
 import { decimal } from '../../format.js';
 import { ownFields, worksOn } from '../../game/land.js';
 import { FIELD, middle } from './measure.js';
@@ -13,12 +12,14 @@ import { FIELD, middle } from './measure.js';
 
 /** How far the strands of a cable lie apart, middle to middle. */
 const PITCH = 3.4;
-/** The same between two cables of one line. */
+/** The most strands a cable is drawn with. Up to there each stands for one power, and beyond for as much more. */
+const MOST_STRANDS = 4;
+/** How far two cables of one line lie apart. */
 const CABLE_PITCH = 6;
 /** How large works are drawn, of the size they are made in. */
 const SMALL = .62;
-/** Where each of the works on a field stands, from its middle; which leaves the middle to the lines and the town. */
-const SITES = [[-27, 6], [27, 6], [0, 24]];
+/** Where each of the works on a field stands, from its middle, one place for the most there can ever be room for; which leaves the middle to the lines and the town. */
+const SITES = [[-27, 6], [27, 6], [0, 24], [-25, 28], [25, 28], [-37, -14]];
 /** Where the factory stands, from the middle of its field, and the generator beside it. */
 const FACTORY = [23, -21], GENERATOR = [-14, -22];
 /** How far below the middle of a field its signs are. */
@@ -70,13 +71,14 @@ export function drawSigns(now) {
 }
 
 /** @param {Circuit['lines'][number]} line */
-function drawLine({ a, b, cables, load, isTight }) {
+function drawLine({ a, b, cables, carries, load, isTight }) {
   // Drawn the way the power runs, so that the dashes on it move that way.
   const [from, to] = load < 0 ? [middle(b), middle(a)] : [middle(a), middle(b)];
   const [dx, dy] = [(to.x - from.x) / FIELD, (to.y - from.y) / FIELD];
-  const wide = (cable.carries - 1) * PITCH;
+  const each = carries / cables, strandsEach = Math.min(MOST_STRANDS, Math.round(each));
+  const wide = (strandsEach - 1) * PITCH;
   const breadth = cables * wide + (cables - 1) * CABLE_PITCH;
-  const offsets = Array.from({ length: cables }, (_, one) => Array.from({ length: cable.carries }, (_, strand) =>
+  const offsets = Array.from({ length: cables }, (_, one) => Array.from({ length: strandsEach }, (_, strand) =>
     strand * PITCH + one * (wide + CABLE_PITCH) - breadth / 2)).flat();
   /** @param {number} offset */
   const way = offset => {
@@ -85,7 +87,7 @@ function drawLine({ a, b, cables, load, isTight }) {
   };
   // From the middle outwards, so that a line half used looks even.
   const strands = offsets.sort((p, q) => Math.abs(p) - Math.abs(q)).map((offset, i) => {
-    const lit = tenth(Math.min(1, Math.max(0, Math.abs(load) - i)));
+    const lit = tenth(Math.min(1, Math.max(0, Math.abs(load) * strandsEach / each - i)));
     return `<path class="strand" d="${way(offset)}"/>${lit > 0 ? `<g opacity="${lit}"><path class="lit" d="${way(offset)}"/><path class="current" d="${way(offset)}"/></g>` : ''}`;
   }).join('');
   const glow = isTight ? `<path class="glow" stroke-width="${breadth + 14}" d="${way(0)}"/>` : '';

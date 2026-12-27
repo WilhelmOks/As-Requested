@@ -1061,6 +1061,9 @@ button, label, input { touch-action: manipulation; }
    it starts at the top. */
 .req:not([hidden]) ~ .list-after, .req-list:not([hidden]) ~ .list-after { margin-top: 8px; }
 
+/* The electronics there are, above what the AI pays for in it. */
+.improving > .row-title { margin-bottom: 8px; }
+
 /* Opens the view of what has been done in a card; it stands back from the buttons that spend. */
 .done-open {
   display: block;

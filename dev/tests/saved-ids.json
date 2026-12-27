@@ -19,6 +19,7 @@
     "fieldsTaken",
     "firedMessages",
     "funds",
+    "improved",
     "lastWorn",
     "log",
     "machineModes",
@@ -40,6 +41,18 @@
     "totalEarned",
     "waveSurcharge",
     "works"
+  ],
+  "improvements": [
+    "better-motors",
+    "deeper-mines",
+    "denser-building/1",
+    "denser-building/2",
+    "denser-building/3",
+    "less-waste",
+    "stronger-cables/1",
+    "stronger-cables/2",
+    "stronger-cables/3",
+    "stronger-cables/4"
   ],
   "land": [
     "arizona",
@@ -179,6 +192,7 @@
   "machines": [
     "concrete-works",
     "curing",
+    "electronics-factory",
     "faster-spinning",
     "glassworks",
     "heavier-hammers",
@@ -191,6 +205,7 @@
     "press",
     "recycling-methods",
     "refinery",
+    "silicon-works",
     "spinning-methods",
     "steelworks",
     "stylist"
@@ -198,11 +213,13 @@
   "materials": [
     "card",
     "concrete",
+    "electronics",
     "fabric",
     "felt",
     "glass",
     "gold-leaf",
     "ribbon",
+    "silicon",
     "steel",
     "wire",
     "yarn"
@@ -246,7 +263,9 @@
     "faster-spinning-stage-3",
     "first-concrete",
     "first-duck",
+    "first-electronics",
     "first-field",
+    "first-gold",
     "first-mine",
     "first-oil",
     "first-plant",
@@ -269,6 +288,7 @@
     "hotter-furnaces-stage-3",
     "hour-one",
     "hours-eight",
+    "improved",
     "land-offered",
     "leftovers-burnt",
     "machine-dismantled",
@@ -339,11 +359,13 @@
   ],
   "modes": [
     "concrete-works/on",
+    "electronics-factory/on",
     "glassworks/on",
     "metalworks/on",
     "mill/on",
     "press/on",
     "refinery/on",
+    "silicon-works/on",
     "steelworks/on",
     "stylist/bench",
     "stylist/best",

@@ -61,7 +61,8 @@ Unverkaufte Enten zählen weiter mit, sie sind ja hergestellt.
 | Garn, Stoff, Filz, Band, Karton, Rohwolle, Altpapier | werden verbrannt, noch vor der Kohle |
 | Draht, Kupfer | Stromleitungen |
 | Sand, Kalk | Beton |
-| Glas, Blattgold | warten auf Schritt 4 (Solarzellen, Elektronik) |
+| Glas | nimmt das Betonwerk statt Sand |
+| Blattgold | wartet auf die Elektronik in Schritt 4 |
 
 **Der Notstromgenerator** steht einfach neben der Fabrik, man baut ihn nicht. Er liefert 4 Strom, genug
 für zwei Minen, und verbrennt dasselbe wie die Kraftwerke.
@@ -109,11 +110,11 @@ Leitungen passen, und das wird später die eigentliche Knobelei: Sie braucht am 
 | Stahlwerk | 30 Stahl | 2 Eisenerz + 1 Kohle → 1 Stahl, alle 2 Sekunden | 1 Strom |
 | Betonwerk | 30 Stahl | 1 Kalk + 2 Sand → 2 Beton, alle 2 Sekunden | 1 Strom |
 | Raffinerie | 40 Stahl, 20 Beton | 1 Öl → 1 Vinyl, jede Sekunde | 1 Strom |
-| Formpresse, Metallwerkstatt, Glaswerk | 10 Stahl | wie bisher | ¼ Strom |
+| Formpresse, Metallwerkstatt | 10 Stahl | wie bisher | ¼ Strom |
 
 - Was gerade nichts zu tun hat, braucht keinen Strom.
 - Rohstoffe sind sofort in der Fabrik. Transportwege gibt es nicht.
-- Spinnerei und Bastelroboter haben keine Arbeit mehr. Man kann sie nur noch zerlegen, alle auf
+- Spinnerei, Glas- und Papierwerk und Bastelroboter haben keine Arbeit mehr. Man kann sie nur noch zerlegen, alle auf
   einmal. Maschinen mit Arbeit zerlegt man einzeln.
 
 ### Was ein Feld kostet

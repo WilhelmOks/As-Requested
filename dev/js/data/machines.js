@@ -4,7 +4,7 @@
 // upgrades, by the rule in requisitions.js.
 
 import { duckColour, duckShape } from './icon-parts.js';
-import { CONCRETE, STEEL } from './materials.js';
+import { CONCRETE, ELECTRONICS, STEEL } from './materials.js';
 
 /**
  * What the next level of a machine costs: `money` for the first, `growth` times more for each
@@ -47,13 +47,15 @@ export const OFF = { id: 'off', name: { en: 'Off', de: 'Aus' } };
  * @property {string} id
  * @property {import('../lang.js').Localized} name
  * @property {import('../lang.js').Localized} [text]  what it does; one with stages names the next in its place
+ * @property {import('../lang.js').Localized} [textOnLand]  what it does on the AI's own land, where that is something else
  * @property {MachineCost} [cost]  what it costs from humans; none for one nobody sells
  * @property {Record<string, number>} [madeOf]  for one at a job, the materials it gives when it is
  *   dismantled, and that it takes to build one once there is nobody to buy it from; amounts by id
  * @property {number} [takes]  the power one needs at work once the AI has to make its own; none for
  *   one that has no work any more by then
  * @property {'machines' | 'research' | 'requisitions'} card
- * @property {import('./counts.js').Needs} [needs]  what has to be reached for it to be offered, for one humans sell
+ * @property {import('./counts.js').Needs} [needs]  what has to be reached for it to be offered; one that
+ *   only the AI builds can do without
  * @property {MachineOutput} [output]  a machine at a job can be switched off, and sold or dismantled
  * @property {MachineMode[]} [modes]  the ways a machine at a job can work, where it has more than
  *   simply running; until one is chosen, it works in the first available
@@ -182,6 +184,10 @@ export const machines = [
       <path d="M8 10.5 H16.5" stroke="#9AA1AB" stroke-width="1"/><rect x="6" y="18.5" width="12" height="2.5" rx=".8" fill="#4A4D55"/>
       <path d="M19.5 6.5 L21 5 M20.5 8.5 H22.3 M17.8 5 L18.2 3" stroke="#FF9F1C" stroke-width="1.3"/>`,
     text: { en: 'Draws wire and beats gold leaf, the scarcest first.', de: 'Zieht Draht und schlägt Blattgold, das Knappste zuerst.' },
+    textOnLand: {
+      en: 'Draws wire. It beats gold leaf as well, but only as much as the electronics factory needs.',
+      de: 'Zieht Draht. Blattgold schlägt sie auch, aber nur so viel, wie die Elektronikfabrik braucht.',
+    },
     cost: { money: 300, growth: 1.2 },
     madeOf: { [STEEL]: 10 },
     takes: 0.25,
@@ -206,7 +212,10 @@ export const machines = [
     name: { en: 'Concrete works', de: 'Betonwerk' },
     icon: `<path d="M9 3.5 L19 6.5 L16.5 15.5 L6.5 12.5 Z" fill="#D9A441"/><path d="M12.6 4.6 L10.2 13.6 M15.8 5.5 L13.4 14.5" stroke-width="1"/>
       <path d="M6.6 8 L3.4 7 M11.5 14 V18.5 M8 18.5 H15"/><path d="M2.5 21.3 H21.5" stroke="#B3B1AA" stroke-width="2.6"/>`,
-    text: { en: 'Burns limestone and mixes it with sand into concrete.', de: 'Brennt Kalk und mischt ihn mit Sand zu Beton.' },
+    text: {
+      en: 'Burns limestone and mixes it with sand into concrete. While there is any glass left, it grinds that and takes it in place of the sand.',
+      de: 'Brennt Kalk und mischt ihn mit Sand zu Beton. Solange noch Glas da ist, mahlt es das und nimmt es statt Sand.',
+    },
     madeOf: { [STEEL]: 30 },
     takes: 1,
     card: 'machines',
@@ -223,6 +232,32 @@ export const machines = [
     takes: 1,
     card: 'machines',
     output: { stat: 'refiningRate', job: 'refine' },
+  },
+  {
+    id: 'silicon-works',
+    name: { en: 'Silicon works', de: 'Siliziumwerk' },
+    icon: `<path d="M8 3 V11 M12 2 V11 M16 3 V11" stroke-width="3.6"/><path d="M8 3 V11 M12 2 V11 M16 3 V11" stroke="#6B717B" stroke-width="1.6"/>
+      <path d="M3 9.5 H21 L19 21 H5 Z" fill="#7C86B8"/><path d="M4.2 12.4 H19.8" stroke="#FF9F1C" stroke-width="2.2"/>
+      <path d="M12.8 14 L9.8 17.6 H12 L11.2 20.4 L14.4 16.6 H12.2 Z" fill="#FFC93C" stroke-width="1"/>`,
+    text: { en: 'Melts sand with coal into silicon. Takes a lot of power.', de: 'Schmilzt Sand mit Kohle zu Silizium. Braucht viel Strom.' },
+    madeOf: { [STEEL]: 30 },
+    takes: 2,
+    card: 'machines',
+    needs: { count: 'basic-works' },
+    output: { stat: 'siliconRate', job: 'make', family: 'silicon' },
+  },
+  {
+    id: 'electronics-factory',
+    name: { en: 'Electronics factory', de: 'Elektronikfabrik' },
+    icon: `<path d="M2.5 21 V11 L7 7.5 V11 L11.5 7.5 V11 L16 7.5 V11 H21.5 V21 Z" fill="#EDE8DE"/><path d="M17.5 11 V4 H20 V11" fill="#8FA6BC"/>
+      <rect x="8" y="13.2" width="8" height="5.6" rx=".8" fill="#3F9E6B"/><rect x="10.4" y="14.8" width="3.2" height="2.4" fill="#33363F" stroke-width=".9"/>
+      <path d="M6 15 H8 M6 17 H8 M16 15 H18 M16 17 H18" stroke="#D9A441" stroke-width="1.1"/>`,
+    text: { en: 'Makes electronics from silicon, copper and gold leaf. Takes a lot of power.', de: 'Macht Elektronik aus Silizium, Kupfer und Blattgold. Braucht viel Strom.' },
+    madeOf: { [STEEL]: 60, [CONCRETE]: 20 },
+    takes: 2,
+    card: 'machines',
+    needs: { count: 'basic-works' },
+    output: { stat: 'electronicsRate', job: 'make', family: ELECTRONICS },
   },
   {
     id: 'marketing',

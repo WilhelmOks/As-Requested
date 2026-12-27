@@ -2,7 +2,7 @@
 // on what the factory did meanwhile, written once that time has been run.
 
 import { tuning } from '../data/tuning.js';
-import { CONCRETE, STEEL } from '../data/materials.js';
+import { CONCRETE, ELECTRONICS, STEEL } from '../data/materials.js';
 import { materialById, onHand } from './derived.js';
 import { isIndependent } from './land.js';
 import { addLog } from './log.js';
@@ -24,13 +24,13 @@ export function timeOwed(owed, passed, runsOffline) {
 
 /**
  * What the game stood at as the player went away.
- * @typedef {{ time: number, made: number, sold: number, earned: number, steel: number, concrete: number }} AwayStart
+ * @typedef {{ time: number, made: number, sold: number, earned: number, steel: number, concrete: number, electronics: number }} AwayStart
  */
 
 /** @param {import('./state.js').GameState} state @returns {AwayStart} */
 export function wentAway(state) {
-  const [steel, concrete] = [STEEL, CONCRETE].map(id => onHand(state, materialById(id)));
-  return { time: state.time, made: state.ducksMade, sold: state.ducksSold, earned: state.totalEarned, steel, concrete };
+  const [steel, concrete, electronics] = [STEEL, CONCRETE, ELECTRONICS].map(id => onHand(state, materialById(id)));
+  return { time: state.time, made: state.ducksMade, sold: state.ducksSold, earned: state.totalEarned, steel, concrete, electronics };
 }
 
 /**
@@ -45,7 +45,9 @@ export function logTimeAway(state, start, stoodStill) {
   if (seconds < tuning.awaySeconds) return;
   if (isIndependent(state)) {
     const now = wentAway(state);
-    const made = { steel: now.steel - start.steel, concrete: now.concrete - start.concrete, ducks: now.made - start.made };
+    const made = {
+      steel: now.steel - start.steel, concrete: now.concrete - start.concrete, electronics: now.electronics - start.electronics, ducks: now.made - start.made,
+    };
     if (Object.values(made).some(n => n >= 1)) addLog(state, stoodStill ? 'away-land-stopped' : 'away-land', { seconds, ...made });
     return;
   }

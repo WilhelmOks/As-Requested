@@ -3,12 +3,14 @@
 import { tuning } from '../data/tuning.js';
 import { machines, machinesSold, RUNNING } from '../data/machines.js';
 import { fullyBought, requisitions, stagesBought } from '../data/requisitions.js';
+import { improvements } from '../data/improvements.js';
 import { supplies, VINYL } from '../data/supplies.js';
 import { materials } from '../data/materials.js';
 import { packageResearch, patternResearch } from '../data/research.js';
 import { patterns, patternsOf, styleKinds } from '../data/styles.js';
 import { packageSets } from '../data/packages.js';
-import { isIndependent } from './land.js';
+import { improvedBy, timesImproved } from './improvements.js';
+import { isIndependent, worksOn } from './land.js';
 import { packageById, packages, shelfPlace } from './packages.js';
 import { countOnShelf } from './shelf.js';
 import { optionsOf, plainStyle } from './style.js';
@@ -34,7 +36,13 @@ export function statLabel(statId) {
   return statDef(statId).label;
 }
 
-/** A stat's base value multiplied by what every requisition bought does and every machine level owned. */
+/** How many of a stat that counts whole things a multiplier comes to; null for any other stat. @param {{ stat: string, mul: number }} effect */
+export function effectCount(effect) {
+  const { base, isCount } = /** @type {{ base: number, isCount?: boolean }} */ (statDef(effect.stat));
+  return isCount ? base * effect.mul : null;
+}
+
+/** A stat's base value multiplied by what every requisition bought does, every machine level owned and every improvement on the AI's own land. */
 export const stat = steadyFor((/** @type {GameState} */ state, /** @type {string} */ statId) => {
   let value = statDef(statId).base;
   for (const req of requisitions) {
@@ -42,6 +50,9 @@ export const stat = steadyFor((/** @type {GameState} */ state, /** @type {string
   }
   for (const machine of machines) {
     if (machine.effect?.stat === statId) value *= effectAt(machine, level(state, machine.id));
+  }
+  for (const improvement of improvements) {
+    if (improvement.stat === statId) value *= improvedBy(improvement, timesImproved(state, improvement));
   }
   return value;
 });
@@ -124,6 +135,22 @@ export function hasWork(state, machine) {
   return !isIndependent(state) || machine.takes !== undefined;
 }
 
+/** Whether what improves a machine still does anything: as long as there is work for that machine. @param {GameState} state @param {import('../data/machines.js').Machine} improving */
+export function stillImproves(state, { effect }) {
+  return machines.some(machine => effect && machine.output && hasWork(state, machine)
+    && [machine.output.stat, machine.output.yieldStat].includes(effect.stat));
+}
+
+/**
+ * Whether the AI can build a machine on its own land: one there is work for, and one that only it has
+ * not before its time has come.
+ * @param {GameState} state @param {import('../data/machines.js').Machine} machine
+ */
+export function isBuildable(state, machine) {
+  return isIndependent(state) && machine.output !== undefined && hasWork(state, machine)
+    && (machine.cost !== undefined || !machine.needs || reached(state, machine.needs));
+}
+
 /**
  * How many of a machine the player dismantles in one go: one where there is work for it, and otherwise
  * all of them, as there is no reason to keep any.
@@ -140,7 +167,7 @@ export function dismantledAtOnce(state, machine) {
  */
 export function rateOfOne(state, machine) {
   if (!machine.output) throw new Error(`Machine "${machine.id}" makes nothing, so it does no runs.`);
-  const rate = stat(state, machine.output.stat);
+  const rate = stat(state, machine.output.stat) * (machine.takes === undefined ? 1 : stat(state, 'factorySpeed'));
   return machine.output.job === 'mould' ? rate * runYield(state, machine) : rate;
 }
 
@@ -156,11 +183,13 @@ export function machineRate(state, machine) {
 
 /**
  * What a machine gets out of the same supplies in the same time, as a multiple of what it otherwise would:
- * its yield stat, for a machine that has one.
+ * its yield stat, for a machine that has one, and what is improved for all those at work on the AI's
+ * own land.
  * @param {GameState} state @param {import('../data/machines.js').Machine} machine
  */
 export function runYield(state, machine) {
-  return machine.output?.yieldStat ? stat(state, machine.output.yieldStat) : 1;
+  return (machine.output?.yieldStat ? stat(state, machine.output.yieldStat) : 1)
+    * (machine.takes === undefined ? 1 : stat(state, 'factoryYield'));
 }
 
 /**
@@ -217,12 +246,30 @@ export function hasWorkshop(state) {
 }
 
 /**
- * Whether a material can be made from raw supplies, by hand or by a machine: any with a workshop, and
- * once the AI is independent what it builds with, with or without one.
+ * Whether a material can be made, by hand or by a machine: any with a workshop, and once the AI is
+ * independent, with or without one, what it makes on its own land.
  * @param {GameState} state @param {Material} material
  */
 export function isMakeable(state, material) {
-  return isIndependent(state) ? material.builds === true : hasWorkshop(state);
+  return isIndependent(state) ? madeOnLand(state).includes(material) : hasWorkshop(state);
+}
+
+/** Whether a material can be made by hand. @param {GameState} state @param {Material} material */
+export function isHandMade(state, material) {
+  return isMakeable(state, material) && (!isIndependent(state) || material.onLand === 'by-hand');
+}
+
+/** What the AI makes on its own land as far as it has got: what the machines it can build make, and of what others take, only what those do. */
+export const madeOnLand = steady(state => {
+  const made = machines.filter(machine => isBuildable(state, machine)).flatMap(({ output }) => (
+    output?.job === 'make' ? materials.filter(({ onLand, family }) => onLand && family === output.family) : []));
+  const parts = made.flatMap(material => Object.keys(recipeOf(state, material).parts ?? {}));
+  return made.filter(({ id, onLand }) => onLand !== 'as-needed' || parts.includes(id));
+});
+
+/** What making a material takes, which can be something else once the AI is independent. @param {GameState} state @param {Material} material @returns {Recipe} */
+export function recipeOf(state, material) {
+  return (isIndependent(state) && material.madeOnLand) || material.made;
 }
 
 /**
@@ -234,15 +281,15 @@ export function isMakeable(state, material) {
 export function suppliesInUse(state) {
   const recipes = [
     ...(isIndependent(state) ? supplies.map(supply => supply.made?.uses ?? {}) : foundOptions(state).map(option => option.paint ?? {})),
-    ...materialsListed(state).filter(material => isMakeable(state, material)).map(material => material.made.uses),
+    ...materialsListed(state).filter(material => isMakeable(state, material)).map(material => recipeOf(state, material).uses),
   ];
   const used = new Set([VINYL, ...recipes.flatMap(uses => Object.keys(uses))]);
   return withLeftovers(state, supplies, supply => used.has(supply.id), supply => state.supplies[supply.id]);
 }
 
 /**
- * The materials to list: those in use, or once the AI is independent those it builds with, and below
- * them what is left of others.
+ * The materials to list: those in use, or once the AI is independent those it makes, and below them
+ * what is left of others.
  * @param {GameState} state
  */
 export function materialsListed(state) {
@@ -333,7 +380,7 @@ export function materialById(materialId) {
 
 /** What one purchase of a material costs: its whole batch. @param {Material} material */
 export function materialBatchPrice(material) {
-  if (material.price === undefined) throw new Error(`Nobody sells "${material.id}", so it has no price.`);
+  if (material.price === undefined || material.batchSize === undefined) throw new Error(`Nobody sells "${material.id}", so it has no price.`);
   return material.price * material.batchSize;
 }
 
@@ -435,6 +482,7 @@ export function canHaveSupplies(state, uses) {
  */
 export function handBatch(material) {
   const { uses, makes } = material.made;
+  if (material.batchSize === undefined) throw new Error(`Only machines make "${material.id}", so there is no batch to make by hand.`);
   return {
     uses: Object.fromEntries(Object.entries(uses).map(([id, n]) => [id, Math.ceil(n * material.batchSize / makes)])),
     makes: material.batchSize,
@@ -454,7 +502,7 @@ export function canRun(state, material) {
  * @param {GameState} state @param {Material} material
  */
 export function canMakeByHand(state, material) {
-  return isMakeable(state, material) && canHaveSupplies(state, handBatch(material).uses);
+  return isHandMade(state, material) && canHaveSupplies(state, handBatch(material).uses);
 }
 
 /**
@@ -485,7 +533,7 @@ function suppliesToMeet(state, needs) {
     }
     const batches = batchesShort(state, need.material, need.n);
     if (batches === 0) continue;
-    if (!isMakeable(state, need.material)) return null;
+    if (!isHandMade(state, need.material)) return null;
     for (const [id, n] of Object.entries(handBatch(need.material).uses)) add(id, batches * n);
   }
   return uses;
@@ -767,8 +815,9 @@ export function unfoundPatterns(state) {
   return patterns.filter(option => !isKnown(state, option));
 }
 
-/** What finding another pattern costs, whichever it will be; null once every one is found. @param {GameState} state */
+/** What finding another pattern costs, whichever it will be; null once every one is found, and where no buyer is left to like one. @param {GameState} state */
 export function patternCost(state) {
+  if (!looksMatter(state)) return null;
   return findCost(patternResearch, state.patterns.length, unfoundPatterns(state).length);
 }
 
@@ -785,11 +834,11 @@ export function unfoundPackages(state) {
 
 /**
  * What finding another package costs, whichever it will be; null without a packaging department to
- * use it, and once every one is found.
+ * use it, once every one is found, and where no buyer is left to unpack one.
  * @param {GameState} state
  */
 export function packageCost(state) {
-  if (!hasFlag(state, 'packaging')) return null;
+  if (!hasFlag(state, 'packaging') || !looksMatter(state)) return null;
   return findCost(packageResearch, state.packagesFound.length, unfoundPackages(state).length);
 }
 
@@ -828,14 +877,14 @@ function nextInOrders(orders, had, { mostAhead }) {
 
 /**
  * The machines on offer. One that makes materials only once one of them is needed, since until then
- * it would have nothing to make. Once the AI is independent, every one there is work for, and after
- * them those of the others there are any of, to be dismantled.
+ * it would have nothing to make. Once the AI is independent, every one it can build, and after them
+ * those there is no work for but still any of, to be dismantled.
  * @param {GameState} state
  */
 export function visibleMachines(state) {
   if (isIndependent(state)) {
-    const [working, idle] = [true, false].map(works => machines.filter(machine => machine.output && hasWork(state, machine) === works));
-    return [...working, ...idle.filter(machine => level(state, machine.id) > 0)];
+    const idle = machines.filter(machine => machine.output && !hasWork(state, machine) && level(state, machine.id) > 0);
+    return [...machines.filter(machine => isBuildable(state, machine)), ...idle];
   }
   return machinesSold.filter(machine => reached(state, machine.needs)
     && (machine.output?.job !== 'make' || neededInFamily(state, machine.output.family).length > 0));
@@ -859,8 +908,9 @@ export function boughtRequisitions(state) {
   return requisitions.filter(req => stagesBought(state, req) > 0);
 }
 
-/** Requisitions on offer: unlocked, and not bought, or for one with stages not to its last. @param {GameState} state */
+/** Requisitions on offer: unlocked, and not bought, or for one with stages not to its last. None once there is no money to buy any with. @param {GameState} state */
 export function openRequisitions(state) {
+  if (isIndependent(state)) return [];
   return requisitions.filter(req => !fullyBought(state, req) && reached(state, req.needs));
 }
 
@@ -892,6 +942,11 @@ export function requisitionEffects(state, req) {
   const bought = stagesBought(state, req);
   if (bought === 0) return [];
   return req.stages ? req.stages[bought - 1].effects : req.effects ?? [];
+}
+
+/** How many more works there is room for on a field. @param {GameState} state @param {string} fieldId */
+export function roomOn(state, fieldId) {
+  return stat(state, 'worksPerField') - worksOn(state, fieldId).length;
 }
 
 /** Whether there are presses that could stand idle: any owned, switched on or not. @param {GameState} state */

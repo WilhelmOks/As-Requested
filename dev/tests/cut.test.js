@@ -14,7 +14,7 @@ import { createState } from '../js/game/state.js';
 import { counts } from '../js/data/counts.js';
 import { fieldById, fields, HOME, lineId } from '../js/data/fields.js';
 import { machines, machinesSold } from '../js/data/machines.js';
-import { CONCRETE, materials, STEEL } from '../js/data/materials.js';
+import { CONCRETE, ELECTRONICS, materials, STEEL } from '../js/data/materials.js';
 import { messages } from '../js/data/messages.js';
 import { LAND, requisitionById } from '../js/data/requisitions.js';
 import { OIL, SCRAP, supplies, VINYL } from '../js/data/supplies.js';
@@ -161,18 +161,29 @@ test('machines without any work left go all at once, and the others one by one',
   assert.match(text.en({}), /^The first machine /);
 });
 
-test('what is listed after the cut is what the AI builds with and what that is made from, and then what is left over', () => {
+test('what is listed after the cut is what the AI can make by now and what that is made from, and then what is left over', () => {
   const state = independent();
   state.supplies = Object.fromEntries(supplies.map(supply => [supply.id, 0]));
   state.materials = {};
-  const building = materials.filter(material => material.builds);
+  const building = materials.filter(material => material.onLand === 'by-hand');
   assert.deepEqual(materialsListed(state), building);
   const takes = new Set([VINYL, ...[supplyById(VINYL), ...building].flatMap(({ made }) => Object.keys(made.uses))]);
   assert.deepEqual(new Set(suppliesInUse(state).map(supply => supply.id)), takes);
 
-  const other = materials.find(material => !material.builds && !material.fuel);
+  const other = materials.find(material => !material.onLand && !material.fuel);
   state.materials[other.id] = 3;
   assert.deepEqual(materialsListed(state), [...building, other]);
+
+  // The machines that make what all else is built from are what the rest waits for.
+  for (const id of ['steelworks', 'concrete-works']) {
+    assert.ok(!materialsListed(state).some(({ id }) => id === ELECTRONICS));
+    state.materials[STEEL] = state.materials[CONCRETE] = 1000;
+    assert.ok(buildMachine(state, id));
+  }
+  const all = materials.filter(material => material.onLand);
+  assert.deepEqual(materialsListed(state), [...all, other]);
+  const own = new Set(all.flatMap(({ made, madeOnLand }) => Object.keys((madeOnLand ?? made).uses)));
+  assert.deepEqual(new Set(suppliesInUse(state).map(supply => supply.id)), new Set([VINYL, ...Object.keys(supplyById(VINYL).made.uses), ...own]));
 
   // What is only there to be burnt has a card to itself, for as long as there is any.
   assert.equal(hasCome(state, 'fuel'), false);
@@ -252,6 +263,11 @@ test('a player who only does what the plan says comes from the offer of the land
         if (found) buildAt(found, pump);
         else take(toOil());
       },
+      electronics: () => {
+        const missing = ['silicon-works', 'metalworks', 'electronics-factory'].find(id => level(state, id) === 0);
+        if (missing) build(missing);
+        else for (const id of fields.keys()) mineByHand(state, id);
+      },
       refinery: () => build('refinery'),
       presses: () => build('press'),
       // All there is to do for these fields is to wait, for longer than a test should take.
@@ -272,7 +288,7 @@ test('a player who only does what the plan says comes from the offer of the land
     }
     assert.ok(ends, `stuck at "${steps.at(-1)}"`);
     assert.deepEqual(steps, [
-      'land', ...(leaves ? ['dismantle'] : []), 'concrete', 'mine', 'plant', 'connect', 'cycle', 'expand',
+      'land', ...(leaves ? ['dismantle'] : []), 'concrete', 'mine', 'plant', 'connect', 'cycle', 'electronics', 'expand',
       'oil', 'connect', 'refinery', ...(leaves ? [] : ['presses']), 'all-oil',
     ]);
     const { ducksMade } = state;
@@ -284,7 +300,7 @@ test('a player who only does what the plan says comes from the offer of the land
 });
 
 test('whatever the AI builds with is made by hand from what it mines, without any money, however much has been mined', () => {
-  for (const material of materials.filter(({ builds }) => builds)) {
+  for (const material of materials.filter(({ onLand }) => onLand === 'by-hand')) {
     const state = independent();
     state.funds = 0;
     state.fieldsTaken = fieldById(HOME).neighbours;
