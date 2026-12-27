@@ -141,6 +141,7 @@ export const text = {
     en: 'A test duck on high waves. Press and hold to make it heavy.',
     de: 'Eine Testente auf hohen Wellen. Drücken und halten macht sie schwer.',
   },
+  wavesAsk: { en: 'How is it played?', de: 'Wie wird gespielt?' },
   wavesHold: { en: 'Press and hold: the duck becomes heavy.', de: 'Drücken und halten: Die Ente wird schwer.' },
   wavesFly: {
     en: 'Hold on the way down and let go before the next crest, and it takes off.',

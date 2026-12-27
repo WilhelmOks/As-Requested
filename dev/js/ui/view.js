@@ -114,7 +114,7 @@ const PADLOCK = `<path d="M7.5 10.5 V7.5 A4.5 4.5 0 0 1 16.5 7.5 V10.5" stroke-w
   <circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/><path d="M12 15.5 V18.2" stroke-width="1.8"/>`;
 
 /** The buttons that open an explanation in a bubble, which a tap anywhere else closes. */
-const hintActions = ['reorder-hint', 'status-hint'];
+const hintActions = ['reorder-hint', 'status-hint', 'waves-hint'];
 
 /**
  * Builds the page for the state, in the current language. Choosing another language closes this
@@ -313,7 +313,12 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   const waves = playWaves(state, {
     box: byId('waves'), duck: byId('waves-duck'), price: byId('waves-price'), meter: byId('waves-meter'),
     back: /** @type {HTMLCanvasElement} */ (byId('waves-back')), front: /** @type {HTMLCanvasElement} */ (byId('waves-front')),
-    rest: byId('waves-rest'), unseen: byId('waves-unseen'),
+    unseen: byId('waves-unseen'),
+  }, () => {
+    // A press held for long never comes to the click that closes an open explanation.
+    if (hintFor === null) return;
+    hintFor = null;
+    update(null);
   }, listening.signal);
   // Reporting the error in the error line opens the form as a bug, the error written in already.
   window.addEventListener(REPORT_ERROR, event => {
@@ -383,7 +388,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
         if (shipDuck(state, free)) benchEntrance = 'is-arriving';
         break;
       case 'reorder-hint':
-      case 'status-hint': {
+      case 'status-hint':
+      case 'waves-hint': {
         const key = `${action}:${id}`;
         hintFor = hintFor === key ? null : key;
         break;
@@ -690,6 +696,9 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     updateResearch();
     updateRequisitions();
     waves.update();
+    const wavesExplained = hintFor === 'waves-hint:waves';
+    byId('waves-help').hidden = !wavesExplained;
+    byId('waves-ask').setAttribute('aria-expanded', String(wavesExplained));
     updateLocks();
     for (const view of Object.values(doneViews)) view.button.hidden = view.entries().length === 0;
     updateLog();

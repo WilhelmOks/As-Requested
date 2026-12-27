@@ -182,8 +182,8 @@ export const requisitions = [
     icon: `${duckShape(11.6, 10.2, 1.35)}<path d="M1.5 16.5 Q4.5 11.6 8.5 13.4 Q12.5 15.2 16 13.4 Q19.5 11.6 22.5 14 V20 Q22.5 21.5 21 21.5 H3 Q1.5 21.5 1.5 20 Z" fill="#5DB8FF"/>
       <path d="M4 18.2 Q6 16.4 8 18.2 T12 18.2 T16 18.2 T20 18.2" stroke="#FFFFFF" stroke-width="1.4"/>`,
     text: {
-      en: 'A test duck with ballast rides waves, broadcast live. Good landings drive up the price of every duck.',
-      de: 'Eine Testente mit Ballast reitet live übertragene Wellen. Gute Landungen treiben den Preis aller Enten.',
+      en: 'Live from the high seas: you steer a test duck through the waves. Each good landing drives up the price of every duck.',
+      de: 'Live von hoher See: Du steuerst eine Testente durch die Wellen. Jede gute Landung treibt den Preis aller Enten.',
     },
     cost: 150,
     card: 'research',

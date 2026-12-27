@@ -1047,6 +1047,9 @@ button, label, input { touch-action: manipulation; }
 /* ---------- Wave test ---------- */
 
 .waves {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
   background: #1787B4;
   cursor: pointer;
   /* A finger that holds the duck down neither moves the page nor marks or opens anything. */
@@ -1079,8 +1082,24 @@ button, label, input { touch-action: manipulation; }
 .waves-meter { display: block; height: 5px; margin: 3px 0 2px; border-radius: 3px; background: rgba(255, 255, 255, .22); overflow: hidden; }
 #waves-meter { display: block; height: 100%; background: var(--duck); transform-origin: left; }
 
-/* How it is played, or that it cannot be, across the lower part of the picture. */
-.waves-note {
+/* Says how it is played. Unlike other explanations it is no tooltip anywhere, so a mouse needs its
+   button too; and it is for a finger in the middle of playing, so it is larger than those. */
+.waves-ask {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  font-size: 18px;
+  touch-action: manipulation;
+}
+.waves-help { top: 52px; right: 10px; left: auto; max-width: min(340px, 100% - 20px); padding: 9px 12px; font-size: 14px; }
+.waves-help p { margin: 0; }
+.waves-help p + p { margin-top: 6px; }
+
+/* That it cannot be played, across the lower part of the picture. */
+.waves-unseen {
   right: 0;
   bottom: 0;
   left: 0;
@@ -1091,9 +1110,7 @@ button, label, input { touch-action: manipulation; }
   font-size: 14px;
   text-align: center;
 }
-.waves-note[hidden] { display: none; }
-.waves-note p { margin: 2px 0 0; }
-.waves-note .waves-hold { margin: 0; font-size: 16px; font-weight: 700; }
+.waves-unseen[hidden] { display: none; }
 
 /* ---------- System log ---------- */
 
