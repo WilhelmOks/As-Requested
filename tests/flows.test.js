@@ -72,7 +72,7 @@ test('what costs nothing books nothing, and a take leaves nothing behind', () =>
 test('every account has a place on a card of the page', () => {
   /** @type {import('../js/ui/flows.js').Account[]} */
   const accounts = [
-    { kind: 'sale', id: 'plain' }, { kind: 'sale', id: 'styled' },
+    { kind: 'sale', id: 'plain' }, { kind: 'sale', id: 'styled' }, { kind: 'sale', id: 'waves' },
     ...supplies.map(s => ({ kind: /** @type {const} */ ('supply'), id: s.id })),
     ...materials.map(m => ({ kind: /** @type {const} */ ('material'), id: m.id })),
     ...machines.map(m => ({ kind: /** @type {const} */ ('machine'), id: m.id })),
@@ -99,6 +99,14 @@ test('a side on one card lists its accounts right under it, and sums them, incom
     ['side', 0, 4], ['account', 1, 1], ['account', 1, 3],
     ['side', 0, -3], ['account', 1, -2], ['account', 1, -1],
   ]);
+});
+
+test('income is broken down into plain ducks, styled ones and the wave test, whichever earned first', () => {
+  const named = ['plain', 'styled', 'waves'].map(id => accountPlace({ kind: 'sale', id }).name);
+  for (const ids of [['waves', 'styled', 'plain'], ['styled', 'waves', 'plain'], ['waves', 'plain', 'styled']]) {
+    const earned = ids.map((id, i) => ({ account: { kind: /** @type {const} */ ('sale'), id }, rate: 1 + i }));
+    assert.deepEqual(flowRows(earned).filter(row => row.level === 'account').map(row => row.label), named, ids.join());
+  }
 });
 
 test('raw supplies are broken down in the order their card lists them, whichever was bought first', () => {
