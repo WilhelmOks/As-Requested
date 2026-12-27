@@ -17,7 +17,7 @@ import {
   chooseMachineMode, choosePackage, dismantleMachines, mineByHand, razeWork, setPrice, stepPrice, switchReorder, takeField,
 } from '../game/actions.js';
 import {
-  batchPrice, benchLacks, benchPackage, boughtRequisitions, canMakeByHand, demand, duckNeeds, duckPrice, effectAt, hasChoice, hasFlag, hasWork, isKnown, isMakeable, isRunning, level, looksMatter,
+  batchPrice, benchLacks, benchPackage, boughtRequisitions, canMakeByHand, dearestDuck, demand, duckNeeds, duckPrice, duckWorth, effectAt, hasChoice, hasFlag, hasWork, isKnown, isMakeable, isRunning, level, looksMatter,
   machineMode, openModes, packageCost, packagesHad, patternCost,
   machineCost, materialBatchPrice, materialById, materialsListed, needed, needOnHand, onHand, openRequisitions, optionNeeds, optionWorth, packageWorth,
   handBatch, hasPresses, nextStage, pressesIdle, rateOfOne, reorders, requisitionCost, requisitionEffects, resaleValue, shipBlocker, shopOpen, shopStock, stageAt, stat,
@@ -27,7 +27,7 @@ import { circuit } from '../game/circuit.js';
 import { isIndependent } from '../game/land.js';
 import { packageById, packages } from '../game/packages.js';
 import { kindsOnShow } from '../game/shelf.js';
-import { kindById, optionById, optionsOf, plainStyle } from '../game/style.js';
+import { isPlain, kindById, optionById, optionsOf, plainStyle } from '../game/style.js';
 import { hasCome } from '../game/cards.js';
 import { nextLocks } from '../game/locks.js';
 import { nextStep } from '../game/plan.js';
@@ -175,7 +175,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     priceDown: /** @type {HTMLButtonElement} */ (byId('price-down')),
     priceUp: /** @type {HTMLButtonElement} */ (byId('price-up')),
     priceSlider: /** @type {HTMLInputElement} */ (byId('price-slider')),
-    plainPrice: byId('plain-price'),
+    duckCosts: byId('duck-costs'),
     sold: byId('sold'),
     shelf: byId('shelf'),
     shelfMore: byId('shelf-more'),
@@ -981,7 +981,11 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     setAttr(el.priceSlider, 'aria-valuetext', asked);
     setDisabled(el.priceDown, steppedPrice(state, -1) === null);
     setDisabled(el.priceUp, steppedPrice(state, 1) === null);
-    setText(el.plainPrice, tr(text.plainDuckCosts, { price: duckPrice(state, plainStyle()), fair: stat(state, 'fairPrice') }));
+    // Once ducks are dressed or packed a plain one hardly sells any more, and its price says little about what the shop takes in.
+    const { style, packedIn } = dearestDuck(state);
+    setText(el.duckCosts, tr(isPlain(style) && !packedIn ? text.plainDuckCosts : text.dearestDuckCosts, {
+      price: duckPrice(state, style, packedIn), fair: duckWorth(state, style, packedIn),
+    }));
     setText(el.sold, count(state.ducksSold));
     updateShelf();
   }
