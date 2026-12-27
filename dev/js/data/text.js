@@ -1,7 +1,7 @@
 // Text on the page itself, in every language. Text that belongs to one thing in a catalog
 // (a hat's name, a machine's description, a log line) lives on that thing instead.
 
-import { count, decimal, hundredths, money, priceTag, roughMoney, signedDecimal, wholeMoney } from '../format.js';
+import { count, decimal, hoursAndMinutes, hundredths, money, priceTag, roughMoney, signedDecimal, wholeMoney } from '../format.js';
 import { tuning } from './tuning.js';
 
 /** @typedef {import('../lang.js').Localized} Localized */
@@ -267,8 +267,8 @@ export const text = {
     de: (/** @type {{ names: string }} */ { names }) => `Rote Leitungen sind voll. Zu wenig Strom: ${names}.`,
   },
   powerFuel: {
-    en: (/** @type {{ names: string }} */ { names }) => `The power plants are short of coal. Too little power: ${names}.`,
-    de: (/** @type {{ names: string }} */ { names }) => `Den Kraftwerken fehlt Kohle. Zu wenig Strom: ${names}.`,
+    en: (/** @type {{ names: string }} */ { names }) => `There is too little coal to burn. Too little power: ${names}.`,
+    de: (/** @type {{ names: string }} */ { names }) => `Zum Verbrennen fehlt Kohle. Zu wenig Strom: ${names}.`,
   },
   powerShort: {
     en: (/** @type {{ names: string }} */ { names }) => `More power plants are needed. Too little power: ${names}.`,
@@ -279,6 +279,16 @@ export const text = {
   suppliesTitle: { en: 'Supplies', de: 'Rohstoffe' },
   machinesTitle: { en: 'Machines', de: 'Maschinen' },
   materialsTitle: { en: 'Materials', de: 'Materialien' },
+  fuelTitle: { en: 'Combustibles', de: 'Brennmaterial' },
+  fuelText: {
+    en: 'No longer needed for ducks. The emergency generator in Utah and every combustion plant burn this first, and coal after it.',
+    de: 'Für Enten nicht mehr nötig. Der Notstromgenerator in Utah und alle Verbrennungskraftwerke verbrennen das hier zuerst, danach Kohle.',
+  },
+  fuelLasts: {
+    en: (/** @type {{ seconds: number }} */ { seconds }) => `Enough for about ${hoursAndMinutes(seconds, 'h', 'min')}`,
+    de: (/** @type {{ seconds: number }} */ { seconds }) => `Reicht noch etwa ${hoursAndMinutes(seconds, 'Std.', 'Min.')}`,
+  },
+  fuelUnused: { en: 'None of it is being burnt at the moment.', de: 'Im Moment wird nichts davon verbrannt.' },
   lockProgress: {
     en: (/** @type {{ have: string, goal: string }} */ { have, goal }) => `${have} / ${goal}`,
     de: (/** @type {{ have: string, goal: string }} */ { have, goal }) => `${have} / ${goal}`,

@@ -130,6 +130,16 @@ export function change(mul) {
   return formats().signedPercent.format(mul - 1);
 }
 
+/**
+ * A span of time still to come, to the minute and never none: "1 h 45 min", "12 min".
+ * @param {number} seconds @param {string} h  what hours are written as @param {string} min  likewise minutes
+ */
+export function hoursAndMinutes(seconds, h, min) {
+  const total = Math.max(1, Math.round(seconds / 60));
+  const hours = Math.floor(total / 60);
+  return hours > 0 ? `${count(hours)} ${h} ${total % 60} ${min}` : `${total} ${min}`;
+}
+
 /** Elapsed game time as m:ss or h:mm:ss. @param {number} seconds */
 export function clock(seconds) {
   const total = Math.floor(seconds);

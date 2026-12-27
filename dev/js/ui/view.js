@@ -17,7 +17,7 @@ import {
   chooseMachineMode, choosePackage, dismantleMachines, mineByHand, razeWork, setPrice, stepPrice, switchReorder, takeField,
 } from '../game/actions.js';
 import {
-  batchPrice, benchLacks, benchPackage, boughtRequisitions, canMakeByHand, dearestDuck, demand, duckNeeds, duckPrice, duckWorth, effectAt, hasChoice, hasFlag, hasWork, isKnown, isMakeable, isRunning, level, looksMatter,
+  batchPrice, benchLacks, benchPackage, boughtRequisitions, canMakeByHand, dearestDuck, demand, duckNeeds, duckPrice, duckWorth, effectAt, hasChoice, hasFlag, hasWork, isKnown, isMakeable, isRunning, leftToBurn, level, looksMatter,
   machineMode, openModes, packageCost, packagesHad, patternCost,
   machineCost, materialBatchPrice, materialById, materialsListed, needed, needOnHand, onHand, openRequisitions, optionNeeds, optionWorth, packageWorth,
   handBatch, hasPresses, nextStage, pressesIdle, rateOfOne, reorders, requisitionCost, requisitionEffects, resaleValue, shipBlocker, shopOpen, shopStock, stageAt,
@@ -191,6 +191,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     requisitionMachines: byId('requisition-machines'),
     researchReqs: byId('research-reqs'),
     materials: byId('materials'),
+    fuel: byId('fuel'),
+    fuelLasts: byId('fuel-lasts'),
     research: /** @type {HTMLButtonElement} */ (byId('research')),
     researchBox: byId('research-box'),
     researchLeft: byId('research-left'),
@@ -305,7 +307,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
 
   const shown = {
     bench: null, benchPackage: /** @type {string | null} */ (null), costs: /** @type {Record<string, string>} */ ({}), shelf: null, supplies: null, machines: /** @type {Record<string, string>} */ ({}),
-    materials: null, packaging: /** @type {Record<string, number>} */ ({}), packageCosts: /** @type {string | null} */ (null),
+    materials: null, fuel: null, packaging: /** @type {Record<string, number>} */ ({}), packageCosts: /** @type {string | null} */ (null),
     requisitions: /** @type {Record<string, string>} */ ({}), log: null, flows: null,
   };
   let benchEntrance = '';
@@ -759,6 +761,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     updateSupplies();
     updateMachines();
     updateMaterials();
+    updateFuel();
     updateResearch();
     updateRequisitions();
     waves.update();
@@ -1430,6 +1433,29 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       setText(make, tr(text.makeGo, { n: batch.makes }));
       setDisabled(make, !canMakeByHand(state, material));
     }
+  }
+
+  /** What there is no other use for than to burn it, the first of which is what is burnt at the moment. */
+  function updateFuel() {
+    const left = leftToBurn(state);
+    const key = left.map(({ thing }) => thing.id).join();
+    if (key !== shown.fuel) {
+      shown.fuel = key;
+      el.fuel.innerHTML = left.map(({ thing }) => `
+        <div class="row" data-fuel="${thing.id}">
+          <div class="row-main">
+            <div class="row-title">${iconSvg(thing.icon)}${tr(thing.name)} <span class="row-level" data-amount></span> <span class="row-rate" data-rate></span></div>
+          </div>
+        </div>`).join('');
+    }
+    const burnt = land?.burnt ?? 0;
+    left.forEach(({ thing, have }, i) => {
+      const row = el.fuel.querySelector(`[data-fuel="${thing.id}"]`);
+      if (!row) throw new Error(`Row for "${thing.id}" to burn was not built.`);
+      setText(/** @type {Element} */ (row.querySelector('[data-amount]')), count(have));
+      setText(/** @type {Element} */ (row.querySelector('[data-rate]')), i === 0 ? netRate(-burnt) : '');
+    });
+    setText(el.fuelLasts, burnt > 0 ? tr(text.fuelLasts, { seconds: left.reduce((sum, { have }) => sum + have, 0) / burnt }) : tr(text.fuelUnused));
   }
 
   function updateResearch() {

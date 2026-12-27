@@ -24,6 +24,8 @@ import { duckColour } from './icon-parts.js';
 export const VINYL = 'vinyl';
 /** What the AI makes vinyl from, and has to find first. */
 export const OIL = 'oil';
+/** What is burnt for power once there is nothing left over to burn (see works.js). */
+export const COAL = 'coal';
 /** What there is steel in already, for whoever has no more use for it as it is. */
 export const SCRAP = 'metal';
 
@@ -84,7 +86,7 @@ export const supplies = [
       <circle cx="15.5" cy="14.5" r="1.3" fill="#E3A184" stroke="none"/><circle cx="8" cy="14.5" r="1" fill="#E3A184" stroke="none"/>`,
   },
   {
-    id: 'coal', name: { en: 'Coal', de: 'Kohle' }, start: 0,
+    id: COAL, name: { en: 'Coal', de: 'Kohle' }, start: 0,
     icon: `<path d="M3.5 16.5 L5.5 10 L11 6.5 L17.5 7.5 L20.5 13 L18 18.5 L9 19.5 Z" fill="#3A3D46"/>
       <path d="M8 11.5 L11.5 9 L15 10.5 M13 15.5 L16.5 14" stroke="#9CA2B0" stroke-width="1.2"/>`,
   },

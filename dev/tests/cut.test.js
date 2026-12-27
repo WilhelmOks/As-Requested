@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { buildMachine, buildWork, buyRequisition, dismantleMachines, layCable, makeMaterial, mineByHand, shipDuck, takeField } from '../js/game/actions.js';
 import { hasCome, showCards } from '../js/game/cards.js';
 import { circuit } from '../js/game/circuit.js';
-import { canMakeByHand, isMakeable, level, materialById, materialsListed, onHand, openRequisitions, suppliesInUse, supplyById, unsoldDucks } from '../js/game/derived.js';
+import { canMakeByHand, isMakeable, leftToBurn, level, materialById, materialsListed, onHand, openRequisitions, suppliesInUse, supplyById, unsoldDucks } from '../js/game/derived.js';
 import { fieldCost, fieldsApart, fieldsInReach, ownFields } from '../js/game/land.js';
 import { nextLocks } from '../js/game/locks.js';
 import { nextStep } from '../js/game/plan.js';
@@ -156,9 +156,17 @@ test('what is listed after the cut is what the AI builds with and what that is m
   const takes = new Set([VINYL, ...[supplyById(VINYL), ...building].flatMap(({ made }) => Object.keys(made.uses))]);
   assert.deepEqual(new Set(suppliesInUse(state).map(supply => supply.id)), takes);
 
-  const other = materials.find(material => !material.builds);
+  const other = materials.find(material => !material.builds && !material.fuel);
   state.materials[other.id] = 3;
   assert.deepEqual(materialsListed(state), [...building, other]);
+
+  // What is only there to be burnt has a card to itself, for as long as there is any.
+  assert.equal(hasCome(state, 'fuel'), false);
+  const [raw, material] = [supplies, materials].map(catalog => catalog.find(({ fuel }) => fuel));
+  state.supplies[raw.id] = state.materials[material.id] = 3;
+  assert.ok(hasCome(state, 'fuel'));
+  assert.deepEqual(leftToBurn(state).map(({ thing }) => thing), [raw, material]);
+  assert.ok(!materialsListed(state).includes(material) && !suppliesInUse(state).includes(raw));
   assert.ok(!isMakeable(state, other), 'made of supplies that are gone for good');
 });
 
@@ -206,8 +214,7 @@ test('a player who only does what the plan says comes from the offer of the land
       concrete: () => gather({ [CONCRETE]: 1 }),
       mine: () => buildAt(HOME, 'mine-iron-ore'),
       plant: () => {
-        if (!state.works[HOME].includes('mine-coal')) buildAt(HOME, 'mine-coal');
-        else if (!state.fieldsTaken.includes(beside)) takeField(state, beside) || gather(fieldCost(beside));
+        if (!state.fieldsTaken.includes(beside)) takeField(state, beside) || gather(fieldCost(beside));
         else buildAt(beside, 'coal-plant');
       },
       // Copper lies on a field farther off; whoever has no wire left digs it up there.
@@ -221,7 +228,10 @@ test('a player who only does what the plan says comes from the offer of the land
           layCable(state, way[gap - 1], way[gap]) || gather(cable.cost);
         }
       },
-      cycle: () => ['steelworks', 'concrete-works'].filter(id => level(state, id) === 0).forEach(build),
+      cycle: () => {
+        if (!state.works[HOME].includes('mine-coal')) buildAt(HOME, 'mine-coal');
+        else ['steelworks', 'concrete-works'].filter(id => level(state, id) === 0).forEach(build);
+      },
       expand: () => take(fieldsInReach(state).sort((a, b) => fieldCost(a)[STEEL] - fieldCost(b)[STEEL])[0]),
       oil: () => {
         const found = ownFields(state).find(oily);

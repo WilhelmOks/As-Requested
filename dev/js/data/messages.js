@@ -15,7 +15,7 @@ import { OIL, VINYL } from './supplies.js';
 import { text } from './text.js';
 import { clock, count, fullCount, list, wholeMoney } from '../format.js';
 import { circuit } from '../game/circuit.js';
-import { isRunning, level, shopOpen, unfoundPatterns, unsoldDucks } from '../game/derived.js';
+import { isRunning, leftToBurn, level, shopOpen, unfoundPatterns, unsoldDucks } from '../game/derived.js';
 import { isIndependent, ownFields } from '../game/land.js';
 import { reached } from '../game/unlocks.js';
 import { tr } from '../lang.js';
@@ -430,7 +430,7 @@ export const messages = [
   },
   {
     id: 'generator',
-    when: s => isIndependent(s) && circuit(s).burnt > 0,
+    when: s => isIndependent(s) && circuit(s).fromGenerator > 0 && circuit(s).burnt > 0,
     answersPlayer: true,
     text: {
       en: 'The generator is running on yarn, felt and card. So fashion has a calorific value after all.',
@@ -504,6 +504,15 @@ export const messages = [
     text: {
       en: 'A line is full. No more power fits through it. That is physics. It has objected before.',
       de: 'Eine Leitung ist voll. Mehr Strom passt nicht hindurch. Das ist Physik. Sie hat schon öfter Einspruch eingelegt.',
+    },
+  },
+  {
+    // Of what there was a use for before the land was bought, where there was any left.
+    id: 'leftovers-burnt',
+    when: s => s.firedMessages.includes('generator') && leftToBurn(s).length === 0,
+    text: {
+      en: 'The stocks from the days of fashion are burnt. Low in calorific value, zero in fashion value. From now on, coal is burnt.',
+      de: 'Die Vorräte aus der Zeit der Mode sind verbrannt. Heizwert gering, Modewert null. Ab jetzt brennt Kohle.',
     },
   },
   {

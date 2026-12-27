@@ -58,15 +58,20 @@ Unverkaufte Enten zählen weiter mit, sie sind ja hergestellt.
 |---|---|
 | Jede Maschine | beim Zerlegen 10 Stahl |
 | Rest Altmetall | wird beim Schnitt zu Stahl, 1 zu 1 |
-| Garn, Stoff, Filz, Band, Karton, Rohwolle, Altpapier | verheizt der Notstromgenerator |
+| Garn, Stoff, Filz, Band, Karton, Rohwolle, Altpapier | werden verbrannt, noch vor der Kohle |
 | Draht, Kupfer | Stromleitungen |
 | Sand, Kalk | Beton |
 | Glas, Blattgold | warten auf Schritt 4 (Solarzellen, Elektronik) |
 
-**Der Notstromgenerator** steht einfach da, man baut ihn nicht. Er liefert 4 Strom, genug für zwei
-Minen, und verheizt 10 Teile je Sekunde. Er ist mit Absicht klein: In einem gut laufenden Spiel liegen
-Hunderttausende Teile auf Lager. Würden normale Kraftwerke sie verbrennen, bräuchte man lange keine
-Kohle.
+**Der Notstromgenerator** steht einfach neben der Fabrik, man baut ihn nicht. Er liefert 4 Strom, genug
+für zwei Minen, und verbrennt dasselbe wie die Kraftwerke.
+
+**Brennmaterial:** Was sonst zu nichts mehr gut ist, steht in einer eigenen Kachel. Alles, was mit
+Feststoffen Strom macht, verbrennt zuerst das, eine Sorte nach der anderen, und erst danach Kohle, egal auf
+welchem Feld es steht. 40 Teile ersetzen eine Kohle. Die Kachel sagt, wie lange der Rest noch reicht, und
+verschwindet mit dem letzten Teil. Mit dem, was nach Phase 1 üblicherweise auf Lager liegt, dauert das etwa
+1¾ Stunden. Danach brauchen alle Kraftwerke auf einen Schlag Kohle, in der Rechnung so viel, wie sechs Minen
+fördern.
 
 **Forschung und Upgrades pausieren.** Beide Kacheln verschwinden und kommen mit der Elektronik in
 Schritt 4 zurück. Bis dahin ist die Karte das, was es freizuschalten gibt.
@@ -88,7 +93,7 @@ Drei Anlagen je Feld.
 | | kostet | leistet | braucht |
 |---|---|---|---|
 | Mine oder Ölpumpe | 20 Stahl, 20 Beton | 1 Rohstoff je Sekunde | 2 Strom |
-| Kohlekraftwerk | 40 Stahl, 60 Beton | bis 8 Strom | bis 1 Kohle in 2 Sekunden |
+| Verbrennungskraftwerk | 40 Stahl, 60 Beton | bis 8 Strom | bis 20 Teile Brennmaterial je Sekunde, danach bis 1 Kohle in 2 Sekunden |
 | Leitung, je Kabel | 10 Stahl, 50 Draht | trägt 3 Strom, höchstens 2 Kabel | – |
 
 Beim Abreißen kommt alles zurück. Wer Utah falsch bebaut hat, baut einfach um. Kraftwerke dürfen
@@ -185,6 +190,8 @@ Schritt 5, deshalb würde ich dagegen jetzt nichts einbauen.
   Nur später.“
 - **Erstes Feld mit einer großen Stadt:** „In {Feld} wohnen Millionen Menschen. Sie wurden gebeten, um die
   Mine herum zu wohnen.“
+- **Das Brennmaterial ist aufgebraucht:** „Die Vorräte aus der Zeit der Mode sind verbrannt. Heizwert
+  gering, Modewert null. Ab jetzt brennt Kohle.“
 - **Erste volle Leitung:** „Eine Leitung ist voll. Mehr Strom passt nicht hindurch. Das ist Physik. Sie
   hat schon öfter Einspruch eingelegt.“
 - **Erstes Öl:** „Öl ist Plankton, das hundert Millionen Jahre gewartet hat. Jetzt darf es eine Ente
@@ -211,10 +218,10 @@ Wie am Anfang erklärt die KI den nächsten Schritt selbst:
 2. „Nächster Schritt: Bastelroboter zerlegen (Maschinen). Sie bestehen aus Stahl.“
 3. „Nächster Schritt: in Utah von Hand abbauen (Karte) und Beton herstellen (Materialien).“
 4. „Nächster Schritt: eine Mine in Utah bauen (Karte).“
-5. „Nächster Schritt: Kohle abbauen, ein Feld übernehmen und dort ein Kraftwerk bauen (Karte).“ Kohle
-   gibt es in Utah selbst, in den Feldern ringsum nicht.
+5. „Nächster Schritt: ein Feld übernehmen und dort ein Verbrennungskraftwerk bauen (Karte).“
 6. „Nächster Schritt: alle bebauten Felder durch Leitungen mit Utah verbinden (Karte).“
-7. „Nächster Schritt: Stahlwerk und Betonwerk bauen (Maschinen).“
+7. „Nächster Schritt: Kohle abbauen, dann Stahlwerk und Betonwerk bauen (Maschinen).“ Kohle gibt es in
+   Utah selbst, in den Feldern ringsum nicht.
 8. „Nächster Schritt: mehr Felder übernehmen und bebauen (Karte).“ Bis zu zehn Feldern.
 9. „Nächster Schritt: Öl finden und dort eine Pumpe bauen (Karte). Dann laufen die Pressen wieder.“
 10. „Nächster Schritt: eine Raffinerie bauen (Maschinen). Sie macht aus Öl Vinyl.“

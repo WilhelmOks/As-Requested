@@ -6,10 +6,10 @@
 import { HOME, lineEnds } from '../data/fields.js';
 import { machines } from '../data/machines.js';
 import { materials } from '../data/materials.js';
-import { supplies, VINYL } from '../data/supplies.js';
+import { COAL, VINYL } from '../data/supplies.js';
 import { tuning } from '../data/tuning.js';
-import { cable, generator, workById } from '../data/works.js';
-import { isRunning, level, materialById, onHand, rateOfOne, runYield, supplyById } from './derived.js';
+import { cable, generator, heat, workById } from '../data/works.js';
+import { isRunning, leftToBurn, level, materialById, onHand, rateOfOne, runYield, supplyById } from './derived.js';
 import { balance } from './grid.js';
 import { isIndependent } from './land.js';
 import { produceDuck } from './produce.js';
@@ -34,7 +34,7 @@ import { plainStyle } from './style.js';
  * What stands on the land, which only the player changes.
  * @typedef {object} Layout
  * @property {{ field: string, place: number, raw: string, rate: number, takes: number }[]} mines  `place` is which of the works on its field it is
- * @property {{ field: string, place: number, gives: number, burns: Amounts }[]} plants
+ * @property {{ field: string, place: number, gives: number }[]} plants
  * @property {Shift[]} shifts
  * @property {{ id: string, a: string, b: string, cables: number, carries: number }[]} lines
  * @property {string} key  the same for two that are alike
@@ -62,22 +62,14 @@ import { plainStyle } from './style.js';
  * @property {Amounts} supplies  how much of each there is more of every second, or less
  * @property {Amounts} materials  likewise
  * @property {Record<string, Doing>} machines  by id, those switched on
- * @property {number} burnt  how many pieces of what is left over the generator burns per second
+ * @property {number} burnt  how many pieces of what is left over are burnt per second
  * @property {number} dug  how many pieces all mines together bring up per second
  * @property {number} refined  how much vinyl is made per second
  * @property {number} ducks  how many ducks are pressed per second
  * @property {number} fromPlants  the power all plants together make
- * @property {boolean} lacksFuel  whether a plant cannot make as much as it could for want of what it burns
+ * @property {number} fromGenerator  the power the generator makes
+ * @property {boolean} lacksFuel  whether less power can be made than otherwise for want of anything to burn
  */
-
-/** What the generator can burn, in the order it does. */
-const fuels = [
-  ...supplies.filter(supply => supply.fuel).map(({ id }) => ({ stock: /** @type {const} */ ('supplies'), id })),
-  ...materials.filter(material => material.fuel).map(({ id }) => ({ stock: /** @type {const} */ ('materials'), id })),
-];
-
-/** How many pieces there are left for the generator to burn. @param {GameState} state */
-const fuelLeft = state => fuels.reduce((sum, { stock, id }) => sum + (state[stock][id] ?? 0), 0);
 
 /** What the AI makes its vinyl from. */
 function vinylRecipe() {
@@ -97,9 +89,9 @@ const layoutOf = steady((/** @type {GameState} */ state) => {
   /** @type {Layout} */
   const layout = { mines: [], plants: [], shifts: [], lines: [], key: '' };
   for (const [field, ids] of Object.entries(state.works)) {
-    ids.map(workById).forEach(({ digs, rate = 0, takes = 0, gives, burns = {} }, place) => {
+    ids.map(workById).forEach(({ digs, rate = 0, takes = 0, gives }, place) => {
       if (digs) layout.mines.push({ field, place, raw: digs, rate, takes });
-      if (gives) layout.plants.push({ field, place, gives, burns });
+      if (gives) layout.plants.push({ field, place, gives });
     });
   }
   for (const machine of machines) {
@@ -132,29 +124,23 @@ const layoutOf = steady((/** @type {GameState} */ state) => {
  */
 const pace = (have, perSecond) => Math.round(Math.min(1, Math.max(0, have / (perSecond * tuning.steadySeconds))) * 100) / 100;
 
-/** What all plants together burn per second at full power. @param {Layout} layout */
-function burntByPlants({ plants }) {
-  /** @type {Amounts} */
-  const all = {};
-  for (const { burns } of plants) for (const [id, n] of Object.entries(burns)) all[id] = (all[id] ?? 0) + n;
-  return all;
-}
-
 /**
- * How fast each plant, each kind of machine and the generator could go on what there is, power aside.
- * Plants come first: machines leave them what they need.
+ * How fast whatever burns and each kind of machine could go on what there is, power aside. What burns
+ * goes on at full speed to the last of what is left over, so that none of that lies about for good.
+ * On coal it comes first: machines leave it what it needs.
  * @param {GameState} state @param {Layout} layout
  */
 function pacesOf(state, layout) {
-  const burnt = burntByPlants(layout);
-  const left = (/** @type {string} */ id) => state.supplies[id] - (burnt[id] ?? 0) * tuning.steadySeconds;
+  const onLeftovers = leftToBurn(state).length > 0;
+  const coal = layout.plants.reduce((sum, { gives }) => sum + gives, generator.gives) / heat[COAL];
+  const left = (/** @type {string} */ id) => state.supplies[id] - (id === COAL && !onLeftovers ? coal * tuning.steadySeconds : 0);
   // What has gone into the ducks begun is taken from the stock only with whole ducks, and would have
   // their presses speed up and slow down with every one.
   const begun = (/** @type {Shift} */ { machine, fills }) => (fills ? 0 : state.progress[machine.id] ?? 0);
   return {
-    plants: layout.plants.map(({ burns }) => Math.min(...Object.keys(burns).map(id => pace(state.supplies[id], burnt[id])))),
+    onLeftovers,
+    fires: onLeftovers ? 1 : pace(state.supplies[COAL], coal),
     shifts: layout.shifts.map(shift => Math.min(...Object.entries(shift.uses).map(([id, n]) => pace(left(id) - begun(shift) * n, shift.runs * n)))),
-    generator: pace(fuelLeft(state), generator.burns),
   };
 }
 
@@ -188,13 +174,17 @@ function workOut({ mines, plants, shifts, lines }, paces) {
   shifts.forEach(({ takes }, i) => need(HOME, takes * paces.shifts[i]));
 
   const users = [...needs].filter(([, power]) => power > 0).map(([field, power]) => ({ field, needs: power }));
-  // The generator first, since where both would do it burns what there is no other use for.
-  const sources = [{ field: HOME, gives: generator.gives * paces.generator, most: paces.generator > 0 ? generator.gives : 0 },
-    ...plants.map(({ field, gives }, i) => ({ field, gives: gives * paces.plants[i], most: gives }))];
+  const sources = [{ field: HOME, gives: generator.gives }, ...plants].map(({ field, gives }) => ({ field, gives: gives * paces.fires, most: gives }));
   const { served, made, loads, tight, short } = balance({ lines, sources, users });
+  const [fromGenerator, ...fromPlants] = made;
+  const power = made.reduce((sum, one) => sum + one, 0);
 
   /** @type {Circuit} */
-  const now = { fields: new Map(), works: new Map(), lines: [], supplies: {}, materials: {}, machines: {}, burnt: made[0] / generator.gives * generator.burns, dug: 0, refined: 0, ducks: 0, fromPlants: 0, lacksFuel: paces.plants.some(share => share < 1) };
+  const now = {
+    fields: new Map(), works: new Map(), lines: [], supplies: {}, materials: {}, machines: {},
+    burnt: paces.onLeftovers ? power / heat.leftover : 0, dug: 0, refined: 0, ducks: 0,
+    fromPlants: power - fromGenerator, fromGenerator, lacksFuel: paces.fires < 1,
+  };
   const at = (/** @type {string} */ field) => {
     const known = now.fields.get(field) ?? { needs: 0, gets: 0, lack: null, made: 0, gives: 0 };
     now.fields.set(field, known);
@@ -202,7 +192,6 @@ function workOut({ mines, plants, shifts, lines }, paces) {
   };
   users.forEach((user, i) => Object.assign(at(user.field), { needs: user.needs, gets: user.needs * served[i], lack: short[i] }));
   sources.forEach(({ field, most }, i) => {
-    if (most === 0) return;
     at(field).made += made[i];
     at(field).gives += most;
   });
@@ -222,11 +211,8 @@ function workOut({ mines, plants, shifts, lines }, paces) {
     add(now.supplies, raw, dug);
     now.dug += dug;
   }
-  plants.forEach(({ field, place, gives, burns }, i) => {
-    brings(field, place, made[i + 1]);
-    now.fromPlants += made[i + 1];
-    for (const [id, n] of Object.entries(burns)) add(now.supplies, id, -n * made[i + 1] / gives);
-  });
+  plants.forEach(({ field, place }, i) => brings(field, place, fromPlants[i]));
+  if (!paces.onLeftovers) add(now.supplies, COAL, -power / heat[COAL]);
   shifts.forEach(({ machine, runs: most, uses, fills, makes }, i) => {
     const supplied = paces.shifts[i], powered = supplied > 0 ? share.get(HOME) ?? 0 : 1;
     const isFull = supplied * powered > 1 - 1e-6;
@@ -275,10 +261,9 @@ function pressDucks(state, now, dt) {
 /** Burns so many pieces of what is left over, one kind after another. @param {GameState} state @param {number} pieces */
 function burn(state, pieces) {
   let left = pieces;
-  for (const { stock, id } of fuels) {
-    const taken = Math.min(left, state[stock][id] ?? 0);
-    if (taken === 0) continue;
-    state[stock][id] -= taken;
+  for (const { stock, thing, have } of leftToBurn(state)) {
+    const taken = Math.min(left, have);
+    state[stock][thing.id] = have - taken;
     left -= taken;
   }
 }
