@@ -1097,6 +1097,10 @@ button, label, input { touch-action: manipulation; }
 .waves-help { top: 52px; right: 10px; left: auto; max-width: min(340px, 100% - 20px); padding: 9px 12px; font-size: 14px; }
 .waves-help p { margin: 0; }
 .waves-help p + p { margin-top: 6px; }
+/* A touch screen has no key to press. */
+@media (hover: none) {
+  .waves-key { display: none; }
+}
 
 /* That it cannot be played, across the lower part of the picture. */
 .waves-unseen {
