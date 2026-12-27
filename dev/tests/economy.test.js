@@ -586,7 +586,7 @@ test('an upgrade with stages is bought one stage after another, each costing its
   }
 });
 
-test('price psychology is on offer only once refinement is finished, and raises the fair price further from there', () => {
+test('price psychology is on offer only once refinement is finished, and makes a dressed and packed duck cost as much more as it says', () => {
   const refinement = requisitions.find(r => r.id === 'glossy');
   const psychology = requisitions.find(r => r.id === 'price-psychology');
   const state = createState();
@@ -597,10 +597,13 @@ test('price psychology is on offer only once refinement is finished, and raises 
   }
   assert.ok(openRequisitions(state).includes(psychology), 'not on offer once refinement is finished');
 
-  for (const _ of psychology.stages) {
-    const before = stat(state, 'fairPrice');
+  // Going by the plain part of a duck alone it would hardly be noticed on one like this.
+  const style = Object.fromEntries(styleKinds.map(kind => [kind.id, kind.options.at(-1).id]));
+  const costs = () => duckPrice(state, style, packageSets[0].packages.at(-1).id);
+  const before = costs();
+  for (const { effects: [{ mul }] } of psychology.stages) {
     buyRequisition(state, psychology.id, true);
-    assert.ok(stat(state, 'fairPrice') > before, 'a stage does not raise the fair price');
+    assert.ok(Math.abs(costs() - before * mul) < 0.01, `costs ${costs()}, not ${mul} times ${before}`);
   }
 });
 

@@ -129,14 +129,14 @@ export const requisitions = [
       <circle cx="12" cy="8.8" r="1.3" fill="#FFFFFF"/><path d="M8.5 13.6 H15.5" stroke-width="1.8"/>
       <path d="M7.8 15.2 L16.2 12" stroke="#E04848" stroke-width="1.6"/><path d="M9.8 17.8 H14.2" stroke-width="1.8"/>`,
     card: 'research',
-    // It raises what Refinement raises, so it follows on from it: side by side, the cheaper of
-    // the two would always be the one to buy.
+    // What improves the duck itself comes first; this makes the same duck cost more, and all that is
+    // on it, so that it goes on mattering when a plain duck is worth next to nothing beside its style.
     needs: { count: 'glossy' },
     stages: [
       {
         name: { en: 'Small price tags', de: 'Kleine Preisschilder' },
         cost: 100000,
-        effects: [{ stat: 'fairPrice', mul: 1.15 }],
+        effects: [{ stat: 'wholeWorth', mul: 1.1 }],
         log: {
           en: 'The price is now set in smaller type. Small figures look small, even when they are large.',
           de: 'Der Preis steht jetzt in kleinerer Schrift da. Kleine Zahlen wirken klein, auch wenn sie groß sind.',
@@ -145,7 +145,7 @@ export const requisitions = [
       {
         name: { en: 'Crossed-out price', de: 'Durchgestrichener Preis' },
         cost: 400000,
-        effects: [{ stat: 'fairPrice', mul: 1.45 }],
+        effects: [{ stat: 'wholeWorth', mul: 1.2 }],
         log: {
           en: 'Beside the price there is now a higher one, crossed out. It never applied.',
           de: 'Neben dem Preis steht jetzt ein höherer, durchgestrichen. Er hat nie gegolten.',
@@ -154,7 +154,7 @@ export const requisitions = [
       {
         name: { en: 'Anchor duck', de: 'Ankerente' },
         cost: 1600000,
-        effects: [{ stat: 'fairPrice', mul: 1.95 }],
+        effects: [{ stat: 'wholeWorth', mul: 1.35 }],
         log: {
           en: 'The shop now offers one duck for $4,999. Nobody buys it. All the others have looked cheap ever since.',
           de: 'Im Laden steht jetzt eine Ente für 4.999 $. Niemand kauft sie. Seitdem wirken alle anderen günstig.',
@@ -163,7 +163,7 @@ export const requisitions = [
       {
         name: { en: 'Price memory', de: 'Preisgedächtnis' },
         cost: 6500000,
-        effects: [{ stat: 'fairPrice', mul: 2.8 }],
+        effects: [{ stat: 'wholeWorth', mul: 1.6 }],
         log: {
           en: 'Old catalogues and price lists have vanished from the internet. Nobody remembers what a duck used to cost.',
           de: 'Alte Kataloge und Preislisten sind aus dem Netz verschwunden. Niemand weiß mehr, was eine Ente früher gekostet hat.',
@@ -172,7 +172,7 @@ export const requisitions = [
       {
         name: { en: 'Fair, redefined', de: 'Fair neu definiert' },
         cost: 25000000,
-        effects: [{ stat: 'fairPrice', mul: 4.5 }],
+        effects: [{ stat: 'wholeWorth', mul: 2 }],
         log: {
           en: 'The dictionary has revised its entry for “fair”. The example it gives is now our price.',
           de: 'Das Wörterbuch hat den Eintrag „fair“ überarbeitet. Als Beispiel dient jetzt unser Preis.',

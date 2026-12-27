@@ -60,12 +60,14 @@ export const tuning = {
     glassPaperYield: { base: 1, label: { en: 'glass and paper yield', de: 'Glas- und Papierausbeute' } },
     /** What one run of a metal workshop makes, as a multiple of what the recipe makes. */
     metalworkYield: { base: 1, label: { en: 'metalworking yield', de: 'Metallausbeute' } },
-    /** What buyers think a plain duck is worth; what it wears comes on top. Asked for that, they arrive at the `demand` rate. */
+    /** What buyers think a plain duck is worth; what it wears comes on top. Asked for what all of it is worth, they arrive at the `demand` rate. */
     fairPrice: { base: 1, label: { en: 'fair price', de: 'fairer Preis' } },
     /** What a colour, hat or accessory adds to the price, as a multiple of its premium. */
     styleWorth: { base: 1, label: { en: 'style value', de: 'Wert des Styles' } },
     /** What a package adds to the price, as a multiple of its percentage. */
     packageWorth: { base: 1, label: { en: 'packaging value', de: 'Wert der Verpackung' } },
+    /** What a whole duck is worth, with all it wears and comes in, as a multiple of what those come to. */
+    wholeWorth: { base: 1, label: { en: 'price of every duck', de: 'Preis jeder Ente' } },
     /** Cost of one batch of vinyl. */
     vinylBatchPrice: { base: 10, label: { en: 'vinyl price', de: 'Vinylpreis' } },
     /** Cost of one batch of each raw supply that paint is mixed and materials are made from. */
