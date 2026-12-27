@@ -8,7 +8,7 @@ import {
   switchReorder,
 } from '../js/game/actions.js';
 import {
-  batchPrice, batchesShort, benchLacks, canMakeByHand, demand, duckNeeds, handBatch, duckPrice, hasChoice, isKnown, machineCost, makeCost, materialById,
+  batchPrice, batchesShort, benchLacks, canMakeByHand, dearestDuck, demand, duckNeeds, duckWorth, handBatch, duckPrice, hasChoice, isKnown, machineCost, makeCost, materialById,
   materialBatchPrice, materialsInUse, needed, needOnHand, onHand, openRequisitions, optionNeeds, resaleValue, shipBlocker, stat, wearCost, outputRate, shopStock, suppliesInUse, supplyById, unfoundPatterns, nextPatterns, patternCost,
 } from '../js/game/derived.js';
 import { countOnShelf, putOnShelf } from '../js/game/shelf.js';
@@ -215,6 +215,22 @@ test('a duck sells for the price the shop asks, and what it wears is sold by tha
   const [plain, styled] = takings(100);
   assert.equal(styled, plain + dear.premium);
   assert.deepEqual(takings(50), [plain / 2, styled / 2]);
+});
+
+test('the dearest duck is the one that sells for the most of all there is a pattern and a package for', () => {
+  const state = withShop();
+  assert.deepEqual(dearestDuck(state), { style: plainStyle(), packedIn: null });
+
+  // Of each kind one that is dear and one that is less so, found in that order; nothing to make them from.
+  for (const kind of styleKinds) state.patterns.push(...kind.options.filter(option => patterns.includes(option)).slice(1, 3).reverse().map(option => option.id));
+  assert.ok(buyRequisition(state, 'packaging', true));
+  const styles = styleKinds.reduce((looks, kind) => looks.flatMap(look =>
+    [look, ...kind.options.filter(option => isKnown(state, option)).map(option => ({ ...look, [kind.id]: option.id }))]), [plainStyle()]);
+  const prices = styles.flatMap(style => [null, ...packageSets.map(set => set.packages[0].id)].map(packedIn => duckPrice(state, style, packedIn)));
+  const { style, packedIn } = dearestDuck(state);
+  assert.equal(duckPrice(state, style, packedIn), Math.max(...prices));
+  assert.ok(duckPrice(state, style, packedIn) > duckPrice(state, style));
+  assert.equal(duckPrice(state, style, packedIn), Math.round(duckWorth(state, style, packedIn) * 100) / 100, 'the fair price is not what a duck is worth');
 });
 
 test('a duck worth more sells for more at the price already set, to no fewer buyers', () => {
@@ -565,7 +581,7 @@ test('an upgrade with stages is bought one stage after another, each costing its
   }
 });
 
-test('price psychology is on offer only once refinement is finished, and raises the fair price further from there', () => {
+test('price psychology is on offer only once refinement is finished, and makes a dressed and packed duck cost as much more as it says', () => {
   const refinement = requisitions.find(r => r.id === 'glossy');
   const psychology = requisitions.find(r => r.id === 'price-psychology');
   const state = createState();
@@ -576,10 +592,13 @@ test('price psychology is on offer only once refinement is finished, and raises 
   }
   assert.ok(openRequisitions(state).includes(psychology), 'not on offer once refinement is finished');
 
-  for (const _ of psychology.stages) {
-    const before = stat(state, 'fairPrice');
+  // Going by the plain part of a duck alone it would hardly be noticed on one like this.
+  const style = Object.fromEntries(styleKinds.map(kind => [kind.id, kind.options.at(-1).id]));
+  const costs = () => duckPrice(state, style, packageSets[0].packages.at(-1).id);
+  const before = costs();
+  for (const { effects: [{ mul }] } of psychology.stages) {
     buyRequisition(state, psychology.id, true);
-    assert.ok(stat(state, 'fairPrice') > before, 'a stage does not raise the fair price');
+    assert.ok(Math.abs(costs() - before * mul) < 0.01, `costs ${costs()}, not ${mul} times ${before}`);
   }
 });
 

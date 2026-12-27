@@ -422,6 +422,14 @@ export const messages = [
     },
   },
   {
+    // Written once into a game saved when presses were cheaper, as it is loaded.
+    id: 'presses-exchanged',
+    text: {
+      en: (/** @type {{ n: number, left: number }} */ { n, left }) => `The manufacturer has taken back the old moulding presses and replaced them with new ones of the same value. ${count(n)} became ${count(left)}. It calls that progress.`,
+      de: (/** @type {{ n: number, left: number }} */ { n, left }) => `Der Hersteller hat die alten Formpressen zurückgenommen und durch neue im selben Wert ersetzt. Aus ${count(n)} wurden ${count(left)}. Er nennt das Fortschritt.`,
+    },
+  },
+  {
     // What the factory did while the player was away, written once that time has been run.
     id: 'away',
     text: {

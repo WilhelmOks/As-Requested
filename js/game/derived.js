@@ -110,16 +110,27 @@ export function isRunning(state, machine) {
 }
 
 /**
+ * Runs per second one of a machine at a job does while it runs. A press moulds one duck a run, so
+ * getting more ducks out of the same vinyl has it do more runs in the same time.
+ * @param {GameState} state @param {import('../data/machines.js').Machine} machine
+ */
+export function rateOfOne(state, machine) {
+  if (!machine.output) throw new Error(`Machine "${machine.id}" makes nothing, so it does no runs.`);
+  const rate = stat(state, machine.output.stat);
+  return machine.output.job === 'mould' ? rate * runYield(state, machine) : rate;
+}
+
+/**
  * Runs per second a machine does at its job: none while it is switched off, or for one with no job.
  * @param {GameState} state @param {import('../data/machines.js').Machine} machine
  */
 export function machineRate(state, machine) {
   if (!machine.output || !isRunning(state, machine)) return 0;
-  return level(state, machine.id) * stat(state, machine.output.stat);
+  return level(state, machine.id) * rateOfOne(state, machine);
 }
 
 /**
- * What one run of a machine gets out of what it uses, as a multiple of what it otherwise would:
+ * What a machine gets out of the same supplies in the same time, as a multiple of what it otherwise would:
  * its yield stat, for a machine that has one.
  * @param {GameState} state @param {import('../data/machines.js').Machine} machine
  */
@@ -146,18 +157,26 @@ export function packageWorth(state, pack) {
 }
 
 /**
- * What the shop asks for a duck, to the cent: its price in percent of what the duck is worth to
- * buyers, which is what a plain one is and whatever its style adds, and on top of the two the
- * share its package adds.
+ * What a duck is worth to buyers, its fair price: what a plain one is and whatever its style adds, on
+ * top of the two the share its package adds, and all of that times what buyers have been brought to pay.
+ * @param {GameState} state @param {import('./style.js').DuckStyle} style
+ * @param {string | null} [packedIn]  the id of its package, if it is in one
+ */
+export function duckWorth(state, style, packedIn) {
+  const packed = packedIn ? 1 + packageWorth(state, packageById(packedIn)) / 100 : 1;
+  const worn = optionsOf(style).reduce((sum, option) => sum + optionWorth(state, option), 0);
+  return (stat(state, 'fairPrice') + worn) * packed * stat(state, 'wholeWorth');
+}
+
+/**
+ * What the shop asks for a duck, to the cent: its price in percent of what the duck is worth.
  * The price holds for what the style adds as well: extras sold at a fixed sum come to outweigh the
  * duck, and from then on it hardly matters what the shop asks.
  * @param {GameState} state @param {import('./style.js').DuckStyle} style
  * @param {string | null} [packedIn]  the id of its package, if it is in one
  */
 export function duckPrice(state, style, packedIn) {
-  const packed = packedIn ? 1 + packageWorth(state, packageById(packedIn)) / 100 : 1;
-  const worn = optionsOf(style).reduce((sum, option) => sum + optionWorth(state, option), 0);
-  return Math.round((stat(state, 'fairPrice') + worn) * packed * state.pricePercent) / 100;
+  return Math.round(duckWorth(state, style, packedIn) * state.pricePercent) / 100;
 }
 
 /** @param {string} supplyId */
@@ -271,6 +290,21 @@ export const packagesHad = steadyFor((/** @type {GameState} */ state, /** @type 
 
 /** The packages there are to choose from, set after set. */
 export const allPackagesHad = steady(state => packageSets.flatMap(set => packagesHad(state, set)));
+
+/**
+ * The duck worth the most of all that could be made from what has been found, whether or not there is
+ * now what it takes: a plain one, in no package, until there is anything else.
+ */
+export const dearestDuck = steady(state => {
+  /** @type {import('./style.js').DuckStyle} */
+  const style = plainStyle();
+  for (const kind of styleKinds) {
+    const [dearest] = kind.options.filter(option => isKnown(state, option)).sort((a, b) => b.premium - a.premium);
+    if (dearest) style[kind.id] = dearest.id;
+  }
+  const [pack] = [...allPackagesHad(state)].sort((a, b) => b.percent - a.percent);
+  return { style, packedIn: pack?.id ?? null };
+});
 
 /** The package chosen at the workbench; null for none. @param {GameState} state */
 export function benchPackage(state) {

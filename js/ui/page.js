@@ -110,7 +110,7 @@ export const pageMarkup = `
             <span class="price-track"><input type="range" class="price-slider" id="price-slider" min="0" max="${SLIDER_STEPS}" step="1" data-label="price"></span>
             <button type="button" class="price-step" id="price-up" data-action="price-up" data-label="priceUp">${PLUS}</button>
           </div>
-          <p class="price-plain" id="plain-price"></p>
+          <p class="price-duck" id="duck-costs"></p>
         </div>
         <dl class="stats">
           <div><dt data-text="buyers"></dt><dd id="demand"></dd></div>

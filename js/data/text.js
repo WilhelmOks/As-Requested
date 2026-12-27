@@ -1,7 +1,7 @@
 // Text on the page itself, in every language. Text that belongs to one thing in a catalog
 // (a hat's name, a machine's description, a log line) lives on that thing instead.
 
-import { count, decimal, hundredths, money, priceTag, wholeMoney } from '../format.js';
+import { count, decimal, hundredths, money, priceTag, roughMoney, wholeMoney } from '../format.js';
 import { tuning } from './tuning.js';
 
 /** @typedef {import('../lang.js').Localized} Localized */
@@ -126,6 +126,10 @@ export const text = {
   plainDuckCosts: {
     en: (/** @type {{ price: number, fair: number }} */ { price, fair }) => `Plain duck: ${money(price)} (fair: ${money(fair)})`,
     de: (/** @type {{ price: number, fair: number }} */ { price, fair }) => `Einfache Ente: ${money(price)} (fair: ${money(fair)})`,
+  },
+  dearestDuckCosts: {
+    en: (/** @type {{ price: number, fair: number }} */ { price, fair }) => `Priciest duck: ${roughMoney(price)} (fair: ${roughMoney(fair)})`,
+    de: (/** @type {{ price: number, fair: number }} */ { price, fair }) => `Teuerste Ente: ${roughMoney(price)} (fair: ${roughMoney(fair)})`,
   },
   sold: { en: 'Sold', de: 'Verkauft' },
   shelfEmpty: { en: 'No ducks waiting', de: 'Keine Enten im Regal' },
