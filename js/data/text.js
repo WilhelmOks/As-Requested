@@ -130,7 +130,7 @@ export const text = {
     de: (/** @type {{ price: number, fair: number }} */ { price, fair }) => `Einfache Ente: ${money(price)} (fair: ${money(fair)})`,
   },
   dearestDuckCosts: {
-    en: (/** @type {{ price: number, fair: number }} */ { price, fair }) => `Dearest duck: ${roughMoney(price)} (fair: ${roughMoney(fair)})`,
+    en: (/** @type {{ price: number, fair: number }} */ { price, fair }) => `Priciest duck: ${roughMoney(price)} (fair: ${roughMoney(fair)})`,
     de: (/** @type {{ price: number, fair: number }} */ { price, fair }) => `Teuerste Ente: ${roughMoney(price)} (fair: ${roughMoney(fair)})`,
   },
   sold: { en: 'Sold', de: 'Verkauft' },
