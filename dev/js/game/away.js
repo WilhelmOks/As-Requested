@@ -6,12 +6,15 @@ import { addLog } from './log.js';
 
 /**
  * Game time owed once more of it has passed: all of it, up to as long as the factory runs on alone.
+ * Where the player does not have it run on without them, time the page slept through is not owed.
  * @param {number} owed  seconds owed so far
  * @param {number} passed  seconds that have passed since
+ * @param {boolean} runsOffline  whether the player has the factory run on while the game is closed
  * @returns {{ owed: number, stoodStill: boolean }}  and whether some of it was not taken on, since
  *   the factory stood still by then
  */
-export function timeOwed(owed, passed) {
+export function timeOwed(owed, passed, runsOffline) {
+  if (!runsOffline && passed > tuning.asleepSeconds) return { owed, stoodStill: false };
   const most = tuning.catchUpHours * 60 * 60;
   return { owed: Math.min(owed + passed, most), stoodStill: owed + passed > most };
 }

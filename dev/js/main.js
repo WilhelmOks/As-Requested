@@ -60,8 +60,8 @@ let folding = {
 let toastChoice = toastChoiceFrom(storage?.getItem(TOASTS_KEY));
 let toastStay = toastStayFrom(storage?.getItem(TOAST_STAY_KEY));
 
-/** Whether time spent with the game closed is run when it is opened again: it is, unless the player turned it off. */
-let runsOffline = storage?.getItem(OFFLINE_KEY) !== 'off';
+/** Whether time spent with the game closed is run when it is opened again: only where the player turned that on. */
+let runsOffline = storage?.getItem(OFFLINE_KEY) === 'on';
 
 const loaded = storage ? loadGame(storage) : { state: null, asOf: null, problem: null };
 const state = loaded.state ?? createState();
@@ -116,7 +116,7 @@ function begin() {
 
 /** Takes on time that has passed, to be run off by the ticks. @param {number} seconds */
 function owe(seconds) {
-  const next = timeOwed(owed, seconds);
+  const next = timeOwed(owed, seconds, runsOffline);
   owed = next.owed;
   stoodStill ||= next.stoodStill;
 }
@@ -229,7 +229,7 @@ function newsRead() {
   if (storage) noteNewsRead(storage);
 }
 
-/** Takes effect the next time the game is opened, which is when time spent away is run. @param {boolean} on */
+/** Takes effect the next time the player is back, which is when time spent away is run. @param {boolean} on */
 function chooseOffline(on) {
   runsOffline = on;
   storage?.setItem(OFFLINE_KEY, on ? 'on' : 'off');
