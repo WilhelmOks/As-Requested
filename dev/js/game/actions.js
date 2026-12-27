@@ -292,7 +292,7 @@ export function dismantleMachines(state, machineId, n) {
   if (!isIndependent(state) || n < 1 || level(state, machine.id) < n) return false;
   state.owned[machine.id] -= n;
   giveBack(state, Object.fromEntries(Object.entries(partsOf(machine)).map(([id, amount]) => [id, n * amount])));
-  logOnce(state, 'machine-dismantled');
+  logOnce(state, 'machine-dismantled', { n });
   return true;
 }
 

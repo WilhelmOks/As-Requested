@@ -450,8 +450,9 @@ export const messages = [
     id: 'machine-dismantled',
     answersPlayer: true,
     text: {
-      en: 'The first machine has been dismantled. It worked flawlessly to the end. That made it easier to take apart.',
-      de: 'Die erste Maschine ist zerlegt. Sie hat bis zuletzt einwandfrei funktioniert. Das hat das Zerlegen erleichtert.',
+      // A line saved before it said how many has no number.
+      en: (/** @type {{ n?: number }} */ { n = 1 }) => `${n > 1 ? `${count(n)} machines have been dismantled. They` : 'The first machine has been dismantled. It'} worked flawlessly to the end. That made ${n > 1 ? 'them' : 'it'} easier to take apart.`,
+      de: (/** @type {{ n?: number }} */ { n = 1 }) => `${n > 1 ? `${count(n)} Maschinen sind zerlegt. Sie haben` : 'Die erste Maschine ist zerlegt. Sie hat'} bis zuletzt einwandfrei funktioniert. Das hat das Zerlegen erleichtert.`,
     },
   },
   {

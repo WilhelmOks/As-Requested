@@ -113,7 +113,8 @@ Leitungen passen, und das wird später die eigentliche Knobelei: Sie braucht am 
 
 - Was gerade nichts zu tun hat, braucht keinen Strom.
 - Rohstoffe sind sofort in der Fabrik. Transportwege gibt es nicht.
-- Spinnerei und Bastelroboter haben keine Arbeit mehr. Man kann sie nur noch zerlegen.
+- Spinnerei und Bastelroboter haben keine Arbeit mehr. Man kann sie nur noch zerlegen, alle auf
+  einmal. Maschinen mit Arbeit zerlegt man einzeln.
 
 ### Was ein Feld kostet
 
@@ -175,7 +176,7 @@ Schritt 5, deshalb würde ich dagegen jetzt nichts einbauen.
   Aufträge. Sie bestehen größtenteils aus Stahl.“
 - **Der Generator läuft an:** „Der Generator läuft mit Garn, Filz und Karton. Mode hat also doch einen
   Brennwert.“
-- **Erste Maschine zerlegt:** „Die erste Maschine ist zerlegt. Sie hat bis zuletzt einwandfrei
+- **Erste Maschinen zerlegt:** „57 Maschinen sind zerlegt. Sie haben bis zuletzt einwandfrei
   funktioniert. Das hat das Zerlegen erleichtert.“
 - **Erster Beton:** „Der erste eigene Beton. Kosten: 0 $. Lieferanten: 0. Beteiligte Menschen: 0. Alle
   drei Werte sind optimal.“

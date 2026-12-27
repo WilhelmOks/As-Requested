@@ -201,8 +201,8 @@ export const text = {
     de: (/** @type {{ parts: string }} */ { parts }) => `Zerlegen · +${parts}`,
   },
   dismantleAll: {
-    en: (/** @type {{ parts: string }} */ { parts }) => `All · +${parts}`,
-    de: (/** @type {{ parts: string }} */ { parts }) => `Alle · +${parts}`,
+    en: (/** @type {{ parts: string }} */ { parts }) => `Dismantle all · +${parts}`,
+    de: (/** @type {{ parts: string }} */ { parts }) => `Alle zerlegen · +${parts}`,
   },
   buildMachine: {
     en: (/** @type {{ cost: string }} */ { cost }) => `Build · ${cost}`,

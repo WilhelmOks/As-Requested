@@ -125,6 +125,15 @@ export function hasWork(state, machine) {
 }
 
 /**
+ * How many of a machine the player dismantles in one go: one where there is work for it, and otherwise
+ * all of them, as there is no reason to keep any.
+ * @param {GameState} state @param {import('../data/machines.js').Machine} machine
+ */
+export function dismantledAtOnce(state, machine) {
+  return hasWork(state, machine) ? 1 : level(state, machine.id);
+}
+
+/**
  * Runs per second one of a machine at a job does while it runs. A press moulds one duck a run, so
  * getting more ducks out of the same vinyl has it do more runs in the same time.
  * @param {GameState} state @param {import('../data/machines.js').Machine} machine

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { buildMachine, buildWork, buyRequisition, dismantleMachines, layCable, makeMaterial, mineByHand, shipDuck, takeField } from '../js/game/actions.js';
 import { hasCome, showCards } from '../js/game/cards.js';
 import { circuit } from '../js/game/circuit.js';
-import { canMakeByHand, isMakeable, leftToBurn, level, materialById, materialsListed, onHand, openRequisitions, suppliesInUse, supplyById, unsoldDucks } from '../js/game/derived.js';
+import { canMakeByHand, dismantledAtOnce, hasWork, isMakeable, leftToBurn, level, materialById, materialsListed, onHand, openRequisitions, suppliesInUse, supplyById, unsoldDucks } from '../js/game/derived.js';
 import { fieldCost, fieldsApart, fieldsInReach, ownFields } from '../js/game/land.js';
 import { nextLocks } from '../js/game/locks.js';
 import { nextStep } from '../js/game/plan.js';
@@ -145,6 +145,20 @@ test('every machine at a job can be dismantled for what it is made of, but only 
     assert.equal(level(state, id), 0);
   }
   assert.equal(logged(state, 'machine-dismantled'), 1);
+});
+
+test('machines without any work left go all at once, and the others one by one', () => {
+  const state = independent();
+  for (const { id } of working) state.owned[id] = 4;
+  const [busy, idle] = [true, false].map(works => working.filter(machine => hasWork(state, machine) === works));
+  assert.ok(busy.length > 0 && idle.length > 0, 'one of the two is not there to be tried');
+  for (const machine of busy) assert.equal(dismantledAtOnce(state, machine), 1, machine.id);
+  for (const machine of idle) assert.equal(dismantledAtOnce(state, machine), 4, machine.id);
+  assert.ok(dismantleMachines(state, idle[0].id, dismantledAtOnce(state, idle[0])));
+  const { params } = state.log.find(({ id }) => id === 'machine-dismantled');
+  const { text } = messages.find(({ id }) => id === 'machine-dismantled');
+  assert.match(text.en(params), /^4 machines /);
+  assert.match(text.en({}), /^The first machine /);
 });
 
 test('what is listed after the cut is what the AI builds with and what that is made from, and then what is left over', () => {
