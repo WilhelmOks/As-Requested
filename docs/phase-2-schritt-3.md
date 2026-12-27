@@ -37,10 +37,10 @@ So lange dauert es für gedachte Spieler vom Angebot bis zum Kauf, mit dem Welle
 
 | Spieler | ohne Wellentest | ein Viertel der Zeit auf den Wellen |
 |---|---|---|
-| rechnet jede Ausgabe durch, schaut alle 5 Minuten rein | 15 Minuten | 16 Minuten |
-| ebenso, schaut aber nur alle 15 Minuten rein | 15 Minuten | 13 Minuten |
+| rechnet jede Ausgabe durch, schaut alle 5 Minuten rein | 19 Minuten | 17 Minuten |
+| ebenso, schaut aber nur alle 15 Minuten rein | 19 Minuten | 11 Minuten |
 
-Wer ständig reitet, hat das Geld nach 8 Minuten. Schwächere Spieler brauchen länger: gut eine Stunde,
+Wer ständig reitet, hat das Geld nach 9 Minuten. Schwächere Spieler brauchen länger: rund 1¼ Stunden,
 wer den Preis auf 100 % lässt und immer das Billigste zuerst kauft. Seit das Nachholen von Haus aus aus ist, zählt davon nur die Zeit, in der das Spiel
 offen ist.
 
