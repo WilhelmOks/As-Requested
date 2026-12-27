@@ -7,6 +7,7 @@ import { advance } from './game/sim.js';
 import { hasBegun } from './game/derived.js';
 import { bringBackBeforeLand, clearSave, hasBeforeLand, keepBeforeLand, loadGame, saveGame, UNREADABLE_KEY } from './game/save.js';
 import { addLog, noticeHour } from './game/log.js';
+import { gameNearLand } from './game/near-land.js';
 import { logTimeAway, timeOwed, wentAway } from './game/away.js';
 import { pickLanguage, setLanguage, tr } from './lang.js';
 import { keepDevModeOn, setDevMode } from './dev.js';
@@ -173,6 +174,7 @@ function openView() {
   const hooks = {
     reset, chooseLanguage, chooseDevMode, chooseFolding, chooseToasts, chooseToastStay, chooseOffline, stopCatchingUp, newsRead,
     landIsBought, canGoBack: () => storage !== null && hasBeforeLand(storage), goBack,
+    skipToLand: storage && skipToLand,
   };
   const opened = createView(state, hooks, folding, toastChoice, toastStay, runsOffline);
   if (!storage) opened.saved(tr(text.storageRefused));
@@ -277,6 +279,15 @@ function goBack() {
   if (!storage) throw new Error('Without storage no game was kept to go back to.');
   leaveGame();
   bringBackBeforeLand(storage);
+  location.reload();
+}
+
+/** Puts a ready-made game in place of this one, moments before the land can be paid for. */
+function skipToLand() {
+  if (!storage) throw new Error('Without storage there is no game to put another in place of.');
+  const ready = gameNearLand();
+  leaveGame();
+  saveGame(ready, storage, Date.now());
   location.reload();
 }
 

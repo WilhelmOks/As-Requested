@@ -391,6 +391,11 @@ export const text = {
     de: (/** @type {{ release: string, build: number }} */ { release, build }) => `${release} (${build})`,
   },
   devMark: { en: 'DEV', de: 'DEV' },
+  skipToLand: { en: 'Just before Utah', de: 'Kurz vor Utah' },
+  skipToLandWarning: {
+    en: 'Load a game that is seconds away from the money for Utah? Your current progress is lost.',
+    de: 'Einen Spielstand laden, in dem das Geld für Utah in wenigen Sekunden reicht? Dein jetziger Fortschritt geht verloren.',
+  },
   feedbackTitle: { en: 'Feedback', de: 'Rückmeldung' },
   feedbackIntro: {
     en: 'Found a bug, or have an idea? Send it from here.',
