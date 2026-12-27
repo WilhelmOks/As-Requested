@@ -132,11 +132,19 @@ export const tuning = {
   catchUpWorkSeconds: 0.1,
 
   /**
-   * Hours the factory runs on at most while the player is away, all of it caught up on when they are
-   * back; after that it has stood still. Fewer cost whoever plays once a day more of it; more let a
+   * Hours the factory runs on at most while the player is away, where they have it run on at all, all
+   * of it caught up on when they are back; after that it has stood still. Fewer cost whoever plays once a day more of it; more let a
    * long absence skip more of the game.
    */
-  catchUpHours: 8,
+  catchUpHours: 4,
+
+  /**
+   * Seconds without a tick after which the page was asleep — on a locked phone, a closed laptop — and
+   * not merely slowed down, as a browser does to a page out of sight, which it still lets tick once a
+   * minute. Time slept through counts as time with the game closed. Lower takes a game left open in
+   * the background for one asleep; higher runs off longer sleeps for a player who has that turned off.
+   */
+  asleepSeconds: 120,
 
   /**
    * Game seconds the player must have been away — the game closed or out of sight — for the log to

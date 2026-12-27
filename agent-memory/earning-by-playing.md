@@ -1,6 +1,6 @@
 ---
 name: earning-by-playing
-description: What a minigame for earning money has to be like, in the user's words, and which ideas for it lost
+description: What a minigame for earning money has to be like, in the user's words, which ideas for it lost, and why time away brings little
 metadata:
   type: project
 ---
@@ -23,3 +23,7 @@ crowd with a trend, blowing up a price bubble; do not propose them again.
 
 More buyers alone are no reward: later in the game the ducks worth having are sold as they are made.
 It belongs to the phase that still has money: [[phase-two]].
+
+Coming back after hours away must not open up much at once; that spoils the game. **Lost:** the
+factory running on while the game is closed without the player turning that on, and catching up on a
+whole night.

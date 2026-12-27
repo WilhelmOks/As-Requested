@@ -44,14 +44,21 @@ test('back after a long absence, the log sums up what was made, sold and earned 
   }
 });
 
-test('a night away is caught up on in full, days away only as far as the factory runs alone', () => {
-  const night = 7 * 60 * 60, days = 3 * 24 * 60 * 60;
-  assert.deepEqual(timeOwed(0, night), { owed: night, stoodStill: false });
+test('an afternoon away is caught up on in full, a night only as far as the factory runs alone', () => {
+  const afternoon = 3 * 60 * 60, night = 8 * 60 * 60;
+  assert.deepEqual(timeOwed(0, afternoon, true), { owed: afternoon, stoodStill: false });
 
-  const most = timeOwed(0, days);
-  assert.ok(most.owed > night && most.owed < days && most.stoodStill);
+  const most = timeOwed(0, night, true);
+  assert.ok(most.owed > afternoon && most.owed < night && most.stoodStill);
   // Closed again before it has caught up, and away for just as long once more: no more than before.
-  assert.deepEqual(timeOwed(most.owed / 2, days), most);
+  assert.deepEqual(timeOwed(most.owed / 2, night, true), most);
+});
+
+test('with running on turned off, a page that slept owes nothing, one only out of sight still runs', () => {
+  const night = 8 * 60 * 60, throttled = 60;
+  assert.deepEqual(timeOwed(0, night, false), { owed: 0, stoodStill: false });
+  assert.deepEqual(timeOwed(5, night, false), { owed: 5, stoodStill: false }, 'time owed from before is lost');
+  assert.deepEqual(timeOwed(0, throttled, false), { owed: throttled, stoodStill: false });
 });
 
 test('a factory that stopped before the player was back says so in place of the usual line', () => {
