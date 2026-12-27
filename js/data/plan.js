@@ -8,7 +8,7 @@ import { reached } from '../game/unlocks.js';
 import { fieldById, HOME } from './fields.js';
 import { CONCRETE } from './materials.js';
 import { LAND, requisitionById } from './requisitions.js';
-import { VINYL } from './supplies.js';
+import { OIL, VINYL } from './supplies.js';
 import { text } from './text.js';
 import { priceTag } from '../format.js';
 import { tr } from '../lang.js';
@@ -137,8 +137,8 @@ export const independence = [
     id: 'connect',
     when: s => isIndependent(s) && fieldsApart(s).length > 0,
     text: {
-      en: () => `connect the power plant and the mines to ${tr(home.name)} ${under(text.mapTitle)}.`,
-      de: () => `Kraftwerk und Minen mit ${tr(home.name)} verbinden ${under(text.mapTitle)}.`,
+      en: () => `connect every built-up field to ${tr(home.name)} with power lines ${under(text.mapTitle)}.`,
+      de: () => `alle bebauten Felder durch Leitungen mit ${tr(home.name)} verbinden ${under(text.mapTitle)}.`,
     },
   },
   {
@@ -150,12 +150,45 @@ export const independence = [
     },
   },
   {
-    // To the last there is to come to in this version of the game.
+    // Whoever goes for oil early is told how to go on from there first.
+    id: 'refinery',
+    when: s => isIndependent(s) && allWorks(s).some(work => work.digs === OIL) && level(s, 'refinery') === 0,
+    text: {
+      en: () => `build a refinery ${under(text.machinesTitle)}. It turns oil into vinyl.`,
+      de: () => `eine Raffinerie bauen ${under(text.machinesTitle)}. Sie macht aus Öl Vinyl.`,
+    },
+  },
+  {
+    id: 'presses',
+    when: s => isIndependent(s) && level(s, 'refinery') > 0 && level(s, 'press') === 0,
+    text: {
+      en: () => `build moulding presses ${under(text.machinesTitle)}.`,
+      de: () => `Formpressen bauen ${under(text.machinesTitle)}.`,
+    },
+  },
+  {
     id: 'expand',
     when: s => isIndependent(s) && !s.firedMessages.includes('ten-fields'),
     text: {
       en: () => `take over more fields and build on them ${under(text.mapTitle)}.`,
       de: () => `mehr Felder übernehmen und bebauen ${under(text.mapTitle)}.`,
+    },
+  },
+  {
+    id: 'oil',
+    when: s => isIndependent(s) && !allWorks(s).some(work => work.digs === OIL),
+    text: {
+      en: () => `find oil and build a pump there ${under(text.mapTitle)}. Then the presses run again.`,
+      de: () => `Öl finden und dort eine Pumpe bauen ${under(text.mapTitle)}. Dann laufen die Pressen wieder.`,
+    },
+  },
+  {
+    // To the last there is to come to in this version of the game.
+    id: 'all-oil',
+    when: s => isIndependent(s) && !s.firedMessages.includes('all-oil'),
+    text: {
+      en: () => `more ducks. For that, take over the other oil fields ${under(text.mapTitle)}.`,
+      de: () => `mehr Enten. Dafür die übrigen Ölfelder übernehmen ${under(text.mapTitle)}.`,
     },
   },
 ];

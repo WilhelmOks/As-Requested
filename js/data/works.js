@@ -1,6 +1,6 @@
-// What the AI builds on the fields of its land, and what joins them: mines, power plants and the cables
-// of the lines between two fields. What stands in its factory is among the machines (see machines.js).
-// All of it is built from materials, and gives every one of them back when it is torn down.
+// What the AI builds on the fields of its land, and what joins them: mines, pumps, power plants and
+// the cables of the lines between two fields. What stands in its factory is among the machines (see
+// machines.js). All of it is built from materials, and gives every one of them back when it is torn down.
 
 import { CONCRETE, STEEL } from './materials.js';
 import { mineable } from './yields.js';
@@ -19,11 +19,20 @@ import { mineable } from './yields.js';
  * @property {Record<string, number>} [burns]  the raw supplies it burns per second while it makes the most, amounts by id
  */
 
+/**
+ * What gets a raw supply out of the ground, by how that is done: what its id begins with, and its name.
+ * @type {Record<import('./yields.js').Digging['by'], { id: string, name: (raw: import('../lang.js').Localized) => import('../lang.js').Localized }>}
+ */
+const diggers = {
+  pit: { id: 'mine', name: raw => ({ en: `Mine: ${raw.en}`, de: `Mine: ${raw.de}` }) },
+  pump: { id: 'pump', name: raw => ({ en: `${raw.en} pump`, de: `${raw.de}pumpe` }) },
+};
+
 /** @type {Work[]} */
 export const works = [
-  ...mineable.map(({ id, name, icon }) => ({
-    id: `mine-${id}`,
-    name: { en: `Mine: ${name.en}`, de: `Mine: ${name.de}` },
+  ...mineable.map(({ id, name, icon, digging }) => ({
+    id: `${diggers[digging.by].id}-${id}`,
+    name: diggers[digging.by].name(name),
     icon,
     cost: { [STEEL]: 20, [CONCRETE]: 20 }, digs: id, rate: 1, takes: 2,
   })),

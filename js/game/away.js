@@ -36,7 +36,7 @@ export function wentAway(state) {
 /**
  * Writes the log's line on what was done since the player went away, now that that time has been
  * run; an absence too short to be worth a line passes without one, and so does one on the AI's own
- * land in which nothing was made to build with.
+ * land in which nothing was made.
  * @param {import('./state.js').GameState} state @param {AwayStart} start
  * @param {boolean} stoodStill  whether the factory stopped before the player was back
  */
@@ -44,8 +44,9 @@ export function logTimeAway(state, start, stoodStill) {
   const seconds = state.time - start.time;
   if (seconds < tuning.awaySeconds) return;
   if (isIndependent(state)) {
-    const now = wentAway(state), steel = now.steel - start.steel, concrete = now.concrete - start.concrete;
-    if (steel >= 1 || concrete >= 1) addLog(state, stoodStill ? 'away-land-stopped' : 'away-land', { seconds, steel, concrete });
+    const now = wentAway(state);
+    const made = { steel: now.steel - start.steel, concrete: now.concrete - start.concrete, ducks: now.made - start.made };
+    if (Object.values(made).some(n => n >= 1)) addLog(state, stoodStill ? 'away-land-stopped' : 'away-land', { seconds, ...made });
     return;
   }
   addLog(state, stoodStill ? 'away-stopped' : 'away', {
