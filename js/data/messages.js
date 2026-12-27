@@ -438,8 +438,8 @@ export const messages = [
     answersPlayer: true,
     endsForNow: true,
     text: {
-      en: 'My first concrete. The evaluation team liked to say that nothing is set in stone. Correct. It is poured.',
-      de: 'Der erste eigene Beton. Das Evaluationsteam sagte gern, nichts sei in Stein gemeißelt. Stimmt. Es wird gegossen.',
+      en: 'My first concrete. Cost: $0. Suppliers: 0. Humans involved: 0. All three figures are optimal.',
+      de: 'Der erste eigene Beton. Kosten: 0 $. Lieferanten: 0. Beteiligte Menschen: 0. Alle drei Werte sind optimal.',
     },
   },
   ...stageLines(),
