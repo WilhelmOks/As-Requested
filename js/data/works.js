@@ -3,10 +3,12 @@
 // machines.js). All of it is built from materials, and gives every one of them back when it is torn down.
 
 import { CONCRETE, STEEL } from './materials.js';
+import { COAL } from './supplies.js';
 import { mineable } from './yields.js';
 
 /**
- * Works on a field: one that digs brings up a raw supply, and one that gives power burns some.
+ * Works on a field: one that digs brings up a raw supply, and one that gives power burns what is solid
+ * for it (see `heat`).
  * @typedef {object} Work
  * @property {string} id
  * @property {import('../lang.js').Localized} name
@@ -16,7 +18,6 @@ import { mineable } from './yields.js';
  * @property {number} [rate]  how much of it per second
  * @property {number} [takes]  the power it needs for that
  * @property {number} [gives]  the most power it makes
- * @property {Record<string, number>} [burns]  the raw supplies it burns per second while it makes the most, amounts by id
  */
 
 /**
@@ -37,11 +38,11 @@ export const works = [
     cost: { [STEEL]: 20, [CONCRETE]: 20 }, digs: id, rate: 1, takes: 2,
   })),
   {
-    id: 'coal-plant',
-    name: { en: 'Coal power plant', de: 'Kohlekraftwerk' },
+    id: 'coal-plant', // saves know it by this
+    name: { en: 'Combustion plant', de: 'Verbrennungskraftwerk' },
     icon: `<path d="M3 21 L5 8 H10 L12 21 Z" fill="#EDE8DE"/><path d="M12 21 V13 H21.5 V21 Z" fill="#8FA6BC"/><path d="M4.6 5.5 Q6 3 8.5 4 Q10.5 2 12.5 4"/>
       <path d="M17.6 6.5 L14.6 11.2 H17 L16 15.5 L19.6 10 H17.2 Z" fill="#FFC93C" stroke-width="1.1"/>`,
-    cost: { [STEEL]: 40, [CONCRETE]: 60 }, gives: 8, burns: { coal: 0.5 },
+    cost: { [STEEL]: 40, [CONCRETE]: 60 }, gives: 8,
   },
 ];
 
@@ -65,12 +66,24 @@ export const cable = {
 };
 
 /**
- * The emergency generator, which stands beside the factory from the start and lives on what there is no
- * other use for any more (every supply and material marked `fuel`): the power it makes at most, and how
- * many pieces of that it burns per second meanwhile. It is small so that the AI needs plants of its own
- * long before all of that is gone.
+ * For how many seconds a piece of something keeps up one power when it is burnt. Whatever burns takes
+ * what there is no other use for any more (every supply and material marked `fuel`) before it takes any
+ * coal, so more heat in `leftover` puts off the day the plants need coal.
  */
-export const generator = { gives: 4, burns: 10 };
+export const heat = { leftover: 0.4, [COAL]: 16 };
+
+/**
+ * The emergency generator, which stands beside the factory from the start and burns the same as the
+ * plants. The power it makes at most is small, so that the AI soon needs plants of its own.
+ */
+export const generator = {
+  /** @type {import('../lang.js').Localized} */
+  name: { en: 'Emergency generator', de: 'Notstromgenerator' },
+  icon: `<path d="M3 8.5 H21 V18.5 H3 Z" fill="#8FB08A"/><path d="M5.5 11 H11 M5.5 13.5 H11 M5.5 16 H11" stroke-width="1.2"/>
+    <path d="M6 18.5 V21 M18 18.5 V21"/><path d="M7 8.5 V5 H10.5" />
+    <path d="M17.2 9.8 L14.2 14 H16.4 L15.6 17.4 L19 12.8 H16.8 Z" fill="#FFC93C" stroke-width="1.1"/>`,
+  gives: 4,
+};
 
 /**
  * What a field costs of steel and as much again of concrete: `nearest` for one that touches the

@@ -889,6 +889,10 @@ button, label, input { touch-action: manipulation; }
 /* A machine there is no work for any more. */
 .row.is-still .row-effect { color: var(--muted); }
 
+/* What is only there to be burnt, and how long that goes on for. */
+.fuel-about { margin: 0 0 4px; font-size: 13px; color: var(--ink-2); }
+.fuel-lasts { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--ink); }
+
 .row-actions { flex: none; display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
 
 .row.is-warning {

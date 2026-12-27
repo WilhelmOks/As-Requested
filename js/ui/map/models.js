@@ -1,5 +1,5 @@
-// What stands on the AI's land, as small models: a pit with its headframe, a pump, a power plant, and
-// the factory. They are drawn the way the ducks are (see solid.js), at the slant of the land and in its light.
+// What stands on the AI's land, as small models: a pit with its headframe, a pump, a power plant, the
+// factory, and the generator beside it. They are drawn the way the ducks are (see solid.js), at the slant of the land and in its light.
 // +x is east, +y is north, and each stands round the middle of its field.
 
 import { workById, works } from '../../data/works.js';
@@ -188,6 +188,20 @@ function factory(paints) {
   ];
 }
 
+/** The generator: a box on skids with slats to let the air in, an exhaust, and the sign of power. @param {Paints} paints @returns {Solid[]} */
+function generator({ mat, steel, dark, sign }) {
+  const [west, east, south, north, foot, top] = [-8, 8, -4, 4, 1.4, 9.5], housing = mat('#7FA383');
+  /** @param {number[][]} points  on its front, east and up @param {string} colour @returns {Solid} */
+  const onFront = (points, colour) => ({ type: 'panel', normal: [0, -1, 0], colour, bias: 9, points: points.map(([x, z]) => [x, south, z]) });
+  return [
+    ...[south + 1, north - 1].map(y => block([west - 1, y - .7, 0], [east + 1, y + .7, foot], dark)),
+    block([west, south, foot], [east, north, top], housing),
+    bar([-5, 1.5, top], [-5, 1.5, top + 5], 1.1, steel),
+    ...[0, 1, 2].map(i => onFront([[-6.6, 3.2 + i * 1.9], [-1, 3.2 + i * 1.9], [-1, 4.2 + i * 1.9], [-6.6, 4.2 + i * 1.9]], dark.base)),
+    onFront([[5, 9], [1.6, 5.4], [3.8, 5.4], [2.8, 2.2], [6.6, 6.2], [4.4, 6.2]], sign),
+  ];
+}
+
 // ---------- Drawing ----------
 
 const SHADOW = '#131A2C';
@@ -230,7 +244,7 @@ const builds = { pit, pump };
 
 /**
  * The models to be put on the map by the names they have here, once on the page: `model-` with the id of
- * each of the works, `model-site` under any of them, `model-steam` over a plant, and `model-factory`.
+ * each of the works, `model-site` under any of them, `model-steam` over a plant, `model-factory` and `model-generator`.
  * @param {Look} look
  */
 export function models(look) {
@@ -242,5 +256,5 @@ export function models(look) {
     if (!digging) throw new Error(`"${digs}" is mined, but nothing says how it is got out of the ground.`);
     return symbol(`model-${id}`, builds[digging.by](paints, digging.colour));
   });
-  return `<defs>${site(paints)}${symbol('model-steam', steam(paints))}${symbol('model-factory', factory(paints))}${drawn.join('')}</defs>`;
+  return `<defs>${site(paints)}${symbol('model-steam', steam(paints))}${symbol('model-factory', factory(paints))}${symbol('model-generator', generator(paints))}${drawn.join('')}</defs>`;
 }

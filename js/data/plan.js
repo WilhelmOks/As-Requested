@@ -124,12 +124,12 @@ export const independence = [
     },
   },
   {
-    // The coal can come from anywhere, so a mine in the first field does for a plant beside it.
+    // It burns what is left over at first, and coal only after that, which steel takes as well.
     id: 'plant',
     when: s => isIndependent(s) && !allWorks(s).some(work => work.gives),
     text: {
-      en: () => `mine coal, take over a field and build a power plant there ${under(text.mapTitle)}.`,
-      de: () => `Kohle abbauen, ein Feld übernehmen und dort ein Kraftwerk bauen ${under(text.mapTitle)}.`,
+      en: () => `take over a field and build a combustion plant there ${under(text.mapTitle)}.`,
+      de: () => `ein Feld übernehmen und dort ein Verbrennungskraftwerk bauen ${under(text.mapTitle)}.`,
     },
   },
   {
@@ -145,8 +145,8 @@ export const independence = [
     id: 'cycle',
     when: s => isIndependent(s) && ['steelworks', 'concrete-works'].some(id => level(s, id) === 0),
     text: {
-      en: () => `build a steelworks and a concrete works ${under(text.machinesTitle)}.`,
-      de: () => `Stahlwerk und Betonwerk bauen ${under(text.machinesTitle)}.`,
+      en: () => `mine coal, and build a steelworks and a concrete works ${under(text.machinesTitle)}.`,
+      de: () => `Kohle abbauen, dann Stahlwerk und Betonwerk bauen ${under(text.machinesTitle)}.`,
     },
   },
   {

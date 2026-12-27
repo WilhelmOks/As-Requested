@@ -149,7 +149,7 @@ Wasser zählen als eine. Der Spieler wägt ab, je nachdem, worauf er Wert legt u
 
 | Energie | verbraucht | Stärke | Schwäche |
 |---|---|---|---|
-| Kohle | Kohle, auch Stoff und Karton | sofort da, billig zu bauen | die Kohle fehlt beim Stahl |
+| Feststoffe | erst Stoff, Karton und andere Reste, dann Kohle | sofort da, billig zu bauen | die Kohle fehlt beim Stahl |
 | Öl | Öl | viel Strom auf wenig Platz | das Öl fehlt bei den Enten |
 | Erneuerbare | nichts | weckt kaum Widerstand | wenig Strom pro Platz, nicht jedes Feld taugt |
 | Kernspaltung | wenig Uran | sehr viel Strom | teuer in Beton und Stahl, der Bau weckt viel Widerstand |

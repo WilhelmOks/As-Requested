@@ -4,7 +4,7 @@
 import { fieldById, fields, HOME, lineEnds, lineId, peopleNames, terrainNames } from '../../data/fields.js';
 import { CONCRETE, STEEL } from '../../data/materials.js';
 import { text } from '../../data/text.js';
-import { cable, MOST_WORKS } from '../../data/works.js';
+import { cable, generator, MOST_WORKS } from '../../data/works.js';
 import { yieldById } from '../../data/yields.js';
 import { pressedFree } from '../../dev.js';
 import { count, list } from '../../format.js';
@@ -235,12 +235,14 @@ export function showMap(state, { map, stock, panel, lines, looks }, on, signal) 
       note.classList.toggle('is-fine', isFine);
       return;
     }
+    const madeOf = (/** @type {number} */ have, /** @type {number} */ most) =>
+      tr(text.makesPower, { have, most }) + (now?.lacksFuel ? ` · ${tr(text.lacksCoal)}` : '');
+    if (picked === HOME) setText(find(panel, '[data-generator]'), madeOf(now.fromGenerator, generator.gives));
     const { gets = 0, needs = 0 } = now.fields.get(picked) ?? {}, brings = now.works.get(picked) ?? [];
     worksOn(state, picked).forEach(({ takes, gives }, place) => {
       const amount = brings[place] ?? 0;
-      const lacksFuel = gives !== undefined && now?.lacksFuel;
       setText(find(panel, `[data-work="${place}"]`), gives !== undefined
-        ? tr(text.makesPower, { have: amount, most: gives }) + (lacksFuel ? ` · ${tr(text.lacksCoal)}` : '')
+        ? madeOf(amount, gives)
         : `${tr(text.perSecond, { n: amount })} · ${tr(text.getsPower, { have: needs > 0 ? (takes ?? 0) * gets / needs : 0, most: takes ?? 0 })}`);
     });
   }
@@ -347,6 +349,10 @@ function fieldMarkup(state, id) {
   const there = worksOn(state, id), room = MOST_WORKS - there.length;
   return about
     + (rawIn(id).length > 0 ? `<button type="button" class="buy land-dig" data-action="mine" data-id="${id}"><span>${tr(text.mine)}</span><small>${tr(text.mineYields, { names: list(rawIn(id).map(raw => tr(raw.name))) })}</small></button>` : '')
+    // It was there before the land was, takes up no room and cannot be torn down.
+    + (id === HOME ? `<div class="land-work">${iconSvg(generator.icon)}
+        <span class="land-work-main"><strong>${tr(generator.name)}</strong><span class="land-work-now" data-generator></span></span>
+      </div>` : '')
     + there.map((work, place) => `<div class="land-work">${iconSvg(work.icon)}
         <span class="land-work-main"><strong>${tr(work.name)}</strong><span class="land-work-now" data-work="${place}"></span></span>
         <button type="button" class="land-raze" data-action="raze-work" data-id="${id}" data-place="${place}" title="${tr(text.razeWork)}" aria-label="${tr(text.razeWork)}">×</button>

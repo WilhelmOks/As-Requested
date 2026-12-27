@@ -242,14 +242,29 @@ export function materialsListed(state) {
 }
 
 /**
+ * What the AI has no use for on its own land but to burn it, in the order it does.
+ * @type {{ stock: 'supplies' | 'materials', thing: import('../data/supplies.js').Supply | Material }[]}
+ */
+const leftovers = [
+  ...supplies.filter(({ fuel }) => fuel).map(thing => ({ stock: /** @type {const} */ ('supplies'), thing })),
+  ...materials.filter(({ fuel }) => fuel).map(thing => ({ stock: /** @type {const} */ ('materials'), thing })),
+];
+
+/** What there still is of that, and how many pieces of each. None before the AI is independent. @param {GameState} state */
+export function leftToBurn(state) {
+  if (!isIndependent(state)) return [];
+  return leftovers.map(({ stock, thing }) => ({ stock, thing, have: state[stock][thing.id] ?? 0 })).filter(({ have }) => have > 0);
+}
+
+/**
  * Those of a catalog that are used, in its order, and once the AI is independent, after them those
- * there still are some of.
- * @template T
+ * there still are some of, except what is only there to be burnt (see leftToBurn).
+ * @template {{ fuel?: boolean }} T
  * @param {GameState} state @param {T[]} catalog @param {(thing: T) => boolean} isUsed @param {(thing: T) => number} have
  */
 function withLeftovers(state, catalog, isUsed, have) {
   const used = catalog.filter(isUsed);
-  return isIndependent(state) ? [...used, ...catalog.filter(thing => !isUsed(thing) && have(thing) > 0)] : used;
+  return isIndependent(state) ? [...used, ...catalog.filter(thing => !isUsed(thing) && !thing.fuel && have(thing) > 0)] : used;
 }
 
 /**

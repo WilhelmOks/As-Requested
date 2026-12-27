@@ -19,8 +19,8 @@ const CABLE_PITCH = 6;
 const SMALL = .62;
 /** Where each of the works on a field stands, from its middle; which leaves the middle to the lines and the town. */
 const SITES = [[-27, 6], [27, 6], [0, 24]];
-/** Where the factory stands, from the middle of its field. */
-const FACTORY = [23, -21];
+/** Where the factory stands, from the middle of its field, and the generator beside it. */
+const FACTORY = [23, -21], GENERATOR = [-14, -22];
 /** How far below the middle of a field its signs are. */
 const SIGNS = 43;
 
@@ -32,7 +32,7 @@ export function drawLines(state, now) {
   const ends = new Set(now.lines.flatMap(({ a, b }) => [a, b]));
   return now.lines.map(drawLine).join('') + [...ends].map(id => {
     const { x, y } = middle(id);
-    const stubs = [...worksOn(state, id).map((_, i) => SITES[i]), ...(id === HOME ? [FACTORY] : [])];
+    const stubs = [...worksOn(state, id).map((_, i) => SITES[i]), ...(id === HOME ? [FACTORY, GENERATOR] : [])];
     return `<path class="stub" d="${stubs.map(([east, south]) => `M${x} ${y}l${east} ${south}`).join('')}"/><circle class="joint" cx="${x}" cy="${y}" r="7"/>`;
   }).join('');
 }
@@ -45,7 +45,8 @@ export function drawWorks(state, now) {
       x: x + SITES[i][0], y: y + SITES[i][1],
       names: ['site', work.id, ...(work.gives && (now.works.get(id)?.[i] ?? 0) > 0 ? ['steam'] : [])],
     }));
-    return id === HOME ? [...built, { x: x + FACTORY[0], y: y + FACTORY[1], names: ['factory'] }] : built;
+    if (id !== HOME) return built;
+    return [...built, { x: x + FACTORY[0], y: y + FACTORY[1], names: ['factory'] }, { x: x + GENERATOR[0], y: y + GENERATOR[1], names: ['generator'] }];
   });
   return all.sort((p, q) => p.y - q.y).map(({ x, y, names }) =>
     `<g transform="translate(${x} ${y}) scale(${SMALL})"><ellipse class="lamplight" rx="40" ry="32"/>${names.map(name => `<use href="#model-${name}"/>`).join('')}</g>`).join('');

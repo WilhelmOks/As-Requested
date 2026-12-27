@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 
 import { buildMachine, buildWork, buyRequisition, layCable, mineByHand, razeWork, takeCable, takeField } from '../js/game/actions.js';
 import { logTimeAway, wentAway } from '../js/game/away.js';
+import { hasCome } from '../js/game/cards.js';
 import { circuit } from '../js/game/circuit.js';
-import { machineById, materialById, onHand, rateOfOne, runYield, supplyById } from '../js/game/derived.js';
+import { leftToBurn, machineById, materialById, onHand, rateOfOne, runYield, supplyById } from '../js/game/derived.js';
 import { fieldCost, fieldsApart, fieldsInReach, ownFields, worksFor } from '../js/game/land.js';
 import { loadGame, saveGame } from '../js/game/save.js';
 import { advance } from '../js/game/sim.js';
@@ -13,10 +14,10 @@ import { fields, HOME, lineEnds, lineId, lineIds } from '../js/data/fields.js';
 import { machines } from '../js/data/machines.js';
 import { CONCRETE, materials, STEEL } from '../js/data/materials.js';
 import { LAND } from '../js/data/requisitions.js';
-import { OIL, VINYL } from '../js/data/supplies.js';
+import { COAL, OIL, VINYL } from '../js/data/supplies.js';
 import { messages } from '../js/data/messages.js';
 import { tuning } from '../js/data/tuning.js';
-import { cable, generator, MOST_WORKS, workById, works } from '../js/data/works.js';
+import { cable, generator, heat, MOST_WORKS, workById, works } from '../js/data/works.js';
 import { mineable, yieldById } from '../js/data/yields.js';
 
 const PLANT = works.find(work => work.gives).id;
@@ -97,7 +98,7 @@ test('cables lie only between own fields that touch, up to the most a line holds
   assert.deepEqual([stocks(state), state.cables], [before, {}]);
 });
 
-test('a mine digs once it has power: from the generator while there is something to burn, or from a plant that lines join it to', () => {
+test('a mine digs once it has power: from the generator or a plant, where there is something to burn and lines join it to them', () => {
   const state = landed();
   assert.ok(buildWork(state, HOME, mineOf('sand')));
   advance(state, 10);
@@ -107,20 +108,75 @@ test('a mine digs once it has power: from the generator while there is something
   advance(state, 10);
   const { rate, takes } = workById(mineOf('sand'));
   assert.ok(Math.abs(state.supplies.sand - 10 * rate) < 1e-6);
-  assert.ok(Math.abs(100 - state.materials.felt - 10 * generator.burns * takes / generator.gives) < 1e-6, 'it burns as much as it gives power for');
+  assert.ok(Math.abs(100 - state.materials.felt - 10 * takes / heat.leftover) < 1e-6, 'it burns as much as it gives power for');
 
+  // On another field, out of the generator's reach until there is a line.
+  const far = 'mojave-desert';
   state.materials.felt = 0;
-  assert.ok(takeField(state, beside) && buildWork(state, beside, PLANT));
   state.supplies.coal = 1000;
-  state.supplies.sand = 0;
-  advance(state, 10);
-  assert.equal(state.supplies.sand, 0, 'power came without a line');
-  assert.deepEqual(fieldsApart(state), [beside]);
-  assert.ok(layCable(state, HOME, beside));
+  assert.ok(razeWork(state, HOME, 0) && takeField(state, far) && buildWork(state, far, mineOf('sand')));
+  const digs = () => {
+    state.supplies.sand = 0;
+    const { coal } = state.supplies;
+    advance(state, 10);
+    return { sand: Math.round(state.supplies.sand * 1e6) / 1e6, coal: Math.round((coal - state.supplies.coal) * 1e6) / 1e6 };
+  };
+  const powered = { sand: 10 * rate, coal: 10 * takes / heat[COAL] };
+  assert.deepEqual(digs(), { sand: 0, coal: 0 }, 'power came without a line');
+  assert.deepEqual(fieldsApart(state), [far]);
+  assert.ok(layCable(state, HOME, far));
   assert.deepEqual(fieldsApart(state), []);
-  advance(state, 10);
-  assert.ok(Math.abs(state.supplies.sand - 10 * rate) < 1e-6);
-  assert.ok(state.supplies.coal < 1000, 'the plant runs on nothing');
+  assert.deepEqual([digs(), circuit(state).fromGenerator, circuit(state).fromPlants], [powered, takes, 0]);
+
+  assert.ok(takeCable(state, lineId(HOME, far)) && buildWork(state, far, PLANT));
+  assert.deepEqual([digs(), circuit(state).fromGenerator, circuit(state).fromPlants], [powered, 0, takes]);
+});
+
+test('whatever burns takes what is left over first, one kind after another to the last piece, and coal only then', () => {
+  const state = landed();
+  // More need than the generator can meet, on the fields of the plants as well as at the factory.
+  for (const id of [beside, 'mojave-desert']) assert.ok(takeField(state, id) && buildWork(state, id, PLANT) && layCable(state, HOME, id));
+  for (const [field, raw] of [[HOME, 'iron-ore'], [HOME, 'iron-ore'], [HOME, 'limestone'], ['mojave-desert', 'sand'], ['mojave-desert', 'sand']]) assert.ok(buildWork(state, field, mineOf(raw)));
+  const left = [['supplies', 'raw-wool', 40], ['materials', 'yarn', 300], ['materials', 'card', 200]];
+  for (const [stock, id, n] of left) state[stock][id] = n;
+  state.supplies.coal = 1000;
+  state.materials.glass = 50;
+  assert.deepEqual(leftToBurn(state).map(({ thing, have: n }) => [thing.id, n]), left.map(([, id, n]) => [id, n]));
+  assert.ok(hasCome(state, 'fuel'));
+
+  const { fromGenerator, fromPlants, burnt } = circuit(state), power = fromGenerator + fromPlants;
+  assert.ok(fromGenerator > 0 && fromPlants > 0, 'one of them has nothing to do');
+  assert.ok(Math.abs(burnt * heat.leftover - power) < 1e-6);
+  const amounts = () => left.map(([stock, id]) => state[stock][id]);
+  let before = amounts();
+  while (leftToBurn(state).length > 0) {
+    assert.equal(state.supplies.coal, 1000, 'coal was burnt while there was something left over');
+    advance(state, tuning.tickSeconds);
+    const after = amounts();
+    after.forEach((n, i) => assert.ok(n === before[i] || after.slice(0, i).every(earlier => earlier === 0), 'a later kind was burnt before its turn'));
+    before = after;
+    assert.ok(state.time < 3600, 'it never comes to an end');
+  }
+  const lasted = left.reduce((sum, [, , n]) => sum + n, 0) / burnt;
+  assert.ok(Math.abs(state.time - lasted) <= tuning.tickSeconds + 1e-6, `gone after ${state.time} s instead of ${lasted}`);
+  assert.deepEqual(amounts(), [0, 0, 0]);
+  assert.equal(state.materials.glass, 50, 'glass does not burn');
+  assert.equal(hasCome(state, 'fuel'), false);
+
+  advance(state, 16);
+  assert.equal(state.log.filter(({ id }) => id === 'leftovers-burnt').length, 1);
+  const now = circuit(state);
+  assert.ok(Math.abs(now.fromGenerator + now.fromPlants - power) < 1e-6 && now.burnt === 0);
+  assert.ok(Math.abs(1000 - state.supplies.coal - 16 * power / heat[COAL]) < power / heat[COAL], `${1000 - state.supplies.coal} coal burnt`);
+});
+
+test('who has nothing left over is not told that it is burnt', () => {
+  const state = landed();
+  state.supplies.coal = 1000;
+  assert.ok(buildWork(state, HOME, mineOf('sand')));
+  advance(state, 60);
+  assert.ok(circuit(state).fromGenerator > 0);
+  assert.ok(!state.log.some(({ id }) => id === 'generator' || id === 'leftovers-burnt'));
 });
 
 test('steelworks and concrete works make by the recipes what their speed allows, and stand still without power or raw supplies', () => {
@@ -133,9 +189,12 @@ test('steelworks and concrete works make by the recipes what their speed allows,
     assert.equal(have(state, material), before);
     assert.equal(circuit(state).machines[id].short, 'supplies');
     for (const raw of Object.keys(made.uses)) state.supplies[raw] = 100;
-    advance(state, 10);
-    assert.equal(have(state, material), before);
-    assert.equal(circuit(state).machines[id].short, 'power');
+    // The coal of the one that takes some would do for its power as well.
+    if (!(COAL in made.uses)) {
+      advance(state, 10);
+      assert.equal(have(state, material), before);
+      assert.equal(circuit(state).machines[id].short, 'power');
+    }
     state.materials.felt = 1000;
     advance(state, 10);
     const runs = 5;
