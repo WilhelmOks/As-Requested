@@ -117,7 +117,7 @@ export const machines = [
     // robots do not, and climbing alike, a few cheap ones would always make more than there is use for.
     cost: { money: 20, growth: 1.5 },
     card: 'machines',
-    needs: { count: 'ducks-made', n: 20 },
+    needs: { count: 'ducks-made', n: 40 },
     output: { stat: 'pressRate', job: 'mould', yieldStat: 'pressYield' },
   },
   {
