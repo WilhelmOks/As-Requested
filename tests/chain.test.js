@@ -319,20 +319,19 @@ test('research into a material machine\'s yield has each run make more from the 
   }
 });
 
-test('research into the presses\' yield has them mould the same ducks from less vinyl', () => {
+test('research into the presses\' yield has them mould more ducks, from the same vinyl and in the same time', () => {
   const press = machines.find(m => m.output?.job === 'mould');
   const improver = machines.find(m => m.effect && m.effect.stat === press?.output?.yieldStat);
   assert.ok(press && improver, 'nothing raises what the presses get out of their vinyl');
-  const ducks = 10;
-  const used = (/** @type {boolean} */ researched) => {
+  const after = (/** @type {boolean} */ researched) => {
     const state = createState();
-    state.pricePercent = 1e9; // nothing sells, so the shop keeps what is made
     state.owned[press.id] = 1;
+    state.supplies[VINYL] = 1e6;
     if (researched) assert.ok(buyMachine(state, improver.id, true));
-    const before = state.supplies[VINYL];
-    while (state.ducksMade < ducks) advance(state, 0.1);
-    return before - state.supplies[VINYL];
+    advance(state, 3600);
+    return { ducks: state.ducksMade, vinyl: 1e6 - state.supplies[VINYL] };
   };
-  const [plain, researched] = [used(false), used(true)];
-  assert.ok(Math.abs(researched - plain / improver.effect.mul) < 1e-9, `${ducks} ducks took ${researched} vinyl after research, ${plain} before`);
+  const [plain, researched] = [after(false), after(true)];
+  assert.ok(Math.abs(researched.ducks - plain.ducks * improver.effect.mul) <= 2, `${plain.ducks} ducks became ${researched.ducks}, not ×${improver.effect.mul}`);
+  assert.ok(Math.abs(researched.vinyl - plain.vinyl) <= 1, `they took ${researched.vinyl} vinyl after research, ${plain.vinyl} before`);
 });

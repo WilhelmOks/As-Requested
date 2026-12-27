@@ -38,8 +38,8 @@ export const tuning = {
   stats: {
     /** Buyers arriving per second while the price is fair. Each buys one duck if there is one; otherwise they leave. */
     demand: { base: 0.5, label: { en: 'buyers', de: 'Käufer' } },
-    /** Ducks per second from one moulding press. */
-    pressRate: { base: 0.3, label: { en: 'press output', de: 'Pressenleistung' } },
+    /** Ducks per second from one moulding press, before its yield. */
+    pressRate: { base: 0.15, label: { en: 'press output', de: 'Pressenleistung' } },
     /** Plain ducks per second one crafting robot takes from the shop and dresses. */
     stylingRate: { base: 0.25, label: { en: 'crafting speed', de: 'Basteltempo' } },
     /** Runs per second one spinning mill makes, each the recipe of one material once. */
@@ -48,7 +48,7 @@ export const tuning = {
     glassPaperRate: { base: 0.2, label: { en: 'glass and paper speed', de: 'Glas- und Papiertempo' } },
     /** Runs per second one metal workshop makes, each the recipe of one material once. */
     metalworkRate: { base: 0.2, label: { en: 'metalworking speed', de: 'Metalltempo' } },
-    /** How many ducks one press moulds from one duck's worth of vinyl: above one, each takes less. */
+    /** How many ducks a press moulds from the vinyl of one, in the time of one: above one, more of them, each from less. */
     pressYield: { base: 1, label: { en: 'press yield', de: 'Pressenausbeute' } },
     /** What one run of a spinning mill makes, as a multiple of what the recipe makes. */
     spinningYield: { base: 1, label: { en: 'spinning yield', de: 'Spinnausbeute' } },
@@ -56,12 +56,14 @@ export const tuning = {
     glassPaperYield: { base: 1, label: { en: 'glass and paper yield', de: 'Glas- und Papierausbeute' } },
     /** What one run of a metal workshop makes, as a multiple of what the recipe makes. */
     metalworkYield: { base: 1, label: { en: 'metalworking yield', de: 'Metallausbeute' } },
-    /** What buyers think a plain duck is worth; what it wears comes on top. Asked for that, they arrive at the `demand` rate. */
+    /** What buyers think a plain duck is worth; what it wears comes on top. Asked for what all of it is worth, they arrive at the `demand` rate. */
     fairPrice: { base: 1, label: { en: 'fair price', de: 'fairer Preis' } },
     /** What a colour, hat or accessory adds to the price, as a multiple of its premium. */
     styleWorth: { base: 1, label: { en: 'style value', de: 'Wert des Styles' } },
     /** What a package adds to the price, as a multiple of its percentage. */
     packageWorth: { base: 1, label: { en: 'packaging value', de: 'Wert der Verpackung' } },
+    /** What a whole duck is worth, with all it wears and comes in, as a multiple of what those come to. */
+    wholeWorth: { base: 1, label: { en: 'price of every duck', de: 'Preis jeder Ente' } },
     /** Cost of one batch of vinyl. */
     vinylBatchPrice: { base: 10, label: { en: 'vinyl price', de: 'Vinylpreis' } },
     /** Cost of one batch of each raw supply that paint is mixed and materials are made from. */

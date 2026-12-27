@@ -17,15 +17,15 @@ import {
   chooseMachineMode, choosePackage, setPrice, stepPrice, switchReorder,
 } from '../game/actions.js';
 import {
-  batchPrice, benchLacks, benchPackage, boughtRequisitions, canMakeByHand, demand, duckNeeds, duckPrice, effectAt, hasChoice, hasFlag, hasWorkshop, isKnown, isRunning, level,
+  batchPrice, benchLacks, benchPackage, boughtRequisitions, canMakeByHand, dearestDuck, demand, duckNeeds, duckPrice, duckWorth, effectAt, hasChoice, hasFlag, hasWorkshop, isKnown, isRunning, level,
   machineMode, openModes, packageCost, packagesHad, patternCost,
   machineCost, materialBatchPrice, materialsInUse, needed, needOnHand, onHand, openRequisitions, optionNeeds, optionWorth, packageWorth,
-  handBatch, hasPresses, nextStage, pressesIdle, reorders, requisitionCost, requisitionEffects, resaleValue, shipBlocker, shopOpen, shopStock, stageAt, stat,
+  handBatch, hasPresses, nextStage, pressesIdle, rateOfOne, reorders, requisitionCost, requisitionEffects, resaleValue, shipBlocker, shopOpen, shopStock, stageAt,
   statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPackages, unfoundPatterns, unsoldDucks, visibleMachines,
 } from '../game/derived.js';
 import { packageById, packages } from '../game/packages.js';
 import { kindsOnShow } from '../game/shelf.js';
-import { kindById, optionById, optionsOf, plainStyle } from '../game/style.js';
+import { isPlain, kindById, optionById, optionsOf, plainStyle } from '../game/style.js';
 import { hasCome } from '../game/cards.js';
 import { nextLocks } from '../game/locks.js';
 import { nextStep } from '../game/plan.js';
@@ -168,7 +168,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     priceDown: /** @type {HTMLButtonElement} */ (byId('price-down')),
     priceUp: /** @type {HTMLButtonElement} */ (byId('price-up')),
     priceSlider: /** @type {HTMLInputElement} */ (byId('price-slider')),
-    plainPrice: byId('plain-price'),
+    duckCosts: byId('duck-costs'),
     sold: byId('sold'),
     shelf: byId('shelf'),
     shelfMore: byId('shelf-more'),
@@ -896,7 +896,11 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     setAttr(el.priceSlider, 'aria-valuetext', asked);
     setDisabled(el.priceDown, steppedPrice(state, -1) === null);
     setDisabled(el.priceUp, steppedPrice(state, 1) === null);
-    setText(el.plainPrice, tr(text.plainDuckCosts, { price: duckPrice(state, plainStyle()), fair: stat(state, 'fairPrice') }));
+    // Once ducks are dressed or packed a plain one hardly sells any more, and its price says little about what the shop takes in.
+    const { style, packedIn } = dearestDuck(state);
+    setText(el.duckCosts, tr(isPlain(style) && !packedIn ? text.plainDuckCosts : text.dearestDuckCosts, {
+      price: duckPrice(state, style, packedIn), fair: duckWorth(state, style, packedIn),
+    }));
     setText(el.sold, count(state.ducksSold));
     updateShelf();
   }
@@ -914,7 +918,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     const stock = kindsOnShow(waiting, tuning.shelfRoom, shelfShows, shelfChoice);
     shelfShows = new Set(stock.map(look => look.place));
     const more = waiting.length - stock.length;
-    const key = `${more}/${stock.map(look => `${look.place}×${look.n}`).join()}/${state.pricePercent}/${stat(state, 'fairPrice')}/${shelfChoice}`;
+    const key = `${more}/${stock.map(look => `${look.place}×${look.n} ${duckPrice(state, look.style, look.packedIn)}`).join()}/${shelfChoice}`;
     if (key === shown.shelf) return;
     shown.shelf = key;
 
@@ -1198,7 +1202,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       // count the ducks they work on.
       const runs = machine.output.job === 'make';
       const unit = tr(runs ? text.runsPerSecond : text.ducksPerSecond);
-      const each = stat(state, machine.output.stat);
+      const each = rateOfOne(state, machine);
       if (!owned) parts.push(tr(text.rateEach, { each, unit }));
       else if (!isRunning(state, machine)) parts.push(tr(text.rateOff, { each, unit }));
       else parts.push(tr(text.rateTotal, { total: each * owned, each, unit }));

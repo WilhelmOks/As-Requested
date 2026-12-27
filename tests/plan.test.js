@@ -24,6 +24,7 @@ function wearFound(state) {
 
 /** What a player does who knows nothing but what each step says, and whether what it names is there to be found. */
 const follow = {
+  more: { do: state => shipDuck(state), there: () => true },
   make: { do: state => shipDuck(state), there: () => true },
   vinyl: { do: state => buySupply(state, VINYL) || shipDuck(state), there: state => shopOpen(state) && state.cardsShown.includes('supplies') },
   press: { do: state => buyMachine(state, 'press') || shipDuck(state), there: state => visibleMachines(state).some(m => m.id === 'press') },
@@ -43,9 +44,10 @@ const follow = {
 test('a player who only does what the plan says gets from the first duck to a styled one', () => {
   const state = createState();
   const steps = [];
-  while (nextStep(state).id !== 'more' && state.time < 600) {
+  while (state.styledMade === 0 && state.time < 600) {
     const { id } = nextStep(state);
-    if (steps.at(-1) !== id) steps.push(id);
+    // The last step fills in wherever the next one's time has not come yet.
+    if (id !== plan.at(-1).id && steps.at(-1) !== id) steps.push(id);
     assert.ok(follow[id], `nobody could follow the step "${id}"`);
     assert.ok(follow[id].there(state), `the step "${id}" names something that is not there yet`);
     follow[id].do(state);

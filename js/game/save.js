@@ -8,13 +8,13 @@ import { materials } from '../data/materials.js';
 import { packages } from './packages.js';
 import { putOnShelf } from './shelf.js';
 import { addLog } from './log.js';
-import { hasBegun, shopOpen } from './derived.js';
+import { hasBegun, machineById, shopOpen } from './derived.js';
 
 export const SAVE_KEY = 'as-requested/save';
 /** Where a save that could not be read is kept, so a bug never costs anyone their progress. */
 export const UNREADABLE_KEY = `${SAVE_KEY}/unreadable`;
 /** Raised when the saved shape changes in a way old saves cannot simply be read as; each older format gets an upgrade below. */
-export const SAVE_FORMAT = 10;
+export const SAVE_FORMAT = 11;
 
 /** How many coats one paint tin of format 1 put on ducks. */
 const COATS_PER_TIN = 5;
@@ -41,6 +41,9 @@ const PAINTS = [
 const CRAFTER = { id: 'crafter', money: 50, growth: 1.2 };
 /** The paint mixer of format 4. @type {RetiredMachine} */
 const MIXER = { id: 'mixer', money: 40, growth: 1.2 };
+
+/** What a moulding press cost up to format 10. @type {import('../data/machines.js').MachineCost} */
+const OLD_PRESS_COST = { money: 20, growth: 1.15 };
 
 /** The packages of format 6 that were bought one by one, in order, under the id of their set. */
 const BOUGHT_PACKAGES = {
@@ -144,7 +147,29 @@ const upgrades = {
     for (const field of ['patterns', 'lastWorn']) if (saved[field]) saved[field] = saved[field].map(now);
     for (const { params } of saved.log ?? []) if (params?.option) params.option = now(params.option);
   },
+  // Format 10 had presses whose price climbed slowly. Whoever has some keeps as many as the money
+  // they paid buys now: all of them could be sold for many times that at what they cost since.
+  10: saved => {
+    const press = machineById('press');
+    const n = saved.owned?.[press.id] ?? 0;
+    const paid = paidFor(OLD_PRESS_COST, n);
+    let left = 0;
+    while (left < n && paidFor(press.cost, left) < paid) left++;
+    if (left === n) return;
+    saved.owned[press.id] = left;
+    addLog(/** @type {import('./state.js').GameState} */ (saved), 'presses-exchanged', { n, left });
+  },
 };
+
+/**
+ * What a number of one machine cost, bought one after another.
+ * @param {import('../data/machines.js').MachineCost} cost @param {number} n
+ */
+function paidFor({ money, growth }, n) {
+  let paid = 0;
+  for (let i = 0; i < n; i++) paid += Math.round(money * growth ** i);
+  return paid;
+}
 
 /**
  * Takes a machine the game no longer has out of a save and pays back what its levels cost.
@@ -153,8 +178,7 @@ const upgrades = {
  */
 function giveBack(saved, { id, money, growth }) {
   const n = saved.owned?.[id] ?? 0;
-  let refund = 0;
-  for (let i = 0; i < n; i++) refund += Math.round(money * growth ** i);
+  const refund = paidFor({ money, growth }, n);
   saved.funds += refund;
   delete saved.owned?.[id];
   delete saved.progress?.[id];
