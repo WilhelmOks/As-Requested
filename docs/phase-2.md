@@ -225,14 +225,16 @@ Für die Fusion drei Fassungen:
 1. **Das Stromnetz als Skizze zum Ausprobieren**, ohne den Rest des Spiels. Erledigt.
 2. **Das Aussehen der Karte**, ebenfalls als Skizze. Erledigt. Für die USA sind die Felder von Hand
    angelegt, Kartendaten braucht es erst für die ganze Welt.
-3. **Auslöser, Schnitt und Kreislauf:** spielbar auf der Testversion. Der [Plan](phase-2-schritt-3.md) ist
-   fertig und wartet auf dein Ja.
-4. **Energien.**
+3. **Auslöser, Schnitt und Kreislauf.** Gebaut nach dem [Plan](phase-2-schritt-3.md), spielbar auf der
+   Testversion.
+4. **Elektronik und Energien.** Der [Plan](phase-2-schritt-4.md) ist ein Entwurf und wartet auf deine Meinung.
 5. **Eindämmung und Städte.** Hier geht es um Spielgefühl, deshalb halte ich zwischendurch an.
 6. **Texte und Ausbalancieren.**
 7. **Die Welt außerhalb der USA.**
 
 ## Noch offen
+
+Zwei Fragen beantwortet der [Plan für Schritt 4](phase-2-schritt-4.md#offene-fragen) mit einem Vorschlag:
 
 1. Dürfen Kraftwerke überall stehen, oder sind manche an bestimmte Felder gebunden?
 2. Welche Zeile passt zur Fusion?
