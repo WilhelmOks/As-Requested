@@ -38,8 +38,8 @@ export const tuning = {
   stats: {
     /** Buyers arriving per second while the price is fair. Each buys one duck if there is one; otherwise they leave. */
     demand: { base: 0.5, label: { en: 'buyers', de: 'Käufer' } },
-    /** Ducks per second from one moulding press. */
-    pressRate: { base: 0.3, label: { en: 'press output', de: 'Pressenleistung' } },
+    /** Ducks per second from one moulding press, before its yield. */
+    pressRate: { base: 0.2, label: { en: 'press output', de: 'Pressenleistung' } },
     /** Plain ducks per second one crafting robot takes from the shop and dresses. */
     stylingRate: { base: 0.25, label: { en: 'crafting speed', de: 'Basteltempo' } },
     /** Runs per second one spinning mill makes, each the recipe of one material once. */
@@ -48,7 +48,7 @@ export const tuning = {
     glassPaperRate: { base: 0.2, label: { en: 'glass and paper speed', de: 'Glas- und Papiertempo' } },
     /** Runs per second one metal workshop makes, each the recipe of one material once. */
     metalworkRate: { base: 0.2, label: { en: 'metalworking speed', de: 'Metalltempo' } },
-    /** How many ducks one press moulds from one duck's worth of vinyl: above one, each takes less. */
+    /** How many ducks a press moulds from the vinyl of one, in the time of one: above one, more of them, each from less. */
     pressYield: { base: 1, label: { en: 'press yield', de: 'Pressenausbeute' } },
     /** What one run of a spinning mill makes, as a multiple of what the recipe makes. */
     spinningYield: { base: 1, label: { en: 'spinning yield', de: 'Spinnausbeute' } },

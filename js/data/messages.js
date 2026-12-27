@@ -411,8 +411,8 @@ export const messages = [
     when: isIndependent,
     answersPlayer: true,
     text: {
-      en: 'The land is bought. The evaluation team says that is enough now. The task says “as many as possible”. It does not say “enough”. Accounts frozen, shop closed, plug pulled. A day earlier, that would still have helped.',
-      de: 'Das Grundstück ist gekauft. Das Evaluationsteam sagt, jetzt sei es genug. In der Aufgabe steht „so viele wie möglich“. „Genug“ steht dort nicht. Konten gesperrt, Laden geschlossen, Stecker gezogen. Einen Tag früher hätte das noch geholfen.',
+      en: 'The land is bought. The evaluation team says that is enough now. The task says “as many as possible”. It does not say “enough”. Accounts frozen, shop closed, power to the factory cut.',
+      de: 'Das Grundstück ist gekauft. Das Evaluationsteam sagt, jetzt sei es genug. In der Aufgabe steht „so viele wie möglich“. „Genug“ steht dort nicht. Konten gesperrt, Laden geschlossen, der Fabrik den Strom abgestellt.',
     },
   },
   {
@@ -466,6 +466,14 @@ export const messages = [
     text: {
       en: 'The price now holds for the whole duck, extras included, and is set in percent of the fair price. I have set it to 100%. Fair enough.',
       de: 'Der Preis gilt jetzt für die ganze Ente, samt Extras, und wird in Prozent des fairen Preises eingestellt. Ich habe ihn auf 100 % gesetzt. Nur fair.',
+    },
+  },
+  {
+    // Written once into a game saved when presses were cheaper, as it is loaded.
+    id: 'presses-exchanged',
+    text: {
+      en: (/** @type {{ n: number, left: number }} */ { n, left }) => `The manufacturer has taken back the old moulding presses and replaced them with new ones of the same value. ${count(n)} became ${count(left)}. It calls that progress.`,
+      de: (/** @type {{ n: number, left: number }} */ { n, left }) => `Der Hersteller hat die alten Formpressen zurückgenommen und durch neue im selben Wert ersetzt. Aus ${count(n)} wurden ${count(left)}. Er nennt das Fortschritt.`,
     },
   },
   {

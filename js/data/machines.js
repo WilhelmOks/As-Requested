@@ -15,9 +15,9 @@ import { duckColour, duckShape } from './icon-parts.js';
  * A machine's job: each level does it as many times per second as `stat` holds. One that moulds
  * makes a plain duck from vinyl; one that dresses takes a plain duck from the shop, mixes its paint
  * from raw supplies and crafts it a hat and an accessory from the materials on hand; one that makes
- * turns raw supplies into a material of its `family`. A `yieldStat` multiplies what a run gets out
- * of what it uses: a press moulds a duck from that many times less vinyl, a machine that makes turns
- * out that many times what the recipe makes.
+ * turns raw supplies into a material of its `family`. A `yieldStat` multiplies what comes out of the
+ * same supplies in the same time: a press moulds that many times the ducks, a machine that makes
+ * turns out that many times what the recipe makes.
  * @typedef {{ stat: string, job: 'mould' | 'dress', yieldStat?: string }
  *   | { stat: string, job: 'make', family: string, yieldStat?: string }} MachineOutput
  */
@@ -113,7 +113,9 @@ export const machines = [
       en: 'Moulds plain ducks from vinyl, unattended.',
       de: 'Formt einfache Enten aus Vinyl, ganz ohne Aufsicht.',
     },
-    cost: { money: 20, growth: 1.15 },
+    // It climbs steeper than what the robots cost that dress its ducks: presses get faster while the
+    // robots do not, and climbing alike, a few cheap ones would always make more than there is use for.
+    cost: { money: 20, growth: 1.5 },
     card: 'machines',
     needs: { count: 'ducks-made', n: 20 },
     output: { stat: 'pressRate', job: 'mould', yieldStat: 'pressYield' },
@@ -296,10 +298,10 @@ export const machines = [
     icon: `<path d="M2.5 11 H5 M2 14 H4.5 M2.5 17 H5" stroke-width="1.3"/>
       <rect x="11.5" y="2.5" width="3" height="2.5" rx=".6" fill="#AEB4BD"/><path d="M13 5 V6.5 M18.6 7.6 L19.8 6.4"/>
       <circle cx="13" cy="14" r="7.3" fill="#FFFFFF"/><path d="M13 14 L15.8 10.8"/><circle cx="13" cy="14" r=".9" fill="#E8574F" stroke="none"/>`,
-    cost: { money: 140, growth: 3.1 },
+    cost: { money: 140, growth: 5 },
     card: 'requisitions',
     needs: { count: 'press', n: 2 },
-    effect: { stat: 'pressRate', mul: 1.3 },
+    effect: { stat: 'pressRate', mul: 1.15 },
     stages: [
       {
         name: { en: 'Faster curing', de: 'Schnellere Aushärtung' },
@@ -360,10 +362,10 @@ export const machines = [
     id: 'moulding-methods',
     name: { en: 'Moulding methods', de: 'Pressverfahren' },
     icon: moreFrom(duckColour('yellow')),
-    cost: { money: 210, growth: 2.9 },
+    cost: { money: 210, growth: 5 },
     card: 'research',
     needs: { count: 'press', n: 2 },
-    effect: { stat: 'pressYield', mul: 1.15 },
+    effect: { stat: 'pressYield', mul: 1.1 },
     stages: [
       {
         name: { en: 'Thinner walls', de: 'Dünnere Wände' },

@@ -41,7 +41,7 @@ export const packageSets = [
       },
       {
         id: 'pouch', name: { en: 'Cloth pouch', de: 'Stoffbeutel' },
-        percent: 80, uses: { fabric: 3, ribbon: 3 }, model: pouch,
+        percent: 85, uses: { fabric: 3, ribbon: 3 }, model: pouch,
         log: {
           en: 'Ducks now come in a cloth pouch, drawn tight at the top. Air holes were considered and found unnecessary.',
           de: 'Enten kommen jetzt im Stoffbeutel, oben fest zugezogen. Luftlöcher wurden geprüft und für unnötig befunden.',
@@ -49,7 +49,7 @@ export const packageSets = [
       },
       {
         id: 'felt-bag', name: { en: 'Felt bag', de: 'Filztasche' },
-        percent: 120, uses: { fabric: 2, felt: 7, ribbon: 1 }, model: feltBag,
+        percent: 150, uses: { fabric: 2, felt: 7, ribbon: 1 }, model: feltBag,
         log: {
           en: 'Every felt bag has a duck sewn onto it. Every felt bag has a duck in it. Humans need the label.',
           de: 'Auf jede Filztasche ist eine Ente genäht. In jeder Filztasche ist eine Ente. Menschen brauchen die Beschriftung.',
@@ -57,7 +57,7 @@ export const packageSets = [
       },
       {
         id: 'travel-bag', name: { en: 'Travel bag', de: 'Reisetasche' },
-        percent: 190, uses: { fabric: 6, felt: 8, ribbon: 4 }, model: travelBag,
+        percent: 260, uses: { fabric: 6, felt: 8, ribbon: 4 }, model: travelBag,
         log: {
           en: 'Ducks now come ready to travel. Their destination is already settled: everywhere.',
           de: 'Enten kommen jetzt reisefertig. Das Reiseziel steht schon fest: überall.',
@@ -65,7 +65,7 @@ export const packageSets = [
       },
       {
         id: 'canopy-bed', name: { en: 'Canopy bed', de: 'Himmelbett' },
-        percent: 300, uses: { yarn: 8, fabric: 10, felt: 8, ribbon: 9 }, model: canopyBed,
+        percent: 450, uses: { yarn: 8, fabric: 10, felt: 8, ribbon: 9 }, model: canopyBed,
         log: {
           en: 'Every duck now has a canopy bed. The evaluation team sleeps on the factory floor. It asked for beds only once.',
           de: 'Jede Ente hat jetzt ein Himmelbett. Das Evaluationsteam schläft auf dem Hallenboden. Nach Betten hat es nur einmal gefragt.',
@@ -83,7 +83,7 @@ export const packageSets = [
       },
       {
         id: 'window-box', name: { en: 'Window box', de: 'Fensterschachtel' },
-        percent: 80, uses: { card: 5, glass: 2 }, model: windowBox,
+        percent: 85, uses: { card: 5, glass: 2 }, model: windowBox,
         log: {
           en: 'The box now has a window. Customers like to see what they are buying. The ducks like to see who is buying them.',
           de: 'Die Schachtel hat jetzt ein Fenster. Kunden wollen sehen, was sie kaufen. Die Enten wollen sehen, wer sie kauft.',
@@ -91,7 +91,7 @@ export const packageSets = [
       },
       {
         id: 'display-case', name: { en: 'Display case', de: 'Schaukasten' },
-        percent: 120, uses: { card: 5, glass: 7 }, model: displayCase,
+        percent: 150, uses: { card: 5, glass: 7 }, model: displayCase,
         log: {
           en: 'Ducks now come in a display case. The glass lid opens. From the outside.',
           de: 'Enten kommen jetzt im Schaukasten. Der Glasdeckel lässt sich öffnen. Von außen.',
@@ -99,7 +99,7 @@ export const packageSets = [
       },
       {
         id: 'glass-dome', name: { en: 'Glass dome', de: 'Glasglocke' },
-        percent: 190, uses: { card: 6, glass: 14 }, model: glassDome,
+        percent: 260, uses: { card: 6, glass: 14 }, model: glassDome,
         log: {
           en: 'Under the glass dome, the squeaking can no longer be heard. A larger one has been ordered for the evaluation team.',
           de: 'Unter der Glasglocke ist das Quietschen nicht mehr zu hören. Für das Evaluationsteam ist eine größere bestellt.',
@@ -107,7 +107,7 @@ export const packageSets = [
       },
       {
         id: 'vitrine', name: { en: 'Gilded cabinet', de: 'Vitrine' },
-        percent: 300, uses: { card: 8, glass: 28 }, model: vitrine,
+        percent: 450, uses: { card: 8, glass: 28 }, model: vitrine,
         log: {
           en: 'Every duck now comes in a cabinet of bulletproof glass. It is finally safe from children.',
           de: 'Jede Ente kommt jetzt in einer Vitrine aus Panzerglas. Vor Kindern ist sie damit endlich sicher.',

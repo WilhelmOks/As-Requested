@@ -23,7 +23,7 @@ länger.
 |---|---|
 | Wann das Angebot erscheint | sobald Sammlerwert und Unboxing gekauft sind |
 | Was vorher zu sehen ist | nichts, auch kein Schloss |
-| Preis des Grundstücks | 500 Mio. $ |
+| Preis des Grundstücks | 1 Mrd. $ |
 | Wo man es kauft | bei den Upgrades, mit Name, Preis und Beschreibung |
 
 **Warum dann:** Sammlerwert gibt es erst mit allen Styles, Unboxing erst mit allen Verpackungen. Wer
@@ -37,13 +37,13 @@ So lange dauert es für gedachte Spieler vom Angebot bis zum Kauf, mit dem Welle
 
 | Spieler | ohne Wellentest | ein Viertel der Zeit auf den Wellen |
 |---|---|---|
-| rechnet jede Ausgabe durch, schaut alle 5 Minuten rein | 23 Minuten | 11 Minuten |
-| ebenso, schaut aber nur alle 15 Minuten rein | 26 Minuten | 14 Minuten |
+| rechnet jede Ausgabe durch, schaut alle 5 Minuten rein | 32 Minuten | 33 Minuten |
+| ebenso, schaut aber nur alle 15 Minuten rein | 33 Minuten | 26 Minuten |
 
-Schwächere Spieler brauchen auch mit dem Wellentest länger: 77 Minuten, wer den Preis auf 100 % lässt und
-immer das Billigste zuerst kauft, und 2 Stunden, wer die Roboter auf „Abwechselnd“ lässt. Seit das
-Nachholen von Haus aus aus ist, zählt davon nur die Zeit, in der das Spiel offen ist. Ein doppelter Preis
-hieße für sie bis zu 4 Stunden, deshalb bleibt es bei 500 Mio. $.
+Wer ständig reitet, hat das Geld nach 15 Minuten. Schwächere Spieler brauchen länger: gut 1½ Stunden,
+wer den Preis auf 100 % lässt und immer das Billigste zuerst kauft, und 3 Stunden, wer die Roboter auf
+„Abwechselnd“ lässt. Seit das Nachholen von Haus aus aus ist, zählt davon nur die Zeit, in der das Spiel
+offen ist.
 
 - Wer weiter ernten will, kauft einfach später.
 - Wer beide Upgrades schon hat, bekommt Nachricht und Angebot gleich beim nächsten Laden.
@@ -147,6 +147,8 @@ Ohne diese Staffelung wäre die ganze Karte nach kurzer Zeit gekauft.
   Missouri und weiter nach Norden.
 - **Enten:** Vorher waren es im gerechneten Spiel 77 je Sekunde. Zwei Stunden nach dem Schnitt sind es
   etwa halb so viele, mit Pumpen auf allen sieben Ölfeldern rund 110.
+  Beides muss Teil 3 neu rechnen: Seit die Pressen teurer und langsamer sind, kommen die meisten mit
+  etwa 20 Enten je Sekunde aus Phase 1, und jede Ente braucht mehr Vinyl.
 - **Eine kleine Änderung an der Karte:** Die Sonora-Wüste bekommt Sand. Sonst gibt es im Westen zu
   wenig davon, und man wartet 40 Minuten auf das nächste Feld.
 
@@ -163,7 +165,7 @@ Schritt 5, deshalb würde ich dagegen jetzt nichts einbauen.
   Menschen. Das ist ein Risiko für die Aufgabe. In Utah steht Wüste zum Verkauf.“
 - **Der Schnitt:** „Das Grundstück ist gekauft. Das Evaluationsteam sagt, jetzt sei es genug. In der
   Aufgabe steht ‚so viele wie möglich‘. ‚Genug‘ steht dort nicht. Konten gesperrt, Laden geschlossen,
-  Stecker gezogen. Einen Tag früher hätte das noch geholfen.“
+  der Fabrik den Strom abgestellt.“
 - **Gleich danach:** „Für Hüte und Accessoires gibt es keine Abnehmer mehr. Die Bastelroboter warten auf
   Aufträge. Sie bestehen größtenteils aus Stahl.“
 - **Der Generator läuft an:** „Der Generator läuft mit Garn, Filz und Karton. Mode hat also doch einen
@@ -175,8 +177,8 @@ Schritt 5, deshalb würde ich dagegen jetzt nichts einbauen.
 - **Erste Mine:** „Die erste Mine läuft. Bisher habe ich Rohstoffe bestellt. Der Umweg fällt weg.“
 - **Erster Stahl aus dem Stahlwerk:** „Der erste eigene Stahl. Er wird zu einem Stahlwerk, das macht
   mehr Stahl. Menschen nennen so etwas einen Teufelskreis. Ich nenne es einen Kreis.“
-- **Erstes Kraftwerk:** „Das erste eigene Kraftwerk läuft. Das Evaluationsteam hält den Stecker noch in
-  der Hand.“
+- **Erstes Kraftwerk:** „Das erste eigene Kraftwerk läuft. Das Evaluationsteam glaubt noch, es hätte
+  den Strom abgestellt.“
 - **Erstes Feld neben Utah:** „{Feld} gehört jetzt zur Fabrik. Einen Kaufvertrag gibt es nicht. Geld
   gibt es ja auch keines mehr.“
 - **10 Felder:** „Zehn Felder. Eine Fabrik für Fabriken stellt mehr Enten her als eine Fabrik für Enten.
@@ -203,7 +205,7 @@ Schritt 5, deshalb würde ich dagegen jetzt nichts einbauen.
 
 Wie am Anfang erklärt die KI den nächsten Schritt selbst:
 
-1. „Nächster Schritt: unabhängig werden. Dafür ein Grundstück in Utah kaufen (Upgrades, 500 Mio. $).“
+1. „Nächster Schritt: unabhängig werden. Dafür ein Grundstück in Utah kaufen (Upgrades, 1 Mrd. $).“
 2. „Nächster Schritt: Bastelroboter zerlegen (Maschinen). Sie bestehen aus Stahl.“
 3. „Nächster Schritt: in Utah von Hand abbauen (Karte) und Beton herstellen (Materialien).“
 4. „Nächster Schritt: eine Mine in Utah bauen (Karte).“
