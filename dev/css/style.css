@@ -1656,26 +1656,28 @@ button, label, input { touch-action: manipulation; }
   .card-jump.is-new > .new-mark { top: -3px; right: 0; }
 
   /* In the tab of a wide card its picture fills all there is between the bar at the top and the
-     tabs, folded or not, as there is nothing here to fold it for. */
-  :root:has(.column.is-current > .is-wide) { --card-bar-height: 0px; }
-  body:has(.column.is-current > .is-wide) {
+     tabs, folded or not, as there is nothing here to fold it for. The page is spread over the
+     screen and the tabs stand in it, under the picture, rather than over a strip kept clear for
+     them, which would come into sight whenever a phone moves the page a little under its bars. */
+  .wide-tab-open { --card-bar-height: 0px; }
+  .wide-tab-open body {
+    position: fixed;
+    inset: 0;
     display: flex;
     flex-direction: column;
-    height: 100vh;
-    height: 100dvh;
     min-height: 0;
-    overflow: hidden;
+    padding: 0;
+    background: var(--masthead);
   }
-  body:has(.column.is-current > .is-wide) :is(.masthead, .card-bar) { display: none; }
-  .column > .is-wide { height: 100%; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
-  .is-wide > .card-head { display: none; }
-  .is-wide > .wide-body, .card.is-wide.is-folded > .wide-body {
-    display: block;
-    height: 100%;
-    max-height: none;
-    aspect-ratio: auto;
-    border-radius: 0;
-  }
+  .wide-tab-open :is(.masthead, .card-bar) { display: none; }
+  .wide-tab-open .dock { position: static; order: 1; }
+  .wide-tab-open .board { flex: 1; display: flex; align-items: stretch; width: 100%; min-height: 0; margin: 0; padding: 0; }
+  .wide-tab-open .column.is-current { flex: 1; display: flex; min-width: 0; }
+  .wide-tab-open .is-wide { flex: 1; display: flex; min-width: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+  .wide-tab-open .is-wide > .card-head { display: none; }
+  .wide-tab-open .is-wide > .wide-body { flex: 1; display: block; width: auto; max-height: none; aspect-ratio: auto; border-radius: 0; }
+  /* What went wrong with saving stands between the picture and the tabs. */
+  .wide-tab-open .footer { width: 100%; margin: 0; padding-block: 6px; background: var(--bg); }
 
   .toast-tab { display: inline; }
 
@@ -1698,8 +1700,6 @@ button, label, input { touch-action: manipulation; }
   }
   .board { grid-template-columns: 1fr; padding: 0 calc(14px + env(safe-area-inset-right)) 0 calc(14px + env(safe-area-inset-left)); gap: 10px; }
   .column { gap: 10px; }
-  .board:has(> .is-current > .is-wide) { flex: 1; display: block; width: 100%; min-height: 0; margin: 0; padding: 0; }
-  .column.is-current:has(> .is-wide) { display: block; height: 100%; }
   .footer { padding: 0 calc(14px + env(safe-area-inset-right)) 0 calc(14px + env(safe-area-inset-left)); }
 }
 
