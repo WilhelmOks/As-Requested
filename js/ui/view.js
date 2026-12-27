@@ -6,20 +6,21 @@ import { styleKinds } from '../data/styles.js';
 import { messages } from '../data/messages.js';
 import { news } from '../data/news.js';
 import { VINYL } from '../data/supplies.js';
+import { home } from '../data/fields.js';
 import { packageSets } from '../data/packages.js';
-import { stagesBought } from '../data/requisitions.js';
+import { LAND, requisitionById, stagesBought } from '../data/requisitions.js';
 import { text } from '../data/text.js';
 import { tuning } from '../data/tuning.js';
 import { build, release } from '../data/version.js';
 import { machines, OFF } from '../data/machines.js';
 import {
   buyMachine, buyMaterial, buyRequisition, buySupply, makeMaterial, pickStyle, researchPackage, researchPattern, sellMachine, shipDuck,
-  chooseMachineMode, choosePackage, setPrice, stepPrice, switchReorder,
+  chooseMachineMode, choosePackage, dismantleMachines, mineByHand, setPrice, stepPrice, switchReorder,
 } from '../game/actions.js';
 import {
-  batchPrice, benchLacks, benchPackage, boughtRequisitions, canMakeByHand, demand, duckNeeds, duckPrice, effectAt, hasChoice, hasFlag, hasWorkshop, isKnown, isRunning, level,
+  batchPrice, benchLacks, benchPackage, boughtRequisitions, canMakeByHand, demand, duckNeeds, duckPrice, effectAt, hasChoice, hasFlag, hasPower, isIndependent, isKnown, isMakeable, isRunning, level, looksMatter,
   machineMode, openModes, packageCost, packagesHad, patternCost,
-  machineCost, materialBatchPrice, materialsInUse, needed, needOnHand, onHand, openRequisitions, optionNeeds, optionWorth, packageWorth,
+  machineCost, materialBatchPrice, materialsListed, needed, needOnHand, onHand, openRequisitions, optionNeeds, optionWorth, packageWorth,
   handBatch, hasPresses, nextStage, pressesIdle, reorders, requisitionCost, requisitionEffects, resaleValue, shipBlocker, shopOpen, shopStock, stageAt, stat,
   statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPackages, unfoundPatterns, unsoldDucks, visibleMachines,
 } from '../game/derived.js';
@@ -123,7 +124,8 @@ const hintActions = ['reorder-hint', 'status-hint', 'waves-hint'];
  * @param {{ reset: () => void, chooseLanguage: (id: string) => void, chooseDevMode: (on: boolean) => void,
  *   chooseFolding: (folding: Folding) => void, chooseToasts: (id: string) => void,
  *   chooseToastStay: (id: string) => void, chooseOffline: (on: boolean) => void,
- *   stopCatchingUp: () => void, newsRead: () => void }} hooks
+ *   stopCatchingUp: () => void, newsRead: () => void, landIsBought: () => void, canGoBack: () => boolean,
+ *   goBack: () => void }} hooks
  * @param {Folding} folding  which cards and parts of them start folded, kept by the caller across views
  * @param {import('./toasts.js').ToastChoice} toastChoice  which log lines come up as toasts, kept
  *   by the caller too
@@ -143,6 +145,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     versionLabel: byId('version-label'),
     devMode: /** @type {HTMLInputElement} */ (byId('dev-mode')),
     devModeSetting: byId('dev-mode-setting'),
+    wayBackSetting: byId('way-back-setting'),
     installSetting: byId('install-setting'),
     installButton: byId('install-button'),
     installShare: byId('install-share'),
@@ -219,6 +222,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   };
 
   el.taskQuote.textContent = tr(text.quote, { s: tr(text.task) });
+  byId('mine-yields').textContent = tr(text.mineYields, { names: list(home.yields.map(id => tr(supplyById(id).name))) });
   buildPickers(el.pickers);
   buildPackaging(el.packaging);
   el.languages.innerHTML = languageButtons();
@@ -245,7 +249,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
    * @property {HTMLElement} container
    * @property {HTMLElement} hides  hidden while the card offers no machine
    * @property {(machine: import('../data/machines.js').Machine) => string} markup
-   *   one row, with [data-level], [data-effect], [data-foot] and the buy and sell buttons
+   *   one row, with [data-level], [data-effect], [data-foot], the buy and sell buttons and, where
+   *   machines at a job are, those to dismantle them
    * @property {(cost: number) => string} label  the buy button's text, for a machine with a price
    */
   /** @type {Record<import('../data/machines.js').Machine['card'], MachineCard>} */
@@ -281,6 +286,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
           <div class="row-actions">
             <button type="button" class="buy" data-action="buy-machine" data-id="${m.id}"></button>
             <button type="button" class="buy sell" data-action="sell-machine" data-id="${m.id}"></button>
+            <button type="button" class="buy" data-action="dismantle" data-id="${m.id}"></button>
+            <button type="button" class="buy" data-action="dismantle-all" data-id="${m.id}"></button>
           </div>
           ${footMarkup(m)}
         </div>`,
@@ -415,6 +422,15 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       case 'sell-machine':
         sellMachine(state, /** @type {string} */ (id));
         break;
+      case 'dismantle':
+        dismantleMachines(state, /** @type {string} */ (id), 1);
+        break;
+      case 'dismantle-all':
+        dismantleMachines(state, /** @type {string} */ (id), level(state, /** @type {string} */ (id)));
+        break;
+      case 'mine':
+        mineByHand(state);
+        break;
       case 'machine-mode':
         chooseMachineMode(state, /** @type {string} */ (id), /** @type {HTMLSelectElement} */ (target).value);
         break;
@@ -434,6 +450,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
         researchPackage(state, free);
         break;
       case 'buy-requisition':
+        if (id === LAND && devMode()) hooks.landIsBought();
         buyRequisition(state, /** @type {string} */ (id), free);
         break;
       case 'settings':
@@ -489,6 +506,9 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
         break;
       case 'done-close':
         el.done.close();
+        break;
+      case 'go-back':
+        hooks.goBack();
         break;
       case 'dev-mode':
         hooks.chooseDevMode(el.devMode.checked);
@@ -554,7 +574,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     el.oneOpen.checked = folding.oneOpen;
   }
 
-  /** Opens the report the evaluation team gives once nothing is left to unlock. */
+  /** Opens the report that this is as far as the game goes for now. */
   function openReport() {
     setText(el.reportDucks, fullCount(state.ducksMade));
     setText(el.reportTime, clock(state.time));
@@ -642,6 +662,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   /** Decided as the settings open and when the passphrase is typed, never by the switch itself, which would hide it under the click. */
   function showDevModeSwitch() {
     el.devModeSetting.hidden = !devModeSwitchShown();
+    el.wayBackSetting.hidden = !(devMode() && isIndependent(state) && hooks.canGoBack());
   }
 
   /** Offers the game as an app where this browser can install it, in the way it can. */
@@ -704,7 +725,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     for (const view of Object.values(doneViews)) view.button.hidden = view.entries().length === 0;
     updateLog();
     toastNewLines();
-    if (report?.logged.includes('phase-complete')) openReport();
+    if (report?.logged.some(id => messages.find(message => message.id === id)?.endsForNow)) openReport();
     updateTabs();
   }
 
@@ -715,12 +736,12 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
    */
   function updateTabs() {
     for (const { name, card } of cards) {
-      const come = hasCome(state, name);
+      const come = hasCome(state, name) || requisitionsOffered().some(req => req.id === LAND && req.card === name);
       card.hidden = !come && (lockLists.get(name)?.hidden ?? true);
       card.classList.toggle('is-locked', !come);
     }
-    // There is no money to show before the first sale, any more than a till.
-    el.moneyBar.hidden = !state.cardsShown.includes('till');
+    // There is no money to show before the first sale, any more than a till, nor once there is no money.
+    el.moneyBar.hidden = !hasCome(state, 'till');
     for (const tab of tabs) {
       const empty = cardsOf(tab).every(({ card }) => card.hidden);
       // One that was not there before moves as it comes, to be noticed.
@@ -795,17 +816,19 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     setDisabled(el.ship, blocker !== null);
     if (!blocker) {
       setText(el.shipLabel, tr(text.makeDuck));
-      setText(el.shipPrice, shopOpen(state) ? tr(text.sellsFor, { price: duckPrice(state, state.bench, state.benchPackage) }) : tr(text.noBuyersYet));
+      setText(el.shipPrice, shopOpen(state) ? tr(text.sellsFor, { price: duckPrice(state, state.bench, state.benchPackage) })
+        : tr(isIndependent(state) ? text.noBuyersLeft : text.noBuyersYet));
     } else if ('supply' in blocker && blocker.supply.empty) {
       setText(el.shipLabel, tr(blocker.supply.empty));
-      setText(el.shipPrice, tr(text.buyMore));
+      setText(el.shipPrice, tr(isIndependent(state) ? text.vinylFromOil : text.buyMore));
     } else {
       setText(el.shipLabel, tr(text.outOfStock));
       setText(el.shipPrice, tr(text.restock, { item: tr(needed(blocker).name), card: tr('supply' in blocker ? text.suppliesTitle : text.materialsTitle) }));
     }
     // Where a duck goes once it is made: up with each one made, down with each one sold, also where
     // the shop itself is in another tab.
-    setText(el.benchStock, tr(shopOpen(state) ? text.inShop : text.inLab, { n: unsoldDucks(state) }));
+    const place = isIndependent(state) ? text.inStorage : shopOpen(state) ? text.inShop : text.inLab;
+    setText(el.benchStock, tr(place, { n: unsoldDucks(state) }));
     // Only what every duck takes: what it wears and comes in is listed where that is chosen.
     setText(el.benchNote, tr(text.benchNeeds, { list: needList(state, duckNeeds(plainStyle())) }));
   }
@@ -821,7 +844,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       setAttr(button, 'aria-pressed', String(selected));
       setAttr(button, 'title', optionTitle(state, kind, option));
     }
-    el.stylePart.hidden = !styleKinds.some(kind => hasChoice(state, kind));
+    el.stylePart.hidden = !looksMatter(state) || !styleKinds.some(kind => hasChoice(state, kind));
     for (const kind of styleKinds) {
       const picker = /** @type {HTMLElement | null} */ (el.pickers.querySelector(`[data-picker="${kind.id}"]`));
       const value = el.pickers.querySelector(`[data-picker-value="${kind.id}"]`);
@@ -1068,13 +1091,15 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       if (!row) throw new Error(`Row for supply "${supply.id}" was not built.`);
       const vinyl = supply.id === VINYL;
       const idle = vinyl && pressesIdle(state);
-      const ordered = hasFlag(state, supply.orderFlag);
+      // Nobody sells anything any more once the AI is independent.
+      const sold = !isIndependent(state);
+      const ordered = sold && supply.orderFlag !== undefined && hasFlag(state, supply.orderFlag);
       row.classList.toggle('is-warning', idle);
       setText(/** @type {Element} */ (row.querySelector('[data-amount]')), count(state.supplies[supply.id]));
       // The foot is there while its note can show, so the warning coming and going never moves the
       // page: for vinyl while there are presses to stand idle. A bought standing order adds its switch.
       const foot = /** @type {HTMLElement} */ (row.querySelector('[data-foot]'));
-      foot.hidden = !(ordered || (vinyl && hasPresses(state)));
+      foot.hidden = !(ordered || (sold && vinyl && hasPresses(state)));
       const toggle = /** @type {HTMLElement} */ (foot.querySelector('[data-reorder]'));
       toggle.hidden = !ordered;
       /** @type {HTMLInputElement} */ (toggle.querySelector('input')).checked = reorders(state, supply);
@@ -1083,8 +1108,10 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       /** @type {HTMLElement} */ (foot.querySelector('[data-hint]')).hidden = !explained;
       /** @type {HTMLElement} */ (toggle.querySelector('[data-action="reorder-hint"]')).setAttribute('aria-expanded', String(explained));
       setText(/** @type {Element} */ (foot.querySelector('[data-note]')), idle ? tr(text.pressesIdle) : '');
+      const button = /** @type {HTMLButtonElement} */ (row.querySelector('[data-action="buy-supply"]'));
+      button.hidden = !sold;
+      if (!sold) continue;
       const price = batchPrice(state, supply);
-      const button = /** @type {HTMLButtonElement} */ (row.querySelector('button'));
       setText(button, tr(text.buyBatch, { n: supply.batchSize, price }));
       setDisabled(button, state.funds < price);
     }
@@ -1117,7 +1144,12 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       setText(/** @type {Element} */ (row.querySelector('[data-level]')), owned && !machine.stages ? count(owned) : '');
       setText(/** @type {Element} */ (row.querySelector('[data-about]')), machineAbout(machine, owned));
       setText(/** @type {Element} */ (row.querySelector('[data-effect]')), machineEffect(machine, owned));
+      row.classList.toggle('is-still', machine.output !== undefined && !hasPower(state));
 
+      if (isIndependent(state)) {
+        drawIdleMachine(row, machine, owned);
+        continue;
+      }
       const buy = /** @type {HTMLButtonElement} */ (row.querySelector('[data-action="buy-machine"]'));
       const price = machineCost(state, machine);
       setText(buy, label(price));
@@ -1125,6 +1157,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
 
       const sell = /** @type {HTMLButtonElement} */ (row.querySelector('[data-action="sell-machine"]'));
       sell.hidden = !machine.output || owned === 0;
+      for (const button of dismantling(row)) button.hidden = true;
       if (!sell.hidden) setText(sell, tr(text.sellFor, { price: resaleValue(state, machine) }));
 
       // The foot stays while the machine is owned, whatever its status says, so the status
@@ -1138,6 +1171,26 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       drawStatus(foot, machine, running);
     }
     return offered.length > 0;
+  }
+
+  /** The buttons that take a machine apart, one or all of its kind; none where machines without a job are. @param {Element} row */
+  function dismantling(row) {
+    return /** @type {HTMLButtonElement[]} */ ([...row.querySelectorAll('[data-action="dismantle"], [data-action="dismantle-all"]')]);
+  }
+
+  /**
+   * Finishes the row of a machine once there is nobody to buy it from or sell it to: it can only be
+   * taken apart, and has nothing to be set to while it has no power.
+   * @param {Element} row @param {import('../data/machines.js').Machine} machine @param {number} owned
+   */
+  function drawIdleMachine(row, machine, owned) {
+    for (const action of ['buy-machine', 'sell-machine']) /** @type {HTMLElement} */ (row.querySelector(`[data-action="${action}"]`)).hidden = true;
+    /** @type {HTMLElement} */ (row.querySelector('[data-foot]')).hidden = true;
+    const [one, all] = dismantling(row);
+    setText(one, tr(text.dismantle, { steel: tuning.dismantledSteel }));
+    setText(all, tr(text.dismantleAll, { steel: owned * tuning.dismantledSteel }));
+    setDisabled(one, owned === 0);
+    setDisabled(all, owned === 0);
   }
 
   /**
@@ -1193,6 +1246,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
    */
   function machineEffect(machine, owned, where = 'offer') {
     const parts = [];
+    if (machine.output && !hasPower(state)) return owned ? tr(text.noPower) : '';
     if (machine.output) {
       // A machine that makes counts its runs, each of which may yield several; the others
       // count the ducks they work on.
@@ -1221,7 +1275,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       if (!found) throw new Error(`The packages were built without "${selector}".`);
       return /** @type {HTMLElement} */ (found);
     };
-    el.packagingPart.hidden = packageSets.every(set => packagesHad(state, set).length === 0);
+    el.packagingPart.hidden = !looksMatter(state) || packageSets.every(set => packagesHad(state, set).length === 0);
     for (const set of packageSets) {
       // Choosing leaves the buttons and their pictures as they are; only a package found adds one.
       const had = packagesHad(state, set);
@@ -1245,7 +1299,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   }
 
   function updateMaterials() {
-    const offered = materialsInUse(state);
+    const offered = materialsListed(state);
+    const sold = !isIndependent(state);
     const key = offered.map(m => m.id).join();
     if (key !== shown.materials) {
       shown.materials = key;
@@ -1269,12 +1324,15 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       if (!row) throw new Error(`Row for material "${material.id}" was not built.`);
       setText(/** @type {Element} */ (row.querySelector('[data-amount]')), count(onHand(state, material)));
       const [buy, make] = /** @type {HTMLButtonElement[]} */ ([...row.querySelectorAll('button')]);
-      setText(buy, tr(text.buyBatch, { n: material.batchSize, price: materialBatchPrice(material) }));
-      setDisabled(buy, state.funds < materialBatchPrice(material));
+      buy.hidden = !sold;
+      if (sold) {
+        setText(buy, tr(text.buyBatch, { n: material.batchSize, price: materialBatchPrice(material) }));
+        setDisabled(buy, state.funds < materialBatchPrice(material));
+      }
       // The recipe is a list of its own rather than part of the button: a list of any length grows
       // there, where in a button it would push the card wider.
       const recipe = /** @type {HTMLElement} */ (row.querySelector('[data-recipe]'));
-      make.hidden = recipe.hidden = !hasWorkshop(state);
+      make.hidden = recipe.hidden = !isMakeable(state, material);
       const batch = handBatch(material);
       for (const [id, n] of Object.entries(batch.uses)) {
         const line = recipe.querySelector(`[data-supply="${id}"]`);
@@ -1305,8 +1363,18 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     setDisabled(button, state.funds < cost);
   }
 
-  function updateRequisitions() {
+  /**
+   * The requisitions on offer. In developer mode the land is from the start, so that what comes after
+   * it can be tried at once.
+   */
+  function requisitionsOffered() {
     const open = openRequisitions(state);
+    const land = requisitionById(LAND);
+    return devMode() && !isIndependent(state) && !open.includes(land) ? [...open, land] : open;
+  }
+
+  function updateRequisitions() {
+    const open = requisitionsOffered();
     const stray = open.find(r => r.card !== 'requisitions' && r.card !== 'research');
     if (stray) throw new Error(`Requisition "${stray.id}" is offered in card "${stray.card}", which the page does not have.`);
     el.requisitions.hidden = !drawRequisitions('requisitions', el.requisitions, open.filter(r => r.card === 'requisitions'));

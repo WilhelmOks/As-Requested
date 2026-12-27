@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { machines } from '../js/data/machines.js';
-import { requisitions } from '../js/data/requisitions.js';
+import { LAND, requisitions } from '../js/data/requisitions.js';
 import { patterns } from '../js/data/styles.js';
 import { tuning } from '../js/data/tuning.js';
 import { shopOpen, stat } from '../js/game/derived.js';
@@ -10,11 +10,11 @@ import { advance, tick } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
 import { withSameLuck } from './luck.js';
 
-/** A whole factory that has made nothing yet, so that the shop opens and lines are written while it runs. */
+/** A whole factory that has made nothing yet, so that the shop opens and lines are written while it runs, and still has its power. */
 function factory() {
   const state = createState();
   for (const machine of machines) state.owned[machine.id] = machine.output ? 6 : 2;
-  state.requisitions = requisitions.flatMap(req => Array(req.stages?.length ?? 1).fill(req.id));
+  state.requisitions = requisitions.filter(req => req.id !== LAND).flatMap(req => Array(req.stages?.length ?? 1).fill(req.id));
   state.patterns = patterns.map(option => option.id);
   state.pricePercent = 100;
   state.funds = 2000;

@@ -1,10 +1,11 @@
 // Which of the page's cards have come to the player. One that waits for something comes once its
 // time has come, and stays from then on, so nothing the player has met goes away again; one that
-// lists things is there whenever it has any; and the others are there from the start.
+// lists things is there whenever it has any; and the others are there from the start. Only once does
+// the player lose any: when the AI becomes independent, those that deal in money go.
 // A card that has not come can still show what is locked in it (see locks.js), but nothing else.
 
 import { patternResearch } from '../data/research.js';
-import { boughtRequisitions, hasFlag, materialsInUse, openRequisitions, shopNeeds, visibleMachines } from './derived.js';
+import { boughtRequisitions, hasFlag, isIndependent, materialsListed, openRequisitions, shopNeeds, visibleMachines } from './derived.js';
 import { reached } from './unlocks.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
@@ -34,15 +35,20 @@ const firstShown = {
  */
 const listing = {
   machines: s => offersIn(s, 'machines'),
-  materials: s => materialsInUse(s).length > 0,
+  materials: s => materialsListed(s).length > 0,
   waves: s => hasFlag(s, 'waves'),
+  utah: isIndependent,
 };
+
+/** The cards that are about money, or that everything in costs money: gone once there is none any more. */
+const dealInMoney = ['shop', 'till', 'research', 'requisitions', 'waves'];
 
 /**
  * Whether a card has come, so that it shows what is in it and not only what is still locked there.
  * @param {GameState} state @param {string} card
  */
 export function hasCome(state, card) {
+  if (isIndependent(state) && dealInMoney.includes(card)) return false;
   if (Object.hasOwn(firstShown, card)) return state.cardsShown.includes(card);
   return listing[card]?.(state) ?? true;
 }
@@ -54,6 +60,7 @@ function offersIn(state, card) {
 
 /** The cards that have not come yet, with what they wait for, where that is an amount of something. @param {GameState} state */
 export function cardsToCome(state) {
+  if (isIndependent(state)) return [];
   return Object.entries(firstShown).flatMap(([card, { needs }]) => (needs && !hasCome(state, card) ? [{ card, needs }] : []));
 }
 
@@ -63,6 +70,7 @@ export function cardsToCome(state) {
  * @returns {string[]} the cards shown just now
  */
 export function showCards(state) {
+  if (isIndependent(state)) return [];
   const now = Object.entries(firstShown)
     .filter(([card, { needs, or }]) => !hasCome(state, card) && ((needs && reached(state, needs)) || or?.(state)))
     .map(([card]) => card);

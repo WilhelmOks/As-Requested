@@ -545,6 +545,10 @@ button, label, input { touch-action: manipulation; }
 
 .bench-note + .bench-note { margin-top: 2px; }
 
+/* ---------- The AI's own land ---------- */
+
+.utah-about { margin: 0; font-size: 13px; color: var(--ink-2); }
+
 /* ---------- Till ---------- */
 
 /* What the till holds, and how fast that grows, or shrinks, by itself now. */
@@ -806,9 +810,10 @@ button, label, input { touch-action: manipulation; }
 .row-text { font-size: 13px; color: var(--ink-2); }
 .recipe-list { margin: 2px 0 0; padding-left: 1.4em; }
 .row-effect { margin-top: 2px; font-size: 12.5px; font-weight: 600; color: var(--good); }
+/* A machine without power. */
+.row.is-still .row-effect { color: var(--muted); }
 
 .row-actions { flex: none; display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
-.row-actions .buy[hidden] { display: none; }
 
 .row.is-warning {
   margin: 0 -10px;
@@ -933,6 +938,7 @@ button, label, input { touch-action: manipulation; }
   transition: background .12s ease, transform .06s ease;
 }
 
+.buy[hidden] { display: none; }
 .buy:hover:not([aria-disabled="true"]) { background: #363940; }
 .buy:active:not([aria-disabled="true"]) { transform: translateY(1px); }
 

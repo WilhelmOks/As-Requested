@@ -1,0 +1,214 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+import { buyRequisition, dismantleMachines, makeMaterial, mineByHand, shipDuck } from '../js/game/actions.js';
+import { hasCome, showCards } from '../js/game/cards.js';
+import { isMakeable, level, materialById, materialsListed, onHand, openRequisitions, suppliesInUse, unsoldDucks } from '../js/game/derived.js';
+import { nextLocks } from '../js/game/locks.js';
+import { nextStep } from '../js/game/plan.js';
+import { bringBackBeforeLand, clearSave, hasBeforeLand, keepBeforeLand, loadGame, saveGame } from '../js/game/save.js';
+import { advance } from '../js/game/sim.js';
+import { createState } from '../js/game/state.js';
+import { counts } from '../js/data/counts.js';
+import { machines } from '../js/data/machines.js';
+import { CONCRETE, materials, STEEL } from '../js/data/materials.js';
+import { messages } from '../js/data/messages.js';
+import { LAND, requisitionById } from '../js/data/requisitions.js';
+import { SCRAP, supplies, VINYL } from '../js/data/supplies.js';
+import { tuning } from '../js/data/tuning.js';
+
+const land = requisitionById(LAND);
+const working = machines.filter(machine => machine.output);
+
+/** Storage as a browser gives it. */
+function memoryStorage() {
+  const items = new Map();
+  return {
+    getItem: key => (items.has(key) ? items.get(key) : null),
+    setItem: (key, value) => items.set(key, String(value)),
+    removeItem: key => items.delete(key),
+  };
+}
+
+/** A player far along, with a factory, ducks in the shop, and nothing left to raise the worth of a duck. */
+function farAlong() {
+  const state = createState();
+  state.ducksMade = tuning.shopOpensAfter;
+  state.patterns = ['crown', 'red'];
+  state.requisitions = ['workshop', 'packaging', 'wave-test', 'collector-value', 'unboxing'];
+  for (const machine of working) state.owned[machine.id] = 4;
+  for (const supply of supplies) state.supplies[supply.id] = supply.start === undefined ? 0 : 500;
+  for (const id of ['iron-ore', 'coal']) state.supplies[id] = 0;
+  state.stockPlain = 300;
+  advance(state, 1);
+  state.funds = land.cost;
+  return state;
+}
+
+/** The same, once the land is bought. */
+function independent() {
+  const state = farAlong();
+  assert.ok(buyRequisition(state, LAND));
+  advance(state, 1);
+  return state;
+}
+
+const logged = (state, id) => state.log.filter(line => line.id === id).length;
+
+test('the land comes on offer unannounced, with the reason for it, once both value upgrades are bought', () => {
+  for (const missing of ['collector-value', 'unboxing']) {
+    const state = farAlong();
+    state.log = [];
+    state.firedMessages = state.firedMessages.filter(id => id !== 'land-offered');
+    state.requisitions = state.requisitions.filter(id => id !== missing);
+    advance(state, 1);
+    assert.ok(!openRequisitions(state).includes(land), `on offer without ${missing}`);
+    assert.equal(logged(state, 'land-offered'), 0);
+    assert.ok(nextLocks(state).every(lock => !lock.count.untold), 'a lock gives it away');
+    state.requisitions.push(missing);
+    advance(state, 1);
+    assert.ok(openRequisitions(state).includes(land));
+    assert.equal(logged(state, 'land-offered'), 1);
+  }
+  assert.ok(counts.some(count => count.untold), 'nothing is to come unannounced, so no lock could give it away');
+});
+
+test('a player who had both upgrades before there was the land is told of it on coming back', () => {
+  const storage = memoryStorage();
+  const state = farAlong();
+  state.firedMessages = state.firedMessages.filter(id => id !== 'land-offered');
+  state.log = state.log.filter(line => line.id !== 'land-offered');
+  saveGame(state, storage, 0);
+  const loaded = loadGame(storage).state;
+  advance(loaded, 1);
+  assert.equal(logged(loaded, 'land-offered'), 1);
+});
+
+test('once the land is bought, nothing is earned, bought or made by a machine any more', () => {
+  const state = independent();
+  const { ducksMade, ducksSold, totalEarned } = state;
+  const waiting = unsoldDucks(state);
+  assert.ok(waiting > 0, 'there were no ducks left to stay unsold');
+  const before = structuredClone({ supplies: state.supplies, materials: state.materials });
+  advance(state, 600);
+  assert.equal(state.funds, 0);
+  assert.deepEqual([state.ducksMade, state.ducksSold, state.totalEarned], [ducksMade, ducksSold, totalEarned]);
+  assert.equal(unsoldDucks(state), waiting, 'the ducks left are gone');
+  assert.deepEqual({ supplies: state.supplies, materials: state.materials }, before, 'a machine still works');
+  for (const card of ['shop', 'till', 'research', 'requisitions', 'waves']) assert.ok(!hasCome(state, card), `${card} is still there`);
+  assert.ok(hasCome(state, 'utah') && hasCome(state, 'machines') && hasCome(state, 'supplies') && hasCome(state, 'materials'));
+  assert.deepEqual(nextLocks(state), [], 'something is still locked');
+  assert.deepEqual(showCards(state), []);
+});
+
+test('ducks are still made by hand, as long as there is vinyl', () => {
+  const state = independent();
+  const { ducksMade } = state;
+  assert.ok(shipDuck(state));
+  assert.equal(state.ducksMade, ducksMade + 1);
+  state.supplies[VINYL] = 0;
+  assert.equal(shipDuck(state), false);
+  advance(state, 60);
+  assert.equal(state.supplies[VINYL], 0, 'somebody still gives vinyl away');
+});
+
+test('the scrap metal there is becomes as much steel', () => {
+  const state = farAlong();
+  const scrap = state.supplies[SCRAP];
+  assert.ok(scrap > 0);
+  assert.ok(buyRequisition(state, LAND));
+  assert.equal(onHand(state, materialById(STEEL)), scrap);
+  assert.equal(state.supplies[SCRAP], 0);
+});
+
+test('every machine at a job can be dismantled for its steel, but only once there is the land, and only one there is', () => {
+  const before = farAlong();
+  for (const { id } of working) assert.equal(dismantleMachines(before, id, 1), false, `${id} before the land is bought`);
+  const state = independent();
+  for (const { id } of working) {
+    const steel = onHand(state, materialById(STEEL));
+    const owned = level(state, id);
+    assert.ok(dismantleMachines(state, id, 1));
+    assert.equal(onHand(state, materialById(STEEL)), steel + tuning.dismantledSteel);
+    assert.equal(dismantleMachines(state, id, owned), false, 'more than there are');
+    assert.ok(dismantleMachines(state, id, owned - 1));
+    assert.equal(onHand(state, materialById(STEEL)), steel + owned * tuning.dismantledSteel);
+    assert.equal(level(state, id), 0);
+  }
+  assert.equal(logged(state, 'machine-dismantled'), 1);
+});
+
+test('what is listed after the cut is what the AI builds with and what that is made from, and then what is left over', () => {
+  const state = independent();
+  state.supplies = Object.fromEntries(supplies.map(supply => [supply.id, 0]));
+  state.materials = {};
+  const building = materials.filter(material => material.builds);
+  assert.deepEqual(materialsListed(state), building);
+  const takes = new Set([VINYL, ...building.flatMap(material => Object.keys(material.made.uses))]);
+  assert.deepEqual(new Set(suppliesInUse(state).map(supply => supply.id)), takes);
+
+  const other = materials.find(material => !material.builds);
+  state.materials[other.id] = 3;
+  assert.deepEqual(materialsListed(state), [...building, other]);
+  assert.ok(!isMakeable(state, other), 'made of supplies that are gone for good');
+});
+
+test('a player who only does what the plan says comes from the offer of the land to the end of what there is, with or without machines', () => {
+  for (const leaves of [true, false]) {
+    const state = farAlong();
+    // Long past all that the opening explains.
+    state.styledMade = 1;
+    state.batchesBought[VINYL] = 5;
+    state.explainedAt = 0;
+    state.ducksMade += 1e6;
+    for (const id of Object.keys(state.supplies)) state.supplies[id] = 0;
+    const follow = {
+      land: () => {
+        assert.ok(buyRequisition(state, LAND));
+        if (!leaves) for (const machine of working) state.owned[machine.id] = 0;
+      },
+      dismantle: () => dismantleMachines(state, 'stylist', 1),
+      concrete: () => makeMaterial(state, CONCRETE) || mineByHand(state),
+    };
+    const steps = [];
+    let ends = false;
+    for (let i = 0; i < 200 && !ends; i++) {
+      const step = nextStep(state);
+      assert.ok(step && follow[step.id], `nobody could follow "${step?.id}"`);
+      if (steps.at(-1) !== step.id) steps.push(step.id);
+      follow[step.id]();
+      ends = advance(state, 0.5).logged.some(id => messages.find(message => message.id === id)?.endsForNow);
+    }
+    assert.ok(ends, `stuck at "${steps.at(-1)}"`);
+    assert.deepEqual(steps, leaves ? ['land', 'dismantle', 'concrete'] : ['land', 'concrete']);
+    assert.equal(nextStep(state), null, 'the plan goes on after the end');
+  }
+});
+
+test('nothing is mined by hand before there is any land', () => {
+  const state = farAlong();
+  const before = { ...state.supplies };
+  assert.equal(mineByHand(state), false);
+  assert.deepEqual(state.supplies, before);
+});
+
+test('a game kept before the land was bought comes back as it was, as of now, as often as wanted, until the game starts over', () => {
+  const storage = memoryStorage();
+  const state = farAlong();
+  assert.equal(hasBeforeLand(storage), false);
+  assert.throws(() => bringBackBeforeLand(storage));
+  const kept = structuredClone(state);
+  keepBeforeLand(state, storage);
+  buyRequisition(state, LAND);
+  saveGame(state, storage, 0);
+  for (let i = 0; i < 2; i++) {
+    const now = Date.now();
+    bringBackBeforeLand(storage);
+    const { state: loaded, problem, asOf } = loadGame(storage);
+    assert.equal(problem, null);
+    assert.deepEqual(loaded, kept);
+    assert.ok(asOf >= now, 'the time since counts as time away');
+  }
+  clearSave(storage);
+  assert.equal(hasBeforeLand(storage), false);
+});

@@ -11,7 +11,7 @@ import { counts } from '../js/data/counts.js';
 import { machines } from '../js/data/machines.js';
 import { packageSets } from '../js/data/packages.js';
 import { patternResearch } from '../js/data/research.js';
-import { requisitions } from '../js/data/requisitions.js';
+import { LAND, requisitions } from '../js/data/requisitions.js';
 import { patterns } from '../js/data/styles.js';
 import { VINYL } from '../js/data/supplies.js';
 import { pageMarkup } from '../js/ui/page.js';
@@ -30,6 +30,7 @@ function gather(state, count, n) {
     patterns: () => { state.patterns = patterns.slice(0, n).map(({ id }) => id); },
     packages: () => { state.packagesFound = packageSets.flatMap(({ packages: [, ...found] }) => found).slice(0, n).map(({ id }) => id); },
     'workshop-machines': () => { state.owned.stylist = n; },
+    'value-upgrades': () => { state.requisitions = ['collector-value', 'unboxing'].slice(0, n); },
   }[count];
   if (how) return how();
   if (machines.some(({ id }) => id === count)) state.owned[count] = n;
@@ -161,7 +162,8 @@ test('the money for research is told of from the first sale until research is th
 test('once everything is unlocked, nothing is locked any more', () => {
   const state = createState();
   for (const { id, all } of counts) if (id !== 'funds' && !requisitions.some(req => req.id === id)) gather(state, id, all ?? 1000);
-  state.requisitions = requisitions.flatMap(req => Array(req.stages?.length ?? 1).fill(req.id));
+  state.requisitions = requisitions.filter(req => req.id !== LAND).flatMap(req => Array(req.stages?.length ?? 1).fill(req.id));
   state.cardsShown = [...waitingCards];
+  assert.ok(openRequisitions(state).some(req => req.id === LAND), 'the land is not on offer');
   assert.deepEqual(nextLocks(state), []);
 });

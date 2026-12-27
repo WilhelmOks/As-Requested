@@ -2,7 +2,7 @@
 
 import { tuning } from '../data/tuning.js';
 import { machines, RUNNING } from '../data/machines.js';
-import { fullyBought, requisitions, stagesBought } from '../data/requisitions.js';
+import { fullyBought, LAND, requisitions, stagesBought } from '../data/requisitions.js';
 import { supplies, VINYL } from '../data/supplies.js';
 import { materials } from '../data/materials.js';
 import { packageResearch, patternResearch } from '../data/research.js';
@@ -58,6 +58,15 @@ export function effectAt(machine, owned) {
 export const hasFlag = steadyFor((/** @type {GameState} */ state, /** @type {string} */ flag) => (
   requisitions.some(req => req.flag === flag && state.requisitions.includes(req.id))));
 
+/**
+ * Whether the AI has land of its own, and with it no more dealings with humans: no money, nobody to
+ * sell to or buy from, no power from the wall (see cut.js for what else ended with it).
+ * @param {GameState} state
+ */
+export function isIndependent(state) {
+  return state.requisitions.includes(LAND);
+}
+
 /** Buyers per second at the shop's current price. @param {GameState} state */
 export function demand(state) {
   return stat(state, 'demand') * (100 / state.pricePercent) ** tuning.priceElasticity;
@@ -109,12 +118,23 @@ export function isRunning(state, machine) {
   return !state.switchedOff.includes(machine.id);
 }
 
+/** Whether it matters what a duck wears and comes in: only ever to buyers. @param {GameState} state */
+export function looksMatter(state) {
+  return !isIndependent(state);
+}
+
+/** Whether the machines have power: humans supply it, and stop once the AI is independent. @param {GameState} state */
+export function hasPower(state) {
+  return !isIndependent(state);
+}
+
 /**
- * Runs per second a machine does at its job: none while it is switched off, or for one with no job.
+ * Runs per second a machine does at its job: none while it is switched off or without power, or for
+ * one with no job.
  * @param {GameState} state @param {import('../data/machines.js').Machine} machine
  */
 export function machineRate(state, machine) {
-  if (!machine.output || !isRunning(state, machine)) return 0;
+  if (!machine.output || !isRunning(state, machine) || !hasPower(state)) return 0;
   return level(state, machine.id) * stat(state, machine.output.stat);
 }
 
@@ -167,36 +187,69 @@ export function supplyById(supplyId) {
   return supply;
 }
 
-/** Whether materials can be made from raw supplies: the workshop for it is set up. @param {GameState} state */
+/** Whether the workshop is set up in which materials are made from raw supplies. @param {GameState} state */
 export function hasWorkshop(state) {
   return hasFlag(state, 'crafting');
 }
 
 /**
- * The supplies something takes, in catalog order: vinyl for every duck, what the paint of a found
- * colour is mixed from, and with a workshop what a material in use is made from.
+ * Whether a material can be made from raw supplies, by hand or by a machine: any with a workshop, and
+ * once the AI is independent what it builds with, with or without one.
+ * @param {GameState} state @param {Material} material
+ */
+export function isMakeable(state, material) {
+  return isIndependent(state) ? material.builds === true : hasWorkshop(state);
+}
+
+/**
+ * The supplies to list: those something takes, which is vinyl for every duck, what the paint of a
+ * found colour is mixed from, and what a material that can be made is made from; and below them what
+ * is left of others, once the AI is independent and has no other use for them.
  * @param {GameState} state
  */
 export function suppliesInUse(state) {
   const recipes = [
-    ...foundOptions(state).map(option => option.paint ?? {}),
-    ...(hasWorkshop(state) ? materialsInUse(state).map(material => material.made.uses) : []),
+    ...(isIndependent(state) ? [] : foundOptions(state).map(option => option.paint ?? {})),
+    ...materialsListed(state).filter(material => isMakeable(state, material)).map(material => material.made.uses),
   ];
   const used = new Set([VINYL, ...recipes.flatMap(uses => Object.keys(uses))]);
-  return supplies.filter(supply => used.has(supply.id));
+  return withLeftovers(state, supplies, supply => used.has(supply.id), supply => state.supplies[supply.id]);
 }
 
 /**
- * Whether a standing order reorders a supply: it has been bought, and the player has not switched
- * it off for this supply. Every reorder asks here.
+ * The materials to list: those in use, or once the AI is independent those it builds with, and below
+ * them what is left of others.
+ * @param {GameState} state
+ */
+export function materialsListed(state) {
+  const used = isIndependent(state) ? materials.filter(material => isMakeable(state, material)) : materialsInUse(state);
+  return withLeftovers(state, materials, material => used.includes(material), material => onHand(state, material));
+}
+
+/**
+ * Those of a catalog that are used, in its order, and once the AI is independent, after them those
+ * there still are some of.
+ * @template T
+ * @param {GameState} state @param {T[]} catalog @param {(thing: T) => boolean} isUsed @param {(thing: T) => number} have
+ */
+function withLeftovers(state, catalog, isUsed, have) {
+  const used = catalog.filter(isUsed);
+  return isIndependent(state) ? [...used, ...catalog.filter(thing => !isUsed(thing) && have(thing) > 0)] : used;
+}
+
+/**
+ * Whether a standing order reorders a supply: it has been bought, the player has not switched it off
+ * for this supply, and there is still somebody to order from. Every reorder asks here.
  * @param {GameState} state @param {import('../data/supplies.js').Supply} supply
  */
 export function reorders(state, supply) {
-  return hasFlag(state, supply.orderFlag) && !state.reorderOff.includes(supply.id);
+  return supply.orderFlag !== undefined && !isIndependent(state)
+    && hasFlag(state, supply.orderFlag) && !state.reorderOff.includes(supply.id);
 }
 
 /** @param {GameState} state @param {import('../data/supplies.js').Supply} supply */
 export function batchPrice(state, supply) {
+  if (supply.priceStat === undefined) throw new Error(`Nobody sells "${supply.id}", so it has no price.`);
   return stat(state, supply.priceStat);
 }
 
@@ -207,11 +260,13 @@ export function unsoldDucks(state) {
 
 /**
  * Whether the test cannot go on by itself: no vinyl for another duck, no duck in the shop whose
- * sale would pay for more, and not the money for a batch either.
+ * sale would pay for more, and not the money for a batch either. Once the AI is independent, no money
+ * is needed to go on.
  * @param {GameState} state
  */
 export function isStuck(state) {
-  return state.supplies[VINYL] < tuning.vinylPerDuck
+  return !isIndependent(state)
+    && state.supplies[VINYL] < tuning.vinylPerDuck
     && unsoldDucks(state) === 0
     && state.funds < batchPrice(state, supplyById(VINYL));
 }
@@ -239,6 +294,7 @@ export function materialById(materialId) {
 
 /** What one purchase of a material costs: its whole batch. @param {Material} material */
 export function materialBatchPrice(material) {
+  if (material.price === undefined) throw new Error(`Nobody sells "${material.id}", so it has no price.`);
   return material.price * material.batchSize;
 }
 
@@ -345,7 +401,7 @@ export function canRun(state, material) {
  * @param {GameState} state @param {Material} material
  */
 export function canMakeByHand(state, material) {
-  return hasWorkshop(state) && canHaveSupplies(state, handBatch(material).uses);
+  return isMakeable(state, material) && canHaveSupplies(state, handBatch(material).uses);
 }
 
 /**
@@ -376,7 +432,7 @@ function suppliesToMeet(state, needs) {
     }
     const batches = batchesShort(state, need.material, need.n);
     if (batches === 0) continue;
-    if (!hasWorkshop(state)) return null;
+    if (!isMakeable(state, need.material)) return null;
     for (const [id, n] of Object.entries(handBatch(need.material).uses)) add(id, batches * n);
   }
   return uses;
@@ -718,10 +774,12 @@ function nextInOrders(orders, had, { mostAhead }) {
 
 /**
  * The machines on offer. One that makes materials only once one of them is needed, since until then
- * it would have nothing to make.
+ * it would have nothing to make. Once the AI is independent, every one that works at a job, bought or
+ * not: they are its own, and what they can still be used for is up to the player.
  * @param {GameState} state
  */
 export function visibleMachines(state) {
+  if (isIndependent(state)) return machines.filter(machine => machine.output);
   return machines.filter(machine => reached(state, machine.needs)
     && (machine.output?.job !== 'make' || neededInFamily(state, machine.output.family).length > 0));
 }
@@ -729,9 +787,9 @@ export function visibleMachines(state) {
 /** What the shop waits for before it opens. @type {import('../data/counts.js').Needs} */
 export const shopNeeds = { count: 'ducks-made', n: tuning.shopOpensAfter };
 
-/** Whether the shop is open: until it is, nobody comes to buy. @param {GameState} state */
+/** Whether the shop is open: until it is, and once humans have closed it, nobody comes to buy. @param {GameState} state */
 export function shopOpen(state) {
-  return reached(state, shopNeeds);
+  return reached(state, shopNeeds) && !isIndependent(state);
 }
 
 /** Whether the test has begun: time runs only once the task has been accepted. @param {GameState} state */
@@ -748,16 +806,6 @@ export function boughtRequisitions(state) {
 export function openRequisitions(state) {
   return requisitions.filter(req => !fullyBought(state, req) && reached(state, req.needs));
 }
-
-/**
- * Whether nothing is left to unlock: every pattern and package found, every requisition bought to
- * its end, and every named stage of a machine reached. More of a machine, and the stages one goes on
- * taking after its named ones, are not things to unlock.
- */
-export const nothingLeftToUnlock = steady(state => unfoundPatterns(state).length === 0
-  && unfoundPackages(state).length === 0
-  && requisitions.every(req => fullyBought(state, req))
-  && machines.every(machine => level(state, machine.id) >= (machine.stages?.length ?? 0)));
 
 /**
  * The stage of a requisition buying it next reaches; null for one without stages, and for one

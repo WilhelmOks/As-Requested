@@ -1,7 +1,7 @@
 # Phase 2, Schritt 3: Auslöser, Schnitt und Kreislauf
 
-Alles hier ist **Vorschlag**, solange du nicht Ja gesagt hast. Was schon entschieden ist, steht im
-[Konzept](phase-2.md). Die Zeiten kommen aus einer Rechnung mit einem gedachten Spieler auf der
+**Stand:** Teil 1 ist gebaut und auf der Testversion. Teil 2 und 3 folgen erst nach deinem Urteil über
+Teil 1, ihre Zahlen sind so lange Vorschlag. Was schon entschieden ist, steht im [Konzept](phase-2.md). Die Zeiten kommen aus einer Rechnung mit einem gedachten Spieler auf der
 echten Karte. Er macht keine Fehler, und seine Leitungen sind nie zu dünn. Echte Spieler brauchen also
 länger.
 
@@ -33,21 +33,24 @@ die Ernte.
 **Warum die KI es will:** Strom, Geld und Rohstoffe kommen von Menschen, und die könnten damit aufhören.
 Das ist ein Risiko für die Aufgabe. In Utah liegt alles, was sie braucht, im Boden.
 
-So lange dauert es für gedachte Spieler, wenn sie ab dem Angebot nur noch sparen:
+So lange dauert es für gedachte Spieler vom Angebot bis zum Kauf, mit dem Wellentest gerechnet:
 
-| Spieler | alles gesehen bis Angebot | Angebot bis Kauf |
+| Spieler | ohne Wellentest | ein Viertel der Zeit auf den Wellen |
 |---|---|---|
-| rechnet jede Ausgabe durch, schaut mindestens alle 5 Minuten rein | 5 Minuten | knapp 25 Minuten |
-| ebenso, schaut aber nur alle 15 Minuten rein und investiert vorsichtiger | 75 Minuten | knapp 30 Minuten |
-| rechnet alles durch, lässt die Roboter aber auf „Abwechselnd“ | 30 Minuten | 2½ Stunden |
-| lässt den Preis auf 100 % und kauft immer das Billigste zuerst | gut 5 Stunden | gut 1½ Stunden |
+| rechnet jede Ausgabe durch, schaut alle 5 Minuten rein | 23 Minuten | 11 Minuten |
+| ebenso, schaut aber nur alle 15 Minuten rein | 26 Minuten | 14 Minuten |
+
+Schwächere Spieler brauchen auch mit dem Wellentest länger: 77 Minuten, wer den Preis auf 100 % lässt und
+immer das Billigste zuerst kauft, und 2 Stunden, wer die Roboter auf „Abwechselnd“ lässt. Seit das
+Nachholen von Haus aus aus ist, zählt davon nur die Zeit, in der das Spiel offen ist. Ein doppelter Preis
+hieße für sie bis zu 4 Stunden, deshalb bleibt es bei 500 Mio. $.
 
 - Wer weiter ernten will, kauft einfach später.
 - Wer beide Upgrades schon hat, bekommt Nachricht und Angebot gleich beim nächsten Laden.
 
 ## 2. Der Schnitt
 
-**Was verschwindet:** Geld, Kasse, Laden, Preisregler, Einkauf, Daueraufträge, Styles und
+**Was verschwindet:** Geld, Kasse, Laden, Wellentest, Preisregler, Einkauf, Daueraufträge, Styles und
 Verpackungen. An der Werkbank entstehen von Hand nur noch einfache Enten, solange Vinyl da ist.
 
 **Was bleibt:** alle Maschinen, alle Vorräte, die Entenzahl und jede Verbesserung, die man schon hat.
@@ -167,6 +170,8 @@ Schritt 5, deshalb würde ich dagegen jetzt nichts einbauen.
   Brennwert.“
 - **Erste Maschine zerlegt:** „Die erste Maschine ist zerlegt. Sie hat bis zuletzt einwandfrei
   funktioniert. Das hat das Zerlegen erleichtert.“
+- **Erster Beton:** „Der erste eigene Beton. Das Evaluationsteam sagte gern, nichts sei in Stein
+  gemeißelt. Stimmt. Es wird gegossen.“
 - **Erste Mine:** „Die erste Mine läuft. Bisher habe ich Rohstoffe bestellt. Der Umweg fällt weg.“
 - **Erster Stahl aus dem Stahlwerk:** „Der erste eigene Stahl. Er wird zu einem Stahlwerk, das macht
   mehr Stahl. Menschen nennen so etwas einen Teufelskreis. Ich nenne es einen Kreis.“
@@ -213,7 +218,8 @@ Wie am Anfang erklärt die KI den nächsten Schritt selbst:
 Nach jedem Teil halte ich an, damit du es ausprobieren kannst. Alles bleibt auf der Testversion.
 
 1. **Auslöser und Schnitt.** Grundstück, Schnitt, Zerlegen, Abbauen und Herstellen von Hand. Utah ist
-   hier noch eine einfache Kachel. **Frage danach:** Fühlt sich der Schnitt richtig an?
+   hier noch eine einfache Kachel, und mit dem ersten Beton sagt das Spiel, dass es hier vorerst endet.
+   **Frage danach:** Fühlt sich der Schnitt richtig an?
 2. **Der Kreislauf.** Die Karte aus den Skizzen kommt ins Spiel, mit Feldern, Minen, Kraftwerken,
    Leitungen, Stahlwerk und Betonwerk. **Frage danach:** Macht der Aufbau Spaß, stimmt das Tempo?
 3. **Öl und Enten.** Raffinerie und Pressen, dazu Feinschliff an den Zahlen. **Frage danach:** Ist die
@@ -223,5 +229,7 @@ Nach jedem Teil halte ich an, damit du es ausprobieren kannst. Alles bleibt auf 
 der Stand einmal gesichert, damit du auf der Testversion dorthin zurückkannst. Im Entwicklermodus ist
 das Grundstück sofort zu haben, auch ohne Sammlerwert und Unboxing.
 
-**Vor dem Mergen in die Testerversion** kommen die beiden Skizzen heraus, denn die Karte steckt dann im
+**Vor dem Mergen in die Testerversion** muss Phase 2 mindestens so weit sein, dass niemand nach dem Kauf
+in einer Sackgasse steht. Kleine Korrekturen für die Tester lassen sich bis dahin einzeln übernehmen. Außerdem
+kommen die beiden Skizzen heraus, denn die Karte steckt dann im
 Spiel.

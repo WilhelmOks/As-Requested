@@ -1,7 +1,7 @@
-// Raw supplies bought in batches: vinyl for the ducks themselves, and what paint is mixed from (see
-// styles.js) and the workshop makes materials from (see materials.js). Each is offered once
-// something takes it (see suppliesInUse). A new test starts with `start` of each; one press of its
-// buy button adds `batchSize` for the price its `priceStat` holds.
+// Raw supplies: vinyl for the ducks themselves, and what paint is mixed from (see styles.js) and
+// materials are made from (see materials.js). Each is listed once something takes it (see
+// suppliesInUse). A new test starts with `start` of each; one press of its buy button adds
+// `batchSize` for the price its `priceStat` holds. Some nobody sells: they are mined (see fields.js).
 
 import { duckColour } from './icon-parts.js';
 
@@ -11,14 +11,16 @@ import { duckColour } from './icon-parts.js';
  * @property {import('../lang.js').Localized} name
  * @property {import('../lang.js').Localized} [empty]  the ship button's label when a duck needs more than there is, for one that has its own
  * @property {number} start
- * @property {number} batchSize
- * @property {string} priceStat  the stat holding the price of one batch
- * @property {string} orderFlag  the requisition flag of the standing order that reorders it
+ * @property {number} [batchSize]  how many one purchase buys; none for one nobody sells
+ * @property {string} [priceStat]  the stat holding the price of one batch; none for one nobody sells
+ * @property {string} [orderFlag]  the requisition flag of the standing order that reorders it; none for one nobody sells
  * @property {string} icon       its picture beside its name (see js/ui/icon.js)
  */
 
 /** What every duck is moulded from. */
 export const VINYL = 'vinyl';
+/** What there is steel in already, for whoever has no more use for it as it is. */
+export const SCRAP = 'metal';
 
 /** @type {Supply[]} */
 export const supplies = [
@@ -62,8 +64,18 @@ export const supplies = [
       <path d="M9.5 10.2 H13.5" stroke="#F7C9A6"/>`,
   },
   {
-    id: 'metal', name: { en: 'Scrap metal', de: 'Altmetall' }, start: 0, batchSize: 50, priceStat: 'metalBatchPrice', orderFlag: 'autoSupplies',
+    id: SCRAP, name: { en: 'Scrap metal', de: 'Altmetall' }, start: 0, batchSize: 50, priceStat: 'metalBatchPrice', orderFlag: 'autoSupplies',
     icon: `<path d="M3.5 9.5 L10.5 5 L13 8 L6 12.5 Z" fill="#9AA1AB"/>
       <path d="M19.5 15 L16.75 19.76 H11.25 L8.5 15 L11.25 10.24 H16.75 Z" fill="#C3C8CF"/><circle cx="14" cy="15" r="2.1" fill="#6B717B"/>`,
+  },
+  {
+    id: 'iron-ore', name: { en: 'Iron ore', de: 'Eisenerz' }, start: 0,
+    icon: `<path d="M3.5 17 L6 9.5 L12 6 L18.5 8.5 L21 15.5 L16 19.5 H7 Z" fill="#A4553A"/><path d="M6 9.5 L11.5 12.5 L18.5 8.5 M11.5 12.5 L11 19.5" stroke-width="1"/>
+      <circle cx="15.5" cy="14.5" r="1.3" fill="#E3A184" stroke="none"/><circle cx="8" cy="14.5" r="1" fill="#E3A184" stroke="none"/>`,
+  },
+  {
+    id: 'coal', name: { en: 'Coal', de: 'Kohle' }, start: 0,
+    icon: `<path d="M3.5 16.5 L5.5 10 L11 6.5 L17.5 7.5 L20.5 13 L18 18.5 L9 19.5 Z" fill="#3A3D46"/>
+      <path d="M8 11.5 L11.5 9 L15 10.5 M13 15.5 L16.5 14" stroke="#9CA2B0" stroke-width="1.2"/>`,
   },
 ];

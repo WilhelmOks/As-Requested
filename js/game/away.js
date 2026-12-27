@@ -2,6 +2,7 @@
 // on what the factory did meanwhile, written once that time has been run.
 
 import { tuning } from '../data/tuning.js';
+import { hasPower } from './derived.js';
 import { addLog } from './log.js';
 
 /**
@@ -31,13 +32,14 @@ export function wentAway(state) {
 
 /**
  * Writes the log's line on what was done since the player went away, now that that time has been
- * run; an absence too short to be worth a line passes without one.
+ * run; an absence too short to be worth a line passes without one, and so does one in which the
+ * machines had no power to do anything.
  * @param {import('./state.js').GameState} state @param {AwayStart} start
  * @param {boolean} stoodStill  whether the factory stopped before the player was back
  */
 export function logTimeAway(state, start, stoodStill) {
   const seconds = state.time - start.time;
-  if (seconds < tuning.awaySeconds) return;
+  if (seconds < tuning.awaySeconds || !hasPower(state)) return;
   addLog(state, stoodStill ? 'away-stopped' : 'away', {
     seconds,
     made: state.ducksMade - start.made,

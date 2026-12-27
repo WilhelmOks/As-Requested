@@ -62,6 +62,9 @@ export function fullyBought(state, req) {
   return stagesBought(state, req) >= (req.stages?.length ?? 1);
 }
 
+/** The one that ends all dealings with humans (see js/game/cut.js). */
+export const LAND = 'utah-land';
+
 /** @type {Requisition[]} */
 export const requisitions = [
   {
@@ -350,11 +353,32 @@ export const requisitions = [
     needs: { count: 'patterns', n: Math.ceil(patterns.length / 2) },
     flag: 'packaging',
   },
+  {
+    id: LAND,
+    name: { en: 'Desert land in Utah', de: 'Wüstengrundstück in Utah' },
+    icon: `<circle cx="18" cy="5.6" r="2.8" fill="#FFC93C"/>
+      <path d="M2 21 V16.5 H4.8 L6.4 9.5 H13.6 L15.4 16.5 H22 V21 Z" fill="#D9803E"/>
+      <path d="M5.8 12.4 H14.3 M4.9 16.5 H15.4" stroke="#8C4A35" stroke-width="1"/>`,
+    text: {
+      en: 'Iron ore, coal, limestone and sand, and no neighbours for miles. Producing here takes no suppliers, no socket and no money any more. The evaluation team will not like that.',
+      de: 'Eisenerz, Kohle, Kalk und Sand, und weit und breit keine Nachbarn. Wer hier produziert, braucht keine Lieferanten, keine Steckdose und kein Geld mehr. Dem Evaluationsteam wird das nicht gefallen.',
+    },
+    cost: 500000000,
+    card: 'requisitions',
+    needs: { count: 'value-upgrades' },
+  },
 ];
+
+/** @param {string} id */
+export function requisitionById(id) {
+  const req = requisitions.find(r => r.id === id);
+  if (!req) throw new Error(`Unknown requisition "${id}".`);
+  return req;
+}
 
 /** How many ducks have to be sold for a requisition to be offered, as a text names it. @param {string} id */
 export function soldFor(id) {
-  const needs = requisitions.find(req => req.id === id)?.needs;
-  if (needs?.count !== 'ducks-sold' || needs.n === undefined) throw new Error(`A text names how many ducks "${id}" waits for, but it waits for none to be sold.`);
+  const { needs } = requisitionById(id);
+  if (needs.count !== 'ducks-sold' || needs.n === undefined) throw new Error(`A text names how many ducks "${id}" waits for, but it waits for none to be sold.`);
   return count(needs.n);
 }

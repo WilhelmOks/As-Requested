@@ -2,16 +2,20 @@
 // an ordinary state and returns false; naming something that does not exist is a wiring error
 // and throws.
 
-import { fullyBought, requisitions } from '../data/requisitions.js';
+import { home } from '../data/fields.js';
+import { fullyBought, LAND, requisitionById } from '../data/requisitions.js';
 import { OFF } from '../data/machines.js';
+import { STEEL } from '../data/materials.js';
+import { tuning } from '../data/tuning.js';
 import { packageById } from './packages.js';
 import { kindById, optionById, isPlain } from './style.js';
 import {
-  batchPrice, batchesShort, benchNeeds, benchPackage, canHaveSupplies, handBatch, hasFor, hasWorkshop, isKnown, isPrice, level, machineById,
+  batchPrice, batchesShort, benchNeeds, benchPackage, canHaveSupplies, handBatch, hasFor, isIndependent, isKnown, isMakeable, isPrice, level, looksMatter, machineById,
   machineCost, materialBatchPrice, nextPackages, nextPatterns, requisitionCost, materialById, onHand, openModes, packageCost,
   allPackagesHad, patternCost, resaleValue, runYield, shipBlocker, steppedPrice, supplyById,
 } from './derived.js';
-import { addLog } from './log.js';
+import { cutTies } from './cut.js';
+import { addLog, logOnce } from './log.js';
 import { book } from './ledger.js';
 import { produceDuck } from './produce.js';
 
@@ -44,13 +48,14 @@ function use(stock, uses, free) {
 }
 
 /**
- * Puts an option on the bench duck, or takes that kind off with `null`.
+ * Puts an option on the bench duck, or takes that kind off with `null`, while there is anybody it is for.
  * @param {GameState} state
  * @param {string} kindId
  * @param {string | null} optionId
  */
 export function pickStyle(state, kindId, optionId) {
   const kind = kindById(kindId);
+  if (!looksMatter(state)) return false;
   if (optionId === null) {
     if (!kind.optional) throw new Error(`A duck must have a ${kindId}.`);
   } else if (!isKnown(state, optionById(kindId, optionId))) {
@@ -106,8 +111,7 @@ export function buyMaterial(state, materialId, free = false) {
 }
 
 /**
- * Makes a batch of a material by hand from raw supplies, as many as one purchase buys, once the
- * workshop that uses them is set up.
+ * Makes a batch of a material by hand from raw supplies, where it can be made.
  * @param {GameState} state @param {string} materialId @param {boolean} [free]  buy nothing and use no supplies
  */
 export function makeMaterial(state, materialId, free = false) {
@@ -127,13 +131,13 @@ export function runMaterial(state, machine, materialId) {
 }
 
 /**
- * Makes a material from raw supplies by a recipe, once the workshop that uses them is set up. What
- * is missing of them the standing order buys first, for a click as for a machine.
+ * Makes a material from raw supplies by a recipe, where it can be made. What is missing of them the
+ * standing order buys first, for a click as for a machine.
  * @param {GameState} state @param {import('../data/materials.js').Material} material
  * @param {import('../data/materials.js').Recipe} recipe @param {boolean} free  buy nothing and use no supplies
  */
 function makeFrom(state, material, recipe, free) {
-  if (!hasWorkshop(state)) return false;
+  if (!isMakeable(state, material)) return false;
   if (!free) {
     if (!canHaveSupplies(state, recipe.uses)) return false;
     reorderFor(state, recipe.uses, `"${material.id}"`);
@@ -255,6 +259,28 @@ export function sellMachine(state, machineId) {
 }
 
 /**
+ * Takes machines at a job apart for the steel in them, once there is nobody to sell them to; there
+ * must be as many to take apart.
+ * @param {GameState} state @param {string} machineId @param {number} n
+ */
+export function dismantleMachines(state, machineId, n) {
+  const machine = machineById(machineId);
+  if (!machine.output) throw new Error(`Machine "${machine.id}" makes nothing, so there is none to take apart.`);
+  if (!isIndependent(state) || n < 1 || level(state, machine.id) < n) return false;
+  state.owned[machine.id] -= n;
+  state.materials[STEEL] = onHand(state, materialById(STEEL)) + n * tuning.dismantledSteel;
+  logOnce(state, 'machine-dismantled');
+  return true;
+}
+
+/** Mines one of everything in the ground of the AI's own land by hand, once it has any. @param {GameState} state */
+export function mineByHand(state) {
+  if (!isIndependent(state)) return false;
+  for (const id of home.yields) state.supplies[supplyById(id).id] += 1;
+  return true;
+}
+
+/**
  * Sets a machine at a job, every level of it together, to Off or to one of its open modes.
  * @param {GameState} state @param {string} machineId
  * @param {string} modeId  OFF's, or that of one of the machine's open modes
@@ -285,10 +311,11 @@ export function switchReorder(state, supplyId, on) {
 
 /**
  * Chooses the package the bench duck goes into, or with `null` none. Only one there is to choose
- * from can be chosen.
+ * from can be chosen, while there is anybody to unpack it.
  * @param {GameState} state @param {string | null} packageId
  */
 export function choosePackage(state, packageId) {
+  if (!looksMatter(state)) return false;
   if (packageId !== null && !allPackagesHad(state).includes(packageById(packageId))) return false;
   state.benchPackage = packageId;
   return true;
@@ -296,11 +323,11 @@ export function choosePackage(state, packageId) {
 
 /** @param {GameState} state @param {string} requisitionId @param {boolean} [free]  pay nothing */
 export function buyRequisition(state, requisitionId, free = false) {
-  const req = requisitions.find(r => r.id === requisitionId);
-  if (!req) throw new Error(`Unknown requisition "${requisitionId}".`);
+  const req = requisitionById(requisitionId);
   if (fullyBought(state, req)) return false;
   if (!pay(state, requisitionCost(state, req), free, 'requisition', req.id)) return false;
   // One with stages is listed once for each stage bought.
   state.requisitions.push(req.id);
+  if (req.id === LAND) cutTies(state);
   return true;
 }

@@ -72,7 +72,6 @@ export const fields = {
   firedMessages: ['messages'],
   cardsShown: ['cards'],
   explainedAt: [],
-  endReported: [],
   log: ['messages', 'machines', 'styles', 'packages'],
   time: [],
 };

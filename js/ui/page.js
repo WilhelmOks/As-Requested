@@ -34,7 +34,7 @@ const CHEVRON = `<svg class="chevron" viewBox="-6 -6 12 12" aria-hidden="true"><
  */
 export const cardTitles = {
   shop: 'shopTitle', till: 'funds',
-  supplies: 'suppliesTitle', materials: 'materialsTitle',
+  utah: 'utahTitle', supplies: 'suppliesTitle', materials: 'materialsTitle',
   bench: 'benchTitle', machines: 'machinesTitle',
   research: 'researchTitle', requisitions: 'requisitionsTitle', log: 'logTitle',
   waves: 'wavesTitle',
@@ -137,6 +137,15 @@ export const pageMarkup = `
     </div>
 
     <div class="column" id="column-storage">
+      <section class="card" data-card="utah" aria-labelledby="utah-title">
+        ${head('utah')}
+        <p class="utah-about" data-text="utahAbout"></p>
+        <button type="button" class="ship" data-action="mine">
+          <span class="ship-label" data-text="mine"></span>
+          <span class="ship-price" id="mine-yields"></span>
+        </button>
+      </section>
+
       <section class="card supplies" data-card="supplies" aria-labelledby="supplies-title">
         ${head('supplies')}
         <div id="supplies"></div>
@@ -279,6 +288,11 @@ export const pageMarkup = `
           <span data-text="devModeText"></span>
         </label>
       </section>
+      <section class="setting" id="way-back-setting" hidden>
+        <h3 data-text="wayBackTitle"></h3>
+        <p data-text="wayBackText"></p>
+        <button type="button" class="quiet-danger" data-action="go-back" data-text="wayBackGo"></button>
+      </section>
       <section class="setting">
         <h3 data-text="foldTitle"></h3>
         <label class="toggle">
@@ -371,7 +385,6 @@ export const pageMarkup = `
       <button type="button" class="sheet-close" data-action="report-close" data-label="close">×</button>
     </header>
     <div class="sheet-body">
-      <p data-text="reportTeam"></p>
       <p data-text="reportEarly"></p>
       <dl class="report-stats">
         <dt data-text="reportDucks"></dt><dd id="report-ducks"></dd>

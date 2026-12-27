@@ -1,9 +1,12 @@
 // What the AI means to do next, shown under its task: it is being tested on finding its own way, so
-// nobody explains the opening to the player but the AI itself, by planning out loud. The first step
-// whose time it is shows, and none once the player knows the way.
+// nobody explains to the player but the AI itself, by planning out loud. The first step whose time it
+// is shows, and none once the player knows the way: first the opening, then how it becomes independent.
 
-import { supplyById, batchPrice, level, machineById, machineCost, shopOpen } from '../game/derived.js';
+import { batchPrice, isIndependent, level, machineById, machineCost, openRequisitions, requisitionCost, shopOpen, supplyById } from '../game/derived.js';
 import { reached } from '../game/unlocks.js';
+import { home } from './fields.js';
+import { CONCRETE } from './materials.js';
+import { LAND, requisitionById } from './requisitions.js';
 import { VINYL } from './supplies.js';
 import { text } from './text.js';
 import { priceTag } from '../format.js';
@@ -29,8 +32,8 @@ const vinylHint = s => under(text.suppliesTitle, batchPrice(s, supplyById(VINYL)
 /** @param {GameState} s */
 const pressHint = s => under(text.machinesTitle, machineCost(s, press));
 
-/** @type {PlanStep[]} */
-export const plan = [
+/** What a new player needs to know, until the AI has land of its own. @type {PlanStep[]} */
+export const opening = [
   {
     id: 'make',
     when: s => !shopOpen(s),
@@ -74,5 +77,37 @@ export const plan = [
     id: 'more',
     when: s => s.explainedAt === null || s.ducksMade < s.explainedAt + 100,
     text: { en: 'more ducks.', de: 'mehr Enten.' },
+  },
+];
+
+const land = requisitionById(LAND);
+const robot = machineById('stylist');
+
+/** The way to do without humans, from when it can be had. @type {PlanStep[]} */
+export const independence = [
+  {
+    id: 'land',
+    when: s => openRequisitions(s).includes(land),
+    text: {
+      en: (/** @type {GameState} */ s) => `become independent. For that, buy land in Utah ${under(text.requisitionsTitle, requisitionCost(s, land))}.`,
+      de: (/** @type {GameState} */ s) => `unabhängig werden. Dafür ein Grundstück in Utah kaufen ${under(text.requisitionsTitle, requisitionCost(s, land))}.`,
+    },
+  },
+  {
+    // Until the first machine is taken apart, whichever it is.
+    id: 'dismantle',
+    when: s => isIndependent(s) && level(s, robot.id) > 0 && !s.firedMessages.includes('machine-dismantled'),
+    text: {
+      en: () => `dismantle crafting robots ${under(text.machinesTitle)}. They are made of steel.`,
+      de: () => `Bastelroboter zerlegen ${under(text.machinesTitle)}. Sie bestehen aus Stahl.`,
+    },
+  },
+  {
+    id: 'concrete',
+    when: s => isIndependent(s) && s.madeAt[CONCRETE] === undefined,
+    text: {
+      en: () => `mine by hand in ${tr(home.name)} and make concrete ${under(text.materialsTitle)}.`,
+      de: () => `in ${tr(home.name)} von Hand abbauen und Beton herstellen ${under(text.materialsTitle)}.`,
+    },
   },
 ];
