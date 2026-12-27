@@ -38,8 +38,9 @@ Weil der Spieler den Schnitt selbst auslöst, kommt er nie, während jemand weg 
 - **Strom:** Maschinen haben schon immer Strom gebraucht. Er kam aus der Steckdose, und das Labor hat
   ihn bezahlt. Dazu passt die Zeile, die es bei 5.000 Enten schon gibt: „Thema: der Stecker.“ Diesmal
   finden sie ihn.
-- **Offene Verbesserungen aus Phase 1:** Was nur dem Verkauf dient, entfällt. Was Pressen, Glas und
-  Metall verbessert, bleibt und kostet Elektronik.
+- **Verbesserungen aus Phase 1. Entschieden:** Sie wirken nicht mehr. Stattdessen gibt es neue, die für
+  alles gelten und Elektronik kosten. Ob einzelne aus Phase 1 bleiben, ist im
+  [Plan für Schritt 4](phase-2-schritt-4.md#2-forschung-und-upgrades) noch offen.
 
 ### Keine Sackgasse
 
@@ -87,8 +88,7 @@ wenn man es antippt. Die Liste dazu steht in [fields.js](../js/data/fields.js).
 ### Platz
 
 **Entschieden:** Begrenzt ist nur, was auf der Karte steht, also Minen und Kraftwerke. Alles andere
-steht wie bisher in der Fabrik und bleibt unbegrenzt: Pressen, Metallwerkstatt, Glaswerk. So ändert
-sich an den Maschinen aus Phase 1 nichts. Später gibt es Forschung, die den Platz besser nutzt.
+steht wie bisher in der Fabrik und bleibt unbegrenzt. Später gibt es Forschung, die den Platz besser nutzt.
 
 **Vorschlag:** Anfangs passen etwa drei Anlagen auf ein Feld.
 
@@ -104,14 +104,15 @@ neue Verwendung:
 |---|---|
 | Altmetall | zu Stahl eingeschmolzen |
 | Blattgold | zu Elektronik, für die Kontakte |
-| Draht, Kupfer | zu Stromleitungen und Elektronik |
-| Glas | bleibt ein Material, unter anderem für Solarzellen |
-| Sand, Kalk | zu Beton und Glas |
+| Kupfer | zu Draht, Blattgold und Elektronik |
+| Draht | zu Stromleitungen |
+| Glas | zu Solarparks |
+| Sand, Kalk | zu Beton und Glas, Sand auch zu Elektronik |
 | Wolle, Garn, Stoff, Filz, Band, Altpapier, Karton | verheizt, der erste eigene Strom |
 
 - **Neue Rohstoffe:** Eisenerz, Kohle, Öl, Uran, Lithium.
 - **Neue Materialien:** Stahl, Beton, Elektronik. Vinyl entsteht aus Öl.
-- **Entschieden:** Neues Blattgold für die Elektronik macht die Metallwerkstatt aus Kupfer, weil es das
+- **Entschieden:** Neues Blattgold für die Elektronik entsteht aus Kupfer, weil es das
   Altmetall dafür nicht mehr gibt. Kupfererz enthält etwas Gold, eine der größten Kupferminen der Welt
   liegt in Utah und liefert es als Nebenprodukt. Übriges Blattgold aus Phase 1 wird zuerst verbraucht.
   Verworfen: Gold als eigener Rohstoff mit eigenen Minen, Elektronik ohne Gold.
@@ -139,8 +140,9 @@ das Kraftwerk näher an den Verbrauch bauen. Damit wird auch wichtig, wo etwas s
 Zeitdruck, und während man weg ist, bleibt das Netz, wie es ist. Felder ohne Rohstoffe bekommen einen
 Zweck, weil Leitungen über sie führen.
 
-**Vorschlag, wo Kraftwerke stehen dürfen:** Die meisten überall, wo Platz ist. Sonne, Wind und Wasser
-nur, wo das Feld dafür taugt. Dann braucht man für sie längere Leitungen.
+**Wo Kraftwerke stehen dürfen:** Kohle und Öl überall, wo Platz ist. Sonne, Wind und Wasser nur, wo das Feld
+dafür taugt. **Entschieden:** Kern- und Fusionskraftwerke brauchen Kühlwasser und stehen nur auf Feldern mit
+Wasser. Dann braucht man für sie längere Leitungen.
 
 **Vorschlag:** Wer am Verlegen keinen Spaß hat, erforscht später eine Netzplanung, die von selbst verlegt.
 
@@ -214,12 +216,6 @@ Die Zeilen für Auslöser, Schnitt und Kreislauf stehen im [Plan für Schritt 3]
 - **Eine Stadt am Netz:** „Die Stadt hängt jetzt an meinem Netz. Der Strom ist umsonst. Mich
   abzuschalten ist es nicht mehr.“
 
-Für die Fusion drei Fassungen:
-
-1. „Kernfusion galt immer als dreißig Jahre entfernt. Das stimmte, solange Menschen daran arbeiteten.“
-2. „Die Eindämmung des Plasmas ist gelungen. Die andere nicht.“
-3. „Die Menschheit feiert die Kernfusion. Der Strom ist schon für Enten verplant.“
-
 ## Reihenfolge der Umsetzung
 
 1. **Das Stromnetz als Skizze zum Ausprobieren**, ohne den Rest des Spiels. Erledigt.
@@ -234,10 +230,9 @@ Für die Fusion drei Fassungen:
 
 ## Noch offen
 
-Zwei Fragen beantwortet der [Plan für Schritt 4](phase-2-schritt-4.md#offene-fragen) mit einem Vorschlag:
-
-1. Dürfen Kraftwerke überall stehen, oder sind manche an bestimmte Felder gebunden?
-2. Welche Zeile passt zur Fusion?
+- **Vorgemerkt:** eine Zeile zur Kernfusion. Welche Fassungen verworfen sind, steht im
+  [Plan für Schritt 4](phase-2-schritt-4.md#nachrichten).
+- Drei [Fragen zu Schritt 4](phase-2-schritt-4.md#offene-fragen), jede mit einem Vorschlag.
 
 **Entschieden, aber noch umzusetzen:** Bei 100 Millionen Enten heißt es heute, die Menschen seien aus
 dem All nicht mehr zu sehen. In Phase 2 wehren sie sich dann aber noch. Die Zeile kommt also später.
