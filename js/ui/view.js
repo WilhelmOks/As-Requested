@@ -17,9 +17,9 @@ import {
   chooseMachineMode, choosePackage, dismantleMachines, mineByHand, razeWork, setPrice, stepPrice, switchReorder, takeField,
 } from '../game/actions.js';
 import {
-  batchPrice, benchLacks, benchPackage, boughtRequisitions, canMakeByHand, dearestDuck, demand, duckNeeds, duckPrice, duckWorth, effectAt, hasChoice, hasFlag, hasWork, isKnown, isMakeable, isRunning, leftToBurn, level, looksMatter,
+  batchPrice, benchLacks, benchPackage, boughtRequisitions, canMakeByHand, dearestDuck, demand, dismantledAtOnce, duckNeeds, duckPrice, duckWorth, effectAt, hasChoice, hasFlag, hasWork, isKnown, isMakeable, isRunning, leftToBurn, level, looksMatter,
   machineMode, openModes, packageCost, packagesHad, patternCost,
-  machineCost, materialBatchPrice, materialById, materialsListed, needed, needOnHand, onHand, openRequisitions, optionNeeds, optionWorth, packageWorth,
+  machineById, machineCost, materialBatchPrice, materialById, materialsListed, needed, needOnHand, onHand, openRequisitions, optionNeeds, optionWorth, packageWorth,
   handBatch, hasPresses, nextStage, pressesIdle, rateOfOne, reorders, requisitionCost, requisitionEffects, resaleValue, shipBlocker, shopOpen, shopStock, stageAt,
   statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPackages, unfoundPatterns, unsoldDucks, visibleMachines,
 } from '../game/derived.js';
@@ -256,7 +256,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
    * @property {HTMLElement} hides  hidden while the card offers no machine
    * @property {(machine: import('../data/machines.js').Machine) => string} markup
    *   one row, with [data-level], [data-effect], [data-foot], the buy and sell buttons and, where
-   *   machines at a job are, those to dismantle them
+   *   machines at a job are, those to build and dismantle them
    * @property {(cost: number) => string} label  the buy button's text, for a machine with a price
    */
   /** @type {Record<import('../data/machines.js').Machine['card'], MachineCard>} */
@@ -294,7 +294,6 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
             <button type="button" class="buy sell" data-action="sell-machine" data-id="${m.id}"></button>
             <button type="button" class="buy" data-action="build-machine" data-id="${m.id}"></button>
             <button type="button" class="buy sell" data-action="dismantle" data-id="${m.id}"></button>
-            <button type="button" class="buy sell" data-action="dismantle-all" data-id="${m.id}"></button>
           </div>
           ${footMarkup(m)}
         </div>`,
@@ -446,10 +445,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
         sellMachine(state, /** @type {string} */ (id));
         break;
       case 'dismantle':
-        dismantleMachines(state, /** @type {string} */ (id), 1);
-        break;
-      case 'dismantle-all':
-        dismantleMachines(state, /** @type {string} */ (id), level(state, /** @type {string} */ (id)));
+        dismantleMachines(state, /** @type {string} */ (id), dismantledAtOnce(state, machineById(/** @type {string} */ (id))));
         break;
       case 'build-machine':
         buildMachine(state, /** @type {string} */ (id), free);
@@ -1247,18 +1243,18 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   }
 
   /**
-   * The buttons to build a machine from materials, and to take one or all of its kind apart again; none
-   * where machines without a job are.
+   * The buttons to build a machine from materials and to take it apart again; none where machines
+   * without a job are.
    * @param {Element} row
    */
   function outOfHand(row) {
-    return /** @type {HTMLButtonElement[]} */ (['build-machine', 'dismantle', 'dismantle-all'].flatMap(action => [...row.querySelectorAll(`[data-action="${action}"]`)]));
+    return /** @type {HTMLButtonElement[]} */ (['build-machine', 'dismantle'].flatMap(action => [...row.querySelectorAll(`[data-action="${action}"]`)]));
   }
 
   /**
    * Finishes the row of a machine once there is nobody to buy it from or sell it to: it is built from
-   * materials and gives them back when it is taken apart, which is all there is to do with one that
-   * has no work any more.
+   * materials and gives them back when it is taken apart, which is all there is to do with those that
+   * have no work any more.
    * @param {Element} row @param {import('../data/machines.js').Machine} machine @param {number} owned
    */
   function drawOwnMachine(row, machine, owned) {
@@ -1266,15 +1262,13 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     const parts = machine.madeOf;
     if (!parts) throw new Error(`Machine "${machine.id}" does not say what it is made of.`);
     const worth = (/** @type {number} */ n) => list(Object.entries(parts).map(([id, each]) => tr(text.amount, { n: n * each, name: tr(materialById(id).name) })));
-    const [make, one, all] = outOfHand(row);
+    const [make, dismantle] = outOfHand(row);
     const works = hasWork(state, machine);
     make.hidden = !works;
     setText(make, tr(text.buildMachine, { cost: worth(1) }));
     setDisabled(make, Object.entries(parts).some(([id, n]) => onHand(state, materialById(id)) < n));
-    setText(one, tr(text.dismantle, { parts: worth(1) }));
-    setText(all, tr(text.dismantleAll, { parts: worth(owned) }));
-    setDisabled(one, owned === 0);
-    setDisabled(all, owned === 0);
+    setText(dismantle, tr(works ? text.dismantle : text.dismantleAll, { parts: worth(dismantledAtOnce(state, machine)) }));
+    setDisabled(dismantle, owned === 0);
     const foot = /** @type {HTMLElement} */ (row.querySelector('[data-foot]'));
     foot.hidden = !works || owned === 0;
     if (!works) return;
