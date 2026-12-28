@@ -5,14 +5,15 @@ import { resistanceIcon } from '../../data/containment.js';
 import { fieldById, fields, HOME, lineEnds, lineId, peopleNames, terrainNames } from '../../data/fields.js';
 import { CONCRETE, STEEL } from '../../data/materials.js';
 import { text } from '../../data/text.js';
+import { townIcon } from '../../data/towns.js';
 import { cable, generator } from '../../data/works.js';
 import { mineable, yieldById } from '../../data/yields.js';
 import { pressedFree } from '../../dev.js';
-import { count, list, percent, signedDecimal } from '../../format.js';
+import { count, list, percent, signedDecimal, tenths } from '../../format.js';
 import { layCable, takeCable } from '../../game/actions.js';
-import { addedByBuilding, addedByTaking, resistanceOn } from '../../game/containment.js';
+import { addedByBuilding, addedByTaking, fullResistance } from '../../game/containment.js';
 import { materialById, onHand, rawIn, roomOn, stat, supplyById, worksFor } from '../../game/derived.js';
-import { fieldCost, fieldsInReach, ownFields, richness, worksOn } from '../../game/land.js';
+import { fieldCost, fieldsInReach, ownFields, richness, townPower, worksOn } from '../../game/land.js';
 import { tr } from '../../lang.js';
 import { setAttr, setDisabled, setText } from '../dom.js';
 import { iconSvg } from '../icon.js';
@@ -208,7 +209,7 @@ export function showMap(state, { map, stock, panel, lines, looks }, on, signal) 
     draw('pick', laysLines ? '' : pick(picked));
     draw('lines', drawLines(state, now));
     draw('works', drawWorks(state, now));
-    draw('signs', drawSigns(state, now));
+    draw('signs', drawSigns(now));
     map.classList.toggle('lays-lines', laysLines);
     view.pulls = laysLines;
   }
@@ -218,7 +219,7 @@ export function showMap(state, { map, stock, panel, lines, looks }, on, signal) 
     if (!now) return;
     const isOwn = ownFields(state).includes(picked);
     const key = laysLines ? `lines, ${stat(state, 'cableCarries')}`
-      : [picked, isOwn, fieldsInReach(state).includes(picked), roomOn(state, picked), ...state.works[picked] ?? [], ...worksFor(state, picked).map(({ id }) => id)].join();
+      : [picked, isOwn, fieldsInReach(state).includes(picked), roomOn(state, picked), state.townsOnNet.includes(picked), ...state.works[picked] ?? [], ...worksFor(state, picked).map(({ id }) => id)].join();
     if (key !== builtFor) {
       builtFor = key;
       panel.innerHTML = laysLines ? linesMarkup(state) : fieldMarkup(state, picked);
@@ -237,6 +238,17 @@ export function showMap(state, { map, stock, panel, lines, looks }, on, signal) 
     const madeOf = (/** @type {number} */ have, /** @type {{ gives?: number, burns?: string }} */ { gives = 0, burns }) =>
       tr(text.makesPower, { have, most: gives }) + (burns && now?.lacksFuel.includes(burns) ? ` · ${tr(text.lacksFuel, { fuel: tr(supplyById(burns).name) })}` : '');
     if (picked === HOME) setText(find(panel, '[data-generator]'), madeOf(now.fromGenerator, generator));
+    const townGets = now.towns.get(picked);
+    if (townGets !== undefined) setText(find(panel, '[data-town]'), tr(text.getsPower, { have: townPower(picked) * townGets, most: townPower(picked) }));
+    const resists = panel.querySelector('[data-resists]');
+    if (resists) setText(resists, tenths(now.resisted.get(picked) ?? 0));
+    for (const added of /** @type {NodeListOf<HTMLElement>} */ (panel.querySelectorAll('[data-adds]'))) {
+      // Whatever is built beside a town that has its power, nobody there minds.
+      const n = Math.round(Number(added.dataset.adds) * (1 - (townGets ?? 0)) * 10) / 10;
+      added.hidden = n === 0;
+      setText(find(added, 'span'), signedDecimal(n));
+      setAttr(added, 'title', tr(text.resistanceAdded, { n }));
+    }
     const { speed } = now, share = now.fields.get(picked)?.share ?? 0, brings = now.works.get(picked) ?? [];
     worksOn(state, picked).forEach((work, place) => {
       const amount = brings[place] ?? 0, { takes = 0, gives } = work;
@@ -340,9 +352,22 @@ function costMarkup(amounts) {
   }).join('')}</span>`;
 }
 
-/** The resistance something wakes, before it is done; nothing where that is none. @param {number} n */
+/** The resistance something wakes without power for the town there, before it is done; the panel fills in what is left of it. @param {number} n */
 function addedMarkup(n) {
-  return n === 0 ? '' : `<span class="land-added" title="${tr(text.resistanceAdded, { n })}">${iconSvg(resistanceIcon)}${signedDecimal(n)}</span>`;
+  return `<span class="land-added" data-adds="${n}" hidden>${iconSvg(resistanceIcon)}<span></span></span>`;
+}
+
+/** The town on a field of the AI's: what it gets of its power, or how to put it on the net. @param {import('../../game/state.js').GameState} state @param {string} id */
+function townMarkup(state, id) {
+  const power = townPower(id);
+  if (power === 0) return '';
+  if (state.townsOnNet.includes(id)) {
+    return `<div class="land-work">${iconSvg(townIcon)}
+        <span class="land-work-main"><strong>${tr(text.townOnNet)}</strong><span class="land-work-now" data-town></span></span>
+      </div>`;
+  }
+  return `<button type="button" class="buy land-buy" data-action="join-town" data-id="${id}"><span>${iconSvg(townIcon)}${tr(text.joinTown)}</span><strong>${tr(text.townTakes, { power })}</strong>${addedMarkup(-fullResistance(state, id))}</button>
+    <p class="land-why">${tr(text.joinTownWhy)}</p>`;
 }
 
 /** @param {import('../../game/state.js').GameState} state @param {string} id */
@@ -363,7 +388,8 @@ function fieldMarkup(state, id) {
   const there = worksOn(state, id), room = roomOn(state, id);
   return about
     // Nobody resists where the land was bought.
-    + (id === HOME ? '' : `<p class="land-resists">${iconSvg(resistanceIcon)}${tr(text.resistance)} <strong>${count(resistanceOn(state, id))}</strong></p>`)
+    + (id === HOME ? '' : `<p class="land-resists">${iconSvg(resistanceIcon)}${tr(text.resistance)} <strong data-resists></strong></p>`)
+    + townMarkup(state, id)
     + (rawIn(state, id).length > 0 ? `<button type="button" class="buy land-dig" data-action="mine" data-id="${id}"><span>${tr(text.mine)}</span><small>${tr(text.mineYields, { names: list(rawIn(state, id).map(raw => tr(raw.name))) })}</small></button>` : '')
     // It was there before the land was, takes up no room and cannot be torn down.
     + (id === HOME ? `<div class="land-work">${iconSvg(generator.icon)}

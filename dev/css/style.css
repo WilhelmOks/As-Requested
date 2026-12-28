@@ -403,9 +403,11 @@ button, label, input { touch-action: manipulation; }
 .land-cost .icon { width: 17px; height: 17px; margin-right: 3px; }
 .land-cost.is-lacking { color: var(--alarm); }
 .land-added { display: inline-flex; align-items: center; margin-left: auto; font-weight: 700; color: var(--resistance-deep); }
+.land-added[hidden] { display: none; }
 .land-added .icon, .land-resists .icon { width: 17px; height: 17px; margin-right: 3px; }
 .land-panel .land-price { display: flex; flex-wrap: wrap; gap: 2px 8px; }
 .land-resists strong { color: var(--resistance-deep); }
+.land-panel .land-why { margin: 4px 0 10px; font-size: 12.5px; }
 .land-work { display: flex; align-items: center; gap: 2px; padding: 5px 0; border-top: 1px solid var(--line); }
 .land-work .icon { flex: none; }
 .land-work-main { flex: 1; min-width: 0; }

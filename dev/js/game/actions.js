@@ -17,7 +17,7 @@ import {
 } from './derived.js';
 import { cutTies } from './cut.js';
 import { improvementCost, openImprovements } from './improvements.js';
-import { cablesBetween, fieldCost, fieldsInReach, isIndependent, ownFields } from './land.js';
+import { cablesBetween, fieldCost, fieldsInReach, isIndependent, ownFields, townsToJoin } from './land.js';
 import { addLog, logOnce } from './log.js';
 import { book } from './ledger.js';
 import { produceDuck } from './produce.js';
@@ -319,6 +319,16 @@ export function takeField(state, fieldId, free = false) {
   if (!fieldsInReach(state).includes(fieldId) || !use(state.materials, fieldCost(fieldId), free)) return false;
   state.fieldsTaken.push(fieldId);
   logOnce(state, 'first-field', { field: fieldId });
+  return true;
+}
+
+/**
+ * Puts the town on a field of the AI's on its net. That takes nothing but power, from then on.
+ * @param {GameState} state @param {string} fieldId
+ */
+export function joinTown(state, fieldId) {
+  if (!townsToJoin(state).includes(fieldId)) return false;
+  state.townsOnNet.push(fieldId);
   return true;
 }
 

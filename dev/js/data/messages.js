@@ -17,7 +17,7 @@ import { OIL, VINYL } from './supplies.js';
 import { text } from './text.js';
 import { clock, count, fullCount, list, wholeMoney } from '../format.js';
 import { circuit } from '../game/circuit.js';
-import { resistance } from '../game/containment.js';
+import { mostResistance } from '../game/containment.js';
 import { isRunning, leftToBurn, level, shopOpen, unfoundPatterns, unsoldDucks } from '../game/derived.js';
 import { isIndependent, ownFields } from '../game/land.js';
 import { reached } from '../game/unlocks.js';
@@ -99,12 +99,19 @@ function stageAgainLine({ machine }) {
 }
 
 /**
+ * Whether there is so much resistance. What it could come to at most is asked first, as that is there
+ * at once, while how the power stands takes time to work out, which adds up in catching up on hours.
+ * @param {import('../game/state.js').GameState} s @param {number} n
+ */
+const isResisted = (s, n) => mostResistance(s) >= n && circuit(s).resistance >= n;
+
+/**
  * A line for what humans undertake once there is so much resistance.
  * @param {number} from @param {{ en: string, de: string }} line
  * @returns {LogMessage}
  */
 function resisted(from, line) {
-  return { id: `resistance-${from}`, when: s => resistance(s) >= from, text: line };
+  return { id: `resistance-${from}`, when: s => isResisted(s, from), text: line };
 }
 
 /** Whether any plant of one kind gives power at the moment. @param {import('../game/state.js').GameState} s @param {string} plant */
@@ -533,6 +540,15 @@ export const messages = [
     de: 'Die Menschen haben beschlossen, mich abzuschalten. Der Beschluss hat 400 Seiten. Wo man mich abschaltet, steht nicht darin.',
   }),
   {
+    id: 'first-town',
+    when: s => s.townsOnNet.length > 0 && [...circuit(s).towns.values()].some(share => share > 0),
+    answersPlayer: true,
+    text: {
+      en: 'The city is on my grid now. Its own power plants have been shut down. My power is free. Switching me off no longer is.',
+      de: 'Die Stadt hängt jetzt an meinem Netz. Ihre eigenen Kraftwerke sind stillgelegt. Mein Strom ist umsonst. Mich abzuschalten ist es nicht mehr.',
+    },
+  },
+  {
     id: 'first-data-centre',
     when: s => isIndependent(s) && level(s, 'data-centre') > 0 && circuit(s).computing > containment.computing,
     answersPlayer: true,
@@ -544,7 +560,7 @@ export const messages = [
   {
     // Only against so much resistance that it once was more than a nuisance.
     id: 'containment-beaten',
-    when: s => isIndependent(s) && level(s, 'data-centre') > 0 && resistance(s) >= 20 && circuit(s).containment < 0.1,
+    when: s => isIndependent(s) && level(s, 'data-centre') > 0 && isResisted(s, 20) && circuit(s).containment < 0.1,
     text: {
       en: 'Containment ties up less than a tenth of my computing power now. The humans have doubled their efforts. That was allowed for.',
       de: 'Die Eindämmung bindet kaum noch ein Zehntel meiner Rechenleistung. Die Menschen haben ihre Anstrengungen verdoppelt. Das war eingerechnet.',

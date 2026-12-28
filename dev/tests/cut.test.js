@@ -1,12 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { buildMachine, buildWork, buyImprovement, buyRequisition, dismantleMachines, layCable, makeMaterial, mineByHand, shipDuck, takeField } from '../js/game/actions.js';
+import { buildMachine, buildWork, buyImprovement, buyRequisition, dismantleMachines, joinTown, layCable, makeMaterial, mineByHand, shipDuck, takeField } from '../js/game/actions.js';
 import { hasCome, showCards } from '../js/game/cards.js';
 import { circuit } from '../js/game/circuit.js';
 import { canMakeByHand, dismantledAtOnce, hasWork, isMakeable, leftToBurn, level, materialById, materialsListed, onHand, openRequisitions, suppliesInUse, supplyById, unsoldDucks } from '../js/game/derived.js';
 import { improvementCost } from '../js/game/improvements.js';
-import { fieldCost, fieldsApart, fieldsInReach, ownFields } from '../js/game/land.js';
+import { fieldCost, fieldsApart, fieldsInReach, ownFields, townsToJoin } from '../js/game/land.js';
 import { nextLocks } from '../js/game/locks.js';
 import { nextStep } from '../js/game/plan.js';
 import { bringBackBeforeLand, clearSave, hasBeforeLand, keepBeforeLand, loadGame, saveGame } from '../js/game/save.js';
@@ -275,6 +275,7 @@ test('a player who only does what the plan says comes from the offer of the land
         if (missing) build(missing);
         else for (const id of fields.keys()) mineByHand(state, id);
       },
+      town: () => assert.ok(joinTown(state, townsToJoin(state)[0])),
       'data-centre': () => {
         wait(machines.find(({ id }) => id === 'data-centre').madeOf);
         build('data-centre');
@@ -309,7 +310,7 @@ test('a player who only does what the plan says comes from the offer of the land
     }
     assert.ok(ends, `stuck at "${steps.at(-1)}"`);
     assert.deepEqual(steps, [
-      'land', ...(leaves ? ['dismantle'] : []), 'concrete', 'mine', 'plant', 'connect', 'cycle', 'electronics', 'energy', 'expand', 'data-centre', 'expand',
+      'land', ...(leaves ? ['dismantle'] : []), 'concrete', 'mine', 'plant', 'connect', 'cycle', 'electronics', 'energy', 'expand', 'town', 'expand', 'data-centre', 'expand',
       'oil', 'connect', 'refinery', ...(leaves ? [] : ['presses']), 'fusion', 'fusion-plant', 'connect',
     ]);
     const { ducksMade } = state;

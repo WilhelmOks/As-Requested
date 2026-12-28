@@ -110,6 +110,11 @@ export function signedDecimal(n) {
   return sign > 0 ? `+${decimal(n)}` : sign < 0 ? `−${decimal(Math.abs(n))}` : decimal(0);
 }
 
+/** An amount to the tenth at most, for what goes up and down all the time. @param {number} n */
+export function tenths(n) {
+  return decimal(Math.round(n * 10) / 10);
+}
+
 /** A small amount always to the hundredth, so that it keeps its width as it changes. @param {number} n */
 export function hundredths(n) {
   return formats().twoPlaces.format(n);

@@ -1,6 +1,6 @@
 // The cycle on the AI's own land: mines dig, plants and the generator make power, the factory turns what
 // is mined into what is built with, and all of it goes only as fast as the power gets there and what it
-// takes is there. Everything flows evenly rather than in whole pieces, so that what is short somewhere
+// takes is there. The towns on the AI's net take power as well, and wake less resistance the more of it they get. Everything flows evenly rather than in whole pieces, so that what is short somewhere
 // slows down what hangs on it instead of switching it on and off. Containment slows down everything that
 // digs or makes something, and never what gives power or computes, so that whatever is wrong with the
 // power is never its doing.
@@ -11,10 +11,10 @@ import { machines } from '../data/machines.js';
 import { COAL, VINYL } from '../data/supplies.js';
 import { tuning } from '../data/tuning.js';
 import { generator, heat, workById, works } from '../data/works.js';
-import { resistance, tiedUp } from './containment.js';
+import { fullResistance, tiedUp } from './containment.js';
 import { isRunning, leftToBurn, level, madeOnLand, materialById, onHand, rateOfOne, recipeOf, runYield, stat, supplyById } from './derived.js';
 import { balance } from './grid.js';
-import { isIndependent, richness } from './land.js';
+import { isIndependent, richness, townPower } from './land.js';
 import { produceDuck } from './produce.js';
 import { steady } from './steady.js';
 import { plainStyle } from './style.js';
@@ -49,7 +49,8 @@ import { plainStyle } from './style.js';
  * @property {Shift[]} shifts
  * @property {{ machine: import('../data/machines.js').Machine, takes: number, computes: number }[]} centres  the
  *   machines of one kind that compute, with the power they need and the computing power they have with it
- * @property {number} resistance  what all fields taken over wake of it
+ * @property {{ field: string, wakes: number, takes: number }[]} people  those of every field taken over: the
+ *   resistance they put up without power from the AI, and the power their town takes, none where it is not on the net
  * @property {{ id: string, a: string, b: string, cables: number, carries: number }[]} lines
  * @property {string} key  the same for two that are alike
  */
@@ -82,7 +83,9 @@ import { plainStyle } from './style.js';
  * @property {Amounts} made  how much is made per second of each supply and material the factory makes,
  *   whatever becomes of it
  * @property {number} ducks  how many ducks are pressed per second
- * @property {number} resistance  what all fields taken over wake of it
+ * @property {Map<string, number>} towns  the share of what it needs that each town on the net gets, by its field's id
+ * @property {Map<string, number>} resisted  the resistance on every field taken over, by its id
+ * @property {number} resistance  all of that together
  * @property {number} computing  the computing power there is against it
  * @property {number} containment  the share of that it ties up
  * @property {number} speed  how fast that lets mines and machines go, as a share of their own speed
@@ -119,7 +122,10 @@ function madeBy(state, family) {
 
 const layoutOf = steady((/** @type {GameState} */ state) => {
   /** @type {Layout} */
-  const layout = { mines: [], plants: [], shifts: [], centres: [], lines: [], resistance: resistance(state), key: '' };
+  const layout = { mines: [], plants: [], shifts: [], centres: [], people: [], lines: [], key: '' };
+  for (const field of state.fieldsTaken) {
+    layout.people.push({ field, wakes: fullResistance(state, field), takes: state.townsOnNet.includes(field) ? townPower(field) : 0 });
+  }
   const [mining, carries] = [stat(state, 'miningYield'), stat(state, 'cableCarries')];
   for (const [field, ids] of Object.entries(state.works)) {
     ids.map(workById).forEach(({ digs, rate = 0, takes = 0, gives, burns }, place) => {
@@ -249,17 +255,22 @@ export function circuit(state) {
 }
 
 /** @param {Layout} layout @param {ReturnType<typeof pacesOf>} paces @returns {Circuit} */
-function workOut({ mines, plants, shifts, centres, lines, resistance }, paces) {
+function workOut({ mines, plants, shifts, centres, people, lines }, paces) {
   const sources = [{ field: HOME, gives: generator.gives, burns: generator.burns }, ...plants].map(({ field, gives, burns }) => (
     { field, gives: burns ? gives * paces.fires[burns] : gives, most: gives, burns, turn: turnOf(burns) }));
 
-  // What computes is served first. So the power it gets does not hang on what the machines need, which
-  // hangs on containment, and that on what computes; nor does containment rise where power runs short
-  // for the machines alone.
+  // The towns and what computes are served first. So the power they get does not hang on what the machines
+  // need, which hangs on containment, and that on the two of them; nor does containment rise where power
+  // runs short for the machines alone.
   const forCentres = centres.reduce((sum, { takes }) => sum + takes, 0);
+  const joined = people.filter(({ takes }) => takes > 0);
   /** @type {import('./grid.js').User[]} */
-  const first = forCentres > 0 ? [{ field: HOME, needs: forCentres, goesFirst: true }] : [];
-  const [centresGet = 1] = first.length > 0 ? balance({ lines, sources, users: first }).served : [];
+  const first = [...joined.map(({ field, takes }) => ({ field, needs: takes, goesFirst: true })), ...(forCentres > 0 ? [{ field: HOME, needs: forCentres, goesFirst: true }] : [])];
+  const firstGet = first.length > 0 ? balance({ lines, sources, users: first }).served : [];
+  const towns = new Map(joined.map(({ field }, i) => [field, firstGet[i]]));
+  const centresGet = firstGet[joined.length] ?? 1;
+  const resisted = new Map(people.map(({ field, wakes }) => [field, wakes * (1 - (towns.get(field) ?? 0))]));
+  const resistance = [...resisted.values()].reduce((sum, one) => sum + one, 0);
   const computing = centres.reduce((sum, { computes }) => sum + computes * centresGet, containment.computing);
   const held = tiedUp(resistance, computing), speed = 1 - held;
 
@@ -280,7 +291,7 @@ function workOut({ mines, plants, shifts, centres, lines, resistance }, paces) {
   const now = {
     fields: new Map(), works: new Map(), lines: [], supplies: {}, materials: {}, machines: {},
     burnt: paces.onLeftovers ? fires[COAL] / heat.leftover : 0, dug: 0, made: {}, ducks: 0,
-    resistance, computing, containment: held, speed,
+    towns, resisted, resistance, computing, containment: held, speed,
     fromPlants: fromPlants.reduce((sum, one) => sum + one, 0), fromGenerator,
     lacksFuel: Object.keys(paces.fires).filter(id => paces.fires[id] < 1),
   };

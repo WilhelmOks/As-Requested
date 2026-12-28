@@ -1,6 +1,6 @@
 # Phase 2, Schritt 5: Eindämmung und Städte
 
-**Stand:** Teil 1 ist gebaut und spielbar auf der Testversion. Was unter **Entschieden** steht, kommt von dir. Das
+**Stand:** Teil 1 und 2 sind gebaut und spielbar auf der Testversion. Was unter **Entschieden** steht, kommt von dir. Das
 Übrige sind Vorschläge. Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balancing eingestellt.
 
 ## So spielt es sich
@@ -111,9 +111,12 @@ kein Material, nur dauernd Strom:
 
 - **Von einer versorgten Stadt geht kein Widerstand mehr aus**, egal was auf dem Feld steht. Wer die KI
   abschaltet, sitzt selbst im Dunkeln.
-- **Zur Stadt muss eine Leitung führen**, wie zu jeder Mine.
-- **Städte bekommen ihren Strom zuerst.** Fehlt welcher, trifft es die Fabrik. Sonst könnte die Eindämmung steigen,
-  während man weg ist, nur weil ein Kraftwerk keine Kohle mehr hat.
+- **Zur Stadt muss eine Leitung führen**, wie zu jeder Mine, außer es steht ein Kraftwerk auf ihrem Feld.
+- **Städte bekommen ihren Strom zuerst**, zusammen mit den Rechenzentren. Fehlt welcher, trifft es die Fabrik. Sonst
+  könnte die Eindämmung steigen, während man weg ist, nur weil ein Kraftwerk keine Kohle mehr hat.
+- **Reicht er nicht einmal für die Städte**, kommt ihr Widerstand anteilig zurück: Bekommt eine Stadt die Hälfte,
+  weckt ihr Feld die Hälfte. Dasselbe gilt, wenn man ihre Leitung wieder abbaut.
+- **Utah hat keinen Knopf.** Dort gibt es keinen Widerstand.
 - **Die eigenen Kraftwerke der Stadt werden stillgelegt.** Gegen kostenlosen Strom kommt keines an. Das steht auch
   im Spiel, denn später wird es wichtig.
 - Felder, die fast menschenleer sind, haben keine Stadt. Ihr kleiner Widerstand bleibt.
@@ -174,7 +177,7 @@ Dazu einmalig:
 
 ### Der Plan der KI
 
-- **Ab 25 % Eindämmung, solange keine Stadt angeschlossen ist:** „Nächster Schritt: eine Stadt ans Netz anschließen
+- **Ab 25 % Eindämmung, solange keine Stadt angeschlossen ist**, sobald Stahlwerk und Betonwerk stehen: „Nächster Schritt: eine Stadt ans Netz anschließen
   (Karte). Dann hören die Menschen dort auf, mich zu stören.“
 - **Ab 25 %, mit Elektronik, aber ohne Rechenzentrum:** „Nächster Schritt: Rechenzentren bauen (Maschinen). Dann
   bindet der Widerstand einen kleineren Teil.“
@@ -193,7 +196,7 @@ Nach jedem Teil halte ich an. Alles bleibt auf der Testversion.
 
 1. **Eindämmung und Rechenzentren.** Gebaut. Balken, Widerstand auf der Karte, Rechenzentren, ergiebigere Felder und die
    Zeilen dazu. **Frage danach:** Versteht man, warum der Balken steigt, und fühlt sich die Bremse gerecht an?
-2. **Städte am Netz.** Anschließen, Vorrang beim Strom, Fusion als Beruhigung. **Frage danach:** Lohnt es sich, einer
+2. **Städte am Netz.** Gebaut. Anschließen, Vorrang beim Strom, Fusion als Beruhigung. **Frage danach:** Lohnt es sich, einer
    Stadt Strom zu geben, der der Fabrik fehlt?
 3. **Städte vom Netz.** Abschalten, dunkle Städte und der Schluss mit dem letzten Feld der USA. **Frage danach:** Hat
    die Entscheidung Gewicht, ohne dass es zu viel ist?
