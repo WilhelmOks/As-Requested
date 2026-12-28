@@ -71,6 +71,8 @@ export const tuning = {
     factoryYield: { base: 1, label: { en: 'yield of all machines', de: 'Ausbeute aller Maschinen' } },
     /** The power every machine and all works that take any need, as a multiple of what they otherwise would. Lower leaves more of it for others. */
     powerNeed: { base: 1, label: { en: 'power needed by machines and works', de: 'Strombedarf von Maschinen und Anlagen' } },
+    /** The power plants that live on sun or wind give, as a multiple of what they otherwise would. */
+    fitfulPower: { base: 1, label: { en: 'power from sun and wind', de: 'Strom aus Sonne und Wind' } },
     /** The power one cable carries. */
     cableCarries: { base: 3, isCount: true, label: { en: 'power per cable', de: 'Strom je Kabel' } },
     /** How many works there is room for on a field, on every storey. */

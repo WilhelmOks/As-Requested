@@ -830,6 +830,24 @@ export const messages = [
     },
   },
   {
+    id: 'cobalt-mine',
+    when: s => Object.values(s.works).some(there => there['mine-cobalt']),
+    answersPlayer: true,
+    text: {
+      en: 'Children have worked in pits like this one too, for the batteries of phones. None work in mine. They only live beside it.',
+      de: 'In solchen Gruben haben auch Kinder gearbeitet, für die Akkus von Telefonen. In meiner arbeiten keine. Sie wohnen nur noch daneben.',
+    },
+  },
+  {
+    id: 'whole-africa',
+    when: s => isWhole(s, 'africa'),
+    answersPlayer: true,
+    text: {
+      en: 'Africa is part of the factory now. In one week, more energy falls on the Sahara than humankind used in a year. That was known.',
+      de: 'Afrika gehört jetzt zur Fabrik. Auf die Sahara fällt in einer Woche mehr Energie, als die Menschheit im Jahr verbraucht hat. Das war bekannt.',
+    },
+  },
+  {
     id: 'new-zealand',
     when: s => ownFields(s).includes('new-zealand'),
     answersPlayer: true,

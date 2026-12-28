@@ -59,7 +59,7 @@ test('each field taken over wakes resistance by what stands on it and who lives 
     assert.ok(addedByTaking(id) > 0 && takeField(state, id));
     assert.equal(resistance(state), sum, id);
     for (const { id: work, stirs } of worksFor(state, id)) {
-      const added = addedByBuilding(state, id, work);
+      const added = addedByBuilding(state, id, { [work]: 1 });
       assert.equal(Math.sign(added), Math.sign(stirs), work);
       assert.ok(buildWork(state, id, work));
       assert.equal(resistance(state), sum + added, `${work} in ${id}`);

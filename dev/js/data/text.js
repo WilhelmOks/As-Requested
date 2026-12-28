@@ -337,6 +337,20 @@ export const text = {
     en: 'The ground is full. Every further one also takes titanium for its frame.',
     de: 'Der Boden ist voll. Jede weitere Anlage braucht auch Titan für ihren Rahmen.',
   },
+  fillField: { en: 'Fill up', de: 'Auffüllen' },
+  fillFieldHow: {
+    en: (/** @type {{ works: string }} */ { works }) => `The construction machines build ${works}.`,
+    de: (/** @type {{ works: string }} */ { works }) => `Die Baumaschinen bauen ${works}.`,
+  },
+  fillRoom: {
+    en: (/** @type {{ places: number, fields: number }} */ { places, fields }) => `${places === 1 ? 'One site' : `${count(places)} sites`} free on ${fields === 1 ? 'one field' : `${count(fields)} fields`}`,
+    de: (/** @type {{ places: number, fields: number }} */ { places, fields }) => `${places === 1 ? 'Ein Platz' : `${count(places)} Plätze`} frei auf ${fields === 1 ? 'einem Feld' : `${count(fields)} Feldern`}`,
+  },
+  fillFields: { en: 'Fill all fields', de: 'Alle Felder auffüllen' },
+  fillFieldsHow: {
+    en: 'Each gets more of what stands there. If the material does not last for all, the oldest fields come first.',
+    de: 'Jedes bekommt mehr von dem, was dort steht. Reicht das Material nicht für alle, kommen die ältesten Felder zuerst.',
+  },
   razeWork: { en: 'Tear down', de: 'Abreißen' },
   razeOne: { en: 'Tear one down', de: 'Eine Anlage abreißen' },
   cable: { en: 'Cable', de: 'Kabel' },

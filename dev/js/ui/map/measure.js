@@ -14,7 +14,7 @@ export const WORLD = 'world';
 export const extents = {
   [WORLD]: [-1060, -556, 2120, 1072], usa: [-640, -300, 1240, 1040], canada: [-500, -310, 1100, 980], 'latin-america': [-600, -300, 1100, 1200],
   russia: [-600, -300, 1150, 880], 'eastern-asia': [-550, -300, 1100, 880],
-  europe: [-680, -250, 1240, 1000], 'southern-asia': [-610, -270, 1140, 1060], australia: [-560, -270, 1080, 1000],
+  europe: [-680, -250, 1240, 1000], 'southern-asia': [-610, -270, 1140, 1060], australia: [-560, -270, 1080, 1000], africa: [-560, -270, 1050, 1010],
 };
 
 /** How far up the picture a thing reaches for each unit it is high, which makes the slant. */

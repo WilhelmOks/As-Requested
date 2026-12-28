@@ -15,6 +15,7 @@ import {
   allPackagesHad, frameUnder, patternCost, rawIn, resaleValue, roomOn, runYield, shipBlocker, steppedPrice, supplyById, worksFor,
 } from './derived.js';
 import { cutTies } from './cut.js';
+import { hasForLoad, loadsFor } from './filling.js';
 import { improvementCost, openImprovements, paymentFor } from './improvements.js';
 import { builtOn, cableCost, cablesBetween, fieldCost, isIndependent, ownFields, townsToJoin, workOn } from './land.js';
 import { addLog, logOnce } from './log.js';
@@ -358,6 +359,27 @@ export function buildWork(state, fieldId, workId, free = false) {
   there[work.id] = (there[work.id] ?? 0) + 1;
   if (work.digs && fieldById(fieldId).people === CITY) logOnce(state, 'city-mine', { field: fieldId });
   return true;
+}
+
+/**
+ * Has construction machines fill the free places on a field, storey by storey as long as there is enough for one.
+ * @param {GameState} state @param {string} fieldId @param {boolean} [free]  use no materials
+ */
+export function fillField(state, fieldId, free = false) {
+  let isBuilt = false;
+  for (const load of loadsFor(state, fieldId)) {
+    if (!free && !hasForLoad(state, load)) break;
+    use(state.materials, load.materials, free);
+    use(state.supplies, load.supplies, free);
+    for (const [id, n] of Object.entries(load.works)) state.works[fieldId][id] += n;
+    isBuilt = true;
+  }
+  return isBuilt;
+}
+
+/** Has them fill all fields the same way, the one the AI has had the longest first. @param {GameState} state @param {boolean} [free]  use no materials */
+export function fillFields(state, free = false) {
+  return ownFields(state).map(id => fillField(state, id, free)).some(Boolean);
 }
 
 /** How many people a field has that has a city of millions on it. @type {import('../data/fields.js').People} */

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 import './unresisted.js';
 
-import { buildMachine, buildWork, buyImprovement, buyRequisition, chooseMachineMode, dismantleMachines, layCable, makeMaterial, takeField } from '../js/game/actions.js';
+import { buildMachine, buildWork, buyImprovement, buyRequisition, chooseMachineMode, dismantleMachines, fillField, layCable, makeMaterial, takeField } from '../js/game/actions.js';
 import { hasCome } from '../js/game/cards.js';
 import { circuit } from '../js/game/circuit.js';
 import { canMakeByHand, handBatch, level, machineById, materialById, materialsListed, onHand, openRequisitions, packageCost, patternCost, recipeOf, roomOn, runYield, stillImproves, visibleMachines, worksFor } from '../js/game/derived.js';
@@ -200,6 +200,20 @@ const gains = {
     let built = 0;
     while (buildWork(state, HOME, mineOf('coal'))) built += 1;
     return built;
+  },
+  'construction-machines': state => {
+    assert.ok(buildWork(state, HOME, mineOf('coal'), true));
+    fillField(state, HOME, true);
+    return state.works[HOME][mineOf('coal')];
+  },
+  'battery-storage': state => {
+    const field = [...fields.values()].find(({ yields }) => yields.includes('sun')).id;
+    if (field !== HOME && !state.fieldsTaken.includes(field)) state.fieldsTaken.push(field);
+    const { id, research } = works.find(({ gives, standsBy }) => gives && standsBy === 'sun');
+    state.improved[research] = 1;
+    state.works[field] = {};
+    assert.ok(buildWork(state, field, id, true));
+    return circuit(state).fields.get(field).gives;
   },
   'titanium-frames': state => {
     state.supplies.titanium = 1e6;

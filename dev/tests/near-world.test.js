@@ -36,7 +36,8 @@ test('everything is under way in it: no field is cut off, the factory makes what
 
 test('nothing is known or in stock in it that only another sector has', () => {
   const state = loadedNearWorld();
-  assert.deepEqual([state.improved.fusion, state.improved['finer-circuits'], state.improved['drill-heads'], state.improved.magnets, state.improved['titanium-frames'], state.supplies.lithium, state.supplies.diamonds, state.supplies['rare-earths'], state.supplies.titanium], [undefined, undefined, undefined, undefined, undefined, 0, 0, 0, 0]);
+  for (const id of ['fusion', 'finer-circuits', 'drill-heads', 'magnets', 'titanium-frames', 'construction-machines', 'battery-storage']) assert.equal(state.improved[id], undefined, id);
+  for (const id of ['lithium', 'diamonds', 'rare-earths', 'titanium', 'cobalt']) assert.equal(state.supplies[id], 0, id);
   assert.ok(state.improved.fission > 0 && state.supplies.uranium > 0);
 });
 

@@ -3,6 +3,7 @@
 // choose which to go on with (see js/game/reach.js). Those without any land here are on the map of the
 // world already, and nothing can be done with them yet.
 
+import { africa } from './lands/africa.js';
 import { australia } from './lands/australia.js';
 import { canada } from './lands/canada.js';
 import { easternAsia } from './lands/eastern-asia.js';
@@ -44,7 +45,10 @@ export const sectors = [
     id: 'russia', name: { en: 'Russia', de: 'Russland' }, land: russia,
     brings: { en: 'Diamonds: with them all mines bring up many times as much.', de: 'Diamanten: Damit fördern alle Minen ein Vielfaches.' },
   },
-  { id: 'africa', name: { en: 'Africa', de: 'Afrika' } },
+  {
+    id: 'africa', name: { en: 'Africa', de: 'Afrika' }, land: africa,
+    brings: { en: 'Cobalt: with batteries, construction machines fill whole fields at once, and sun and wind give far more power.', de: 'Kobalt: Mit Akkus füllen Baumaschinen ganze Felder auf einmal, und Sonne und Wind bringen viel mehr Strom.' },
+  },
   { id: 'western-asia', name: { en: 'Western Asia', de: 'Westasien' } },
   {
     id: 'southern-asia', name: { en: 'Southern Asia', de: 'Südasien' }, land: southernAsia,

@@ -45,6 +45,7 @@ const beside = {
   'northern-pakistan': [-20, -14], 'northern-india': [-4, -10], nepal: [2, -18], assam: [2, -32], mumbai: [4, -6], bengal: [8, -16], thailand: [22, -14], vietnam: [16, -12],
   philippines: [-27, -34], malaysia: [1, 7], 'northern-borneo': [-14, 2], sumatra: [-41, -14], sulawesi: [-7, 0], java: [24, -8],
   'new-guinea': [-24, -12], 'new-south-wales': [6, -12], perth: [-27, -18], victoria: [-7, -2], sydney: [-30, -26], 'new-zealand': [28, -18],
+  morocco: [16, 6], libya: [-6, -4], egypt: [22, -10], senegal: [22, -12], eritrea: [-10, 0], 'south-sudan': [6, -14], gabon: [6, -18], zambia: [0, -20], madagascar: [-6, 8],
   finland: [2, -14], britain: [14, 12], denmark: [10, -4], baltic: [16, -12], germany: [4, -24], portugal: [10, -8], 'southern-france': [-6, -12],
   'northern-italy': [0, -28], balkans: [-2, -20], romania: [-12, -22], 'southern-italy': [18, -34], greece: [-10, -18],
 };
