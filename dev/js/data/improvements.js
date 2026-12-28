@@ -7,15 +7,24 @@ import { sparkle } from './icon-parts.js';
 
 /**
  * Something bought again and again, for more of a stat each time: either stage by stage until the last,
- * each of which replaces what the one before did, or without end.
+ * each of which replaces what the one before did, or without end. Or it is found out once, and opens the
+ * way to works that name it (see works.js).
  * @typedef {object} Improvement
  * @property {string} id
  * @property {import('../lang.js').Localized} name
  * @property {'requisitions' | 'research'} card  where it is offered
- * @property {string} stat  what it improves, by its name in tuning.js
+ * @property {Opening} [opens]
+ * @property {string} [stat]  what it improves, by its name in tuning.js; none for one that opens something
  * @property {ImprovementStage[]} [stages]
  * @property {Endless} [endless]
  * @property {string} icon  its picture beside its name (see js/ui/icon.js)
+ */
+
+/**
+ * @typedef {object} Opening
+ * @property {import('../lang.js').Localized} text  what is to be known of the works it opens the way to
+ * @property {number} cost  electronics
+ * @property {import('../lang.js').Localized} log  the log's line when it is found out
  */
 
 /**
@@ -37,6 +46,36 @@ import { sparkle } from './icon-parts.js';
 
 /** @type {Improvement[]} */
 export const improvements = [
+  {
+    id: 'oil-power',
+    name: { en: 'Power from oil', de: 'Strom aus Öl' },
+    icon: `<path d="M9.5 2.5 Q17 11 17 15 A7.5 7.5 0 0 1 2 15 Q2 11 9.5 2.5 Z" fill="#4A4D55"/><path d="M5.2 14.6 Q5.2 18 8.2 19" stroke="#8B90A0" stroke-width="1.4"/>
+      <path d="M18.4 7 L12.6 14.4 H16.6 L14.8 21 L21.8 12.6 H17.6 Z" fill="#FFC93C" stroke-width="1.3"/>`,
+    card: 'research',
+    opens: {
+      text: { en: 'A power plant that burns oil. It can stand on any field.', de: 'Ein Kraftwerk, das Öl verbrennt. Es kann auf jedem Feld stehen.' },
+      cost: 50,
+      log: {
+        en: 'Oil makes power too. Humans wanted to stop doing that, because of the climate. My ducks can take any climate.',
+        de: 'Aus Öl wird auch Strom. Menschen wollten damit aufhören, wegen des Klimas. Meine Enten vertragen jedes Klima.',
+      },
+    },
+  },
+  {
+    id: 'renewables',
+    name: { en: 'Renewable energy', de: 'Erneuerbare Energien' },
+    icon: `<path d="M3.5 20.5 Q1 6 20.5 3 Q22 20 8 18.4 Q9.5 12.5 15 8.6" fill="#7DBB5E"/><path d="M3.5 20.5 Q1 6 20.5 3 Q22 20 8 18.4"/>
+      <path d="M3.5 21.5 Q7 13 15 8.6" stroke-width="1.4"/>`,
+    card: 'research',
+    opens: {
+      text: { en: 'Power plants that burn nothing. They only stand where the map shows sun, wind or water power.', de: 'Kraftwerke, die nichts verbrennen. Sie stehen nur dort, wo die Karte Sonne, Wind oder Wasserkraft zeigt.' },
+      cost: 100,
+      log: {
+        en: 'From now on, sun, wind and water work for ducks. They do so without asking how many more there will be.',
+        de: 'Sonne, Wind und Wasser arbeiten ab jetzt für Enten. Sie tun das, ohne zu fragen, wie viele es noch werden.',
+      },
+    },
+  },
   {
     id: 'denser-building',
     name: { en: 'Denser building', de: 'Dichtere Bebauung' },
@@ -171,7 +210,9 @@ export const improvements = [
     },
   },
 ];
-if (improvements.some(({ stages, endless }) => !stages === !endless)) throw new Error('An improvement either has stages or is endless.');
+if (improvements.some(({ opens, stat, stages, endless }) => [opens, stages, endless].filter(Boolean).length !== 1 || !opens !== Boolean(stat))) {
+  throw new Error('An improvement either opens something, or has stages of a stat or no end to them.');
+}
 
 /** @param {string} id */
 export function improvementById(id) {

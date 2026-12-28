@@ -13,11 +13,11 @@ import { kindById, optionById, isPlain } from './style.js';
 import {
   batchPrice, batchesShort, benchNeeds, benchPackage, canHaveSupplies, handBatch, hasFor, isBuildable, isHandMade, isKnown, isMakeable, isPrice, level, looksMatter, machineById,
   machineCost, materialBatchPrice, nextPackages, nextPatterns, requisitionCost, materialById, onHand, openModes, packageCost,
-  allPackagesHad, patternCost, resaleValue, roomOn, runYield, shipBlocker, steppedPrice, supplyById,
+  allPackagesHad, patternCost, resaleValue, roomOn, runYield, shipBlocker, steppedPrice, supplyById, worksFor,
 } from './derived.js';
 import { cutTies } from './cut.js';
 import { improvementCost, openImprovements } from './improvements.js';
-import { cablesBetween, fieldCost, fieldsInReach, isIndependent, ownFields, rawIn, worksFor } from './land.js';
+import { cablesBetween, fieldCost, fieldsInReach, isIndependent, ownFields, rawIn } from './land.js';
 import { addLog, logOnce } from './log.js';
 import { book } from './ledger.js';
 import { produceDuck } from './produce.js';
@@ -323,12 +323,12 @@ export function takeField(state, fieldId, free = false) {
 }
 
 /**
- * Builds works on a field of the AI's own, where there is room for them and what they dig.
+ * Builds works on a field of the AI's own, where there is room for them and what they dig or live on.
  * @param {GameState} state @param {string} fieldId @param {string} workId @param {boolean} [free]  use no materials
  */
 export function buildWork(state, fieldId, workId, free = false) {
   const work = workById(workId);
-  if (!ownFields(state).includes(fieldId) || roomOn(state, fieldId) < 1 || !worksFor(fieldId).includes(work)) return false;
+  if (!ownFields(state).includes(fieldId) || roomOn(state, fieldId) < 1 || !worksFor(state, fieldId).includes(work)) return false;
   if (!use(state.materials, work.cost, free)) return false;
   (state.works[fieldId] ??= []).push(work.id);
   if (work.digs && fieldById(fieldId).people === CITY) logOnce(state, 'city-mine', { field: fieldId });

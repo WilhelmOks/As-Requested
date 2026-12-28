@@ -4,7 +4,7 @@
 import { fieldById, fields, HOME, lineEnds, lineId } from '../data/fields.js';
 import { CONCRETE, STEEL } from '../data/materials.js';
 import { LAND } from '../data/requisitions.js';
-import { fieldPrice, workById, works } from '../data/works.js';
+import { fieldPrice, workById } from '../data/works.js';
 import { mineable } from '../data/yields.js';
 import { connected } from './grid.js';
 
@@ -53,12 +53,6 @@ export function fieldCost(id) {
 /** The works on a field, in the order they were built. @param {GameState} state @param {string} id */
 export function worksOn(state, id) {
   return (state.works[id] ?? []).map(workById);
-}
-
-/** The works that could stand on a field, whether or not there is room: a mine only where there is what it digs. @param {string} id */
-export function worksFor(id) {
-  const { yields } = fieldById(id);
-  return works.filter(({ digs }) => digs === undefined || yields.includes(digs));
 }
 
 /** What can be dug up on a field. @param {string} id */

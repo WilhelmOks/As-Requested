@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { buildMachine, buildWork, buyRequisition, dismantleMachines, layCable, makeMaterial, mineByHand, shipDuck, takeField } from '../js/game/actions.js';
+import { buildMachine, buildWork, buyImprovement, buyRequisition, dismantleMachines, layCable, makeMaterial, mineByHand, shipDuck, takeField } from '../js/game/actions.js';
 import { hasCome, showCards } from '../js/game/cards.js';
 import { circuit } from '../js/game/circuit.js';
 import { canMakeByHand, dismantledAtOnce, hasWork, isMakeable, leftToBurn, level, materialById, materialsListed, onHand, openRequisitions, suppliesInUse, supplyById, unsoldDucks } from '../js/game/derived.js';
@@ -268,6 +268,9 @@ test('a player who only does what the plan says comes from the offer of the land
         if (missing) build(missing);
         else for (const id of fields.keys()) mineByHand(state, id);
       },
+      energy: () => {
+        if (!buyImprovement(state, 'oil-power')) for (const id of fields.keys()) mineByHand(state, id);
+      },
       refinery: () => build('refinery'),
       presses: () => build('press'),
       // All there is to do for these fields is to wait, for longer than a test should take.
@@ -288,7 +291,7 @@ test('a player who only does what the plan says comes from the offer of the land
     }
     assert.ok(ends, `stuck at "${steps.at(-1)}"`);
     assert.deepEqual(steps, [
-      'land', ...(leaves ? ['dismantle'] : []), 'concrete', 'mine', 'plant', 'connect', 'cycle', 'electronics', 'expand',
+      'land', ...(leaves ? ['dismantle'] : []), 'concrete', 'mine', 'plant', 'connect', 'cycle', 'electronics', 'energy', 'expand',
       'oil', 'connect', 'refinery', ...(leaves ? [] : ['presses']), 'all-oil',
     ]);
     const { ducksMade } = state;

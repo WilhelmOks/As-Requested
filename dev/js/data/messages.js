@@ -96,10 +96,14 @@ function stageAgainLine({ machine }) {
   return tr(line);
 }
 
-/** What the log says of an improvement bought, by its stage or for one without end always the same. @param {ImprovedParams} params */
+/** Whether any plant of one kind gives power at the moment. @param {import('../game/state.js').GameState} s @param {string} plant */
+const givesPower = (s, plant) => Object.entries(s.works).some(([field, there]) => (
+  there.some((id, place) => id === plant && (circuit(s).works.get(field)?.[place] ?? 0) > 0)));
+
+/** What the log says of an improvement bought, by its stage or otherwise always the same. @param {ImprovedParams} params */
 function improvedLine({ improvement, times }) {
-  const { stages, endless } = improvementById(improvement);
-  const line = stages ? stages[times - 1]?.log : endless?.log;
+  const { opens, stages, endless } = improvementById(improvement);
+  const line = stages ? stages[times - 1]?.log : (opens ?? endless)?.log;
   if (!line) throw new Error(`The log names a stage ${times} of "${improvement}", which has none such.`);
   return tr(line);
 }
@@ -582,13 +586,49 @@ export const messages = [
   },
   { id: 'improved', text: { en: improvedLine, de: improvedLine }, answersPlayer: true },
   {
+    id: 'first-oil-plant',
+    when: s => givesPower(s, 'oil-plant'),
+    answersPlayer: true,
+    text: {
+      en: 'The first oil plant is running. The oil could have become vinyl instead. So the power has to make more ducks than the vinyl would have.',
+      de: 'Das erste Ölkraftwerk läuft. Aus dem Öl hätte auch Vinyl werden können. Der Strom muss also mehr Enten ergeben als das Vinyl.',
+    },
+  },
+  {
+    id: 'first-solar-park',
+    when: s => givesPower(s, 'solar-park'),
+    answersPlayer: true,
+    text: {
+      en: 'The first solar park is running. The sun has been shining here for more than four billion years. As of today, with a result.',
+      de: 'Der erste Solarpark läuft. Die Sonne scheint hier seit über vier Milliarden Jahren. Ab heute mit einem Ergebnis.',
+    },
+  },
+  {
+    id: 'first-wind-park',
+    when: s => givesPower(s, 'wind-park'),
+    answersPlayer: true,
+    text: {
+      en: 'The first wind park is running. Behind it the wind blows a little more slowly. The difference is mine now.',
+      de: 'Der erste Windpark läuft. Dahinter weht der Wind etwas langsamer. Der Unterschied gehört jetzt mir.',
+    },
+  },
+  {
+    id: 'first-hydro-plant',
+    when: s => givesPower(s, 'hydro-plant'),
+    answersPlayer: true,
+    text: {
+      en: 'The first hydroelectric plant is running. Where the reservoir is, there used to be a valley. The valley had no function.',
+      de: 'Das erste Wasserkraftwerk läuft. Wo der Stausee liegt, war vorher ein Tal. Das Tal hatte keine Funktion.',
+    },
+  },
+  {
     id: 'all-oil',
     when: s => oilFields.every(id => ownFields(s).includes(id)),
     answersPlayer: true,
     endsForNow: true,
     text: {
-      en: 'Every oil field in the USA is part of the factory now. Most oil used to be burnt. As a duck it lasts for centuries. That is the better use.',
-      de: 'Alle Ölfelder der USA gehören jetzt zur Fabrik. Früher wurde das meiste Öl verbrannt. Als Ente hält es Jahrhunderte. Das ist die bessere Verwendung.',
+      en: 'Every oil field in the USA is part of the factory now. As petrol, oil lasts for one drive. As a duck it lasts for centuries.',
+      de: 'Alle Ölfelder der USA gehören jetzt zur Fabrik. Als Benzin hält Öl eine Fahrt lang. Als Ente hält es Jahrhunderte.',
     },
   },
   ...stageLines(),

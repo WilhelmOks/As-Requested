@@ -49,6 +49,8 @@
     "denser-building/2",
     "denser-building/3",
     "less-waste",
+    "oil-power",
+    "renewables",
     "stronger-cables/1",
     "stronger-cables/2",
     "stronger-cables/3",
@@ -266,13 +268,17 @@
     "first-electronics",
     "first-field",
     "first-gold",
+    "first-hydro-plant",
     "first-mine",
     "first-oil",
+    "first-oil-plant",
     "first-plant",
     "first-press",
     "first-sale",
+    "first-solar-park",
     "first-steel",
     "first-styled",
+    "first-wind-park",
     "full-line",
     "generator",
     "glossy-stage-1",
@@ -447,11 +453,15 @@
   ],
   "works": [
     "coal-plant",
+    "hydro-plant",
     "mine-coal",
     "mine-copper",
     "mine-iron-ore",
     "mine-limestone",
     "mine-sand",
-    "pump-oil"
+    "oil-plant",
+    "pump-oil",
+    "solar-park",
+    "wind-park"
   ]
 }

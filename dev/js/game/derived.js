@@ -3,12 +3,14 @@
 import { tuning } from '../data/tuning.js';
 import { machines, machinesSold, RUNNING } from '../data/machines.js';
 import { fullyBought, requisitions, stagesBought } from '../data/requisitions.js';
-import { improvements } from '../data/improvements.js';
+import { fieldById } from '../data/fields.js';
+import { improvementById, improvements } from '../data/improvements.js';
 import { supplies, VINYL } from '../data/supplies.js';
 import { materials } from '../data/materials.js';
 import { packageResearch, patternResearch } from '../data/research.js';
 import { patterns, patternsOf, styleKinds } from '../data/styles.js';
 import { packageSets } from '../data/packages.js';
+import { works } from '../data/works.js';
 import { improvedBy, timesImproved } from './improvements.js';
 import { isIndependent, worksOn } from './land.js';
 import { packageById, packages, shelfPlace } from './packages.js';
@@ -942,6 +944,17 @@ export function requisitionEffects(state, req) {
   const bought = stagesBought(state, req);
   if (bought === 0) return [];
   return req.stages ? req.stages[bought - 1].effects : req.effects ?? [];
+}
+
+/**
+ * The works that could stand on a field, whether or not there is room: a mine only where there is what
+ * it digs, a plant only where there is what it lives on, and only what the AI has found out about.
+ * @param {GameState} state @param {string} fieldId
+ */
+export function worksFor(state, fieldId) {
+  const { yields } = fieldById(fieldId);
+  return works.filter(({ digs, livesOn, research }) => [digs, livesOn].every(takes => takes === undefined || yields.includes(takes))
+    && (research === undefined || timesImproved(state, improvementById(research)) > 0));
 }
 
 /** How many more works there is room for on a field. @param {GameState} state @param {string} fieldId */

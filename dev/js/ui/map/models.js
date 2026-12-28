@@ -1,5 +1,5 @@
-// What stands on the AI's land, as small models: a pit with its headframe, a pump, a power plant, the
-// factory, and the generator beside it. They are drawn the way the ducks are (see solid.js), at the slant of the land and in its light.
+// What stands on the AI's land, as small models: a pit with its headframe, a pump, a power plant of
+// each kind, the factory, and the generator beside it. They are drawn the way the ducks are (see solid.js), at the slant of the land and in its light.
 // +x is east, +y is north, and each stands round the middle of its field.
 
 import { workById, works } from '../../data/works.js';
@@ -31,7 +31,8 @@ function paintsOf(look) {
   return {
     mat,
     ground: mat('#B4AFA6'), wall: mat('#F1E7D3'), roof: mat('#D9583F'), steel: mat('#5D7396'), dark: mat('#3C4250'),
-    concrete: mat('#EDE8DE'), hall: mat('#FFC93C'), steam: mat('#FFFFFF'), sign: seen('#1E2025'),
+    concrete: mat('#EDE8DE'), hall: mat('#FFC93C'), steam: mat('#FFFFFF'), soot: mat('#8F929C'), sign: seen('#1E2025'),
+    cells: mat('#2F59AE'), grid: seen('#C9DAFA'), water: mat('#4FA9E8'), foam: seen('#E9F6FF'), bank: mat('#7FA45C'),
     window: look === 'night' ? '#FFD76A' : '#4B6485',
   };
 }
@@ -69,6 +70,19 @@ function house([west, east], [south, north], tall, ridge, { wall, roof, window }
     ...Array.from({ length: panes }, (_, i) => pane(left + i * 2.6)),
   ];
 }
+
+/** The sign of power on something facing south. @param {Vec3} c  its middle @param {number} size @param {string} colour @returns {Solid} */
+const bolt = ([x, y, z], size, colour) => ({
+  type: 'panel', normal: [0, -1, 0], colour, bias: 12,
+  points: [[1.2, 4], [-3, -.5], [-.3, -.5], [-1.5, -4], [3, .7], [.3, .7]].map(([east, up]) => [x + east * size, y, z + up * size]),
+});
+
+/** A round chimney in bands. @param {Vec3} foot @param {{ bands: number, tall: number, r: number, slim: number }} shape  `tall` is one band, and `slim` how much narrower the next is @param {Paints} paints @returns {Solid[]} */
+const chimney = (foot, { bands, tall, r, slim }, { roof, concrete }) => Array.from({ length: bands }, (_, i) => (
+  { type: 'cylinder', c: add(foot, [0, 0, i * tall]), axis: [0, 0, tall], r0: r - i * slim, r1: r - (i + 1) * slim, mat: i % 2 ? roof : concrete, bias: i * .01 }));
+
+/** Puffs of what rises from a chimney or tower. @param {number[][]} places  where each is, and its size @param {Material} mat @returns {Solid[]} */
+const puffs = (places, mat) => places.map(([x, y, z, r], i) => ({ type: 'ellipsoid', c: [x, y, z], r: [r * 1.15, r, r * .85], mat, shine: 0, bias: i }));
 
 /** The slices a wheel is drawn in, from the far side to the near one. */
 const SLICES = 6;
@@ -143,9 +157,9 @@ function pump(paints, heap) {
   ];
 }
 
-/** A power plant: the hall under the sign of power, a cooling tower and a chimney. @param {Paints} paints @returns {Solid[]} */
-function plant(paints) {
-  const { hall, concrete, roof, window, sign } = paints;
+/** A plant that burns what is solid: the hall under the sign of power, a cooling tower and a chimney. @param {Paints} paints @returns {Solid[]} */
+function combustionPlant(paints) {
+  const { hall, concrete, window, sign } = paints;
   /** The outline of the tower from the foot up: how high, and how wide there. */
   const profile = [[.8, 9], [4, 8], [8, 7], [12, 6.3], [16, 6], [19, 6.1], [22, 6.6]];
   const [south, east] = [-11, 5];
@@ -156,17 +170,127 @@ function plant(paints) {
       const [foot, r0] = profile[i];
       return /** @type {Solid} */ ({ type: 'cylinder', c: [5, 6, foot], axis: [0, 0, z - foot], r0, r1, mat: concrete, hollow: i === profile.length - 2, bias: i * .01 });
     }),
-    ...[0, 1, 2, 3, 4].map(i => /** @type {Solid} */ ({ type: 'cylinder', c: [-11, 5, .8 + i * 4.8], axis: [0, 0, 4.8], r0: 1.9 - i * .12, r1: 1.78 - i * .12, mat: i % 2 ? roof : concrete, bias: i * .01 })),
+    ...chimney([-11, 5, .8], { bands: 5, tall: 4.8, r: 1.9, slim: .12 }, paints),
     block([-13, south, .8], [east, -2, 10], hall),
     block([-10, -9, 10], [-5, -5, 12], concrete),
-    onFront([[-3.2, 9.4], [-7.4, 4.9], [-4.7, 4.9], [-5.9, 1.4], [-1.4, 6.1], [-4.1, 6.1]], sign),
+    bolt([-4.4, south, 5.4], 1, sign),
     ...[-12, -9.6, 0, 2.4].map(x => onFront([[x, 4], [x + 1.5, 4], [x + 1.5, 7.4], [x, 7.4]], window)),
   ];
 }
 
-/** What rises from a power plant at work. @param {Paints} paints @returns {Solid[]} */
-const steam = ({ steam: mat }) => [[5, 6, 24, 4.6], [8.5, 7, 28.5, 4], [6.4, 8, 32, 3], [10.5, 9, 34.5, 2.2]].map(([x, y, z, r], i) =>
-  /** @type {Solid} */ ({ type: 'ellipsoid', c: [x, y, z], r: [r * 1.15, r, r * .85], mat, shine: 0, bias: i }));
+/** An oil plant: the hall between its two tanks and a tall chimney. @param {Paints} paints @returns {Solid[]} */
+function oilPlant(paints) {
+  const { hall, concrete, dark, steel, sign, window } = paints, south = -8;
+  /** @param {number} x @param {number} y @param {number} r @param {number} tall @returns {Solid[]} */
+  const tank = (x, y, r, tall) => [
+    { type: 'cylinder', c: [x, y, .8], axis: [0, 0, tall], r, mat: concrete },
+    { type: 'cylinder', c: [x, y, 2.6], axis: [0, 0, 2.6], r: r + .1, mat: dark, sleeve: true, bias: 2 },
+    { type: 'cylinder', c: [x, y, .8 + tall], axis: [0, 0, 1.4], r0: r, r1: r * .3, mat: steel, bias: 3 },
+  ];
+  return [
+    ...chimney([8.5, 7, .8], { bands: 7, tall: 4.2, r: 2.2, slim: .13 }, paints),
+    ...tank(-8.5, 6, 6.2, 8),
+    block([-3, -1, .8], [12, 4, 7], concrete),
+    block([-3, south, .8], [13, -1, 11], hall),
+    bolt([5, south, 5.9], 1, sign),
+    ...[-1.6, 9.8].map(x => /** @type {Solid} */ ({ type: 'panel', normal: [0, -1, 0], colour: window, bias: 12, points: [[x, south, 4.4], [x + 1.8, south, 4.4], [x + 1.8, south, 8], [x, south, 8]] })),
+    ...tank(-9, -7, 4.6, 6).map(solid => ({ ...solid, bias: (solid.bias ?? 0) + 6 })),
+    // The pipe from the tank to the hall.
+    bar([-5.4, -9, 3], [-2.6, -7.4, 3], .7, steel),
+  ];
+}
+
+/** A solar park: rows of panels tilted to the south, and the store that gives by night. @param {Paints} paints @returns {Solid[]} */
+function solarPark(paints) {
+  const { cells, grid, steel, hall, sign } = paints, deep = 2.5, slope = 32 * Math.PI / 180;
+  const rise = /** @type {Vec3} */ ([0, Math.cos(slope), Math.sin(slope)]), up = /** @type {Vec3} */ ([0, -Math.sin(slope), Math.cos(slope)]);
+  /** One row, from west to east. @param {number} west @param {number} east @param {number} y @param {number} bias @returns {Solid[]} */
+  const row = (west, east, y, bias) => {
+    const c = /** @type {Vec3} */ ([(west + east) / 2, y, 4]), half = (east - west) / 2;
+    /** @param {number} x  from its middle @param {number} along  up its slope @returns {Vec3} */
+    const on = (x, along) => add(add(c, [x, 0, 0]), add(scale(rise, along), scale(up, .4)));
+    const count = Math.round(half * 2 / 3.6);
+    return [
+      ...[-half + 1.6, half - 1.6].flatMap(x => [bar([c[0] + x, y - 1.6, .8], [c[0] + x, y - 1.6, 3], .5, steel), bar([c[0] + x, y + 2, .8], [c[0] + x, y + 2, 5], .5, steel)]),
+      { type: 'box', c, e: [[half, 0, 0], scale(rise, deep), scale(up, .35)], mat: cells, bias },
+      ...Array.from({ length: count - 1 }, (_, i) => /** @type {Solid} */ ({ type: 'line', colour: grid, width: .35, bias: bias + 1, points: [on(-half + (i + 1) * half * 2 / count, -deep), on(-half + (i + 1) * half * 2 / count, deep)] })),
+      { type: 'line', colour: grid, width: .35, bias: bias + 1, points: [on(-half, 0), on(half, 0)] },
+    ];
+  };
+  return [
+    block([5, 8, .8], [13, 12, 7], hall),
+    bolt([9, 8, 3.9], .7, sign),
+    ...row(-11.4, 3, 9, 1), ...row(-15, 15, .4, 3), ...row(-12.6, 12.6, -8.2, 5),
+  ];
+}
+
+/** A wind park: three turbines facing south, each with its blades at another angle. @param {Paints} paints @returns {Solid[]} */
+function windPark(paints) {
+  const { steam: white, concrete, roof, hall, sign } = paints;
+  /** @param {number} x @param {number} y @param {number} tall @param {number} angle  of the first blade, in degrees @returns {Solid[]} */
+  const turbine = (x, y, tall, angle) => {
+    const hub = /** @type {Vec3} */ ([x, y - 2.2, tall]), long = 10.4;
+    return [
+      { type: 'cylinder', c: [x, y, 0], axis: [0, 0, 1.4], r: 2.6, mat: concrete },
+      { type: 'cylinder', c: [x, y, 1.2], axis: [0, 0, tall - 1.2], r0: 1.5, r1: .95, mat: white, bias: 1 },
+      block([x - 1, y - 1.6, tall - 1], [x + 1, y + 2.4, tall + 1], concrete),
+      ...[0, 120, 240].flatMap(turn => {
+        const way = dir(angle + turn, 0), along = /** @type {Vec3} */ ([way[0], 0, way[1]]), across = /** @type {Vec3} */ ([-way[1], 0, way[0]]);
+        /** @param {number} from @param {number} to @param {number} wide @param {number} narrow @param {Material} mat @returns {Solid} */
+        const blade = (from, to, wide, narrow, mat) => ({
+          type: 'panel', normal: [0, -1, 0], mat, bias: 8,
+          points: [[from, -wide * .3], [from, wide * .7], [to, narrow * .7], [to, -narrow * .3]].map(([out, off]) => add(hub, add(scale(along, out), scale(across, off)))),
+        });
+        return [blade(.6, long * .78, 2.7, 1.5, white), blade(long * .78, long, 1.5, 1, roof)];
+      }),
+      { type: 'ellipsoid', c: add(hub, [0, -.5, 0]), r: [1.25, 1.25, 1.25], mat: hall, shine: 0, bias: 10 },
+    ];
+  };
+  return [
+    ...turbine(-9.5, 6, 25, 80), ...turbine(8.5, 8, 28, 20), ...turbine(1, -7, 21, 50),
+    block([-13, -8.4, .8], [-6.6, -4, 5.6], hall),
+    bolt([-9.8, -8.4, 3.2], .5, sign),
+  ];
+}
+
+/** A hydroelectric plant: a lake between hills, the dam that holds it, the water that falls over that, and the hall at its foot. @param {Paints} paints @returns {Solid[]} */
+function hydroPlant(paints) {
+  const { concrete, water, foam, bank, hall, sign } = paints, crest = 13, level = 11.4, r = 15;
+  /** A place on the dam, which bulges down the valley. @param {number} deg  from south, to the east @param {number} out  from its crest @param {number} z @returns {Vec3} */
+  const at = (deg, out, z) => {
+    const [x, y] = dir(deg - 90, 0);
+    return [x * (r + out), 8 + y * (r + out), z];
+  };
+  const parts = 7, reach = 49, step = reach * 2 / parts, spills = [1, 3];
+  /** The outline of a hill from the foot up: how high, and how wide there, as shares of the whole. */
+  const slope = [[0, 1], [.3, .9], [.58, .74], [.8, .52], [.94, .28], [1, 0]];
+  /** @param {number} x @param {number} y @param {number} wide @param {number} tall @param {number} bias @returns {Solid[]} */
+  const hill = (x, y, wide, tall, bias) => slope.slice(1).map(([up, r1], i) => (
+    { type: 'cylinder', c: [x, y, slope[i][0] * tall], axis: [0, 0, (up - slope[i][0]) * tall], r0: slope[i][1] * wide, r1: r1 * wide, mat: bank, bias: bias + i * .01 }));
+  return [
+    ...hill(3, 14, 9, 17, -42), ...hill(-6, 13, 9, 19, -40), ...hill(-12, 3, 7.5, 17, -30),
+    { type: 'panel', normal: [0, 0, 1], colour: water.base, bias: -20, points: [at(-reach, -.5, level), at(-30, -.5, level), at(0, -.5, level), at(30, -.5, level), at(reach, -.5, level), [12, 6, level], [9, 11, level], [2, 13, level], [-6, 11, level], [-9, 6, level]] },
+    { type: 'line', colour: foam, width: .5, bias: -19, points: [[-4, 7.5, level], [1, 7.5, level]] },
+    ...Array.from({ length: parts }, (_, i) => {
+      const [a, b] = [i * step - reach, (i + 1) * step - reach], mid = (a + b) / 2, isSpill = spills.includes(i), top = isSpill ? level : crest;
+      const facing = /** @type {Vec3} */ (dir(mid - 90, 0));
+      /** @type {Solid[]} */
+      const wall = [
+        { type: 'panel', normal: facing, mat: concrete, bias: 4, points: [at(a, 2.6, 0), at(b, 2.6, 0), at(b, 0, top), at(a, 0, top)] },
+        { type: 'panel', normal: [0, 0, 1], mat: concrete, bias: 5, points: [at(a, 0, top), at(b, 0, top), at(b, -1.8, top), at(a, -1.8, top)] },
+      ];
+      if (!isSpill) return wall;
+      return [...wall,
+        { type: 'panel', colour: water.light, bias: 7, points: [at(a + 1.5, 2.8, .4), at(b - 1.5, 2.8, .4), at(b - 1.5, .1, top), at(a + 1.5, .1, top)] },
+        { type: 'panel', colour: foam, bias: 8, points: [at(mid - 2.4, 2.9, .4), at(mid + 2.4, 2.9, .4), at(mid + 2.4, .2, top), at(mid - 2.4, .2, top)] },
+        { type: 'ellipsoid', c: at(mid, 3.6, .6), r: [3.2, 1.8, 1.3], mat: { base: foam }, shine: 0, bias: 9 },
+      ];
+    }).flat(),
+    ...hill(12.6, 3, 7, 15.5, 8),
+    { ...block([3.6, -14, 0], [11, -8.4, 7], hall), bias: 11 },
+    bolt([7.3, -14, 3.6], .72, sign),
+  ];
+}
 
 /** The factory: a long hall under a roof of saw teeth, a chimney at its side, and the duck's yellow over the gate. @param {Paints} paints @returns {Solid[]} */
 function factory(paints) {
@@ -240,21 +364,38 @@ function site({ ground }) {
   return `${defs}<g id="model-site" transform="scale(${SIZE})">${body}</g>`;
 }
 
-const builds = { pit, pump };
+const diggers = { pit, pump };
+
+/**
+ * How each kind of plant looks, by its id, and for one that burns something, what rises from it at work.
+ * @type {Record<string, { model: (paints: Paints) => Solid[], smoke?: (paints: Paints) => Solid[] }>}
+ */
+const plants = {
+  'coal-plant': { model: combustionPlant, smoke: ({ steam }) => puffs([[5, 6, 24, 4.6], [8.5, 7, 28.5, 4], [6.4, 8, 32, 3], [10.5, 9, 34.5, 2.2]], steam) },
+  'oil-plant': { model: oilPlant, smoke: ({ soot }) => puffs([[9.5, 7, 32, 2.6], [12, 7.6, 35, 3.2], [15, 8.4, 38, 2.6]], soot) },
+  'solar-park': { model: solarPark },
+  'wind-park': { model: windPark },
+  'hydro-plant': { model: hydroPlant },
+};
 
 /**
  * The models to be put on the map by the names they have here, once on the page: `model-` with the id of
- * each of the works, `model-site` under any of them, `model-steam` over a plant, `model-factory` and `model-generator`.
+ * each of the works, the same with `-smoke` over one that burns something, `model-site` under any of
+ * them, `model-factory` and `model-generator`.
  * @param {Look} look
  */
 export function models(look) {
   const paints = paintsOf(look);
   const drawn = works.map(({ id }) => {
-    const { digs } = workById(id);
-    if (!digs) return symbol(`model-${id}`, plant(paints));
+    const { digs, burns } = workById(id);
+    if (!digs) {
+      const { model, smoke } = plants[id] ?? {};
+      if (!model || !smoke !== !burns) throw new Error(`Nothing says how "${id}" looks, or what rises from it.`);
+      return symbol(`model-${id}`, model(paints)) + (smoke ? symbol(`model-${id}-smoke`, smoke(paints)) : '');
+    }
     const { digging } = yieldById(digs);
     if (!digging) throw new Error(`"${digs}" is mined, but nothing says how it is got out of the ground.`);
-    return symbol(`model-${id}`, builds[digging.by](paints, digging.colour));
+    return symbol(`model-${id}`, diggers[digging.by](paints, digging.colour));
   });
-  return `<defs>${site(paints)}${symbol('model-steam', steam(paints))}${symbol('model-factory', factory(paints))}${symbol('model-generator', generator(paints))}${drawn.join('')}</defs>`;
+  return `<defs>${site(paints)}${symbol('model-factory', factory(paints))}${symbol('model-generator', generator(paints))}${drawn.join('')}</defs>`;
 }

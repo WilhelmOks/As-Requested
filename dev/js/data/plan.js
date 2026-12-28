@@ -3,9 +3,11 @@
 // is shows, and none once the player knows the way: first the opening, then how it becomes independent.
 
 import { batchPrice, level, machineById, machineCost, openRequisitions, requisitionCost, shopOpen, supplyById } from '../game/derived.js';
+import { timesImproved } from '../game/improvements.js';
 import { fieldsApart, isIndependent, ownFields, worksOn } from '../game/land.js';
 import { reached } from '../game/unlocks.js';
 import { fieldById, HOME } from './fields.js';
+import { improvements } from './improvements.js';
 import { CONCRETE, ELECTRONICS } from './materials.js';
 import { LAND, requisitionById } from './requisitions.js';
 import { OIL, VINYL } from './supplies.js';
@@ -183,6 +185,15 @@ export const independence = [
         return missing ? `Elektronik für neue Upgrades herstellen. Es fehlt: ${tr(missing.name)} ${under(text.machinesTitle)}.`
           : `Elektronik für neue Upgrades herstellen, aus Sand, Kohle und Kupfer ${under(text.mapTitle)}.`;
       },
+    },
+  },
+  {
+    // Whichever of them it is.
+    id: 'energy',
+    when: s => isIndependent(s) && !improvements.some(improvement => improvement.opens && timesImproved(s, improvement) > 0),
+    text: {
+      en: () => `find out about another kind of power plant ${under(text.researchTitle)}.`,
+      de: () => `ein weiteres Kraftwerk erforschen ${under(text.researchTitle)}.`,
     },
   },
   {

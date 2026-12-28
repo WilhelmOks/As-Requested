@@ -30,6 +30,19 @@ test('too little power is shared fairly, by how much each needs', () => {
   assert.deepEqual(short, ['power', 'power']);
 });
 
+test('a spare source gives only what the others cannot, however near it is', () => {
+  const net = {
+    lines: [{ a: 'x', b: 'y', carries: 5 }, { a: 'y', b: 'z', carries: 5 }, { a: 'z', b: 'home', carries: 5 }],
+    sources: [{ field: 'home', gives: 8, isSpare: true }, { field: 'x', gives: 4 }],
+  };
+  for (const [needs, spare, far] of [[3, 0, 3], [4, 0, 4], [6, 2, 4], [12, 8, 4], [20, 8, 4]]) {
+    const { made, served } = balance({ ...net, users: [{ field: 'home', needs }] });
+    near(made[0], spare, `spare for ${needs}`);
+    near(made[1], far, `the other for ${needs}`);
+    near(served[0], Math.min(1, (spare + far) / needs), `share of ${needs}`);
+  }
+});
+
 test('a full line holds back only those behind it, and is told apart from one that could be thicker for nothing', () => {
   const { served, loads, tight, short } = balance({
     lines: [{ a: 'x', b: 'y', carries: 3 }, { a: 'x', b: 'z', carries: 2 }],

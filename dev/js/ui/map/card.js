@@ -9,8 +9,8 @@ import { yieldById } from '../../data/yields.js';
 import { pressedFree } from '../../dev.js';
 import { count, list } from '../../format.js';
 import { layCable, takeCable } from '../../game/actions.js';
-import { materialById, onHand, roomOn, stat } from '../../game/derived.js';
-import { fieldCost, fieldsInReach, ownFields, rawIn, worksFor, worksOn } from '../../game/land.js';
+import { materialById, onHand, roomOn, stat, supplyById, worksFor } from '../../game/derived.js';
+import { fieldCost, fieldsInReach, ownFields, rawIn, worksOn } from '../../game/land.js';
 import { tr } from '../../lang.js';
 import { setAttr, setDisabled, setText } from '../dom.js';
 import { iconSvg } from '../icon.js';
@@ -34,8 +34,9 @@ const STRIDE = 0.15 * FIELD;
 /** How many pixels one unit of the map takes below which the signs are drawn larger, to stay readable. */
 const SIGNS_FROM = 1.15;
 
-/** The materials whose stock is shown over the map: all that is needed to build on it. */
-const stocked = [...new Set([STEEL, CONCRETE, ...Object.keys(cable.cost)])];
+/** The materials whose stock is shown over the map: all that is needed to build on the AI's fields as far as it knows how. @param {import('../../game/state.js').GameState} state */
+const stocked = state => [...new Set([STEEL, CONCRETE, ...Object.keys(cable.cost),
+  ...ownFields(state).flatMap(id => worksFor(state, id)).flatMap(work => Object.keys(work.cost))])];
 
 // What the player looks at, kept while the page is built again for another language.
 let picked = HOME;
@@ -83,15 +84,10 @@ export function showMap(state, { map, stock, panel, lines, looks }, on, signal) 
   let look = /** @type {Look} */ ('day'), drawnLook = /** @type {Look | null} */ (null);
   /** What is going on on the land; null while there is none. */
   let now = /** @type {Circuit | null} */ (null);
-  /** What the panel was built for, and which fields the map was set to show. */
-  let builtFor = '', framed = '';
+  /** What the panel and the stocks over the map were built for, and which fields the map was set to show. */
+  let builtFor = '', stockFor = '', framed = '';
   /** What is said about the last pull, in place of how the power stands. */
   let said = '';
-
-  stock.innerHTML = stocked.map(id => {
-    const { name, icon } = materialById(id);
-    return `<span class="land-stocked" data-stock="${id}" title="${tr(name)}">${iconSvg(icon)}<strong data-have></strong> <span data-rate></span></span>`;
-  }).join('');
 
   const view = new View(map, frame(fields.keys()), {
     tapped(place) {
@@ -220,7 +216,7 @@ export function showMap(state, { map, stock, panel, lines, looks }, on, signal) 
     if (!now) return;
     const isOwn = ownFields(state).includes(picked);
     const key = laysLines ? `lines, ${stat(state, 'cableCarries')}`
-      : [picked, isOwn, fieldsInReach(state).includes(picked), roomOn(state, picked), ...state.works[picked] ?? []].join();
+      : [picked, isOwn, fieldsInReach(state).includes(picked), roomOn(state, picked), ...state.works[picked] ?? [], ...worksFor(state, picked).map(({ id }) => id)].join();
     if (key !== builtFor) {
       builtFor = key;
       panel.innerHTML = laysLines ? linesMarkup(state) : fieldMarkup(state, picked);
@@ -236,14 +232,14 @@ export function showMap(state, { map, stock, panel, lines, looks }, on, signal) 
       note.classList.toggle('is-fine', isFine);
       return;
     }
-    const madeOf = (/** @type {number} */ have, /** @type {number} */ most) =>
-      tr(text.makesPower, { have, most }) + (now?.lacksFuel ? ` · ${tr(text.lacksCoal)}` : '');
-    if (picked === HOME) setText(find(panel, '[data-generator]'), madeOf(now.fromGenerator, generator.gives));
+    const madeOf = (/** @type {number} */ have, /** @type {{ gives?: number, burns?: string }} */ { gives = 0, burns }) =>
+      tr(text.makesPower, { have, most: gives }) + (burns && now?.lacksFuel.includes(burns) ? ` · ${tr(text.lacksFuel, { fuel: tr(supplyById(burns).name) })}` : '');
+    if (picked === HOME) setText(find(panel, '[data-generator]'), madeOf(now.fromGenerator, generator));
     const { gets = 0, needs = 0 } = now.fields.get(picked) ?? {}, brings = now.works.get(picked) ?? [];
-    worksOn(state, picked).forEach(({ takes, gives }, place) => {
-      const amount = brings[place] ?? 0;
+    worksOn(state, picked).forEach((work, place) => {
+      const amount = brings[place] ?? 0, { takes, gives } = work;
       setText(find(panel, `[data-work="${place}"]`), gives !== undefined
-        ? madeOf(amount, gives)
+        ? madeOf(amount, work)
         : `${tr(text.perSecond, { n: amount })} · ${tr(text.getsPower, { have: needs > 0 ? (takes ?? 0) * gets / needs : 0, most: takes ?? 0 })}`);
     });
   }
@@ -259,7 +255,15 @@ export function showMap(state, { map, stock, panel, lines, looks }, on, signal) 
   }
 
   function drawStock() {
-    for (const id of stocked) {
+    const ids = stocked(state);
+    if (ids.join() !== stockFor) {
+      stockFor = ids.join();
+      stock.innerHTML = ids.map(id => {
+        const { name, icon } = materialById(id);
+        return `<span class="land-stocked" data-stock="${id}" title="${tr(name)}">${iconSvg(icon)}<strong data-have></strong> <span data-rate></span></span>`;
+      }).join('');
+    }
+    for (const id of ids) {
       const row = find(stock, `[data-stock="${id}"]`);
       setText(find(row, '[data-have]'), count(onHand(state, materialById(id))));
       setText(find(row, '[data-rate]'), now?.materials[id] ? tr(text.perSecond, { n: now.materials[id] }) : '');
@@ -358,7 +362,7 @@ function fieldMarkup(state, id) {
         <span class="land-work-main"><strong>${tr(work.name)}</strong><span class="land-work-now" data-work="${place}"></span></span>
         <button type="button" class="land-raze" data-action="raze-work" data-id="${id}" data-place="${place}" title="${tr(text.razeWork)}" aria-label="${tr(text.razeWork)}">×</button>
       </div>`).join('')
-    + (room > 0 ? `<h4 class="land-room">${tr(text.buildHere, { room })}</h4>${worksFor(id).map(work =>
+    + (room > 0 ? `<h4 class="land-room">${tr(text.buildHere, { room })}</h4>${worksFor(state, id).map(work =>
       `<button type="button" class="buy land-buy" data-action="build-work" data-id="${work.id}" data-field="${id}"><span>${iconSvg(work.icon)}${tr(work.name)}</span>${costMarkup(work.cost)}</button>`).join('')}` : '');
 }
 
@@ -379,7 +383,7 @@ function diagnosis({ fields: used, lacksFuel }) {
   const [cut, tight, short] = [lacking('apart'), lacking('line'), lacking('power')];
   const words = cut ? tr(text.powerApart, { names: cut })
     : tight ? tr(text.powerLine, { names: tight })
-      : short ? tr(lacksFuel ? text.powerFuel : text.powerShort, { names: short })
+      : short ? (lacksFuel.length > 0 ? tr(text.powerFuel, { names: short, fuel: list(lacksFuel.map(id => tr(supplyById(id).name))) }) : tr(text.powerShort, { names: short }))
         : null;
   if (words) return { words, isFine: false };
   return { words: tr([...used.values()].some(({ needs }) => needs > 0) ? text.powerFine : text.powerUnused), isFine: true };
