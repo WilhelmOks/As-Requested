@@ -1,7 +1,7 @@
 # Phase 2, Schritt 5: Eindämmung und Städte
 
-**Stand:** Entwurf, noch nichts gebaut. Was unter **Entschieden** steht, kommt von dir. Das Übrige sind
-Vorschläge. Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balancing eingestellt.
+**Stand:** Teil 1 ist gebaut und spielbar auf der Testversion. Was unter **Entschieden** steht, kommt von dir. Das
+Übrige sind Vorschläge. Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balancing eingestellt.
 
 ## So spielt es sich
 
@@ -21,7 +21,8 @@ KI tut, beendet das Spiel nie und wiegt anfangs schwer, später immer weniger. S
 
 Drei Begriffe, jeder mit genau einer Bedeutung:
 
-- **Widerstand** geht von einem Feld aus. Auf der Karte steht bei jedem Feld, wie viel.
+- **Widerstand** geht von einem Feld aus. Auf der Karte steht bei jedem Feld, wie viel. Von ganz weit weg sind diese
+  Schilder ausgeblendet, wie die Symbole der Rohstoffe, sonst verdecken sie einander.
 - **Rechenleistung** hat die KI. Am Anfang sind es 30, jedes Rechenzentrum bringt 10 dazu.
 - **Eindämmung** ist der Anteil der Rechenleistung, den der Widerstand bindet:
   Widerstand ÷ (Widerstand + Rechenleistung). Sie erreicht also nie 100 %.
@@ -74,7 +75,8 @@ dazukommt. Sonst wirkt der Balken willkürlich.
 
 **Entschieden** war schon, dass Felder nahe an Städten ergiebig sind. Im Spiel fehlt das bisher: Sie kosten nur
 mehr. Mit der Eindämmung wird es nötig, sonst gibt es keinen Grund für eine Mine bei einer Millionenstadt.
-Vorschlag: Minen fördern dort je Stufe 25 % mehr, bei einer Millionenstadt also doppelt so viel.
+Vorschlag: Minen fördern dort je Stufe 25 % mehr, bei einer Millionenstadt also doppelt so viel. Utah ist dünn
+besiedelt und bekommt deshalb auch 25 %.
 
 ### Wo der Balken steht
 
@@ -88,7 +90,9 @@ hat den Tooltip aus dem [Konzept](phase-2.md#tooltip). Daneben stehen Widerstand
 | Rechenzentrum | 20 Stahl, 20 Beton, 20 Elektronik | 10 Rechenleistung | 2 Strom |
 
 - Es steht in der Fabrik, ohne Grenze, wie alle Maschinen. Begrenzt ist nur, was auf der Karte steht.
-- Bei zu wenig Strom rechnet es entsprechend weniger.
+- **Rechenzentren bekommen ihren Strom zuerst**, vor allen anderen Maschinen und Minen. Sonst würde die Eindämmung
+  steigen, sobald irgendwo der Strom knapp wird. Reicht er nicht einmal für sie, rechnen sie entsprechend weniger.
+- „Bessere Motoren“ beschleunigen sie nicht.
 - **Rechenleistung ist nur gegen die Eindämmung da.** Je niedriger die schon ist, desto weniger bringt das nächste
   Rechenzentrum. Irgendwann lohnt sich mit derselben Elektronik etwas anderes, und das ist die Abwägung.
 - Ein eigenes Upgrade dafür gibt es vorerst nicht. Ob eines fehlt, zeigt das Balancing.
@@ -187,7 +191,7 @@ Fabrik. In der Aufgabe steht kein Land. Sie gilt also auch für die übrigen.“
 
 Nach jedem Teil halte ich an. Alles bleibt auf der Testversion.
 
-1. **Eindämmung und Rechenzentren.** Balken, Widerstand auf der Karte, Rechenzentren, ergiebigere Felder und die
+1. **Eindämmung und Rechenzentren.** Gebaut. Balken, Widerstand auf der Karte, Rechenzentren, ergiebigere Felder und die
    Zeilen dazu. **Frage danach:** Versteht man, warum der Balken steigt, und fühlt sich die Bremse gerecht an?
 2. **Städte am Netz.** Anschließen, Vorrang beim Strom, Fusion als Beruhigung. **Frage danach:** Lohnt es sich, einer
    Stadt Strom zu geben, der der Fabrik fehlt?

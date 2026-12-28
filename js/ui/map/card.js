@@ -1,16 +1,18 @@
 // The card of the map: the AI's land and what stands on it, beside it what can be done with the field
 // picked, and over it the lines between the fields, which are laid by pulling from field to field.
 
+import { resistanceIcon } from '../../data/containment.js';
 import { fieldById, fields, HOME, lineEnds, lineId, peopleNames, terrainNames } from '../../data/fields.js';
 import { CONCRETE, STEEL } from '../../data/materials.js';
 import { text } from '../../data/text.js';
 import { cable, generator } from '../../data/works.js';
-import { yieldById } from '../../data/yields.js';
+import { mineable, yieldById } from '../../data/yields.js';
 import { pressedFree } from '../../dev.js';
-import { count, list } from '../../format.js';
+import { count, list, percent, signedDecimal } from '../../format.js';
 import { layCable, takeCable } from '../../game/actions.js';
+import { addedByBuilding, addedByTaking, resistanceOn } from '../../game/containment.js';
 import { materialById, onHand, rawIn, roomOn, stat, supplyById, worksFor } from '../../game/derived.js';
-import { fieldCost, fieldsInReach, ownFields, worksOn } from '../../game/land.js';
+import { fieldCost, fieldsInReach, ownFields, richness, worksOn } from '../../game/land.js';
 import { tr } from '../../lang.js';
 import { setAttr, setDisabled, setText } from '../dom.js';
 import { iconSvg } from '../icon.js';
@@ -102,7 +104,7 @@ export function showMap(state, { map, stock, panel, lines, looks }, on, signal) 
       markButtons();
     },
     zoomed(scale) {
-      map.classList.toggle('hides-yields', !canReadYields(scale));
+      map.classList.toggle('hides-details', !canReadYields(scale));
       map.style.setProperty('--sign-scale', Math.max(1, SIGNS_FROM / scale).toFixed(2));
     },
     pulled: pull,
@@ -206,7 +208,7 @@ export function showMap(state, { map, stock, panel, lines, looks }, on, signal) 
     draw('pick', laysLines ? '' : pick(picked));
     draw('lines', drawLines(state, now));
     draw('works', drawWorks(state, now));
-    draw('signs', drawSigns(now));
+    draw('signs', drawSigns(state, now));
     map.classList.toggle('lays-lines', laysLines);
     view.pulls = laysLines;
   }
@@ -235,12 +237,12 @@ export function showMap(state, { map, stock, panel, lines, looks }, on, signal) 
     const madeOf = (/** @type {number} */ have, /** @type {{ gives?: number, burns?: string }} */ { gives = 0, burns }) =>
       tr(text.makesPower, { have, most: gives }) + (burns && now?.lacksFuel.includes(burns) ? ` · ${tr(text.lacksFuel, { fuel: tr(supplyById(burns).name) })}` : '');
     if (picked === HOME) setText(find(panel, '[data-generator]'), madeOf(now.fromGenerator, generator));
-    const { gets = 0, needs = 0 } = now.fields.get(picked) ?? {}, brings = now.works.get(picked) ?? [];
+    const { speed } = now, share = now.fields.get(picked)?.share ?? 0, brings = now.works.get(picked) ?? [];
     worksOn(state, picked).forEach((work, place) => {
-      const amount = brings[place] ?? 0, { takes, gives } = work;
+      const amount = brings[place] ?? 0, { takes = 0, gives } = work;
       setText(find(panel, `[data-work="${place}"]`), gives !== undefined
         ? madeOf(amount, work)
-        : `${tr(text.perSecond, { n: amount })} · ${tr(text.getsPower, { have: needs > 0 ? (takes ?? 0) * gets / needs : 0, most: takes ?? 0 })}`);
+        : `${tr(text.perSecond, { n: amount })} · ${tr(text.getsPower, { have: takes * speed * share, most: takes * speed })}`);
     });
   }
 
@@ -338,6 +340,11 @@ function costMarkup(amounts) {
   }).join('')}</span>`;
 }
 
+/** The resistance something wakes, before it is done; nothing where that is none. @param {number} n */
+function addedMarkup(n) {
+  return n === 0 ? '' : `<span class="land-added" title="${tr(text.resistanceAdded, { n })}">${iconSvg(resistanceIcon)}${signedDecimal(n)}</span>`;
+}
+
 /** @param {import('../../game/state.js').GameState} state @param {string} id */
 function fieldMarkup(state, id) {
   const { name, terrain, people, yields } = fieldById(id);
@@ -345,14 +352,18 @@ function fieldMarkup(state, id) {
     : `${tr(text.fieldYields)} ${yields.map(yieldById).map(found => `<span class="land-yield">${iconSvg(found.icon)}${tr(found.name)}</span>`).join(' ')}`;
   const about = `<h3 class="land-name">${tr(name)}</h3>
     <p>${tr(terrainNames[terrain])}, ${tr(peopleNames[people])}</p>
-    <p>${ground}</p>`;
+    <p>${ground}</p>
+    ${people > 0 && yields.some(found => mineable.some(raw => raw.id === found)) ? `<p>${tr(text.fieldRich, { share: percent(richness(id)) })}</p>` : ''}`;
   if (!ownFields(state).includes(id)) {
+    const price = costMarkup(fieldCost(id)) + addedMarkup(addedByTaking(id));
     return about + (fieldsInReach(state).includes(id)
-      ? `<button type="button" class="buy land-buy" data-action="take-field" data-id="${id}"><span>${tr(text.takeField)}</span>${costMarkup(fieldCost(id))}</button>`
-      : `<p>${tr(text.fieldFar)}</p>${costMarkup(fieldCost(id))}`);
+      ? `<button type="button" class="buy land-buy" data-action="take-field" data-id="${id}"><span>${tr(text.takeField)}</span>${price}</button>`
+      : `<p>${tr(text.fieldFar)}</p><p class="land-price">${price}</p>`);
   }
   const there = worksOn(state, id), room = roomOn(state, id);
   return about
+    // Nobody resists where the land was bought.
+    + (id === HOME ? '' : `<p class="land-resists">${iconSvg(resistanceIcon)}${tr(text.resistance)} <strong>${count(resistanceOn(state, id))}</strong></p>`)
     + (rawIn(state, id).length > 0 ? `<button type="button" class="buy land-dig" data-action="mine" data-id="${id}"><span>${tr(text.mine)}</span><small>${tr(text.mineYields, { names: list(rawIn(state, id).map(raw => tr(raw.name))) })}</small></button>` : '')
     // It was there before the land was, takes up no room and cannot be torn down.
     + (id === HOME ? `<div class="land-work">${iconSvg(generator.icon)}
@@ -363,7 +374,7 @@ function fieldMarkup(state, id) {
         <button type="button" class="land-raze" data-action="raze-work" data-id="${id}" data-place="${place}" title="${tr(text.razeWork)}" aria-label="${tr(text.razeWork)}">×</button>
       </div>`).join('')
     + (room > 0 ? `<h4 class="land-room">${tr(text.buildHere, { room })}</h4>${worksFor(state, id).map(work =>
-      `<button type="button" class="buy land-buy" data-action="build-work" data-id="${work.id}" data-field="${id}"><span>${iconSvg(work.icon)}${tr(work.name)}</span>${costMarkup(work.cost)}</button>`).join('')}` : '');
+      `<button type="button" class="buy land-buy" data-action="build-work" data-id="${work.id}" data-field="${id}"><span>${iconSvg(work.icon)}${tr(work.name)}</span>${costMarkup(work.cost)}${addedMarkup(addedByBuilding(state, id, work.id))}</button>`).join('')}` : '');
 }
 
 /** @param {import('../../game/state.js').GameState} state */

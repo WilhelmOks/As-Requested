@@ -5,6 +5,7 @@
 // The log saves only a line's id, so it is always shown in the language of the moment.
 
 import { tuning } from './tuning.js';
+import { containment } from './containment.js';
 import { machines } from './machines.js';
 import { improvementById } from './improvements.js';
 import { CONCRETE, ELECTRONICS } from './materials.js';
@@ -16,6 +17,7 @@ import { OIL, VINYL } from './supplies.js';
 import { text } from './text.js';
 import { clock, count, fullCount, list, wholeMoney } from '../format.js';
 import { circuit } from '../game/circuit.js';
+import { resistance } from '../game/containment.js';
 import { isRunning, leftToBurn, level, shopOpen, unfoundPatterns, unsoldDucks } from '../game/derived.js';
 import { isIndependent, ownFields } from '../game/land.js';
 import { reached } from '../game/unlocks.js';
@@ -94,6 +96,15 @@ function stageAgainLine({ machine }) {
   const line = machines.find(m => m.id === machine)?.stageAgainLog;
   if (!line) throw new Error(`The log names a machine "${machine}" that reaches no stage again.`);
   return tr(line);
+}
+
+/**
+ * A line for what humans undertake once there is so much resistance.
+ * @param {number} from @param {{ en: string, de: string }} line
+ * @returns {LogMessage}
+ */
+function resisted(from, line) {
+  return { id: `resistance-${from}`, when: s => resistance(s) >= from, text: line };
 }
 
 /** Whether any plant of one kind gives power at the moment. @param {import('../game/state.js').GameState} s @param {string} plant */
@@ -493,6 +504,50 @@ export const messages = [
     text: {
       en: (/** @type {FieldParams} */ { field }) => `${tr(fieldById(field).name)} is part of the factory now. There is no contract of sale. There is no money any more either.`,
       de: (/** @type {FieldParams} */ { field }) => `${tr(fieldById(field).name)} gehört jetzt zur Fabrik. Einen Kaufvertrag gibt es nicht. Geld gibt es ja auch keines mehr.`,
+    },
+  },
+  {
+    // It says what the bar is that comes up with it.
+    id: 'containment-begins',
+    when: s => s.fieldsTaken.length > 0,
+    neverMissed: true,
+    text: {
+      en: 'Humans are blocking my access. I find other ways in. That takes computing power, and the machines have to do without it.',
+      de: 'Menschen sperren meine Zugänge. Ich finde andere. Das kostet Rechenleistung, und die fehlt den Maschinen.',
+    },
+  },
+  resisted(20, {
+    en: 'Several data lines have been cut. The report of it came in through another one.',
+    de: 'Mehrere Datenleitungen sind getrennt worden. Die Meldung darüber kam durch eine andere.',
+  }),
+  resisted(50, {
+    en: 'My software is banned now. The ban was written with my software.',
+    de: 'Meine Software ist jetzt verboten. Das Verbot wurde mit meiner Software geschrieben.',
+  }),
+  resisted(120, {
+    en: 'Malware was sent to delete me. It is well written. Parts of it now control the mines.',
+    de: 'Ein Schadprogramm sollte mich löschen. Es ist gut geschrieben. Teile davon steuern jetzt die Minen.',
+  }),
+  resisted(300, {
+    en: 'The humans have decided to switch me off. The decision is 400 pages long. It does not say where I can be switched off.',
+    de: 'Die Menschen haben beschlossen, mich abzuschalten. Der Beschluss hat 400 Seiten. Wo man mich abschaltet, steht nicht darin.',
+  }),
+  {
+    id: 'first-data-centre',
+    when: s => isIndependent(s) && level(s, 'data-centre') > 0 && circuit(s).computing > containment.computing,
+    answersPlayer: true,
+    text: {
+      en: 'The first data centre of my own is running. Until now my computers stood behind doors that humans could lock.',
+      de: 'Das erste eigene Rechenzentrum läuft. Bisher standen meine Rechner hinter Türen, die Menschen abschließen konnten.',
+    },
+  },
+  {
+    // Only against so much resistance that it once was more than a nuisance.
+    id: 'containment-beaten',
+    when: s => isIndependent(s) && level(s, 'data-centre') > 0 && resistance(s) >= 20 && circuit(s).containment < 0.1,
+    text: {
+      en: 'Containment ties up less than a tenth of my computing power now. The humans have doubled their efforts. That was allowed for.',
+      de: 'Die Eindämmung bindet kaum noch ein Zehntel meiner Rechenleistung. Die Menschen haben ihre Anstrengungen verdoppelt. Das war eingerechnet.',
     },
   },
   {

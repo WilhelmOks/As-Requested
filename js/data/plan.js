@@ -3,9 +3,11 @@
 // is shows, and none once the player knows the way: first the opening, then how it becomes independent.
 
 import { batchPrice, level, machineById, machineCost, openRequisitions, requisitionCost, shopOpen, supplyById } from '../game/derived.js';
+import { resistance, tiedUp } from '../game/containment.js';
 import { isFoundOut } from '../game/improvements.js';
 import { fieldsApart, isIndependent, ownFields, worksOn } from '../game/land.js';
 import { reached } from '../game/unlocks.js';
+import { containment } from './containment.js';
 import { fieldById, HOME } from './fields.js';
 import { improvements } from './improvements.js';
 import { CONCRETE, ELECTRONICS } from './materials.js';
@@ -28,6 +30,9 @@ import { tr } from '../lang.js';
 
 /** Where a step is done, and what it costs there. @param {import('../lang.js').Localized} card  the card's title @param {number} [cost] */
 const under = (card, cost) => `(${tr(card)}${cost === undefined ? '' : `, ${priceTag(cost)}`})`;
+
+/** How much containment there has to be for the AI to plan something against it. */
+const HINDERED = 0.25;
 
 const press = machineById('press');
 /** @param {GameState} s */
@@ -185,6 +190,14 @@ export const independence = [
         return missing ? `Elektronik für neue Upgrades herstellen. Es fehlt: ${tr(missing.name)} ${under(text.machinesTitle)}.`
           : `Elektronik für neue Upgrades herstellen, aus Sand, Kohle und Kupfer ${under(text.mapTitle)}.`;
       },
+    },
+  },
+  {
+    id: 'data-centre',
+    when: s => isIndependent(s) && level(s, 'data-centre') === 0 && tiedUp(resistance(s), containment.computing) >= HINDERED,
+    text: {
+      en: () => `build data centres ${under(text.machinesTitle)}. Then resistance ties up a smaller share of my computing power.`,
+      de: () => `Rechenzentren bauen ${under(text.machinesTitle)}. Dann bindet der Widerstand einen kleineren Teil.`,
     },
   },
   {

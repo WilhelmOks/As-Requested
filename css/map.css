@@ -67,7 +67,7 @@
 .map .yield { color: #1E2025; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .map .yields { transition: opacity .2s; }
 .map .is-far .yields { opacity: .6; }
-.map.hides-yields .yields { opacity: 0; }
+.map.hides-details .yields { opacity: 0; }
 
 .map .border, .map .border-back { fill: none; stroke: #FFC93C; stroke-width: 4; stroke-linecap: round; }
 .map .border-back { stroke: #1E2025; stroke-width: 7; stroke-opacity: .5; }
@@ -96,10 +96,16 @@
 @keyframes map-current { from { stroke-dashoffset: 16; } to { stroke-dashoffset: 0; } }
 
 /* Drawn larger the farther off the map is, so that they can still be read. */
-.map .power-signs { transform: scale(var(--sign-scale, 1)); }
-.map .power-sign rect { stroke: #1E2025; stroke-width: 1.2; }
-.map .power-sign text { fill: #FFFFFF; font-size: 10.5px; }
-.map .power-sign.is-full rect { fill: #14804F; }
-.map .power-sign.is-short rect { fill: #C9470F; }
-.map .power-sign.is-plant rect { fill: #FFC93C; }
-.map .power-sign.is-plant text { fill: #1E2025; }
+.map .field-signs { transform: scale(var(--sign-scale, 1)); }
+.map .field-sign rect { stroke: #1E2025; stroke-width: 1.2; }
+.map .field-sign text { fill: #FFFFFF; font-size: 10.5px; }
+.map .field-sign.is-full rect { fill: #14804F; }
+.map .field-sign.is-short rect { fill: #C9470F; }
+.map .field-sign.is-plant rect { fill: #FFC93C; }
+.map .field-sign.is-plant text { fill: #1E2025; }
+/* In none of the colours the power has, as the two have nothing to do with each other. */
+.map .field-sign.is-resistance { transition: opacity .2s; }
+.map .field-sign.is-resistance rect { fill: #5B3E96; }
+/* From so far off that the fields run together, they would cover each other and the signs of the power. */
+.map.hides-details .field-sign.is-resistance { opacity: 0; }
+.map .field-sign .sign-icon { color: #1E2025; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

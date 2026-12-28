@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import { createState } from '../js/game/state.js';
 import { advance, dressByMachine, tick } from '../js/game/sim.js';
+import { circuit } from '../js/game/circuit.js';
 import { dressDuck } from '../js/game/produce.js';
 import { buyMachine, buyRequisition, chooseMachineMode, sellMachine } from '../js/game/actions.js';
 import {
@@ -315,10 +316,11 @@ test('a machine switched off does nothing until it is switched back on', () => {
       make: () => made.reduce((sum, { id }) => sum + state.materials[id], 0),
       refine: () => state.supplies[VINYL],
       dress: () => shelvedDucks(state).length,
+      compute: () => circuit(state).computing,
     }[machine.output.job];
+    assert.ok(chooseMachineMode(state, machine.id, OFF.id));
     const before = measure();
     const worked = () => measure() - before;
-    assert.ok(chooseMachineMode(state, machine.id, OFF.id));
     assert.equal(isRunning(state, machine), false);
     assert.equal(machineRate(state, machine), 0);
     advance(state, 60);

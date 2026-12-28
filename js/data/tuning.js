@@ -59,9 +59,11 @@ export const tuning = {
     siliconRate: { base: 0.5, label: { en: 'silicon speed', de: 'Siliziumtempo' } },
     /** Runs per second one electronics factory makes, each the recipe of electronics once. Slow, as it is what all improvements on the AI's own land cost. */
     electronicsRate: { base: 0.2, label: { en: 'electronics speed', de: 'Elektroniktempo' } },
+    /** The computing power of one data centre. */
+    dataCentrePower: { base: 10, isCount: true, label: { en: 'computing power per data centre', de: 'Rechenleistung je Rechenzentrum' } },
     /** What each mine and pump brings up with the same power, as a multiple of what it otherwise would. */
     miningYield: { base: 1, label: { en: 'mining output', de: 'Förderung' } },
-    /** How fast every machine at work on the AI's own land runs with the same power, as a multiple of its own speed. */
+    /** How fast every machine that makes something on the AI's own land runs with the same power, as a multiple of its own speed. */
     factorySpeed: { base: 1, label: { en: 'speed of all machines', de: 'Tempo aller Maschinen' } },
     /** What each of those makes of the same supplies, as a multiple of what it otherwise would. */
     factoryYield: { base: 1, label: { en: 'yield of all machines', de: 'Ausbeute aller Maschinen' } },

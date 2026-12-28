@@ -275,6 +275,10 @@ test('a player who only does what the plan says comes from the offer of the land
         if (missing) build(missing);
         else for (const id of fields.keys()) mineByHand(state, id);
       },
+      'data-centre': () => {
+        wait(machines.find(({ id }) => id === 'data-centre').madeOf);
+        build('data-centre');
+      },
       energy: () => {
         if (!buyImprovement(state, 'oil-power')) for (const id of fields.keys()) mineByHand(state, id);
       },
@@ -305,7 +309,7 @@ test('a player who only does what the plan says comes from the offer of the land
     }
     assert.ok(ends, `stuck at "${steps.at(-1)}"`);
     assert.deepEqual(steps, [
-      'land', ...(leaves ? ['dismantle'] : []), 'concrete', 'mine', 'plant', 'connect', 'cycle', 'electronics', 'energy', 'expand',
+      'land', ...(leaves ? ['dismantle'] : []), 'concrete', 'mine', 'plant', 'connect', 'cycle', 'electronics', 'energy', 'expand', 'data-centre', 'expand',
       'oil', 'connect', 'refinery', ...(leaves ? [] : ['presses']), 'fusion', 'fusion-plant', 'connect',
     ]);
     const { ducksMade } = state;

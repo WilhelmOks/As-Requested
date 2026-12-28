@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
+import './unresisted.js';
+
 import { buildMachine, buildWork, buyImprovement, buyRequisition, layCable, mineByHand, razeWork, takeField } from '../js/game/actions.js';
 import { circuit } from '../js/game/circuit.js';
 import { materialById, onHand, suppliesInUse, worksFor } from '../js/game/derived.js';

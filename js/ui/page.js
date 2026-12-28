@@ -6,6 +6,8 @@
 //
 // `data-text` names the text.js entry an element shows, `data-label` its accessible name.
 
+import { resistanceIcon } from '../data/containment.js';
+import { iconSvg } from './icon.js';
 import { SLIDER_STEPS } from './price-slider.js';
 
 /**
@@ -71,6 +73,24 @@ const improving = card => `<div class="improving" data-improving="${card}" hidde
 /** What is still locked in a card, under what has been unlocked there. */
 const LOCKS = '<ul class="lock-list list-after" data-locks hidden></ul>';
 
+/** What resistance and computing power come to, side by side; the view fills in how much of each. */
+const SUMS = `${iconSvg(resistanceIcon)}<span data-text="resistance"></span> <strong data-resistance></strong> · <span data-text="computing"></span> <strong data-computing></strong>`;
+/**
+ * How much of the AI is tied up, as a bar: in the masthead and, on a phone, in the bar at the top of
+ * the screen, where the figures are found with the explanation for want of room.
+ */
+const CONTAINMENT = `<div class="containment" data-containment hidden>
+      <span class="containment-name" data-text="containment"></span>
+      <button type="button" class="hint-button" data-action="containment-hint" data-id="containment" data-label="containmentAsk" aria-expanded="false">?</button>
+      <span class="containment-track"><span class="containment-fill" data-fill></span></span>
+      <strong class="containment-share" data-share></strong>
+      <span class="containment-sums">${SUMS}</span>
+      <div class="hint-bubble containment-help" role="tooltip" data-help hidden>
+        <p data-text="containmentHint"></p>
+        <p>${SUMS}</p>
+      </div>
+    </div>`;
+
 /** A cog: teeth all the way round a ring. */
 const GEAR = `<svg class="gear" viewBox="-12 -12 24 24" aria-hidden="true">
   <circle r="5.5" fill="none" stroke="currentColor" stroke-width="4"/>
@@ -91,6 +111,7 @@ export const pageMarkup = `
         <h1 class="brand-mark">As Requested</h1>
         <p class="brand-task"><span class="brand-task-id" data-text="taskId"></span> <span id="task-quote"></span></p>
         <p class="brand-plan" id="plan"><span class="brand-plan-label" data-text="nextStep"></span> <span id="next-step"></span></p>
+        ${CONTAINMENT}
       </div>
       <div class="tally" aria-live="off">
         <span class="tally-number" id="ducks-made">0</span>
@@ -100,9 +121,10 @@ export const pageMarkup = `
     </div>
   </header>
 
-  <div class="money-bar" id="money-bar" aria-live="off">
-    <span class="money-bar-rate" id="bar-rate"></span>
-    <span class="money-bar-funds" id="bar-funds"></span>
+  <div class="top-bar" id="top-bar" aria-live="off">
+    <span class="top-bar-rate" id="bar-rate"></span>
+    <span class="top-bar-funds" id="bar-funds"></span>
+    ${CONTAINMENT}
   </div>
 
   <main class="board" id="board">

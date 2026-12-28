@@ -121,7 +121,7 @@ const PADLOCK = `<path d="M7.5 10.5 V7.5 A4.5 4.5 0 0 1 16.5 7.5 V10.5" stroke-w
   <circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/><path d="M12 15.5 V18.2" stroke-width="1.8"/>`;
 
 /** The buttons that open an explanation in a bubble, which a tap anywhere else closes. */
-const hintActions = ['reorder-hint', 'status-hint', 'waves-hint'];
+const hintActions = ['reorder-hint', 'status-hint', 'waves-hint', 'containment-hint'];
 
 /**
  * Builds the page for the state, in the current language. Choosing another language closes this
@@ -162,7 +162,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     offline: /** @type {HTMLInputElement} */ (byId('offline')),
     ducksMade: byId('ducks-made'),
     ducksRate: byId('ducks-rate'),
-    moneyBar: byId('money-bar'),
+    topBar: byId('top-bar'),
+    containments: /** @type {HTMLElement[]} */ ([...document.querySelectorAll('[data-containment]')]),
     tabs: byId('tabs'),
     benchDuck: byId('bench-duck'),
     benchPackage: byId('bench-package'),
@@ -234,6 +235,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   };
 
   el.taskQuote.textContent = tr(text.quote, { s: tr(text.task) });
+  for (const bar of el.containments) bar.title = tr(text.containmentHint);
   buildPickers(el.pickers);
   buildPackaging(el.packaging);
   el.languages.innerHTML = languageButtons();
@@ -424,7 +426,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
         break;
       case 'reorder-hint':
       case 'status-hint':
-      case 'waves-hint': {
+      case 'waves-hint':
+      case 'containment-hint': {
         const key = `${action}:${id}`;
         hintFor = hintFor === key ? null : key;
         break;
@@ -784,6 +787,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     updatePackaging(lacks);
     updateShop();
     updateLand(report);
+    updateContainment();
     updateSupplies();
     updateMachines();
     updateMaterials();
@@ -815,7 +819,9 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       card.classList.toggle('is-locked', !come);
     }
     // There is no money to show before the first sale, any more than a till, nor once there is no money.
-    el.moneyBar.hidden = !hasCome(state, 'till');
+    const isPaid = hasCome(state, 'till');
+    el.barFunds.hidden = el.barRate.hidden = !isPaid;
+    el.topBar.hidden = !isPaid && !isResisted();
     for (const tab of tabs) {
       const empty = cardsOf(tab).every(({ card }) => card.hidden);
       // One that was not there before moves as it comes, to be noticed.
@@ -992,6 +998,27 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     // With no money left to earn, it is ducks that come in by the second.
     setText(el.ducksRate, land?.ducks ? tr(text.tallyRate, { n: land.ducks }) : '');
     map.update(land);
+  }
+
+  /** Whether anybody has a reason to stop the AI, and with it the bar of how far they get. */
+  function isResisted() {
+    return state.fieldsTaken.length > 0;
+  }
+
+  function updateContainment() {
+    const explained = hintFor === 'containment-hint:containment';
+    for (const bar of el.containments) {
+      bar.hidden = !isResisted();
+      if (bar.hidden || !land) continue;
+      const { containment, resistance, computing } = land;
+      const all = (/** @type {string} */ selector) => /** @type {NodeListOf<HTMLElement>} */ (bar.querySelectorAll(selector));
+      for (const fill of all('[data-fill]')) fill.style.width = `${(containment * 100).toFixed(1)}%`;
+      for (const share of all('[data-share]')) setText(share, percent(containment));
+      for (const sum of all('[data-resistance]')) setText(sum, count(resistance));
+      for (const sum of all('[data-computing]')) setText(sum, count(computing));
+      for (const help of all('[data-help]')) help.hidden = !explained;
+      for (const ask of all('[data-action]')) setAttr(ask, 'aria-expanded', String(explained));
+    }
   }
 
   /** How fast the stock of something grows or shrinks on the AI's own land, after its amount. @param {number | undefined} perSecond */
@@ -1364,13 +1391,16 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     if (machine.output && !hasWork(state, machine)) return tr(text.noWork);
     if (machine.output) {
       // Those that work on ducks count these; the others their runs, each of which may yield several.
-      const onDucks = machine.output.job === 'mould' || machine.output.job === 'dress';
-      const unit = tr(onDucks ? text.ducksPerSecond : text.runsPerSecond);
-      const each = rateOfOne(state, machine);
+      const { job } = machine.output;
+      const onDucks = job === 'mould' || job === 'dress';
+      const unit = tr(job === 'compute' ? text.computingEach : onDucks ? text.ducksPerSecond : text.runsPerSecond);
+      // Containment holds back all of them but those that compute.
+      const speed = land && job !== 'compute' ? land.speed : 1;
+      const each = rateOfOne(state, machine) * speed;
       if (!owned) parts.push(tr(text.rateEach, { each, unit }));
       else if (!isRunning(state, machine)) parts.push(tr(text.rateOff, { each, unit }));
       else parts.push(tr(text.rateTotal, { total: each * owned, each, unit }));
-      if (machine.takes !== undefined && isIndependent(state)) parts.push(tr(text.takesPower, { power: machine.takes }));
+      if (machine.takes !== undefined && isIndependent(state)) parts.push(tr(text.takesPower, { power: machine.takes * speed }));
     }
     if (machine.effect && where === 'offer') parts.push(tr(text.perLevel, { effect: effectLine(machine.effect) }));
     if (machine.effect && where === 'done') {
@@ -1760,7 +1790,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   spreadBoard(byId('board'), listening.signal);
   fitToWidth(el.ducksMade, listening.signal);
   for (const line of document.querySelectorAll('.picker-cost-line')) fitToWidth(/** @type {HTMLElement} */ (line), listening.signal);
-  const cardBar = followCards({ bar: byId('card-bar'), board: byId('board'), topBar: byId('money-bar'), signal: listening.signal });
+  const cardBar = followCards({ bar: byId('card-bar'), board: byId('board'), topBar: el.topBar, signal: listening.signal });
   return { update, saved, close, openSettings, openNews, toast, catchingUp };
 }
 

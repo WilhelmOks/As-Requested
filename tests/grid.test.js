@@ -42,6 +42,20 @@ test('a source of a later turn gives only what those before it cannot, however n
   }
 });
 
+test('who goes first gets all of its share before anyone else gets some, and too little of it is shared among those alone', () => {
+  const net = { lines: [{ a: 'x', b: 'y', carries: 9 }], sources: [{ field: 'x', gives: 6 }] };
+  const users = [{ field: 'x', needs: 4 }, { field: 'y', needs: 4, goesFirst: true }, { field: 'x', needs: 4 }];
+  const some = balance({ ...net, users });
+  [.25, 1, .25].forEach((share, i) => near(some.served[i], share, `user ${i}`));
+  const none = balance({ ...net, users: [...users, { field: 'x', needs: 4, goesFirst: true }] });
+  [0, .75, 0, .75].forEach((share, i) => near(none.served[i], share, `user ${i} of more`));
+  near(none.made[0], 6, 'made');
+  // A full line on the way of one that goes first leaves the rest to the others.
+  const thin = balance({ ...net, lines: [{ a: 'x', b: 'y', carries: 2 }], users });
+  [.5, .5, .5].forEach((share, i) => near(thin.served[i], share, `user ${i} by a thin line`));
+  assert.equal(thin.short[1], 'line');
+});
+
 test('a full line holds back only those behind it, and is told apart from one that could be thicker for nothing', () => {
   const { served, loads, tight, short } = balance({
     lines: [{ a: 'x', b: 'y', carries: 3 }, { a: 'x', b: 'z', carries: 2 }],

@@ -2,8 +2,10 @@
 // between them. A line is drawn as strands that each carry as much, and as many of them are lit as the
 // power in it takes, so what is still free can be seen without a number.
 
+import { resistanceIcon } from '../../data/containment.js';
 import { HOME } from '../../data/fields.js';
-import { decimal } from '../../format.js';
+import { count, decimal } from '../../format.js';
+import { resistanceOn } from '../../game/containment.js';
 import { ownFields, worksOn } from '../../game/land.js';
 import { FIELD, middle } from './measure.js';
 
@@ -22,8 +24,12 @@ const SMALL = .62;
 const SITES = [[-27, 6], [27, 6], [0, 24], [-25, 28], [25, 28], [-37, -14]];
 /** Where the factory stands, from the middle of its field, and the generator beside it. */
 const FACTORY = [23, -21], GENERATOR = [-14, -22];
-/** How far below the middle of a field its signs are. */
+/** How far below the middle of a field the signs of its power are. */
 const SIGNS = 43;
+/** How far above it that of its resistance is: between the lines that go up from there, and clear of the signs of the fields above. */
+const RESISTS = 28;
+/** How big the icon on a sign is. */
+const SIGN_ICON = 11;
 
 /** @param {number} amount */
 const tenth = amount => Math.round(amount * 10) / 10;
@@ -53,19 +59,25 @@ export function drawWorks(state, now) {
     `<g transform="translate(${x} ${y}) scale(${SMALL})"><ellipse class="lamplight" rx="40" ry="32"/>${names.map(name => `<use href="#model-${name}"/>`).join('')}</g>`).join('');
 }
 
-/** How much power there is on every field that needs or makes any. @param {Circuit} now */
-export function drawSigns(now) {
-  return [...now.fields].map(([id, { needs, gets, lack, made, gives }]) => {
+/** How much power there is on every field that needs or makes any, and how much resistance on every one that wakes some. @param {GameState} state @param {Circuit} now */
+export function drawSigns(state, now) {
+  const resisted = state.fieldsTaken.map(id => ({ ...middle(id), text: count(resistanceOn(state, id)), n: resistanceOn(state, id) })).filter(({ n }) => n > 0);
+  return resisted.map(({ x, y, text }) => {
+    const wide = 9 + SIGN_ICON + text.length * 6.4;
+    return `<g transform="translate(${x} ${y - RESISTS})"><g class="field-signs"><g class="field-sign is-resistance"><rect x="${-wide / 2}" y="-7" width="${wide}" height="14" rx="7"/>`
+      + `<g class="sign-icon" transform="translate(${-wide / 2 + 3.5} ${-SIGN_ICON / 2}) scale(${(SIGN_ICON / 24).toFixed(3)})">${resistanceIcon}</g>`
+      + `<text x="${(SIGN_ICON - 1) / 2}" y="3.8">${text}</text></g></g></g>`;
+  }).join('') + [...now.fields].map(([id, { needs, gets, lack, made, gives }]) => {
     const signs = [
       ...(needs > 0 ? [{ kind: lack ? 'is-short' : 'is-full', text: `${decimal(tenth(gets))}/${decimal(tenth(needs))}` }] : []),
       ...(gives > 0 ? [{ kind: 'is-plant', text: `${decimal(tenth(made))}/${decimal(gives)}` }] : []),
     ].map(sign => ({ ...sign, wide: 8 + sign.text.length * 6 }));
     const { x, y } = middle(id), gap = 3;
     let left = -(signs.reduce((sum, { wide }) => sum + wide + gap, -gap)) / 2;
-    return `<g transform="translate(${x} ${y + SIGNS})"><g class="power-signs">${signs.map(({ kind, text, wide }) => {
+    return `<g transform="translate(${x} ${y + SIGNS})"><g class="field-signs">${signs.map(({ kind, text, wide }) => {
       const at = left;
       left += wide + gap;
-      return `<g class="power-sign ${kind}"><rect x="${at}" y="-7" width="${wide}" height="14" rx="7"/><text x="${at + wide / 2}" y="3.8">${text}</text></g>`;
+      return `<g class="field-sign ${kind}"><rect x="${at}" y="-7" width="${wide}" height="14" rx="7"/><text x="${at + wide / 2}" y="3.8">${text}</text></g>`;
     }).join('')}</g></g>`;
   }).join('');
 }

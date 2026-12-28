@@ -4,7 +4,7 @@
 import { fieldById, fields, HOME, lineEnds, lineId } from '../data/fields.js';
 import { CONCRETE, STEEL } from '../data/materials.js';
 import { LAND } from '../data/requisitions.js';
-import { fieldPrice, workById } from '../data/works.js';
+import { crowdDigs, fieldPrice, workById } from '../data/works.js';
 import { connected } from './grid.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
@@ -47,6 +47,11 @@ export function fieldCost(id) {
   if (far === 0) throw new Error(`Field "${id}" is not one to be taken over.`);
   const each = rounded(nearest * farther ** (far - 1) * (1 + crowd * fieldById(id).people));
   return { [STEEL]: each, [CONCRETE]: each };
+}
+
+/** How much more mines and pumps bring up on a field than where hardly anybody lives, as a share of that. @param {string} id */
+export function richness(id) {
+  return crowdDigs * fieldById(id).people;
 }
 
 /** The works on a field, in the order they were built. @param {GameState} state @param {string} id */

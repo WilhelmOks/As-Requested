@@ -7,7 +7,7 @@ const NOTHING = 1e-9;
 /**
  * @typedef {{ a: string, b: string, carries: number }} Line  between two neighbouring fields
  * @typedef {{ field: string, gives: number, turn?: number }} Source  the most power it makes; one of a later turn makes only what those before it cannot
- * @typedef {{ field: string, needs: number }} User  the power it needs, which has to be more than none
+ * @typedef {{ field: string, needs: number, goesFirst?: boolean }} User  the power it needs, which has to be more than none; those that go first share what there is before the others get any
  * @typedef {{ lines: Line[], sources: Source[], users: User[] }} Net  any number of sources and users on a field
  */
 
@@ -157,13 +157,18 @@ export function balance(net) {
   /** The share of what it needs that each user gets, once that is settled. @type {Map<User, number>} */
   const settled = new Map();
 
-  while (settled.size < users.length) {
-    // All users not settled yet get the same share. Where that is too much, the places no more power
-    // gets to are held up by something, and the share comes down to what that lets through.
+  for (;;) {
+    const left = users.filter(user => !settled.has(user));
+    if (left.length === 0) break;
+    // All users whose turn it is and who are not settled yet get the same share. Where that is too much,
+    // the places no more power gets to are held up by something, and the share comes down to what that
+    // lets through.
+    const first = left.filter(user => user.goesFirst);
+    const asking = first.length > 0 ? first : left;
     let share = 1;
-    let heldUp = users.filter(user => !settled.has(user));
+    let heldUp = asking;
     for (;;) {
-      const { pipes, at, enough } = send(net, user => (settled.get(user) ?? share) * user.needs);
+      const { pipes, at, enough } = send(net, user => (settled.get(user) ?? (asking.includes(user) ? share : 0)) * user.needs);
       if (enough) break;
       const reach = pipes.reachable();
       const cutOff = (/** @type {string} */ field) => !reach.has(at(field));
@@ -171,7 +176,7 @@ export function balance(net) {
         + sources.reduce((sum, { field, gives }) => sum + (cutOff(field) ? gives : 0), 0);
       const behind = users.filter(user => cutOff(user.field));
       const taken = behind.reduce((sum, user) => sum + (settled.get(user) ?? 0) * user.needs, 0);
-      heldUp = behind.filter(user => !settled.has(user));
+      heldUp = behind.filter(user => asking.includes(user));
       if (heldUp.length === 0) throw new Error('Users already settled no longer get the power they were given.');
       share = Math.max(0, (through - taken) / heldUp.reduce((sum, user) => sum + user.needs, 0));
     }
@@ -179,17 +184,29 @@ export function balance(net) {
   }
 
   const shareOf = (/** @type {User} */ user) => /** @type {number} */ (settled.get(user));
-  const { pipes, at, outs, ways } = send(net, user => shareOf(user) * user.needs);
+  const sent = send(net, user => shareOf(user) * user.needs);
+  const { pipes, outs, ways } = sent;
   const isLacking = (/** @type {User} */ user) => shareOf(user) < 1 - 1e-6;
-  const full = new Map(ways.flatMap((way, i) => way.map(arc => [arc, i])));
-  const { tight, reached } = pipes.widening(full, users.filter(isLacking).map(user => at(user.field)));
+  /** @type {Set<number>} */
+  const tight = new Set();
+  /** The users that more would get to by thicker lines. @type {Set<User>} */
+  const heldByLines = new Set();
+  for (const goesFirst of [true, false]) {
+    const lacking = users.filter(user => isLacking(user) && Boolean(user.goesFirst) === goesFirst);
+    if (lacking.length === 0) continue;
+    // Those that go first would have what the others get, if only it came through to them.
+    const { pipes, at, ways } = goesFirst ? send(net, user => (user.goesFirst ? shareOf(user) * user.needs : 0)) : sent;
+    const found = pipes.widening(new Map(ways.flatMap((way, i) => way.map(arc => [arc, i]))), lacking.map(user => at(user.field)));
+    for (const line of found.tight) tight.add(line);
+    for (const user of lacking) if (found.reached.has(at(user.field))) heldByLines.add(user);
+  }
   const through = (/** @type {number} */ at) => pipes.arcs[at ^ 1].room;
   return {
     served: users.map(shareOf),
     made: outs.map(through),
     loads: ways.map(([there, back]) => through(there) - through(back)),
     tight,
-    short: users.map(user => (!isLacking(user) ? null : reached.has(at(user.field)) ? 'line'
+    short: users.map(user => (!isLacking(user) ? null : heldByLines.has(user) ? 'line'
       : connected(lines, user.field).some(field => sources.some(source => source.field === field)) ? 'power' : 'apart')),
   };
 }
