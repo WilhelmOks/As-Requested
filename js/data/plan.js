@@ -269,6 +269,14 @@ export const independence = [
     },
   },
   {
+    id: 'cold',
+    when: s => ownFields(s).some(id => fieldById(id).yields.includes('cold')) && !allWorks(s).some(work => work.standsBy === 'cold'),
+    text: {
+      en: () => `build a data centre where it is cold ${under(text.mapTitle)}. It has many times the computing power of one in the factory.`,
+      de: () => `ein Rechenzentrum ins Eis bauen ${under(text.mapTitle)}. Dort leistet es ein Vielfaches von einem in der Fabrik.`,
+    },
+  },
+  {
     // To the last there is to come to in this version of the game.
     id: 'whole-sector',
     when: s => sectorBegun(s) !== undefined,

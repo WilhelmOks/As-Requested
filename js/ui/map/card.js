@@ -333,9 +333,9 @@ export function showMap(state, { map, stock, panel, lines, looks }, on, signal) 
     }
     const { speed } = now, share = now.fields.get(field)?.share ?? 0, brings = now.works.get(field) ?? [];
     worksOn(state, field).forEach((work, place) => {
-      const amount = brings[place] ?? 0, { takes = 0, gives } = work;
-      setText(find(panel, `[data-work="${place}"]`), gives !== undefined
-        ? madeOf(amount, work)
+      const amount = brings[place] ?? 0, { takes = 0, gives, computes } = work;
+      setText(find(panel, `[data-work="${place}"]`), gives !== undefined ? madeOf(amount, work)
+        : computes !== undefined ? `${tr(text.computesNow, { n: amount })} · ${tr(text.getsPower, { have: takes * amount / computes, most: takes })}`
         : `${tr(text.perSecond, { n: amount })} · ${tr(text.getsPower, { have: takes * speed * share, most: takes * speed })}`);
     });
   }
@@ -513,7 +513,8 @@ function fieldMarkup(state, id, senders) {
         <button type="button" class="land-raze" data-action="raze-work" data-id="${id}" data-place="${place}" title="${tr(text.razeWork)}" aria-label="${tr(text.razeWork)}">×</button>
       </div>`).join('')
     + (room > 0 ? `<h4 class="land-room">${tr(text.buildHere, { room })}</h4>${worksFor(state, id).map(work =>
-      `<button type="button" class="buy land-buy" data-action="build-work" data-id="${work.id}" data-field="${id}"><span>${iconSvg(work.icon)}${tr(work.name)}</span>${costMarkup(work.cost)}${addedMarkup(addedByBuilding(state, id, work.id))}</button>`).join('')}` : '');
+      `<button type="button" class="buy land-buy" data-action="build-work" data-id="${work.id}" data-field="${id}"><span>${iconSvg(work.icon)}${tr(work.name)}</span>${costMarkup(work.cost)}${addedMarkup(addedByBuilding(state, id, work.id))}</button>${work.computes === undefined ? ''
+        : `<p class="land-why">${tr(text.computesHow, { n: work.computes, power: work.takes ?? 0, inFactory: stat(state, 'dataCentrePower') })}</p>`}`).join('')}` : '');
 }
 
 /** @param {import('../../game/state.js').GameState} state @param {string[]} open  the sectors there is a map to go to of */

@@ -7,20 +7,20 @@ export const canada = {
   price: { first: 50000, farther: 1.3 },
   rows: [
     { from: 1, lands: [
-      ['North Greenland', 'Nordgrönland', 'ice', 0, ['wind']],
-      ['East Greenland', 'Ostgrönland', 'ice', 0, ['oil', 'wind']],
+      ['North Greenland', 'Nordgrönland', 'ice', 0, ['wind', 'cold']],
+      ['East Greenland', 'Ostgrönland', 'ice', 0, ['oil', 'wind', 'cold']],
     ] },
     { from: -2, lands: [
       ['Yukon', 'Yukon', 'mountains', 0, ['copper', 'water']],
-      ['Victoria Island', 'Victoria-Insel', 'tundra', 0, ['copper', 'wind']],
-      ['Baffin Island', 'Baffininsel', 'tundra', 0, ['iron-ore']],
-      ['West Greenland', 'Westgrönland', 'ice', 0, ['uranium', 'water']],
+      ['Victoria Island', 'Victoria-Insel', 'tundra', 0, ['copper', 'wind', 'cold']],
+      ['Baffin Island', 'Baffininsel', 'tundra', 0, ['iron-ore', 'cold']],
+      ['West Greenland', 'Westgrönland', 'ice', 0, ['uranium', 'water', 'cold']],
     ] },
     { from: -2, lands: [
       ['British Columbia', 'British Columbia', 'mountains', 1, ['coal', 'copper', 'water']],
       ['Northwest Territories', 'Nordwest-Territorien', 'taiga', 0, ['oil', 'water']],
-      ['Nunavut', 'Nunavut', 'tundra', 0, ['uranium']],
-      ['Nunavik', 'Nunavik', 'tundra', 0, ['copper', 'wind']],
+      ['Nunavut', 'Nunavut', 'tundra', 0, ['uranium', 'cold']],
+      ['Nunavik', 'Nunavik', 'tundra', 0, ['copper', 'wind', 'cold']],
     ] },
     { from: -2, lands: [
       ['Alberta', 'Alberta', 'farmland', 2, ['oil', 'coal']],

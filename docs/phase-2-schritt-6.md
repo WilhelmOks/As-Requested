@@ -1,6 +1,6 @@
 # Phase 2, Schritt 6: Die ganze Welt
 
-**Stand:** Teil 1 und 2 sind gebaut und spielbar auf der Testversion: die Weltkarte sowie Kanada und Grönland. Die übrigen
+**Stand:** Teil 1 bis 3 sind gebaut und spielbar auf der Testversion: die Weltkarte sowie Kanada und Grönland mit der Kälte. Die übrigen
 neun Sektoren sind auf der Weltkarte zu sehen, aber noch nicht zu übernehmen. Was unter **Entschieden** steht, kommt von
 dir. Das Übrige sind Vorschläge.
 Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balancing eingestellt.
@@ -11,8 +11,9 @@ Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balanci
 2. Der Spieler tippt einen Nachbarn an und kommt auf dessen eigene Karte. Dort geht es wie in den USA weiter: Felder
    übernehmen, Minen und Kraftwerke bauen, Leitungen legen.
 3. Ist ein Sektor ganz übernommen, bekommt auch er den goldenen Rand, und seine Nachbarn werden erreichbar.
-4. Die Forschung „Seekabel“ öffnet die Seewege zu den übrigen Kontinenten.
-5. Mit dem letzten Sektor gehört die ganze Welt zur Fabrik. Damit endet Phase 2.
+4. Jeder Sektor bringt etwas mit, das es sonst nirgends gibt, und das ist für die ganze Fabrik ein großer Vorteil.
+5. Die Forschung „Seekabel“ öffnet die Seewege zu den übrigen Kontinenten.
+6. Mit dem letzten Sektor gehört die ganze Welt zur Fabrik. Damit endet Phase 2.
 
 ## 1. Die Weltkarte
 
@@ -79,8 +80,11 @@ auch begrenzt, wie viele Maschinen laufen können. Jeder Sektor bringt eine eige
 - **Europa, Südasien und Ostasien** sind voller Städte und wecken viel Widerstand. Die Antarktis hat keine einzige.
 - **Inseln und Engstellen** wie in Südasien machen das Verlegen schwieriger als die runde Fläche der USA.
 
-**Die größte Unsicherheit in diesem Plan:** Zehn Sektoren nach denselben Regeln können sich nach zehnmal demselben
-anfühlen. Deshalb kommt zuerst nur ein Sektor ins Spiel. Erst wenn der Spaß macht, baue ich die übrigen neun.
+Vor allem aber hat jeder seine eigene Besonderheit, siehe unten.
+
+**Noch offen:** Ob das Verlegen der Kabel auf Dauer zu eintönig ist. Das entscheidest du, wenn du es getestet hast. Zur
+Wahl stehen: außerhalb der USA schließt sich ein neues Feld von selbst an, es gibt gar keine Kabel mehr, oder es bleibt,
+wie es ist. Helium (Westasien) hängt davon ab.
 
 Verworfen habe ich:
 
@@ -90,19 +94,58 @@ Verworfen habe ich:
 
 ## 3. Die Sektoren
 
+### Die Besonderheiten
+
+**Entschieden** ist die grobe Richtung, ändern lässt sich jede Zeile noch:
+
+- Jeder Sektor bringt eine Besonderheit mit. Sie muss sich wie ein großer Vorteil anfühlen.
+- Sie macht die Fabrik besser. Die Enten selbst bringen in Phase 2 nichts mehr ein.
+- Einige Sektoren bekommen einen neuen Rohstoff, der auch für etwas gut ist. Ein vorhandener kann in einen einzigen
+  Sektor wandern.
+
+Jede Besonderheit löst einen anderen Engpass. Die Zahlen sind nur Richtungen.
+
+| Sektor | Besonderheit | Vorteil |
+|---|---|---|
+| Kanada und Grönland | Kälte | Rechenzentren im Eis leisten ein Mehrfaches und brauchen keinen Strom der Fabrik |
+| Lateinamerika | Lithium, nur noch hier | Kernfusion |
+| Europa | Spezialmaschinen | dreimal so viel Elektronik aus denselben Rohstoffen |
+| Russland | Diamanten (neu) | Bohrköpfe: alle Minen fördern das Dreifache |
+| Afrika | Kobalt (neu) | Akkus für Baumaschinen, die neue Felder nach einem Muster des Spielers bebauen |
+| Westasien | Helium (neu) | Supraleiter: Leitungen ohne Obergrenze |
+| Südasien | Abwracken | Städte und Schiffe liefern Stahl und Beton, ohne Mine und Stahlwerk |
+| Ostasien | Seltene Erden (neu) | stärkere Magnete: alle Maschinen brauchen halb so viel Strom |
+| Australien | Titan (neu) | es wird in die Höhe gebaut: doppelt so viele Plätze je Feld |
+| Antarktis | Eis | Wasser überall: Fusionskraftwerke können in Utah stehen |
+
+**Ein neuer Rohstoff** hat genau einen Zweck: Damit bezahlt man ein Upgrade, das es sonst nirgends gibt. Die letzte
+Stufe ist endlos, damit sich die Minen auch danach noch lohnen. Neue Maschinen oder Zwischenprodukte kommen nicht dazu.
+
+**Lithium** verschwindet dafür aus den USA und aus Kanada, sobald es Lateinamerika gibt. Kernkraft ist dann der Höhepunkt
+der USA, Fusion die erste große Belohnung der Welt. Uran bleibt, denn nur in einem späteren Sektor käme es womöglich erst
+nach der Fusion und wäre wertlos.
+
+**Verworfen:** Kautschuk für Enten aus Lateinamerika. Mehr Enten auf direktem Weg bringen weniger als eine bessere Fabrik.
+
+**So ist die Kälte gebaut:** Kälte gibt es auf den sieben Feldern mit Tundra oder Eis. Nur dort kann ein „Rechenzentrum im
+Eis“ stehen. Eines bringt 300 Rechenleistung für 10 Strom, eines in der Fabrik 10 für 2. Den Strom bekommt es im Sektor,
+und zwar wie die Städte vor den Minen. Steht ein Windpark auf demselben Feld, braucht es nicht einmal eine Leitung.
+
+### Was es dort sonst gibt
+
 Entwurf nach der wirklichen Lage, grob nach echten Vorkommen gewählt. Verteilt wird es dann auf die Felder.
 
 | Sektor | Menschen | gibt es dort |
 |---|---|---|
-| Kanada und Grönland | dünn besiedelt | Uran, Öl, Wasser |
-| Lateinamerika | dicht besiedelt | Kupfer, Lithium, Eisenerz, Wasser |
+| Kanada und Grönland | dünn besiedelt | Uran, Öl, Kupfer, Wasser |
+| Lateinamerika | dicht besiedelt | Kupfer, Eisenerz, Wasser |
 | Europa | voller Millionenstädte | Kohle, Kalk, Wind |
 | Russland | dünn besiedelt | Kohle, Öl, Uran |
 | Afrika | dicht besiedelt | Kupfer, Uran, Eisenerz, Sonne |
-| Westasien | dicht besiedelt | Öl, Lithium, Sonne |
+| Westasien | dicht besiedelt | Öl, Sonne |
 | Südasien | voller Millionenstädte | Kohle, Eisenerz, Kupfer |
 | Ostasien | voller Millionenstädte | Kohle, Kalk, Wasser |
-| Australien | dünn besiedelt | Eisenerz, Lithium, Sonne |
+| Australien | dünn besiedelt | Eisenerz, Uran, Sonne |
 | Antarktis | fast menschenleer | Kohle, Eisenerz, Wind |
 
 ## 4. Das Bild
@@ -161,15 +204,16 @@ Mit dem letzten Sektor der Welt:
 **Entschieden:** Danach kommt noch eine Phase 3, in der der gesamte Planet zu Enten verarbeitet wird. Das Schlussbild
 sagt also „Fortsetzung folgt“, und keine Zeile hier darf klingen, als sei die Aufgabe erledigt.
 
-## 8. Bauen in vier Teilen
+## 8. Bauen in fünf Teilen
 
 Nach jedem Teil halte ich an. Alles bleibt auf der Testversion.
 
 1. **Das Aussehen der Weltkarte**, als Bild bei Tag und Nacht, noch nicht im Spiel. Der Entwurf liegt vor. **Frage
    danach:** Gefällt dir die Welt so?
-2. **Die Weltkarte im Spiel und ein Sektor von innen**, nämlich Kanada und Grönland. **Frage danach:** Macht das Lust auf
-   den nächsten Sektor oder fühlt es sich nach noch einmal demselben an?
-3. **Die übrigen neun Sektoren** und das Seekabel.
-4. **Texte und Ende.** Die Nachrichten der Sektoren, was die übrige Welt unternimmt, und das Schlussbild.
+2. **Die Weltkarte im Spiel und ein Sektor von innen**, nämlich Kanada und Grönland. Erledigt. **Deine Antwort:** Jeder
+   Sektor soll etwas Neues bringen.
+3. **Die erste Besonderheit**, die Kälte in Kanada und Grönland. **Frage danach:** Fühlt sie sich wie ein großer Vorteil an?
+4. **Die übrigen neun Sektoren** mit ihren Besonderheiten und das Seekabel.
+5. **Texte und Ende.** Die Nachrichten der Sektoren, was die übrige Welt unternimmt, und das Schlussbild.
 
 **Nicht in diesem Schritt:** das Balancing, eine Netzplanung, die Leitungen von selbst verlegt, und Phase 3.
