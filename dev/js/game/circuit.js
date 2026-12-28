@@ -14,7 +14,7 @@ import { COAL, VINYL } from '../data/supplies.js';
 import { tuning } from '../data/tuning.js';
 import { generator, heat, works } from '../data/works.js';
 import { fullResistance, tiedUp } from './containment.js';
-import { isRunning, leftToBurn, level, madeOnLand, materialById, onHand, rateOfOne, recipeOf, runYield, stat, supplyById } from './derived.js';
+import { isRunning, leftToBurn, level, madeOnLand, materialById, onHand, powerNeed, rateOfOne, recipeOf, runYield, stat, supplyById } from './derived.js';
 import { isIndependent, richness, sizeOn, townPower, worksOn } from './land.js';
 import { shareOut } from './nets.js';
 import { produceDuck } from './produce.js';
@@ -134,15 +134,15 @@ const layoutOf = steady((/** @type {GameState} */ state) => {
   const [mining, carries] = [stat(state, 'miningYield'), stat(state, 'cableCarries')];
   for (const field of Object.keys(state.works)) {
     worksOn(state, field).forEach(({ digs, rate = 0, computes, takes = 0, gives, burns }, place) => {
-      if (digs) layout.mines.push({ field, place, raw: digs, rate: rate * mining * (1 + richness(field)), takes });
+      if (digs) layout.mines.push({ field, place, raw: digs, rate: rate * mining * (1 + richness(field)), takes: powerNeed(state, takes) });
       if (gives) layout.plants.push({ field, place, gives, burns });
-      if (computes) layout.centres.push({ field, place, takes, computes });
+      if (computes) layout.centres.push({ field, place, takes: powerNeed(state, takes), computes });
     });
   }
   for (const machine of machines) {
     const n = level(state, machine.id);
     if (!machine.takes || n === 0 || !isRunning(state, machine)) continue;
-    const at = { machine, takes: n * machine.takes, runs: n * rateOfOne(state, machine) };
+    const at = { machine, takes: n * powerNeed(state, machine.takes), runs: n * rateOfOne(state, machine) };
     if (machine.output?.job === 'make') {
       for (const material of madeBy(state, machine.output.family)) {
         const recipe = recipeOf(state, material);

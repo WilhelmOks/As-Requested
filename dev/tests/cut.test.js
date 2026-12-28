@@ -15,7 +15,7 @@ import { advance } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
 import { counts } from '../js/data/counts.js';
 import { fieldById, fields, HOME, lineId } from '../js/data/fields.js';
-import { improvementById } from '../js/data/improvements.js';
+import { improvementById, improvements } from '../js/data/improvements.js';
 import { machines, machinesSold } from '../js/data/machines.js';
 import { CONCRETE, ELECTRONICS, materials, STEEL } from '../js/data/materials.js';
 import { messages } from '../js/data/messages.js';
@@ -303,14 +303,14 @@ test('a player who only does what the plan says comes from the offer of the land
         assert.ok(buyImprovement(state, 'sea-cable'));
       },
     };
-    follow['drill-heads'] = () => {
-      const drill = improvementById('drill-heads'), { id: mine } = works.find(({ digs }) => digs === drill.paidIn);
+    for (const { id, paidIn } of improvements.filter(improvement => improvement.paidIn)) follow[id] = () => {
+      const improvement = improvementById(id), { id: mine } = works.find(({ digs }) => digs === paidIn);
       if (Object.values(state.works).flat().includes(mine)) {
-        assert.ok(circuit(state).works.size > 0 && state.supplies[drill.paidIn] > 0, 'the mine brings up nothing');
-        state.supplies[drill.paidIn] += improvementCost(state, drill);
-        assert.ok(buyImprovement(state, drill.id));
+        assert.ok(circuit(state).works.size > 0 && state.supplies[paidIn] > 0, `the mine of ${paidIn} brings up nothing`);
+        state.supplies[paidIn] += improvementCost(state, improvement);
+        assert.ok(buyImprovement(state, id));
       } else {
-        const field = ownFields(state).find(own => fieldById(own).yields.includes(drill.paidIn));
+        const field = ownFields(state).find(own => fieldById(own).yields.includes(paidIn));
         wait(workOn(field, mine).cost);
         assert.ok(buildWork(state, field, mine));
       }
@@ -341,6 +341,7 @@ test('a player who only does what the plan says comes from the offer of the land
       'oil', 'connect', 'refinery', ...(leaves ? [] : ['presses']), 'whole-usa', 'next-sector', 'whole-sector',
       'cold', 'connect', 'whole-sector', 'next-sector', 'whole-sector', 'fusion', 'fusion-plant', 'connect', 'fusion-plant', 'connect', 'whole-sector', 'sea-cable',
       'next-sector', 'whole-sector', 'drill-heads', 'connect', 'drill-heads', 'whole-sector',
+      'next-sector', 'whole-sector', 'magnets', 'connect', 'magnets', 'whole-sector',
     ]);
     const { ducksMade } = state;
     advance(state, 600);

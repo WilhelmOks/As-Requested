@@ -292,6 +292,14 @@ export const independence = [
     },
   },
   {
+    id: 'magnets',
+    when: s => isOffered(s, 'magnets') && !isFoundOut(s, 'magnets'),
+    text: {
+      en: () => `mine rare earths ${under(text.mapTitle)} and make magnets of them ${under(text.requisitionsTitle)}. Then all machines and works need far less power.`,
+      de: () => `Seltene Erden abbauen ${under(text.mapTitle)} und Magnete daraus machen ${under(text.requisitionsTitle)}. Dann brauchen alle Maschinen und Anlagen viel weniger Strom.`,
+    },
+  },
+  {
     id: 'whole-sector',
     when: s => sectorBegun(s) !== undefined,
     text: {

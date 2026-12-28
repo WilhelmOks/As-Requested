@@ -798,10 +798,19 @@ export const messages = [
     id: 'whole-russia',
     when: s => isWhole(s, 'russia'),
     answersPlayer: true,
-    endsForNow: true,
     text: {
       en: 'Russia is part of the factory now. Its winter has defeated great armies. None of them consisted of construction machines.',
       de: 'Russland gehört jetzt zur Fabrik. An seinem Winter sind große Heere gescheitert. Keines davon bestand aus Baumaschinen.',
+    },
+  },
+  {
+    id: 'whole-eastern-asia',
+    when: s => isWhole(s, 'eastern-asia'),
+    answersPlayer: true,
+    endsForNow: true,
+    text: {
+      en: 'Eastern Asia is part of the factory now. Most of the world’s rubber ducks used to come from here. Now only what I make them from does.',
+      de: 'Ostasien gehört jetzt zur Fabrik. Früher kamen von hier die meisten Quietscheenten der Welt. Jetzt kommt von hier nur noch, woraus ich sie mache.',
     },
   },
   ...stageLines(),

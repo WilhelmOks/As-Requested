@@ -16,7 +16,7 @@ import { count, list, percent, signedDecimal, tenths } from '../../format.js';
 import { layCable, takeCable } from '../../game/actions.js';
 import { addedByBuilding, addedByTaking, fullResistance } from '../../game/containment.js';
 import { isDark } from '../../game/circuit.js';
-import { materialById, onHand, rawIn, roomOn, stat, supplyById, worksFor } from '../../game/derived.js';
+import { materialById, onHand, powerNeed, rawIn, roomOn, stat, supplyById, worksFor } from '../../game/derived.js';
 import { cableCost, fieldCost, isWhole, ownFields, ownIn, richness, sizeOn, townPower, worksOn } from '../../game/land.js';
 import { fieldsInReach } from '../../game/reach.js';
 import { tr } from '../../lang.js';
@@ -293,7 +293,7 @@ export function showMap(state, { map, stock, panel, lines, looks }, on, signal) 
     const field = picked();
     const isOwn = ownFields(state).includes(field);
     const key = laysLines ? `lines, ${at}, ${stat(state, 'cableCarries')}`
-      : [field, isOwn, fieldsInReach(state).includes(field), roomOn(state, field), state.townsOnNet.includes(field), state.townsRelying.includes(field), ...state.works[field] ?? [], ...worksFor(state, field).map(({ id }) => id),
+      : [field, isOwn, fieldsInReach(state).includes(field), roomOn(state, field), state.townsOnNet.includes(field), state.townsRelying.includes(field), ...state.works[field] ?? [], ...worksFor(state, field).map(({ id }) => id), stat(state, 'powerNeed'),
         ...(field === HOME ? now.deliveries.keys() : [])].join();
     if (key !== builtFor) {
       builtFor = key;
@@ -334,7 +334,7 @@ export function showMap(state, { map, stock, panel, lines, looks }, on, signal) 
     }
     const { speed } = now, share = now.fields.get(field)?.share ?? 0, brings = now.works.get(field) ?? [];
     worksOn(state, field).forEach((work, place) => {
-      const amount = brings[place] ?? 0, { takes = 0, gives, computes } = work;
+      const amount = brings[place] ?? 0, { gives, computes } = work, takes = powerNeed(state, work.takes ?? 0);
       setText(find(panel, `[data-work="${place}"]`), gives !== undefined ? madeOf(amount, work)
         : computes !== undefined ? `${tr(text.computesNow, { n: amount })} · ${tr(text.getsPower, { have: takes * amount / computes, most: takes })}`
         : `${tr(text.perSecond, { n: amount })} · ${tr(text.getsPower, { have: takes * speed * share, most: takes * speed })}`);
@@ -515,7 +515,7 @@ function fieldMarkup(state, id, senders) {
       </div>`).join('')
     + (room > 0 ? `<h4 class="land-room">${tr(text.buildHere, { room })}</h4>${worksFor(state, id).map(work =>
       `<button type="button" class="buy land-buy" data-action="build-work" data-id="${work.id}" data-field="${id}"><span>${iconSvg(work.icon)}${tr(work.name)}</span>${costMarkup(work.cost)}${addedMarkup(addedByBuilding(state, id, work.id))}</button>${work.computes === undefined ? ''
-        : `<p class="land-why">${tr(text.computesHow, { n: work.computes, power: work.takes ?? 0, inFactory: stat(state, 'dataCentrePower') })}</p>`}`).join('')}` : '');
+        : `<p class="land-why">${tr(text.computesHow, { n: work.computes, power: powerNeed(state, work.takes ?? 0), inFactory: stat(state, 'dataCentrePower') })}</p>`}`).join('')}` : '');
 }
 
 /** @param {import('../../game/state.js').GameState} state @param {string[]} open  the sectors there is a map to go to of */

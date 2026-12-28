@@ -67,6 +67,8 @@ export const tuning = {
     factorySpeed: { base: 1, label: { en: 'speed of all machines', de: 'Tempo aller Maschinen' } },
     /** What each of those makes of the same supplies, as a multiple of what it otherwise would. */
     factoryYield: { base: 1, label: { en: 'yield of all machines', de: 'Ausbeute aller Maschinen' } },
+    /** The power every machine and all works that take any need, as a multiple of what they otherwise would. Lower leaves more of it for others. */
+    powerNeed: { base: 1, label: { en: 'power needed by machines and works', de: 'Strombedarf von Maschinen und Anlagen' } },
     /** The power one cable carries. */
     cableCarries: { base: 3, isCount: true, label: { en: 'power per cable', de: 'Strom je Kabel' } },
     /** How many works there is room for on a field. */

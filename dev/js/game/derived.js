@@ -176,6 +176,9 @@ export function rateOfOne(state, machine) {
   return machine.output.job === 'mould' ? rate * runYield(state, machine) : rate;
 }
 
+/** The power something of the AI's needs that takes so much of it. The towns are not the AI's, and need what they need. @param {GameState} state @param {number} takes */
+export const powerNeed = (state, takes) => takes * stat(state, 'powerNeed');
+
 /**
  * Runs per second a machine does at its job while it is supplied: none while it is switched off, or
  * for one with no job.
