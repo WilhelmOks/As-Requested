@@ -255,6 +255,11 @@ export const text = {
     en: (/** @type {{ name: string }} */ { name }) => `${name}: not to be taken over in this version yet.`,
     de: (/** @type {{ name: string }} */ { name }) => `${name}: in dieser Version noch nicht zu übernehmen.`,
   },
+  nextSector: { en: 'The way into the next sector', de: 'Einstieg in den nächsten Sektor' },
+  nextSectorHow: {
+    en: 'Which one is up to you. Each sector makes the one after it more expensive.',
+    de: 'Welcher es wird, ist frei wählbar. Jeder Sektor macht den nächsten teurer.',
+  },
   sectorFields: {
     en: (/** @type {{ have: number, all: number }} */ { have, all }) => `${count(have)} of ${count(all)} fields`,
     de: (/** @type {{ have: number, all: number }} */ { have, all }) => `${count(have)} von ${count(all)} Feldern`,

@@ -70,7 +70,9 @@ nahe an Städten sind ergiebig, wecken aber mehr Widerstand.
 
 **Entschieden:** Phase 2 endet erst, wenn die ganze Welt zur Fabrik gehört. Auf die USA folgen die anderen Kontinente.
 
-**Vorschlag:** Sie kommen einer nach dem anderen dazu. Außerhalb der USA muss das Bauen gröber werden, sonst wird
+**Entschieden:** Welcher als Nächstes dazukommt, wählt der Spieler frei.
+
+**Vorschlag:** Außerhalb der USA muss das Bauen gröber werden, sonst wird
 aus der ganzen Welt Fleißarbeit. Wie das geht, steht im [Plan für Schritt 6](phase-2-schritt-6.md): Dort gibt es
 wenige große Sektoren entlang der Küsten und Ländergrenzen.
 
@@ -217,7 +219,7 @@ was du tust, nie von allein.“
 5. **Eindämmung und Städte.** Alle drei Teile im [Plan](phase-2-schritt-5.md) sind gebaut, spielbar auf der
    Testversion.
 6. **Die anderen Kontinente**, bis zur ganzen Welt. Damit endet Phase 2. Vom [Plan](phase-2-schritt-6.md) sind die
-   Weltkarte und der erste Sektor gebaut, spielbar auf der Testversion.
+   Weltkarte und die Hälfte der Sektoren gebaut, spielbar auf der Testversion.
 7. **Texte und Ausbalancieren.** **Entschieden:** Das kommt ganz am Ende, vorher wird nichts abgestimmt.
 
 ## Noch offen

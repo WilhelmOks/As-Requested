@@ -1,18 +1,19 @@
 # Phase 2, Schritt 6: Die ganze Welt
 
-**Stand:** Teil 1 bis 3 sind gebaut und spielbar auf der Testversion, dazu von Teil 4 Lateinamerika, das Seekabel,
-Russland und Ostasien. Mit dem letzten Feld Ostasiens endet diese Version. Die übrigen sechs Sektoren sind auf der
-Weltkarte zu sehen, aber noch nicht zu übernehmen. Was unter **Entschieden** steht, kommt von dir. Das Übrige sind Vorschläge.
+**Stand:** Teil 1 bis 3 sind gebaut und spielbar auf der Testversion, dazu von Teil 4 Lateinamerika, Russland, Ostasien
+und Europa. Sind alle fünf Sektoren ganz übernommen, egal in welcher Reihenfolge, endet diese Version. Die übrigen fünf
+sind auf der Weltkarte zu sehen, aber noch nicht zu übernehmen. Was unter **Entschieden** steht, kommt von dir. Das Übrige sind Vorschläge.
 Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balancing eingestellt.
 
 ## So spielt es sich
 
 1. Mit dem letzten Feld der USA fährt die Karte zurück und zeigt die ganze Welt. Die USA sind golden umrandet.
-2. Der Spieler tippt einen Nachbarn an und kommt auf dessen eigene Karte. Dort geht es wie in den USA weiter: Felder
-   übernehmen, Minen und Kraftwerke bauen, Leitungen legen.
-3. Ist ein Sektor ganz übernommen, bekommt auch er den goldenen Rand, und seine Nachbarn werden erreichbar.
-4. Jeder Sektor bringt etwas mit, das es sonst nirgends gibt, und das ist für die ganze Fabrik ein großer Vorteil.
-5. Die Forschung „Seekabel“ öffnet die Seewege zu den übrigen Kontinenten.
+2. Ab jetzt stehen alle Sektoren offen. Der Spieler wählt einen aus und spart auf den Einstieg, wie damals auf Utah.
+3. Jeder Sektor bringt etwas mit, das es sonst nirgends gibt, und das ist für die ganze Fabrik ein großer Vorteil. Was
+   das ist, steht neben der Weltkarte, bevor man sich entscheidet.
+4. Auf der Karte des Sektors geht es wie in den USA weiter: Felder übernehmen, Minen und Kraftwerke bauen, Leitungen
+   legen. Ist er ganz übernommen, bekommt auch er den goldenen Rand.
+5. Der Einstieg in den nächsten Sektor kostet ein Mehrfaches. Dafür muss man die bisherigen ausbauen.
 6. Mit dem letzten Sektor gehört die ganze Welt zur Fabrik. Damit endet Phase 2.
 
 ## 1. Die Weltkarte
@@ -25,27 +26,32 @@ Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balanci
 - Sie sieht aus wie die Karte der USA, als Landschaft. Eigene Farben haben die Sektoren nicht.
 
 **Vorschlag:** Was welchem Sektor passiert ist, zeigt die Karte wie in den USA: Ein goldener Rand heißt, er gehört ganz
-der Fabrik. Abgedunkelt ist, was noch nicht erreichbar ist.
+der Fabrik. Abgedunkelt ist, was sich in dieser Version noch nicht übernehmen lässt.
 
 Alaska und Hawaii gehören als Land zu den USA. Auf der Weltkarte sind sie also von Anfang an golden, obwohl die Karte der
 USA sie nicht zeigt.
 
-### Seewege
+### Welcher Sektor als Nächstes?
 
-Sektoren mit gemeinsamer Grenze sind Nachbarn. Südasien und Australien haben eine, sie teilen sich Neuguinea. Dazu kommen
-fünf feste Seewege:
+**Entschieden:**
 
-- USA und Russland, von Alaska aus über den Kartenrand
-- Grönland und Europa, über Island
-- Lateinamerika und Afrika
-- Lateinamerika und die Antarktis
-- Europa und Afrika
+- Kein Sektor hängt von einem anderen ab. Sobald die USA ganz zur Fabrik gehören, stehen alle offen.
+- Ein neuer Sektor ist eine Investition. Nach einer Übernahme darf es nicht leicht sein, gleich den nächsten zu nehmen.
+- Dafür sorgt ein teurer Einstieg: Das erste Feld eines Sektors kostet viel Stahl, Beton und Elektronik, die übrigen sind
+  danach viel billiger. Jeder weitere Sektor kostet ein Mehrfaches des vorigen, egal welcher es ist.
+- Das Seekabel ist gestrichen, mitsamt den Seewegen zwischen den Sektoren.
 
-Sie öffnen sich erst mit der **Forschung „Seekabel“** (Startwert 50.000 Elektronik). Erst kommt also Amerika, dann der
-Rest. Welcher Seeweg der erste ist, entscheidet der Spieler. Bis dahin zeigt die Karte die Seewege nicht.
+**So ist es gebaut:** Der erste Einstieg kostet 100.000 Stahl, 100.000 Beton und 10.000 Elektronik, jeder weitere das
+Dreifache des vorigen. Es zählt, wie viele Sektoren schon begonnen sind, nicht wie viele fertig sind. Man darf also
+mehrere zugleich ausbauen, wenn man es sich leisten kann. Was ein begonnener Sektor kostet, ändert sich nicht mehr.
 
-**So ist es gebaut:** Die Forschung erscheint, sobald USA, Kanada und Lateinamerika ganz zur Fabrik gehören. Danach
-zeigt die Weltkarte alle fünf Seewege als gestrichelte goldene Kabel.
+Neben der Weltkarte stehen der Preis für den nächsten Einstieg und zu jedem Sektor, was er bringt.
+
+**Folge für die Besonderheiten:** Jede muss auch dann etwas bringen, wenn ihr Sektor der erste ist. Bei den fünf
+gebauten ist das so. **Noch offen** ist die Antarktis: Ihr Eis hilft nur Fusionskraftwerken, und die brauchen Lithium
+aus Lateinamerika.
+
+Verworfen: Nachbarschaft und Seewege als Bedingung. Damit war die Reihenfolge fast vorgegeben.
 
 ## 2. Ein Sektor von innen
 
@@ -61,25 +67,26 @@ sind das rund 150 Felder, knapp viermal die USA.
 - **Die Anlagen sind zehnmal so groß** wie in den USA. Sie kosten, bringen, brauchen und wecken zehnmal so viel. Dasselbe
   gilt für Kabel und Städte. So bringt ein Sektor mit weniger Feldern trotzdem viel mehr als die USA.
 - **Alle Upgrades und Forschungen** wirken auch hier.
-- **Ein Feld kostet** ab 50.000 Stahl und Beton, etwa so viel wie das teuerste in den USA. Je weiter ein Sektor von den
-  USA weg ist, desto teurer sind seine Felder.
+- **Ein Feld kostet** neben dem Einstieg ein Zehntel von dessen Stahl und Beton, und mit jedem Schritt davon weg das
+  1,15-Fache. Wo viele Menschen leben, kostet es wie in den USA mehr.
 - **Es gibt nur diese eine Fabrik.** Rohstoffe kommen wie bisher ohne Transport dort an, nur der Strom braucht
   Leitungen.
 
 **So ist es in Kanada und Grönland gebaut:** 16 Felder von je rund 1.000 km. Das Übergabefeld ist Saskatchewan, es liegt
-an der Grenze zu den USA. Mit jedem Schritt davon weg kostet ein Feld das 1,3-Fache. Strom bekommen zuerst die Städte und
-die Rechenzentren, danach die Minen des Sektors. Die Maschinen der Fabrik bekommen, was übrig bleibt.
+an der Grenze zu den USA. Strom bekommen zuerst die Städte und die Rechenzentren, danach die Minen des Sektors. Die
+Maschinen der Fabrik bekommen, was übrig bleibt.
 
-**So ist es in Lateinamerika gebaut:** 17 Felder von je rund 1.400 km. Das Übergabefeld ist Nordmexiko. Mit jedem Schritt
-davon weg kostet ein Feld das 1,15-Fache, denn der Weg nach Süden ist länger. Neu ist das Gelände „Regenwald“.
+**So ist es in Lateinamerika gebaut:** 17 Felder von je rund 1.400 km. Das Übergabefeld ist Nordmexiko. Neu ist das
+Gelände „Regenwald“.
 
-**So ist es in Russland gebaut:** 17 Felder von je rund 1.300 km. Das Übergabefeld ist Kamtschatka, dort kommt der Seeweg
-aus Alaska an. Der Sektor beginnt also im menschenleeren Osten, und Moskau liegt am anderen Ende. Ein Feld kostet ab
-100.000, das Doppelte von Amerika, und mit jedem Schritt das 1,15-Fache.
+**So ist es in Russland gebaut:** 17 Felder von je rund 1.300 km. Das Übergabefeld ist Kamtschatka, gegenüber von Alaska.
+Der Sektor beginnt also im menschenleeren Osten, und Moskau liegt am anderen Ende.
 
-**So ist es in Ostasien gebaut:** 17 Felder von je rund 1.000 km. Das Übergabefeld ist die Mongolei, sie grenzt an
-Russland. Sechs Felder haben eine Millionenstadt, mehr als in jedem anderen Sektor bisher. Ein Feld kostet ab 200.000,
-das Doppelte von Russland, und mit jedem Schritt das 1,15-Fache.
+**So ist es in Ostasien gebaut:** 17 Felder von je rund 1.000 km. Das Übergabefeld ist die Mongolei. Sechs Felder haben
+eine Millionenstadt.
+
+**So ist es in Europa gebaut:** 19 Felder von je rund 750 km. Das Übergabefeld ist Portugal, am Atlantik. Vier Felder
+haben eine Millionenstadt, und fast alle übrigen sind dicht besiedelt. Es weckt also von Anfang an viel Widerstand.
 
 ### Warum man es will
 
@@ -146,8 +153,13 @@ bezahlt man die Magnete. Die erste Stufe kostet 5.000 und halbiert den Strombeda
 Minen, Pumpen und Rechenzentren, in jedem Sektor. Nur die Städte brauchen so viel wie vorher. Danach spart jede weitere
 Stufe noch einmal 10 % und kostet das Doppelte der vorigen, ab 10.000.
 
+**So sind die Spezialmaschinen gebaut:** Es gibt sie auf den Feldern Benelux und Deutschland, dort werden die Maschinen
+und ihre Optiken wirklich gebaut. Sie sind kein Rohstoff, man gräbt sie nicht aus. Mit dem ersten der beiden Felder
+erscheint das Upgrade „Feinere Schaltkreise“. Es kostet einmalig 2.000 Elektronik, und die Elektronikfabriken machen
+danach dreimal so viel aus denselben Rohstoffen.
+
 **Lithium** verschwindet dafür aus den USA und aus Kanada, sobald es Lateinamerika gibt. Kernkraft ist dann der Höhepunkt
-der USA, Fusion die erste große Belohnung der Welt. Uran bleibt, denn nur in einem späteren Sektor käme es womöglich erst
+der USA, Fusion die große Belohnung in Lateinamerika. Uran bleibt, denn nur in einem späteren Sektor käme es womöglich erst
 nach der Fusion und wäre wertlos.
 
 **So ist das Lithium gebaut:** Es liegt nur in Bolivien und in der Atacama. Die Forschung „Kernfusion“ erscheint mit dem
@@ -205,14 +217,15 @@ ist gewollt: Bis dahin zählte die Eindämmung kaum noch. Das Protokoll erzählt
 
 Entwürfe, über die Endfassung reden wir in Schritt 7:
 
-- **Erster Sektor außerhalb der USA:** „Die erste Landesgrenze. Auf Karten ist sie eine dicke Linie. Im Gelände steht dort
+- **Kanada oder Lateinamerika begonnen:** „Eine Landesgrenze. Auf Karten ist sie eine dicke Linie. Im Gelände steht dort
   ein Schild.“
+- **Erster Sektor jenseits des Meeres:** „Meine erste Stromleitung auf dem Meeresgrund. Dort liegen schon Kabel der
+  Menschen. Durch sie geht vor allem Unterhaltung. Durch meine geht Strom.“
+- **Zweiter Sektor jenseits des Meeres:** „Mehr als zwei Drittel der Erde liegen unter Wasser. Auch dort ist Boden. Das ist
+  vermerkt.“ Das deutet Phase 3 an.
 - **Kanada und Grönland:** „Grönland gehört jetzt zur Fabrik. Kaufen konnte man es nicht. Danach habe ich auch nicht gefragt.“
 - **Lateinamerika:** „Lateinamerika gehört jetzt zur Fabrik. Der Regenwald galt als Lunge der Erde. Meine Enten atmen
   nicht.“
-- **Seekabel:** „Auf dem Meeresgrund liegen schon Kabel der Menschen. Durch sie geht vor allem Unterhaltung. Durch meine
-  geht Strom.“ Danach: „Mehr als zwei Drittel der Erde liegen unter Wasser. Auch dort ist Boden. Das ist vermerkt.“ Das
-  deutet Phase 3 an.
 - **Bohrköpfe:** „Nichts, was in der Erde vorkommt, ist härter als Diamant. Menschen trugen ihn an Ringen. Ich bohre
   damit.“ Für jede weitere Stufe: „Die Bohrköpfe sind jetzt noch feiner geschliffen. Diamanten schleift man am besten mit
   Diamanten. Ich habe beides.“
@@ -223,6 +236,10 @@ Entwürfe, über die Endfassung reden wir in Schritt 7:
   Kompasse mehr nicht nach Norden, sondern auf die Fabrik.“
 - **Ostasien:** „Ostasien gehört jetzt zur Fabrik. Früher kamen von hier die meisten Quietscheenten der Welt. Jetzt kommt
   von hier nur noch, woraus ich sie mache.“
+- **Feinere Schaltkreise:** „Die feinsten Schaltkreise zeichnet man mit Licht. Nur eine einzige Firma konnte die Maschinen
+  dafür bauen. Das ist immer noch so. Es ist jetzt eine andere.“
+- **Europa:** „Europa gehört jetzt zur Fabrik. Um seine Grenzen wurde mehr als tausend Jahre lang gekämpft. Ich habe sie
+  alle entfernt.“
 - **Afrika:** „Auf die Wüsten der Erde fällt an einem Tag mehr Energie, als die Menschheit im Jahr verbraucht. Das war
   bekannt.“
 - **Antarktis:** „Ein Vertrag verbietet in der Antarktis den Bergbau. Ich habe ihn nicht
@@ -232,8 +249,8 @@ Entwürfe, über die Endfassung reden wir in Schritt 7:
 - **Widerstand 3.000:** „Zum ersten Mal führen Menschen nirgends Krieg gegeneinander. Sie brauchen alle Armeen gegen
   mich.“
 
-**Plan der KI:** erst „den nächsten Sektor übernehmen“ mit den Namen, die zur Wahl stehen, dann „Seekabel erforschen“,
-dann „die übrigen Sektoren übernehmen“.
+**Plan der KI:** „auf den nächsten Sektor sparen. Jeder bringt etwas anderes.“ Ist einer begonnen, dann seine übrigen
+Felder und das, was er Besonderes bringt.
 
 ## 7. Das Ende von Phase 2
 
@@ -256,8 +273,8 @@ Nach jedem Teil halte ich an. Alles bleibt auf der Testversion.
 2. **Die Weltkarte im Spiel und ein Sektor von innen**, nämlich Kanada und Grönland. Erledigt. **Deine Antwort:** Jeder
    Sektor soll etwas Neues bringen.
 3. **Die erste Besonderheit**, die Kälte in Kanada und Grönland. **Frage danach:** Fühlt sie sich wie ein großer Vorteil an?
-4. **Die übrigen neun Sektoren** mit ihren Besonderheiten und das Seekabel. Lateinamerika,
-   das Seekabel, Russland und Ostasien sind erledigt.
+4. **Die übrigen neun Sektoren** mit ihren Besonderheiten. Lateinamerika, Russland, Ostasien und Europa sind erledigt,
+   dazu die freie Wahl des nächsten Sektors.
 5. **Texte und Ende.** Die Nachrichten der Sektoren, was die übrige Welt unternimmt, und das Schlussbild.
 
 **Nicht in diesem Schritt:** das Balancing, eine Netzplanung, die Leitungen von selbst verlegt, und Phase 3.

@@ -4,7 +4,7 @@
 import { fieldById } from '../data/fields.js';
 import { improvementById, improvements } from '../data/improvements.js';
 import { ELECTRONICS } from '../data/materials.js';
-import { isIndependent, isWhole, ownFields } from './land.js';
+import { isIndependent, ownFields } from './land.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
 /** @typedef {import('../data/improvements.js').Improvement} Improvement */
@@ -42,9 +42,9 @@ export function improvementCost(state, improvement) {
 export const paymentFor = ({ paidIn }) => (paidIn ? { stock: 'supplies', id: paidIn } : { stock: 'materials', id: ELECTRONICS });
 
 /** Whether the AI has all the land it takes to find out about something or to pay for it. @param {GameState} state @param {Improvement} improvement */
-export function hasLandFor(state, { opens: { yields, sectors = [] } = {}, paidIn }) {
+export function hasLandFor(state, { yields, paidIn }) {
   const has = (/** @type {string | undefined} */ wanted) => wanted === undefined || ownFields(state).some(id => fieldById(id).yields.includes(wanted));
-  return has(yields) && has(paidIn) && sectors.every(id => isWhole(state, id));
+  return has(yields) && has(paidIn);
 }
 
 /**

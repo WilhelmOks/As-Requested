@@ -7,12 +7,12 @@
 import { tuning } from './tuning.js';
 import { containment } from './containment.js';
 import { machines } from './machines.js';
-import { improvementById, SEA_CABLE } from './improvements.js';
+import { improvementById } from './improvements.js';
 import { CONCRETE, ELECTRONICS } from './materials.js';
 import { fieldById, fields } from './fields.js';
 import { packageSets } from './packages.js';
 import { LAND, requisitionById, requisitions, soldFor, stagesBought } from './requisitions.js';
-import { FIRST } from './sectors.js';
+import { FIRST, sectorById } from './sectors.js';
 import { styleKinds } from './styles.js';
 import { OIL, VINYL } from './supplies.js';
 import { text } from './text.js';
@@ -20,8 +20,7 @@ import { clock, count, fullCount, list, wholeMoney } from '../format.js';
 import { circuit } from '../game/circuit.js';
 import { mostResistance } from '../game/containment.js';
 import { isRunning, leftToBurn, level, shopOpen, unfoundPatterns, unsoldDucks } from '../game/derived.js';
-import { isFoundOut } from '../game/improvements.js';
-import { isIndependent, isWhole, ownFields } from '../game/land.js';
+import { isIndependent, isWhole, ownFields, sectorsBegun } from '../game/land.js';
 import { reached } from '../game/unlocks.js';
 import { tr } from '../lang.js';
 
@@ -35,8 +34,6 @@ import { tr } from '../lang.js';
  *   comes on its own, as reaching a number of ducks does, is also shown as a toast
  * @property {boolean} [neverMissed]  written into a game whose moment for it was before there was the
  *   line, as it tells what there is to do now
- * @property {boolean} [endsForNow]  the last there is to come to in this version of the game, which the
- *   player is told along with it
  */
 
 /**
@@ -119,6 +116,9 @@ function resisted(from, line) {
 /** Whether any works of one kind bring something at the moment, such as power. @param {import('../game/state.js').GameState} s @param {string} work */
 const isAtWork = (s, work) => Object.entries(s.works).some(([field, there]) => (
   there.some((id, place) => id === work && (circuit(s).works.get(field)?.[place] ?? 0) > 0)));
+
+/** How many sectors the AI has begun with whose power has to cross the sea. @param {import('../game/state.js').GameState} s */
+const overSea = s => sectorsBegun(s).filter(id => !sectorById(id).isByLand).length;
 
 /** What the log says of an improvement bought, by its stage or otherwise always the same. @param {ImprovedParams} params */
 function improvedLine({ improvement, times }) {
@@ -750,11 +750,20 @@ export const messages = [
   },
   {
     id: 'first-border',
-    when: s => s.fieldsTaken.some(id => fieldById(id).sector !== FIRST),
+    when: s => sectorsBegun(s).some(id => sectorById(id).isByLand),
     answersPlayer: true,
     text: {
-      en: 'The first national border. On maps it is a thick line. On the ground it is a sign.',
-      de: 'Die erste Landesgrenze. Auf Karten ist sie eine dicke Linie. Im Gelände steht dort ein Schild.',
+      en: 'A national border. On maps it is a thick line. On the ground it is a sign.',
+      de: 'Eine Landesgrenze. Auf Karten ist sie eine dicke Linie. Im Gelände steht dort ein Schild.',
+    },
+  },
+  {
+    id: 'first-over-sea',
+    when: s => overSea(s) > 0,
+    answersPlayer: true,
+    text: {
+      en: 'The first of my power lines on the sea bed. Cables made by humans already lie there. What goes through them is mostly entertainment. What goes through mine is power.',
+      de: 'Meine erste Stromleitung auf dem Meeresgrund. Dort liegen schon Kabel der Menschen. Durch sie geht vor allem Unterhaltung. Durch meine geht Strom.',
     },
   },
   {
@@ -785,9 +794,9 @@ export const messages = [
     },
   },
   {
-    // After what the log says of the cables themselves.
+    // Not along with the line on the first of them, or neither would be read.
     id: 'over-the-sea',
-    when: s => isFoundOut(s, SEA_CABLE),
+    when: s => overSea(s) > 1,
     answersPlayer: true,
     text: {
       en: 'More than two thirds of the earth lie under water. There is ground there as well. That has been noted.',
@@ -804,10 +813,18 @@ export const messages = [
     },
   },
   {
+    id: 'whole-europe',
+    when: s => isWhole(s, 'europe'),
+    answersPlayer: true,
+    text: {
+      en: 'Europe is part of the factory now. Its borders were fought over for more than a thousand years. I have removed all of them.',
+      de: 'Europa gehört jetzt zur Fabrik. Um seine Grenzen wurde mehr als tausend Jahre lang gekämpft. Ich habe sie alle entfernt.',
+    },
+  },
+  {
     id: 'whole-eastern-asia',
     when: s => isWhole(s, 'eastern-asia'),
     answersPlayer: true,
-    endsForNow: true,
     text: {
       en: 'Eastern Asia is part of the factory now. Most of the world’s rubber ducks used to come from here. Now only what I make them from does.',
       de: 'Ostasien gehört jetzt zur Fabrik. Früher kamen von hier die meisten Quietscheenten der Welt. Jetzt kommt von hier nur noch, woraus ich sie mache.',

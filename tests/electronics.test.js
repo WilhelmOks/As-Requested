@@ -8,19 +8,18 @@ import { hasCome } from '../js/game/cards.js';
 import { circuit } from '../js/game/circuit.js';
 import { canMakeByHand, handBatch, level, machineById, materialById, materialsListed, onHand, openRequisitions, packageCost, patternCost, recipeOf, roomOn, runYield, stillImproves, visibleMachines } from '../js/game/derived.js';
 import { hasLandFor, improvementCost, openImprovements, paymentFor } from '../js/game/improvements.js';
-import { isInReach } from '../js/game/reach.js';
 import { loadGame, saveGame } from '../js/game/save.js';
 import { advance } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
 import { fields, HOME } from '../js/data/fields.js';
-import { improvementById, improvements, SEA_CABLE } from '../js/data/improvements.js';
+import { improvementById, improvements } from '../js/data/improvements.js';
 import { machines, OFF } from '../js/data/machines.js';
 import { CONCRETE, ELECTRONICS, materials, STEEL } from '../js/data/materials.js';
 import { messages } from '../js/data/messages.js';
 import { LAND } from '../js/data/requisitions.js';
 import { tuning } from '../js/data/tuning.js';
 import { works } from '../js/data/works.js';
-import { FIRST, sectors } from '../js/data/sectors.js';
+import { FIRST } from '../js/data/sectors.js';
 import { drawWorks } from '../js/ui/map/net.js';
 
 const GOLD = 'gold-leaf';
@@ -196,7 +195,6 @@ const opened = id => state => {
 /** What each improvement is there for, as what a game gets out of it. */
 const gains = {
   ...Object.fromEntries(improvements.filter(({ opens }) => opens).map(({ id }) => [id, opened(id)])),
-  [SEA_CABLE]: state => sectors.filter(({ id }) => isInReach(state, id)).length,
   'denser-building': state => {
     let built = 0;
     while (buildWork(state, HOME, mineOf('coal'))) built += 1;
@@ -225,6 +223,13 @@ const gains = {
     assert.ok(buildMachine(state, 'silicon-works'));
     state.supplies.sand = state.supplies.coal = 1000;
     return 1 / circuit(state).fields.get(HOME).needs;
+  },
+  'finer-circuits': state => {
+    assert.ok(buildWork(state, HOME, 'coal-plant', true) && buildMachine(state, 'electronics-factory'));
+    Object.assign(state.materials, { silicon: 1e6, 'gold-leaf': 1e6, [ELECTRONICS]: 0 });
+    state.supplies.copper = state.supplies.coal = 1e6;
+    advance(state, 60);
+    return have(state, ELECTRONICS) / (1e6 - have(state, 'silicon'));
   },
   'less-waste': state => {
     assert.ok(buildMachine(state, 'silicon-works'));

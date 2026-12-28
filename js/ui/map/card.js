@@ -17,7 +17,7 @@ import { layCable, takeCable } from '../../game/actions.js';
 import { addedByBuilding, addedByTaking, fullResistance } from '../../game/containment.js';
 import { isDark } from '../../game/circuit.js';
 import { materialById, onHand, powerNeed, rawIn, roomOn, stat, supplyById, worksFor } from '../../game/derived.js';
-import { cableCost, fieldCost, isWhole, ownFields, ownIn, richness, sizeOn, townPower, worksOn } from '../../game/land.js';
+import { cableCost, entryCost, fieldCost, isWhole, ownFields, ownIn, richness, sizeOn, townPower, worksOn } from '../../game/land.js';
 import { fieldsInReach } from '../../game/reach.js';
 import { tr } from '../../lang.js';
 import { setAttr, setDisabled, setText } from '../dom.js';
@@ -493,7 +493,7 @@ function fieldMarkup(state, id, senders) {
     ${people > 0 && yields.some(found => mineable.some(raw => raw.id === found)) ? `<p>${tr(text.fieldRich, { share: percent(richness(id)) })}</p>` : ''}
     ${isGate ? `<p>${tr(text.gateHow, { factory: tr(fieldById(HOME).name) })}</p>` : ''}`;
   if (!ownFields(state).includes(id)) {
-    const price = costMarkup(fieldCost(id)) + addedMarkup(addedByTaking(id));
+    const price = costMarkup(fieldCost(state, id)) + addedMarkup(addedByTaking(id));
     return about + (fieldsInReach(state).includes(id)
       ? `<button type="button" class="buy land-buy" data-action="take-field" data-id="${id}"><span>${tr(text.takeField)}</span>${price}</button>`
       : `<p>${tr(text.fieldFar)}</p><p class="land-price">${price}</p>`);
@@ -520,9 +520,17 @@ function fieldMarkup(state, id, senders) {
 
 /** @param {import('../../game/state.js').GameState} state @param {string[]} open  the sectors there is a map to go to of */
 function worldMarkup(state, open) {
+  const begun = open.filter(id => ownIn(state, id).length > 0), nexts = open.filter(id => !begun.includes(id));
+  /** @param {string} id @param {string} about */
+  const row = (id, about) => `<button type="button" class="land-sector${isWhole(state, id) ? ' is-whole' : ''}" data-action="map-part" data-id="${id}"><strong>${tr(sectorById(id).name)}</strong>${about}</button>`;
   return `<h3 class="land-name">${tr(text.worldTitle)}</h3>
-    ${open.map(id => `<button type="button" class="land-sector${isWhole(state, id) ? ' is-whole' : ''}" data-action="map-part" data-id="${id}"><strong>${tr(sectorById(id).name)}</strong>
-      <span>${tr(text.sectorFields, { have: ownIn(state, id).length, all: (fieldsOf.get(id) ?? []).length })}</span>${id !== FIRST && ownIn(state, id).length > 0 ? `<span data-sends="${id}"></span>` : ''}</button>`).join('')}
+    ${begun.map(id => row(id, `
+      <span>${tr(text.sectorFields, { have: ownIn(state, id).length, all: (fieldsOf.get(id) ?? []).length })}</span>${id !== FIRST ? `<span data-sends="${id}"></span>` : ''}`)).join('')}
+    ${nexts.length > 0 ? `<h4 class="land-room">${tr(text.nextSector)}</h4>
+    <p class="land-price">${costMarkup(entryCost(state))}</p>
+    <p class="land-why">${tr(text.nextSectorHow)}</p>` : ''}
+    ${nexts.map(id => row(id, `
+      <span>${tr(/** @type {import('../../lang.js').Localized} */ (sectorById(id).brings))}</span>`)).join('')}
     <p class="land-how" data-note></p>`;
 }
 

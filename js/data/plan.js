@@ -11,7 +11,7 @@ import { sectorsInReach } from '../game/reach.js';
 import { reached } from '../game/unlocks.js';
 import { containment } from './containment.js';
 import { fieldById, HOME } from './fields.js';
-import { improvements, SEA_CABLE } from './improvements.js';
+import { improvements } from './improvements.js';
 import { CONCRETE, ELECTRONICS } from './materials.js';
 import { LAND, requisitionById } from './requisitions.js';
 import { FIRST, landOf, sectors } from './sectors.js';
@@ -105,9 +105,6 @@ const whereTo = s => tr(fieldById(landOf(fieldById(fieldsApart(s)[0]).sector).ho
 
 /** The name of a sector besides the first that the AI has a part of and not yet all, or nothing. @param {GameState} s */
 const sectorBegun = s => sectors.filter(({ id }) => id !== FIRST && ownIn(s, id).length > 0 && !isWhole(s, id)).map(({ name }) => tr(name))[0];
-
-/** The names of the sectors the AI could begin with next. @param {GameState} s @param {string} or  the word between them */
-const sectorsToBegin = (s, or) => sectorsInReach(s).map(({ name }) => tr(name)).join(` ${or} `);
 
 /** Whether an improvement is on offer. @param {GameState} s @param {string} id */
 const isOffered = (s, id) => openImprovements(s).some(improvement => improvement.id === id);
@@ -300,6 +297,14 @@ export const independence = [
     },
   },
   {
+    id: 'finer-circuits',
+    when: s => isOffered(s, 'finer-circuits'),
+    text: {
+      en: () => `use Europe’s special machines for finer circuits ${under(text.requisitionsTitle)}. Then the same supplies make far more electronics.`,
+      de: () => `mit Europas Spezialmaschinen feinere Schaltkreise bauen ${under(text.requisitionsTitle)}. Dann geben dieselben Rohstoffe viel mehr Elektronik.`,
+    },
+  },
+  {
     id: 'whole-sector',
     when: s => sectorBegun(s) !== undefined,
     text: {
@@ -311,16 +316,8 @@ export const independence = [
     id: 'next-sector',
     when: s => sectorsInReach(s).length > 0,
     text: {
-      en: (/** @type {GameState} */ s) => `take over the next sector ${under(text.mapTitle)}: ${sectorsToBegin(s, 'or')}.`,
-      de: (/** @type {GameState} */ s) => `den nächsten Sektor übernehmen ${under(text.mapTitle)}: ${sectorsToBegin(s, 'oder')}.`,
-    },
-  },
-  {
-    id: SEA_CABLE,
-    when: s => isOffered(s, SEA_CABLE),
-    text: {
-      en: () => `find out about sea cables ${under(text.researchTitle)}. The other sectors lie across the sea.`,
-      de: () => `Seekabel erforschen ${under(text.researchTitle)}. Die übrigen Sektoren liegen jenseits des Meeres.`,
+      en: () => `save up for the next sector ${under(text.mapTitle)}. Each of them brings something different.`,
+      de: () => `auf den nächsten Sektor sparen ${under(text.mapTitle)}. Jeder bringt etwas anderes.`,
     },
   },
 ];

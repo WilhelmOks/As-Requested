@@ -4,7 +4,6 @@
 export const russia = {
   home: 'kamchatka',
   size: 10,
-  price: { first: 100000, farther: 1.15 },
   rows: [
     { from: 2, lands: [
       ['Chukotka', 'Tschukotka', 'tundra', 0, ['copper', 'wind']],

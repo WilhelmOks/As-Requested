@@ -4,7 +4,6 @@
 export const easternAsia = {
   home: 'mongolia',
   size: 10,
-  price: { first: 200000, farther: 1.15 },
   rows: [
     { from: -2, lands: [
       ['Dzungaria', 'Dsungarei', 'desert', 2, ['coal', 'oil', 'wind']],

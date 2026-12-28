@@ -1,20 +1,22 @@
-// The sectors the world is divided into, along coasts and borders. Each has a map of its own in hexagons,
-// a net of its own for its power, and is within reach once a sector it borders on is the factory's as a
-// whole, or with a cable on the sea bed one that lies across the sea from it (see js/game/reach.js).
-// Those without any land here are on the map of the world already, and nothing can be done with them yet.
+// The sectors the world is divided into, along coasts and borders. Each has a map of its own in hexagons
+// and a net of its own for its power. Once the first is the factory's as a whole, the player is free to
+// choose which to go on with (see js/game/reach.js). Those without any land here are on the map of the
+// world already, and nothing can be done with them yet.
 
 import { canada } from './lands/canada.js';
 import { easternAsia } from './lands/eastern-asia.js';
+import { europe } from './lands/europe.js';
 import { latinAmerica } from './lands/latin-america.js';
 import { russia } from './lands/russia.js';
 import { usa } from './lands/usa.js';
+import { CONCRETE, ELECTRONICS, STEEL } from './materials.js';
 
 /**
  * @typedef {object} Sector
  * @property {string} id
  * @property {import('../lang.js').Localized} name
- * @property {string[]} borders  the ids of those it shares a border with
- * @property {string[]} [overseas]  the ids of those across the sea that a cable can be laid to
+ * @property {import('../lang.js').Localized} [brings]  what is to be had there and nowhere else, for whoever has to choose
+ * @property {boolean} [isByLand]  whether its line to the factory gets there without crossing the sea
  * @property {import('./fields.js').Land} [land]
  */
 
@@ -23,18 +25,50 @@ export const FIRST = 'usa';
 
 /** @type {Sector[]} */
 export const sectors = [
-  { id: FIRST, name: { en: 'USA', de: 'USA' }, borders: ['canada', 'latin-america'], overseas: ['russia'], land: usa },
-  { id: 'canada', name: { en: 'Canada and Greenland', de: 'Kanada und Grönland' }, borders: [FIRST], overseas: ['europe'], land: canada },
-  { id: 'latin-america', name: { en: 'Latin America', de: 'Lateinamerika' }, borders: [FIRST], overseas: ['africa', 'antarctica'], land: latinAmerica },
-  { id: 'europe', name: { en: 'Europe', de: 'Europa' }, borders: ['russia', 'western-asia'], overseas: ['canada', 'africa'] },
-  { id: 'russia', name: { en: 'Russia', de: 'Russland' }, borders: ['europe', 'western-asia', 'eastern-asia'], overseas: [FIRST], land: russia },
-  { id: 'africa', name: { en: 'Africa', de: 'Afrika' }, borders: ['western-asia'], overseas: ['latin-america', 'europe'] },
-  { id: 'western-asia', name: { en: 'Western Asia', de: 'Westasien' }, borders: ['europe', 'russia', 'africa', 'southern-asia', 'eastern-asia'] },
-  { id: 'southern-asia', name: { en: 'Southern Asia', de: 'Südasien' }, borders: ['western-asia', 'eastern-asia', 'australia'] },
-  { id: 'eastern-asia', name: { en: 'Eastern Asia', de: 'Ostasien' }, borders: ['russia', 'western-asia', 'southern-asia'], land: easternAsia },
-  { id: 'australia', name: { en: 'Australia', de: 'Australien' }, borders: ['southern-asia'] },
-  { id: 'antarctica', name: { en: 'Antarctica', de: 'Antarktis' }, borders: [], overseas: ['latin-america'] },
+  { id: FIRST, name: { en: 'USA', de: 'USA' }, land: usa },
+  {
+    id: 'canada', name: { en: 'Canada and Greenland', de: 'Kanada und Grönland' }, isByLand: true, land: canada,
+    brings: { en: 'Cold: data centres have many times the computing power there.', de: 'Kälte: Rechenzentren leisten dort ein Vielfaches.' },
+  },
+  {
+    id: 'latin-america', name: { en: 'Latin America', de: 'Lateinamerika' }, isByLand: true, land: latinAmerica,
+    brings: { en: 'Lithium: what nuclear fusion runs on.', de: 'Lithium: der Brennstoff für die Kernfusion.' },
+  },
+  {
+    id: 'europe', name: { en: 'Europe', de: 'Europa' }, land: europe,
+    brings: { en: 'Special machines: far more electronics from the same supplies.', de: 'Spezialmaschinen: viel mehr Elektronik aus denselben Rohstoffen.' },
+  },
+  {
+    id: 'russia', name: { en: 'Russia', de: 'Russland' }, land: russia,
+    brings: { en: 'Diamonds: with them all mines bring up many times as much.', de: 'Diamanten: Damit fördern alle Minen ein Vielfaches.' },
+  },
+  { id: 'africa', name: { en: 'Africa', de: 'Afrika' } },
+  { id: 'western-asia', name: { en: 'Western Asia', de: 'Westasien' } },
+  { id: 'southern-asia', name: { en: 'Southern Asia', de: 'Südasien' } },
+  {
+    id: 'eastern-asia', name: { en: 'Eastern Asia', de: 'Ostasien' }, land: easternAsia,
+    brings: { en: 'Rare earths: with them everything needs far less power.', de: 'Seltene Erden: Damit braucht alles viel weniger Strom.' },
+  },
+  { id: 'australia', name: { en: 'Australia', de: 'Australien' } },
+  { id: 'antarctica', name: { en: 'Antarctica', de: 'Antarktis' } },
 ];
+for (const { id, land, brings } of sectors) if (land && id !== FIRST && !brings) throw new Error(`Nobody could tell what sector "${id}" is good for.`);
+
+/**
+ * What land beyond the first sector costs. The way into a sector is an investment to save up for, and
+ * the same for all of them, so that where to go next is a free choice. Each sector begun makes the next
+ * one dearer, for the last to be built up first.
+ */
+export const beyond = {
+  /** What the field the first of them begins with costs, materials by id. @type {Record<string, number>} */
+  entry: { [STEEL]: 100000, [CONCRETE]: 100000, [ELECTRONICS]: 10000 },
+  /** How many times as much all of it costs in each sector as in the one begun before. */
+  growth: 3,
+  /** What a field beside that one costs of steel and as much again of concrete where hardly anybody lives, as a share of the steel for the way in. */
+  field: .1,
+  /** How many times more every step from there. */
+  farther: 1.15,
+};
 
 /** @param {string} id */
 export function sectorById(id) {

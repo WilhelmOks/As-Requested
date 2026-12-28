@@ -90,8 +90,6 @@
 /* ---------- Sectors, on the map of the world ---------- */
 
 .map .frontier { fill: none; stroke: var(--plate); stroke-width: 2; stroke-opacity: .85; stroke-linejoin: round; }
-.map .seaway, .map .seaway-back { fill: none; stroke: #FFC93C; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 11 9; }
-.map .seaway-back { stroke: #1E2025; stroke-width: 7.5; stroke-opacity: .55; }
 .map .ring, .map .ring-back { fill: none; stroke: #FFC93C; stroke-linejoin: round; }
 .map .ring-back { stroke: #1E2025; stroke-opacity: .5; }
 /* Drawn larger the farther off the map is, as the signs on the fields are. */

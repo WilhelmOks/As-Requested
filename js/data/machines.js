@@ -258,7 +258,7 @@ export const machines = [
     takes: 2,
     card: 'machines',
     needs: { count: 'basic-works' },
-    output: { stat: 'electronicsRate', job: 'make', family: ELECTRONICS },
+    output: { stat: 'electronicsRate', yieldStat: 'electronicsYield', job: 'make', family: ELECTRONICS },
   },
   {
     id: 'data-centre',

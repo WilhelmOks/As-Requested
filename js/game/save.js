@@ -5,6 +5,7 @@ import { isPlain, plainStyle } from './style.js';
 import { messages } from '../data/messages.js';
 import { styleKinds } from '../data/styles.js';
 import { materials } from '../data/materials.js';
+import { improvements } from '../data/improvements.js';
 import { packages } from './packages.js';
 import { putOnShelf } from './shelf.js';
 import { addLog } from './log.js';
@@ -215,7 +216,7 @@ export function saveText(state, asOf) {
  * Reads the save. Fields added to the game since the save was written start at their defaults,
  * and so do entries added to a field that is a record, such as a new supply; fields the game
  * no longer has, and log lines whose message no longer exists, are dropped, and so is whatever
- * names a style option, material or package taken out of the catalogs (see forgetRemoved). Log
+ * names a style option, material, package or improvement taken out of the catalogs (see forgetRemoved). Log
  * lines added since whose moment is long past are not written any more (see passOverMissed).
  * @param {SaveStorage} storage
  * @returns {{ state: import('./state.js').GameState | null, asOf: number | null, problem: string | null }}
@@ -263,7 +264,7 @@ function passOverMissed(state) {
 }
 
 /**
- * Forgets what the catalogs no longer have: style options taken out, materials and packages. A duck
+ * Forgets what the catalogs no longer have: style options taken out, materials, packages and improvements. A duck
  * on the shelf or the bench wearing such an option goes without it, and one in such a package goes
  * unpacked; one left wearing nothing and unpacked goes back among the plain ducks, and kinds that
  * have come to be the same are one; found patterns,
@@ -273,7 +274,7 @@ function passOverMissed(state) {
 function forgetRemoved(state) {
   const options = new Set(styleKinds.flatMap(kind => kind.options.map(option => option.id)));
   const made = new Set(materials.map(material => material.id));
-  const packed = new Set(packages.map(pack => pack.id));
+  const packed = new Set(packages.map(pack => pack.id)), improved = new Set(improvements.map(({ id }) => id));
   /** @param {Record<string, number>} record @param {Set<string>} known */
   const keep = (record, known) => Object.fromEntries(Object.entries(record).filter(([id]) => known.has(id)));
   state.patterns = state.patterns.filter(id => options.has(id));
@@ -281,6 +282,7 @@ function forgetRemoved(state) {
   state.lastWorn = state.lastWorn.filter(id => options.has(id) || packed.has(id));
   state.materials = keep(state.materials, made);
   state.madeAt = keep(state.madeAt, made);
+  state.improved = keep(state.improved, improved);
   state.bench = withoutRemoved(state.bench);
   if (state.benchPackage !== null && !packed.has(state.benchPackage)) state.benchPackage = null;
   /** @type {import('./state.js').ShelvedKind[]} */
@@ -292,10 +294,10 @@ function forgetRemoved(state) {
     else putOnShelf(shelf, { style, ...(kept && { packedIn }) }, n);
   }
   state.stockStyled = shelf;
-  // A log line names a style option by its `option`, and a package by its `pack`.
+  // A log line names a style option by its `option`, a package by its `pack`, and an improvement by its `improvement`.
   state.log = state.log.filter(entry => {
-    const { option, pack } = /** @type {{ option?: string, pack?: string }} */ (entry.params ?? {});
-    return (option === undefined || options.has(option)) && (pack === undefined || packed.has(pack));
+    const { option, pack, improvement } = /** @type {{ option?: string, pack?: string, improvement?: string }} */ (entry.params ?? {});
+    return (option === undefined || options.has(option)) && (pack === undefined || packed.has(pack)) && (improvement === undefined || improved.has(improvement));
   });
 }
 

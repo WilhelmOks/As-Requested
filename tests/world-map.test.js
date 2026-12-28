@@ -6,7 +6,6 @@ import { circuit } from '../js/game/circuit.js';
 import { fieldsInReach } from '../js/game/reach.js';
 import { createState } from '../js/game/state.js';
 import { fieldById, fieldsOf, HOME } from '../js/data/fields.js';
-import { SEA_CABLE } from '../js/data/improvements.js';
 import { FIRST, sectors } from '../js/data/sectors.js';
 import { extents, middle, WORLD } from '../js/ui/map/measure.js';
 import { models } from '../js/ui/map/models.js';
@@ -14,7 +13,7 @@ import { drawLines, drawSigns, drawWorks } from '../js/ui/map/net.js';
 import { drawNames, drawSectors, isOpen, sectorAt } from '../js/ui/map/world.js';
 import { cities, names, outlines } from '../js/ui/map/world-shapes.js';
 
-const nexts = sectors.filter(({ borders, land }) => land && borders.includes(FIRST)), [next] = nexts;
+const nexts = sectors.filter(({ id, land }) => land && id !== FIRST), [next] = nexts;
 /** @param {string[]} fieldsTaken */
 const having = fieldsTaken => Object.assign(createState(), { requisitions: ['utah-land'], fieldsTaken });
 const wholeFirst = having(fieldsOf.get(FIRST).filter(id => id !== HOME));
@@ -45,11 +44,6 @@ test('only what is had or can be had now is open, and what is had as a whole has
   assert.deepEqual(sectors.filter(({ id }) => isOpen(wholeFirst, id)).map(({ id }) => id).sort(), [FIRST, ...nexts.map(({ id }) => id)].sort());
   assert.ok(drawSectors(wholeFirst).includes('class="ring"'));
   assert.equal(drawNames(wholeFirst).match(/is-far/g).length, sectors.length - 1 - nexts.length);
-});
-
-test('the ways over the sea are drawn once there is a cable for them', () => {
-  assert.ok(!drawSectors(wholeFirst).includes('seaway'));
-  assert.ok(drawSectors({ ...wholeFirst, improved: { [SEA_CABLE]: 1 } }).includes('class="seaway"'));
 });
 
 test('the map of a sector lies within its picture, and shows only what stands there', () => {
