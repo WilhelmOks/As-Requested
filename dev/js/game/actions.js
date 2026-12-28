@@ -13,11 +13,11 @@ import { kindById, optionById, isPlain } from './style.js';
 import {
   batchPrice, batchesShort, benchNeeds, benchPackage, canHaveSupplies, handBatch, hasFor, isBuildable, isHandMade, isKnown, isMakeable, isPrice, level, looksMatter, machineById,
   machineCost, materialBatchPrice, nextPackages, nextPatterns, requisitionCost, materialById, onHand, openModes, packageCost,
-  allPackagesHad, patternCost, resaleValue, roomOn, runYield, shipBlocker, steppedPrice, supplyById, worksFor,
+  allPackagesHad, patternCost, rawIn, resaleValue, roomOn, runYield, shipBlocker, steppedPrice, supplyById, worksFor,
 } from './derived.js';
 import { cutTies } from './cut.js';
 import { improvementCost, openImprovements } from './improvements.js';
-import { cablesBetween, fieldCost, fieldsInReach, isIndependent, ownFields, rawIn } from './land.js';
+import { cablesBetween, fieldCost, fieldsInReach, isIndependent, ownFields } from './land.js';
 import { addLog, logOnce } from './log.js';
 import { book } from './ledger.js';
 import { produceDuck } from './produce.js';
@@ -305,7 +305,7 @@ export function dismantleMachines(state, machineId, n) {
  * @param {GameState} state @param {string} fieldId
  */
 export function mineByHand(state, fieldId) {
-  const raw = rawIn(fieldId);
+  const raw = rawIn(state, fieldId);
   if (!ownFields(state).includes(fieldId) || raw.length === 0) return false;
   for (const { id } of raw) state.supplies[id] += 1;
   return true;
@@ -323,7 +323,7 @@ export function takeField(state, fieldId, free = false) {
 }
 
 /**
- * Builds works on a field of the AI's own, where there is room for them and what they dig or live on.
+ * Builds works on a field of the AI's own, where there is room for them and what they need there.
  * @param {GameState} state @param {string} fieldId @param {string} workId @param {boolean} [free]  use no materials
  */
 export function buildWork(state, fieldId, workId, free = false) {

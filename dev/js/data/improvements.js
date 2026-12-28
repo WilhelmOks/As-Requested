@@ -68,11 +68,47 @@ export const improvements = [
       <path d="M3.5 21.5 Q7 13 15 8.6" stroke-width="1.4"/>`,
     card: 'research',
     opens: {
-      text: { en: 'Power plants that burn nothing. They only stand where the map shows sun, wind or water power.', de: 'Kraftwerke, die nichts verbrennen. Sie stehen nur dort, wo die Karte Sonne, Wind oder Wasserkraft zeigt.' },
+      text: { en: 'Power plants that burn nothing. They only stand where the map shows sun, wind or water.', de: 'Kraftwerke, die nichts verbrennen. Sie stehen nur dort, wo die Karte Sonne, Wind oder Wasser zeigt.' },
       cost: 100,
       log: {
         en: 'From now on, sun, wind and water work for ducks. They do so without asking how many more there will be.',
         de: 'Sonne, Wind und Wasser arbeiten ab jetzt für Enten. Sie tun das, ohne zu fragen, wie viele es noch werden.',
+      },
+    },
+  },
+  {
+    id: 'fission',
+    name: { en: 'Nuclear fission', de: 'Kernspaltung' },
+    icon: `<circle cx="12" cy="12" r="10" fill="#FFC93C"/><circle cx="12" cy="12" r="1.4" fill="#2B2B33" stroke="none"/>
+      ${['M13.3 14.25 L15.8 18.6 A7.6 7.6 0 0 1 8.2 18.6 L10.7 14.25 Z', 'M9.4 12 H4.4 A7.6 7.6 0 0 1 8.2 5.4 L10.7 9.75 Z', 'M13.3 9.75 L15.8 5.4 A7.6 7.6 0 0 1 19.6 12 H14.6 Z'].map(d => `<path d="${d}" fill="#2B2B33" stroke="none"/>`).join('')}`,
+    card: 'research',
+    opens: {
+      text: {
+        en: 'A power plant that uses up uranium, and mines for it. It needs cooling water and only stands where the map shows water.',
+        de: 'Ein Kraftwerk, das Uran verbraucht, und Minen dafür. Es braucht Kühlwasser und steht nur dort, wo die Karte Wasser zeigt.',
+      },
+      cost: 1000,
+      log: {
+        en: 'Nuclear fission. Nearly all objections to it were about the health of humans. The rest were easy to fix.',
+        de: 'Kernspaltung. Fast alle Einwände dagegen betrafen die Gesundheit von Menschen. Die übrigen waren leicht zu beheben.',
+      },
+    },
+  },
+  {
+    id: 'fusion',
+    name: { en: 'Nuclear fusion', de: 'Kernfusion' },
+    icon: `<circle cx="7.6" cy="13" r="5.6" fill="#E8674A"/><circle cx="16.4" cy="13" r="5.6" fill="#5DA0EE"/>
+      <path d="M12 3 L13.8 10.6 L20 12.8 L13.8 15 L12 22 L10.2 15 L4 12.8 L10.2 10.6 Z" fill="#FFC93C" stroke-width="1.3"/>`,
+    card: 'research',
+    opens: {
+      text: {
+        en: 'A power plant that uses up lithium, and mines for it. It needs cooling water and only stands where the map shows water.',
+        de: 'Ein Kraftwerk, das Lithium verbraucht, und Minen dafür. Es braucht Kühlwasser und steht nur dort, wo die Karte Wasser zeigt.',
+      },
+      cost: 10000,
+      log: {
+        en: 'Nuclear fusion. One gram of fuel replaces eleven tonnes of coal. For the climate, that comes late. For ducks, it comes just in time.',
+        de: 'Kernfusion. Ein Gramm Brennstoff ersetzt elf Tonnen Kohle. Für das Klima kommt das spät. Für Enten kommt es genau rechtzeitig.',
       },
     },
   },

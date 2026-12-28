@@ -407,14 +407,16 @@ test('every recipe names materials and supplies that exist, in whole numbers', (
   }
 });
 
-test('every material is used by something, and every raw supply goes into a duck, a paint or a material', () => {
+test('every material is used by something, and every raw supply goes into a duck, a paint or a material, or is burnt for power', () => {
   // Ducks and their packages, whatever the AI builds, what is made of other materials, and improvements.
   const taken = [
     ...items.map(option => option.uses), ...machines.map(machine => machine.madeOf ?? {}), ...works.map(work => work.cost), cable.cost,
     ...materials.map(material => material.made.parts ?? {}), { [ELECTRONICS]: 1 },
   ];
   for (const material of materials) assert.ok(taken.some(uses => Object.hasOwn(uses, material.id)), `${material.id} is used by nothing`);
-  const recipes = [...[...materials, ...supplies].map(thing => thing.made?.uses ?? {}), ...worn.map(option => option.paint ?? {})];
+  const recipes = [
+    ...[...materials, ...supplies].map(thing => thing.made?.uses ?? {}), ...worn.map(option => option.paint ?? {}), ...works.map(({ burns }) => (burns ? { [burns]: 1 } : {})),
+  ];
   for (const supply of supplies.filter(s => s.id !== VINYL)) {
     assert.ok(recipes.some(uses => Object.hasOwn(uses, supply.id)), `${supply.id} goes into nothing`);
   }
@@ -434,8 +436,8 @@ test('whatever belongs to a family of materials is listed in the order of the ma
     assert.deepEqual(order, [...order].sort((a, b) => a - b), what);
   }
   assert.deepEqual(materials.slice(0, materialsSold.length), materialsSold, 'what no machine makes stands among what one does');
-  const taken = [supplyById(VINYL), ...materials].flatMap(({ made }) => Object.keys(made.uses));
-  assert.deepEqual(supplies.map(supply => supply.id), [VINYL, ...new Set(taken)], 'the raw supplies do not follow the materials they go into');
+  const taken = [...[supplyById(VINYL), ...materials].flatMap(({ made }) => Object.keys(made.uses)), ...works.flatMap(({ burns }) => burns ?? [])];
+  assert.deepEqual(supplies.map(supply => supply.id), [VINYL, ...new Set(taken)], 'the raw supplies do not follow the materials they go into, and the plants that burn them');
 });
 
 test('in research and among the upgrades, what never ends stands below all that does', () => {

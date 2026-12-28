@@ -7,7 +7,7 @@ import { HOME, lineEnds } from '../data/fields.js';
 import { machines } from '../data/machines.js';
 import { COAL, VINYL } from '../data/supplies.js';
 import { tuning } from '../data/tuning.js';
-import { generator, heat, workById } from '../data/works.js';
+import { generator, heat, workById, works } from '../data/works.js';
 import { isRunning, leftToBurn, level, madeOnLand, materialById, onHand, rateOfOne, recipeOf, runYield, stat, supplyById } from './derived.js';
 import { balance } from './grid.js';
 import { isIndependent } from './land.js';
@@ -208,6 +208,11 @@ function pacesOf(state, layout) {
   };
 }
 
+/** How much heat there is in the fuels, the most first. */
+const heats = [...new Set(works.flatMap(({ burns }) => (burns ? [heat[burns]] : [])))].sort((a, b) => b - a);
+/** When a plant gives power, by what it burns: first what burns nothing, then what gets the most out of a piece. @param {string} [burns] */
+const turnOf = burns => (burns ? 1 + heats.indexOf(heat[burns]) : 0);
+
 /** What was worked out lately for the same layout, by the paces it was for. @type {Map<string, Circuit>} */
 const known = new Map();
 let knownFor = '';
@@ -238,9 +243,8 @@ function workOut({ mines, plants, shifts, lines }, paces) {
   shifts.forEach(({ takes }, i) => need(HOME, takes * paces.shifts[i].share * paces.shifts[i].supplied));
 
   const users = [...needs].filter(([, power]) => power > 0).map(([field, power]) => ({ field, needs: power }));
-  // What burns nothing gives first, and the fires only what is still short then.
   const sources = [{ field: HOME, gives: generator.gives, burns: generator.burns }, ...plants].map(({ field, gives, burns }) => (
-    burns ? { field, gives: gives * paces.fires[burns], most: gives, burns, isSpare: true } : { field, gives, most: gives }));
+    { field, gives: burns ? gives * paces.fires[burns] : gives, most: gives, burns, turn: turnOf(burns) }));
   const { served, made, loads, tight, short } = balance({ lines, sources, users });
   const [fromGenerator, ...fromPlants] = made;
   /** The power made by burning each fuel. @type {Amounts} */

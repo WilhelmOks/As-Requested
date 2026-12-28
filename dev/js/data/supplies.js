@@ -90,4 +90,13 @@ export const supplies = [
     icon: `<path d="M3.5 16.5 L5.5 10 L11 6.5 L17.5 7.5 L20.5 13 L18 18.5 L9 19.5 Z" fill="#3A3D46"/>
       <path d="M8 11.5 L11.5 9 L15 10.5 M13 15.5 L16.5 14" stroke="#9CA2B0" stroke-width="1.2"/>`,
   },
+  {
+    id: 'uranium', name: { en: 'Uranium', de: 'Uran' }, start: 0,
+    icon: `<path d="M3.5 16 L6 8.5 L12.5 5 L19 9 L20.5 16 L14 20 L7 19.5 Z" fill="#8FC93A"/>
+      <path d="M6 8.5 L12 12 L19 9 M12 12 L12.5 19.8" stroke-width="1"/><circle cx="8.6" cy="14.3" r="1.4" fill="#E3F7A8" stroke="none"/>`,
+  },
+  {
+    id: 'lithium', name: { en: 'Lithium', de: 'Lithium' }, start: 0,
+    icon: `<path d="M8 20 L5.5 13 L8.5 5.5 L11.5 12 L11 20 Z" fill="#C9B6F2"/><path d="M11 20 L11.5 12 L15 3.5 L18.5 11.5 L16 20 Z" fill="#E4D9FB"/><path d="M15 3.5 L14.5 20" stroke-width="1"/>`,
+  },
 ];

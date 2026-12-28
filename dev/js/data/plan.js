@@ -3,7 +3,7 @@
 // is shows, and none once the player knows the way: first the opening, then how it becomes independent.
 
 import { batchPrice, level, machineById, machineCost, openRequisitions, requisitionCost, shopOpen, supplyById } from '../game/derived.js';
-import { timesImproved } from '../game/improvements.js';
+import { isFoundOut } from '../game/improvements.js';
 import { fieldsApart, isIndependent, ownFields, worksOn } from '../game/land.js';
 import { reached } from '../game/unlocks.js';
 import { fieldById, HOME } from './fields.js';
@@ -190,7 +190,7 @@ export const independence = [
   {
     // Whichever of them it is.
     id: 'energy',
-    when: s => isIndependent(s) && !improvements.some(improvement => improvement.opens && timesImproved(s, improvement) > 0),
+    when: s => isIndependent(s) && !improvements.some(({ id, opens }) => opens && isFoundOut(s, id)),
     text: {
       en: () => `find out about another kind of power plant ${under(text.researchTitle)}.`,
       de: () => `ein weiteres Kraftwerk erforschen ${under(text.researchTitle)}.`,
@@ -213,12 +213,20 @@ export const independence = [
     },
   },
   {
-    // To the last there is to come to in this version of the game.
-    id: 'all-oil',
-    when: s => isIndependent(s) && !s.firedMessages.includes('all-oil'),
+    id: 'fusion',
+    when: s => isIndependent(s) && !isFoundOut(s, 'fusion'),
     text: {
-      en: () => `more ducks. For that, take over the other oil fields ${under(text.mapTitle)}.`,
-      de: () => `mehr Enten. Dafür die übrigen Ölfelder übernehmen ${under(text.mapTitle)}.`,
+      en: () => `find out about nuclear fusion ${under(text.researchTitle)}. Nothing gives more power.`,
+      de: () => `Kernfusion erforschen ${under(text.researchTitle)}. Nichts gibt mehr Strom.`,
+    },
+  },
+  {
+    // To the last there is to come to in this version of the game.
+    id: 'fusion-plant',
+    when: s => isIndependent(s) && !s.firedMessages.includes('first-fusion-plant'),
+    text: {
+      en: () => `mine lithium, and build a fusion plant by the water ${under(text.mapTitle)}.`,
+      de: () => `Lithium abbauen und am Wasser ein Fusionskraftwerk bauen ${under(text.mapTitle)}.`,
     },
   },
 ];

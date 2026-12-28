@@ -4,14 +4,15 @@ import { tuning } from '../data/tuning.js';
 import { machines, machinesSold, RUNNING } from '../data/machines.js';
 import { fullyBought, requisitions, stagesBought } from '../data/requisitions.js';
 import { fieldById } from '../data/fields.js';
-import { improvementById, improvements } from '../data/improvements.js';
+import { improvements } from '../data/improvements.js';
 import { supplies, VINYL } from '../data/supplies.js';
 import { materials } from '../data/materials.js';
 import { packageResearch, patternResearch } from '../data/research.js';
 import { patterns, patternsOf, styleKinds } from '../data/styles.js';
 import { packageSets } from '../data/packages.js';
 import { works } from '../data/works.js';
-import { improvedBy, timesImproved } from './improvements.js';
+import { mineable } from '../data/yields.js';
+import { improvedBy, isFoundOut, timesImproved } from './improvements.js';
 import { isIndependent, worksOn } from './land.js';
 import { packageById, packages, shelfPlace } from './packages.js';
 import { countOnShelf } from './shelf.js';
@@ -277,7 +278,8 @@ export function recipeOf(state, material) {
 /**
  * The supplies to list: those something takes, which is vinyl for every duck, what the paint of a
  * found colour is mixed from, and what a material that can be made is made from, or once the AI is
- * independent vinyl itself; and below them what is left of others, for which it has no other use then.
+ * independent vinyl itself, and what the plants it knows of burn; and below them what is left of
+ * others, for which it has no other use then.
  * @param {GameState} state
  */
 export function suppliesInUse(state) {
@@ -285,7 +287,8 @@ export function suppliesInUse(state) {
     ...(isIndependent(state) ? supplies.map(supply => supply.made?.uses ?? {}) : foundOptions(state).map(option => option.paint ?? {})),
     ...materialsListed(state).filter(material => isMakeable(state, material)).map(material => recipeOf(state, material).uses),
   ];
-  const used = new Set([VINYL, ...recipes.flatMap(uses => Object.keys(uses))]);
+  const burnt = isIndependent(state) ? works.flatMap(({ burns, research }) => (burns && isFoundOut(state, research) ? [burns] : [])) : [];
+  const used = new Set([VINYL, ...recipes.flatMap(uses => Object.keys(uses)), ...burnt]);
   return withLeftovers(state, supplies, supply => used.has(supply.id), supply => state.supplies[supply.id]);
 }
 
@@ -948,13 +951,19 @@ export function requisitionEffects(state, req) {
 
 /**
  * The works that could stand on a field, whether or not there is room: a mine only where there is what
- * it digs, a plant only where there is what it lives on, and only what the AI has found out about.
+ * it digs, a plant only beside what it needs there, and only what the AI has found out about.
  * @param {GameState} state @param {string} fieldId
  */
 export function worksFor(state, fieldId) {
   const { yields } = fieldById(fieldId);
-  return works.filter(({ digs, livesOn, research }) => [digs, livesOn].every(takes => takes === undefined || yields.includes(takes))
-    && (research === undefined || timesImproved(state, improvementById(research)) > 0));
+  return works.filter(({ digs, standsBy, research }) => [digs, standsBy].every(takes => takes === undefined || yields.includes(takes))
+    && isFoundOut(state, research));
+}
+
+/** What can be dug up on a field, as far as the AI has any use for it. @param {GameState} state @param {string} fieldId */
+export function rawIn(state, fieldId) {
+  const { yields } = fieldById(fieldId);
+  return mineable.filter(raw => yields.includes(raw.id) && isFoundOut(state, raw.digging.research));
 }
 
 /** How many more works there is room for on a field. @param {GameState} state @param {string} fieldId */

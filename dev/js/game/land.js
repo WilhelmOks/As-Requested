@@ -5,7 +5,6 @@ import { fieldById, fields, HOME, lineEnds, lineId } from '../data/fields.js';
 import { CONCRETE, STEEL } from '../data/materials.js';
 import { LAND } from '../data/requisitions.js';
 import { fieldPrice, workById } from '../data/works.js';
-import { mineable } from '../data/yields.js';
 import { connected } from './grid.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
@@ -53,12 +52,6 @@ export function fieldCost(id) {
 /** The works on a field, in the order they were built. @param {GameState} state @param {string} id */
 export function worksOn(state, id) {
   return (state.works[id] ?? []).map(workById);
-}
-
-/** What can be dug up on a field. @param {string} id */
-export function rawIn(id) {
-  const { yields } = fieldById(id);
-  return mineable.filter(raw => yields.includes(raw.id));
 }
 
 /** The fields with works on them that no line joins to the factory. @param {GameState} state */

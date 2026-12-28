@@ -191,8 +191,7 @@ const opened = id => state => {
 
 /** What each improvement is there for, as what a game gets out of it. */
 const gains = {
-  'oil-power': opened('oil-power'),
-  renewables: opened('renewables'),
+  ...Object.fromEntries(improvements.filter(({ opens }) => opens).map(({ id }) => [id, opened(id)])),
   'denser-building': state => {
     let built = 0;
     while (buildWork(state, HOME, mineOf('coal'))) built += 1;

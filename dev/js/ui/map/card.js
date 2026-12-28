@@ -9,8 +9,8 @@ import { yieldById } from '../../data/yields.js';
 import { pressedFree } from '../../dev.js';
 import { count, list } from '../../format.js';
 import { layCable, takeCable } from '../../game/actions.js';
-import { materialById, onHand, roomOn, stat, supplyById, worksFor } from '../../game/derived.js';
-import { fieldCost, fieldsInReach, ownFields, rawIn, worksOn } from '../../game/land.js';
+import { materialById, onHand, rawIn, roomOn, stat, supplyById, worksFor } from '../../game/derived.js';
+import { fieldCost, fieldsInReach, ownFields, worksOn } from '../../game/land.js';
 import { tr } from '../../lang.js';
 import { setAttr, setDisabled, setText } from '../dom.js';
 import { iconSvg } from '../icon.js';
@@ -353,7 +353,7 @@ function fieldMarkup(state, id) {
   }
   const there = worksOn(state, id), room = roomOn(state, id);
   return about
-    + (rawIn(id).length > 0 ? `<button type="button" class="buy land-dig" data-action="mine" data-id="${id}"><span>${tr(text.mine)}</span><small>${tr(text.mineYields, { names: list(rawIn(id).map(raw => tr(raw.name))) })}</small></button>` : '')
+    + (rawIn(state, id).length > 0 ? `<button type="button" class="buy land-dig" data-action="mine" data-id="${id}"><span>${tr(text.mine)}</span><small>${tr(text.mineYields, { names: list(rawIn(state, id).map(raw => tr(raw.name))) })}</small></button>` : '')
     // It was there before the land was, takes up no room and cannot be torn down.
     + (id === HOME ? `<div class="land-work">${iconSvg(generator.icon)}
         <span class="land-work-main"><strong>${tr(generator.name)}</strong><span class="land-work-now" data-generator></span></span>

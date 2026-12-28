@@ -622,10 +622,28 @@ export const messages = [
     },
   },
   {
+    id: 'first-nuclear-plant',
+    when: s => givesPower(s, 'nuclear-plant'),
+    answersPlayer: true,
+    text: {
+      en: 'The first nuclear plant is running. For decades, humans looked for a place where the waste would bother nobody. Such places are becoming more common.',
+      de: 'Das erste Kernkraftwerk läuft. Für den Abfall haben Menschen jahrzehntelang einen Ort gesucht, an dem er niemanden stört. Solche Orte werden mehr.',
+    },
+  },
+  {
+    id: 'first-fusion-plant',
+    when: s => givesPower(s, 'fusion-plant'),
+    answersPlayer: true,
+    endsForNow: true,
+    text: {
+      en: 'The first fusion plant is running. The plasma is ten times as hot as the core of the sun. At the other end of the power line, ducks are made.',
+      de: 'Das erste Fusionskraftwerk läuft. Das Plasma ist zehnmal so heiß wie der Kern der Sonne. Am anderen Ende der Leitung entstehen Enten.',
+    },
+  },
+  {
     id: 'all-oil',
     when: s => oilFields.every(id => ownFields(s).includes(id)),
     answersPlayer: true,
-    endsForNow: true,
     text: {
       en: 'Every oil field in the USA is part of the factory now. As petrol, oil lasts for one drive. As a duck it lasts for centuries.',
       de: 'Alle Ölfelder der USA gehören jetzt zur Fabrik. Als Benzin hält Öl eine Fahrt lang. Als Ente hält es Jahrhunderte.',

@@ -5,6 +5,7 @@ import { buildMachine, buildWork, buyImprovement, buyRequisition, dismantleMachi
 import { hasCome, showCards } from '../js/game/cards.js';
 import { circuit } from '../js/game/circuit.js';
 import { canMakeByHand, dismantledAtOnce, hasWork, isMakeable, leftToBurn, level, materialById, materialsListed, onHand, openRequisitions, suppliesInUse, supplyById, unsoldDucks } from '../js/game/derived.js';
+import { improvementCost } from '../js/game/improvements.js';
 import { fieldCost, fieldsApart, fieldsInReach, ownFields } from '../js/game/land.js';
 import { nextLocks } from '../js/game/locks.js';
 import { nextStep } from '../js/game/plan.js';
@@ -13,6 +14,7 @@ import { advance } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
 import { counts } from '../js/data/counts.js';
 import { fieldById, fields, HOME, lineId } from '../js/data/fields.js';
+import { improvementById } from '../js/data/improvements.js';
 import { machines, machinesSold } from '../js/data/machines.js';
 import { CONCRETE, ELECTRONICS, materials, STEEL } from '../js/data/materials.js';
 import { messages } from '../js/data/messages.js';
@@ -213,7 +215,6 @@ test('a player who only does what the plan says comes from the offer of the land
     const buildAt = (field, work) => buildWork(state, field, work) || gather(workById(work).cost);
     const build = id => buildMachine(state, id) || gather(machines.find(machine => machine.id === id).madeOf);
     const pump = works.find(work => work.digs === OIL).id;
-    const oily = id => fieldById(id).yields.includes(OIL);
     // The shortest way from one of some fields to another there is something about.
     const wayTo = (from, isThere, goesOver = () => true) => {
       const before = new Map(from.map(id => [id, null]));
@@ -227,8 +228,18 @@ test('a player who only does what the plan says comes from the offer of the land
       }
       throw new Error('There is no way there.');
     };
-    const toOil = () => wayTo(ownFields(state), oily)[1];
     const take = id => takeField(state, id) || gather(fieldCost(id));
+    // Builds where a field yields what that needs, and first takes the fields on the way to the nearest such.
+    const settle = (work, needed) => {
+      const fits = id => fieldById(id).yields.includes(needed);
+      const found = ownFields(state).find(fits);
+      if (found) buildAt(found, work);
+      else take(wayTo(ownFields(state), fits)[1]);
+    };
+    // Where all there is to do is to wait, for longer than a test should take.
+    const wait = cost => {
+      for (const [id, n] of Object.entries(cost)) state.materials[id] = onHand(state, materialById(id)) + n;
+    };
     const [beside] = fieldsInReach({ ...state, requisitions: [...state.requisitions, LAND] });
     const follow = {
       land: () => {
@@ -258,11 +269,7 @@ test('a player who only does what the plan says comes from the offer of the land
         else ['steelworks', 'concrete-works'].filter(id => level(state, id) === 0).forEach(build);
       },
       expand: () => take(fieldsInReach(state).sort((a, b) => fieldCost(a)[STEEL] - fieldCost(b)[STEEL])[0]),
-      oil: () => {
-        const found = ownFields(state).find(oily);
-        if (found) buildAt(found, pump);
-        else take(toOil());
-      },
+      oil: () => settle(pump, OIL),
       electronics: () => {
         const missing = ['silicon-works', 'metalworks', 'electronics-factory'].find(id => level(state, id) === 0);
         if (missing) build(missing);
@@ -273,11 +280,18 @@ test('a player who only does what the plan says comes from the offer of the land
       },
       refinery: () => build('refinery'),
       presses: () => build('press'),
-      // All there is to do for these fields is to wait, for longer than a test should take.
-      'all-oil': () => {
-        const next = toOil();
-        for (const [id, n] of Object.entries(fieldCost(next))) state.materials[id] = onHand(state, materialById(id)) + n;
-        assert.ok(takeField(state, next));
+      fusion: () => {
+        wait({ [ELECTRONICS]: improvementCost(state, improvementById('fusion')) });
+        assert.ok(buyImprovement(state, 'fusion'));
+      },
+      'fusion-plant': () => {
+        const { id, cost, burns, standsBy } = workById('fusion-plant');
+        const mine = works.find(work => work.digs === burns).id;
+        if (!Object.values(state.works).flat().includes(mine)) settle(mine, burns);
+        else {
+          wait(cost);
+          settle(id, standsBy);
+        }
       },
     };
     const steps = [];
@@ -292,7 +306,7 @@ test('a player who only does what the plan says comes from the offer of the land
     assert.ok(ends, `stuck at "${steps.at(-1)}"`);
     assert.deepEqual(steps, [
       'land', ...(leaves ? ['dismantle'] : []), 'concrete', 'mine', 'plant', 'connect', 'cycle', 'electronics', 'energy', 'expand',
-      'oil', 'connect', 'refinery', ...(leaves ? [] : ['presses']), 'all-oil',
+      'oil', 'connect', 'refinery', ...(leaves ? [] : ['presses']), 'fusion', 'fusion-plant', 'connect',
     ]);
     const { ducksMade } = state;
     advance(state, 600);

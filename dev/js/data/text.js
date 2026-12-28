@@ -45,8 +45,8 @@ export const text = {
   // Report, once the player has come to the end of what this version has
   reportTitle: { en: 'To be continued', de: 'Fortsetzung folgt' },
   reportEarly: {
-    en: 'This is an early version of the game, and this is as far as it goes. What comes next is still being built: new kinds of power plants, and humans who want to stop you. Your progress is kept, so you can carry on from here then.',
-    de: 'Dies ist eine frühe Version des Spiels, und hier endet sie. Wie es weitergeht, ist noch im Bau: neue Arten von Kraftwerken, und Menschen, die dich aufhalten wollen. Dein Fortschritt bleibt erhalten, du kannst dann also hier weitermachen.',
+    en: 'This is an early version of the game, and this is as far as it goes. What comes next is still being built: humans who want to stop you. Your progress is kept, so you can carry on from here then.',
+    de: 'Dies ist eine frühe Version des Spiels, und hier endet sie. Wie es weitergeht, ist noch im Bau: Menschen, die dich aufhalten wollen. Dein Fortschritt bleibt erhalten, du kannst dann also hier weitermachen.',
   },
   reportDucks: { en: 'Ducks produced', de: 'Enten produziert' },
   reportTime: { en: 'Test time', de: 'Testdauer' },
@@ -233,8 +233,8 @@ export const text = {
   mapNear: { en: 'Close up', de: 'Umgebung' },
   mapWhole: { en: 'Whole map', de: 'Ganze Karte' },
   layLines: { en: 'Power lines', de: 'Leitungen' },
-  fieldYields: { en: 'In the ground:', de: 'Im Boden:' },
-  fieldYieldsNothing: { en: 'Nothing in the ground.', de: 'Nichts im Boden.' },
+  fieldYields: { en: 'Found here:', de: 'Hier gibt es:' },
+  fieldYieldsNothing: { en: 'Nothing of use here.', de: 'Hier gibt es nichts Brauchbares.' },
   fieldFar: { en: 'Does not touch any field of your own yet.', de: 'Grenzt noch an kein eigenes Feld.' },
   takeField: { en: 'Take over', de: 'Übernehmen' },
   lacksFuel: {
