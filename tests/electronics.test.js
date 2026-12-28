@@ -182,8 +182,17 @@ test('research and the upgrades go with the money and come back with the first e
   for (const card of both) assert.ok(hasCome(state, card), card);
 });
 
+/** On how many fields any of the works that name an improvement can be built. */
+const opened = id => state => {
+  state.fieldsTaken = [...fields.keys()].filter(field => field !== HOME);
+  state.works = {};
+  return [...fields.keys()].filter(field => works.some(work => work.research === id && buildWork(state, field, work.id, true))).length;
+};
+
 /** What each improvement is there for, as what a game gets out of it. */
 const gains = {
+  'oil-power': opened('oil-power'),
+  renewables: opened('renewables'),
   'denser-building': state => {
     let built = 0;
     while (buildWork(state, HOME, mineOf('coal'))) built += 1;
@@ -218,7 +227,7 @@ const gains = {
 test('every improvement takes its price in electronics, gets more out of the land each time, and says so in the log', () => {
   assert.deepEqual(Object.keys(gains).sort(), improvements.map(({ id }) => id).sort());
   for (const improvement of improvements) {
-    const { id, stages, endless } = improvement;
+    const { id, opens, stages, endless } = improvement;
     const improved = times => {
       const state = landed();
       state.madeAt[ELECTRONICS] = 0;
@@ -230,11 +239,11 @@ test('every improvement takes its price in electronics, gets more out of the lan
         assert.ok(buyImprovement(state, id), `${id} number ${i + 1}`);
         assert.equal(have(state, ELECTRONICS), 0);
         const { id: line, params } = state.log[0];
-        assert.equal(messages.find(message => message.id === line).text.en(params), (stages?.[i] ?? endless).log.en);
+        assert.equal(messages.find(message => message.id === line).text.en(params), (stages?.[i] ?? opens ?? endless).log.en);
       }
       return state;
     };
-    const times = stages?.length ?? 3;
+    const times = opens ? 1 : stages?.length ?? 3;
     let [before, cost] = [gains[id](improved(0)), 0];
     for (let n = 1; n <= times; n++) {
       const state = improved(n), gain = gains[id](state);
@@ -246,7 +255,7 @@ test('every improvement takes its price in electronics, gets more out of the lan
       assert.ok(Number.isInteger(next) && next > cost, `${id} number ${n + 1} costs ${next}`);
       cost = next;
     }
-    if (stages) {
+    if (!endless) {
       const state = improved(times);
       assert.equal(improvementCost(state, improvement), null);
       state.materials[ELECTRONICS] = 1e9;

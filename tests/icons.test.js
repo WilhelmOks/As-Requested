@@ -5,9 +5,10 @@ import { machines } from '../js/data/machines.js';
 import { materials } from '../js/data/materials.js';
 import { requisitions } from '../js/data/requisitions.js';
 import { supplies } from '../js/data/supplies.js';
+import { works } from '../js/data/works.js';
 
-test('every supply, material, machine and requisition has an icon of whole shapes', () => {
-  for (const def of [...supplies, ...materials, ...machines, ...requisitions, ...improvements]) {
+test('all there is to have, buy and build has an icon of whole shapes', () => {
+  for (const def of [...supplies, ...materials, ...machines, ...requisitions, ...improvements, ...works]) {
     assert.ok(def.icon, `${def.id} has no icon`);
     // Every shape of a drawing closes itself, so a quote or a bracket gone astray shows as a count
     // that no longer matches.

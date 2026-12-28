@@ -13,15 +13,16 @@ export function timesImproved(state, { id }) {
   return state.improved[id] ?? 0;
 }
 
-/** What an improvement multiplies its stat by once it has been bought so often. @param {Improvement} improvement @param {number} times */
+/** What an improvement with a stat multiplies that by once it has been bought so often. @param {Improvement} improvement @param {number} times */
 export function improvedBy({ stages, endless }, times) {
   if (times === 0) return 1;
   return stages ? stages[times - 1].mul : /** @type {import('../data/improvements.js').Endless} */ (endless).mul ** times;
 }
 
-/** What an improvement costs next, in electronics; null once it has reached its last stage. @param {GameState} state @param {Improvement} improvement */
+/** What an improvement costs next, in electronics; null once there is no more of it to buy. @param {GameState} state @param {Improvement} improvement */
 export function improvementCost(state, improvement) {
   const times = timesImproved(state, improvement);
+  if (improvement.opens) return times === 0 ? improvement.opens.cost : null;
   if (improvement.stages) return improvement.stages[times]?.cost ?? null;
   const { cost, growth } = /** @type {import('../data/improvements.js').Endless} */ (improvement.endless);
   return cost * growth ** times;

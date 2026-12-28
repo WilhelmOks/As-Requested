@@ -6,7 +6,7 @@ const NOTHING = 1e-9;
 
 /**
  * @typedef {{ a: string, b: string, carries: number }} Line  between two neighbouring fields
- * @typedef {{ field: string, gives: number }} Source  the most power it makes
+ * @typedef {{ field: string, gives: number, isSpare?: boolean }} Source  the most power it makes; a spare one makes only what the others cannot
  * @typedef {{ field: string, needs: number }} User  the power it needs, which has to be more than none
  * @typedef {{ lines: Line[], sources: Source[], users: User[] }} Net  any number of sources and users on a field
  */
@@ -137,7 +137,9 @@ function send({ lines, sources, users }, asked) {
   const fields = [...new Set([...[...sources, ...users].map(({ field }) => field), ...lines.flatMap(({ a, b }) => [a, b])])];
   const pipes = new Pipes(fields);
   const at = (/** @type {string} */ field) => /** @type {number} */ (pipes.place.get(field));
-  const outs = sources.map(({ field, gives }) => pipes.add(pipes.source, at(field), gives));
+  // More than any detour takes, so that even the longest way from another comes before a spare one.
+  const spare = 2 * lines.length + 1;
+  const outs = sources.map(({ field, gives, isSpare }) => pipes.add(pipes.source, at(field), gives, isSpare ? spare : 0));
   // Every line costs its way, so the power takes the shortest and never goes round in circles.
   const ways = lines.map(({ a, b, carries }) => [pipes.add(at(a), at(b), carries, 1), pipes.add(at(b), at(a), carries, 1)]);
   let wanted = 0;

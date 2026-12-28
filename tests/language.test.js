@@ -41,7 +41,7 @@ const everyText = Object.entries(catalogs).flatMap(([name, catalog]) => localize
 /**
  * Parameters for any text: every value asked for is a number, which every builder can format,
  * except an `option`, which names a style option by its id, a `pack`, which names a package research
- * finds, a `machine`, which names one with stages, an `improvement`, a `field` of the map, and a `name`, which is text.
+ * finds, a `machine`, which names one with stages, an `improvement`, a `field` of the map, and a `name` or a `fuel`, which is text.
  */
 const named = {
   option: styleKinds[0].options[0].id,
@@ -50,6 +50,7 @@ const named = {
   improvement: improvements[0].id,
   field: [...fields.keys()][0],
   name: 'Name',
+  fuel: 'Fuel',
 };
 const anyParams = new Proxy({}, { get: (_, key) => (Object.hasOwn(named, key) ? named[key] : 1) });
 

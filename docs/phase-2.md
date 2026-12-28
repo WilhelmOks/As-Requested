@@ -223,7 +223,7 @@ Die Zeilen für Auslöser, Schnitt und Kreislauf stehen im [Plan für Schritt 3]
    angelegt, Kartendaten braucht es erst für die ganze Welt.
 3. **Auslöser, Schnitt und Kreislauf.** Gebaut nach dem [Plan](phase-2-schritt-3.md), spielbar auf der
    Testversion.
-4. **Elektronik und Energien.** Von den drei Teilen im [Plan](phase-2-schritt-4.md) ist der erste gebaut,
+4. **Elektronik und Energien.** Von den drei Teilen im [Plan](phase-2-schritt-4.md) sind zwei gebaut,
    spielbar auf der Testversion.
 5. **Eindämmung und Städte.** Hier geht es um Spielgefühl, deshalb halte ich zwischendurch an.
 6. **Texte und Ausbalancieren.**

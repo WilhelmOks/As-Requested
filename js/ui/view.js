@@ -10,6 +10,7 @@ import { packageSets } from '../data/packages.js';
 import { LAND, stagesBought } from '../data/requisitions.js';
 import { text } from '../data/text.js';
 import { tuning } from '../data/tuning.js';
+import { works } from '../data/works.js';
 import { build, release } from '../data/version.js';
 import { machines, OFF } from '../data/machines.js';
 import { ELECTRONICS } from '../data/materials.js';
@@ -704,11 +705,12 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   function doneIn(card) {
     const own = isIndependent(state);
     const improved = madeImprovements(state).filter(improvement => improvement.card === card).map(improvement => {
-      const { name, icon, stat, stages, endless } = improvement, times = timesImproved(state, improvement);
-      const total = effectLine({ stat, mul: improvedBy(improvement, times) });
+      const { name, icon, opens, stat, stages, endless } = improvement, times = timesImproved(state, improvement);
+      if (opens) return { name: `${iconSvg(icon)}${tr(name)}`, text: tr(opens.text), effect: openedLine(improvement.id) };
+      const total = effectLine({ stat: /** @type {string} */ (stat), mul: improvedBy(improvement, times) });
       if (stages) return { name: `${iconSvg(icon)}${tr(name)}`, text: '', list: stages.slice(0, times).map(stage => tr(stage.name)), effect: total };
       const { text: about, mul } = /** @type {import('../data/improvements.js').Endless} */ (endless);
-      return { name: `${iconSvg(icon)}${tr(name)} ${count(times)}`, text: tr(about), effect: tr(text.appliedSoFar, { effect: effectLine({ stat, mul }), n: times, total }) };
+      return { name: `${iconSvg(icon)}${tr(name)} ${count(times)}`, text: tr(about), effect: tr(text.appliedSoFar, { effect: effectLine({ stat: /** @type {string} */ (stat), mul }), n: times, total }) };
     });
     const acting = own ? machines.filter(m => stillImproves(state, m)) : visibleMachines(state);
     const owned = acting.filter(m => m.card === card && level(state, m.id) > 0).map(m => {
@@ -1575,17 +1577,17 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     }
   }
 
-  /** An improvement as a box: the stage it reaches next, or for one without end what each does. @param {import('../data/improvements.js').Improvement} improvement */
+  /** An improvement as a box: the works it opens the way to, the stage it reaches next, or for one without end what each does. @param {import('../data/improvements.js').Improvement} improvement */
   function improvementMarkup(improvement) {
-    const { id, name, icon, stat, stages, endless } = improvement, times = timesImproved(state, improvement);
-    const next = /** @type {{ mul: number }} */ (stages?.[times] ?? endless);
-    const effect = effectLine({ stat, mul: next.mul });
+    const { id, name, icon, opens, stat, stages, endless } = improvement, times = timesImproved(state, improvement);
+    const effect = opens ? openedLine(id)
+      : effectLine({ stat: /** @type {string} */ (stat), mul: /** @type {{ mul: number }} */ (stages?.[times] ?? endless).mul });
     return `
       <li class="req">
         <div class="req-main">
           <div class="req-name">${iconSvg(icon)}${tr(name)}${endless && times > 0 ? ` <span class="row-level">${count(times)}</span>` : ''}</div>
-          <div class="req-text">${tr(stages ? stages[times].name : /** @type {import('../data/improvements.js').Endless} */ (endless).text)}</div>
-          <div class="req-effect">${stages ? effect : tr(text.perLevel, { effect })}</div>
+          <div class="req-text">${tr(stages ? stages[times].name : /** @type {{ text: import('../lang.js').Localized }} */ (opens ?? endless).text)}</div>
+          <div class="req-effect">${endless ? tr(text.perLevel, { effect }) : effect}</div>
         </div>
         <button type="button" class="buy" data-action="buy-improvement" data-id="${id}">${tr(text.amount, { n: improvementCost(state, improvement), name: tr(materialById(ELECTRONICS).name) })}</button>
       </li>`;
@@ -1812,6 +1814,11 @@ function textEntry(key) {
 function effectLine(effect) {
   const n = effectCount(effect);
   return `${n === null ? change(effect.mul) : count(n)} ${tr(statLabel(effect.stat))}`;
+}
+
+/** The works a piece of research opens the way to, and the power each gives. @param {string} improvementId */
+function openedLine(improvementId) {
+  return works.filter(work => work.research === improvementId).map(({ name, gives = 0 }) => tr(text.givesPower, { name: tr(name), gives })).join(' · ');
 }
 
 /**

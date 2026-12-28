@@ -2,13 +2,13 @@
 // the cables of the lines between two fields. What stands in its factory is among the machines (see
 // machines.js). All of it is built from materials, and gives every one of them back when it is torn down.
 
-import { CONCRETE, STEEL } from './materials.js';
-import { COAL } from './supplies.js';
+import { CONCRETE, ELECTRONICS, STEEL } from './materials.js';
+import { COAL, OIL } from './supplies.js';
 import { mineable } from './yields.js';
 
 /**
- * Works on a field: one that digs brings up a raw supply, and one that gives power burns what is solid
- * for it (see `heat`).
+ * Works on a field: one that digs brings up a raw supply, and one that gives power either burns
+ * something for it (see `heat`) or lives on what the field yields.
  * @typedef {object} Work
  * @property {string} id
  * @property {import('../lang.js').Localized} name
@@ -18,6 +18,9 @@ import { mineable } from './yields.js';
  * @property {number} [rate]  how much of it per second
  * @property {number} [takes]  the power it needs for that
  * @property {number} [gives]  the most power it makes
+ * @property {string} [burns]  the raw supply it burns for that, by id
+ * @property {string} [livesOn]  what a field has to yield for it to stand there, by id (see yields.js)
+ * @property {string} [research]  the improvement that has to be found out before it can be built, by id
  */
 
 /**
@@ -42,7 +45,35 @@ export const works = [
     name: { en: 'Combustion plant', de: 'Verbrennungskraftwerk' },
     icon: `<path d="M3 21 L5 8 H10 L12 21 Z" fill="#EDE8DE"/><path d="M12 21 V13 H21.5 V21 Z" fill="#8FA6BC"/><path d="M4.6 5.5 Q6 3 8.5 4 Q10.5 2 12.5 4"/>
       <path d="M17.6 6.5 L14.6 11.2 H17 L16 15.5 L19.6 10 H17.2 Z" fill="#FFC93C" stroke-width="1.1"/>`,
-    cost: { [STEEL]: 40, [CONCRETE]: 60 }, gives: 8,
+    cost: { [STEEL]: 40, [CONCRETE]: 60 }, gives: 8, burns: COAL,
+  },
+  {
+    id: 'oil-plant',
+    name: { en: 'Oil plant', de: 'Ölkraftwerk' },
+    icon: `<path d="M16.5 21 V7 H20.5 V21 Z" fill="#D9583F"/><path d="M16.5 11 H20.5 M16.5 15.5 H20.5" stroke-width="1.2"/><path d="M15.4 4 Q17 1.8 19 3 Q20.6 1.6 22 3.2"/>
+      <path d="M2.5 11 Q8.5 7.6 14.5 11 V21 H2.5 Z" fill="#5A5F6B"/><path d="M9.7 11.4 L6 15.9 H8.6 L7.4 19.9 L11.4 14.9 H8.8 Z" fill="#FFC93C" stroke-width="1.1"/>`,
+    cost: { [STEEL]: 80, [CONCRETE]: 40 }, gives: 16, burns: OIL, research: 'oil-power',
+  },
+  {
+    id: 'solar-park',
+    name: { en: 'Solar park', de: 'Solarpark' },
+    icon: `<path d="M8 16.5 V21 M16 16.5 V21 M5.5 21 H18.5"/><path d="M5.5 5 H18.5 L22 17 H2 Z" fill="#4F7FD9"/>
+      <path d="M12 5 V17 M8.6 5 L6.8 17 M15.4 5 L17.2 17 M4.4 8.8 H19.6 M3.2 12.8 H20.8" stroke="#D6E4FF" stroke-width="1.1"/><path d="M5.5 5 H18.5 L22 17 H2 Z"/>`,
+    cost: { [STEEL]: 20, silicon: 60, [ELECTRONICS]: 10 }, gives: 4, livesOn: 'sun', research: 'renewables',
+  },
+  {
+    id: 'wind-park',
+    name: { en: 'Wind park', de: 'Windpark' },
+    icon: `<path d="M11.2 10 H12.8 L13.8 21.5 H10.2 Z" fill="#EDE8DE"/><path d="M12 9 L10.6 1.8 Q13.6 2.6 12.9 8 Z M12 9 L19 11.2 Q17 13.8 12.6 10.6 Z M12 9 L6.4 13.8 Q4.8 10.8 10.4 8.6 Z" fill="#FFFFFF"/>
+      <circle cx="12" cy="9.2" r="1.7" fill="#FFC93C"/>`,
+    cost: { [STEEL]: 80, [CONCRETE]: 20 }, gives: 4, livesOn: 'wind', research: 'renewables',
+  },
+  {
+    id: 'hydro-plant',
+    name: { en: 'Hydroelectric plant', de: 'Wasserkraftwerk' },
+    icon: `<path d="M2 6.5 H9 V21 H2 Z" fill="#5DB4EE"/><path d="M8 4 H12.5 L17 21 H8 Z" fill="#C3C8CF"/><path d="M14.5 21 Q16 17.6 18.2 19.2 Q20 17.2 22 19.4 V21 Z" fill="#5DB4EE"/>
+      <path d="M19 5 L15.4 9.4 H18 L16.8 13.4 L20.8 8.4 H18.2 Z" fill="#FFC93C" stroke-width="1.1"/>`,
+    cost: { [STEEL]: 20, [CONCRETE]: 150 }, gives: 4, livesOn: 'water', research: 'renewables',
   },
 ];
 
@@ -61,15 +92,15 @@ export const cable = {
 };
 
 /**
- * For how many seconds a piece of something keeps up one power when it is burnt. Whatever burns takes
+ * For how many seconds a piece of something keeps up one power when it is burnt. Whatever burns coal takes
  * what there is no other use for any more (every supply and material marked `fuel`) before it takes any
- * coal, so more heat in `leftover` puts off the day the plants need coal.
+ * of that, so more heat in `leftover` puts off the day the plants need coal.
+ * @type {Record<string, number>}
  */
-export const heat = { leftover: 0.4, [COAL]: 16 };
+export const heat = { leftover: 0.4, [COAL]: 16, [OIL]: 16 };
 
 /**
- * The emergency generator, which stands beside the factory from the start and burns the same as the
- * plants. The power it makes at most is small, so that the AI soon needs plants of its own.
+ * The emergency generator, which stands beside the factory from the start. The power it makes at most is small, so that the AI soon needs plants of its own.
  */
 export const generator = {
   /** @type {import('../lang.js').Localized} */
@@ -77,7 +108,7 @@ export const generator = {
   icon: `<path d="M3 8.5 H21 V18.5 H3 Z" fill="#8FB08A"/><path d="M5.5 11 H11 M5.5 13.5 H11 M5.5 16 H11" stroke-width="1.2"/>
     <path d="M6 18.5 V21 M18 18.5 V21"/><path d="M7 8.5 V5 H10.5" />
     <path d="M17.2 9.8 L14.2 14 H16.4 L15.6 17.4 L19 12.8 H16.8 Z" fill="#FFC93C" stroke-width="1.1"/>`,
-  gives: 4,
+  gives: 4, burns: COAL,
 };
 
 /**

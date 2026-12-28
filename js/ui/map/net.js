@@ -44,7 +44,7 @@ export function drawWorks(state, now) {
     const { x, y } = middle(id);
     const built = worksOn(state, id).map((work, i) => ({
       x: x + SITES[i][0], y: y + SITES[i][1],
-      names: ['site', work.id, ...(work.gives && (now.works.get(id)?.[i] ?? 0) > 0 ? ['steam'] : [])],
+      names: ['site', work.id, ...(work.burns && (now.works.get(id)?.[i] ?? 0) > 0 ? [`${work.id}-smoke`] : [])],
     }));
     if (id !== HOME) return built;
     return [...built, { x: x + FACTORY[0], y: y + FACTORY[1], names: ['factory'] }, { x: x + GENERATOR[0], y: y + GENERATOR[1], names: ['generator'] }];

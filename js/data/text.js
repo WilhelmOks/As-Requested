@@ -237,7 +237,15 @@ export const text = {
   fieldYieldsNothing: { en: 'Nothing in the ground.', de: 'Nichts im Boden.' },
   fieldFar: { en: 'Does not touch any field of your own yet.', de: 'Grenzt noch an kein eigenes Feld.' },
   takeField: { en: 'Take over', de: 'Übernehmen' },
-  lacksCoal: { en: 'short of coal', de: 'Kohle fehlt' },
+  lacksFuel: {
+    en: (/** @type {{ fuel: string }} */ { fuel }) => `short of ${fuel.toLowerCase()}`,
+    de: (/** @type {{ fuel: string }} */ { fuel }) => `${fuel} fehlt`,
+  },
+  /** One of the works a piece of research opens the way to. */
+  givesPower: {
+    en: (/** @type {{ name: string, gives: number }} */ { name, gives }) => `${name}: ${decimal(gives)} power`,
+    de: (/** @type {{ name: string, gives: number }} */ { name, gives }) => `${name}: ${decimal(gives)} Strom`,
+  },
   buildHere: {
     en: (/** @type {{ room: number }} */ { room }) => `Build · ${room === 1 ? 'one site' : `${count(room)} sites`} free`,
     de: (/** @type {{ room: number }} */ { room }) => `Bauen · ${room === 1 ? 'ein Platz' : `${count(room)} Plätze`} frei`,
@@ -267,8 +275,8 @@ export const text = {
     de: (/** @type {{ names: string }} */ { names }) => `Rote Leitungen sind voll. Zu wenig Strom: ${names}.`,
   },
   powerFuel: {
-    en: (/** @type {{ names: string }} */ { names }) => `There is too little coal to burn. Too little power: ${names}.`,
-    de: (/** @type {{ names: string }} */ { names }) => `Zum Verbrennen fehlt Kohle. Zu wenig Strom: ${names}.`,
+    en: (/** @type {{ names: string, fuel: string }} */ { names, fuel }) => `The plants are short of ${fuel.toLowerCase()}. Too little power: ${names}.`,
+    de: (/** @type {{ names: string, fuel: string }} */ { names, fuel }) => `Den Kraftwerken fehlt es an ${fuel}. Zu wenig Strom: ${names}.`,
   },
   powerShort: {
     en: (/** @type {{ names: string }} */ { names }) => `More power plants are needed. Too little power: ${names}.`,

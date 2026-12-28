@@ -5,8 +5,8 @@ import { buildMachine, buildWork, buyRequisition, layCable, mineByHand, razeWork
 import { logTimeAway, wentAway } from '../js/game/away.js';
 import { hasCome } from '../js/game/cards.js';
 import { circuit } from '../js/game/circuit.js';
-import { leftToBurn, machineById, materialById, onHand, rateOfOne, roomOn, runYield, supplyById } from '../js/game/derived.js';
-import { fieldCost, fieldsApart, fieldsInReach, ownFields, worksFor } from '../js/game/land.js';
+import { leftToBurn, machineById, materialById, onHand, rateOfOne, roomOn, runYield, supplyById, worksFor } from '../js/game/derived.js';
+import { fieldCost, fieldsApart, fieldsInReach, ownFields } from '../js/game/land.js';
 import { loadGame, saveGame } from '../js/game/save.js';
 import { advance } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
@@ -73,7 +73,7 @@ test('works stand only on own fields, with room, and mines only where there is w
   const before = stocks(state);
   assert.equal(buildWork(state, beside, PLANT), false, 'on a field that is not its own');
   for (const { id, yields } of fields.values()) {
-    assert.deepEqual(worksFor(id).filter(work => work.digs).map(work => work.digs).sort(), yields.filter(raw => mineable.some(one => one.id === raw)).sort());
+    assert.deepEqual(worksFor(state, id).filter(work => work.digs).map(work => work.digs).sort(), yields.filter(raw => mineable.some(one => one.id === raw)).sort());
   }
   assert.equal(buildWork(state, HOME, mineOf('copper')), false, 'a mine for what is not there');
   const room = roomOn(state, HOME);

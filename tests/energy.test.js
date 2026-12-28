@@ -1,0 +1,174 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+import { buildMachine, buildWork, buyImprovement, buyRequisition, layCable, razeWork, takeField } from '../js/game/actions.js';
+import { circuit } from '../js/game/circuit.js';
+import { materialById, onHand, worksFor } from '../js/game/derived.js';
+import { nextStep } from '../js/game/plan.js';
+import { advance } from '../js/game/sim.js';
+import { createState } from '../js/game/state.js';
+import { fields, HOME } from '../js/data/fields.js';
+import { improvements } from '../js/data/improvements.js';
+import { ELECTRONICS, materials } from '../js/data/materials.js';
+import { LAND } from '../js/data/requisitions.js';
+import { COAL, OIL } from '../js/data/supplies.js';
+import { generator, heat, workById, works } from '../js/data/works.js';
+import { models } from '../js/ui/map/models.js';
+import { drawWorks } from '../js/ui/map/net.js';
+
+const plants = works.filter(work => work.gives);
+const found = plants.filter(work => work.research);
+const mineOf = raw => works.find(work => work.digs === raw).id;
+const near = (a, b) => Math.abs(a - b) < 1e-6;
+
+/** All of the land as the AI's own, all it can find out about power found out, more than enough to build with, and nothing to burn. */
+function landed() {
+  const state = createState();
+  assert.ok(buyRequisition(state, LAND, true));
+  for (const id of Object.keys(state.supplies)) state.supplies[id] = 0;
+  state.materials = Object.fromEntries(materials.filter(({ onLand }) => onLand).map(({ id }) => [id, 1e6]));
+  state.madeAt[ELECTRONICS] = 0;
+  state.fieldsTaken = [...fields.keys()].filter(id => id !== HOME);
+  for (const { id, opens } of improvements) if (opens) assert.ok(buyImprovement(state, id, true));
+  return state;
+}
+
+/** A field beside the first that yields something, if there is any. */
+const besideWith = yielded => fields.get(HOME).neighbours.find(id => fields.get(id).yields.includes(yielded));
+
+/** Has the factory need this much more power, in whole numbers. */
+function needing(state, power) {
+  state.supplies.sand = state.supplies.limestone = 1e6;
+  for (let need = 0; need < power; need += 1) assert.ok(buildMachine(state, 'concrete-works', true));
+}
+
+test('a plant that has to be found out about is built only then, and only where a field yields what it lives on', () => {
+  assert.ok(found.length > 0);
+  const state = landed(), known = structuredClone(state.improved);
+  for (const work of found) {
+    const fit = [...fields.values()].filter(({ yields }) => work.livesOn === undefined || yields.includes(work.livesOn)).map(({ id }) => id);
+    state.improved = {};
+    for (const id of fields.keys()) assert.ok(!worksFor(state, id).includes(work) && !buildWork(state, id, work.id), `${work.id} unheard of in ${id}`);
+    state.improved = known;
+    const built = [...fields.keys()].filter(id => buildWork(state, id, work.id) && razeWork(state, id, 0));
+    assert.deepEqual(built, fit, work.id);
+    assert.ok(fit.length > 0, `there is no field for ${work.id}`);
+  }
+  assert.ok(Object.values(state.materials).every(n => n === 1e6), 'not everything came back');
+});
+
+test('each kind of plant runs the factory on its own, and only what burns something uses anything up', () => {
+  for (const work of plants) {
+    const state = landed();
+    const field = work.livesOn ? besideWith(work.livesOn) ?? [...fields.values()].find(({ yields }) => yields.includes(work.livesOn)).id : besideWith('uranium');
+    assert.ok(buildWork(state, field, work.id));
+    // By the shortest way there is, however far the field is.
+    const way = [[field]];
+    while (!way.some(path => path.at(-1) === HOME)) way.push(...way.splice(0).flatMap(path => fields.get(path.at(-1)).neighbours.filter(id => !path.includes(id)).map(id => [...path, id])));
+    const path = way.find(ids => ids.at(-1) === HOME);
+    path.slice(1).forEach((id, i) => { while (layCable(state, path[i], id)); });
+    needing(state, 3);
+    if (work.burns) state.supplies[work.burns] = 1e4;
+    const before = { ...state.supplies };
+    advance(state, 100);
+    const now = circuit(state);
+    assert.ok(near(now.fields.get(HOME).gets, 3), `${work.id} brings ${now.fields.get(HOME).gets}`);
+    // Where it burns coal, the generator beside the factory does its share.
+    if (work.burns !== generator.burns) assert.equal(now.fromGenerator, 0);
+    for (const id of [COAL, OIL]) {
+      const burnt = before[id] - state.supplies[id];
+      assert.ok(near(burnt, work.burns === id ? 100 * 3 / heat[id] : 0), `${work.id} takes ${burnt} ${id}`);
+    }
+  }
+});
+
+test('what burns nothing gives first, even from far away, and saves the coal', () => {
+  const state = landed();
+  const sunny = besideWith('sun');
+  assert.ok(buildWork(state, sunny, 'solar-park') && buildWork(state, 'colorado', 'coal-plant'));
+  for (const id of [sunny, 'colorado']) while (layCable(state, HOME, id));
+  state.supplies[COAL] = 1e4;
+  const { gives } = workById('solar-park');
+  needing(state, gives);
+  advance(state, 60);
+  assert.equal(state.supplies[COAL], 1e4, 'coal was burnt while the sun was enough');
+  needing(state, 2);
+  const now = circuit(state);
+  assert.ok(near(now.fromPlants + now.fromGenerator, gives + 2) && near(now.supplies[COAL], -2 / heat[COAL]));
+});
+
+test('an oil plant burns oil and none of what is left over, goes before the refinery, and says when it is oil that is short', () => {
+  const state = landed(), field = besideWith('uranium');
+  assert.ok(buildWork(state, field, 'oil-plant'));
+  while (layCable(state, HOME, field));
+  needing(state, 4);
+  state.supplies[OIL] = 1000;
+  state.materials.felt = 0;
+  advance(state, 60);
+  assert.ok(near(circuit(state).fields.get(HOME).gets, 4));
+  assert.deepEqual(circuit(state).lacksFuel, [COAL], 'the generator has no coal');
+
+  state.materials.felt = 500;
+  const { burnt, supplies } = circuit(state);
+  assert.ok(burnt > 0 || supplies[OIL] < 0);
+  assert.ok(near(burnt * heat.leftover - supplies[OIL] * heat[OIL], 4), 'both together make what is needed');
+  state.materials.felt = 0;
+
+  // A pump that brings less than plant and refineries together would take.
+  assert.ok(buildWork(state, 'kansas', mineOf(OIL)) && layCable(state, field, 'kansas'));
+  for (let i = 0; i < 2; i++) assert.ok(buildMachine(state, 'refinery', true));
+  advance(state, 3000);
+  const now = circuit(state);
+  assert.ok(near(now.fields.get(HOME).gets, now.fields.get(HOME).needs) && now.machines.refinery.short === 'supplies', 'the refineries leave the plant too little');
+  assert.ok(now.machines.refinery.runs > 0);
+
+  assert.ok(razeWork(state, 'kansas', 0));
+  state.supplies[OIL] = 0;
+  assert.deepEqual(circuit(state).lacksFuel.sort(), [COAL, OIL].sort());
+});
+
+test('the first of each new kind of plant is told of once it gives power, and not before', () => {
+  const rawIn = id => fields.get(id).yields.find(raw => works.some(({ digs }) => digs === raw));
+  for (const work of found) {
+    const state = landed(), line = `first-${work.id}`;
+    const { id: field, neighbours } = [...fields.values()].find(({ yields, neighbours }) => (
+      (work.livesOn === undefined || yields.includes(work.livesOn)) && neighbours.some(rawIn)));
+    assert.ok(buildWork(state, field, work.id) && buildWork(state, field, work.id));
+    if (work.burns) state.supplies[work.burns] = 100;
+    const told = () => state.log.filter(({ id }) => id === line).length;
+    advance(state, 5);
+    assert.equal(told(), 0, `${work.id} gives nobody any power yet`);
+    const mine = neighbours.find(rawIn);
+    assert.ok(buildWork(state, mine, mineOf(rawIn(mine))) && layCable(state, mine, field));
+    advance(state, 30);
+    assert.equal(told(), 1, line);
+  }
+});
+
+test('the plan sends the AI to find out about another kind of plant once it has electronics, until it has', () => {
+  const state = createState();
+  assert.ok(buyRequisition(state, LAND, true));
+  Object.assign(state.madeAt, { concrete: 0, [ELECTRONICS]: 0 });
+  Object.assign(state.owned, { steelworks: 1, 'concrete-works': 1 });
+  assert.ok(takeField(state, 'nevada', true) && buildWork(state, HOME, mineOf('coal'), true) && buildWork(state, 'nevada', 'coal-plant', true) && layCable(state, HOME, 'nevada', true));
+  assert.equal(nextStep(state).id, 'energy');
+  assert.ok(buyImprovement(state, 'renewables', true));
+  assert.notEqual(nextStep(state).id, 'energy');
+});
+
+test('all that is drawn on the map has a model by day and by night, and smoke rises only from what burns something and is at work', () => {
+  const state = landed();
+  for (const work of works) {
+    const field = [...fields.values()].find(({ id }) => worksFor(state, id).includes(work) && !state.works[id]).id;
+    assert.ok(buildWork(state, field, work.id), work.id);
+  }
+  const smoking = drawn => [...drawn.matchAll(/#model-([a-z-]+)-smoke/g)].map(([, id]) => id);
+  assert.deepEqual(smoking(drawWorks(state, circuit(state))), []);
+  const atWork = { ...circuit(state), works: new Map(Object.entries(state.works).map(([id, there]) => [id, there.map(() => 1)])) };
+  const drawn = drawWorks(state, atWork);
+  assert.deepEqual(smoking(drawn).sort(), works.filter(work => work.burns).map(({ id }) => id).sort());
+  for (const look of ['day', 'night']) {
+    const there = models(look);
+    for (const [, name] of drawn.matchAll(/href="#([^"]+)"/g)) assert.ok(there.includes(`id="${name}"`), `${name} by ${look}`);
+  }
+});
