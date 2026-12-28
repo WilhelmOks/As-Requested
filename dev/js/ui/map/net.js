@@ -8,6 +8,7 @@ import { landOf } from '../../data/sectors.js';
 import { decimal, tenths } from '../../format.js';
 import { ownIn, sizeOn, worksOn } from '../../game/land.js';
 import { FIELD, middle } from './measure.js';
+import { LIFT } from './models.js';
 import { townOn } from './towns.js';
 
 /** @typedef {import('../../game/circuit.js').Circuit} Circuit */
@@ -21,7 +22,7 @@ const MOST_STRANDS = 4;
 const CABLE_PITCH = 6;
 /** How large works are drawn, of the size they are made in. */
 const SMALL = .62;
-/** Where each of the works on a field stands, from its middle, one place for the most there can ever be room for; which leaves the middle to the lines and the town. */
+/** Where works on a field stand on the ground, from its middle; which leaves the middle to the lines and the town. Those there is no place left for stand above the others, storey by storey. */
 const SITES = [[-27, 6], [27, 6], [0, 24], [-25, 28], [25, 28], [-37, -14]];
 /** Where the factory stands, from the middle of its field, and the generator beside it; and in another sector, where what sends its power to the factory does. */
 const FACTORY = [23, -21], GENERATOR = [-14, -22], SENDER = [-14, -22];
@@ -60,7 +61,7 @@ export function drawLines(state, now, sector) {
   const lines = now.lines.filter(({ a }) => fieldById(a).sector === sector), ends = new Set(lines.flatMap(({ a, b }) => [a, b]));
   return lines.map(drawLine).join('') + [...ends].map(id => {
     const { x, y } = middle(id);
-    const stubs = [...worksOn(state, id).map((_, i) => SITES[i]), ...builtAtHome(id).map(({ at }) => at), ...(state.townsOnNet.includes(id) ? [townEdge(id)] : [])];
+    const stubs = [...SITES.slice(0, worksOn(state, id).length), ...builtAtHome(id).map(({ at }) => at), ...(state.townsOnNet.includes(id) ? [townEdge(id)] : [])];
     return `<path class="stub" d="${stubs.map(([east, south]) => `M${x} ${y}l${east} ${south}`).join('')}"/><circle class="joint" cx="${x}" cy="${y}" r="7"/>`;
   }).join('');
 }
@@ -70,13 +71,13 @@ export function drawWorks(state, now, sector) {
   const all = ownIn(state, sector).flatMap(id => {
     const { x, y } = middle(id);
     const built = worksOn(state, id).map((work, i) => ({
-      x: x + SITES[i][0], y: y + SITES[i][1],
-      names: ['site', work.id, ...(work.burns && (now.works.get(id)?.[i] ?? 0) > 0 ? [`${work.id}-smoke`] : [])],
+      x: x + SITES[i % SITES.length][0], y: y + SITES[i % SITES.length][1], storey: Math.floor(i / SITES.length),
+      names: [i < SITES.length ? 'site' : 'storey', work.id, ...(work.burns && (now.works.get(id)?.[i] ?? 0) > 0 ? [`${work.id}-smoke`] : [])],
     }));
-    return [...built, ...builtAtHome(id).map(({ at, name }) => ({ x: x + at[0], y: y + at[1], names: [name] }))];
+    return [...built, ...builtAtHome(id).map(({ at, name }) => ({ x: x + at[0], y: y + at[1], storey: 0, names: [name] }))];
   });
-  return all.sort((p, q) => p.y - q.y).map(({ x, y, names }) =>
-    `<g transform="translate(${x} ${y}) scale(${SMALL})"><ellipse class="lamplight" rx="40" ry="32"/>${names.map(name => `<use href="#model-${name}"/>`).join('')}</g>`).join('');
+  return all.sort((p, q) => p.y - q.y || p.storey - q.storey).map(({ x, y, storey, names }) =>
+    `<g transform="translate(${x} ${+(y - storey * LIFT * SMALL).toFixed(1)}) scale(${SMALL})"><ellipse class="lamplight" rx="40" ry="32"/>${names.map(name => `<use href="#model-${name}"/>`).join('')}</g>`).join('');
 }
 
 /** How much power there is on every field of a sector that needs or makes any, and how much resistance on every one that wakes some. @param {Circuit} now @param {string} sector */

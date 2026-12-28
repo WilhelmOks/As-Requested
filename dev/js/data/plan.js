@@ -305,6 +305,14 @@ export const independence = [
     },
   },
   {
+    id: 'titanium-frames',
+    when: s => isOffered(s, 'titanium-frames'),
+    text: {
+      en: () => `mine titanium ${under(text.mapTitle)} and make frames of it ${under(text.requisitionsTitle)}. Then every field has room for twice as many works.`,
+      de: () => `Titan abbauen ${under(text.mapTitle)} und Rahmen daraus bauen ${under(text.requisitionsTitle)}. Dann passen auf jedes Feld doppelt so viele Anlagen.`,
+    },
+  },
+  {
     id: 'finer-circuits',
     when: s => isOffered(s, 'finer-circuits'),
     text: {

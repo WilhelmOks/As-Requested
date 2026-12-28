@@ -219,7 +219,7 @@ was du tust, nie von allein.“
 5. **Eindämmung und Städte.** Alle drei Teile im [Plan](phase-2-schritt-5.md) sind gebaut, spielbar auf der
    Testversion.
 6. **Die anderen Kontinente**, bis zur ganzen Welt. Damit endet Phase 2. Vom [Plan](phase-2-schritt-6.md) sind die
-   Weltkarte und mehr als die Hälfte der Sektoren gebaut, spielbar auf der Testversion.
+   Weltkarte und die meisten Sektoren gebaut, spielbar auf der Testversion.
 7. **Texte und Ausbalancieren.** **Entschieden:** Das kommt ganz am Ende, vorher wird nichts abgestimmt.
 
 ## Noch offen

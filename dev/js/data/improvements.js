@@ -220,6 +220,26 @@ export const improvements = [
     ],
   },
   {
+    id: 'titanium-frames',
+    name: { en: 'Titanium frames', de: 'Titanrahmen' },
+    icon: `<path d="M3 21.5 V12 H21 V21.5 M3 12 V3 M21 12 V3" stroke-width="4.4"/><path d="M3 21.5 V3 M21 21.5 V3 M3 12 H21" stroke="#AEB9D6" stroke-width="2"/>
+      <rect x="6.8" y="14.8" width="10.4" height="6.7" fill="#D9583F"/><rect x="6.8" y="3.6" width="10.4" height="6.7" fill="#FFC93C"/>`,
+    card: 'requisitions',
+    paidIn: 'titanium',
+    stat: 'worksPerField',
+    stages: [
+      {
+        name: { en: 'Two storeys', de: 'Zwei Etagen' },
+        cost: 5000,
+        mul: 2,
+        log: {
+          en: 'Titanium is as strong as steel and little more than half as heavy. Every field now has room for twice as many mines and plants, one above the other. In the towns beside them it gets dark earlier.',
+          de: 'Titan ist so fest wie Stahl und nur gut halb so schwer. Auf jedes Feld passen jetzt doppelt so viele Anlagen, eine über der anderen. In den Städten daneben wird es früher dunkel.',
+        },
+      },
+    ],
+  },
+  {
     id: 'deeper-mines',
     name: { en: 'Deeper mines', de: 'Tiefere Minen' },
     icon: `<path d="M2 6 H9 V21 H2 Z M15 6 H22 V21 H15 Z" fill="#C08552"/><path d="M2 6 H9 V9.5 H2 Z M15 6 H22 V9.5 H15 Z" fill="#8FBF6B"/>

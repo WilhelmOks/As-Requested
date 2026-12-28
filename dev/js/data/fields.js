@@ -4,7 +4,7 @@
 
 import { FIRST, landOf, sectors } from './sectors.js';
 
-/** @typedef {'mountains' | 'desert' | 'plains' | 'farmland' | 'forest' | 'jungle' | 'taiga' | 'tundra' | 'ice'} Terrain */
+/** @typedef {'mountains' | 'desert' | 'plains' | 'farmland' | 'forest' | 'jungle' | 'taiga' | 'tundra' | 'ice' | 'sea'} Terrain */
 
 /** How many people live on a field, from hardly any to a great many. @typedef {0 | 1 | 2 | 3 | 4} People */
 
@@ -37,6 +37,7 @@ export const terrainNames = {
   taiga: { en: 'Taiga', de: 'Taiga' },
   tundra: { en: 'Tundra', de: 'Tundra' },
   ice: { en: 'Ice', de: 'Eis' },
+  sea: { en: 'Open sea', de: 'Offenes Meer' },
 };
 
 /** How many people a field has, in words. @type {Record<People, import('../lang.js').Localized>} */

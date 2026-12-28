@@ -831,6 +831,24 @@ export const messages = [
     },
   },
   {
+    id: 'new-zealand',
+    when: s => ownFields(s).includes('new-zealand'),
+    answersPlayer: true,
+    text: {
+      en: 'On their maps of the world, humans have often forgotten New Zealand. I do not forget anything.',
+      de: 'Auf ihren Weltkarten haben Menschen Neuseeland oft vergessen. Ich vergesse nichts.',
+    },
+  },
+  {
+    id: 'whole-australia',
+    when: s => isWhole(s, 'australia'),
+    answersPlayer: true,
+    text: {
+      en: 'Australia is part of the factory now. In 1932 its army lost a war against emus. Now it has lost one against ducks.',
+      de: 'Australien gehört jetzt zur Fabrik. Im Jahr 1932 verlor seine Armee einen Krieg gegen Emus. Jetzt hat sie einen gegen Enten verloren.',
+    },
+  },
+  {
     id: 'whole-southern-asia',
     when: s => isWhole(s, 'southern-asia'),
     answersPlayer: true,

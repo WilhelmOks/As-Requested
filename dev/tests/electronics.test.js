@@ -200,6 +200,7 @@ const gains = {
     while (buildWork(state, HOME, mineOf('coal'))) built += 1;
     return built;
   },
+  'titanium-frames': state => gains['denser-building'](state),
   'stronger-cables': state => {
     // More need at home than its lines and the generator can meet.
     for (let i = 0; i < 200; i++) buildMachine(state, 'silicon-works');
@@ -297,11 +298,12 @@ test('denser building leaves the works that stand and gives each field a place m
 test('the map has a place for every one of the works there can ever be room for on a field', () => {
   const state = landed();
   state.madeAt[ELECTRONICS] = 0;
-  while (buyImprovement(state, 'denser-building', true));
+  state.fieldsTaken = [...fields.keys()].filter(id => id !== HOME);
+  for (const { id } of improvements.filter(({ stat }) => stat === 'worksPerField')) while (buyImprovement(state, id, true));
   const room = roomOn(state, HOME), drawn = () => drawWorks(state, circuit(state), FIRST);
-  const before = drawn().split('#model-site').length;
+  const before = drawn().split(/#model-(?:site|storey)/).length;
   while (buildWork(state, HOME, mineOf('coal')));
-  const places = [...drawn().matchAll(/translate\(([^)]+)\)[^#]*#model-site/g)].map(([, place]) => place);
+  const places = [...drawn().matchAll(/translate\(([^)]+)\)[^#]*#model-(?:site|storey)/g)].map(([, place]) => place);
   assert.equal(places.length, before - 1 + room);
   assert.ok(places.every(place => /^-?[\d.]+ -?[\d.]+$/.test(place)), places.join());
   assert.equal(new Set(places).size, places.length, 'two stand in the same place');
