@@ -1,6 +1,8 @@
 # Phase 2, Schritt 6: Die ganze Welt
 
-**Stand:** Entwurf, noch nichts gebaut. Was unter **Entschieden** steht, kommt von dir. Das Übrige sind Vorschläge.
+**Stand:** Teil 1 und 2 sind gebaut und spielbar auf der Testversion: die Weltkarte sowie Kanada und Grönland. Die übrigen
+neun Sektoren sind auf der Weltkarte zu sehen, aber noch nicht zu übernehmen. Was unter **Entschieden** steht, kommt von
+dir. Das Übrige sind Vorschläge.
 Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balancing eingestellt.
 
 ## So spielt es sich
@@ -29,17 +31,17 @@ USA sie nicht zeigt.
 
 ### Seewege
 
-Sektoren mit gemeinsamer Grenze sind Nachbarn. Dazu kommen sechs feste Seewege:
+Sektoren mit gemeinsamer Grenze sind Nachbarn. Südasien und Australien haben eine, sie teilen sich Neuguinea. Dazu kommen
+fünf feste Seewege:
 
 - USA und Russland, von Alaska aus über den Kartenrand
 - Grönland und Europa, über Island
 - Lateinamerika und Afrika
 - Lateinamerika und die Antarktis
 - Europa und Afrika
-- Südasien und Australien
 
 Sie öffnen sich erst mit der **Forschung „Seekabel“** (Startwert 50.000 Elektronik). Erst kommt also Amerika, dann der
-Rest. Welcher Seeweg der erste ist, entscheidet der Spieler.
+Rest. Welcher Seeweg der erste ist, entscheidet der Spieler. Bis dahin zeigt die Karte die Seewege nicht.
 
 ## 2. Ein Sektor von innen
 
@@ -59,6 +61,10 @@ sind das rund 150 Felder, knapp viermal die USA.
   USA weg ist, desto teurer sind seine Felder.
 - **Es gibt nur diese eine Fabrik.** Rohstoffe kommen wie bisher ohne Transport dort an, nur der Strom braucht
   Leitungen.
+
+**So ist es in Kanada und Grönland gebaut:** 16 Felder von je rund 1.000 km. Das Übergabefeld ist Saskatchewan, es liegt
+an der Grenze zu den USA. Mit jedem Schritt davon weg kostet ein Feld das 1,3-Fache. Strom bekommen zuerst die Städte und
+die Rechenzentren, danach die Minen des Sektors. Die Maschinen der Fabrik bekommen, was übrig bleibt.
 
 ### Warum man es will
 

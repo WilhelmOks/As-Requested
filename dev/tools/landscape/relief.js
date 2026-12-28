@@ -1,21 +1,63 @@
-// The landscape under the fields, worked out as one relief: how high every place is and what colour
-// it has, lit the way the ducks are (see js/ui/raymarch.js) and seen from above at a slant. What a field
-// is like is taken from js/data/fields.js and flows into its neighbours; what runs across fields comes from
-// geography.js. A picture can be made in pieces, which fit together.
+// The landscape of a map, worked out as one relief: how high every place is and what colour it has, lit
+// the way the ducks are (see js/ui/raymarch.js) and seen from above at a slant. What it is drawn from is
+// its ground: one of the sectors, or the world. A picture can be made in pieces, which fit together.
 
-import { abroad, fields, lakes as lakeFields } from '../../js/data/fields.js';
-import { EXTENT, FIELD, LIGHT, RISE, unit } from '../../js/ui/map/measure.js';
-import { towns } from '../../js/ui/map/towns.js';
-import { bays, lakes, ranges, rivers } from './geography.js';
-import { hash, layered, noise, ridged } from './noise.js';
+import { FIELD, LIGHT, RISE, unit } from '../../js/ui/map/measure.js';
+import { hash, layered, noise, ridged, smooth } from './noise.js';
 
 /** @typedef {[number, number, number]} Colour  red, green and blue, up to 255 */
+/** @typedef {[number, number]} Place  east and south */
+/** @typedef {'mountains' | 'desert' | 'plains' | 'farmland' | 'forest' | 'ice' | 'jungle' | 'tundra' | 'taiga'} Kind */
+/** @typedef {{ x: number, y: number, step: number, wide: number, high: number, values: Float32Array }} Grid  values row by row, the first of them at x and y */
 
-/** @param {number} value @param {number} from @param {number} to */
-const smooth = (value, from, to) => {
-  const part = Math.max(0, Math.min(1, (value - from) / (to - from)));
-  return part * part * (3 - 2 * part);
-};
+/**
+ * How large what comes again and again is, in the measure of the map: the smaller the map of a large
+ * land, the finer all of it.
+ * @typedef {object} Grain
+ * @property {[number, number][]} sway  how long the bends of a river are, and how far they go to the side
+ * @property {[number, number]} pond  the same for the shore of a lake
+ * @property {[number, number]} aside  the same for where one kind of land ends and the next begins
+ * @property {number} inland  how far from the sea the land has come up to its height
+ * @property {[number, number]} crest  how far apart the crests of mountains are, from west to east and from north to south
+ * @property {[number, number]} height  how high mountains are at the least, and how much their crests add to that
+ * @property {number} snowFrom  the height from which snow lies
+ * @property {[number, number, number]} beach  how ragged it is, and where it ends and has ended
+ */
+
+/**
+ * What a picture is drawn from, all of it in the measure of its map.
+ * @typedef {object} Ground
+ * @property {[number, number, number, number]} extent  the part there is a picture of: left, top, width and height
+ * @property {{ x: number, y: number, kind: Kind, isAbroad?: boolean }[]} places  what the land is like round some places, and whether it is that of others
+ * @property {(off: number, least: number) => number} weigh  how much a place counts for what it is like somewhere, by the square of how far it is and of how far the nearest is
+ * @property {Grid | null} shore  how far it is to the sea, less than nothing in it; without one there is land round the places
+ * @property {Grid | null} abroad  how much a place belongs to others; without one that goes by the places
+ * @property {{ wide: number, along: Place[] }[]} [bays]  where the sea reaches into land that lies round the places
+ * @property {{ height: number, wide: number, along: Place[] }[]} ranges  height: next to the highest, which is one; wide: from the crest to the foot
+ * @property {{ from: number, to: number, along: Place[] }[]} rivers  from the source to the mouth, with how wide they are there
+ * @property {{ rounds: [number, number, number, number, number?][] }[]} lakes  each from rounds that flow together: east, south, half the width, half the height, and how far it is turned
+ * @property {{ id?: string, x: number, y: number, reach: number }[]} towns
+ * @property {Grain} grain
+ * @property {(x: number, y: number) => number} warmth  how much higher the snow begins somewhere
+ * @property {(x: number, y: number) => number} dryness  how much the grass of plains is dried up, up to all of it
+ * @property {(x: number, y: number) => number} needles  how many of the trees have needles, whatever else says so
+ * @property {(x: number, y: number) => number} frost  how much more snow lies on a tundra
+ */
+
+/** What is being drawn. @type {Ground} */
+let ground;
+/** The coarse grid over it, and how far beyond the picture that goes. */
+let GRID = { x: 0, y: 0, wide: 0, high: 0 };
+
+/** Turns to another ground: from here on, everything is about that one. @param {Ground} of */
+export function takeGround(of) {
+  ground = of;
+  const [left, top, width, height] = of.extent;
+  GRID = { x: left - ROOM, y: top - ROOM, wide: Math.ceil((width + 2 * ROOM) / STEP) + 1, high: Math.ceil((height + 2 * ROOM) / STEP) + 1 };
+  surveyed = null;
+  streams = of.rivers.map(streamOf);
+}
+
 /** @param {number} a @param {number} b @param {number} part */
 const mix = (a, b, part) => a + (b - a) * part;
 /** @param {number} hex @returns {Colour} */
@@ -27,21 +69,13 @@ const rgb = hex => [hex >> 16, hex >> 8 & 255, hex & 255];
 const STEP = 4;
 /** How far beyond the picture the coarse grid goes. */
 const ROOM = 80;
-const GRID = { x: EXTENT[0] - ROOM, y: EXTENT[1] - ROOM, wide: Math.ceil((EXTENT[2] + 2 * ROOM) / STEP) + 1, high: Math.ceil((EXTENT[3] + 2 * ROOM) / STEP) + 1 };
-/** How far a field reaches into its neighbours, for its kind of land and for being land at all. */
-const BLEND = 52, LAND_REACH = 55;
+/** How far the land round a place reaches. */
+const LAND_REACH = 55;
 /** How much land there has to be round a place for it to lie dry. */
 const SHORE = .47;
 
-const KINDS = /** @type {const} */ (['mountains', 'desert', 'plains', 'farmland', 'forest']);
-
-/** What the land of others is like, for which there are no fields. @param {{ x: number, y: number }} at @returns {typeof KINDS[number]} */
-function kindAbroad({ x, y }) {
-  if (y > 0) return y > 5 && x > -2.6 ? 'forest' : 'desert';
-  if (x < -4.6) return 'forest';
-  if (x < -2.2) return 'mountains';
-  return y > -1.5 && x < 0 ? 'plains' : 'forest';
-}
+/** @type {Kind[]} */
+const KINDS = ['mountains', 'desert', 'plains', 'farmland', 'forest', 'ice', 'jungle', 'tundra', 'taiga'];
 
 /** A way through some places, rounded off, as places at most a unit apart. @param {[number, number][]} along */
 function rounded(along) {
@@ -81,30 +115,26 @@ function survey() {
   const size = GRID.wide * GRID.high;
   const layer = () => new Float32Array(size);
   const out = { land: layer(), kinds: KINDS.map(layer), abroad: layer(), range: layer() };
-  const places = [
-    ...[...fields.values()].map(field => ({ x: field.x, y: field.y, kind: field.terrain, isAbroad: false })),
-    ...lakeFields.map(at => ({ ...at, kind: /** @type {const} */ ('forest'), isAbroad: false })),
-    ...abroad.map(at => ({ ...at, kind: kindAbroad(at), isAbroad: true })),
-  ].map(place => ({ ...place, x: place.x * FIELD, y: place.y * FIELD, k: KINDS.indexOf(place.kind) }));
+  const places = ground.places.map(place => ({ ...place, k: KINDS.indexOf(place.kind) })), offs = new Float64Array(places.length);
   // As much as there is in the middle of endless land.
   const full = Math.PI * LAND_REACH ** 2 / (FIELD * FIELD * Math.sqrt(3) / 2);
   for (let j = 0; j < GRID.high; j++) for (let i = 0; i < GRID.wide; i++) {
     const at = j * GRID.wide + i, x = GRID.x + i * STEP, y = GRID.y + j * STEP;
-    let land = 0, all = 0, foreign = 0;
-    for (const place of places) {
-      const off = (place.x - x) ** 2 + (place.y - y) ** 2;
-      land += Math.exp(-off / LAND_REACH ** 2);
-      const weight = Math.exp(-off / BLEND ** 2);
-      out.kinds[place.k][at] += weight;
-      if (place.isAbroad) foreign += weight;
+    let land = 0, all = 0, foreign = 0, least = Infinity;
+    for (let p = 0; p < places.length; p++) least = Math.min(least, offs[p] = (places[p].x - x) ** 2 + (places[p].y - y) ** 2);
+    for (let p = 0; p < places.length; p++) {
+      if (!ground.shore) land += Math.exp(-offs[p] / LAND_REACH ** 2);
+      const weight = ground.weigh(offs[p], least);
+      out.kinds[places[p].k][at] += weight;
+      if (places[p].isAbroad) foreign += weight;
       all += weight;
     }
     out.land[at] = land / full;
-    out.abroad[at] = foreign / (all + 1e-12);
+    out.abroad[at] = ground.abroad ? valueAt(ground.abroad, x, y) : foreign / (all + 1e-12);
     for (const kind of out.kinds) kind[at] /= all + 1e-12;
   }
-  for (const bay of bays) nearWay(bay.along, bay.wide * 2, (at, near) => { out.land[at] = Math.min(out.land[at], Math.max(SHORE - .16, out.land[at] - smooth(near, 0, 1) * 1.1)); });
-  for (const range of ranges) nearWay(range.along, range.wide * 1.5, (at, near) => { out.range[at] = Math.max(out.range[at], range.height * smooth(near, 0, .75)); });
+  for (const bay of ground.bays ?? []) nearWay(bay.along, bay.wide * 2, (at, near) => { out.land[at] = Math.min(out.land[at], Math.max(SHORE - .16, out.land[at] - smooth(near, 0, 1) * 1.1)); });
+  for (const range of ground.ranges) nearWay(range.along, range.wide * 1.5, (at, near) => { out.range[at] = Math.max(out.range[at], range.height * smooth(near, 0, .75)); });
   return out;
 }
 
@@ -118,21 +148,31 @@ function read(layer, x, y) {
   return (layer[at] * (1 - u) + layer[at + 1] * u) * (1 - v) + (layer[at + GRID.wide] * (1 - u) + layer[at + GRID.wide + 1] * u) * v;
 }
 
+/** The same for a grid of the ground's. @param {Grid} grid @param {number} x @param {number} y */
+function valueAt({ x: left, y: top, step, wide, high, values }, x, y) {
+  const gx = Math.max(0, Math.min(wide - 1.001, (x - left) / step)), gy = Math.max(0, Math.min(high - 1.001, (y - top) / step));
+  const i = gx | 0, j = gy | 0, u = gx - i, v = gy - j, at = j * wide + i;
+  return (values[at] * (1 - u) + values[at + 1] * u) * (1 - v) + (values[at + wide] * (1 - u) + values[at + wide + 1] * u) * v;
+}
+
 /** How far from the water it still matters how far it is. */
 const REACH = 20;
 
-/** The rivers as places along their way, with half their width there, winding as they go. */
-const streams = rivers.map(({ from, to, along }, salt) => {
+/** A river as places along its way, with half its width there, winding as it goes. @param {Ground['rivers'][number]} river @param {number} salt */
+function streamOf({ from, to, along }, salt) {
+  const [[long1, far1], [long2, far2]] = ground.grain.sway;
   const way = rounded(along);
   return way.map(([x, y], i) => {
     const part = i / (way.length - 1);
     const [before, after] = [way[Math.max(0, i - 1)], way[Math.min(way.length - 1, i + 1)]];
     const [dx, dy] = [after[0] - before[0], after[1] - before[1]];
     const long = Math.hypot(dx, dy) || 1;
-    const sway = (noise(i / 17, 0, 400 + salt) * 7 + noise(i / 7, 0, 430 + salt) * 2.4) * smooth(Math.min(part, 1 - part), 0, .08);
+    const sway = (noise(i / long1, 0, 400 + salt) * far1 + noise(i / long2, 0, 430 + salt) * far2) * smooth(Math.min(part, 1 - part), 0, .08);
     return { x: x - dy / long * sway, y: y + dx / long * sway, half: mix(from, to, part) / 2 * smooth(part, -.03, .14) };
   });
-});
+}
+/** @type {ReturnType<typeof streamOf>[]} */
+let streams = [];
 
 /**
  * How far it is to the bank of a river or the shore of a lake, less than nothing in the water and never
@@ -158,12 +198,17 @@ function banksOf(left, top, width, height) {
       return Math.hypot(x - p.x - dx * t, y - p.y - dy * t) - p.half - (q.half - p.half) * t;
     });
   }
-  for (const { rounds } of lakes) {
+  const [long, far] = ground.grain.pond;
+  for (const { rounds } of ground.lakes) {
     const room = Math.max(...rounds.map(([, , rx, ry]) => Math.max(rx, ry))) + REACH;
     const [xs, ys] = [rounds.map(r => r[0]), rounds.map(r => r[1])];
     nearer(Math.min(...xs) - room, Math.min(...ys) - room, Math.max(...xs) + room, Math.max(...ys) + room, (x, y) => {
-      const wx = x + noise(x / 13, y / 13, 71) * 6, wy = y + noise(x / 13, y / 13, 72) * 6;
-      return Math.min(...rounds.map(([cx, cy, rx, ry]) => (Math.hypot((wx - cx) / rx, (wy - cy) / ry) - 1) * Math.min(rx, ry)));
+      const wx = x + noise(x / long, y / long, 71) * far, wy = y + noise(x / long, y / long, 72) * far;
+      return Math.min(...rounds.map(([cx, cy, rx, ry, turn = 0]) => {
+        if (turn === 0) return (Math.hypot((wx - cx) / rx, (wy - cy) / ry) - 1) * Math.min(rx, ry);
+        const c = Math.cos(turn), s = Math.sin(turn);
+        return (Math.hypot(((wx - cx) * c + (wy - cy) * s) / rx, ((wy - cy) * c - (wx - cx) * s) / ry) - 1) * Math.min(rx, ry);
+      }));
     });
   }
   return (x, y) => {
@@ -179,10 +224,10 @@ const LOOK = {
   sand: rgb(0xF1CC83), dune: rgb(0xE9BB6B), beach: rgb(0xF6E2A9), mesa: rgb(0xDB8450), strata: rgb(0xB95A35), cap: rgb(0xEBAA70),
   rock: rgb(0xB3A59C), cliff: rgb(0x8C8288), snow: rgb(0xFFFFFF), alp: rgb(0x8FB65A),
   shallow: rgb(0x86DCEF), sea: rgb(0x47AFE6), deep: rgb(0x2F8AD0), river: rgb(0x55BDEE), foam: rgb(0xE4F8FD),
-  town: rgb(0xD8D3C8),
+  town: rgb(0xD8D3C8), ice: rgb(0xE6F0F6), blue: rgb(0xB4D2E6), tundra: rgb(0xBDBF92), moss: rgb(0xA2AE7C), jungle: rgb(0x4F9E4A), needle: rgb(0x86AF70),
 };
 const CROPS = [rgb(0xEBCB55), rgb(0xDDB64A), rgb(0xA9CC52), rgb(0x86B947), rgb(0xCFA763), rgb(0xF0DB84), rgb(0x6FAE4C)];
-const ROUND_TREES = [rgb(0x4FA64C), rgb(0x62B653), rgb(0x3F9550), rgb(0x7DBD4E)], POINTED_TREES = [rgb(0x2F8A5B), rgb(0x3A9A62), rgb(0x277A57)];
+const ROUND_TREES = [rgb(0x4FA64C), rgb(0x62B653), rgb(0x3F9550), rgb(0x7DBD4E)], JUNGLE_TREES = [rgb(0x2E8B45), rgb(0x3C9D4B), rgb(0x24793F), rgb(0x55AC4C)], POINTED_TREES = [rgb(0x2F8A5B), rgb(0x3A9A62), rgb(0x277A57)];
 
 // ---------- The relief ----------
 
@@ -199,10 +244,14 @@ const WRAP = .3, SKY = .3, LAMP = .62;
 const BASE_AT = .7, LIGHT_SPAN = .42;
 
 /** Places are looked up a little beside where they are, so that no edge of a field shows. @param {number} x @param {number} y @param {number} salt */
-const aside = (x, y, salt) => layered(x / 62, y / 62, 3, salt) * 42;
+const aside = (x, y, salt) => {
+  const [long, far] = ground.grain.aside;
+  return layered(x / long, y / long, 3, salt) * far;
+};
 
 /** How far it is to the sea, less than nothing in it. @param {number} x @param {number} y */
 function coastAt(x, y) {
+  if (ground.shore) return valueAt(ground.shore, x, y);
   const { land } = surveyed ??= survey();
   return (read(land, x + layered(x / 46, y / 46, 4, 21) * 34, y + layered(x / 46, y / 46, 4, 31) * 34) - SHORE) * 92;
 }
@@ -217,7 +266,7 @@ export function mountainsAt(x, y) {
 /** How much a place belongs to a town: one inside, zero well outside. @param {number} x @param {number} y */
 function townAt(x, y) {
   let most = 0;
-  for (const { x: tx, y: ty, reach } of towns) {
+  for (const { x: tx, y: ty, reach } of ground.towns) {
     if (Math.abs(x - tx) < reach * 2 && Math.abs(y - ty) < reach * 2) most = Math.max(most, 1 - smooth(Math.hypot(x - tx, (y - ty) * 1.35) / reach, 1, 1.45));
   }
   return most;
@@ -230,12 +279,13 @@ function townAt(x, y) {
 export function renderPiece({ x: left, y: top, wide, high, fine }) {
   surveyed ??= survey();
   const { kinds, abroad: foreign } = surveyed;
+  const { inland, crest: [across, down], height: [least, more], snowFrom, beach: [ragged, sandy, green] } = ground.grain;
   const px = 1 / fine;
   const margin = Math.ceil((TOP + 6) * fine);
   const w = wide + 2 * margin, h = high + 2 * margin;
   const x0 = left - margin * px, y0 = top - margin * px;
   const size = w * h;
-  const height = new Float32Array(size), shore = new Float32Array(size), woods = new Float32Array(size), rocky = new Float32Array(size), colour = new Uint8ClampedArray(size * 3);
+  const height = new Float32Array(size), shore = new Float32Array(size), woods = new Float32Array(size), rocky = new Float32Array(size), needles = new Float32Array(size), steam = new Float32Array(size), colour = new Uint8ClampedArray(size * 3);
   /** Where a tree stands, which shines a little, as the ducks do. */
   const shine = new Uint8Array(size);
 
@@ -265,16 +315,23 @@ export function renderPiece({ x: left, y: top, wide, high, fine }) {
     }
     const wx = x + aside(x, y, 1), wy = y + aside(x, y, 11);
     const town = townAt(x, y);
-    const d = read(kinds[1], wx, wy), p = read(kinds[2], wx, wy), a = read(kinds[3], wx, wy), f = read(kinds[4], wx, wy);
+    const d = read(kinds[1], wx, wy), p = read(kinds[2], wx, wy), a = read(kinds[3], wx, wy);
+    const ice = read(kinds[5], wx, wy), jungle = read(kinds[6], wx, wy), tundra = read(kinds[7], wx, wy), taiga = read(kinds[8], wx, wy);
+    const f = read(kinds[4], wx, wy) + jungle + taiga;
+    const isIce = smooth(ice, .4, .62), cold = smooth(tundra, .35, .7) * (1 - isIce);
+    needles[at] = taiga + tundra;
+    steam[at] = jungle;
     const mask = mountainsAt(x, y) * (1 - town);
     rocky[at] = mask;
     // Rivers cut into the land, and the land comes down to the sea.
-    const valley = smooth(bank[at], 0, 5 + 13 * mask) * smooth(coast, 0, 14);
-    const lowland = 1.1 * smooth(water, 0, 2.2) + (2.2 + layered(x / 34, y / 34, 2, 41) * 5) * valley * smooth(water, 0, 14);
-    const crest = ridged(x / 52 + 3, y / 60, 4, 51);
-    const mountain = mask > 0 ? mask * smooth(mask, 0, .08) * (5 + 37 * crest ** .9 * (.55 + .45 * mask)) * valley : 0;
+    const valley = smooth(bank[at], 0, 5 + 13 * mask) * smooth(coast, 0, inland);
+    const lowland = 1.1 * smooth(water, 0, 2.2) + (2.2 + layered(x / 34, y / 34, 2, 41) * 5) * valley * smooth(water, 0, inland);
+    const crest = ridged(x / across + 3, y / down, 4, 51);
+    const mountain = mask > 0 ? mask * smooth(mask, 0, .08) * (least + more * crest ** .9 * (.55 + .45 * mask)) * valley : 0;
     const dry = smooth(d, .42, .75);
-    let ground = lowland + mountain;
+    let up = lowland + mountain;
+    // Ice lies as a shield over the land, broken off steeply at the sea.
+    if (isIce > 0) up += isIce * (smooth(coast, 0, 2.2) * 3.8 + smooth(coast, 0, 50) * 7 + layered(x / 74, y / 30, 3, 44) * 11 * smooth(coast, 2, 22));
 
     // Table mountains in the desert, in two steps, and dunes between them.
     let plateau = 0, dune = 0;
@@ -284,24 +341,27 @@ export function renderPiece({ x: left, y: top, wide, high, fine }) {
       const wave = (x * .35 + y + layered(x / 40, y / 40, 2, 65) * 26) / 9;
       const phase = wave - Math.floor(wave);
       dune = (phase < .72 ? phase / .72 : (1 - phase) / .28) ** 1.5 * 1.9 * dry * smooth(noise(x / 44, y / 44, 67), -.25, .25) * valley * (1 - smooth(mask, .1, .4)) * (1 - smooth(plateau, 0, 2)) * (1 - town);
-      ground += plateau + dune;
+      up += plateau + dune;
     }
-    height[at] = ground;
+    height[at] = up;
 
     // The colour of the ground.
     const patch = layered(x / 19, y / 19, 3, 81);
     const tone = smooth(p + patch * .35, .3, .8);
-    const drought = smooth(p * smooth(-x, -40, 160) + patch * .3 + d * .9, .4, 1.05);
+    const drought = smooth(p * ground.dryness(x, y) + patch * .3 + d * .9, .4, 1.05);
     const clearing = smooth(layered(x / 40, y / 32, 2, 83), .06, .2);
     const wood = smooth(f + patch * .3, .35, .75) * (1 - clearing);
     for (let c = 0; c < 3; c++) {
       let v = mix(LOOK.grass[c], LOOK.meadow[c], tone);
       v = mix(v, LOOK.dry[c], drought * .8);
-      v = mix(v, LOOK.wood[c], wood * .85);
+      v = mix(v, mix(mix(LOOK.wood[c], LOOK.jungle[c], smooth(jungle, .3, .7)), LOOK.needle[c], smooth(taiga, .3, .7)), wood * .85);
       v = mix(v, mix(LOOK.sand[c], LOOK.dune[c], smooth(patch, -.2, .3)), dry);
+      if (cold > 0) v = mix(mix(v, mix(LOOK.tundra[c], LOOK.moss[c], smooth(patch, -.2, .3)), cold), LOOK.ice[c], cold * smooth(layered(x / 26, y / 17, 3, 85) + ground.frost(x, y), .16, .26));
+      if (isIce > 0) v = mix(v, mix(LOOK.ice[c], LOOK.blue[c], smooth(layered(x / 60, y / 14, 3, 86), -.1, .3) * .75), isIce);
       colour[at * 3 + c] = v;
     }
-    woods[at] = Math.max(f * smooth(patch, -.55, -.1) * (1 - .94 * clearing), .75 * smooth(mask, .06, .2) * (1 - smooth(mask, .5, .75)) * (1 - dry)) * (1 - .8 * dry) * (1 - town);
+    woods[at] = Math.max(f * smooth(patch, -.55, -.1) * (1 - .94 * clearing), .75 * smooth(mask, .06, .2) * (1 - smooth(mask, .5, .75)) * (1 - dry)) * (1 - .8 * dry) * (1 - town) * (1 - isIce) * (1 - .86 * cold);
+    if (isIce > .3 || cold > .9) woods[at] = -1; // not even one by itself
 
     // Farmland is squares, each as a whole or not at all.
     if (a > .12) {
@@ -324,18 +384,19 @@ export function renderPiece({ x: left, y: top, wide, high, fine }) {
     }
 
     // Bare rock where it is high, and snow above.
-    const bare = smooth(mountain + patch * 5, 9, 17), snow = smooth(mountain + patch * 4 - smooth(y, 60, 300) * 5, 21, 25);
+    const bare = smooth(mountain + patch * 5, 9, 17), high = smooth(mountain + patch * 4 - ground.warmth(x, y) + cold * 5, snowFrom, snowFrom + 4);
+    const snow = Math.max(high, isIce * (1 - smooth(mountain + patch * 6, 8, 12) * .55));
     const rust = dry * .75;
     for (let c = 0; c < 3; c++) {
-      let v = mix(colour[at * 3 + c], mix(LOOK.alp[c], LOOK.sand[c], rust), smooth(mountain, 2, 9) * .7);
+      let v = mix(colour[at * 3 + c], mix(LOOK.alp[c], LOOK.sand[c], rust), smooth(mountain, 2, 9) * .7 * (1 - isIce));
       v = mix(v, mix(LOOK.rock[c], LOOK.mesa[c], rust * .8), bare);
       v = mix(v, LOOK.snow[c], snow);
       if (plateau > .3) {
-        const layer = .5 + .5 * Math.sin((ground + noise(x / 12, y / 12, 68) * .8) * 2.1);
+        const layer = .5 + .5 * Math.sin((up + noise(x / 12, y / 12, 68) * .8) * 2.1);
         const isTop = smooth(plateau, 6, 6.9) * (1 - smooth(plateau, 7.05, 7.6)) + smooth(plateau, 12.2, 12.9);
         v = mix(v, mix(mix(LOOK.mesa[c], LOOK.strata[c], layer), LOOK.cap[c], Math.min(1, isTop)), smooth(plateau, .3, 1.4));
       }
-      if (coast < 4 && bank[at] > coast) v = mix(LOOK.beach[c], v, smooth(coast + patch * 2, 1.6, 3.4));
+      if (coast < 4 && bank[at] > coast) v = mix(mix(LOOK.beach[c], LOOK.ice[c], Math.max(isIce, cold * .5)), v, smooth(coast + patch * ragged, sandy, green));
       colour[at * 3 + c] = mix(v, LOOK.town[c], smooth(town, .1, .8) * .8);
     }
   }
@@ -353,12 +414,12 @@ export function renderPiece({ x: left, y: top, wide, high, fine }) {
     const i = Math.floor((tx - x0) * fine), j = Math.floor((ty - y0) * fine);
     if (i < 1 || j < 1 || i >= w - 1 || j >= h - 1) continue;
     const at = j * w + i;
-    if (shore[at] < 2.4 || height[at] > 19 || hash(gi, gj, 203) > woods[at] * 1.05 + .015) continue;
+    if (shore[at] < 2.4 || height[at] > 19 || woods[at] < 0 || hash(gi, gj, 203) > woods[at] * 1.05 + .015) continue;
     const slope = Math.hypot(height[at + 1] - height[at - 1], height[at + w] - height[at - w]) * fine / 2;
     if (slope > 1.5) continue;
-    const isPointed = hash(gi, gj, 204) < smooth(-tx, -60, 330) * .75 + smooth(-ty, -90, 60) * .5 + rocky[at];
+    const isPointed = hash(gi, gj, 204) < ground.needles(tx, ty) + rocky[at] + needles[at] - steam[at] * .8;
     const r = 2.5 + hash(gi, gj, 205) * 1.4, tall = isPointed ? r * 2.7 : r * 1.5, foot = height[at];
-    const paints = isPointed ? POINTED_TREES : ROUND_TREES, paint = paints[hash(gi, gj, 206) * paints.length | 0];
+    const paints = isPointed ? POINTED_TREES : hash(gi, gj, 207) < steam[at] ? JUNGLE_TREES : ROUND_TREES, paint = paints[hash(gi, gj, 206) * paints.length | 0];
     around(tx, ty, r, (dx, dy, here) => {
       const off = Math.sqrt(dx * dx + dy * dy) / r;
       if (off >= 1) return;

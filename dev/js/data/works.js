@@ -1,5 +1,5 @@
 // What the AI builds on the fields of its land, and what joins them: mines, pumps, power plants and
-// the cables of the lines between two fields. What stands in its factory is among the machines (see
+// the cables of the lines between two fields, as large as they are in the first sector (see js/game/land.js). What stands in its factory is among the machines (see
 // machines.js). All of it is built from materials, and gives every one of them back when it is torn down.
 
 import { CONCRETE, ELECTRONICS, STEEL } from './materials.js';
@@ -129,12 +129,11 @@ export const generator = {
   gives: 4, burns: COAL,
 };
 
-/**
- * What a field costs of steel and as much again of concrete: `nearest` for one that touches the
- * AI's first, `farther` times more with every step from there, and for each step up in how many people
- * live there `crowd` more of that. It never changes, however many fields there are already.
- */
-export const fieldPrice = { nearest: 50, farther: 2.5, crowd: 0.5 };
+/** The picture of a line that leads from one sector to the factory in another. */
+export const longLineIcon = `<path d="M8 21 L11 4 H13 L16 21 M9.1 15 H14.9 M10.1 9.5 H13.9"/><path d="M5 8 H19 M6.5 5.4 H17.5"/><path d="M5 8 V10.4 M19 8 V10.4" stroke="#E0A100"/>`;
+
+/** How much more a field costs for each step up in how many people live there, as a share of what it does where hardly anybody does (see `price` in fields.js). */
+export const crowdCosts = 0.5;
 
 /**
  * How much more mines and pumps bring up for each step up in how many people live on their field, as a

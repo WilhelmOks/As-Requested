@@ -4,8 +4,7 @@
 
 import { containment } from '../data/containment.js';
 import { fieldById, HOME } from '../data/fields.js';
-import { workById } from '../data/works.js';
-import { worksOn } from './land.js';
+import { sizeOn, workOn, worksOn } from './land.js';
 import { steady } from './steady.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
@@ -16,7 +15,7 @@ import { steady } from './steady.js';
  */
 function stirred(id, there) {
   if (id === HOME) return 0;
-  const counts = there.reduce((sum, { stirs }) => sum + stirs, containment.field);
+  const counts = there.reduce((sum, { stirs }) => sum + stirs, containment.field * sizeOn(id));
   return Math.max(0, counts) * containment.byPeople[fieldById(id).people];
 }
 
@@ -32,7 +31,7 @@ export const addedByTaking = id => stirred(id, []);
 /** What one more of some works on a field adds to that, below none where it takes some away. @param {GameState} state @param {string} id @param {string} workId */
 export function addedByBuilding(state, id, workId) {
   const there = worksOn(state, id);
-  return stirred(id, [...there, workById(workId)]) - stirred(id, there);
+  return stirred(id, [...there, workOn(id, workId)]) - stirred(id, there);
 }
 
 /** The share of its computing power that resistance ties up: never all of it. @param {number} against  the resistance @param {number} computing */

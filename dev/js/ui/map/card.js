@@ -1,12 +1,15 @@
-// The card of the map: the AI's land and what stands on it, beside it what can be done with the field
-// picked, and over it the lines between the fields, which are laid by pulling from field to field.
+// The card of the maps. That of a sector shows the AI's land and what stands on it, beside it what can be
+// done with the field picked, and over it the lines between the fields, which are laid by pulling from
+// field to field. Once a sector is the factory's as a whole there is also that of the world, on which
+// the player goes from one sector to the next.
 
 import { resistanceIcon } from '../../data/containment.js';
-import { fieldById, fields, HOME, lineEnds, lineId, peopleNames, terrainNames } from '../../data/fields.js';
+import { fieldById, fieldsOf, HOME, lineEnds, lineId, peopleNames, terrainNames } from '../../data/fields.js';
 import { CONCRETE, STEEL } from '../../data/materials.js';
+import { FIRST, landOf, sectorById, sectors } from '../../data/sectors.js';
 import { text } from '../../data/text.js';
 import { townIcon } from '../../data/towns.js';
-import { cable, generator } from '../../data/works.js';
+import { cable, generator, longLineIcon } from '../../data/works.js';
 import { mineable, yieldById } from '../../data/yields.js';
 import { pressedFree } from '../../dev.js';
 import { count, list, percent, signedDecimal, tenths } from '../../format.js';
@@ -14,16 +17,17 @@ import { layCable, takeCable } from '../../game/actions.js';
 import { addedByBuilding, addedByTaking, fullResistance } from '../../game/containment.js';
 import { isDark } from '../../game/circuit.js';
 import { materialById, onHand, rawIn, roomOn, stat, supplyById, worksFor } from '../../game/derived.js';
-import { fieldCost, fieldsInReach, ownFields, richness, townPower, worksOn } from '../../game/land.js';
+import { cableCost, fieldCost, fieldsInReach, isWhole, ownFields, ownIn, richness, sizeOn, townPower, worksOn } from '../../game/land.js';
 import { tr } from '../../lang.js';
 import { setAttr, setDisabled, setText } from '../dom.js';
 import { iconSvg } from '../icon.js';
 import { followClock } from './clock.js';
-import { FIELD, middle } from './measure.js';
+import { extents, FIELD, middle, WORLD } from './measure.js';
 import { models } from './models.js';
 import { drawLines, drawSigns, drawWorks } from './net.js';
 import { border, canReadYields, defs, frame, land, pick, tile, veil } from './tiles.js';
 import { View } from './viewport.js';
+import { boxOf, drawNames, drawSectors, isOpen, nameScale, sectorAt } from './world.js';
 
 /** @typedef {import('../../game/circuit.js').Circuit} Circuit */
 /** @typedef {import('../daylight.js').Look} Look */
@@ -37,13 +41,20 @@ const MEANT = 0.55 * FIELD;
 const STRIDE = 0.15 * FIELD;
 /** How many pixels one unit of the map takes below which the signs are drawn larger, to stay readable. */
 const SIGNS_FROM = 1.15;
+/** How many pixels one unit of the map takes at the nearest: of that of a sector, and of that of the world. */
+const NEAREST = 3.2, WORLD_NEAREST = 1.6;
+/** From how few pixels for one unit of it on the map of the world names only the sectors there is a way to, as the names would lie over each other. */
+const NAMES_ALL = .3;
 
 /** The materials whose stock is shown over the map: all that is needed to build on the AI's fields as far as it knows how. @param {import('../../game/state.js').GameState} state */
 const stocked = state => [...new Set([STEEL, CONCRETE, ...Object.keys(cable.cost),
   ...ownFields(state).flatMap(id => worksFor(state, id)).flatMap(work => Object.keys(work.cost))])];
 
 // What the player looks at, kept while the page is built again for another language.
-let picked = HOME;
+/** The map shown: that of a sector, by its id, or that of the world. None before the first look. @type {string | null} */
+let shown = null;
+/** The field picked in every sector that was looked at. @type {Map<string, string>} */
+const picks = new Map();
 let laysLines = false;
 /** The part of the map that is kept in sight as the land grows; none once the map was moved by hand. @type {'near' | 'whole' | null} */
 let kept = 'near';
@@ -51,9 +62,20 @@ let kept = 'near';
 /** @param {Point} p @param {Point} q */
 const apart = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
 
-/** The field nearest a place, unless even that is too far off. @param {Point} place @param {number} within */
-function fieldAt(place, within) {
-  const near = [...fields.keys()].map(id => ({ id, off: apart(middle(id), place) })).sort((p, q) => p.off - q.off)[0];
+/** The map to begin with: that of the sector land was taken in last, or that of the world where nothing is left to take there. @param {import('../../game/state.js').GameState} state */
+function firstMap(state) {
+  const last = state.fieldsTaken[state.fieldsTaken.length - 1], sector = last ? fieldById(last).sector : FIRST;
+  return isWhole(state, sector) ? WORLD : sector;
+}
+
+/** All there is to see on a map. @param {string} map @returns {[number, number, number, number]} */
+const wholeOf = map => (map === WORLD ? extents[WORLD] : frame(fieldsOf.get(map) ?? []));
+/** @param {string} map */
+const nearestOf = map => (map === WORLD ? WORLD_NEAREST : NEAREST);
+
+/** The field of a sector nearest a place, unless even that is too far off. @param {string} sector @param {Point} place @param {number} within */
+function fieldAt(sector, place, within) {
+  const near = (fieldsOf.get(sector) ?? []).map(id => ({ id, off: apart(middle(id), place) })).sort((p, q) => p.off - q.off)[0];
   return near.off <= within ? near.id : null;
 }
 
@@ -63,7 +85,7 @@ function fieldAt(place, within) {
  * @property {HTMLElement} stock  what there is to build with
  * @property {HTMLElement} panel  what is known of the field picked, or of the lines, and what can be done there
  * @property {HTMLElement} lines  the button that says whether lines are laid
- * @property {HTMLElement[]} looks  the buttons for the parts of the map there are to look at, by their `data-id`
+ * @property {HTMLElement[]} looks  the buttons for the parts of the map there are to look at, and for that of the world, by their `data-id`
  */
 
 /**
@@ -86,19 +108,27 @@ export function showMap(state, { map, stock, panel, lines, looks }, on, signal) 
   let inSight = false;
   /** The hour's look the map is to have, and the one it was drawn in. */
   let look = /** @type {Look} */ ('day'), drawnLook = /** @type {Look | null} */ (null);
+  /** The map to be seen, and the one that was drawn. */
+  let at = shown ??= firstMap(state), drawnMap = '';
+  /** Whether the sector shown was the factory's as a whole at the last look. */
+  let wasWhole = at === WORLD || isWhole(state, at);
   /** What is going on on the land; null while there is none. */
   let now = /** @type {Circuit | null} */ (null);
   /** What the panel and the stocks over the map were built for, and which fields the map was set to show. */
   let builtFor = '', stockFor = '', framed = '';
-  /** What is said about the last pull, in place of how the power stands. */
+  /** What is said about the last pull, in place of how the power stands, or about the last sector tapped. */
   let said = '';
 
-  const view = new View(map, frame(fields.keys()), {
+  /** The field picked in the sector shown. */
+  const picked = () => picks.get(at) ?? landOf(at).home;
+
+  const view = new View(map, wholeOf(at), nearestOf(at), {
     tapped(place) {
+      if (at === WORLD) return tapSector(place);
       if (laysLines) return takeAt(place);
-      const field = fieldAt(place, MEANT);
+      const field = fieldAt(at, place, MEANT);
       if (!field) return;
-      picked = field;
+      picks.set(at, field);
       on.changed();
     },
     moved() {
@@ -106,11 +136,32 @@ export function showMap(state, { map, stock, panel, lines, looks }, on, signal) 
       markButtons();
     },
     zoomed(scale) {
-      map.classList.toggle('hides-details', !canReadYields(scale));
-      map.style.setProperty('--sign-scale', Math.max(1, SIGNS_FROM / scale).toFixed(2));
+      map.classList.toggle('hides-details', at === WORLD ? scale < NAMES_ALL : !canReadYields(scale));
+      map.style.setProperty('--sign-scale', (at === WORLD ? nameScale(scale) : Math.max(1, SIGNS_FROM / scale)).toFixed(2));
     },
     pulled: pull,
   }, signal);
+
+  /** Goes over to another map: to that of a sector where the AI's land is, and to that of the world as from the sector left. @param {string} to */
+  function turnTo(to) {
+    const from = at;
+    at = shown = to;
+    laysLines = false;
+    kept = to === WORLD ? 'whole' : 'near';
+    said = framed = '';
+    wasWhole = to === WORLD || isWhole(state, to);
+    view.turnTo(wholeOf(to), nearestOf(to), to === WORLD ? boxOf(from) : partShown('near'));
+  }
+
+  /** Goes to the sector tapped, or says why there is no way there. @param {Point} place */
+  function tapSector(place) {
+    const id = sectorAt(place);
+    if (!id) return;
+    if (isOpen(state, id)) {
+      turnTo(id);
+      on.changed();
+    } else say(tr(text.sectorLater, { name: tr(sectorById(id).name) }));
+  }
 
   /** The fields one pull went over, and whether a cable was laid on the way to each. */
   let way = /** @type {{ field: string, isLaid: boolean }[]} */ ([]);
@@ -126,13 +177,13 @@ export function showMap(state, { map, stock, panel, lines, looks }, on, signal) 
       last = place;
       way = [];
       said = '';
-      const field = fieldAt(place, MEANT);
+      const field = fieldAt(at, place, MEANT);
       if (field && ownFields(state).includes(field)) way.push({ field, isLaid: false });
       return;
     }
     const strides = Math.ceil(apart(last, place) / STRIDE);
     for (let i = 1; i <= strides; i++) {
-      const field = fieldAt({ x: last.x + (place.x - last.x) * i / strides, y: last.y + (place.y - last.y) * i / strides }, ARRIVED);
+      const field = fieldAt(at, { x: last.x + (place.x - last.x) * i / strides, y: last.y + (place.y - last.y) * i / strides }, ARRIVED);
       if (field) arrive(field);
     }
     last = place;
@@ -170,18 +221,29 @@ export function showMap(state, { map, stock, panel, lines, looks }, on, signal) 
 
   /** Takes up a cable of the line tapped: whichever has its middle nearest is meant, a line or a field. @param {Point} place */
   function takeAt(place) {
-    const line = Object.keys(state.cables).map(id => {
+    const line = Object.keys(state.cables).filter(id => fieldById(lineEnds(id)[0]).sector === at).map(id => {
       const [p, q] = lineEnds(id).map(middle);
       return { id, off: apart({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }, place) };
     }).sort((p, q) => p.off - q.off)[0];
-    if (!line || line.off > Math.min(...[...fields.keys()].map(id => apart(middle(id), place)))) return;
+    if (!line || line.off > Math.min(...(fieldsOf.get(at) ?? []).map(id => apart(middle(id), place)))) return;
     takeCable(state, line.id);
     say('');
   }
 
   function markButtons() {
     setAttr(lines, 'aria-pressed', String(laysLines));
-    for (const button of looks) setAttr(button, 'aria-pressed', String(button.dataset.id === kept));
+    lines.hidden = at === WORLD;
+    for (const button of looks) {
+      const { id } = button.dataset;
+      setAttr(button, 'aria-pressed', String(id === kept));
+      button.hidden = id === WORLD ? at === WORLD || !sectors.some(sector => isWhole(state, sector.id)) : id === 'near' && at === WORLD;
+    }
+  }
+
+  /** A part of the map shown. @param {'near' | 'whole'} part */
+  function partShown(part) {
+    if (at === WORLD || part === 'whole') return wholeOf(at);
+    return frame([...ownFields(state), ...fieldsInReach(state)].filter(id => fieldById(id).sector === at));
   }
 
   /** Has the map show the part it is to keep in sight, if that has changed. */
@@ -189,66 +251,78 @@ export function showMap(state, { map, stock, panel, lines, looks }, on, signal) 
     // A map moved by hand before the page was built again begins close up.
     const part = kept ?? (framed ? null : 'near');
     if (!part) return;
-    const there = part === 'whole' ? [...fields.keys()] : [...ownFields(state), ...fieldsInReach(state)];
+    const there = partShown(part);
     if (framed === there.join()) return;
     framed = there.join();
-    view.show(frame(there));
+    view.show(there);
   }
 
   function drawMap() {
     if (!now) return;
-    if (drawnLook !== look) {
-      drawnLook = look;
-      draw('models', models(look));
-      draw('land', land(look));
+    if (drawnLook !== look) draw('models', models(look));
+    if (drawnLook !== look || drawnMap !== at) draw('land', land(at, look));
+    [drawnLook, drawnMap] = [look, at];
+    map.classList.toggle('is-world', at === WORLD);
+    map.classList.toggle('lays-lines', laysLines);
+    view.pulls = laysLines;
+    if (at === WORLD) {
+      for (const name of ['pick', 'lines', 'works']) draw(name, '');
+      draw('fields', drawSectors(state));
+      draw('signs', drawNames(state));
+      return;
     }
     for (const town of /** @type {NodeListOf<SVGElement>} */ (map.querySelectorAll('[data-town]'))) {
       town.classList.toggle('is-dark', isDark(state, now, /** @type {string} */ (town.dataset.town)));
     }
-    const own = new Set(ownFields(state)), near = new Set(fieldsInReach(state));
-    draw('fields', veil([...own, ...near]) + [...fields.keys()].map(id => tile(id, {
+    const own = new Set(ownIn(state, at)), near = new Set(fieldsInReach(state).filter(id => fieldById(id).sector === at));
+    draw('fields', veil([...own, ...near]) + (fieldsOf.get(at) ?? []).map(id => tile(id, {
       kind: own.has(id) || near.has(id) ? '' : 'is-far',
       showsYields: worksOn(state, id).length === 0,
     })).join('') + border(own));
-    draw('pick', laysLines ? '' : pick(picked));
-    draw('lines', drawLines(state, now));
-    draw('works', drawWorks(state, now));
-    draw('signs', drawSigns(now));
-    map.classList.toggle('lays-lines', laysLines);
-    view.pulls = laysLines;
+    draw('pick', laysLines ? '' : pick(picked()));
+    draw('lines', drawLines(state, now, at));
+    draw('works', drawWorks(state, now, at));
+    draw('signs', drawSigns(now, at));
   }
 
   /** Builds the panel where it is about something else than before, and fills in what goes on there. */
   function drawPanel() {
     if (!now) return;
-    const isOwn = ownFields(state).includes(picked);
-    const key = laysLines ? `lines, ${stat(state, 'cableCarries')}`
-      : [picked, isOwn, fieldsInReach(state).includes(picked), roomOn(state, picked), state.townsOnNet.includes(picked), state.townsRelying.includes(picked), ...state.works[picked] ?? [], ...worksFor(state, picked).map(({ id }) => id)].join();
+    if (at === WORLD) return drawWorldPanel(now);
+    const field = picked();
+    const isOwn = ownFields(state).includes(field);
+    const key = laysLines ? `lines, ${at}, ${stat(state, 'cableCarries')}`
+      : [field, isOwn, fieldsInReach(state).includes(field), roomOn(state, field), state.townsOnNet.includes(field), state.townsRelying.includes(field), ...state.works[field] ?? [], ...worksFor(state, field).map(({ id }) => id),
+        ...(field === HOME ? now.deliveries.keys() : [])].join();
     if (key !== builtFor) {
       builtFor = key;
-      panel.innerHTML = laysLines ? linesMarkup(state) : fieldMarkup(state, picked);
+      panel.innerHTML = laysLines ? linesMarkup(state, at) : fieldMarkup(state, field, [...now.deliveries.keys()]);
       panel.scrollTop = 0;
     }
     if (laysLines) {
-      const all = [...now.fields.values()];
+      const all = [...now.fields].filter(([id]) => fieldById(id).sector === at).map(([, used]) => used);
       const sum = (/** @type {'gets' | 'needs'} */ of) => all.reduce((total, field) => total + field[of], 0);
       setText(find(panel, '[data-power]'), tr(text.powerOf, { have: sum('gets'), most: sum('needs') }));
       const note = find(panel, '[data-note]');
-      const { words, isFine } = said ? { words: said, isFine: false } : diagnosis(now);
+      const { words, isFine } = said ? { words: said, isFine: false } : diagnosis(now, at);
       setText(note, words);
       note.classList.toggle('is-fine', isFine);
       return;
     }
     const madeOf = (/** @type {number} */ have, /** @type {{ gives?: number, burns?: string }} */ { gives = 0, burns }) =>
       tr(text.makesPower, { have, most: gives }) + (burns && now?.lacksFuel.includes(burns) ? ` · ${tr(text.lacksFuel, { fuel: tr(supplyById(burns).name) })}` : '');
-    if (picked === HOME) setText(find(panel, '[data-generator]'), madeOf(now.fromGenerator, generator));
-    const townGets = now.towns.get(picked);
+    if (field === HOME) setText(find(panel, '[data-generator]'), madeOf(now.fromGenerator, generator));
+    for (const sent of /** @type {NodeListOf<HTMLElement>} */ (panel.querySelectorAll('[data-sent-from]'))) {
+      const { sent: have, wanted: most } = now.deliveries.get(/** @type {string} */ (sent.dataset.sentFrom)) ?? { sent: 0, wanted: 0 };
+      setText(sent, tr(text.getsPower, { have, most }));
+    }
+    const townGets = now.towns.get(field);
     if (townGets !== undefined) {
-      setText(find(panel, '[data-gets]'), tr(text.getsPower, { have: townPower(picked) * townGets, most: townPower(picked) }));
-      setText(find(panel, '[data-frees]'), tr(text.townFrees, { power: townPower(picked) * townGets }));
+      setText(find(panel, '[data-gets]'), tr(text.getsPower, { have: townPower(field) * townGets, most: townPower(field) }));
+      setText(find(panel, '[data-frees]'), tr(text.townFrees, { power: townPower(field) * townGets }));
     }
     const resists = panel.querySelector('[data-resists]');
-    if (resists) setText(resists, tenths(now.resisted.get(picked) ?? 0));
+    if (resists) setText(resists, tenths(now.resisted.get(field) ?? 0));
     for (const added of /** @type {NodeListOf<HTMLElement>} */ (panel.querySelectorAll('[data-adds]'))) {
       // Whatever is built beside a town that has its power, nobody there minds; and without it, all that is there counts again.
       const { adds, isBack } = added.dataset, kept = townGets ?? 0;
@@ -257,13 +331,30 @@ export function showMap(state, { map, stock, panel, lines, looks }, on, signal) 
       setText(find(added, 'span'), signedDecimal(n));
       setAttr(added, 'title', tr(text.resistanceAdded, { n }));
     }
-    const { speed } = now, share = now.fields.get(picked)?.share ?? 0, brings = now.works.get(picked) ?? [];
-    worksOn(state, picked).forEach((work, place) => {
+    const { speed } = now, share = now.fields.get(field)?.share ?? 0, brings = now.works.get(field) ?? [];
+    worksOn(state, field).forEach((work, place) => {
       const amount = brings[place] ?? 0, { takes = 0, gives } = work;
       setText(find(panel, `[data-work="${place}"]`), gives !== undefined
         ? madeOf(amount, work)
         : `${tr(text.perSecond, { n: amount })} · ${tr(text.getsPower, { have: takes * speed * share, most: takes * speed })}`);
     });
+  }
+
+  /** The panel beside the map of the world: how to go on, and the sectors there is a map of to go to. @param {Circuit} circuit */
+  function drawWorldPanel({ deliveries }) {
+    const open = sectors.map(({ id }) => id).filter(id => isOpen(state, id));
+    const key = [WORLD, ...open.map(id => ownIn(state, id).length)].join();
+    if (key !== builtFor) {
+      builtFor = key;
+      panel.innerHTML = worldMarkup(state, open);
+      panel.scrollTop = 0;
+    }
+    setText(find(panel, '[data-note]'), said || tr(text.worldHow));
+    for (const id of open) {
+      const { sent } = deliveries.get(id) ?? { sent: 0 };
+      const line = panel.querySelector(`[data-sends="${id}"]`);
+      if (line) setText(line, tr(text.sendsPower, { power: sent }));
+    }
   }
 
   /** Marks what there is too little of, and greys out the buttons that need it. */
@@ -302,6 +393,8 @@ export function showMap(state, { map, stock, panel, lines, looks }, on, signal) 
   /** Brings all of the card up to date. */
   function redraw() {
     if (!inSight || !now) return;
+    // With the last field of a sector the look goes from there to the world.
+    if (!wasWhole && isWhole(state, at)) turnTo(WORLD);
     markButtons();
     lookThere();
     drawMap();
@@ -336,9 +429,9 @@ export function showMap(state, { map, stock, panel, lines, looks }, on, signal) 
       laysLines = !laysLines;
       said = '';
     },
-    /** @param {string} part  the `data-id` of one of the buttons to look at a part of the map */
+    /** @param {string} part  the `data-id` of one of the buttons to look at a part of the map, or at another map */
     lookAt(part) {
-      if (part !== 'near' && part !== 'whole') throw new Error(`The map has no part "${part}".`);
+      if (part !== 'near' && part !== 'whole') return turnTo(part);
       kept = part;
       framed = '';
     },
@@ -383,15 +476,21 @@ function townMarkup(state, id) {
   return there + button + (why ? `<p class="land-why">${tr(why)}</p>` : '');
 }
 
-/** @param {import('../../game/state.js').GameState} state @param {string} id */
-function fieldMarkup(state, id) {
-  const { name, terrain, people, yields } = fieldById(id);
+/** A row for something that carries power out of one sector to the factory; the panel fills in how much. @param {string} name @param {string} sector */
+const sentMarkup = (name, sector) => `<div class="land-work">${iconSvg(longLineIcon)}
+        <span class="land-work-main"><strong>${name}</strong><span class="land-work-now" data-sent-from="${sector}"></span></span>
+      </div>`;
+
+/** @param {import('../../game/state.js').GameState} state @param {string} id @param {string[]} senders  the sectors that could send power to the factory */
+function fieldMarkup(state, id, senders) {
+  const { name, terrain, people, yields, sector } = fieldById(id), isGate = id !== HOME && landOf(sector).home === id;
   const ground = yields.length === 0 ? tr(text.fieldYieldsNothing)
     : `${tr(text.fieldYields)} ${yields.map(yieldById).map(found => `<span class="land-yield">${iconSvg(found.icon)}${tr(found.name)}</span>`).join(' ')}`;
   const about = `<h3 class="land-name">${tr(name)}</h3>
     <p>${tr(terrainNames[terrain])}, ${tr(peopleNames[people])}</p>
     <p>${ground}</p>
-    ${people > 0 && yields.some(found => mineable.some(raw => raw.id === found)) ? `<p>${tr(text.fieldRich, { share: percent(richness(id)) })}</p>` : ''}`;
+    ${people > 0 && yields.some(found => mineable.some(raw => raw.id === found)) ? `<p>${tr(text.fieldRich, { share: percent(richness(id)) })}</p>` : ''}
+    ${isGate ? `<p>${tr(text.gateHow, { factory: tr(fieldById(HOME).name) })}</p>` : ''}`;
   if (!ownFields(state).includes(id)) {
     const price = costMarkup(fieldCost(id)) + addedMarkup(addedByTaking(id));
     return about + (fieldsInReach(state).includes(id)
@@ -407,7 +506,8 @@ function fieldMarkup(state, id) {
     // It was there before the land was, takes up no room and cannot be torn down.
     + (id === HOME ? `<div class="land-work">${iconSvg(generator.icon)}
         <span class="land-work-main"><strong>${tr(generator.name)}</strong><span class="land-work-now" data-generator></span></span>
-      </div>` : '')
+      </div>${senders.map(from => sentMarkup(tr(text.longLineFrom, { name: tr(sectorById(from).name) }), from)).join('')}` : '')
+    + (isGate ? sentMarkup(tr(text.longLine), sector) : '')
     + there.map((work, place) => `<div class="land-work">${iconSvg(work.icon)}
         <span class="land-work-main"><strong>${tr(work.name)}</strong><span class="land-work-now" data-work="${place}"></span></span>
         <button type="button" class="land-raze" data-action="raze-work" data-id="${id}" data-place="${place}" title="${tr(text.razeWork)}" aria-label="${tr(text.razeWork)}">×</button>
@@ -416,18 +516,28 @@ function fieldMarkup(state, id) {
       `<button type="button" class="buy land-buy" data-action="build-work" data-id="${work.id}" data-field="${id}"><span>${iconSvg(work.icon)}${tr(work.name)}</span>${costMarkup(work.cost)}${addedMarkup(addedByBuilding(state, id, work.id))}</button>`).join('')}` : '');
 }
 
-/** @param {import('../../game/state.js').GameState} state */
-function linesMarkup(state) {
+/** @param {import('../../game/state.js').GameState} state @param {string[]} open  the sectors there is a map to go to of */
+function worldMarkup(state, open) {
+  return `<h3 class="land-name">${tr(text.worldTitle)}</h3>
+    ${open.map(id => `<button type="button" class="land-sector${isWhole(state, id) ? ' is-whole' : ''}" data-action="map-part" data-id="${id}"><strong>${tr(sectorById(id).name)}</strong>
+      <span>${tr(text.sectorFields, { have: ownIn(state, id).length, all: (fieldsOf.get(id) ?? []).length })}</span>${id !== FIRST && ownIn(state, id).length > 0 ? `<span data-sends="${id}"></span>` : ''}</button>`).join('')}
+    <p class="land-how" data-note></p>`;
+}
+
+/** @param {import('../../game/state.js').GameState} state @param {string} sector */
+function linesMarkup(state, sector) {
+  const { home } = landOf(sector);
   return `<h3 class="land-name">${tr(text.layLines)}</h3>
     <p>${tr(text.linesHow)}</p>
-    <p><strong>${tr(text.cable)}</strong> ${costMarkup(cable.cost)}</p>
-    <p>${tr(text.cableCarries, { carries: stat(state, 'cableCarries'), most: cable.most })}</p>
+    <p><strong>${tr(text.cable)}</strong> ${costMarkup(cableCost(home))}</p>
+    <p>${tr(text.cableCarries, { carries: stat(state, 'cableCarries') * sizeOn(home), most: cable.most })}</p>
     <p><strong>${tr(text.power)}</strong> <span data-power></span></p>
     <p class="land-note" data-note></p>`;
 }
 
-/** How the power on the land stands, the worst that is wrong first. @param {Circuit} now */
-function diagnosis({ fields: used, lacksFuel }) {
+/** How the power in a sector stands, the worst that is wrong first. @param {Circuit} now @param {string} sector */
+function diagnosis({ fields: all, lacksFuel }, sector) {
+  const used = new Map([...all].filter(([id]) => fieldById(id).sector === sector));
   /** @param {import('../../game/grid.js').Lack} why */
   const lacking = why => [...used].filter(([, { lack }]) => lack === why).map(([id]) => tr(fieldById(id).name)).join(', ');
   const [cut, tight, short] = [lacking('apart'), lacking('line'), lacking('power')];

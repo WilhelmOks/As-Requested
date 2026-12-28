@@ -304,6 +304,7 @@ test('a player who only does what the plan says comes from the offer of the land
       wait(fieldCost(next));
       assert.ok(takeField(state, next));
     };
+    follow['next-sector'] = follow['whole-sector'] = follow['whole-usa'];
     const steps = [];
     let ends = false;
     for (let i = 0; i < 20000 && !ends; i++) {
@@ -316,7 +317,7 @@ test('a player who only does what the plan says comes from the offer of the land
     assert.ok(ends, `stuck at "${steps.at(-1)}"`);
     assert.deepEqual(steps, [
       'land', ...(leaves ? ['dismantle'] : []), 'concrete', 'mine', 'plant', 'connect', 'cycle', 'electronics', 'energy', 'expand', 'town', 'expand', 'data-centre', 'expand',
-      'oil', 'connect', 'refinery', ...(leaves ? [] : ['presses']), 'fusion', 'fusion-plant', 'connect', 'whole-usa',
+      'oil', 'connect', 'refinery', ...(leaves ? [] : ['presses']), 'fusion', 'fusion-plant', 'connect', 'whole-usa', 'next-sector', 'whole-sector',
     ]);
     const { ducksMade } = state;
     advance(state, 600);

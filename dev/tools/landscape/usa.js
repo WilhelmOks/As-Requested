@@ -1,14 +1,22 @@
-// What runs across the fields of the map: ranges, rivers and lakes. Placed by hand so that they lie
-// roughly where they do in the world, in the measure of the map, in which a field is FIELD wide
-// (see js/ui/map/measure.js) and the first field of the first row stands at its row's beginning (see js/data/fields.js).
+// What the land of the USA is drawn from. What each field is like is what the game says it is; what runs
+// across the fields is placed by hand, so that it lies roughly where it does in the world, in the measure
+// of the map, in which a field is FIELD wide (see js/ui/map/measure.js) and the first field of the first row
+// stands at its row's beginning (see js/data/fields.js).
 
-/** @typedef {[number, number]} Place  east and south */
+import { FIRST } from '../../js/data/sectors.js';
+import { fieldById, fieldsOf, placeOf } from '../../js/data/fields.js';
+import { extents, FIELD } from '../../js/ui/map/measure.js';
+import { townsOn } from '../../js/ui/map/towns.js';
+import { smooth } from './noise.js';
+
+/** @typedef {import('./relief.js').Place} Place */
+/** @typedef {import('./relief.js').Kind} Kind */
 
 /**
  * Mountain ranges besides the fields that are mountains all over.
  * @type {{ name: string, height: number, wide: number, along: Place[] }[]}  height: next to the highest, which is one; wide: from the crest to the foot
  */
-export const ranges = [
+const ranges = [
   { name: 'Kaskaden', height: .8, wide: 26, along: [[-405, -130], [-418, -60], [-425, 0], [-432, 60], [-425, 120]] },
   { name: 'Sierra Nevada', height: .85, wide: 24, along: [[-425, 120], [-432, 170], [-415, 222], [-392, 262]] },
   { name: 'Rocky Mountains', height: 1, wide: 40, along: [[-330, -190], [-300, -90], [-275, -10], [-250, 70], [-215, 130], [-195, 190], [-178, 250]] },
@@ -26,7 +34,7 @@ export const ranges = [
  * Rivers from the source to the mouth.
  * @type {{ name: string, from: number, to: number, along: Place[] }[]}  from, to: how wide at the source and at the mouth
  */
-export const rivers = [
+const rivers = [
   { name: 'Mississippi', from: 2, to: 7.5, along: [[-18, -28], [12, 8], [48, 40], [72, 92], [52, 140], [58, 176], [78, 226], [84, 280], [108, 330], [112, 372], [138, 410]] },
   { name: 'Missouri', from: 2, to: 5, along: [[-238, 22], [-205, -22], [-140, -20], [-92, 18], [-70, 66], [-22, 100], [2, 150], [56, 166]] },
   { name: 'Ohio', from: 2.4, to: 5, along: [[262, 66], [236, 112], [192, 142], [150, 186], [112, 200], [78, 226]] },
@@ -49,7 +57,7 @@ export const rivers = [
 ];
 
 /** Lakes, each from rounds that flow together. @type {{ name: string, rounds: [number, number, number, number][] }[]}  east, south, half the width, half the height */
-export const lakes = [
+const lakes = [
   { name: 'Oberer See', rounds: [[160, -36, 38, 15], [196, -28, 26, 15], [128, -26, 20, 10]] },
   { name: 'Michigansee', rounds: [[146, 22, 14, 24], [138, 48, 13, 20], [160, 6, 16, 9]] },
   { name: 'Huronsee', rounds: [[216, 8, 24, 24], [246, -10, 26, 15], [208, 32, 13, 16]] },
@@ -72,10 +80,48 @@ export const lakes = [
 ];
 
 /** Where the sea reaches into the land. @type {{ name: string, wide: number, along: Place[] }[]} */
-export const bays = [
+const bays = [
   { name: 'Golf von Kalifornien', wide: 15, along: [[-338, 356], [-322, 402], [-300, 452], [-280, 510], [-262, 580], [-250, 700]] },
   { name: 'Puget-Sund', wide: 7, along: [[-452, -62], [-438, -28], [-440, -6]] },
   { name: 'Bucht von San Francisco', wide: 6, along: [[-510, 256], [-486, 254], [-478, 266]] },
   { name: 'Chesapeake', wide: 7, along: [[348, 200], [336, 176], [334, 150]] },
   { name: 'Hudson Bay', wide: 70, along: [[110, -330], [150, -260], [170, -210]] },
 ];
+
+/** The places round it that are land of other countries, as row and place in it. @type {[number, number][]} */
+const others = [
+  ...[-1, -2, -3, -4].flatMap(row => Array.from({ length: 10 }, (_, i) => /** @type {[number, number]} */ ([row, i - 5]))),
+  [0, 5], [4, -4], [5, -4], [5, -3], [5, -2], [6, -3], [6, -2], [6, -1], [7, -3], [7, -2],
+];
+
+/** The Great Lakes, likewise. @type {[number, number][]} */
+const waters = [[0, 2], [0, 3]];
+
+/** What the land of others is like. @param {{ x: number, y: number }} at  in fields @returns {Kind} */
+function kindAbroad({ x, y }) {
+  if (y > 0) return y > 5 && x > -2.6 ? 'forest' : 'desert';
+  if (x < -4.6) return 'forest';
+  if (x < -2.2) return 'mountains';
+  return y > -1.5 && x < 0 ? 'plains' : 'forest';
+}
+
+/** How far a field reaches into its neighbours. */
+const BLEND = 52;
+
+/** @type {import('./relief.js').Ground} */
+export const ground = {
+  extent: extents[FIRST],
+  places: [
+    ...(fieldsOf.get(FIRST) ?? []).map(fieldById).map(({ x, y, terrain }) => ({ x, y, kind: terrain, isAbroad: false })),
+    ...waters.map(([row, place]) => ({ ...placeOf(row, place), kind: /** @type {Kind} */ ('forest'), isAbroad: false })),
+    ...others.map(([row, place]) => placeOf(row, place)).map(at => ({ ...at, kind: kindAbroad(at), isAbroad: true })),
+  ].map(place => ({ ...place, x: place.x * FIELD, y: place.y * FIELD })),
+  weigh: off => Math.exp(-off / BLEND ** 2),
+  shore: null, abroad: null,
+  bays, ranges, rivers, lakes, towns: townsOn(FIRST),
+  grain: { sway: [[17, 7], [7, 2.4]], pond: [13, 6], aside: [62, 42], inland: 14, crest: [52, 60], height: [5, 37], snowFrom: 21, beach: [2, 1.6, 3.4] },
+  warmth: (x, y) => smooth(y, 60, 300) * 5,
+  dryness: x => smooth(-x, -40, 160),
+  needles: (x, y) => smooth(-x, -60, 330) * .75 + smooth(-y, -90, 60) * .5,
+  frost: () => 0,
+};

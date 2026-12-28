@@ -1,22 +1,33 @@
-// Draws the land of the map by day and by night (see landscape/relief.js). Run it
-// again whenever the fields, the towns, the geography or the relief change:
+// Draws the land of a map by day and by night (see landscape/relief.js): that of a sector, or of the
+// world. Run it again whenever the fields, the towns, the geography or the relief change:
 //
-//   node tools/landscape.mjs
+//   node tools/landscape.mjs usa
+//   node tools/landscape.mjs canada <countries.geojson>
+//   node tools/landscape.mjs world <countries.geojson>
 //
-// The work is shared out among the processor's cores. The pictures are packed as WebP by Python's Pillow,
+// All but the first are drawn after the real coasts, from a file that is no part of this project (see
+// landscape/coasts.js). With the world, the shapes on its map are written anew as well. The work is shared out among the processor's cores. The pictures are packed as WebP by Python's Pillow,
 // as Node cannot write a format that keeps them small.
 
 import { spawn } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isMainThread, parentPort, Worker } from 'node:worker_threads';
-import { mountainsAt, renderPiece, shoreOf } from './landscape/relief.js';
-import { EXTENT } from '../js/ui/map/measure.js';
-import { towns } from '../js/ui/map/towns.js';
+import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
+import * as canada from './landscape/canada.js';
+import { readLand } from './landscape/coasts.js';
+import { mountainsAt, renderPiece, shoreOf, takeGround } from './landscape/relief.js';
+import * as usa from './landscape/usa.js';
+import * as world from './landscape/world.js';
+import { sectors } from '../js/data/sectors.js';
+import { WORLD } from '../js/ui/map/measure.js';
 
-/** How many pixels a unit of the map gets in the picture. */
-const DETAIL = 3;
+/** @typedef {import('./landscape/coasts.js').Piece} Piece */
+/** @typedef {import('./landscape/relief.js').Ground} Ground */
+
+/** The maps there are, with how many pixels a unit of each gets in its picture, and how much of a town's reach has to lie dry round its middle. @type {Record<string, { detail: number, dry: number, ground: Ground, gridsOf?: (land: Piece[]) => Pick<Ground, 'shore' | 'abroad'> }>} */
+const maps = { usa: { ...usa, detail: 3, dry: .4 }, canada: { ...canada, detail: 3, dry: .4 }, [WORLD]: { ...world, detail: 2, dry: .13 } };
 /** How many times finer it is drawn first, so that edges come out smooth. */
 const FINER = 2;
 /** How large the pieces are that are drawn at once, in pixels of the picture. */
@@ -24,14 +35,22 @@ const PIECE = 520;
 /** How much is kept of the picture when it is packed, up to a hundred. */
 const QUALITY = 82;
 
-const [left, top, width, height] = EXTENT;
+const [name = '', file] = process.argv.slice(2);
+if (!maps[name]) throw new Error(`Say which map to draw: ${Object.keys(maps).join(', ')}.`);
+const { detail, dry, ground, gridsOf } = maps[name], [left, top, width, height] = ground.extent;
 
 if (isMainThread) await draw();
-else parentPort?.on('message', ({ i, j, wide, high }) => {
-  const fine = DETAIL * FINER;
-  const { day, night } = renderPiece({ x: left + i / DETAIL, y: top + j / DETAIL, wide: wide * FINER, high: high * FINER, fine });
+else {
+  takeGround({ ...ground, ...workerData });
+  parentPort?.on('message', drawPiece);
+}
+
+/** @param {{ i: number, j: number, wide: number, high: number }} piece  in pixels of the picture */
+function drawPiece({ i, j, wide, high }) {
+  const fine = detail * FINER;
+  const { day, night } = renderPiece({ x: left + i / detail, y: top + j / detail, wide: wide * FINER, high: high * FINER, fine });
   parentPort?.postMessage({ i, j, wide, high, day: shrunk(day, wide, high), night: shrunk(night, wide, high) });
-});
+}
 
 /** @param {Uint8ClampedArray} from @param {number} wide @param {number} high */
 function shrunk(from, wide, high) {
@@ -45,8 +64,11 @@ function shrunk(from, wide, high) {
 }
 
 async function draw() {
+  const land = gridsOf ? readLand(file) : [], grids = gridsOf ? gridsOf(land) : {};
+  takeGround({ ...ground, ...grids });
   checkTowns();
-  const wide = width * DETAIL, high = height * DETAIL;
+  if (name === WORLD) writeShapes(land);
+  const wide = width * detail, high = height * detail;
   /** @type {Record<string, Uint8Array>} */
   const pictures = { day: new Uint8Array(wide * high * 3), night: new Uint8Array(wide * high * 3) };
   /** @type {{ i: number, j: number, wide: number, high: number }[]} */
@@ -54,7 +76,7 @@ async function draw() {
   for (let j = 0; j < high; j += PIECE) for (let i = 0; i < wide; i += PIECE) pieces.push({ i, j, wide: Math.min(PIECE, wide - i), high: Math.min(PIECE, high - j) });
 
   await Promise.all(Array.from({ length: Math.max(1, Math.floor(availableParallelism() / 2)) }, () => new Promise((done, fail) => {
-    const worker = new Worker(fileURLToPath(import.meta.url));
+    const worker = new Worker(fileURLToPath(import.meta.url), { argv: process.argv.slice(2), workerData: grids });
     const next = () => {
       const piece = pieces.pop();
       if (piece) return worker.postMessage(piece);
@@ -72,9 +94,9 @@ async function draw() {
   })));
 
   await Promise.all(Object.entries(pictures).map(async ([look, picture]) => {
-    await pack(picture, wide, high, resolve(dirname(fileURLToPath(import.meta.url)), `../pictures/map/${look}.webp`));
+    await pack(picture, wide, high, resolve(dirname(fileURLToPath(import.meta.url)), `../pictures/map/${name}-${look}.webp`));
     const corner = [...picture.subarray(0, 3)].map(value => value.toString(16).padStart(2, '0')).join('');
-    console.log(`${look}.webp, ${wide} x ${high}. The sea at its edge is #${corner}.`);
+    console.log(`${name}-${look}.webp, ${wide} x ${high}. The sea at its edge is #${corner}.`);
   }));
 }
 
@@ -92,9 +114,22 @@ Image.frombytes('RGB', (${wide}, ${high}), sys.stdin.buffer.read()).save(sys.arg
 
 /** Sees to it that every town stands on dry and level ground. */
 function checkTowns() {
-  for (const { id, x, y, reach } of towns) {
+  /** @type {string[]} */
+  const wrong = [];
+  for (const { id = '', x, y, reach } of ground.towns) {
     const shore = shoreOf(x - reach - 2, y - reach - 2, 2 * reach + 4, 2 * reach + 4);
-    if (shore(x, y) < reach * .4) throw new Error(`The town in field ${id} stands in water; move it in js/ui/map/towns.js.`);
-    if (mountainsAt(x, y) > .9) throw new Error(`The town in field ${id} stands on a mountain; move it in js/ui/map/towns.js.`);
+    if (shore(x, y) < reach * dry) wrong.push(`${id} stands in water`);
+    else if (mountainsAt(x, y) > .95) wrong.push(`${id} stands on a mountain`);
   }
+  if (wrong.length > 0) throw new Error(`Some towns have to be moved, in js/ui/map/towns.js or for the world in tools/landscape/earth.js: ${wrong.join(', ')}.`);
+}
+
+/** Writes the shapes the game marks on the map of the world, once their borders are those it goes by. @param {Piece[]} land */
+function writeShapes(land) {
+  const { pairs, text } = world.shapesOf(land);
+  const known = sectors.flatMap(({ id, borders }) => borders.map(other => [id, other].sort().join('|')));
+  const drawn = [...pairs].map(pair => pair.split('|').sort().join('|'));
+  const wrong = [...known.filter(pair => !drawn.includes(pair)), ...drawn.filter(pair => !known.includes(pair))];
+  if (wrong.length > 0) throw new Error(`js/data/sectors.js and the coasts do not agree on these borders: ${[...new Set(wrong)].join(', ')}.`);
+  writeFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../js/ui/map/world-shapes.js'), text);
 }

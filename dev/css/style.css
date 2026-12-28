@@ -427,6 +427,26 @@ button, label, input { touch-action: manipulation; }
   cursor: pointer;
 }
 .land-raze:hover { background: var(--line); color: var(--ink); }
+/* The last there is, so that nothing moves when it comes to speak of one sector instead. */
+.land-panel .land-how { margin: 10px 0 0; }
+.land-sector {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin-top: 6px;
+  padding: 7px 11px;
+  border: 1.5px solid var(--ink);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.land-sector strong { font-size: 14px; color: var(--ink); }
+.land-sector:hover { background: var(--surface-2); }
+.land-sector.is-whole { background: var(--duck); }
+.land-sector.is-whole:hover { filter: brightness(1.04); }
 .land-panel .land-note { margin: 0; font-weight: 600; color: var(--warn); }
 .land-panel .land-note.is-fine { color: var(--good); }
 

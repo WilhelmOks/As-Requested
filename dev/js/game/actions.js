@@ -2,12 +2,12 @@
 // an ordinary state and returns false; naming something that does not exist is a wiring error
 // and throws.
 
-import { fieldById, lineId } from '../data/fields.js';
+import { fieldById, lineEnds, lineId } from '../data/fields.js';
 import { fullyBought, LAND, requisitionById } from '../data/requisitions.js';
 import { improvementById } from '../data/improvements.js';
 import { OFF } from '../data/machines.js';
 import { ELECTRONICS } from '../data/materials.js';
-import { cable, workById } from '../data/works.js';
+import { cable } from '../data/works.js';
 import { packageById } from './packages.js';
 import { kindById, optionById, isPlain } from './style.js';
 import {
@@ -17,7 +17,7 @@ import {
 } from './derived.js';
 import { cutTies } from './cut.js';
 import { improvementCost, openImprovements } from './improvements.js';
-import { cablesBetween, fieldCost, fieldsInReach, isIndependent, ownFields, townsToJoin } from './land.js';
+import { cableCost, cablesBetween, fieldCost, fieldsInReach, isIndependent, ownFields, townsToJoin, workOn } from './land.js';
 import { addLog, logOnce } from './log.js';
 import { circuit } from './circuit.js';
 import { book } from './ledger.js';
@@ -313,7 +313,7 @@ export function mineByHand(state, fieldId) {
 }
 
 /**
- * Takes over a field that touches one of the AI's own.
+ * Takes over a field that touches one of the AI's own, or the first of a sector within reach.
  * @param {GameState} state @param {string} fieldId @param {boolean} [free]  use no materials
  */
 export function takeField(state, fieldId, free = false) {
@@ -349,7 +349,7 @@ export function cutTown(state, fieldId) {
  * @param {GameState} state @param {string} fieldId @param {string} workId @param {boolean} [free]  use no materials
  */
 export function buildWork(state, fieldId, workId, free = false) {
-  const work = workById(workId);
+  const work = workOn(fieldId, workId);
   if (!ownFields(state).includes(fieldId) || roomOn(state, fieldId) < 1 || !worksFor(state, fieldId).includes(work)) return false;
   if (!use(state.materials, work.cost, free)) return false;
   (state.works[fieldId] ??= []).push(work.id);
@@ -369,7 +369,7 @@ export function razeWork(state, fieldId, place) {
   if (place >= there.length) return false;
   const [id] = there.splice(place, 1);
   if (there.length === 0) delete state.works[fieldId];
-  giveBack(state, workById(id).cost);
+  giveBack(state, workOn(fieldId, id).cost);
   return true;
 }
 
@@ -380,7 +380,7 @@ export function razeWork(state, fieldId, place) {
 export function layCable(state, a, b, free = false) {
   const own = ownFields(state);
   if (!own.includes(a) || !own.includes(b) || cablesBetween(state, a, b) >= cable.most) return false;
-  if (!use(state.materials, cable.cost, free)) return false;
+  if (!use(state.materials, cableCost(a), free)) return false;
   state.cables[lineId(a, b)] = cablesBetween(state, a, b) + 1;
   return true;
 }
@@ -393,7 +393,7 @@ export function takeCable(state, line) {
   if (!state.cables[line]) return false;
   state.cables[line] -= 1;
   if (state.cables[line] === 0) delete state.cables[line];
-  giveBack(state, cable.cost);
+  giveBack(state, cableCost(lineEnds(line)[0]));
   return true;
 }
 

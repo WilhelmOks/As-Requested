@@ -13,7 +13,7 @@ import { packageSets } from '../data/packages.js';
 import { works } from '../data/works.js';
 import { mineable } from '../data/yields.js';
 import { improvedBy, isFoundOut, timesImproved } from './improvements.js';
-import { isIndependent, worksOn } from './land.js';
+import { isIndependent, workOn, worksOn } from './land.js';
 import { packageById, packages, shelfPlace } from './packages.js';
 import { countOnShelf } from './shelf.js';
 import { optionsOf, plainStyle } from './style.js';
@@ -952,14 +952,14 @@ export function requisitionEffects(state, req) {
 }
 
 /**
- * The works that could stand on a field, whether or not there is room: a mine only where there is what
+ * The works that could stand on a field, as large as they are there, whether or not there is room: a mine only where there is what
  * it digs, a plant only beside what it needs there, and only what the AI has found out about.
  * @param {GameState} state @param {string} fieldId
  */
 export function worksFor(state, fieldId) {
   const { yields } = fieldById(fieldId);
   return works.filter(({ digs, standsBy, research }) => [digs, standsBy].every(takes => takes === undefined || yields.includes(takes))
-    && isFoundOut(state, research));
+    && isFoundOut(state, research)).map(({ id }) => workOn(fieldId, id));
 }
 
 /** What can be dug up on a field, as far as the AI has any use for it. @param {GameState} state @param {string} fieldId */

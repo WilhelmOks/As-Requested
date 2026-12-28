@@ -1,19 +1,31 @@
 // The towns: where they stand, and their houses and towers, seen at the same slant and in the same light
 // as the land they stand on (see tools/landscape/relief.js). The colours are the page's (see css/map.css).
 
-import { fieldById, fields } from '../../data/fields.js';
+import { fieldById, fields, fieldsOf } from '../../data/fields.js';
 import { chanceOf } from '../../game/chance.js';
-import { LIGHT, middle, RISE } from './measure.js';
+import { LIGHT, middle, RISE, WORLD } from './measure.js';
+import { cities } from './world-shapes.js';
 
 /** @typedef {import('../../game/chance.js').Chance} Chance */
+/** @typedef {import('../../data/fields.js').People} People */
 
-/** How a town is built, by how many live there: how far it reaches to either side, how high its towers are, and how many of its houses are towers. @type {Record<import('../../data/fields.js').People, { reach: number, tall: number, towers: number }>} */
-const builds = {
+/** @typedef {{ reach: number, tall: number, towers: number }} Build  how far a town reaches to either side, how high its towers are, and how many of its houses are towers */
+
+/** How a town on a field is built, by how many live there. @type {Record<People, Build>} */
+const onFields = {
   0: { reach: 0, tall: 0, towers: 0 },
   1: { reach: 9, tall: 0, towers: 0 },
   2: { reach: 13, tall: 8, towers: .35 },
   3: { reach: 18, tall: 17, towers: .6 },
   4: { reach: 23, tall: 28, towers: .75 },
+};
+/** The same on the map of the world, where there is less room. @type {Record<People, Build>} */
+export const onWorld = {
+  0: { reach: 0, tall: 0, towers: 0 },
+  1: { reach: 6, tall: 0, towers: 0 },
+  2: { reach: 8.5, tall: 6, towers: .35 },
+  3: { reach: 11.5, tall: 12, towers: .6 },
+  4: { reach: 15, tall: 20, towers: .75 },
 };
 
 /** Where a town stands, from the middle of its field: above what the field yields. */
@@ -24,16 +36,23 @@ const beside = {
   nebraska: [6, -16], michigan: [10, -5], pennsylvania: [-22, -5], 'new-york': [20, -22], colorado: [24, -28],
   missouri: [-2, -4], ohio: [-4, -8], virginia: [-6, -5], california: [2, -8], 'new-mexico': [24, -8],
   oklahoma: [0, -4], 'el-paso': [-24, -12], texas: [2, -30], louisiana: [-20, -28],
+  'british-columbia': [2, -30], alberta: [11, -14], saskatchewan: [14, -24],
 };
 for (const id of Object.keys(beside)) if (!fields.has(id)) throw new Error(`There is no field "${id}" for a town to stand in.`);
 
-/** @typedef {{ id: string, x: number, y: number, reach: number }} Town  its middle on the map, and how far it reaches */
+/** @typedef {Build & { id: string, x: number, y: number, glows: number }} Town  glows: how far beyond its houses its light goes; x, y: its middle on the map */
 
-/** @type {Town[]} */
-export const towns = [...fields.values()].filter(field => field.people > 0).map(field => {
-  const { x, y } = middle(field.id), [east, south] = beside[field.id] ?? USUAL;
-  return { id: field.id, x: x + east, y: y + south, reach: builds[field.people].reach };
-});
+/** The town on a field where people live. @param {string} id @returns {Town} */
+export function townOn(id) {
+  const { x, y } = middle(id), [east, south] = beside[id] ?? USUAL;
+  return { id, x: x + east, y: y + south, glows: 15, ...onFields[fieldById(id).people] };
+}
+
+/** The towns on a map. @param {string} map  the id of a sector, or that of the world @returns {Town[]} */
+export function townsOn(map) {
+  if (map === WORLD) return cities.map(([x, y, people], i) => ({ id: `${WORLD}-${i}`, x, y, glows: 7, ...onWorld[/** @type {People} */ (people)] }));
+  return (fieldsOf.get(map) ?? []).filter(id => fieldById(id).people > 0).map(townOn);
+}
 
 /** How many colours of walls there are for towers and for houses. */
 const TOWER_WALLS = 4, HOUSE_WALLS = 3;
@@ -80,9 +99,8 @@ function tower(x, y, wide, deep, tall, chance) {
 }
 
 /** @param {Town} town */
-function drawTown({ id, x, y, reach }) {
-  const { people } = fieldById(id);
-  const { tall, towers } = builds[people], chance = chanceOf(id);
+function drawTown({ id, x, y, reach, tall, towers, glows }) {
+  const chance = chanceOf(id);
   let shadows = '', built = '';
   const rows = Math.max(1, Math.round(reach * 1.3 / STREET));
   for (let row = 0; row <= rows; row++) {
@@ -99,8 +117,8 @@ function drawTown({ id, x, y, reach }) {
       east += wide + 1 + chance() * .8;
     }
   }
-  return `<g class="town" data-town="${id}"><ellipse class="lamplight" cx="${n(x)}" cy="${n(y)}" rx="${n(reach * 1.5 + 16)}" ry="${n(reach * 1.1 + 14)}"/><path class="shade" d="${shadows}"/>${built}</g>`;
+  return `<g class="town" data-town="${id}"><ellipse class="lamplight" cx="${n(x)}" cy="${n(y)}" rx="${n(reach * 1.5 + glows)}" ry="${n(reach * 1.1 + glows * .9)}"/><path class="shade" d="${shadows}"/>${built}</g>`;
 }
 
-/** All the towns, from the back to the front. */
-export const drawTowns = () => [...towns].sort((p, q) => p.y - q.y).map(drawTown).join('');
+/** The towns on a map, from the back to the front. @param {string} map */
+export const drawTowns = map => townsOn(map).sort((p, q) => p.y - q.y).map(drawTown).join('');
