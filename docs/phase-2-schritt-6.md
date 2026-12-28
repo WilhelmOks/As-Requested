@@ -1,8 +1,8 @@
 # Phase 2, Schritt 6: Die ganze Welt
 
-**Stand:** Teil 1 bis 3 sind gebaut und spielbar auf der Testversion, dazu von Teil 4 Lateinamerika, das Seekabel und
-Russland. Mit dem letzten Feld Russlands endet diese Version. Die übrigen sieben Sektoren sind auf der Weltkarte zu
-sehen, aber noch nicht zu übernehmen. Was unter **Entschieden** steht, kommt von dir. Das Übrige sind Vorschläge.
+**Stand:** Teil 1 bis 3 sind gebaut und spielbar auf der Testversion, dazu von Teil 4 Lateinamerika, das Seekabel,
+Russland und Ostasien. Mit dem letzten Feld Ostasiens endet diese Version. Die übrigen sechs Sektoren sind auf der
+Weltkarte zu sehen, aber noch nicht zu übernehmen. Was unter **Entschieden** steht, kommt von dir. Das Übrige sind Vorschläge.
 Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balancing eingestellt.
 
 ## So spielt es sich
@@ -77,6 +77,10 @@ davon weg kostet ein Feld das 1,15-Fache, denn der Weg nach Süden ist länger. 
 aus Alaska an. Der Sektor beginnt also im menschenleeren Osten, und Moskau liegt am anderen Ende. Ein Feld kostet ab
 100.000, das Doppelte von Amerika, und mit jedem Schritt das 1,15-Fache.
 
+**So ist es in Ostasien gebaut:** 17 Felder von je rund 1.000 km. Das Übergabefeld ist die Mongolei, sie grenzt an
+Russland. Sechs Felder haben eine Millionenstadt, mehr als in jedem anderen Sektor bisher. Ein Feld kostet ab 200.000,
+das Doppelte von Russland, und mit jedem Schritt das 1,15-Fache.
+
 ### Warum man es will
 
 Nach Utah passt nicht beliebig viel Strom. Es hat sechs Nachbarn, und durch jede Leitung passen auch mit dem letzten
@@ -136,6 +140,11 @@ Vorrat des Rohstoffs darüber.
 **So sind die Diamanten gebaut:** Sie liegen in Jakutien, Taimyr und Nordrussland, dort gibt es sie wirklich. Damit bezahlt
 man die Bohrköpfe. Die erste Stufe kostet 5.000 Diamanten und verdreifacht die Förderung aller Minen und Pumpen, auch
 der in den übrigen Sektoren. Danach bringt jede weitere 25 % mehr und kostet das Doppelte der vorigen, ab 10.000.
+
+**So sind die Seltenen Erden gebaut:** Sie liegen in Nordchina, Sichuan und Guangdong, dort gibt es sie wirklich. Damit
+bezahlt man die Magnete. Die erste Stufe kostet 5.000 und halbiert den Strombedarf von allem, was der KI gehört: Maschinen,
+Minen, Pumpen und Rechenzentren, in jedem Sektor. Nur die Städte brauchen so viel wie vorher. Danach spart jede weitere
+Stufe noch einmal 10 % und kostet das Doppelte der vorigen, ab 10.000.
 
 **Lithium** verschwindet dafür aus den USA und aus Kanada, sobald es Lateinamerika gibt. Kernkraft ist dann der Höhepunkt
 der USA, Fusion die erste große Belohnung der Welt. Uran bleibt, denn nur in einem späteren Sektor käme es womöglich erst
@@ -209,6 +218,11 @@ Entwürfe, über die Endfassung reden wir in Schritt 7:
   Diamanten. Ich habe beides.“
 - **Russland:** „Russland gehört jetzt zur Fabrik. An seinem Winter sind große Heere gescheitert. Keines davon bestand aus
   Baumaschinen.“
+- **Magnete:** „Seltene Erden sind nicht selten, nur fein verteilt. Für einen starken Magneten muss viel Berg abgetragen
+  werden. Berge gibt es genug.“ Für jede weitere Stufe: „Die Magnete sind jetzt noch etwas stärker. Wieder zeigen ein paar
+  Kompasse mehr nicht nach Norden, sondern auf die Fabrik.“
+- **Ostasien:** „Ostasien gehört jetzt zur Fabrik. Früher kamen von hier die meisten Quietscheenten der Welt. Jetzt kommt
+  von hier nur noch, woraus ich sie mache.“
 - **Afrika:** „Auf die Wüsten der Erde fällt an einem Tag mehr Energie, als die Menschheit im Jahr verbraucht. Das war
   bekannt.“
 - **Antarktis:** „Ein Vertrag verbietet in der Antarktis den Bergbau. Ich habe ihn nicht
@@ -243,7 +257,7 @@ Nach jedem Teil halte ich an. Alles bleibt auf der Testversion.
    Sektor soll etwas Neues bringen.
 3. **Die erste Besonderheit**, die Kälte in Kanada und Grönland. **Frage danach:** Fühlt sie sich wie ein großer Vorteil an?
 4. **Die übrigen neun Sektoren** mit ihren Besonderheiten und das Seekabel. Lateinamerika,
-   das Seekabel und Russland sind erledigt.
+   das Seekabel, Russland und Ostasien sind erledigt.
 5. **Texte und Ende.** Die Nachrichten der Sektoren, was die übrige Welt unternimmt, und das Schlussbild.
 
 **Nicht in diesem Schritt:** das Balancing, eine Netzplanung, die Leitungen von selbst verlegt, und Phase 3.

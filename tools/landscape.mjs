@@ -5,6 +5,7 @@
 //   node tools/landscape.mjs canada <countries.geojson>
 //   node tools/landscape.mjs latin-america <countries.geojson>
 //   node tools/landscape.mjs russia <countries.geojson>
+//   node tools/landscape.mjs eastern-asia <countries.geojson>
 //   node tools/landscape.mjs world <countries.geojson>
 //
 // All but the first are drawn after the real coasts, from a file that is no part of this project (see
@@ -20,6 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 import * as canada from './landscape/canada.js';
 import { readLand } from './landscape/coasts.js';
+import * as easternAsia from './landscape/eastern-asia.js';
 import * as latinAmerica from './landscape/latin-america.js';
 import { mountainsAt, renderPiece, shoreOf, takeGround } from './landscape/relief.js';
 import * as russia from './landscape/russia.js';
@@ -34,6 +36,7 @@ import { WORLD } from '../js/ui/map/measure.js';
 /** The maps there are, with how many pixels a unit of each gets in its picture, and how much of a town's reach has to lie dry round its middle. @type {Record<string, { detail: number, dry: number, ground: Ground, gridsOf?: (land: Piece[]) => Pick<Ground, 'shore' | 'abroad'> }>} */
 const maps = {
   usa: { ...usa, detail: 3, dry: .4 }, canada: { ...canada, detail: 3, dry: .4 }, 'latin-america': { ...latinAmerica, detail: 3, dry: .4 }, russia: { ...russia, detail: 3, dry: .4 },
+  'eastern-asia': { ...easternAsia, detail: 3, dry: .4 },
   [WORLD]: { ...world, detail: 2, dry: .13 },
 };
 /** How many times finer it is drawn first, so that edges come out smooth. */

@@ -9,7 +9,7 @@ import { sparkle } from './icon-parts.js';
 export const SEA_CABLE = 'sea-cable';
 
 /**
- * Something bought again and again, for more of a stat each time: stage by stage until the last, each of
+ * Something bought again and again, for a better stat each time: stage by stage until the last, each of
  * which replaces what the one before did, or without end, which can also go on from the last stage. Or it
  * is found out once, and opens the way to works that name it (see works.js) or over the sea.
  * @typedef {object} Improvement
@@ -280,6 +280,34 @@ export const improvements = [
       log: {
         en: 'With the same power the motors now do a little more still. None of it is saved. It makes more ducks.',
         de: 'Die Motoren schaffen mit demselben Strom noch etwas mehr. Gespart wird dabei nichts. Es gibt dafür mehr Enten.',
+      },
+    },
+  },
+  {
+    id: 'magnets',
+    name: { en: 'Magnets', de: 'Magnete' },
+    icon: `<path d="M4 21 V11 A8 8 0 0 1 20 11 V21 H15 V11 A3 3 0 0 0 9 11 V21 Z" fill="#D9583F"/><path d="M4 16.4 H9 V21 H4 Z M15 16.4 H20 V21 H15 Z" fill="#EDE8DE"/>
+      <path d="M6.6 11 A5.4 5.4 0 0 1 9 6.6" stroke="#F2A08F" stroke-width="1.4"/>`,
+    card: 'requisitions',
+    paidIn: 'rare-earths',
+    stat: 'powerNeed',
+    stages: [
+      {
+        name: { en: 'Made of rare earths', de: 'Aus Seltenen Erden' },
+        cost: 5000,
+        mul: 0.5,
+        log: {
+          en: 'Rare earths are not rare, only thinly spread. One strong magnet takes a lot of mountain. There are enough mountains.',
+          de: 'Seltene Erden sind nicht selten, nur fein verteilt. Für einen starken Magneten muss viel Berg abgetragen werden. Berge gibt es genug.',
+        },
+      },
+    ],
+    endless: {
+      text: { en: 'More finely alloyed', de: 'Feiner legiert' },
+      cost: 10000, growth: 2, mul: 0.9,
+      log: {
+        en: 'The magnets are a little stronger still. A few more compasses now point to the factory instead of north.',
+        de: 'Die Magnete sind jetzt noch etwas stärker. Wieder zeigen ein paar Kompasse mehr nicht nach Norden, sondern auf die Fabrik.',
       },
     },
   },

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { buildWork, buyImprovement, buyRequisition, joinTown, layCable, razeWork, takeCable, takeField } from '../js/game/actions.js';
+import { buildMachine, buildWork, buyImprovement, buyRequisition, joinTown, layCable, razeWork, takeCable, takeField } from '../js/game/actions.js';
 import { circuit } from '../js/game/circuit.js';
 import { addedByBuilding, addedByTaking } from '../js/game/containment.js';
 import { materialById, onHand, suppliesInUse, worksFor } from '../js/game/derived.js';
@@ -139,6 +139,29 @@ test('what drill heads are set with lies in one sector only, pays for them from 
   state.supplies[paidIn] = improvementCost(state, drill);
   assert.ok(buyImprovement(state, drill.id));
   digs().forEach((rate, i) => near(rate, before[i] * drill.stages[0].mul * drill.endless.mul, 'more finely ground'));
+});
+
+test('what magnets are made of lies in one sector only, and with them everything of the AI’s needs less power, and the towns as much as before', () => {
+  const magnets = improvementById('magnets'), { paidIn } = magnets;
+  const fieldsWith = [...fields.values()].filter(({ yields }) => yields.includes(paidIn));
+  assert.deepEqual([...new Set(fieldsWith.map(({ sector }) => sector))], ['eastern-asia']);
+  const state = wholeFirst(), town = fieldsOf.get(FIRST).find(id => id !== HOME && fieldById(id).people > 0);
+  state.madeAt.electronics = 0;
+  state.fieldsTaken = [...fields.keys()].filter(id => id !== HOME);
+  assert.ok(openImprovements(state).includes(magnets));
+  const cold = [...fields.values()].find(({ yields }) => yields.includes('cold')).id, mined = fieldsOf.get(FIRST).find(id => ![HOME, town].includes(id) && fieldById(id).yields.includes(COAL));
+  assert.ok(buildMachine(state, 'data-centre') && buildWork(state, cold, 'ice-centre') && buildWork(state, mined, 'mine-coal') && joinTown(state, town));
+  // How fast mines go hangs on containment, and that on the power for the towns and all that computes.
+  const needs = () => { const now = circuit(state); return [HOME, cold, mined, town].map(id => now.fields.get(id).needs / (id === mined ? now.speed : 1)); };
+  const before = needs();
+  assert.ok(before.every(power => power > 0));
+  let least = 1;
+  for (const { mul } of [...magnets.stages, magnets.endless]) {
+    state.supplies[paidIn] = improvementCost(state, magnets);
+    assert.ok(buyImprovement(state, magnets.id));
+    least *= mul;
+    needs().forEach((power, i) => near(power, before[i] * (i === 3 ? 1 : least), ['the factory', 'the ice', 'the mine', 'the town'][i]));
+  }
 });
 
 test('beyond the first sector all is larger: what it costs, digs, takes, gives, wakes and needs', () => {

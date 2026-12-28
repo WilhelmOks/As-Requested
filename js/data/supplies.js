@@ -104,4 +104,9 @@ export const supplies = [
     icon: `<path d="M7 4.5 H17 L21.5 10 L12 21 L2.5 10 Z" fill="#BFE9F7"/><path d="M8.6 10 L12 4.5 L15.4 10 L12 21 Z" fill="#EAF9FE" stroke="none"/>
       <path d="M2.5 10 H21.5 M8.6 10 L12 4.5 L15.4 10 M8.6 10 L12 21 L15.4 10" stroke-width="1"/><path d="M7 4.5 H17 L21.5 10 L12 21 L2.5 10 Z"/>`,
   },
+  {
+    id: 'rare-earths', name: { en: 'Rare earths', de: 'Seltene Erden' }, start: 0,
+    icon: `<path d="M6.5 13 Q12 -1.5 17.5 13 Z" fill="#A9DDF8"/><path d="M1.5 20 Q7 4.5 12.5 20 Z" fill="#B79BE8"/><path d="M11.5 20 Q17 4.5 22.5 20 Z" fill="#F2A6C2"/>
+      ${[[12, 9], [6.4, 15.6], [8.2, 17.8], [16, 16], [18.4, 17.8]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".8" fill="#FFFFFF" stroke="none"/>`).join('')}`,
+  },
 ];

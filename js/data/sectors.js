@@ -4,6 +4,7 @@
 // Those without any land here are on the map of the world already, and nothing can be done with them yet.
 
 import { canada } from './lands/canada.js';
+import { easternAsia } from './lands/eastern-asia.js';
 import { latinAmerica } from './lands/latin-america.js';
 import { russia } from './lands/russia.js';
 import { usa } from './lands/usa.js';
@@ -30,7 +31,7 @@ export const sectors = [
   { id: 'africa', name: { en: 'Africa', de: 'Afrika' }, borders: ['western-asia'], overseas: ['latin-america', 'europe'] },
   { id: 'western-asia', name: { en: 'Western Asia', de: 'Westasien' }, borders: ['europe', 'russia', 'africa', 'southern-asia', 'eastern-asia'] },
   { id: 'southern-asia', name: { en: 'Southern Asia', de: 'Südasien' }, borders: ['western-asia', 'eastern-asia', 'australia'] },
-  { id: 'eastern-asia', name: { en: 'Eastern Asia', de: 'Ostasien' }, borders: ['russia', 'western-asia', 'southern-asia'] },
+  { id: 'eastern-asia', name: { en: 'Eastern Asia', de: 'Ostasien' }, borders: ['russia', 'western-asia', 'southern-asia'], land: easternAsia },
   { id: 'australia', name: { en: 'Australia', de: 'Australien' }, borders: ['southern-asia'] },
   { id: 'antarctica', name: { en: 'Antarctica', de: 'Antarktis' }, borders: [], overseas: ['latin-america'] },
 ];
