@@ -1,5 +1,5 @@
 // What stands on the AI's land, as small models: a pit with its headframe, a pump, a power plant of
-// each kind, the factory, and the generator beside it. They are drawn the way the ducks are (see solid.js), at the slant of the land and in its light.
+// each kind, the factory, the generator beside it, and what sends the power of another sector there. They are drawn the way the ducks are (see solid.js), at the slant of the land and in its light.
 // +x is east, +y is north, and each stands round the middle of its field.
 
 import { workById, works } from '../../data/works.js';
@@ -380,6 +380,33 @@ function generator({ mat, steel, dark, sign }) {
   ];
 }
 
+/** What sends the power of a sector off to the factory: a hall it is converted in, and the first mast of the line that leads away from there. @param {Paints} paints @returns {Solid[]} */
+function sender(paints) {
+  const { wall, steel, hall, dark, concrete, sign, mat } = paints, cladding = mat('#A9BBD0');
+  const [west, east, south, north, tall] = [-15, 3, -5, 8, 9], [x, y] = [10.5, 1], top = 25;
+  /** The arms of the mast: how high, and how far they reach to either side. @type {[number, number][]} */
+  const arms = [[16.5, 5.6], [21, 4.4]];
+  /** @param {Vec3} from @param {Vec3} to @returns {Solid} */
+  const wire = (from, to) => ({ type: 'line', colour: dark.base, width: .35, points: [from, to] });
+  return [
+    block([west, south, 0], [east, north, tall], cladding),
+    { ...block([west - .7, south - .7, tall], [east + .7, north + .7, tall + 1.1], wall), bias: 3 },
+    { type: 'panel', normal: [0, -1, 0], colour: hall.base, bias: 9, points: [[west, south, 6.4], [east, south, 6.4], [east, south, 7.8], [west, south, 7.8]] },
+    { type: 'panel', normal: [0, -1, 0], colour: dark.base, bias: 9, points: [[-13, south, 0], [-8.4, south, 0], [-8.4, south, 4.8], [-13, south, 4.8]] },
+    { ...bolt([-2.4, south, 3.2], .72, sign), bias: 20 },
+    // What the wires go in through, on the roof.
+    ...[-11, -6, -1].map(at => /** @type {Solid} */ ({ type: 'cylinder', c: [at, 2, tall + 1.1], axis: [0, 0, 3.4], r0: 1, r1: .6, mat: concrete, bias: 6 })),
+    // The mast: four legs that lean together, held by braces, and the arms.
+    ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([i, j]) => bar([x + 3 * i, y + 3 * j, 0], [x + .5 * i, y + .5 * j, top], .42, steel)),
+    ...[5, 10].map(up => { const wide = 3 - 2.5 * up / top; return block([x - wide, y - wide, up - .25], [x + wide, y - wide + .4, up + .25], steel); }),
+    ...arms.flatMap(([up, reach]) => [
+      { ...block([x - reach, y - .4, up], [x + reach, y + .4, up + .8], steel), bias: 4 },
+      ...[-1, 1].map(side => /** @type {Solid} */ ({ type: 'cylinder', c: [x + side * reach * .92, y, up - 2.2], axis: [0, 0, 2.2], r0: .7, r1: .5, mat: concrete, bias: 5 })),
+    ]),
+    ...arms.map(([up, reach], i) => wire([-1 - 5 * i, 2, tall + 4.5], [x - reach * .92, y, up - 2.2])),
+  ];
+}
+
 // ---------- Drawing ----------
 
 const SHADOW = '#131A2C';
@@ -440,7 +467,7 @@ const plants = {
 /**
  * The models to be put on the map by the names they have here, once on the page: `model-` with the id of
  * each of the works, the same with `-smoke` over one that burns something, `model-site` under any of
- * them, `model-factory` and `model-generator`.
+ * them, `model-factory`, `model-generator` and `model-sender`.
  * @param {Look} look
  */
 export function models(look) {
@@ -456,5 +483,5 @@ export function models(look) {
     if (!digging) throw new Error(`"${digs}" is mined, but nothing says how it is got out of the ground.`);
     return symbol(`model-${id}`, diggers[digging.by](paints, digging.colour));
   });
-  return `<defs>${site(paints)}${symbol('model-factory', factory(paints))}${symbol('model-generator', generator(paints))}${drawn.join('')}</defs>`;
+  return `<defs>${site(paints)}${symbol('model-factory', factory(paints))}${symbol('model-generator', generator(paints))}${symbol('model-sender', sender(paints))}${drawn.join('')}</defs>`;
 }

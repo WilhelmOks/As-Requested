@@ -105,7 +105,8 @@ export const pageMarkup = `
       <div class="version-line">
         <span id="version-label"></span>
         <button type="button" class="dev-button" id="pause" data-action="pause" hidden></button>
-        <button type="button" class="dev-button" id="skip-to-land" data-action="skip-to-land" data-text="skipToLand" hidden></button>
+        <button type="button" class="dev-button" data-action="skip-to" data-id="land" data-text="skipToLand" hidden></button>
+        <button type="button" class="dev-button" data-action="skip-to" data-id="world" data-text="skipToWorld" hidden></button>
       </div>
       <div class="brand">
         <h1 class="brand-mark">As Requested</h1>
@@ -176,6 +177,7 @@ export const pageMarkup = `
               <button type="button" class="land-tool" id="map-lines" data-action="map-lines" data-text="layLines" aria-pressed="false"></button>
               <button type="button" class="land-tool" data-action="map-part" data-id="near" data-text="mapNear" aria-pressed="false"></button>
               <button type="button" class="land-tool" data-action="map-part" data-id="whole" data-text="mapWhole" aria-pressed="false"></button>
+              <button type="button" class="land-tool" data-action="map-part" data-id="world" data-text="mapWorld" hidden></button>
             </div>
           </div>
           <div class="land-panel" id="land-panel" data-quiet></div>

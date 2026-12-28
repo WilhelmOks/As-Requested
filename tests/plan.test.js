@@ -8,6 +8,7 @@ import { shipBlocker, shopOpen, visibleMachines } from '../js/game/derived.js';
 import { nextStep } from '../js/game/plan.js';
 import { independence, opening } from '../js/data/plan.js';
 import { machines } from '../js/data/machines.js';
+import { LAND } from '../js/data/requisitions.js';
 import { styleKinds } from '../js/data/styles.js';
 import { VINYL } from '../js/data/supplies.js';
 import { tuning } from '../js/data/tuning.js';
@@ -109,11 +110,16 @@ test('being told to make more while the next step is not there yet takes nothing
 
 test('every step reads as a whole sentence in every language, with its price and place filled in', () => {
   const before = language();
+  // With something there for every step that names what it is about.
+  const state = createState();
+  state.requisitions.push(LAND);
+  state.fieldsTaken = ['saskatchewan', 'alberta'];
+  state.works = { alberta: ['mine-coal'] };
   try {
     for (const { id } of languages) {
       setLanguage(id);
       for (const step of [...opening, ...independence]) {
-        const line = tr(step.text, createState());
+        const line = tr(step.text, state);
         assert.match(line, /\.$/, `${step.id} in ${id}`);
         assert.doesNotMatch(line, /undefined|NaN|\[object|=>/, `${step.id} in ${id}`);
       }

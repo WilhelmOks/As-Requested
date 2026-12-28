@@ -11,11 +11,12 @@ import { loadGame, saveGame } from '../js/game/save.js';
 import { advance } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
 import { containment } from '../js/data/containment.js';
-import { fields, HOME, lineId } from '../js/data/fields.js';
+import { fields, fieldsOf, HOME, lineId } from '../js/data/fields.js';
 import { improvements } from '../js/data/improvements.js';
 import { machines, OFF } from '../js/data/machines.js';
 import { ELECTRONICS, materials } from '../js/data/materials.js';
 import { LAND } from '../js/data/requisitions.js';
+import { FIRST } from '../js/data/sectors.js';
 import { workById, works } from '../js/data/works.js';
 import { drawSigns } from '../js/ui/map/net.js';
 
@@ -66,8 +67,10 @@ test('each field taken over wakes resistance by what stands on it and who lives 
       assert.equal(resistance(state), sum, 'it was held against the AI after it was gone');
     }
   }
-  const byPeople = [...fields.values()].filter(({ id }) => id !== HOME).sort((a, b) => a.people - b.people).map(({ id }) => addedByTaking(id));
-  assert.deepEqual(byPeople, [...byPeople].sort((a, b) => a - b), 'more people resisted less');
+  for (const [sector, there] of fieldsOf) {
+    const byPeople = there.filter(id => id !== HOME).map(id => fields.get(id)).sort((a, b) => a.people - b.people).map(({ id }) => addedByTaking(id));
+    assert.deepEqual(byPeople, [...byPeople].sort((a, b) => a - b), `more people resisted less in ${sector}`);
+  }
 });
 
 test('the first field wakes none whatever stands there, and a fusion plant calms its own field but no other', () => {
@@ -82,7 +85,7 @@ test('the first field wakes none whatever stands there, and a fusion plant calms
   assert.ok(razeWork(state, 'idaho', 1));
   assert.deepEqual([on(state, 'idaho'), resistance(state)], [0, other]);
   // The map says so for each field that wakes any, and for no other.
-  const signs = drawSigns(circuit(state)).match(/is-resistance[^]*?<\/text>/g).map(sign => sign.match(/>(\d+)<\/text>/)[1]);
+  const signs = drawSigns(circuit(state), FIRST).match(/is-resistance[^]*?<\/text>/g).map(sign => sign.match(/>(\d+)<\/text>/)[1]);
   assert.deepEqual(signs, [String(other)]);
 });
 
@@ -299,7 +302,7 @@ test('the log tells of what humans undertake as resistance grows, of the first d
   advance(state, 1);
   assert.ok(said(state, 'containment-begins') && !said(state, 'resistance-20'));
 
-  state.fieldsTaken = [...fields.keys()].filter(id => id !== HOME);
+  state.fieldsTaken = fieldsOf.get(FIRST).filter(id => id !== HOME);
   advance(state, 1);
   assert.ok(said(state, 'resistance-20') && said(state, 'resistance-120') && !said(state, 'resistance-300'));
   for (const id of state.fieldsTaken) while (buildWork(state, id, 'coal-plant'));

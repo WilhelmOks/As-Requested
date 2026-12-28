@@ -6,13 +6,14 @@ import { circuit } from '../game/circuit.js';
 import { batchPrice, level, machineById, machineCost, openRequisitions, requisitionCost, shopOpen, supplyById } from '../game/derived.js';
 import { tiedUp } from '../game/containment.js';
 import { isFoundOut } from '../game/improvements.js';
-import { fieldsApart, hasAllLand, isIndependent, ownFields, townsToJoin, worksOn } from '../game/land.js';
+import { fieldsApart, isIndependent, isWhole, ownFields, ownIn, townsToJoin, worksOn } from '../game/land.js';
 import { reached } from '../game/unlocks.js';
 import { containment } from './containment.js';
 import { fieldById, HOME } from './fields.js';
 import { improvements } from './improvements.js';
 import { CONCRETE, ELECTRONICS } from './materials.js';
 import { LAND, requisitionById } from './requisitions.js';
+import { FIRST, landOf, sectors } from './sectors.js';
 import { OIL, VINYL } from './supplies.js';
 import { text } from './text.js';
 import { priceTag } from '../format.js';
@@ -98,6 +99,12 @@ const home = fieldById(HOME);
 /** All works on the AI's fields. @param {GameState} s */
 const allWorks = s => ownFields(s).flatMap(id => worksOn(s, id));
 
+/** The field that power has to get to from a field that no line joins to it yet, by its name. @param {GameState} s */
+const whereTo = s => tr(fieldById(landOf(fieldById(fieldsApart(s)[0]).sector).home).name);
+
+/** The name of a sector besides the first that the AI has a part of and not yet all, or nothing. @param {GameState} s */
+const sectorBegun = s => sectors.filter(({ id }) => id !== FIRST && ownIn(s, id).length > 0 && !isWhole(s, id)).map(({ name }) => tr(name))[0];
+
 /** The next machine electronics takes that the AI has none of. @param {GameState} s */
 const missingForElectronics = s => ['silicon-works', 'metalworks', 'electronics-factory'].map(machineById).find(({ id }) => level(s, id) === 0);
 
@@ -150,8 +157,8 @@ export const independence = [
     id: 'connect',
     when: s => isIndependent(s) && fieldsApart(s).length > 0,
     text: {
-      en: () => `connect every built-up field to ${tr(home.name)} with power lines ${under(text.mapTitle)}.`,
-      de: () => `alle bebauten Felder durch Leitungen mit ${tr(home.name)} verbinden ${under(text.mapTitle)}.`,
+      en: (/** @type {GameState} */ s) => `connect every built-up field to ${whereTo(s)} with power lines ${under(text.mapTitle)}.`,
+      de: (/** @type {GameState} */ s) => `alle bebauten Felder durch Leitungen mit ${whereTo(s)} verbinden ${under(text.mapTitle)}.`,
     },
   },
   {
@@ -254,12 +261,28 @@ export const independence = [
     },
   },
   {
-    // To the last there is to come to in this version of the game.
     id: 'whole-usa',
-    when: s => isIndependent(s) && !hasAllLand(s),
+    when: s => isIndependent(s) && !isWhole(s, FIRST),
     text: {
       en: () => `take over the remaining fields of the USA ${under(text.mapTitle)}.`,
       de: () => `die übrigen Felder der USA übernehmen ${under(text.mapTitle)}.`,
+    },
+  },
+  {
+    // To the last there is to come to in this version of the game.
+    id: 'whole-sector',
+    when: s => sectorBegun(s) !== undefined,
+    text: {
+      en: (/** @type {GameState} */ s) => `take over the remaining fields in ${sectorBegun(s)} ${under(text.mapTitle)}.`,
+      de: (/** @type {GameState} */ s) => `die übrigen Felder in ${sectorBegun(s)} übernehmen ${under(text.mapTitle)}.`,
+    },
+  },
+  {
+    id: 'next-sector',
+    when: s => isWhole(s, FIRST) && sectors.some(({ id, land: there }) => there && !isWhole(s, id)),
+    text: {
+      en: () => `take over a sector beyond the USA ${under(text.mapTitle)}. Canada is next to it.`,
+      de: () => `einen Sektor außerhalb der USA übernehmen ${under(text.mapTitle)}. Kanada liegt daneben.`,
     },
   },
 ];

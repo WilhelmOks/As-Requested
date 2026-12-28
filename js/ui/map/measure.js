@@ -1,5 +1,6 @@
-// The measure of the map, and how all of it is seen: everything is laid out in units of which a field
-// is FIELD wide, looked down on at a slant, and lit from one side.
+// The measure of the maps, and how all of them are seen: everything is laid out in units of which a field
+// is FIELD wide, looked down on at a slant, and lit from one side. Every sector has a map of its own, and
+// the world has one without any fields.
 
 import { fieldById } from '../../data/fields.js';
 
@@ -7,8 +8,10 @@ import { fieldById } from '../../data/fields.js';
 export const FIELD = 100;
 /** How far a field's corners are from its middle. */
 export const CORNER = FIELD / Math.sqrt(3);
-/** The part of the map there is a picture of the land for: left, top, width and height. @type {[number, number, number, number]} */
-export const EXTENT = [-640, -300, 1240, 1040];
+/** What the map of the world is called among those of the sectors, which go by the ids of these. */
+export const WORLD = 'world';
+/** The part of every map there is a picture of the land for: left, top, width and height. @type {Record<string, [number, number, number, number]>} */
+export const extents = { [WORLD]: [-1060, -556, 2120, 1072], usa: [-640, -300, 1240, 1040], canada: [-500, -310, 1100, 980] };
 
 /** How far up the picture a thing reaches for each unit it is high, which makes the slant. */
 export const RISE = .95;
@@ -21,7 +24,7 @@ export function unit(v) {
   return [v[0] / long, v[1] / long, v[2] / long];
 }
 
-/** @param {string} id */
+/** The middle of a field on the map of its sector. @param {string} id */
 export function middle(id) {
   const { x, y } = fieldById(id);
   return { x: x * FIELD, y: y * FIELD };

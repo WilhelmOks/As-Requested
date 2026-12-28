@@ -245,6 +245,33 @@ export const text = {
   },
   mapNear: { en: 'Close up', de: 'Umgebung' },
   mapWhole: { en: 'Whole map', de: 'Ganze Karte' },
+  mapWorld: { en: 'World', de: 'Welt' },
+  worldTitle: { en: 'World map', de: 'Weltkarte' },
+  worldHow: {
+    en: 'Whatever has a golden edge is part of the factory as a whole. Tap a sector to go to its map. Those with a grey name cannot be taken over yet.',
+    de: 'Was einen goldenen Rand hat, gehört vollständig zur Fabrik. Tippe einen Sektor an, um zu seiner Karte zu kommen. Die mit grauem Namen lassen sich noch nicht übernehmen.',
+  },
+  sectorLater: {
+    en: (/** @type {{ name: string }} */ { name }) => `${name}: not to be taken over in this version yet.`,
+    de: (/** @type {{ name: string }} */ { name }) => `${name}: in dieser Version noch nicht zu übernehmen.`,
+  },
+  sectorFields: {
+    en: (/** @type {{ have: number, all: number }} */ { have, all }) => `${count(have)} of ${count(all)} fields`,
+    de: (/** @type {{ have: number, all: number }} */ { have, all }) => `${count(have)} von ${count(all)} Feldern`,
+  },
+  sendsPower: {
+    en: (/** @type {{ power: number }} */ { power }) => `sends ${decimal(power)} power to the factory`,
+    de: (/** @type {{ power: number }} */ { power }) => `schickt ${decimal(power)} Strom zur Fabrik`,
+  },
+  longLine: { en: 'Long-distance line to the factory', de: 'Fernleitung zur Fabrik' },
+  longLineFrom: {
+    en: (/** @type {{ name: string }} */ { name }) => `Long-distance line: ${name}`,
+    de: (/** @type {{ name: string }} */ { name }) => `Fernleitung: ${name}`,
+  },
+  gateHow: {
+    en: (/** @type {{ factory: string }} */ { factory }) => `The sector has a grid of its own. Whatever power is left over there goes from here to the factory in ${factory}.`,
+    de: (/** @type {{ factory: string }} */ { factory }) => `Der Sektor hat ein eigenes Stromnetz. Was dort an Strom übrig ist, geht von hier zur Fabrik in ${factory}.`,
+  },
   layLines: { en: 'Power lines', de: 'Leitungen' },
   fieldYields: { en: 'Found here:', de: 'Hier gibt es:' },
   fieldYieldsNothing: { en: 'Nothing of use here.', de: 'Hier gibt es nichts Brauchbares.' },
@@ -525,6 +552,11 @@ export const text = {
   skipToLandWarning: {
     en: 'Load a game that is seconds away from the money for Utah? Your current progress is lost.',
     de: 'Einen Spielstand laden, in dem das Geld für Utah in wenigen Sekunden reicht? Dein jetziger Fortschritt geht verloren.',
+  },
+  skipToWorld: { en: 'Just before the world', de: 'Kurz vor der Welt' },
+  skipToWorldWarning: {
+    en: 'Load a game in which only one field of the USA is left to take over? Your current progress is lost.',
+    de: 'Einen Spielstand laden, in dem nur noch ein Feld der USA zu übernehmen ist? Dein jetziger Fortschritt geht verloren.',
   },
   feedbackTitle: { en: 'Feedback', de: 'Rückmeldung' },
   feedbackIntro: {

@@ -131,8 +131,8 @@ const hintActions = ['reorder-hint', 'status-hint', 'waves-hint', 'containment-h
  *   chooseFolding: (folding: Folding) => void, chooseToasts: (id: string) => void,
  *   chooseToastStay: (id: string) => void, chooseOffline: (on: boolean) => void,
  *   stopCatchingUp: () => void, newsRead: () => void, landIsBought: () => void, canGoBack: () => boolean,
- *   goBack: () => void, skipToLand: (() => void) | null, isPaused: () => boolean,
- *   pause: (on: boolean) => void }} hooks  `skipToLand` is null where no game can be kept
+ *   goBack: () => void, skipTo: ((where: string) => void) | null, isPaused: () => boolean,
+ *   pause: (on: boolean) => void }} hooks  skipTo: puts the ready-made game before the `land` or the `world` in place of this one, null where no game can be kept
  * @param {Folding} folding  which cards and parts of them start folded, kept by the caller across views
  * @param {import('./toasts.js').ToastChoice} toastChoice  which log lines come up as toasts, kept
  *   by the caller too
@@ -150,7 +150,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     plan: byId('plan'),
     nextStep: byId('next-step'),
     versionLabel: byId('version-label'),
-    skipToLand: byId('skip-to-land'),
+    skips: /** @type {HTMLElement[]} */ ([...document.querySelectorAll('[data-action="skip-to"]')]),
     pause: byId('pause'),
     devMode: /** @type {HTMLInputElement} */ (byId('dev-mode')),
     devModeSetting: byId('dev-mode-setting'),
@@ -568,8 +568,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
         hooks.pause(!hooks.isPaused());
         showDevMode();
         break;
-      case 'skip-to-land':
-        if (window.confirm(tr(text.skipToLandWarning))) hooks.skipToLand?.();
+      case 'skip-to':
+        if (window.confirm(tr(id === 'land' ? text.skipToLandWarning : text.skipToWorldWarning))) hooks.skipTo?.(/** @type {string} */ (id));
         break;
       case 'dev-mode':
         hooks.chooseDevMode(el.devMode.checked);
@@ -614,7 +614,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     el.pause.hidden = !devMode();
     setText(el.pause, tr(hooks.isPaused() ? text.goOn : text.pause));
     el.pause.classList.toggle('is-on', hooks.isPaused());
-    el.skipToLand.hidden = !(devMode() && hooks.skipToLand);
+    for (const skip of el.skips) skip.hidden = !(devMode() && hooks.skipTo);
     el.devMode.checked = devMode();
   }
 

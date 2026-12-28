@@ -8,6 +8,7 @@ import { hasBegun } from './game/derived.js';
 import { bringBackBeforeLand, clearSave, hasBeforeLand, keepBeforeLand, loadGame, saveGame, UNREADABLE_KEY } from './game/save.js';
 import { addLog, noticeHour } from './game/log.js';
 import { gameNearLand } from './game/near-land.js';
+import { gameNearWorld } from './game/near-world.js';
 import { logTimeAway, timeOwed, wentAway } from './game/away.js';
 import { pickLanguage, setLanguage, tr } from './lang.js';
 import { keepDevModeOn, setDevMode } from './dev.js';
@@ -177,7 +178,7 @@ function openView() {
   const hooks = {
     reset, chooseLanguage, chooseDevMode, chooseFolding, chooseToasts, chooseToastStay, chooseOffline, stopCatchingUp, newsRead,
     landIsBought, canGoBack: () => storage !== null && hasBeforeLand(storage), goBack,
-    skipToLand: storage && skipToLand, isPaused: () => paused, pause,
+    skipTo: storage && skipTo, isPaused: () => paused, pause,
   };
   const opened = createView(state, hooks, folding, toastChoice, toastStay, runsOffline);
   if (!storage) opened.saved(tr(text.storageRefused));
@@ -292,10 +293,14 @@ function goBack() {
   location.reload();
 }
 
-/** Puts a ready-made game in place of this one, moments before the land can be paid for. */
-function skipToLand() {
+/** The ready-made games: moments before the land can be paid for, and before the last field of the USA is taken. @type {Record<string, () => import('./game/state.js').GameState>} */
+const readyMade = { land: gameNearLand, world: gameNearWorld };
+
+/** Puts a ready-made game in place of this one. @param {string} where */
+function skipTo(where) {
   if (!storage) throw new Error('Without storage there is no game to put another in place of.');
-  const ready = gameNearLand();
+  if (!readyMade[where]) throw new Error(`There is no ready-made game before "${where}".`);
+  const ready = readyMade[where]();
   leaveGame();
   saveGame(ready, storage, Date.now());
   location.reload();

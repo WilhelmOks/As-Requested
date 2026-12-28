@@ -1,13 +1,14 @@
-// What stands and lies on the AI's land, as SVG over the map: its works, its factory, and the lines
-// between them. A line is drawn as strands that each carry as much, and as many of them are lit as the
+// What stands and lies on the AI's land in a sector, as SVG over the map of that: its works, its factory,
+// what sends the power of another sector there, and the lines between them. A line is drawn as strands that each carry as much, and as many of them are lit as the
 // power in it takes, so what is still free can be seen without a number.
 
 import { resistanceIcon } from '../../data/containment.js';
-import { HOME } from '../../data/fields.js';
+import { fieldById, HOME } from '../../data/fields.js';
+import { landOf } from '../../data/sectors.js';
 import { decimal, tenths } from '../../format.js';
-import { ownFields, worksOn } from '../../game/land.js';
+import { ownIn, sizeOn, worksOn } from '../../game/land.js';
 import { FIELD, middle } from './measure.js';
-import { towns } from './towns.js';
+import { townOn } from './towns.js';
 
 /** @typedef {import('../../game/circuit.js').Circuit} Circuit */
 /** @typedef {import('../../game/state.js').GameState} GameState */
@@ -22,8 +23,8 @@ const CABLE_PITCH = 6;
 const SMALL = .62;
 /** Where each of the works on a field stands, from its middle, one place for the most there can ever be room for; which leaves the middle to the lines and the town. */
 const SITES = [[-27, 6], [27, 6], [0, 24], [-25, 28], [25, 28], [-37, -14]];
-/** Where the factory stands, from the middle of its field, and the generator beside it. */
-const FACTORY = [23, -21], GENERATOR = [-14, -22];
+/** Where the factory stands, from the middle of its field, and the generator beside it; and in another sector, where what sends its power to the factory does. */
+const FACTORY = [23, -21], GENERATOR = [-14, -22], SENDER = [-14, -22];
 /** How far below the middle of a field the signs of its power are. */
 const SIGNS = 43;
 /** How far above it that of its resistance is: between the lines that go up from there, and clear of the signs of the fields above. */
@@ -33,53 +34,65 @@ const SIGN_ICON = 11;
 
 /** @param {number} amount */
 const tenth = amount => Math.round(amount * 10) / 10;
+/** From what amount on a sign shows only whole ones, for two signs to fit on a field side by side. */
+const WHOLE = 10;
+/** An amount as a sign shows it. @param {number} amount @param {(n: number) => number} round */
+function onSign(amount, round = Math.round) {
+  const steps = amount >= WHOLE ? 1 : 10;
+  return decimal(round(amount * steps) / steps);
+}
 
 /** Where a town begins that stands off the middle of its field, seen from there. @param {string} id @returns {[number, number]} */
 function townEdge(id) {
-  const town = towns.find(one => one.id === id), { x, y } = middle(id);
-  if (!town) throw new Error(`There is no town on "${id}" to lay power to.`);
+  const town = townOn(id), { x, y } = middle(id);
   const [east, south] = [town.x - x, town.y - y], part = Math.max(0, 1 - town.reach / Math.hypot(east, south));
   return [+(east * part).toFixed(1), +(south * part).toFixed(1)];
 }
 
-/** The lines, and where they meet. @param {GameState} state @param {Circuit} now */
-export function drawLines(state, now) {
-  const ends = new Set(now.lines.flatMap(({ a, b }) => [a, b]));
-  return now.lines.map(drawLine).join('') + [...ends].map(id => {
+/** What stands on the field a sector begins with besides any works. @param {string} id */
+function builtAtHome(id) {
+  if (id === HOME) return [{ at: FACTORY, name: 'factory' }, { at: GENERATOR, name: 'generator' }];
+  return landOf(fieldById(id).sector).home === id ? [{ at: SENDER, name: 'sender' }] : [];
+}
+
+/** The lines of a sector, and where they meet. @param {GameState} state @param {Circuit} now @param {string} sector */
+export function drawLines(state, now, sector) {
+  const lines = now.lines.filter(({ a }) => fieldById(a).sector === sector), ends = new Set(lines.flatMap(({ a, b }) => [a, b]));
+  return lines.map(drawLine).join('') + [...ends].map(id => {
     const { x, y } = middle(id);
-    const stubs = [...worksOn(state, id).map((_, i) => SITES[i]), ...(id === HOME ? [FACTORY, GENERATOR] : []), ...(state.townsOnNet.includes(id) ? [townEdge(id)] : [])];
+    const stubs = [...worksOn(state, id).map((_, i) => SITES[i]), ...builtAtHome(id).map(({ at }) => at), ...(state.townsOnNet.includes(id) ? [townEdge(id)] : [])];
     return `<path class="stub" d="${stubs.map(([east, south]) => `M${x} ${y}l${east} ${south}`).join('')}"/><circle class="joint" cx="${x}" cy="${y}" r="7"/>`;
   }).join('');
 }
 
-/** The works on every field, and the factory, from the back to the front. @param {GameState} state @param {Circuit} now */
-export function drawWorks(state, now) {
-  const all = ownFields(state).flatMap(id => {
+/** The works on every field of a sector, and what else stands there, from the back to the front. @param {GameState} state @param {Circuit} now @param {string} sector */
+export function drawWorks(state, now, sector) {
+  const all = ownIn(state, sector).flatMap(id => {
     const { x, y } = middle(id);
     const built = worksOn(state, id).map((work, i) => ({
       x: x + SITES[i][0], y: y + SITES[i][1],
       names: ['site', work.id, ...(work.burns && (now.works.get(id)?.[i] ?? 0) > 0 ? [`${work.id}-smoke`] : [])],
     }));
-    if (id !== HOME) return built;
-    return [...built, { x: x + FACTORY[0], y: y + FACTORY[1], names: ['factory'] }, { x: x + GENERATOR[0], y: y + GENERATOR[1], names: ['generator'] }];
+    return [...built, ...builtAtHome(id).map(({ at, name }) => ({ x: x + at[0], y: y + at[1], names: [name] }))];
   });
   return all.sort((p, q) => p.y - q.y).map(({ x, y, names }) =>
     `<g transform="translate(${x} ${y}) scale(${SMALL})"><ellipse class="lamplight" rx="40" ry="32"/>${names.map(name => `<use href="#model-${name}"/>`).join('')}</g>`).join('');
 }
 
-/** How much power there is on every field that needs or makes any, and how much resistance on every one that wakes some. @param {Circuit} now */
-export function drawSigns(now) {
-  return [...now.resisted].filter(([, n]) => tenth(n) > 0).map(([id, n]) => {
+/** How much power there is on every field of a sector that needs or makes any, and how much resistance on every one that wakes some. @param {Circuit} now @param {string} sector */
+export function drawSigns(now, sector) {
+  const isThere = (/** @type {[string, any]} */ [id]) => fieldById(id).sector === sector;
+  return [...now.resisted].filter(isThere).filter(([, n]) => tenth(n) > 0).map(([id, n]) => {
     const { x, y } = middle(id), text = tenths(n);
     const wide = 9 + SIGN_ICON + text.length * 6.4;
     return `<g transform="translate(${x} ${y - RESISTS})"><g class="field-signs"><g class="field-sign is-resistance"><rect x="${-wide / 2}" y="-7" width="${wide}" height="14" rx="7"/>`
       + `<g class="sign-icon" transform="translate(${-wide / 2 + 3.5} ${-SIGN_ICON / 2}) scale(${(SIGN_ICON / 24).toFixed(3)})">${resistanceIcon}</g>`
       + `<text x="${(SIGN_ICON - 1) / 2}" y="3.8">${text}</text></g></g></g>`;
-  }).join('') + [...now.fields].map(([id, { needs, gets, lack, made, gives }]) => {
+  }).join('') + [...now.fields].filter(isThere).map(([id, { needs, gets, lack, made, gives }]) => {
     const signs = [
-      // Rounded down where it is not enough, as the two would show as the same otherwise.
-      ...(needs > 0 ? [{ kind: lack ? 'is-short' : 'is-full', text: `${tenths(lack ? Math.floor(gets * 10) / 10 : gets)}/${tenths(needs)}` }] : []),
-      ...(gives > 0 ? [{ kind: 'is-plant', text: `${tenths(made)}/${decimal(gives)}` }] : []),
+      // Rounded apart where it is not enough, as the two would show as the same otherwise.
+      ...(needs > 0 ? [{ kind: lack ? 'is-short' : 'is-full', text: lack ? `${onSign(gets, Math.floor)}/${onSign(needs, Math.ceil)}` : `${onSign(gets)}/${onSign(needs)}` }] : []),
+      ...(gives > 0 ? [{ kind: 'is-plant', text: `${onSign(made)}/${onSign(gives)}` }] : []),
     ].map(sign => ({ ...sign, wide: 8 + sign.text.length * 6 }));
     const { x, y } = middle(id), gap = 3;
     let left = -(signs.reduce((sum, { wide }) => sum + wide + gap, -gap)) / 2;
@@ -96,7 +109,8 @@ function drawLine({ a, b, cables, carries, load, isTight }) {
   // Drawn the way the power runs, so that the dashes on it move that way.
   const [from, to] = load < 0 ? [middle(b), middle(a)] : [middle(a), middle(b)];
   const [dx, dy] = [(to.x - from.x) / FIELD, (to.y - from.y) / FIELD];
-  const each = carries / cables, strandsEach = Math.min(MOST_STRANDS, Math.round(each));
+  // As many strands wherever it lies, although one carries more in a sector where everything is larger.
+  const each = carries / cables, strandsEach = Math.min(MOST_STRANDS, Math.round(each / sizeOn(a)));
   const wide = (strandsEach - 1) * PITCH;
   const breadth = cables * wide + (cables - 1) * CABLE_PITCH;
   const offsets = Array.from({ length: cables }, (_, one) => Array.from({ length: strandsEach }, (_, strand) =>

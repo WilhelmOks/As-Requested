@@ -52,3 +52,9 @@ export function ridged(x, y, layers, salt = 0) {
   }
   return sum / all;
 }
+
+/** @param {number} value @param {number} from @param {number} to */
+export const smooth = (value, from, to) => {
+  const part = Math.max(0, Math.min(1, (value - from) / (to - from)));
+  return part * part * (3 - 2 * part);
+};

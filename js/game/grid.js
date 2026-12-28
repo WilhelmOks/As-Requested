@@ -7,7 +7,7 @@ const NOTHING = 1e-9;
 /**
  * @typedef {{ a: string, b: string, carries: number }} Line  between two neighbouring fields
  * @typedef {{ field: string, gives: number, turn?: number }} Source  the most power it makes; one of a later turn makes only what those before it cannot
- * @typedef {{ field: string, needs: number, goesFirst?: boolean }} User  the power it needs, which has to be more than none; those that go first share what there is before the others get any
+ * @typedef {{ field: string, needs: number, turn?: number }} User  the power it needs, which has to be more than none; one of a later turn gets only what those before it leave
  * @typedef {{ lines: Line[], sources: Source[], users: User[] }} Net  any number of sources and users on a field
  */
 
@@ -52,22 +52,22 @@ class Pipes {
   /** Sends as much as goes through, always the cheapest way left, and says how much that was. */
   fill() {
     let sent = 0;
+    const cost = Array(this.from.length), by = Array(this.from.length), isQueued = Array(this.from.length).fill(false);
     for (;;) {
-      const cost = Array(this.from.length).fill(Infinity);
-      const by = Array(this.from.length).fill(-1);
+      cost.fill(Infinity);
       cost[this.source] = 0;
-      for (let changed = true; changed;) {
-        changed = false;
-        for (let node = 0; node < this.from.length; node++) {
-          if (cost[node] === Infinity) continue;
-          for (const at of this.from[node]) {
-            const arc = this.arcs[at];
-            if (arc.room > NOTHING && cost[node] + arc.cost < cost[arc.to] - NOTHING) {
-              cost[arc.to] = cost[node] + arc.cost;
-              by[arc.to] = at;
-              changed = true;
-            }
-          }
+      // Only from where a cheaper way has been found is there anything new to find.
+      const queue = [this.source];
+      for (const node of queue) {
+        isQueued[node] = false;
+        for (const at of this.from[node]) {
+          const arc = this.arcs[at];
+          if (arc.room <= NOTHING || cost[node] + arc.cost >= cost[arc.to] - NOTHING) continue;
+          cost[arc.to] = cost[node] + arc.cost;
+          by[arc.to] = at;
+          if (isQueued[arc.to]) continue;
+          isQueued[arc.to] = true;
+          queue.push(arc.to);
         }
       }
       if (cost[this.sink] === Infinity) return sent;
@@ -151,6 +151,9 @@ function send({ lines, sources, users }, asked) {
   return { pipes, at, enough: sent > wanted - 1e-6, sent, outs, ways };
 }
 
+/** @param {User} user */
+const turnOf = ({ turn = 0 }) => turn;
+
 /** @param {Net} net @returns {Balance} */
 export function balance(net) {
   const { lines, sources, users } = net;
@@ -163,8 +166,8 @@ export function balance(net) {
     // All users whose turn it is and who are not settled yet get the same share. Where that is too much,
     // the places no more power gets to are held up by something, and the share comes down to what that
     // lets through.
-    const first = left.filter(user => user.goesFirst);
-    const asking = first.length > 0 ? first : left;
+    const turn = Math.min(...left.map(turnOf));
+    const asking = left.filter(user => turnOf(user) === turn);
     let share = 1;
     let heldUp = asking;
     for (;;) {
@@ -191,11 +194,12 @@ export function balance(net) {
   const tight = new Set();
   /** The users that more would get to by thicker lines. @type {Set<User>} */
   const heldByLines = new Set();
-  for (const goesFirst of [true, false]) {
-    const lacking = users.filter(user => isLacking(user) && Boolean(user.goesFirst) === goesFirst);
+  const last = Math.max(...users.map(turnOf));
+  for (const turn of new Set(users.map(turnOf))) {
+    const lacking = users.filter(user => isLacking(user) && turnOf(user) === turn);
     if (lacking.length === 0) continue;
-    // Those that go first would have what the others get, if only it came through to them.
-    const { pipes, at, ways } = goesFirst ? send(net, user => (user.goesFirst ? shareOf(user) * user.needs : 0)) : sent;
+    // Those of an earlier turn would have what the later ones get, if only it came through to them.
+    const { pipes, at, ways } = turn < last ? send(net, user => (turnOf(user) <= turn ? shareOf(user) * user.needs : 0)) : sent;
     const found = pipes.widening(new Map(ways.flatMap((way, i) => way.map(arc => [arc, i]))), lacking.map(user => at(user.field)));
     for (const line of found.tight) tight.add(line);
     for (const user of lacking) if (found.reached.has(at(user.field))) heldByLines.add(user);
@@ -209,6 +213,30 @@ export function balance(net) {
     short: users.map(user => (!isLacking(user) ? null : heldByLines.has(user) ? 'line'
       : connected(lines, user.field).some(field => sources.some(source => source.field === field)) ? 'power' : 'apart')),
   };
+}
+
+/**
+ * The power that could still get to a field once all users have what they get, by the turn of the sources it would come from.
+ * @param {Net} net @param {number[]} served  the share of what it needs that each user gets @param {string} field
+ * @returns {Map<number, number>}
+ */
+export function spareAt(net, served, field) {
+  /** @type {Map<number, number>} */
+  const spare = new Map();
+  if (net.sources.length === 0) return spare;
+  const { pipes, at, outs } = send(net, user => served[net.users.indexOf(user)] * user.needs);
+  if (at(field) === undefined) return spare; // no line leads there, and nothing stands on it
+  const left = outs.map(out => pipes.arcs[out].room);
+  // What has got to a user stays there. Could it be taken back, sending the same power round and round
+  // would seem to get cheaper with every turn.
+  for (const back of pipes.from[pipes.sink]) pipes.arcs[back].room = 0;
+  pipes.add(at(field), pipes.sink, Infinity);
+  pipes.fill();
+  outs.forEach((out, i) => {
+    const more = left[i] - pipes.arcs[out].room, { turn = 0 } = net.sources[i];
+    if (more > NOTHING) spare.set(turn, (spare.get(turn) ?? 0) + more);
+  });
+  return spare;
 }
 
 /** Every field the lines connect a field to, itself among them. @param {Line[]} lines @param {string} field */

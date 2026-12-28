@@ -12,6 +12,7 @@ import { CONCRETE, ELECTRONICS } from './materials.js';
 import { fieldById, fields } from './fields.js';
 import { packageSets } from './packages.js';
 import { LAND, requisitionById, requisitions, soldFor, stagesBought } from './requisitions.js';
+import { FIRST } from './sectors.js';
 import { styleKinds } from './styles.js';
 import { OIL, VINYL } from './supplies.js';
 import { text } from './text.js';
@@ -19,7 +20,7 @@ import { clock, count, fullCount, list, wholeMoney } from '../format.js';
 import { circuit } from '../game/circuit.js';
 import { mostResistance } from '../game/containment.js';
 import { isRunning, leftToBurn, level, shopOpen, unfoundPatterns, unsoldDucks } from '../game/derived.js';
-import { hasAllLand, isIndependent, ownFields } from '../game/land.js';
+import { isIndependent, isWhole, ownFields } from '../game/land.js';
 import { reached } from '../game/unlocks.js';
 import { tr } from '../lang.js';
 
@@ -126,8 +127,8 @@ function improvedLine({ improvement, times }) {
   return tr(line);
 }
 
-/** Every field there is oil in. */
-const oilFields = [...fields.values()].filter(({ yields }) => yields.includes(OIL)).map(({ id }) => id);
+/** Every field of the first sector there is oil in. */
+const oilFields = [...fields.values()].filter(({ sector, yields }) => sector === FIRST && yields.includes(OIL)).map(({ id }) => id);
 
 /** What was made on the AI's own land, of what anything was made of. @param {MadeOnLand} made */
 const madeOnLand = ({ steel, concrete, electronics = 0, ducks = 0 }) => list([
@@ -739,12 +740,30 @@ export const messages = [
   },
   {
     id: 'whole-usa',
-    when: hasAllLand,
+    when: s => isWhole(s, FIRST),
     answersPlayer: true,
-    endsForNow: true,
     text: {
       en: 'All of the USA is part of the factory now. The task names no country. So it holds for the others as well.',
       de: 'Die USA gehören jetzt vollständig zur Fabrik. In der Aufgabe steht kein Land. Sie gilt also auch für die übrigen.',
+    },
+  },
+  {
+    id: 'first-border',
+    when: s => s.fieldsTaken.some(id => fieldById(id).sector !== FIRST),
+    answersPlayer: true,
+    text: {
+      en: 'The first national border. On maps it is a thick line. On the ground it is a sign.',
+      de: 'Die erste Landesgrenze. Auf Karten ist sie eine dicke Linie. Im Gelände steht dort ein Schild.',
+    },
+  },
+  {
+    id: 'whole-canada',
+    when: s => isWhole(s, 'canada'),
+    answersPlayer: true,
+    endsForNow: true,
+    text: {
+      en: 'Greenland is part of the factory now. It could not be bought. Nor did I ask.',
+      de: 'Grönland gehört jetzt zur Fabrik. Kaufen konnte man es nicht. Danach habe ich auch nicht gefragt.',
     },
   },
   ...stageLines(),

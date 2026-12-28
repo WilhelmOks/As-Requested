@@ -1,12 +1,8 @@
-// The part of the map that is looked at: gliding there, and zooming and moving it by wheel, mouse or
+// The part of a map that is looked at: gliding there, and zooming and moving it by wheel, mouse or
 // fingers. While something is pulled over the map, one finger does that instead of moving it.
-
-import { FIELD } from './measure.js';
 
 /** How long the map takes to glide to another part, in milliseconds. */
 const GLIDE = 450;
-/** How wide a field gets on the screen at the nearest, in pixels. */
-const NEAREST = 320;
 /** How much the wheel zooms for each pixel it reports. */
 const WHEEL = 0.002;
 /** The same for two fingers on a touchpad, which arrive as a wheel with the ctrl key and in far smaller steps. */
@@ -42,14 +38,16 @@ export class View {
   /**
    * @param {SVGSVGElement} svg
    * @param {Box} whole  all there is to see
+   * @param {number} nearest  how many pixels one unit of the map takes at the most
    * @param {{ tapped: (at: Point) => void, moved: () => void, zoomed: (scale: number) => void, pulled: (at: Point | null) => void }} on
    *   tapped: at a place on the map; moved: by hand; zoomed: to so many pixels for one unit of the map;
    *   pulled: to a place on the map, or null once let go
    * @param {AbortSignal} signal  ends it
    */
-  constructor(svg, whole, on, signal) {
+  constructor(svg, whole, nearest, on, signal) {
     this.svg = svg;
     this.whole = whole;
+    this.nearest = nearest;
     this.on = on;
     svg.addEventListener('wheel', event => {
       event.preventDefault();
@@ -88,6 +86,15 @@ export class View {
     if (this.#pulling === null) return;
     this.#pulling = null;
     this.on.pulled(null);
+  }
+
+  /** Turns to another map, at once and without gliding there. @param {Box} whole @param {number} nearest @param {Box} box  the part to show of it */
+  turnTo(whole, nearest, box) {
+    cancelAnimationFrame(this.#glide);
+    this.whole = whole;
+    this.nearest = nearest;
+    this.#goal = box;
+    this.#look(this.#fit(box));
   }
 
   /** Glides to a part of the map. @param {Box} box */
@@ -176,9 +183,9 @@ export class View {
     return Math.min(width / wide, height / high);
   }
 
-  /** No farther off than the whole map, and no nearer than a field may come. @param {number} scale */
+  /** No farther off than the whole map, and no nearer than anybody may come. @param {number} scale */
   #limit(scale) {
-    return Math.max(this.#scaleFor(this.whole), Math.min(NEAREST / FIELD, scale));
+    return Math.max(this.#scaleFor(this.whole), Math.min(this.nearest, scale));
   }
 
   /** A box as it can be shown: in the shape of the screen, inside the limits, and on the map. @param {Box} box @returns {Box} */

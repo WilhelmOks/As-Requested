@@ -19,6 +19,7 @@ import { messages } from '../js/data/messages.js';
 import { LAND } from '../js/data/requisitions.js';
 import { tuning } from '../js/data/tuning.js';
 import { works } from '../js/data/works.js';
+import { FIRST } from '../js/data/sectors.js';
 import { drawWorks } from '../js/ui/map/net.js';
 
 const GOLD = 'gold-leaf';
@@ -283,7 +284,7 @@ test('the map has a place for every one of the works there can ever be room for 
   const state = landed();
   state.madeAt[ELECTRONICS] = 0;
   while (buyImprovement(state, 'denser-building', true));
-  const room = roomOn(state, HOME), drawn = () => drawWorks(state, circuit(state));
+  const room = roomOn(state, HOME), drawn = () => drawWorks(state, circuit(state), FIRST);
   const before = drawn().split('#model-site').length;
   while (buildWork(state, HOME, mineOf('coal')));
   const places = [...drawn().matchAll(/translate\(([^)]+)\)[^#]*#model-site/g)].map(([, place]) => place);
