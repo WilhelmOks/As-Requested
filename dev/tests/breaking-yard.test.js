@@ -48,10 +48,10 @@ test('with power, a yard gives what the AI builds with, although nothing is mine
   const { state, field } = withYard(), stock = () => breaksInto.map(id => onHand(state, materialById(id)));
   const idle = stock();
   advance(state, 10);
-  assert.deepEqual([stock(), circuit(state).works.get(field)], [idle, [0]], 'without any power');
+  assert.deepEqual([stock(), circuit(state).works.get(field)], [idle, { [YARD]: 0 }], 'without any power');
   assert.ok(buildWork(state, field, PLANT));
   const rate = bringRate(state, field, workOn(field, YARD)), before = stock();
-  near(circuit(state).works.get(field)[0], rate, 'what the field shows');
+  near(circuit(state).works.get(field)[YARD], rate, 'what the field shows');
   advance(state, 10);
   stock().forEach((n, i) => near(n - before[i], rate * 10, breaksInto[i]));
   assert.equal(circuit(state).dug, 0, 'something was mined');
@@ -65,7 +65,7 @@ test('what a yard gives would take many times its power to mine, and still more 
 });
 
 test('whatever makes mines better makes yards better, and so does a line that brings more power', () => {
-  const { state, field } = withYard(), brings = () => circuit(state).works.get(field)[0];
+  const { state, field } = withYard(), brings = () => circuit(state).works.get(field)[YARD];
   assert.ok(buildWork(state, field, PLANT));
   const before = brings();
   state.improved['deeper-mines'] = 1;
@@ -73,7 +73,7 @@ test('whatever makes mines better makes yards better, and so does a line that br
   const { state: other, field: far } = withYard(), way = [far];
   while (!way.includes(home)) way.push(fieldById(way.at(-1)).neighbours.filter(id => other.fieldsTaken.includes(id)).sort((a, b) => other.fieldsTaken.indexOf(a) - other.fieldsTaken.indexOf(b))[0]);
   assert.ok(buildWork(other, home, PLANT));
-  assert.equal(circuit(other).works.get(far)[0], 0, 'before any line');
+  assert.equal(circuit(other).works.get(far)[YARD], 0, 'before any line');
   for (let i = 1; i < way.length; i++) assert.ok(layCable(other, way[i - 1], way[i]));
-  assert.ok(circuit(other).works.get(far)[0] > 0, 'with a line to a plant');
+  assert.ok(circuit(other).works.get(far)[YARD] > 0, 'with a line to a plant');
 });

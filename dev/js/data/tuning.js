@@ -73,8 +73,10 @@ export const tuning = {
     powerNeed: { base: 1, label: { en: 'power needed by machines and works', de: 'Strombedarf von Maschinen und Anlagen' } },
     /** The power one cable carries. */
     cableCarries: { base: 3, isCount: true, label: { en: 'power per cable', de: 'Strom je Kabel' } },
-    /** How many works there is room for on a field. */
+    /** How many works there is room for on a field, on every storey. */
     worksPerField: { base: 3, isCount: true, label: { en: 'works per field', de: 'Anlagen je Feld' } },
+    /** How many storeys of works can stand above each other on a field, the ground among them. */
+    storeys: { base: 1, isCount: true, label: { en: 'storeys per field', de: 'Etagen je Feld' } },
     /** How many ducks a press moulds from the vinyl of one, in the time of one: above one, more of them, each from less. */
     pressYield: { base: 1, label: { en: 'press yield', de: 'Pressenausbeute' } },
     /** What one run of a spinning mill makes, as a multiple of what the recipe makes. */

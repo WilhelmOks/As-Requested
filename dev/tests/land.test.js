@@ -84,8 +84,9 @@ test('works stand only on own fields, with room, and mines only where there is w
   assert.ok(room > 1);
   for (let i = 0; i < room; i++) assert.ok(buildWork(state, HOME, mineOf('coal')));
   assert.equal(buildWork(state, HOME, mineOf('coal')), false, 'without room');
-  for (let i = 0; i < room; i++) assert.ok(razeWork(state, HOME, 0));
-  assert.equal(razeWork(state, HOME, 0), false);
+  assert.equal(razeWork(state, HOME, mineOf('sand')), false, 'one that is not there');
+  for (let i = 0; i < room; i++) assert.ok(razeWork(state, HOME, mineOf('coal')));
+  assert.equal(razeWork(state, HOME, mineOf('coal')), false);
   assert.deepEqual(stocks(state), before);
   assert.deepEqual(state.works, {});
 });
@@ -120,7 +121,7 @@ test('a mine digs once it has power: from the generator or a plant, where there 
   const far = 'mojave-desert';
   state.materials.felt = 0;
   state.supplies.coal = 1000;
-  assert.ok(razeWork(state, HOME, 0) && takeField(state, far) && buildWork(state, far, mineOf('sand')));
+  assert.ok(razeWork(state, HOME, mineOf('sand')) && takeField(state, far) && buildWork(state, far, mineOf('sand')));
   const digs = () => {
     state.supplies.sand = 0;
     const { coal } = state.supplies;

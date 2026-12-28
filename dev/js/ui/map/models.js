@@ -19,10 +19,6 @@ const VIEW = camera(-62, 42);
 const SITE = 17;
 /** How much of the map a unit of the models takes. */
 const SIZE = 1.18;
-/** How high a storey is, for whatever stands below to have room under it. */
-const STOREY = 33;
-/** The same on the map, in the size the models are made in: how far up the picture what stands on it is. */
-export const LIFT = STOREY * SIZE * VIEW.up[2];
 /** What the night does to a colour: how far it goes towards which. */
 const NIGHT = '#1B2B5C', DIM = .3;
 
@@ -517,15 +513,6 @@ function site({ ground }) {
   const { defs, body } = render([{ type: 'cylinder', c: [0, 0, -.8], axis: [0, 0, .8], r: SITE, mat: ground }], VIEW);
   return `${defs}<g id="model-site" transform="scale(${SIZE})">${body}</g>`;
 }
-/** The same one storey up: a floor of titanium, on posts beside what stands below. @param {Paints} paints */
-function storey({ mat }) {
-  const titanium = mat('#AEB9D6'), post = SITE - 1;
-  const { defs, body } = render([
-    ...[-1, 1].map(side => bar(add(scale(VIEW.right, side * post), [0, 0, -STOREY]), add(scale(VIEW.right, side * post), [0, 0, -1.4]), 1.1, titanium)),
-    { type: 'cylinder', c: [0, 0, -1.8], axis: [0, 0, 1.8], r: SITE, mat: titanium, bias: 40 },
-  ], VIEW);
-  return `${defs}<g id="model-storey" transform="scale(${SIZE})">${body}</g>`;
-}
 
 const diggers = { pit, pump };
 
@@ -551,7 +538,7 @@ const others = {
 /**
  * The models to be put on the map by the names they have here, once on the page: `model-` with the id of
  * each of the works, the same with `-smoke` over one that burns something, `model-site` under any of
- * them on the ground and `model-storey` under those above others, `model-factory`, `model-generator` and `model-sender`.
+ * them, `model-factory`, `model-generator` and `model-sender`.
  * @param {Look} look
  */
 export function models(look) {
@@ -567,5 +554,5 @@ export function models(look) {
     if (!digging) throw new Error(`"${digs}" is mined, but nothing says how it is got out of the ground.`);
     return symbol(`model-${id}`, diggers[digging.by](paints, digging.colour));
   });
-  return `<defs>${site(paints)}${storey(paints)}${symbol('model-factory', factory(paints))}${symbol('model-generator', generator(paints))}${symbol('model-sender', sender(paints))}${drawn.join('')}</defs>`;
+  return `<defs>${site(paints)}${symbol('model-factory', factory(paints))}${symbol('model-generator', generator(paints))}${symbol('model-sender', sender(paints))}${drawn.join('')}</defs>`;
 }

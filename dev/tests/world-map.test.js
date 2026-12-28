@@ -62,6 +62,6 @@ test('the map of a sector lies within its picture, and shows only what stands th
   assert.deepEqual(['#model-coal-plant', '#model-factory', '#model-sender'].map(what => count(there, what)), [1, 0, 1]);
   assert.ok(models('day').includes('id="model-sender"') && models('night').includes('id="model-sender"'));
   assert.ok(count(drawLines(state, now, next.id), 'class="back"') > 0 && !drawLines(state, now, FIRST).includes('class="back"'));
-  assert.equal(count(drawSigns(now, next.id), 'is-resistance'), 2);
+  assert.equal(count(drawSigns(state, now, next.id), 'is-resistance'), 2);
   assert.ok(nexts.every(({ id, land }) => id === next.id || fieldsInReach(state).includes(land.home)));
 });

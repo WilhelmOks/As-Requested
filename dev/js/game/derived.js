@@ -13,7 +13,7 @@ import { packageSets } from '../data/packages.js';
 import { works } from '../data/works.js';
 import { mineable } from '../data/yields.js';
 import { hasLandFor, improvedBy, isFoundOut, timesImproved } from './improvements.js';
-import { isIndependent, richness, workOn, worksOn } from './land.js';
+import { builtOn, frameCost, isIndependent, richness, workOn } from './land.js';
 import { packageById, packages, shelfPlace } from './packages.js';
 import { countOnShelf } from './shelf.js';
 import { optionsOf, plainStyle } from './style.js';
@@ -387,6 +387,12 @@ export function materialById(materialId) {
   const material = materials.find(m => m.id === materialId);
   if (!material) throw new Error(`Unknown material "${materialId}".`);
   return material;
+}
+
+/** A raw supply or a material by its id, and which stock it lies in: no two of them have the same. @param {string} id @returns {{ stock: 'supplies' | 'materials', thing: import('../data/supplies.js').Supply | Material }} */
+export function thingById(id) {
+  const supply = supplies.find(s => s.id === id);
+  return supply ? { stock: 'supplies', thing: supply } : { stock: 'materials', thing: materialById(id) };
 }
 
 /** What one purchase of a material costs: its whole batch. @param {Material} material */
@@ -982,9 +988,14 @@ export function rawIn(state, fieldId) {
   return mineable.filter(raw => yields.includes(raw.id) && isFoundOut(state, raw.digging.research));
 }
 
-/** How many more works there is room for on a field. @param {GameState} state @param {string} fieldId */
+/** How many more works there is room for on a field, on all storeys together. @param {GameState} state @param {string} fieldId */
 export function roomOn(state, fieldId) {
-  return stat(state, 'worksPerField') - worksOn(state, fieldId).length;
+  return stat(state, 'worksPerField') * stat(state, 'storeys') - builtOn(state, fieldId);
+}
+
+/** What one of the works on a field takes of raw supplies for what it stands on: nothing on the ground, which fills up first. @param {GameState} state @param {string} fieldId @param {number} which  counted from one, in the order they are built */
+export function frameUnder(state, fieldId, which) {
+  return which > stat(state, 'worksPerField') ? frameCost(fieldId) : {};
 }
 
 /** Whether there are presses that could stand idle: any owned, switched on or not. @param {GameState} state */

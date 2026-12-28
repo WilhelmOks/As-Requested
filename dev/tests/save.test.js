@@ -217,6 +217,15 @@ test('presses bought while they were cheap become as many as that money buys now
   assert.ok(loaded.funds >= paid(presses) && loaded.funds - dearest < paid(presses), `sold for ${loaded.funds}, bought for ${paid(presses)}`);
 });
 
+test('works listed one by one are all still there once they are counted by kind', () => {
+  const storage = memoryStorage();
+  const works = { utah: ['mine-coal', 'coal-plant', 'mine-coal', 'mine-sand', 'mine-coal'], nevada: ['solar-park'] };
+  storage.setItem(SAVE_KEY, JSON.stringify({ format: 11, state: { ...createState(), works } }));
+  const loaded = loadGame(storage).state;
+  assert.deepEqual(loaded.works, { utah: { 'mine-coal': 3, 'coal-plant': 1, 'mine-sand': 1 }, nevada: { 'solar-park': 1 } });
+  assert.deepEqual(Object.keys(loaded.works.utah), ['mine-coal', 'coal-plant', 'mine-sand'], 'they changed places');
+});
+
 test('whoever has only the first few presses keeps them all, and is told nothing', () => {
   const storage = memoryStorage();
   storage.setItem(SAVE_KEY, JSON.stringify({ format: 10, state: { ...createState(), owned: { press: 2 } } }));

@@ -54,7 +54,7 @@ test('what a sector has left over goes from the field it begins with to the fact
   assert.equal(now.fields.get(HOME).gives, generator.gives, 'it counts as made where the factory stands');
 
   // From a field beside that, only what the line carries.
-  assert.ok(razeWork(state, gate, 0) && takeField(state, beside));
+  assert.ok(razeWork(state, gate, PLANT) && takeField(state, beside));
   assert.ok(buildWork(state, beside, PLANT) && buildWork(state, beside, PLANT));
   assert.equal(sentIn(circuit(state)), 0, 'it came without a line');
   assert.deepEqual(fieldsApart(state), [beside]);
@@ -77,10 +77,10 @@ test('whoever digs in a sector has its power before the factory, and nothing goe
   assert.equal(now.fields.get(gate).share, 1, 'the mine there went short');
   near(sentIn(now), gives - takes, 'what is left of it');
 
-  assert.ok(razeWork(state, gate, 0));
+  assert.ok(razeWork(state, gate, PLANT));
   while (buildWork(state, HOME, PLANT));
   const dark = circuit(state);
-  assert.deepEqual([dark.fields.get(gate).gets, dark.fields.get(gate).lack, dark.works.get(gate)], [0, 'apart', [0]]);
+  assert.deepEqual([dark.fields.get(gate).gets, dark.fields.get(gate).lack, dark.works.get(gate)], [0, 'apart', { [mine]: 0 }]);
   assert.ok(dark.fields.get(HOME).gets > generator.gives);
 });
 
@@ -91,8 +91,8 @@ test('a fuel with more heat goes first, whichever sector its plant is in', () =>
   assert.ok(buildMachine(state, 'steelworks'));
   const now = circuit(state);
   near(sentIn(now), now.fields.get(HOME).needs, 'all of it');
-  assert.deepEqual([now.works.get(gate), now.works.get(HOME), now.fromGenerator], [[0], [0], 0], 'coal was burnt');
-  near(now.works.get(water)[0], sentIn(now), 'what the other makes');
+  assert.deepEqual([now.works.get(gate), now.works.get(HOME), now.fromGenerator], [{ [PLANT]: 0 }, { [PLANT]: 0 }, 0], 'coal was burnt');
+  near(now.works.get(water)['nuclear-plant'], sentIn(now), 'what the other makes');
 });
 
 test('data centres have the power of a sector before the mines there', () => {

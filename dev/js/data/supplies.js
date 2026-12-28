@@ -100,15 +100,15 @@ export const supplies = [
     icon: `<path d="M8 20 L5.5 13 L8.5 5.5 L11.5 12 L11 20 Z" fill="#C9B6F2"/><path d="M11 20 L11.5 12 L15 3.5 L18.5 11.5 L16 20 Z" fill="#E4D9FB"/><path d="M15 3.5 L14.5 20" stroke-width="1"/>`,
   },
   {
+    id: 'diamonds', name: { en: 'Diamonds', de: 'Diamanten' }, start: 0,
+    icon: `<path d="M7 4.5 H17 L21.5 10 L12 21 L2.5 10 Z" fill="#BFE9F7"/><path d="M8.6 10 L12 4.5 L15.4 10 L12 21 Z" fill="#EAF9FE" stroke="none"/>
+      <path d="M2.5 10 H21.5 M8.6 10 L12 4.5 L15.4 10 M8.6 10 L12 21 L15.4 10" stroke-width="1"/><path d="M7 4.5 H17 L21.5 10 L12 21 L2.5 10 Z"/>`,
+  },
+  {
     // A round bar, blue and violet where it was cut, as only this metal is from the heat.
     id: 'titanium', name: { en: 'Titanium', de: 'Titan' }, start: 0,
     icon: `<path d="M7.5 7.5 L18 3.5 A5.2 5.2 0 0 1 21 13 L10.5 19.5 Z" fill="#B9C1CE"/><path d="M12 7.4 L18.6 5" stroke="#EEF2F7" stroke-width="1.6"/>
       <circle cx="8.6" cy="14" r="6.3" fill="#8C7BE0"/><circle cx="8.6" cy="14" r="3.8" fill="#6FB7E8" stroke="none"/><circle cx="8.6" cy="14" r="1.7" fill="#F2D9A0" stroke="none"/>`,
-  },
-  {
-    id: 'diamonds', name: { en: 'Diamonds', de: 'Diamanten' }, start: 0,
-    icon: `<path d="M7 4.5 H17 L21.5 10 L12 21 L2.5 10 Z" fill="#BFE9F7"/><path d="M8.6 10 L12 4.5 L15.4 10 L12 21 Z" fill="#EAF9FE" stroke="none"/>
-      <path d="M2.5 10 H21.5 M8.6 10 L12 4.5 L15.4 10 M8.6 10 L12 21 L15.4 10" stroke-width="1"/><path d="M7 4.5 H17 L21.5 10 L12 21 L2.5 10 Z"/>`,
   },
   {
     id: 'rare-earths', name: { en: 'Rare earths', de: 'Seltene Erden' }, start: 0,

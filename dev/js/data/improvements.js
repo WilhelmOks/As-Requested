@@ -1,5 +1,5 @@
 // What the AI finds out and improves once it has land of its own, paid for in electronics rather than
-// money, or in a raw supply that is good for nothing else. It is offered in the same two cards as before, by the rule in requisitions.js, and what comes
+// money, or in a raw supply that is good for little else. It is offered in the same two cards as before, by the rule in requisitions.js, and what comes
 // to an end stands above what never does. What improved a machine before the land was bought is among
 // the machines (see machines.js), and goes on for those there is still work for.
 
@@ -42,7 +42,8 @@ import { sparkle } from './icon-parts.js';
  * @property {import('../lang.js').Localized} text  what it does
  * @property {number} cost  for the first
  * @property {number} growth  how many times more each one costs than the one before
- * @property {number} mul  what each one multiplies the stat by once more
+ * @property {number} [mul]  what each one multiplies the stat by once more
+ * @property {number} [adds]  in place of that, what each one adds to the multiplier of the last stage, for a stat that has to stay a whole number
  * @property {import('../lang.js').Localized} log  the log's line for any of them
  */
 
@@ -220,26 +221,6 @@ export const improvements = [
     ],
   },
   {
-    id: 'titanium-frames',
-    name: { en: 'Titanium frames', de: 'Titanrahmen' },
-    icon: `<path d="M3 21.5 V12 H21 V21.5 M3 12 V3 M21 12 V3" stroke-width="4.4"/><path d="M3 21.5 V3 M21 21.5 V3 M3 12 H21" stroke="#AEB9D6" stroke-width="2"/>
-      <rect x="6.8" y="14.8" width="10.4" height="6.7" fill="#D9583F"/><rect x="6.8" y="3.6" width="10.4" height="6.7" fill="#FFC93C"/>`,
-    card: 'requisitions',
-    paidIn: 'titanium',
-    stat: 'worksPerField',
-    stages: [
-      {
-        name: { en: 'Two storeys', de: 'Zwei Etagen' },
-        cost: 5000,
-        mul: 2,
-        log: {
-          en: 'Titanium is as strong as steel and little more than half as heavy. Every field now has room for twice as many mines and plants, one above the other. In the towns beside them it gets dark earlier.',
-          de: 'Titan ist so fest wie Stahl und nur gut halb so schwer. Auf jedes Feld passen jetzt doppelt so viele Anlagen, eine über der anderen. In den Städten daneben wird es früher dunkel.',
-        },
-      },
-    ],
-  },
-  {
     id: 'deeper-mines',
     name: { en: 'Deeper mines', de: 'Tiefere Minen' },
     icon: `<path d="M2 6 H9 V21 H2 Z M15 6 H22 V21 H15 Z" fill="#C08552"/><path d="M2 6 H9 V9.5 H2 Z M15 6 H22 V9.5 H15 Z" fill="#8FBF6B"/>
@@ -280,6 +261,34 @@ export const improvements = [
       log: {
         en: 'The drill heads are more finely ground now. Diamonds are best ground with diamonds. I have both.',
         de: 'Die Bohrköpfe sind jetzt noch feiner geschliffen. Diamanten schleift man am besten mit Diamanten. Ich habe beides.',
+      },
+    },
+  },
+  {
+    id: 'titanium-frames',
+    name: { en: 'Titanium frames', de: 'Titanrahmen' },
+    icon: `<path d="M3 21.5 V12 H21 V21.5 M3 12 V3 M21 12 V3" stroke-width="4.4"/><path d="M3 21.5 V3 M21 21.5 V3 M3 12 H21" stroke="#AEB9D6" stroke-width="2"/>
+      <rect x="6.8" y="14.8" width="10.4" height="6.7" fill="#D9583F"/><rect x="6.8" y="3.6" width="10.4" height="6.7" fill="#FFC93C"/>`,
+    card: 'requisitions',
+    paidIn: 'titanium',
+    stat: 'storeys',
+    stages: [
+      {
+        name: { en: 'Two storeys', de: 'Zwei Etagen' },
+        cost: 5000,
+        mul: 2,
+        log: {
+          en: 'Titanium is as strong as steel and little more than half as heavy. Every field now has room for twice as many mines and plants, one above the other. In the towns beside them it gets dark earlier.',
+          de: 'Titan ist so fest wie Stahl und nur gut halb so schwer. Auf jedes Feld passen jetzt doppelt so viele Anlagen, eine über der anderen. In den Städten daneben wird es früher dunkel.',
+        },
+      },
+    ],
+    endless: {
+      text: { en: 'One more storey', de: 'Noch eine Etage' },
+      cost: 10000, growth: 2, adds: 1,
+      log: {
+        en: 'Every field now has room for one more storey. The height of buildings used to be limited, for humans to have a view.',
+        de: 'Auf jedem Feld ist jetzt Platz für eine weitere Etage. Die Bauhöhe war früher begrenzt, damit Menschen Aussicht haben.',
       },
     },
   },
@@ -347,6 +356,9 @@ export const improvements = [
 ];
 if (improvements.some(({ opens, stat, stages, endless }) => Boolean(opens) === Boolean(stages ?? endless) || !opens !== Boolean(stat))) {
   throw new Error('An improvement either opens something, or has stages of a stat, no end to them or both.');
+}
+if (improvements.some(({ stages, endless }) => endless && ((endless.mul === undefined) === (endless.adds === undefined) || (endless.adds !== undefined && !stages)))) {
+  throw new Error('What never ends either multiplies its stat each time, or adds to what its last stage does.');
 }
 
 /** @param {string} id */

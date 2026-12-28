@@ -46,13 +46,13 @@ import { plainStyle } from './style.js';
 /**
  * What stands on the land, which only the player changes.
  * @typedef {object} Layout
- * @property {{ field: string, place: number, raw?: string, parts?: string[], rate: number, takes: number }[]} mines  what digs
- *   up a raw supply or breaks something up into materials, by id; `place` is which of the works on its field it is
- * @property {{ field: string, place: number, gives: number, burns?: string }[]} plants
+ * @property {{ field: string, work: string, raw?: string, parts?: string[], rate: number, takes: number }[]} mines  what digs
+ *   up a raw supply or breaks something up into materials, by id: all works of one kind on a field together, that kind by its id, as below
+ * @property {{ field: string, work: string, gives: number, burns?: string }[]} plants
  * @property {Shift[]} shifts
- * @property {({ field: string, takes: number, computes: number } & ({ machine: import('../data/machines.js').Machine } | { place: number }))[]} centres
+ * @property {({ field: string, takes: number, computes: number } & ({ machine: import('../data/machines.js').Machine } | { work: string }))[]} centres
  *   what computes, with the power it needs and the computing power it has with it: the machines of one kind
- *   in the factory, or one of the works on a field
+ *   in the factory, or on a field
  * @property {{ field: string, wakes: number, takes: number }[]} people  those of every field taken over: the
  *   resistance they put up without power from the AI, and the power their town takes, none where it is not on the net
  * @property {{ id: string, a: string, b: string, cables: number, carries: number }[]} lines
@@ -76,8 +76,8 @@ import { plainStyle } from './style.js';
  * What happens on the land at the moment.
  * @typedef {object} Circuit
  * @property {Map<string, FieldPower>} fields  every field that needs or makes any power, by its id
- * @property {Map<string, number[]>} works  what each of the works on a field brings, by the field's id: what a
- *   mine digs up per second or a breaking yard gets of each material, the power a plant makes, or the computing power a data centre has
+ * @property {Map<string, Record<string, number>>} works  what all works of a kind on a field bring together, by the field's id and theirs: what
+ *   mines dig up per second or breaking yards get of each material, the power plants make, or the computing power data centres have
  * @property {{ id: string, a: string, b: string, cables: number, carries: number, load: number, isTight: boolean }[]} lines
  *   `load` is the power in it, below zero where it runs from b to a; a tight one is full and holds somebody up
  * @property {Amounts} supplies  how much of each there is more of every second, or less
@@ -134,12 +134,12 @@ const layoutOf = steady((/** @type {GameState} */ state) => {
   }
   const carries = stat(state, 'cableCarries');
   for (const field of Object.keys(state.works)) {
-    worksOn(state, field).forEach((work, place) => {
-      const { digs, breaksInto, computes, takes = 0, gives, burns } = work;
-      if (digs || breaksInto) layout.mines.push({ field, place, raw: digs, parts: breaksInto, rate: bringRate(state, field, work), takes: powerNeed(state, takes) });
-      if (gives) layout.plants.push({ field, place, gives, burns });
-      if (computes) layout.centres.push({ field, place, takes: powerNeed(state, takes), computes });
-    });
+    for (const { work, n } of worksOn(state, field)) {
+      const { id, digs, breaksInto, computes, takes = 0, gives, burns } = work;
+      if (digs || breaksInto) layout.mines.push({ field, work: id, raw: digs, parts: breaksInto, rate: n * bringRate(state, field, work), takes: n * powerNeed(state, takes) });
+      if (gives) layout.plants.push({ field, work: id, gives: n * gives, burns });
+      if (computes) layout.centres.push({ field, work: id, takes: n * powerNeed(state, takes), computes: n * computes });
+    }
   }
   for (const machine of machines) {
     const n = level(state, machine.id);
@@ -354,23 +354,23 @@ function workOut({ mines, plants, shifts, centres, people, lines, sectors }, pac
 
   /** @param {Amounts} stock @param {string} id @param {number} n */
   const add = (stock, id, n) => { stock[id] = (stock[id] ?? 0) + n; };
-  const brings = (/** @type {string} */ field, /** @type {number} */ place, /** @type {number} */ amount) => {
-    const there = now.works.get(field) ?? [];
-    there[place] = amount;
+  const brings = (/** @type {string} */ field, /** @type {string} */ work, /** @type {number} */ amount) => {
+    const there = now.works.get(field) ?? {};
+    there[work] = amount;
     now.works.set(field, there);
   };
-  for (const { field, place, raw, parts = [], rate } of mines) {
+  for (const { field, work, raw, parts = [], rate } of mines) {
     const got = rate * speed * (now.fields.get(field)?.share ?? 0);
-    brings(field, place, got);
+    brings(field, work, got);
     for (const id of parts) add(now.materials, id, got);
     if (!raw) continue;
     add(now.supplies, raw, got);
     now.dug += got;
   }
-  plants.forEach(({ field, place }, i) => brings(field, place, fromPlants[i]));
+  plants.forEach(({ field, work }, i) => brings(field, work, fromPlants[i]));
   for (const { field, computes, ...centre } of centres) {
     const share = /** @type {number} */ (centresGet.get(field));
-    if ('place' in centre) brings(field, centre.place, computes * share);
+    if ('work' in centre) brings(field, centre.work, computes * share);
     else now.machines[centre.machine.id] = { runs: computes * share, most: computes, short: share < 1 - 1e-6 ? 'power' : null };
   }
   for (const [id, power] of Object.entries(fires)) if (id !== COAL || !paces.onLeftovers) add(now.supplies, id, -power / heat[id]);

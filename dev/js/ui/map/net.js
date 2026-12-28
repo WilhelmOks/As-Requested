@@ -5,10 +5,9 @@
 import { resistanceIcon } from '../../data/containment.js';
 import { fieldById, HOME } from '../../data/fields.js';
 import { landOf } from '../../data/sectors.js';
-import { decimal, tenths } from '../../format.js';
+import { count, decimal, tenths } from '../../format.js';
 import { ownIn, sizeOn, worksOn } from '../../game/land.js';
 import { FIELD, middle } from './measure.js';
-import { LIFT } from './models.js';
 import { townOn } from './towns.js';
 
 /** @typedef {import('../../game/circuit.js').Circuit} Circuit */
@@ -22,8 +21,10 @@ const MOST_STRANDS = 4;
 const CABLE_PITCH = 6;
 /** How large works are drawn, of the size they are made in. */
 const SMALL = .62;
-/** Where works on a field stand on the ground, from its middle; which leaves the middle to the lines and the town. Those there is no place left for stand above the others, storey by storey. */
-const SITES = [[-27, 6], [27, 6], [0, 24], [-25, 28], [25, 28], [-37, -14]];
+/** Where the works on a field stand, from its middle: one place for each kind there can be, however many there are of it, which leaves the middle to the lines and the town. */
+const SITES = [[-27, 3], [27, 3], [0, 21], [-25, 25], [25, 25], [-37, -16], [32, -16]];
+/** Where the sign is that says how many there are of a kind, from where that stands. */
+const COUNTS = [12, 2];
 /** Where the factory stands, from the middle of its field, and the generator beside it; and in another sector, where what sends its power to the factory does. */
 const FACTORY = [23, -21], GENERATOR = [-14, -22], SENDER = [-14, -22];
 /** How far below the middle of a field the signs of its power are. */
@@ -70,20 +71,29 @@ export function drawLines(state, now, sector) {
 export function drawWorks(state, now, sector) {
   const all = ownIn(state, sector).flatMap(id => {
     const { x, y } = middle(id);
-    const built = worksOn(state, id).map((work, i) => ({
-      x: x + SITES[i % SITES.length][0], y: y + SITES[i % SITES.length][1], storey: Math.floor(i / SITES.length),
-      names: [i < SITES.length ? 'site' : 'storey', work.id, ...(work.burns && (now.works.get(id)?.[i] ?? 0) > 0 ? [`${work.id}-smoke`] : [])],
+    const built = worksOn(state, id).map(({ work }, i) => ({
+      x: x + SITES[i][0], y: y + SITES[i][1],
+      names: ['site', work.id, ...(work.burns && (now.works.get(id)?.[work.id] ?? 0) > 0 ? [`${work.id}-smoke`] : [])],
     }));
-    return [...built, ...builtAtHome(id).map(({ at, name }) => ({ x: x + at[0], y: y + at[1], storey: 0, names: [name] }))];
+    return [...built, ...builtAtHome(id).map(({ at, name }) => ({ x: x + at[0], y: y + at[1], names: [name] }))];
   });
-  return all.sort((p, q) => p.y - q.y || p.storey - q.storey).map(({ x, y, storey, names }) =>
-    `<g transform="translate(${x} ${+(y - storey * LIFT * SMALL).toFixed(1)}) scale(${SMALL})"><ellipse class="lamplight" rx="40" ry="32"/>${names.map(name => `<use href="#model-${name}"/>`).join('')}</g>`).join('');
+  return all.sort((p, q) => p.y - q.y).map(({ x, y, names }) =>
+    `<g transform="translate(${x} ${y}) scale(${SMALL})"><ellipse class="lamplight" rx="40" ry="32"/>${names.map(name => `<use href="#model-${name}"/>`).join('')}</g>`).join('');
 }
 
-/** How much power there is on every field of a sector that needs or makes any, and how much resistance on every one that wakes some. @param {Circuit} now @param {string} sector */
-export function drawSigns(now, sector) {
+/**
+ * How many works there are of a kind wherever it is more than one, how much power there is on every field of a sector that needs
+ * or makes any, and how much resistance on every one that wakes some.
+ * @param {GameState} state @param {Circuit} now @param {string} sector
+ */
+export function drawSigns(state, now, sector) {
   const isThere = (/** @type {[string, any]} */ [id]) => fieldById(id).sector === sector;
-  return [...now.resisted].filter(isThere).filter(([, n]) => tenth(n) > 0).map(([id, n]) => {
+  return ownIn(state, sector).flatMap(id => worksOn(state, id).map(({ n }, i) => {
+    if (n < 2) return '';
+    const { x, y } = middle(id), text = `×${count(n)}`, wide = 5 + text.length * 5.4;
+    return `<g transform="translate(${x + SITES[i][0] + COUNTS[0]} ${y + SITES[i][1] + COUNTS[1]})"><g class="field-signs"><g class="field-sign is-count">`
+      + `<rect x="${-wide / 2}" y="-5.5" width="${wide}" height="11" rx="3"/><text y="3.2">${text}</text></g></g></g>`;
+  })).join('') + [...now.resisted].filter(isThere).filter(([, n]) => tenth(n) > 0).map(([id, n]) => {
     const { x, y } = middle(id), text = tenths(n);
     const wide = 9 + SIGN_ICON + text.length * 6.4;
     return `<g transform="translate(${x} ${y - RESISTS})"><g class="field-signs"><g class="field-sign is-resistance"><rect x="${-wide / 2}" y="-7" width="${wide}" height="14" rx="7"/>`

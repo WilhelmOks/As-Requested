@@ -114,8 +114,7 @@ function resisted(from, line) {
 }
 
 /** Whether any works of one kind bring something at the moment, such as power. @param {import('../game/state.js').GameState} s @param {string} work */
-const isAtWork = (s, work) => Object.entries(s.works).some(([field, there]) => (
-  there.some((id, place) => id === work && (circuit(s).works.get(field)?.[place] ?? 0) > 0)));
+const isAtWork = (s, work) => Object.entries(s.works).some(([field, there]) => there[work] && (circuit(s).works.get(field)?.[work] ?? 0) > 0);
 
 /** How many sectors the AI has begun with whose power has to cross the sea. @param {import('../game/state.js').GameState} s */
 const overSea = s => sectorsBegun(s).filter(id => !sectorById(id).isByLand).length;

@@ -63,7 +63,7 @@ test('each field taken over wakes resistance by what stands on it and who lives 
       assert.equal(Math.sign(added), Math.sign(stirs), work);
       assert.ok(buildWork(state, id, work));
       assert.equal(resistance(state), sum + added, `${work} in ${id}`);
-      assert.ok(razeWork(state, id, 0));
+      assert.ok(razeWork(state, id, work));
       assert.equal(resistance(state), sum, 'it was held against the AI after it was gone');
     }
   }
@@ -82,10 +82,10 @@ test('the first field wakes none whatever stands there, and a fusion plant calms
   const [calmed, other] = [on(state, 'idaho'), on(state, 'washington')];
   assert.ok(buildWork(state, 'idaho', 'fusion-plant') && buildWork(state, 'idaho', 'nuclear-plant'));
   assert.equal(on(state, 'idaho'), calmed, 'the two do not make up for each other');
-  assert.ok(razeWork(state, 'idaho', 1));
+  assert.ok(razeWork(state, 'idaho', 'nuclear-plant'));
   assert.deepEqual([on(state, 'idaho'), resistance(state)], [0, other]);
   // The map says so for each field that wakes any, and for no other.
-  const signs = drawSigns(circuit(state), FIRST).match(/is-resistance[^]*?<\/text>/g).map(sign => sign.match(/>(\d+)<\/text>/)[1]);
+  const signs = drawSigns(state, circuit(state), FIRST).match(/is-resistance[^]*?<\/text>/g).map(sign => sign.match(/>(\d+)<\/text>/)[1]);
   assert.deepEqual(signs, [String(other)]);
 });
 
@@ -158,7 +158,7 @@ test('a town on the net with all its power wakes no resistance, whatever stands 
   assert.ok(near(after.fields.get(town).needs, townPower(town)) && near(after.fields.get(town).gets, townPower(town)));
   assert.ok(near(before.fields.get(HOME).gets - after.fields.get(HOME).gets, townPower(town)), 'the power came from somewhere else');
 
-  assert.ok(razeWork(state, town, 0) && buildWork(state, town, plantOf('coal')));
+  assert.ok(razeWork(state, town, plantOf('coal')) && buildWork(state, town, plantOf('coal')));
   assert.equal(on(state, town), 0);
   assert.ok(!joinTown(state, town), 'it is on the net already');
 });

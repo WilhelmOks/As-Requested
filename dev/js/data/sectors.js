@@ -56,7 +56,7 @@ export const sectors = [
   },
   {
     id: 'australia', name: { en: 'Australia', de: 'Australien' }, land: australia,
-    brings: { en: 'Titanium: with it every field has room for twice as many works.', de: 'Titan: Damit passen auf jedes Feld doppelt so viele Anlagen.' },
+    brings: { en: 'Titanium: with it more and more works fit on every field, one above the other.', de: 'Titan: Damit passen auf jedes Feld immer mehr Anlagen übereinander.' },
   },
   { id: 'antarctica', name: { en: 'Antarctica', de: 'Antarktis' } },
 ];

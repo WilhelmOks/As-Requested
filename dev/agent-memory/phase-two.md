@@ -28,6 +28,8 @@ while humanity tries to stop it. The concept is still being worked out; this muc
 - A sector taken goes on yielding for good. **Lost:** sectors that run out.
 - Room is limited only for what stands on the map, never for machines in the factory; later
   research makes better use of it.
+- Nothing in the game gets a limit because more of it would be hard to draw or to list: the display
+  has to cope with any number.
 - The power grid is a second graphical system, laid out on the map, and a puzzle because a line
   carries only so much. **Lost:** lines that constantly use up a little power, as unrealistic.
 - Sectors near cities yield well but stir up more resistance.

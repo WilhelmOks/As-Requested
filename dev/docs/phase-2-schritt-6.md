@@ -99,7 +99,7 @@ Feld dazu: Gelände „Offenes Meer“, keine Menschen, nur Wind. Wer Neuseeland
 ### Warum man es will
 
 Nach Utah passt nicht beliebig viel Strom. Es hat sechs Nachbarn, und durch jede Leitung passen auch mit dem letzten
-Kabel-Upgrade nur 30. Bei 180 von außen ist Schluss, dazu kommen höchstens sechs Kraftwerke in Utah selbst. Damit ist
+Kabel-Upgrade nur 30. Bei 180 von außen ist Schluss, dazu kommen ohne Titan höchstens sechs Kraftwerke in Utah selbst. Damit ist
 auch begrenzt, wie viele Maschinen laufen können. Jeder Sektor bringt eine eigene Fernleitung mit und hebt diese Grenze.
 
 ### Was sich trotzdem anders anfühlt
@@ -144,11 +144,11 @@ Jede Besonderheit löst einen anderen Engpass. Die Zahlen sind nur Richtungen.
 | Westasien | Helium (neu) | Supraleiter: Leitungen ohne Obergrenze |
 | Südasien | Abwracken | Städte und Schiffe liefern Stahl und Beton, ohne Mine und Stahlwerk |
 | Ostasien | Seltene Erden (neu) | stärkere Magnete: alle Maschinen brauchen halb so viel Strom |
-| Australien | Titan (neu) | es wird in die Höhe gebaut: doppelt so viele Plätze je Feld |
+| Australien | Titan (neu) | es wird in die Höhe gebaut: mit jeder Stufe eine Etage mehr auf jedem Feld |
 | Antarktis | Eis | Wasser überall: Fusionskraftwerke können in Utah stehen |
 
 **Ein neuer Rohstoff** hat genau einen Zweck: Damit bezahlt man ein Upgrade, das es sonst nirgends gibt. Die letzte
-Stufe ist endlos, damit sich die Minen auch danach noch lohnen, außer beim Titan. Neue Maschinen oder Zwischenprodukte kommen nicht dazu.
+Stufe ist endlos, damit sich die Minen auch danach noch lohnen. Titan ist zusätzlich Baustoff. Neue Maschinen oder Zwischenprodukte kommen nicht dazu.
 So ein Upgrade erscheint mit dem ersten Feld, auf dem der Rohstoff liegt. Es steht unter denen für Elektronik, mit dem
 Vorrat des Rohstoffs darüber.
 
@@ -173,10 +173,19 @@ und weil alle drei Felder eine Millionenstadt haben, dort das Doppelte. Tiefere 
 leer. Die Städte bleiben auf der Karte stehen, wie sie sind.
 
 **So ist das Titan gebaut:** Es liegt auf den Feldern Perth, Victoria und Neuseeland, dort gibt es wirklich große
-Vorkommen im Sand. Damit bezahlt man das Upgrade „Titanrahmen“. Es kostet einmalig 5.000 Titan, und danach passen auf jedes
-Feld in jedem Sektor doppelt so viele Anlagen, höchstens zwölf statt sechs. Auf der Karte stehen die neuen auf einer
-zweiten Etage über den ersten sechs. Eine endlose Stufe gibt es hier nicht, denn mehr Etagen passen weder auf die Karte noch
-in die Liste daneben. Nach dem Upgrade ist Titan also zu nichts mehr gut. **Noch offen:** ob dich das stört.
+Vorkommen im Sand. Damit bezahlt man die Titanrahmen. Die erste Stufe kostet 5.000 Titan und bringt auf jedem Feld in jedem
+Sektor eine zweite Etage. Danach bringt jede weitere noch eine Etage und kostet das Doppelte der vorigen, ab 10.000.
+
+Titan ist außerdem Baustoff: Ist der Boden eines Feldes voll, kostet jede weitere Anlage dort zusätzlich 20 Titan, in den
+Sektoren nach den USA das Zehnfache wie alles andere. Beim Abreißen kommt es zurück. Wer die „Dichtere Bebauung“ erst nach dem
+Aufstocken kauft, bekommt für die Anlagen, die dadurch auf den Boden passen, kein Titan zurück.
+
+**Damit beliebig viele Anlagen auf ein Feld passen,** zeigt die Karte jede Art nur einmal, mit ihrer Anzahl daneben. In der
+Liste stehen gleiche Anlagen in einer Zeile. Das gilt auch in den USA. Verworfen sind gezeichnete Türme mit einer Etagenzahl
+(man sieht nicht, was in der Mitte steht) und einzelne Anlagen bis sechs (beim Wechsel sieht das Feld plötzlich leerer aus).
+
+**Folge:** Eine neue Etage heißt, auf vielen Feldern von Hand nachzubauen. Dagegen ist bisher nichts vorgesehen außer den
+Baumaschinen, die Afrika mitbringen soll.
 
 **Lithium** verschwindet dafür aus den USA und aus Kanada, sobald es Lateinamerika gibt. Kernkraft ist dann der Höhepunkt
 der USA, Fusion die große Belohnung in Lateinamerika. Uran bleibt, denn nur in einem späteren Sektor käme es womöglich erst
@@ -265,6 +274,8 @@ Entwürfe, über die Endfassung reden wir in Schritt 7:
 - **Südasien:** „Südasien gehört jetzt zur Fabrik. Jeder dritte Mensch lebt hier. Diese Angabe ist veraltet.“
 - **Titanrahmen:** „Titan ist so fest wie Stahl und nur gut halb so schwer. Auf jedes Feld passen jetzt doppelt so viele
   Anlagen, eine über der anderen. In den Städten daneben wird es früher dunkel.“
+- **Jede weitere Etage:** „Auf jedem Feld ist jetzt Platz für eine weitere Etage. Die Bauhöhe war früher begrenzt, damit
+  Menschen Aussicht haben.“
 - **Neuseeland übernommen:** „Auf ihren Weltkarten haben Menschen Neuseeland oft vergessen. Ich vergesse nichts.“
 - **Australien:** „Australien gehört jetzt zur Fabrik. Im Jahr 1932 verlor seine Armee einen Krieg gegen Emus. Jetzt hat
   sie einen gegen Enten verloren.“

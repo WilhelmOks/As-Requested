@@ -59,11 +59,11 @@ test('with a plant on its own field it needs no line, and none of the power of t
   const state = begun(), field = reach(state, 'wind');
   assert.ok(buildWork(state, field, CENTRE));
   const without = circuit(state);
-  assert.deepEqual([without.computing, without.works.get(field)], [containment.computing, [0]], 'it computes without any power');
+  assert.deepEqual([without.computing, without.works.get(field)], [containment.computing, { [CENTRE]: 0 }], 'it computes without any power');
   assert.ok(buildWork(state, field, 'wind-park'));
   const now = circuit(state), { computes } = workOn(field, CENTRE);
   near(now.computing, containment.computing + computes, 'the computing power');
-  near(now.works.get(field)[0], computes, 'what the field shows');
+  near(now.works.get(field)[CENTRE], computes, 'what the field shows');
   assert.equal(now.fields.get(HOME)?.needs ?? 0, 0, 'the factory has something to do with it');
 });
 
@@ -72,7 +72,7 @@ test('it has its power before the mines beside it, and less of that is less comp
   const mine = worksFor(state, field).find(({ digs }) => digs).id;
   assert.ok(buildWork(state, field, 'wind-park') && buildWork(state, field, mine));
   near(circuit(state).fields.get(field).share, 1, 'the mine alone');
-  assert.ok(razeWork(state, field, 0));
+  assert.ok(razeWork(state, field, 'wind-park'));
   state.improved['denser-building'] = improvements.find(({ id }) => id === 'denser-building').stages.length;
   // More than the one park has power for.
   const centres = Math.floor(gives / takes) + 1;

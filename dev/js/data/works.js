@@ -129,6 +129,12 @@ export const cable = {
 };
 
 /**
+ * What carries works above others, on every storey but the ground: each of them stands on a frame of its own, and it takes raw
+ * supplies besides what the works themselves are built from. How many storeys there can be is a stat, `storeys` in tuning.js.
+ */
+export const storeyFrame = { cost: { titanium: 20 } };
+
+/**
  * For how many seconds a piece of a fuel keeps up one power. Whatever burns coal takes what there is no
  * other use for any more (every supply and material marked `fuel`) before it takes any of that, so more
  * heat in `leftover` puts off the day the plants need coal. Where there is more than enough power, the
