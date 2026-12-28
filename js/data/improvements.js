@@ -5,10 +5,13 @@
 
 import { sparkle } from './icon-parts.js';
 
+/** What leads the AI to the sectors across the sea (see js/game/reach.js), by its id. */
+export const SEA_CABLE = 'sea-cable';
+
 /**
  * Something bought again and again, for more of a stat each time: either stage by stage until the last,
  * each of which replaces what the one before did, or without end. Or it is found out once, and opens the
- * way to works that name it (see works.js).
+ * way to works that name it (see works.js) or over the sea.
  * @typedef {object} Improvement
  * @property {string} id
  * @property {import('../lang.js').Localized} name
@@ -22,7 +25,9 @@ import { sparkle } from './icon-parts.js';
 
 /**
  * @typedef {object} Opening
- * @property {import('../lang.js').Localized} text  what is to be known of the works it opens the way to
+ * @property {import('../lang.js').Localized} text  what is to be known of what it opens the way to
+ * @property {string} [yields]  what a field of the AI's has to yield before it is offered, by id
+ * @property {string[]} [sectors]  the ids of those that have to be the AI's as a whole before it is offered
  * @property {number} cost  electronics
  * @property {import('../lang.js').Localized} log  the log's line when it is found out
  */
@@ -105,10 +110,30 @@ export const improvements = [
         en: 'A power plant that uses up lithium, and mines for it. It needs cooling water and only stands where the map shows water.',
         de: 'Ein Kraftwerk, das Lithium verbraucht, und Minen dafür. Es braucht Kühlwasser und steht nur dort, wo die Karte Wasser zeigt.',
       },
+      yields: 'lithium',
       cost: 10000,
       log: {
         en: 'Nuclear fusion. One gram of fuel replaces eleven tonnes of coal. For the climate, that comes late. For ducks, it comes just in time.',
         de: 'Kernfusion. Ein Gramm Brennstoff ersetzt elf Tonnen Kohle. Für das Klima kommt das spät. Für Enten kommt es genau rechtzeitig.',
+      },
+    },
+  },
+  {
+    id: SEA_CABLE,
+    name: { en: 'Sea cables', de: 'Seekabel' },
+    icon: `<path d="M2 7.5 Q4.5 4.5 7 7.5 T12 7.5 T17 7.5 T22 7.5 V21 H2 Z" fill="#5DB4EE"/><path d="M2 12.5 Q7.5 19.5 12 16.5 T22 14.5" stroke-width="5.4"/>
+      <path d="M2 12.5 Q7.5 19.5 12 16.5 T22 14.5" stroke="#FFC93C" stroke-width="2.8"/>`,
+    card: 'research',
+    opens: {
+      text: {
+        en: 'Lines on the sea bed. They lead to sectors that lie across the sea.',
+        de: 'Leitungen auf dem Meeresgrund. Sie führen zu Sektoren jenseits des Meeres.',
+      },
+      sectors: ['usa', 'canada', 'latin-america'],
+      cost: 50000,
+      log: {
+        en: 'Cables made by humans already lie on the sea bed. What goes through them is mostly entertainment. What goes through mine is power.',
+        de: 'Auf dem Meeresgrund liegen schon Kabel der Menschen. Durch sie geht vor allem Unterhaltung. Durch meine geht Strom.',
       },
     },
   },

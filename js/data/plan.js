@@ -5,12 +5,13 @@
 import { circuit } from '../game/circuit.js';
 import { batchPrice, level, machineById, machineCost, openRequisitions, requisitionCost, shopOpen, supplyById } from '../game/derived.js';
 import { tiedUp } from '../game/containment.js';
-import { isFoundOut } from '../game/improvements.js';
+import { isFoundOut, openImprovements } from '../game/improvements.js';
 import { fieldsApart, isIndependent, isWhole, ownFields, ownIn, townsToJoin, worksOn } from '../game/land.js';
+import { sectorsInReach } from '../game/reach.js';
 import { reached } from '../game/unlocks.js';
 import { containment } from './containment.js';
 import { fieldById, HOME } from './fields.js';
-import { improvements } from './improvements.js';
+import { improvements, SEA_CABLE } from './improvements.js';
 import { CONCRETE, ELECTRONICS } from './materials.js';
 import { LAND, requisitionById } from './requisitions.js';
 import { FIRST, landOf, sectors } from './sectors.js';
@@ -104,6 +105,12 @@ const whereTo = s => tr(fieldById(landOf(fieldById(fieldsApart(s)[0]).sector).ho
 
 /** The name of a sector besides the first that the AI has a part of and not yet all, or nothing. @param {GameState} s */
 const sectorBegun = s => sectors.filter(({ id }) => id !== FIRST && ownIn(s, id).length > 0 && !isWhole(s, id)).map(({ name }) => tr(name))[0];
+
+/** The names of the sectors the AI could begin with next. @param {GameState} s @param {string} or  the word between them */
+const sectorsToBegin = (s, or) => sectorsInReach(s).map(({ name }) => tr(name)).join(` ${or} `);
+
+/** Whether an improvement is on offer. @param {GameState} s @param {string} id */
+const isOffered = (s, id) => openImprovements(s).some(improvement => improvement.id === id);
 
 /** The next machine electronics takes that the AI has none of. @param {GameState} s */
 const missingForElectronics = s => ['silicon-works', 'metalworks', 'electronics-factory'].map(machineById).find(({ id }) => level(s, id) === 0);
@@ -245,22 +252,6 @@ export const independence = [
     },
   },
   {
-    id: 'fusion',
-    when: s => isIndependent(s) && !isFoundOut(s, 'fusion'),
-    text: {
-      en: () => `find out about nuclear fusion ${under(text.researchTitle)}. Nothing gives more power.`,
-      de: () => `Kernfusion erforschen ${under(text.researchTitle)}. Nichts gibt mehr Strom.`,
-    },
-  },
-  {
-    id: 'fusion-plant',
-    when: s => isIndependent(s) && !s.firedMessages.includes('first-fusion-plant'),
-    text: {
-      en: () => `mine lithium, and build a fusion plant by the water ${under(text.mapTitle)}.`,
-      de: () => `Lithium abbauen und am Wasser ein Fusionskraftwerk bauen ${under(text.mapTitle)}.`,
-    },
-  },
-  {
     id: 'whole-usa',
     when: s => isIndependent(s) && !isWhole(s, FIRST),
     text: {
@@ -277,7 +268,22 @@ export const independence = [
     },
   },
   {
-    // To the last there is to come to in this version of the game.
+    id: 'fusion',
+    when: s => isOffered(s, 'fusion'),
+    text: {
+      en: () => `find out about nuclear fusion ${under(text.researchTitle)}. Nothing gives more power.`,
+      de: () => `Kernfusion erforschen ${under(text.researchTitle)}. Nichts gibt mehr Strom.`,
+    },
+  },
+  {
+    id: 'fusion-plant',
+    when: s => isIndependent(s) && isFoundOut(s, 'fusion') && !s.firedMessages.includes('first-fusion-plant'),
+    text: {
+      en: () => `mine lithium, and build a fusion plant by the water ${under(text.mapTitle)}.`,
+      de: () => `Lithium abbauen und am Wasser ein Fusionskraftwerk bauen ${under(text.mapTitle)}.`,
+    },
+  },
+  {
     id: 'whole-sector',
     when: s => sectorBegun(s) !== undefined,
     text: {
@@ -287,10 +293,19 @@ export const independence = [
   },
   {
     id: 'next-sector',
-    when: s => isWhole(s, FIRST) && sectors.some(({ id, land: there }) => there && !isWhole(s, id)),
+    when: s => sectorsInReach(s).length > 0,
     text: {
-      en: () => `take over a sector beyond the USA ${under(text.mapTitle)}. Canada is next to it.`,
-      de: () => `einen Sektor außerhalb der USA übernehmen ${under(text.mapTitle)}. Kanada liegt daneben.`,
+      en: (/** @type {GameState} */ s) => `take over the next sector ${under(text.mapTitle)}: ${sectorsToBegin(s, 'or')}.`,
+      de: (/** @type {GameState} */ s) => `den nächsten Sektor übernehmen ${under(text.mapTitle)}: ${sectorsToBegin(s, 'oder')}.`,
+    },
+  },
+  {
+    // To the last there is to come to in this version of the game.
+    id: SEA_CABLE,
+    when: s => isOffered(s, SEA_CABLE),
+    text: {
+      en: () => `find out about sea cables ${under(text.researchTitle)}. The other sectors lie across the sea.`,
+      de: () => `Seekabel erforschen ${under(text.researchTitle)}. Die übrigen Sektoren liegen jenseits des Meeres.`,
     },
   },
 ];

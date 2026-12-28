@@ -17,11 +17,12 @@ import {
 } from './derived.js';
 import { cutTies } from './cut.js';
 import { improvementCost, openImprovements } from './improvements.js';
-import { cableCost, cablesBetween, fieldCost, fieldsInReach, isIndependent, ownFields, townsToJoin, workOn } from './land.js';
+import { cableCost, cablesBetween, fieldCost, isIndependent, ownFields, townsToJoin, workOn } from './land.js';
 import { addLog, logOnce } from './log.js';
 import { circuit } from './circuit.js';
 import { book } from './ledger.js';
 import { produceDuck } from './produce.js';
+import { fieldsInReach } from './reach.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
 

@@ -11,8 +11,10 @@ import { cable } from '../data/works.js';
 import { mineable } from '../data/yields.js';
 import { buildWork, buyRequisition, joinTown, layCable, takeField } from './actions.js';
 import { requisitionCost, roomOn, worksFor } from './derived.js';
-import { fieldsInReach, ownIn, townPower } from './land.js';
+import { hasLandFor, isFoundOut } from './improvements.js';
+import { ownIn, townPower } from './land.js';
 import { gameNearLand } from './near-land.js';
+import { fieldsInReach } from './reach.js';
 import { advance } from './sim.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
@@ -47,7 +49,7 @@ export function gameNearWorld() {
   must(buyRequisition(state, LAND), 'buy the land');
   state.time = time;
   state.owned = { ...state.owned, ...owned };
-  state.improved = Object.fromEntries(improvements.map(({ id, stages, endless }) => [id, stages?.length ?? (endless ? endlessTimes : 1)]));
+  state.improved = Object.fromEntries(improvements.filter(one => hasLandFor(state, one)).map(({ id, stages, endless }) => [id, stages?.length ?? (endless ? endlessTimes : 1)]));
 
   // Outwards from the factory, so that every line leads on from one that is there already.
   const all = fieldsOf.get(FIRST) ?? [];
@@ -57,7 +59,7 @@ export function gameNearWorld() {
     if (id !== HOME && townPower(id) > 0) must(joinTown(state, id), `put the town on "${id}" on the net`);
   }
   for (const { id, onLand } of materials) state.materials[id] = onLand ? ofEachMaterial : 0;
-  for (const { id } of mineable) state.supplies[id] = ofEachSupply;
+  for (const { id, digging } of mineable) if (isFoundOut(state, digging.research)) state.supplies[id] = ofEachSupply;
   advance(state, settleSeconds);
 
   // As with the game before the land, what was written meanwhile is about moments long past.

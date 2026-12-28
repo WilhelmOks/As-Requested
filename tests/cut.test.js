@@ -6,9 +6,10 @@ import { hasCome, showCards } from '../js/game/cards.js';
 import { circuit } from '../js/game/circuit.js';
 import { canMakeByHand, dismantledAtOnce, hasWork, isMakeable, leftToBurn, level, materialById, materialsListed, onHand, openRequisitions, suppliesInUse, supplyById, unsoldDucks } from '../js/game/derived.js';
 import { improvementCost } from '../js/game/improvements.js';
-import { cableCost, fieldCost, fieldsApart, fieldsInReach, ownFields, townsToJoin, workOn } from '../js/game/land.js';
+import { cableCost, fieldCost, fieldsApart, ownFields, townsToJoin, workOn } from '../js/game/land.js';
 import { nextLocks } from '../js/game/locks.js';
 import { nextStep } from '../js/game/plan.js';
+import { fieldsInReach } from '../js/game/reach.js';
 import { bringBackBeforeLand, clearSave, hasBeforeLand, keepBeforeLand, loadGame, saveGame } from '../js/game/save.js';
 import { advance } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
@@ -19,7 +20,7 @@ import { machines, machinesSold } from '../js/data/machines.js';
 import { CONCRETE, ELECTRONICS, materials, STEEL } from '../js/data/materials.js';
 import { messages } from '../js/data/messages.js';
 import { LAND, requisitionById } from '../js/data/requisitions.js';
-import { landOf } from '../js/data/sectors.js';
+import { FIRST, landOf } from '../js/data/sectors.js';
 import { OIL, SCRAP, supplies, VINYL } from '../js/data/supplies.js';
 import { tuning } from '../js/data/tuning.js';
 import { workById, works } from '../js/data/works.js';
@@ -291,13 +292,15 @@ test('a player who only does what the plan says comes from the offer of the land
         assert.ok(buyImprovement(state, 'fusion'));
       },
       'fusion-plant': () => {
-        const { id, cost, burns, standsBy } = workById('fusion-plant');
-        const mine = works.find(work => work.digs === burns).id;
-        if (!Object.values(state.works).flat().includes(mine)) settle(mine, burns);
-        else {
-          wait(cost);
-          settle(id, standsBy);
-        }
+        const { id, burns, standsBy } = workById('fusion-plant'), mine = works.find(work => work.digs === burns).id;
+        const [work, needed] = Object.values(state.works).flat().includes(mine) ? [id, standsBy] : [mine, burns];
+        const field = ownFields(state).find(own => fieldById(own).sector !== FIRST && fieldById(own).yields.includes(needed));
+        wait(workOn(field, work).cost);
+        assert.ok(buildWork(state, field, work));
+      },
+      'sea-cable': () => {
+        wait({ [ELECTRONICS]: improvementCost(state, improvementById('sea-cable')) });
+        assert.ok(buyImprovement(state, 'sea-cable'));
       },
     };
     follow['whole-usa'] = () => {
@@ -323,8 +326,8 @@ test('a player who only does what the plan says comes from the offer of the land
     assert.ok(ends, `stuck at "${steps.at(-1)}"`);
     assert.deepEqual(steps, [
       'land', ...(leaves ? ['dismantle'] : []), 'concrete', 'mine', 'plant', 'connect', 'cycle', 'electronics', 'energy', 'expand', 'town', 'expand', 'data-centre', 'expand',
-      'oil', 'connect', 'refinery', ...(leaves ? [] : ['presses']), 'fusion', 'fusion-plant', 'connect', 'whole-usa', 'next-sector', 'whole-sector',
-      'cold', 'connect', 'whole-sector',
+      'oil', 'connect', 'refinery', ...(leaves ? [] : ['presses']), 'whole-usa', 'next-sector', 'whole-sector',
+      'cold', 'connect', 'whole-sector', 'next-sector', 'whole-sector', 'fusion', 'fusion-plant', 'connect', 'fusion-plant', 'connect', 'whole-sector', 'sea-cable',
     ]);
     const { ducksMade } = state;
     advance(state, 600);

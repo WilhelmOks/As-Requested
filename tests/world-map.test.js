@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 
 import { buildWork, layCable } from '../js/game/actions.js';
 import { circuit } from '../js/game/circuit.js';
-import { fieldsInReach } from '../js/game/land.js';
+import { fieldsInReach } from '../js/game/reach.js';
 import { createState } from '../js/game/state.js';
 import { fieldById, fieldsOf, HOME } from '../js/data/fields.js';
+import { SEA_CABLE } from '../js/data/improvements.js';
 import { FIRST, sectors } from '../js/data/sectors.js';
 import { extents, middle, WORLD } from '../js/ui/map/measure.js';
 import { models } from '../js/ui/map/models.js';
@@ -13,7 +14,7 @@ import { drawLines, drawSigns, drawWorks } from '../js/ui/map/net.js';
 import { drawNames, drawSectors, isOpen, sectorAt } from '../js/ui/map/world.js';
 import { cities, names, outlines } from '../js/ui/map/world-shapes.js';
 
-const next = sectors.find(({ id, land }) => land && id !== FIRST);
+const nexts = sectors.filter(({ borders, land }) => land && borders.includes(FIRST)), [next] = nexts;
 /** @param {string[]} fieldsTaken */
 const having = fieldsTaken => Object.assign(createState(), { requisitions: ['utah-land'], fieldsTaken });
 const wholeFirst = having(fieldsOf.get(FIRST).filter(id => id !== HOME));
@@ -41,9 +42,14 @@ test('only what is had or can be had now is open, and what is had as a whole has
   const none = having([]);
   assert.deepEqual(sectors.filter(({ id }) => isOpen(none, id)).map(({ id }) => id), [FIRST]);
   assert.ok(!drawSectors(none).includes('ring'));
-  assert.deepEqual(sectors.filter(({ id }) => isOpen(wholeFirst, id)).map(({ id }) => id).sort(), [FIRST, next.id].sort());
+  assert.deepEqual(sectors.filter(({ id }) => isOpen(wholeFirst, id)).map(({ id }) => id).sort(), [FIRST, ...nexts.map(({ id }) => id)].sort());
   assert.ok(drawSectors(wholeFirst).includes('class="ring"'));
-  assert.equal(drawNames(wholeFirst).match(/is-far/g).length, sectors.length - 2);
+  assert.equal(drawNames(wholeFirst).match(/is-far/g).length, sectors.length - 1 - nexts.length);
+});
+
+test('the ways over the sea are drawn once there is a cable for them', () => {
+  assert.ok(!drawSectors(wholeFirst).includes('seaway'));
+  assert.ok(drawSectors({ ...wholeFirst, improved: { [SEA_CABLE]: 1 } }).includes('class="seaway"'));
 });
 
 test('the map of a sector lies within its picture, and shows only what stands there', () => {
@@ -63,5 +69,5 @@ test('the map of a sector lies within its picture, and shows only what stands th
   assert.ok(models('day').includes('id="model-sender"') && models('night').includes('id="model-sender"'));
   assert.ok(count(drawLines(state, now, next.id), 'class="back"') > 0 && !drawLines(state, now, FIRST).includes('class="back"'));
   assert.equal(count(drawSigns(now, next.id), 'is-resistance'), 2);
-  assert.equal(fieldsInReach(state).every(id => fieldById(id).sector === next.id), true);
+  assert.ok(nexts.every(({ id, land }) => id === next.id || fieldsInReach(state).includes(land.home)));
 });

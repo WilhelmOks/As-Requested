@@ -29,8 +29,8 @@ export const canada = {
       ['Labrador', 'Labrador', 'taiga', 0, ['iron-ore', 'water']],
     ] },
     { from: 0, lands: [
-      ['Ontario', 'Ontario', 'taiga', 1, ['lithium', 'iron-ore']],
-      ['Quebec', 'Québec', 'forest', 4, ['lithium', 'water']],
+      ['Ontario', 'Ontario', 'taiga', 1, ['copper', 'iron-ore']],
+      ['Quebec', 'Québec', 'forest', 4, ['iron-ore', 'water']],
     ] },
   ],
 };

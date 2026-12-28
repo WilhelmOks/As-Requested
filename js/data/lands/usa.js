@@ -19,7 +19,7 @@ export const usa = {
     ] },
     { from: -5, lands: [
       ['Oregon', 'Oregon', 'forest', 2, ['water', 'wind']],
-      ['Eastern Oregon', 'Ost-Oregon', 'desert', 0, ['lithium']],
+      ['Eastern Oregon', 'Ost-Oregon', 'desert', 0, ['uranium']],
       ['Yellowstone', 'Yellowstone', 'mountains', 0, []],
       ['Wyoming', 'Wyoming', 'plains', 0, ['coal', 'uranium', 'wind']],
       ['Nebraska', 'Nebraska', 'farmland', 1, ['wind']],
@@ -29,7 +29,7 @@ export const usa = {
       ['New York', 'New York', 'forest', 4, ['water']],
     ] },
     { from: -4, lands: [
-      ['Nevada', 'Nevada', 'desert', 1, ['lithium', 'sun']],
+      ['Nevada', 'Nevada', 'desert', 1, ['sun']],
       ['Utah', 'Utah', 'desert', 1, ['iron-ore', 'coal', 'limestone', 'sand']],
       ['Colorado', 'Colorado', 'mountains', 2, ['uranium']],
       ['Kansas', 'Kansas', 'farmland', 1, ['oil', 'wind']],
@@ -44,9 +44,9 @@ export const usa = {
       ['Arizona', 'Arizona', 'desert', 1, ['copper', 'sun']],
       ['New Mexico', 'New Mexico', 'desert', 1, ['uranium', 'sun']],
       ['Oklahoma', 'Oklahoma', 'plains', 2, ['oil', 'wind']],
-      ['Arkansas', 'Arkansas', 'forest', 1, ['lithium']],
+      ['Arkansas', 'Arkansas', 'forest', 1, ['oil']],
       ['Tennessee', 'Tennessee', 'forest', 2, ['coal', 'water']],
-      ['Carolina', 'Carolina', 'forest', 2, ['lithium']],
+      ['Carolina', 'Carolina', 'forest', 2, ['sand']],
     ] },
     { from: -3, lands: [
       ['Sonoran Desert', 'Sonora-Wüste', 'desert', 0, ['copper', 'sand', 'sun']],

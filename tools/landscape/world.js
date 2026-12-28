@@ -79,6 +79,16 @@ const names = {
   usa: [-99, 38], canada: [-104, 58], 'latin-america': [-57, -12], europe: [17, 50], russia: [98, 62], africa: [20, 6], 'western-asia': [55, 33],
   'southern-asia': [88, 19], 'eastern-asia': [108, 34], australia: [134, -25], antarctica: [62, -74],
 };
+/** The ways cables take over the sea, by the two sectors they join: each from a place past another to a third, with longitudes counted from the cut on, and beyond it for one that leaves the map. @type {[string, string, [Spot, Spot, Spot][]][]} */
+const seaways = [
+  ['usa', 'russia', [[[-156, 57], [-166, 50], [-204, 49]], [[226, 49], [178, 48], [161, 54]]]],
+  ['canada', 'europe', [[[-41, 63.6], [-33, 60.5], [-22.6, 63.8]], [[-14.4, 64.2], [-10, 60.5], [-4.6, 58.4]]]],
+  ['latin-america', 'africa', [[[-35.2, -6.4], [-27, 4], [-13.4, 8.6]]]],
+  ['latin-america', 'antarctica', [[[-67, -55.4], [-58, -59], [-59, -63.2]]]],
+  ['europe', 'africa', [[[5, 43.2], [7, 40], [4, 36.9]]]],
+];
+/** From how many places such a way is drawn. */
+const BENDS = 12;
 /** How far an outline and a border may stray from the real ones, and which islands are too small to be marked, in units and square units. */
 const STRAYS = 1.2, UNMARKED = 25;
 
@@ -113,9 +123,13 @@ export function shapesOf(land) {
       borders.push(flat(way.map(([lon, lat]) => project(lon, lat))));
     }
   }
+  const crossings = seaways.flatMap(([, , ways]) => ways.map(way => {
+    const [from, past, to] = way.map(([lon, lat]) => project(lon, lat));
+    return Array.from({ length: BENDS + 1 }, (_, i) => i / BENDS).flatMap(t => [0, 1].map(c => n((1 - t) ** 2 * from[c] + 2 * t * (1 - t) * past[c] + t * t * to[c])));
+  }));
   const lines = (/** @type {number[][]} */ ways, /** @type {string} */ indent) => ways.map(way => `${indent}[${way.join(',')}],\n`).join('');
   return {
-    pairs,
+    pairs, crossed: seaways.map(([from, to]) => `${from}|${to}`),
     text: `// The shapes on the map of the world, in its measure. Made by tools/landscape.mjs out of the countries of
 // Natural Earth (public domain) and of tools/landscape/earth.js; not to be changed by hand.
 
@@ -126,6 +140,10 @@ ${Object.entries(outlines).map(([id, rings]) => `  '${id}': [\n${lines(rings, ' 
 /** The borders between two sectors, as places along them likewise. */
 export const borders = [
 ${lines(borders, '  ')}];
+
+/** The ways of the cables over the sea, as places along them likewise. */
+export const seaways = [
+${lines(crossings, '  ')}];
 
 /** The towns: where they stand, and how many live there (see \`People\` in js/data/fields.js). @type {[number, number, number][]} */
 export const cities = [

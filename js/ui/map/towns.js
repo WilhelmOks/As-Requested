@@ -37,6 +37,8 @@ const beside = {
   missouri: [-2, -4], ohio: [-4, -8], virginia: [-6, -5], california: [2, -8], 'new-mexico': [24, -8],
   oklahoma: [0, -4], 'el-paso': [-24, -12], texas: [2, -30], louisiana: [-20, -28],
   'british-columbia': [2, -30], alberta: [11, -14], saskatchewan: [14, -24],
+  'southern-mexico': [-12, -30], 'central-america': [-33, -16], colombia: [18, -3], venezuela: [-12, -28], peru: [-22, -20], amazon: [0, -25],
+  bolivia: [34, -26], bahia: [-10, -14], atacama: [20, -14], 'gran-chaco': [12, -14], 'sao-paulo': [-12, -32],
 };
 for (const id of Object.keys(beside)) if (!fields.has(id)) throw new Error(`There is no field "${id}" for a town to stand in.`);
 
