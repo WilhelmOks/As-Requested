@@ -5,59 +5,58 @@ Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balanci
 
 ## So spielt es sich
 
-1. Mit dem letzten Feld der USA fährt die Karte zurück. Was bisher die ganze Karte war, ist jetzt ein einziger goldener
-   Sektor auf der Weltkarte.
-2. Der Spieler übernimmt die Nachbarn der USA. Es gelten dieselben Regeln wie bisher, nur ist jede Anlage zehnmal so
-   groß.
-3. Die Forschung „Seekabel“ öffnet die Seewege zu den übrigen Kontinenten.
-4. Mit dem letzten Sektor gehört die ganze Welt zur Fabrik. Damit endet Phase 2.
+1. Mit dem letzten Feld der USA fährt die Karte zurück und zeigt die ganze Welt. Die USA sind golden umrandet.
+2. Der Spieler tippt einen Nachbarn an und kommt auf dessen eigene Karte. Dort geht es wie in den USA weiter: Felder
+   übernehmen, Minen und Kraftwerke bauen, Leitungen legen.
+3. Ist ein Sektor ganz übernommen, bekommt auch er den goldenen Rand, und seine Nachbarn werden erreichbar.
+4. Die Forschung „Seekabel“ öffnet die Seewege zu den übrigen Kontinenten.
+5. Mit dem letzten Sektor gehört die ganze Welt zur Fabrik. Damit endet Phase 2.
 
 ## 1. Die Weltkarte
 
-**Entschieden:** die echte Welt, am Ende gehört sie ganz zur Fabrik. Der erste Entwurf mit 35 Sechsecken hatte zu viele
-Felder.
+**Entschieden:**
 
-**Wird ausprobiert:** Sektoren statt Sechsecke. Ihre Grenzen folgen den Küsten und den Ländergrenzen. Es gibt eine
-Skizze zum Anklicken mit zwei Aufteilungen, 15 und 10 Sektoren außer den USA.
+- Die echte Welt, am Ende gehört sie ganz zur Fabrik.
+- Zehn Sektoren außer den USA. Ihre Grenzen folgen den Küsten und den Ländergrenzen. Die Weltkarte selbst hat keine
+  Sechsecke. Der erste Entwurf mit 35 Sechsecken hatte zu viele Felder.
+- Sie sieht aus wie die Karte der USA, als Landschaft. Eigene Farben haben die Sektoren nicht.
 
-**Vorschlag: 10 Sektoren.** Jeder ist dann ein eigenes Ereignis mit eigener Nachricht und auch auf dem Handy gut zu
-treffen. Kleinteilig gebaut hat man schon in den USA.
+**Vorschlag:** Was welchem Sektor passiert ist, zeigt die Karte wie in den USA: Ein goldener Rand heißt, er gehört ganz
+der Fabrik. Abgedunkelt ist, was noch nicht erreichbar ist.
 
 Alaska und Hawaii gehören als Land zu den USA. Auf der Weltkarte sind sie also von Anfang an golden, obwohl die Karte der
 USA sie nicht zeigt.
 
-### Zwei Karten, ein Netz
-
-- **Die Knöpfe über der Karte** heißen dann „USA“ und „Welt“. Wer auf der Weltkarte die USA antippt, kommt auch dorthin.
-- **In den USA bleibt alles, wie es ist,** auch die Sechsecke. Minen, Kraftwerke, Leitungen und Städte laufen weiter und
-  lassen sich weiter umbauen.
-- **Beide Karten hängen an einem Netz.** Der Sektor „USA“ auf der Weltkarte ist dasselbe wie Utah auf der alten Karte:
-  Was dort an Strom ankommt, kommt in der Fabrik an. Eine zweite Rechnung oder eine Umrechnung braucht es nicht.
-
 ### Seewege
 
-Sektoren mit gemeinsamer Grenze sind Nachbarn. Dazu kommen sechs feste Seewege, über die man übernehmen und eine Leitung
-legen kann wie zwischen zwei Nachbarn:
+Sektoren mit gemeinsamer Grenze sind Nachbarn. Dazu kommen sechs feste Seewege:
 
 - USA und Russland, von Alaska aus über den Kartenrand
 - Grönland und Europa, über Island
-- Südamerika und Afrika
-- Südamerika und die Antarktis
+- Lateinamerika und Afrika
+- Lateinamerika und die Antarktis
 - Europa und Afrika
-- Südostasien und Australien
+- Südasien und Australien
 
 Sie öffnen sich erst mit der **Forschung „Seekabel“** (Startwert 50.000 Elektronik). Erst kommt also Amerika, dann der
 Rest. Welcher Seeweg der erste ist, entscheidet der Spieler.
 
-## 2. Bauen im Großen
+## 2. Ein Sektor von innen
 
-**Vorschlag: dieselben Regeln, alles mal zehn.** Auf der Weltkarte baut man Großanlagen. Jede kostet, bringt, braucht und
-weckt zehnmal so viel wie ihr Vorbild in den USA. Dasselbe gilt für Kabel und Städte.
+**Entschieden:** Jeder Sektor ist wie die USA in Sechsecke aufgeteilt und hat seine eigene Karte.
 
-- **Platz** ist wie bisher für drei Anlagen je Sektor, mit der Forschung bis zu sechs.
+Im Maßstab der USA wären das zusammen rund 600 Felder, also fünfzehnmal die USA. **Vorschlag: rund 15 Felder je Sektor.**
+Dafür sind die Felder je nach Sektor verschieden groß, in Europa etwa 750 km, in der Antarktis etwa 1.500 km. Zusammen
+sind das rund 150 Felder, knapp viermal die USA.
+
+- **Das Übergabefeld:** Ein Feld in jedem Sektor ist, was Utah in den USA ist. Damit beginnt der Sektor, und dorthin muss
+  der Strom. Eine Fernleitung bringt ihn von dort in die Fabrik. Auf der Weltkarte legt man deshalb keine Leitungen.
+- **Jeder Sektor ist ein eigenes Netz.** Fällt in einem der Strom aus, merken die anderen nichts davon.
+- **Die Anlagen sind zehnmal so groß** wie in den USA. Sie kosten, bringen, brauchen und wecken zehnmal so viel. Dasselbe
+  gilt für Kabel und Städte. So bringt ein Sektor mit weniger Feldern trotzdem viel mehr als die USA.
 - **Alle Upgrades und Forschungen** wirken auch hier.
-- **Ein Sektor kostet** ab 50.000 Stahl und Beton, etwa so viel wie das teuerste in den USA. Jeder Schritt weiter
-  weg macht es teurer.
+- **Ein Feld kostet** ab 50.000 Stahl und Beton, etwa so viel wie das teuerste in den USA. Je weiter ein Sektor von den
+  USA weg ist, desto teurer sind seine Felder.
 - **Es gibt nur diese eine Fabrik.** Rohstoffe kommen wie bisher ohne Transport dort an, nur der Strom braucht
   Leitungen.
 
@@ -65,49 +64,48 @@ weckt zehnmal so viel wie ihr Vorbild in den USA. Dasselbe gilt für Kabel und S
 
 Nach Utah passt nicht beliebig viel Strom. Es hat sechs Nachbarn, und durch jede Leitung passen auch mit dem letzten
 Kabel-Upgrade nur 30. Bei 180 von außen ist Schluss, dazu kommen höchstens sechs Kraftwerke in Utah selbst. Damit ist
-auch begrenzt, wie viele Maschinen laufen können. Auf der Weltkarte haben die USA nur drei Nachbarn, aber jede Leitung
-trägt zehnmal so viel. Erst die Welt lässt die Fabrik also wieder richtig wachsen.
+auch begrenzt, wie viele Maschinen laufen können. Jeder Sektor bringt eine eigene Fernleitung mit und hebt diese Grenze.
 
 ### Was sich trotzdem anders anfühlt
 
-- **Weniger Rätsel beim Verlegen.** Mit so wenigen Sektoren gibt es nur wenige Wege für den Strom. Die Frage ist eher,
-  was man wo baut und wen man als Nächstes übernimmt.
-- **Europa, Südasien und Ostasien** haben ergiebige Minen, wecken aber jeweils so viel Widerstand wie ein ganzer Teil der
-  USA. Ihre Städte ans Netz zu nehmen braucht je 200 Strom.
-- **Afrika, Westasien und Australien** haben viel Sonne, liegen aber weit weg von Utah.
-- **Die Seewege** sind Engstellen. Über einen passt nur eine Leitung, und dahinter liegen ganze Kontinente.
+- **Jeder Sektor hat eine andere Form und andere Lücken.** Russland hat viel Kohle, aber keine Sonne. Australien hat viel
+  Sonne, aber wenig Wasser.
+- **Europa, Südasien und Ostasien** sind voller Städte und wecken viel Widerstand. Die Antarktis hat keine einzige.
+- **Inseln und Engstellen** wie in Südasien machen das Verlegen schwieriger als die runde Fläche der USA.
 
-**Das ist die größte Unsicherheit in diesem Plan.** Ob sich der größere Maßstab nach einem großen Schritt anfühlt oder
-nach noch einmal demselben, zeigt erst das Spielen.
+**Die größte Unsicherheit in diesem Plan:** Zehn Sektoren nach denselben Regeln können sich nach zehnmal demselben
+anfühlen. Deshalb kommt zuerst nur ein Sektor ins Spiel. Erst wenn der Spaß macht, baue ich die übrigen neun.
 
 Verworfen habe ich:
 
-- **Fabriken auf jedem Kontinent.** Dann verschwindet das Rätsel, den Strom nach Utah zu bringen.
+- **Leitungen zwischen den Sektoren auf der Weltkarte.** Bei so wenigen Sektoren gäbe es kaum etwas zu entscheiden.
+- **Fabriken auf jedem Kontinent.** Dann verschwindet das Rätsel, den Strom an einen Ort zu bringen.
 - **Schiffe für Rohstoffe.** Das wäre ein zweites Netz neben dem Strom.
-- **Kontinente als Liste mit einem Knopf „Übernehmen“.** Das wären Klicks ohne Entscheidung.
 
 ## 3. Die Sektoren
 
-Entwurf nach der wirklichen Lage. Was ein Sektor hergibt, ist grob nach echten Vorkommen gewählt.
+Entwurf nach der wirklichen Lage, grob nach echten Vorkommen gewählt. Verteilt wird es dann auf die Felder.
 
-| Sektor | Menschen | gibt es dort | bei 15 Sektoren geteilt in |
-|---|---|---|---|
-| Kanada und Grönland | dünn besiedelt | Uran, Öl, Wasser | Kanada, Grönland |
-| Lateinamerika | dicht besiedelt | Kupfer, Lithium, Eisenerz, Wasser | Mittelamerika, Südamerika |
-| Europa | voller Millionenstädte | Kohle, Kalk, Wind | |
-| Russland | dünn besiedelt | Kohle, Öl, Uran | |
-| Afrika | dicht besiedelt | Kupfer, Uran, Eisenerz, Sonne | Nordafrika, Südliches Afrika |
-| Westasien | dicht besiedelt | Öl, Lithium, Sonne | Naher Osten, Zentralasien |
-| Südasien | voller Millionenstädte | Kohle, Eisenerz, Kupfer | Südasien, Südostasien |
-| Ostasien | voller Millionenstädte | Kohle, Kalk, Wasser | |
-| Australien | dünn besiedelt | Eisenerz, Lithium, Sonne | |
-| Antarktis | fast menschenleer | Kohle, Eisenerz, Wind | |
+| Sektor | Menschen | gibt es dort |
+|---|---|---|
+| Kanada und Grönland | dünn besiedelt | Uran, Öl, Wasser |
+| Lateinamerika | dicht besiedelt | Kupfer, Lithium, Eisenerz, Wasser |
+| Europa | voller Millionenstädte | Kohle, Kalk, Wind |
+| Russland | dünn besiedelt | Kohle, Öl, Uran |
+| Afrika | dicht besiedelt | Kupfer, Uran, Eisenerz, Sonne |
+| Westasien | dicht besiedelt | Öl, Lithium, Sonne |
+| Südasien | voller Millionenstädte | Kohle, Eisenerz, Kupfer |
+| Ostasien | voller Millionenstädte | Kohle, Kalk, Wasser |
+| Australien | dünn besiedelt | Eisenerz, Lithium, Sonne |
+| Antarktis | fast menschenleer | Kohle, Eisenerz, Wind |
 
 ## 4. Das Bild
 
-Die Weltkarte zeichnet dasselbe Werkzeug wie die Karte der USA: räumlich, für Tag und Nacht, mit Gebirgen, Flüssen und
-Städten. Beide Bilder zusammen werden etwa so groß wie die jetzigen, rund 1,3 MB, und laden erst, wenn jemand die
-Weltkarte öffnet.
+**Die Weltkarte** zeichnet dasselbe Werkzeug wie die Karte der USA: räumlich, für Tag und Nacht, mit Gebirgen, Flüssen
+und Städten. Ein Entwurf liegt als Bild vor. Beide Bilder zusammen sind 0,8 MB groß.
+
+**Jeder Sektor** braucht ein eigenes Bild für Tag und Nacht, denn die Weltkarte wäre vergrößert zu grob. Für alle zehn
+sind das schätzungsweise 10 MB. Geladen wird immer nur der Sektor, den man öffnet.
 
 **Küsten und Grenzen** kommen aus echten Kartendaten: Natural Earth, gemeinfrei, die Datei
 `ne_50m_admin_0_countries.geojson` von GitHub (`nvkelso/natural-earth-vector`). Sie wird nur zum Zeichnen gebraucht und
@@ -142,7 +140,7 @@ Entwürfe, über die Endfassung reden wir in Schritt 7:
 - **Widerstand 3.000:** „Zum ersten Mal führen Menschen nirgends Krieg gegeneinander. Sie brauchen alle Armeen gegen
   mich.“
 
-**Plan der KI:** erst „einen Sektor auf der Weltkarte übernehmen“, dann „Seekabel erforschen“, dann „die übrigen Sektoren
+**Plan der KI:** erst „einen weiteren Sektor übernehmen“, dann „Seekabel erforschen“, dann „die übrigen Sektoren
 übernehmen“.
 
 ## 7. Das Ende von Phase 2
@@ -157,14 +155,15 @@ Mit dem letzten Sektor der Welt:
 **Entschieden:** Danach kommt noch eine Phase 3, in der der gesamte Planet zu Enten verarbeitet wird. Das Schlussbild
 sagt also „Fortsetzung folgt“, und keine Zeile hier darf klingen, als sei die Aufgabe erledigt.
 
-## 8. Bauen in drei Teilen
+## 8. Bauen in vier Teilen
 
 Nach jedem Teil halte ich an. Alles bleibt auf der Testversion.
 
-1. **Das Aussehen der Weltkarte**, als Bild bei Tag und Nacht, noch nicht im Spiel. **Frage danach:** Gefällt dir die
-   Welt so?
-2. **Die Weltkarte im Spiel.** Herausfahren, Umschalten, Großanlagen und alle Sektoren. **Frage danach:** Fühlt sich das
-   nach einem großen Schritt an oder nach noch einmal demselben?
-3. **Texte und Ende.** Die Nachrichten der Sektoren, was die übrige Welt unternimmt, und das Schlussbild.
+1. **Das Aussehen der Weltkarte**, als Bild bei Tag und Nacht, noch nicht im Spiel. Der Entwurf liegt vor. **Frage
+   danach:** Gefällt dir die Welt so?
+2. **Die Weltkarte im Spiel und ein Sektor von innen**, nämlich Kanada und Grönland. **Frage danach:** Macht das Lust auf
+   den nächsten Sektor oder fühlt es sich nach noch einmal demselben an?
+3. **Die übrigen neun Sektoren** und das Seekabel.
+4. **Texte und Ende.** Die Nachrichten der Sektoren, was die übrige Welt unternimmt, und das Schlussbild.
 
 **Nicht in diesem Schritt:** das Balancing, eine Netzplanung, die Leitungen von selbst verlegt, und Phase 3.
