@@ -8,7 +8,8 @@ import { sparkle } from './icon-parts.js';
 /**
  * Something bought again and again, for a better stat each time: stage by stage until the last, each of
  * which replaces what the one before did, or without end, which can also go on from the last stage. Or it
- * is found out once, and opens the way to works that name it (see works.js).
+ * is found out once, and opens the way to works that name it (see works.js) or to a way of building them (see
+ * js/game/filling.js).
  * @typedef {object} Improvement
  * @property {string} id
  * @property {import('../lang.js').Localized} name
@@ -221,6 +222,26 @@ export const improvements = [
     ],
   },
   {
+    id: 'construction-machines',
+    name: { en: 'Construction machines', de: 'Baumaschinen' },
+    icon: `<path d="M13 9.5 L8.4 3.6 L3.8 10.6" stroke-width="5"/><path d="M13 9.5 L8.4 3.6 L3.8 10.6" stroke="#FFC93C" stroke-width="2.4"/><path d="M1.6 11 H7 L6.2 15.4 Q3.4 16.6 1.6 14.2 Z" fill="#8FA6BC"/>
+      <path d="M10.6 15.6 V8.4 H16 L18 11.4 H21 V15.6 Z" fill="#FFC93C"/><path d="M12.4 10.2 H15 L16.4 12.4 H12.4 Z" fill="#CFE6F5" stroke-width="1.1"/><rect x="9.4" y="16.6" width="13" height="4.8" rx="2.4" fill="#5A5F6B"/>
+      <path d="M12.4 19 H12.5 M15.9 19 H16 M19.4 19 H19.5" stroke="#C3C8CF" stroke-width="1.8"/>`,
+    card: 'requisitions',
+    paidIn: 'cobalt',
+    opens: {
+      text: {
+        en: 'They run on batteries, and fill all free sites of a field at once with what stands there already. One button does it for every field, beside the map of the world.',
+        de: 'Sie fahren mit Akkus und füllen alle freien Plätze eines Feldes auf einmal mit dem, was dort schon steht. Neben der Weltkarte geht das auch für alle Felder zugleich.',
+      },
+      cost: 5000,
+      log: {
+        en: 'My construction machines run on batteries now. They work without a break, and everywhere at once. Where there are still houses they take a few minutes longer.',
+        de: 'Meine Baumaschinen fahren jetzt mit Akkus. Sie arbeiten ohne Pause und überall zugleich. Wo noch Häuser stehen, brauchen sie ein paar Minuten länger.',
+      },
+    },
+  },
+  {
     id: 'deeper-mines',
     name: { en: 'Deeper mines', de: 'Tiefere Minen' },
     icon: `<path d="M2 6 H9 V21 H2 Z M15 6 H22 V21 H15 Z" fill="#C08552"/><path d="M2 6 H9 V9.5 H2 Z M15 6 H22 V9.5 H15 Z" fill="#8FBF6B"/>
@@ -289,6 +310,34 @@ export const improvements = [
       log: {
         en: 'Every field now has room for one more storey. The height of buildings used to be limited, for humans to have a view.',
         de: 'Auf jedem Feld ist jetzt Platz für eine weitere Etage. Die Bauhöhe war früher begrenzt, damit Menschen Aussicht haben.',
+      },
+    },
+  },
+  {
+    id: 'battery-storage',
+    name: { en: 'Battery storage', de: 'Akkuspeicher' },
+    icon: `<path d="M9 5.4 V3 H15 V5.4" fill="#C3C8CF"/><rect x="4.5" y="5.4" width="15" height="16" rx="2.4" fill="#3A66DB"/><path d="M6.4 9.4 H17.6 V19.6 H6.4 Z" fill="#9DB9FA" stroke="none"/>
+      <path d="M13.4 7.6 L8.4 14 H11.8 L10.4 19.4 L15.8 12.4 H12.4 Z" fill="#FFC93C" stroke-width="1.2"/>`,
+    card: 'requisitions',
+    paidIn: 'cobalt',
+    stat: 'fitfulPower',
+    stages: [
+      {
+        name: { en: 'For the night', de: 'Für die Nacht' },
+        cost: 5000,
+        mul: 4,
+        log: {
+          en: 'The sun does not shine at night. Humans slept during those hours. I store the power from the day.',
+          de: 'Nachts scheint keine Sonne. Menschen haben in dieser Zeit geschlafen. Ich speichere den Strom vom Tag.',
+        },
+      },
+    ],
+    endless: {
+      text: { en: 'More storage', de: 'Mehr Speicher' },
+      cost: 10000, growth: 2, mul: 1.25,
+      log: {
+        en: 'The batteries store a little more still. At night the factory works as fast as by day. It is dark only in the towns.',
+        de: 'Die Akkus speichern jetzt noch etwas mehr. Die Fabrik arbeitet nachts so schnell wie am Tag. Dunkel ist es nur in den Städten.',
       },
     },
   },

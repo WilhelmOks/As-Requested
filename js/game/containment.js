@@ -28,10 +28,10 @@ export const mostResistance = steady((/** @type {GameState} */ state) => state.f
 /** What taking over a field adds to the resistance. @param {string} id */
 export const addedByTaking = id => stirred(id, []);
 
-/** What one more of some works on a field adds to that, below none where it takes some away. @param {GameState} state @param {string} id @param {string} workId */
-export function addedByBuilding(state, id, workId) {
-  const there = worksOn(state, id);
-  return stirred(id, [...there, { work: workOn(id, workId), n: 1 }]) - stirred(id, there);
+/** What more works on a field add to that, below none where they take some away. @param {GameState} state @param {string} id @param {Record<string, number>} works  how many of each kind, by id */
+export function addedByBuilding(state, id, works) {
+  const there = worksOn(state, id), more = Object.entries(works).map(([work, n]) => ({ work: workOn(id, work), n }));
+  return stirred(id, [...there, ...more]) - stirred(id, there);
 }
 
 /** The share of its computing power that resistance ties up: never all of it. @param {number} against  the resistance @param {number} computing */

@@ -1,7 +1,7 @@
 # Phase 2, Schritt 6: Die ganze Welt
 
 **Stand:** Teil 1 bis 3 sind gebaut und spielbar auf der Testversion, dazu von Teil 4 Lateinamerika, Russland, Ostasien,
-Europa, Südasien und Australien. Sind alle sieben Sektoren ganz übernommen, egal in welcher Reihenfolge, endet diese Version. Die übrigen drei
+Europa, Südasien, Australien und Afrika. Sind alle acht Sektoren ganz übernommen, egal in welcher Reihenfolge, endet diese Version. Die übrigen zwei
 sind auf der Weltkarte zu sehen, aber noch nicht zu übernehmen. Was unter **Entschieden** steht, kommt von dir. Das Übrige sind Vorschläge.
 Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balancing eingestellt.
 
@@ -184,9 +184,9 @@ Aufstocken kauft, bekommt für die Anlagen, die dadurch auf den Boden passen, ke
 Liste stehen gleiche Anlagen in einer Zeile. Das gilt auch in den USA. Verworfen sind gezeichnete Türme mit einer Etagenzahl
 (man sieht nicht, was in der Mitte steht) und einzelne Anlagen bis sechs (beim Wechsel sieht das Feld plötzlich leerer aus).
 
-**Folge:** Eine neue Etage heißt, auf vielen Feldern von Hand nachzubauen. Das nehmen später die Baumaschinen aus Afrika ab.
+**Folge:** Eine neue Etage heißt, auf vielen Feldern von Hand nachzubauen. Das nehmen die Baumaschinen aus Afrika ab.
 
-**So soll Afrika werden** (geplant, noch nicht gebaut): Kobalt liegt in Marokko, im Kongo, in Sambia und auf Madagaskar, dort
+**So ist Afrika gebaut:** Kobalt liegt in Marokko, im Kongo, in Sambia und auf Madagaskar, dort
 wird es wirklich abgebaut. Es ist nur für Akkus da, und damit bezahlt man zwei Upgrades. Beide erscheinen mit dem ersten
 Kobaltfeld.
 
@@ -194,7 +194,8 @@ Kobaltfeld.
   belegt alle freien Plätze auf einmal, im selben Verhältnis wie das, was dort steht. Neben der Weltkarte steht ein zweiter
   für alle Felder der Welt. Vorher steht daneben, was es kostet und wie viel Widerstand es weckt. Der Preis ist derselbe wie
   von Hand, mitsamt dem Titan über dem Boden. Reicht das Material nicht für alles, bauen sie so weit, wie es reicht, auf den
-  zuerst übernommenen Feldern zuerst.
+  zuerst übernommenen Feldern zuerst. Sie bauen immer eine ganze Etage oder den Rest einer angefangenen, damit das
+  Verhältnis erhalten bleibt. Reicht es für keine, ist der Knopf grau.
 - **Akkuspeicher**, zuerst 5.000 Kobalt. Solar- und Windparks bringen damit viermal so viel, also so viel wie ein
   Ölkraftwerk, ohne Brennstoff und ohne Widerstand. Danach bringt jede weitere Stufe 25 % mehr und kostet das Doppelte der
   vorigen, ab 10.000. Wasserkraftwerke gewinnen nichts, ein Stausee ist schon ein Speicher.
@@ -209,7 +210,7 @@ sind gut 5 Millionen Kobalt ausgegeben.
 spart, und sofort wieder hinstellen, was man abreißt. Für das Kobalt danach: billigere Anlagen oder ein Akku je Anlage.
 
 **Die Karte:** 21 Felder von je rund 1.500 km. Das Übergabefeld ist Senegal, es liegt Amerika am nächsten. Marokko grenzt
-daran, das erste Kobalt ist also einen Schritt entfernt. Zum Kongo sind es vier. Entwurf, von Nord nach Süd:
+daran, das erste Kobalt ist also einen Schritt entfernt. Zum Kongo sind es vier. Von Nord nach Süd:
 
 | Feld | gibt es dort |
 |---|---|
@@ -367,8 +368,8 @@ Nach jedem Teil halte ich an. Alles bleibt auf der Testversion.
 2. **Die Weltkarte im Spiel und ein Sektor von innen**, nämlich Kanada und Grönland. Erledigt. **Deine Antwort:** Jeder
    Sektor soll etwas Neues bringen.
 3. **Die erste Besonderheit**, die Kälte in Kanada und Grönland. **Frage danach:** Fühlt sie sich wie ein großer Vorteil an?
-4. **Die übrigen neun Sektoren** mit ihren Besonderheiten. Lateinamerika, Russland, Ostasien, Europa, Südasien und
-   Australien sind erledigt, dazu die freie Wahl des nächsten Sektors.
+4. **Die übrigen neun Sektoren** mit ihren Besonderheiten. Lateinamerika, Russland, Ostasien, Europa, Südasien,
+   Australien und Afrika sind erledigt, dazu die freie Wahl des nächsten Sektors.
 5. **Texte und Ende.** Die Nachrichten der Sektoren, was die übrige Welt unternimmt, und das Schlussbild.
 
 **Nicht in diesem Schritt:** das Balancing, eine Netzplanung, die Leitungen von selbst verlegt, und Phase 3.

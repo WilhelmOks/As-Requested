@@ -100,6 +100,12 @@ export const supplies = [
     icon: `<path d="M8 20 L5.5 13 L8.5 5.5 L11.5 12 L11 20 Z" fill="#C9B6F2"/><path d="M11 20 L11.5 12 L15 3.5 L18.5 11.5 L16 20 Z" fill="#E4D9FB"/><path d="M15 3.5 L14.5 20" stroke-width="1"/>`,
   },
   {
+    // Cubes grown into one another, as its ore is found, in the blue that paint was made of from it.
+    id: 'cobalt', name: { en: 'Cobalt', de: 'Kobalt' }, start: 0,
+    icon: `<path d="M10 6.5 L15.5 3.5 L21 6.5 V13 L15.5 16 L10 13 Z" fill="#2A4FB8"/><path d="M10 6.5 L15.5 3.5 L21 6.5 L15.5 9.5 Z" fill="#6E95F2"/><path d="M15.5 9.5 V16" stroke-width="1.1"/>
+      <path d="M3 13 L8.2 10.2 L13.4 13 V18.6 L8.2 21.4 L3 18.6 Z" fill="#3A66DB"/><path d="M3 13 L8.2 10.2 L13.4 13 L8.2 15.8 Z" fill="#9DB9FA"/><path d="M8.2 15.8 V21.4" stroke-width="1.1"/>`,
+  },
+  {
     id: 'diamonds', name: { en: 'Diamonds', de: 'Diamanten' }, start: 0,
     icon: `<path d="M7 4.5 H17 L21.5 10 L12 21 L2.5 10 Z" fill="#BFE9F7"/><path d="M8.6 10 L12 4.5 L15.4 10 L12 21 Z" fill="#EAF9FE" stroke="none"/>
       <path d="M2.5 10 H21.5 M8.6 10 L12 4.5 L15.4 10 M8.6 10 L12 21 L15.4 10" stroke-width="1"/><path d="M7 4.5 H17 L21.5 10 L12 21 L2.5 10 Z"/>`,

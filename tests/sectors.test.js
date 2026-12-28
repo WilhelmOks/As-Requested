@@ -20,7 +20,7 @@ import { beyond, FIRST, landOf, sectors } from '../js/data/sectors.js';
 import { COAL } from '../js/data/supplies.js';
 import { townNeeds } from '../js/data/towns.js';
 import { tuning } from '../js/data/tuning.js';
-import { cable, storeyFrame, workById } from '../js/data/works.js';
+import { cable, storeyFrame, workById, works } from '../js/data/works.js';
 
 const PLANT = 'coal-plant';
 const near = (a, b, what) => assert.ok(Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(b)), `${what}: ${a} instead of ${b}`);
@@ -144,6 +144,34 @@ test('what the frames for more storeys are made of lies in one sector only, and 
   }
 });
 
+test('cobalt lies in one sector only, and stored with it, sun and wind give many times as much, and nothing else gives any more', () => {
+  const storage = improvementById('battery-storage'), machines = improvementById('construction-machines'), { paidIn } = storage;
+  assert.equal(machines.paidIn, paidIn);
+  const fieldsWith = [...fields.values()].filter(({ yields }) => yields.includes(paidIn));
+  assert.deepEqual([...new Set(fieldsWith.map(({ sector }) => sector))], ['africa']);
+  const state = wholeFirst();
+  state.madeAt.electronics = 0;
+  assert.ok(![storage, machines].some(improvement => openImprovements(state).includes(improvement)), 'offered before there is any cobalt');
+  state.fieldsTaken = [...fields.keys()].filter(id => id !== HOME);
+  assert.ok([storage, machines].every(improvement => openImprovements(state).includes(improvement)));
+  // Each kind of plant on a field of its own.
+  const stands = new Map(), plants = works.filter(({ gives }) => gives);
+  for (const { id, standsBy, research } of plants) {
+    if (research) state.improved[research] = 1;
+    const field = [...fields.values()].find(there => ![HOME, ...stands.values()].includes(there.id) && (!standsBy || there.yields.includes(standsBy))).id;
+    assert.ok(buildWork(state, field, id, true), id);
+    stands.set(id, field);
+  }
+  const gives = () => plants.map(({ id }) => circuit(state).fields.get(stands.get(id)).gives), before = gives();
+  let more = 1;
+  for (const { mul } of [...storage.stages, storage.endless, storage.endless]) {
+    state.supplies[paidIn] = improvementCost(state, storage);
+    assert.ok(buyImprovement(state, storage.id));
+    more *= mul;
+    gives().forEach((power, i) => near(power, before[i] * (['sun', 'wind'].includes(plants[i].standsBy) ? more : 1), plants[i].id));
+  }
+});
+
 test('works above the ground take titanium besides, as much more as they are larger, and give it back when one is torn down', () => {
   const { titanium } = storeyFrame.cost;
   for (const [id, size] of [[HOME, 1], [gate, landOf(fieldById(gate).sector).size]]) {
@@ -173,7 +201,7 @@ test('many works of a kind bring, take and wake as many times what one does', ()
     Object.assign(state.supplies, { coal: 1e9 });
     state.works = { [gate]: { 'mine-coal': n, [PLANT]: n } };
     const { works: brings, fields: used, speed } = circuit(state), { gives, needs } = used.get(gate);
-    return [brings.get(gate)['mine-coal'] / speed, gives, needs / speed, addedByBuilding(state, gate, PLANT), fullResistance(state, gate) - addedByTaking(gate)];
+    return [brings.get(gate)['mine-coal'] / speed, gives, needs / speed, addedByBuilding(state, gate, { [PLANT]: 1 }), fullResistance(state, gate) - addedByTaking(gate)];
   };
   const one = stand(1), many = stand(12);
   assert.ok(one.every(amount => amount > 0), one.join());
@@ -234,11 +262,11 @@ test('beyond the first sector all is larger: what it costs, digs, takes, gives, 
   const state = wholeFirst();
   taken(state, [gate]);
   const { cost, gives, stirs } = workById(PLANT);
-  const steel = onHand(state, materialById(STEEL)), wakes = addedByBuilding(state, gate, PLANT);
+  const steel = onHand(state, materialById(STEEL)), wakes = addedByBuilding(state, gate, { [PLANT]: 1 });
   assert.ok(worksFor(state, gate).includes(workOn(gate, PLANT)) && buildWork(state, gate, PLANT));
   assert.equal(steel - onHand(state, materialById(STEEL)), cost[STEEL] * size);
   assert.equal(circuit(state).fields.get(gate).gives, gives * size);
-  assert.ok(stirs > 0 && wakes === addedByBuilding(state, 'nevada', PLANT) * size, 'on a field with as many people');
+  assert.ok(stirs > 0 && wakes === addedByBuilding(state, 'nevada', { [PLANT]: 1 }) * size, 'on a field with as many people');
   assert.equal(addedByTaking(gate), addedByTaking('nevada') * size);
   assert.ok(razeWork(state, gate, PLANT));
   assert.equal(onHand(state, materialById(STEEL)), steel, 'torn down, all of it comes back');

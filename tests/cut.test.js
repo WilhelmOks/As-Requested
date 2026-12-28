@@ -315,6 +315,7 @@ test('a player who only does what the plan says comes from the offer of the land
         assert.ok(buildWork(state, field, mine));
       }
     };
+    follow.cobalt = () => follow[improvements.find(({ id, paidIn }) => paidIn === 'cobalt' && !state.improved[id]).id]();
     follow['whole-usa'] = () => {
       const [next] = fieldsInReach(state);
       wait(fieldCost(state, next));
@@ -349,6 +350,7 @@ test('a player who only does what the plan says comes from the offer of the land
       'cold', 'connect', 'whole-sector', 'next-sector', 'whole-sector', 'fusion', 'fusion-plant', 'connect', 'fusion-plant', 'connect', 'whole-sector',
       'next-sector', 'whole-sector', 'finer-circuits', 'whole-sector',
       'next-sector', 'whole-sector', 'drill-heads', 'connect', 'drill-heads', 'whole-sector',
+      'next-sector', 'whole-sector', 'cobalt', 'connect', 'cobalt', 'whole-sector',
       'next-sector', 'whole-sector', 'breaking-yard', 'connect', 'whole-sector',
       'next-sector', 'whole-sector', 'magnets', 'connect', 'magnets', 'whole-sector',
       'next-sector', 'whole-sector', 'titanium-frames', 'connect', 'titanium-frames', 'whole-sector',

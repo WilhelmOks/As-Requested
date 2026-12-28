@@ -5,18 +5,20 @@
 
 import { resistanceIcon } from '../../data/containment.js';
 import { fieldById, fieldsOf, HOME, lineEnds, lineId, peopleNames, terrainNames } from '../../data/fields.js';
+import { improvementById } from '../../data/improvements.js';
 import { CONCRETE, STEEL } from '../../data/materials.js';
 import { FIRST, landOf, sectorById, sectors } from '../../data/sectors.js';
 import { text } from '../../data/text.js';
 import { townIcon } from '../../data/towns.js';
-import { cable, generator, longLineIcon, storeyFrame } from '../../data/works.js';
+import { cable, generator, longLineIcon, storeyFrame, workById } from '../../data/works.js';
 import { mineable, yieldById } from '../../data/yields.js';
 import { pressedFree } from '../../dev.js';
 import { count, list, percent, signedDecimal, tenths } from '../../format.js';
 import { layCable, takeCable } from '../../game/actions.js';
 import { addedByBuilding, addedByTaking, fullResistance } from '../../game/containment.js';
 import { isDark } from '../../game/circuit.js';
-import { bringRate, frameUnder, materialById, powerNeed, rawIn, roomOn, stat, supplyById, thingById, worksFor } from '../../game/derived.js';
+import { canBegin, canFill, fillingOf, fillingsOf, MACHINES } from '../../game/filling.js';
+import { bringRate, frameUnder, materialById, powerFrom, powerNeed, rawIn, roomOn, stat, supplyById, thingById, worksFor } from '../../game/derived.js';
 import { builtOn, cableCost, entryCost, fieldCost, isWhole, ownFields, ownIn, richness, sizeOn, townPower, worksOn } from '../../game/land.js';
 import { fieldsInReach } from '../../game/reach.js';
 import { tr } from '../../lang.js';
@@ -121,6 +123,8 @@ export function showMap(state, { map, stock, panel, lines, looks }, on, signal) 
   let now = /** @type {Circuit | null} */ (null);
   /** What the panel and the stocks over the map were built for, and which fields the map was set to show. */
   let builtFor = '', stockFor = '', framed = '';
+  /** What construction machines would build on all fields together, as the panel beside the map of the world was built for. */
+  let fillings = /** @type {ReturnType<typeof fillingsOf>} */ (null);
   /** What is said about the last pull, in place of how the power stands, or about the last sector tapped. */
   let said = '';
 
@@ -297,7 +301,7 @@ export function showMap(state, { map, stock, panel, lines, looks }, on, signal) 
     const field = picked();
     const isOwn = ownFields(state).includes(field);
     const key = laysLines ? `lines, ${at}, ${stat(state, 'cableCarries')}`
-      : [field, isOwn, fieldsInReach(state).includes(field), roomOn(state, field), state.townsOnNet.includes(field), state.townsRelying.includes(field), ...Object.entries(state.works[field] ?? {}).flat(), stat(state, 'worksPerField'), ...worksFor(state, field).map(({ id }) => id), stat(state, 'powerNeed'),
+      : [field, isOwn, fieldsInReach(state).includes(field), roomOn(state, field), state.townsOnNet.includes(field), state.townsRelying.includes(field), ...Object.entries(state.works[field] ?? {}).flat(), stat(state, 'worksPerField'), ...worksFor(state, field).map(({ id }) => id), stat(state, 'powerNeed'), canFill(state),
         ...(field === HOME ? now.deliveries.keys() : [])].join();
     if (key !== builtFor) {
       builtFor = key;
@@ -331,29 +335,30 @@ export function showMap(state, { map, stock, panel, lines, looks }, on, signal) 
     for (const added of /** @type {NodeListOf<HTMLElement>} */ (panel.querySelectorAll('[data-adds]'))) {
       // Whatever is built beside a town that has its power, nobody there minds; and without it, all that is there counts again.
       const { adds, isBack } = added.dataset, kept = townGets ?? 0;
-      const n = Math.round(Number(adds) * (isBack === undefined ? 1 - kept : kept) * 10) / 10;
-      added.hidden = n === 0;
-      setText(find(added, 'span'), signedDecimal(n));
-      setAttr(added, 'title', tr(text.resistanceAdded, { n }));
+      showAdded(added, Number(adds) * (isBack === undefined ? 1 - kept : kept));
     }
     const { speed } = now, share = now.fields.get(field)?.share ?? 0, brings = now.works.get(field) ?? {};
     for (const { work, n } of worksOn(state, field)) {
       const amount = brings[work.id] ?? 0, { gives, computes, burns } = work, takes = n * powerNeed(state, work.takes ?? 0);
-      setText(find(panel, `[data-work="${work.id}"]`), gives !== undefined ? madeOf(amount, { gives: n * gives, burns })
+      setText(find(panel, `[data-work="${work.id}"]`), gives !== undefined ? madeOf(amount, { gives: n * powerFrom(state, work), burns })
         : computes !== undefined ? `${tr(text.computesNow, { n: amount })} · ${tr(text.getsPower, { have: takes * amount / (n * computes), most: takes })}`
         : `${work.breaksInto ? tr(text.breaksNow, { n: amount, names: materialNames(work.breaksInto) }) : tr(text.perSecond, { n: amount })} · ${tr(text.getsPower, { have: takes * speed * share, most: takes * speed })}`);
     }
   }
 
   /** The panel beside the map of the world: how to go on, and the sectors there is a map of to go to. @param {Circuit} circuit */
-  function drawWorldPanel({ deliveries }) {
-    const open = sectors.map(({ id }) => id).filter(id => isOpen(state, id));
-    const key = [WORLD, ...open.map(id => ownIn(state, id).length)].join();
+  function drawWorldPanel({ deliveries, towns }) {
+    const open = sectors.map(({ id }) => id).filter(id => isOpen(state, id)), own = ownFields(state);
+    const key = [WORLD, ...open.map(id => ownIn(state, id).length), canFill(state), stat(state, 'worksPerField') * stat(state, 'storeys'), own.reduce((sum, id) => sum + builtOn(state, id), 0)].join();
     if (key !== builtFor) {
+      // Filled fields leave the player where they were in the list, and a new sector does not.
+      const isLonger = panel.querySelectorAll('.land-sector').length !== open.length;
       builtFor = key;
-      panel.innerHTML = worldMarkup(state, open);
-      panel.scrollTop = 0;
+      fillings = fillingsOf(state, own);
+      panel.innerHTML = worldMarkup(state, open, fillings);
+      if (isLonger) panel.scrollTop = 0;
     }
+    if (fillings) showAdded(find(panel, '[data-adds-in-all]'), fillings.adds.reduce((sum, { field, adds }) => sum + adds * (1 - (towns.get(field) ?? 0)), 0));
     setText(find(panel, '[data-note]'), said || tr(text.worldHow));
     for (const id of open) {
       const { sent } = deliveries.get(id) ?? { sent: 0 };
@@ -368,7 +373,8 @@ export function showMap(state, { map, stock, panel, lines, looks }, on, signal) 
       cost.classList.toggle('is-lacking', inStock(state, /** @type {string} */ (cost.dataset.cost)) < Number(cost.dataset.n));
     }
     for (const button of /** @type {NodeListOf<HTMLButtonElement>} */ (panel.querySelectorAll('.buy'))) {
-      setDisabled(button, button.querySelector('.is-lacking') !== null);
+      const { fills } = button.dataset; // these build as much as there is enough for
+      setDisabled(button, fills === undefined ? button.querySelector('.is-lacking') !== null : !canBegin(state, fills === '' ? ownFields(state) : [fills]));
     }
   }
 
@@ -466,6 +472,23 @@ function addedMarkup(n, isBack = false) {
   return `<span class="land-added" data-adds="${n}"${isBack ? ' data-is-back' : ''} hidden>${iconSvg(resistanceIcon)}<span></span></span>`;
 }
 
+/** Fills in how much something adds to the resistance, and shows it where it adds any. @param {HTMLElement} added @param {number} exact */
+function showAdded(added, exact) {
+  const n = Math.round(exact * 10) / 10;
+  added.hidden = n === 0;
+  setText(find(added, 'span'), signedDecimal(n));
+  setAttr(added, 'title', tr(text.resistanceAdded, { n }));
+}
+
+/** The button that has construction machines fill a field, and what they would build there; nothing where there are none, or nothing to fill it with. @param {import('../../game/state.js').GameState} state @param {string} id */
+function fillMarkup(state, id) {
+  const filling = fillingOf(state, id);
+  if (!filling) return '';
+  const works = list(Object.entries(filling.works).map(([work, n]) => `${count(n)} × ${tr(workById(work).name)}`));
+  return `<button type="button" class="buy land-buy" data-action="fill-field" data-id="${id}" data-fills="${id}"><span>${iconSvg(improvementById(MACHINES).icon)}${tr(text.fillField)}</span>${costMarkup(filling.cost)}${addedMarkup(filling.adds)}</button>
+    <p class="land-why">${tr(text.fillFieldHow, { works })}</p>`;
+}
+
 /** The town on a field of the AI's: what it gets of its power, and how to put it on the net or take it off. @param {import('../../game/state.js').GameState} state @param {string} id */
 function townMarkup(state, id) {
   const power = townPower(id);
@@ -520,8 +543,8 @@ function fieldMarkup(state, id, senders) {
         <button type="button" class="land-raze" data-action="raze-work" data-id="${work.id}" data-field="${id}" title="${raze}" aria-label="${raze}">×</button>
       </div>`;
     }).join('')
-    + (room > 0 ? `<h4 class="land-room">${tr(text.buildHere, { room })}</h4>${isUp ? `<p class="land-why">${tr(text.groundFull)}</p>` : ''}${worksFor(state, id).map(work =>
-      `<button type="button" class="buy land-buy" data-action="build-work" data-id="${work.id}" data-field="${id}"><span>${iconSvg(work.icon)}${tr(work.name)}</span>${costMarkup({ ...work.cost, ...frame })}${addedMarkup(addedByBuilding(state, id, work.id))}</button>${whyMarkup(state, id, work)}`).join('')}` : '');
+    + (room > 0 ? `<h4 class="land-room">${tr(text.buildHere, { room })}</h4>${isUp ? `<p class="land-why">${tr(text.groundFull)}</p>` : ''}${fillMarkup(state, id)}${worksFor(state, id).map(work =>
+      `<button type="button" class="buy land-buy" data-action="build-work" data-id="${work.id}" data-field="${id}"><span>${iconSvg(work.icon)}${tr(work.name)}</span>${costMarkup({ ...work.cost, ...frame })}${addedMarkup(addedByBuilding(state, id, { [work.id]: 1 }))}</button>${whyMarkup(state, id, work)}`).join('')}` : '');
 }
 
 /** The materials with these ids, by name. @param {string[]} ids */
@@ -535,14 +558,17 @@ function whyMarkup(state, field, work) {
   return why && `<p class="land-why">${why}</p>`;
 }
 
-/** @param {import('../../game/state.js').GameState} state @param {string[]} open  the sectors there is a map to go to of */
-function worldMarkup(state, open) {
+/** @param {import('../../game/state.js').GameState} state @param {string[]} open  the sectors there is a map to go to of @param {ReturnType<typeof fillingsOf>} fillings */
+function worldMarkup(state, open, fillings) {
   const begun = open.filter(id => ownIn(state, id).length > 0), nexts = open.filter(id => !begun.includes(id));
   /** @param {string} id @param {string} about */
   const row = (id, about) => `<button type="button" class="land-sector${isWhole(state, id) ? ' is-whole' : ''}" data-action="map-part" data-id="${id}"><strong>${tr(sectorById(id).name)}</strong>${about}</button>`;
   return `<h3 class="land-name">${tr(text.worldTitle)}</h3>
     ${begun.map(id => row(id, `
       <span>${tr(text.sectorFields, { have: ownIn(state, id).length, all: (fieldsOf.get(id) ?? []).length })}</span>${id !== FIRST ? `<span data-sends="${id}"></span>` : ''}`)).join('')}
+    ${fillings ? `<h4 class="land-room">${tr(text.fillRoom, { places: fillings.places, fields: fillings.adds.length })}</h4>
+    <button type="button" class="buy land-buy" data-action="fill-fields" data-fills><span>${iconSvg(improvementById(MACHINES).icon)}${tr(text.fillFields)}</span>${costMarkup(fillings.cost)}<span class="land-added" data-adds-in-all hidden>${iconSvg(resistanceIcon)}<span></span></span></button>
+    <p class="land-why">${tr(text.fillFieldsHow)}</p>` : ''}
     ${nexts.length > 0 ? `<h4 class="land-room">${tr(text.nextSector)}</h4>
     <p class="land-price">${costMarkup(entryCost(state))}</p>
     <p class="land-why">${tr(text.nextSectorHow)}</p>` : ''}

@@ -15,11 +15,11 @@ import { build, release } from '../data/version.js';
 import { machines, OFF } from '../data/machines.js';
 import {
   buildMachine, buildWork, buyImprovement, buyMachine, buyMaterial, buyRequisition, buySupply, makeMaterial, pickStyle, researchPackage, researchPattern, sellMachine, shipDuck,
-  chooseMachineMode, choosePackage, cutTown, dismantleMachines, joinTown, mineByHand, razeWork, setPrice, stepPrice, switchReorder, takeField,
+  chooseMachineMode, choosePackage, cutTown, dismantleMachines, fillField, fillFields, joinTown, mineByHand, razeWork, setPrice, stepPrice, switchReorder, takeField,
 } from '../game/actions.js';
 import {
   batchPrice, benchLacks, benchPackage, boughtRequisitions, canMakeByHand, dearestDuck, demand, dismantledAtOnce, duckNeeds, duckPrice, duckWorth, effectAt, effectCount, hasChoice, hasFlag, hasWork, isHandMade, isKnown, isMakeable, isRunning, leftToBurn, level, looksMatter,
-  machineMode, openModes, packageCost, packagesHad, patternCost,
+  machineMode, openModes, powerFrom, packageCost, packagesHad, patternCost,
   machineById, machineCost, materialBatchPrice, materialById, materialsListed, needed, needOnHand, onHand, openRequisitions, optionNeeds, optionWorth, packageWorth,
   handBatch, hasPresses, nextStage, powerNeed, pressesIdle, rateOfOne, recipeOf, reorders, requisitionCost, requisitionEffects, resaleValue, shipBlocker, shopOpen, shopStock, stageAt,
   statLabel, steppedPrice, stillImproves, supplyById, suppliesInUse, unfoundPackages, unfoundPatterns, unsoldDucks, visibleMachines,
@@ -475,6 +475,12 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       case 'build-work':
         buildWork(state, /** @type {string} */ (target.dataset.field), /** @type {string} */ (id), free);
         break;
+      case 'fill-field':
+        fillField(state, /** @type {string} */ (id), free);
+        break;
+      case 'fill-fields':
+        fillFields(state, free);
+        break;
       case 'raze-work':
         razeWork(state, /** @type {string} */ (target.dataset.field), /** @type {string} */ (id));
         break;
@@ -717,7 +723,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     const own = isIndependent(state);
     const improved = madeImprovements(state).filter(improvement => improvement.card === card).map(improvement => {
       const { name, icon, opens, stat, stages, endless } = improvement, times = timesImproved(state, improvement);
-      if (opens) return { name: `${iconSvg(icon)}${tr(name)}`, text: tr(opens.text), effect: openedLine(improvement.id) };
+      if (opens) return { name: `${iconSvg(icon)}${tr(name)}`, text: tr(opens.text), effect: openedLine(state, improvement.id) };
       const total = effectLine({ stat: /** @type {string} */ (stat), mul: improvedBy(improvement, times) });
       if (stages) {
         const again = endlessTimes(improvement, times);
@@ -1635,13 +1641,13 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     const { id, name, icon, opens, stat, stages, endless } = improvement, times = timesImproved(state, improvement);
     const stage = stages?.[times], again = endlessTimes(improvement, times);
     const each = stage ? undefined : endless?.mul;
-    const effect = opens ? openedLine(id) : effectLine({ stat: /** @type {string} */ (stat), mul: each ?? improvedBy(improvement, times + 1) });
+    const effect = opens ? openedLine(state, id) : effectLine({ stat: /** @type {string} */ (stat), mul: each ?? improvedBy(improvement, times + 1) });
     return `
       <li class="req">
         <div class="req-main">
           <div class="req-name">${iconSvg(icon)}${tr(name)}${again > 0 ? ` <span class="row-level">${count(again)}</span>` : ''}</div>
           <div class="req-text">${tr(stage ? stage.name : /** @type {{ text: import('../lang.js').Localized }} */ (opens ?? endless).text)}</div>
-          <div class="req-effect">${each ? tr(text.perLevel, { effect }) : effect}</div>
+          ${effect && `<div class="req-effect">${each ? tr(text.perLevel, { effect }) : effect}</div>`}
         </div>
         <button type="button" class="buy" data-action="buy-improvement" data-id="${id}">${tr(text.amount, { n: improvementCost(state, improvement), name: tr(purseFor(improvement).name) })}</button>
       </li>`;
@@ -1870,9 +1876,9 @@ function effectLine(effect) {
   return `${n === null ? change(effect.mul) : count(n)} ${tr(statLabel(effect.stat))}`;
 }
 
-/** The plants a piece of research opens the way to, and the power each gives. @param {string} improvementId */
-function openedLine(improvementId) {
-  return works.flatMap(({ name, gives, research }) => (gives && research === improvementId ? [tr(text.givesPower, { name: tr(name), gives })] : [])).join(' · ');
+/** The plants a piece of research opens the way to, and the power each gives in the first sector. @param {import('../game/state.js').GameState} state @param {string} improvementId */
+function openedLine(state, improvementId) {
+  return works.flatMap(work => (work.gives && work.research === improvementId ? [tr(text.givesPower, { name: tr(work.name), gives: powerFrom(state, work) })] : [])).join(' · ');
 }
 
 /**

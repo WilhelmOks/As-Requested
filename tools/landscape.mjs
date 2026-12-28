@@ -7,6 +7,7 @@
 //   node tools/landscape.mjs europe <countries.geojson>
 //   node tools/landscape.mjs russia <countries.geojson>
 //   node tools/landscape.mjs southern-asia <countries.geojson>
+//   node tools/landscape.mjs africa <countries.geojson>
 //   node tools/landscape.mjs australia <countries.geojson>
 //   node tools/landscape.mjs eastern-asia <countries.geojson>
 //   node tools/landscape.mjs world <countries.geojson>
@@ -22,6 +23,7 @@ import { availableParallelism } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
+import * as africa from './landscape/africa.js';
 import * as australia from './landscape/australia.js';
 import * as canada from './landscape/canada.js';
 import { readLand } from './landscape/coasts.js';
@@ -42,7 +44,7 @@ import { WORLD } from '../js/ui/map/measure.js';
 const maps = {
   usa: { ...usa, detail: 3, dry: .4 }, canada: { ...canada, detail: 3, dry: .4 }, 'latin-america': { ...latinAmerica, detail: 3, dry: .4 }, russia: { ...russia, detail: 3, dry: .4 },
   'southern-asia': { ...southernAsia, detail: 3, dry: .4 }, 'eastern-asia': { ...easternAsia, detail: 3, dry: .4 }, europe: { ...europe, detail: 3, dry: .4 },
-  australia: { ...australia, detail: 3, dry: .4 },
+  australia: { ...australia, detail: 3, dry: .4 }, africa: { ...africa, detail: 3, dry: .4 },
   [WORLD]: { ...world, detail: 2, dry: .13 },
 };
 /** How many times finer it is drawn first, so that edges come out smooth. */

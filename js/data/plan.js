@@ -313,6 +313,14 @@ export const independence = [
     },
   },
   {
+    id: 'cobalt',
+    when: s => ['construction-machines', 'battery-storage'].some(id => isOffered(s, id) && !isFoundOut(s, id)),
+    text: {
+      en: () => `mine cobalt ${under(text.mapTitle)} and make batteries of it ${under(text.requisitionsTitle)}. Then construction machines fill whole fields at once, and sun and wind give far more power.`,
+      de: () => `Kobalt abbauen ${under(text.mapTitle)} und Akkus daraus machen ${under(text.requisitionsTitle)}. Dann füllen Baumaschinen ganze Felder auf einmal, und Sonne und Wind bringen viel mehr Strom.`,
+    },
+  },
+  {
     id: 'finer-circuits',
     when: s => isOffered(s, 'finer-circuits'),
     text: {
