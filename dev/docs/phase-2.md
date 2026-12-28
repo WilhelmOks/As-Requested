@@ -71,7 +71,8 @@ nahe an Städten sind ergiebig, wecken aber mehr Widerstand.
 **Entschieden:** Phase 2 endet erst, wenn die ganze Welt zur Fabrik gehört. Auf die USA folgen die anderen Kontinente.
 
 **Vorschlag:** Sie kommen einer nach dem anderen dazu. Außerhalb der USA muss das Bauen gröber werden, sonst wird
-aus der ganzen Welt Fleißarbeit. Wie das geht, klärt ein eigener Plan.
+aus der ganzen Welt Fleißarbeit. Wie das geht, steht im [Plan für Schritt 6](phase-2-schritt-6.md): Dort ist jedes Feld
+so groß wie die ganzen USA.
 
 Die Landschaft verläuft natürlich, mit Gebirgszügen, Flüssen und Seen über die Felder hinweg. Die
 Sechsecke liegen nur darüber. Gezeichnet ist sie räumlich, wie die Enten und Verpackungen.
@@ -81,7 +82,7 @@ Ob auf der Karte Tag oder Nacht ist, richtet sich nach der Uhr des Geräts.
 **Vorschlag:**
 
 - **Größe:** Felder von etwa 500 km. Das sind rund 35 für die USA, jedes auf dem Handy etwa 40 Pixel
-  breit und damit gut antippbar. Später zoomt die Karte hinaus auf die ganze Welt, rund 620 Felder.
+  breit und damit gut antippbar. In diesem Maßstab hätte die ganze Welt rund 620 Felder.
 - **Ausbreitung:** Übernehmen kann man nur Felder, die an ein eigenes grenzen.
 - **Beginn in Utah:** Dort gibt es wirklich Eisenerz, Kohle, Kalk und Sand, viel Wüste und wenige
   Menschen.
@@ -215,7 +216,8 @@ was du tust, nie von allein.“
    spielbar auf der Testversion.
 5. **Eindämmung und Städte.** Alle drei Teile im [Plan](phase-2-schritt-5.md) sind gebaut, spielbar auf der
    Testversion.
-6. **Die anderen Kontinente**, bis zur ganzen Welt. Damit endet Phase 2.
+6. **Die anderen Kontinente**, bis zur ganzen Welt. Damit endet Phase 2. Dafür gibt es einen Entwurf als
+   [Plan](phase-2-schritt-6.md), gebaut ist davon noch nichts.
 7. **Texte und Ausbalancieren.** **Entschieden:** Das kommt ganz am Ende, vorher wird nichts abgestimmt.
 
 ## Noch offen
