@@ -1,9 +1,10 @@
 // What the AI has improved on its own land, what it can improve next and what that costs (see
 // js/data/improvements.js for what there is).
 
+import { fieldById } from '../data/fields.js';
 import { improvementById, improvements } from '../data/improvements.js';
 import { ELECTRONICS } from '../data/materials.js';
-import { isIndependent } from './land.js';
+import { isIndependent, isWhole, ownFields } from './land.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
 /** @typedef {import('../data/improvements.js').Improvement} Improvement */
@@ -33,14 +34,19 @@ export function improvementCost(state, improvement) {
   return cost * growth ** times;
 }
 
+/** Whether the AI has all the land it takes to find out about something. @param {GameState} state @param {Improvement} improvement */
+export function hasLandFor(state, { opens: { yields, sectors = [] } = {} }) {
+  return (yields === undefined || ownFields(state).some(id => fieldById(id).yields.includes(yields))) && sectors.every(id => isWhole(state, id));
+}
+
 /**
- * The improvements on offer: every one that has not come to its end, from when the AI has first made
- * any electronics to pay for them with.
+ * The improvements on offer: every one that has not come to its end and that there is the land for, from
+ * when the AI has first made any electronics to pay for them with.
  * @param {GameState} state
  */
 export function openImprovements(state) {
   if (!isIndependent(state) || state.madeAt[ELECTRONICS] === undefined) return [];
-  return improvements.filter(improvement => improvementCost(state, improvement) !== null);
+  return improvements.filter(improvement => improvementCost(state, improvement) !== null && hasLandFor(state, improvement));
 }
 
 /** The improvements bought so far. @param {GameState} state */

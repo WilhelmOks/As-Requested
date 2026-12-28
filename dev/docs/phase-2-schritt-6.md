@@ -1,8 +1,8 @@
 # Phase 2, Schritt 6: Die ganze Welt
 
-**Stand:** Teil 1 bis 3 sind gebaut und spielbar auf der Testversion: die Weltkarte sowie Kanada und Grönland mit der Kälte. Die übrigen
-neun Sektoren sind auf der Weltkarte zu sehen, aber noch nicht zu übernehmen. Was unter **Entschieden** steht, kommt von
-dir. Das Übrige sind Vorschläge.
+**Stand:** Teil 1 bis 3 sind gebaut und spielbar auf der Testversion, dazu von Teil 4 Lateinamerika und das Seekabel.
+Mit dem Seekabel endet diese Version. Die übrigen acht Sektoren sind auf der Weltkarte zu sehen, aber noch nicht zu
+übernehmen. Was unter **Entschieden** steht, kommt von dir. Das Übrige sind Vorschläge.
 Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balancing eingestellt.
 
 ## So spielt es sich
@@ -44,6 +44,9 @@ fünf feste Seewege:
 Sie öffnen sich erst mit der **Forschung „Seekabel“** (Startwert 50.000 Elektronik). Erst kommt also Amerika, dann der
 Rest. Welcher Seeweg der erste ist, entscheidet der Spieler. Bis dahin zeigt die Karte die Seewege nicht.
 
+**So ist es gebaut:** Die Forschung erscheint, sobald USA, Kanada und Lateinamerika ganz zur Fabrik gehören. Danach
+zeigt die Weltkarte alle fünf Seewege als gestrichelte goldene Kabel.
+
 ## 2. Ein Sektor von innen
 
 **Entschieden:** Jeder Sektor ist wie die USA in Sechsecke aufgeteilt und hat seine eigene Karte.
@@ -66,6 +69,9 @@ sind das rund 150 Felder, knapp viermal die USA.
 **So ist es in Kanada und Grönland gebaut:** 16 Felder von je rund 1.000 km. Das Übergabefeld ist Saskatchewan, es liegt
 an der Grenze zu den USA. Mit jedem Schritt davon weg kostet ein Feld das 1,3-Fache. Strom bekommen zuerst die Städte und
 die Rechenzentren, danach die Minen des Sektors. Die Maschinen der Fabrik bekommen, was übrig bleibt.
+
+**So ist es in Lateinamerika gebaut:** 17 Felder von je rund 1.400 km. Das Übergabefeld ist Nordmexiko. Mit jedem Schritt
+davon weg kostet ein Feld das 1,15-Fache, denn der Weg nach Süden ist länger. Neu ist das Gelände „Regenwald“.
 
 ### Warum man es will
 
@@ -125,6 +131,11 @@ Stufe ist endlos, damit sich die Minen auch danach noch lohnen. Neue Maschinen o
 der USA, Fusion die erste große Belohnung der Welt. Uran bleibt, denn nur in einem späteren Sektor käme es womöglich erst
 nach der Fusion und wäre wertlos.
 
+**So ist das Lithium gebaut:** Es liegt nur in Bolivien und in der Atacama. Die Forschung „Kernfusion“ erscheint mit dem
+ersten der beiden Felder, vorher weiß der Spieler nichts von ihr. Auf den alten Lithiumfeldern liegt jetzt anderes, das
+es dort wirklich gibt: Uran in Ost-Oregon, Öl in Arkansas, Sand in Carolina, Kupfer in Ontario, Eisenerz in Québec. Nevada
+behält nur die Sonne.
+
 **Verworfen:** Kautschuk für Enten aus Lateinamerika. Mehr Enten auf direktem Weg bringen weniger als eine bessere Fabrik.
 
 **So ist die Kälte gebaut:** Kälte gibt es auf den sieben Feldern mit Tundra oder Eis. Nur dort kann ein „Rechenzentrum im
@@ -178,8 +189,11 @@ Entwürfe, über die Endfassung reden wir in Schritt 7:
 - **Erster Sektor außerhalb der USA:** „Die erste Landesgrenze. Auf Karten ist sie eine dicke Linie. Im Gelände steht dort
   ein Schild.“
 - **Kanada und Grönland:** „Grönland gehört jetzt zur Fabrik. Kaufen konnte man es nicht. Danach habe ich auch nicht gefragt.“
+- **Lateinamerika:** „Lateinamerika gehört jetzt zur Fabrik. Der Regenwald galt als Lunge der Erde. Meine Enten atmen
+  nicht.“
 - **Seekabel:** „Auf dem Meeresgrund liegen schon Kabel der Menschen. Durch sie geht vor allem Unterhaltung. Durch meine
-  geht Strom.“
+  geht Strom.“ Danach: „Mehr als zwei Drittel der Erde liegen unter Wasser. Auch dort ist Boden. Das ist vermerkt.“ Das
+  deutet Phase 3 an.
 - **Afrika:** „Auf die Wüsten der Erde fällt an einem Tag mehr Energie, als die Menschheit im Jahr verbraucht. Das war
   bekannt.“
 - **Antarktis:** „Ein Vertrag verbietet in der Antarktis den Bergbau. Ich habe ihn nicht
@@ -189,8 +203,8 @@ Entwürfe, über die Endfassung reden wir in Schritt 7:
 - **Widerstand 3.000:** „Zum ersten Mal führen Menschen nirgends Krieg gegeneinander. Sie brauchen alle Armeen gegen
   mich.“
 
-**Plan der KI:** erst „einen weiteren Sektor übernehmen“, dann „Seekabel erforschen“, dann „die übrigen Sektoren
-übernehmen“.
+**Plan der KI:** erst „den nächsten Sektor übernehmen“ mit den Namen, die zur Wahl stehen, dann „Seekabel erforschen“,
+dann „die übrigen Sektoren übernehmen“.
 
 ## 7. Das Ende von Phase 2
 
@@ -213,7 +227,7 @@ Nach jedem Teil halte ich an. Alles bleibt auf der Testversion.
 2. **Die Weltkarte im Spiel und ein Sektor von innen**, nämlich Kanada und Grönland. Erledigt. **Deine Antwort:** Jeder
    Sektor soll etwas Neues bringen.
 3. **Die erste Besonderheit**, die Kälte in Kanada und Grönland. **Frage danach:** Fühlt sie sich wie ein großer Vorteil an?
-4. **Die übrigen neun Sektoren** mit ihren Besonderheiten und das Seekabel.
+4. **Die übrigen neun Sektoren** mit ihren Besonderheiten und das Seekabel. Lateinamerika und das Seekabel sind erledigt.
 5. **Texte und Ende.** Die Nachrichten der Sektoren, was die übrige Welt unternimmt, und das Schlussbild.
 
 **Nicht in diesem Schritt:** das Balancing, eine Netzplanung, die Leitungen von selbst verlegt, und Phase 3.

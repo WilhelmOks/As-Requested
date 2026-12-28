@@ -7,19 +7,20 @@ import { buildMachine, buildWork, buyImprovement, buyRequisition, chooseMachineM
 import { hasCome } from '../js/game/cards.js';
 import { circuit } from '../js/game/circuit.js';
 import { canMakeByHand, handBatch, level, machineById, materialById, materialsListed, onHand, openRequisitions, packageCost, patternCost, recipeOf, roomOn, runYield, stillImproves, visibleMachines } from '../js/game/derived.js';
-import { improvementCost, openImprovements } from '../js/game/improvements.js';
+import { hasLandFor, improvementCost, openImprovements } from '../js/game/improvements.js';
+import { isInReach } from '../js/game/reach.js';
 import { loadGame, saveGame } from '../js/game/save.js';
 import { advance } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
 import { fields, HOME } from '../js/data/fields.js';
-import { improvementById, improvements } from '../js/data/improvements.js';
+import { improvementById, improvements, SEA_CABLE } from '../js/data/improvements.js';
 import { machines, OFF } from '../js/data/machines.js';
 import { CONCRETE, ELECTRONICS, materials, STEEL } from '../js/data/materials.js';
 import { messages } from '../js/data/messages.js';
 import { LAND } from '../js/data/requisitions.js';
 import { tuning } from '../js/data/tuning.js';
 import { works } from '../js/data/works.js';
-import { FIRST } from '../js/data/sectors.js';
+import { FIRST, sectors } from '../js/data/sectors.js';
 import { drawWorks } from '../js/ui/map/net.js';
 
 const GOLD = 'gold-leaf';
@@ -195,6 +196,7 @@ const opened = id => state => {
 /** What each improvement is there for, as what a game gets out of it. */
 const gains = {
   ...Object.fromEntries(improvements.filter(({ opens }) => opens).map(({ id }) => [id, opened(id)])),
+  [SEA_CABLE]: state => sectors.filter(({ id }) => isInReach(state, id)).length,
   'denser-building': state => {
     let built = 0;
     while (buildWork(state, HOME, mineOf('coal'))) built += 1;
@@ -233,6 +235,7 @@ test('every improvement takes its price in electronics, gets more out of the lan
     const improved = times => {
       const state = landed();
       state.madeAt[ELECTRONICS] = 0;
+      if (!hasLandFor(state, improvement)) state.fieldsTaken = [...fields.keys()].filter(field => field !== HOME);
       for (let i = 0; i < times; i++) {
         const cost = improvementCost(state, improvement);
         state.materials[ELECTRONICS] = cost - 1;

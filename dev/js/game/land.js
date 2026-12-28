@@ -1,10 +1,10 @@
-// The land of its own the AI lives on: which fields it has, what it could take over next and what that
-// costs, and what stands and lies there. What all of it does is worked out in circuit.js.
+// The land of its own the AI lives on: which fields it has, what others cost, and what stands and lies
+// there. What all of it does is worked out in circuit.js, and what it could take over next in reach.js.
 
 import { fieldById, fields, fieldsOf, HOME, lineEnds, lineId } from '../data/fields.js';
 import { CONCRETE, STEEL } from '../data/materials.js';
 import { LAND } from '../data/requisitions.js';
-import { landOf, sectorById, sectors } from '../data/sectors.js';
+import { landOf } from '../data/sectors.js';
 import { townNeeds } from '../data/towns.js';
 import { cable, crowdCosts, crowdDigs, workById } from '../data/works.js';
 import { connected } from './grid.js';
@@ -30,16 +30,6 @@ export const ownIn = (state, sector) => ownFields(state).filter(id => fieldById(
 
 /** Whether every field of a sector is the AI's; never of one without any land yet. @param {GameState} state @param {string} sector */
 export const isWhole = (state, sector) => ownIn(state, sector).length === fieldsOf.get(sector)?.length;
-
-/** Whether the AI could take land in a sector: it has some there, or all of one that borders on it. @param {GameState} state @param {string} sector */
-export const isInReach = (state, sector) => ownIn(state, sector).length > 0 || sectorById(sector).borders.some(other => isWhole(state, other));
-
-/** The ids of the fields it can take over next: those that touch one of its own, and the first of every sector within reach. @param {GameState} state */
-export function fieldsInReach(state) {
-  const own = ownFields(state);
-  const begins = sectors.filter(({ id, land }) => land && isInReach(state, id)).map(({ id }) => landOf(id).home);
-  return [...new Set([...own.flatMap(id => fieldById(id).neighbours), ...begins])].filter(id => !own.includes(id));
-}
 
 /** How many steps each field is from the one its sector begins with. */
 const steps = new Map([...fieldsOf.keys()].map(sector => [landOf(sector).home, 0]));

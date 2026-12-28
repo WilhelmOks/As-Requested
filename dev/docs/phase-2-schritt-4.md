@@ -85,8 +85,8 @@ weiter für Maschinen, Anlagen und Felder.
 | Kernfusion | Fusionskraftwerk und Lithiumminen | 10.000 |
 | Dichtere Bebauung | 4, 5 und 6 statt 3 Anlagen je Feld, in drei Stufen | 200 bis 5.000 |
 
-Alle vier Energien sind von Anfang an zu lesen, auch die Kernfusion. Keine setzt eine andere voraus. Ein
-Schloss gibt es hier nicht.
+Öl, Erneuerbare und Kernspaltung sind von Anfang an zu lesen. Die Kernfusion kommt erst mit dem ersten eigenen
+Lithiumfeld dazu, siehe [Schritt 6](phase-2-schritt-6.md). Keine setzt eine andere voraus. Ein Schloss gibt es hier nicht.
 
 ## 3. Die Energien
 
@@ -110,7 +110,8 @@ Schloss gibt es hier nicht.
   baut, wovon man zu viel hat.
 - **Nachts liefert der Solarpark genauso viel.** Ein Speicher gehört dazu. Die Karte richtet sich nach der
   Uhr des Geräts, und wer nur abends spielt, hätte sonst nie Sonnenstrom.
-- **Uran** liegt schon in Colorado, gleich neben Utah. **Lithium** liegt in Nevada und Ost-Oregon.
+- **Uran** liegt schon in Colorado, gleich neben Utah. **Lithium** gibt es seit
+  Schritt 6 nur in Lateinamerika.
 
 ### Kühlwasser
 
@@ -148,7 +149,7 @@ nicht bestätigt. Verworfen sind:
 
 - Nach Stahlwerk und Betonwerk nennt er die Maschinen, die für Elektronik noch fehlen. Gebaut.
 - Mit der ersten Elektronik schickt er in die Forschung, bis ein weiteres Kraftwerk erforscht ist. Gebaut.
-- Wenn die Pressen laufen, nennt er die Kernfusion, danach das Lithium und das Fusionskraftwerk. Gebaut.
+- Mit dem ersten eigenen Lithiumfeld nennt er die Kernfusion, danach das Lithium und das Fusionskraftwerk. Gebaut.
 
 Die Zeile zu den Ölfeldern bleibt als Meilenstein. Dass das Spiel hier vorerst endet, sagt das erste
 Fusionskraftwerk.

@@ -7,7 +7,7 @@
 import { tuning } from './tuning.js';
 import { containment } from './containment.js';
 import { machines } from './machines.js';
-import { improvementById } from './improvements.js';
+import { improvementById, SEA_CABLE } from './improvements.js';
 import { CONCRETE, ELECTRONICS } from './materials.js';
 import { fieldById, fields } from './fields.js';
 import { packageSets } from './packages.js';
@@ -20,6 +20,7 @@ import { clock, count, fullCount, list, wholeMoney } from '../format.js';
 import { circuit } from '../game/circuit.js';
 import { mostResistance } from '../game/containment.js';
 import { isRunning, leftToBurn, level, shopOpen, unfoundPatterns, unsoldDucks } from '../game/derived.js';
+import { isFoundOut } from '../game/improvements.js';
 import { isIndependent, isWhole, ownFields } from '../game/land.js';
 import { reached } from '../game/unlocks.js';
 import { tr } from '../lang.js';
@@ -769,10 +770,29 @@ export const messages = [
     id: 'whole-canada',
     when: s => isWhole(s, 'canada'),
     answersPlayer: true,
-    endsForNow: true,
     text: {
       en: 'Greenland is part of the factory now. It could not be bought. Nor did I ask.',
       de: 'Grönland gehört jetzt zur Fabrik. Kaufen konnte man es nicht. Danach habe ich auch nicht gefragt.',
+    },
+  },
+  {
+    id: 'whole-latin-america',
+    when: s => isWhole(s, 'latin-america'),
+    answersPlayer: true,
+    text: {
+      en: 'Latin America is part of the factory now. The rainforest was called the lungs of the earth. My ducks do not breathe.',
+      de: 'Lateinamerika gehört jetzt zur Fabrik. Der Regenwald galt als Lunge der Erde. Meine Enten atmen nicht.',
+    },
+  },
+  {
+    // After what the log says of the cables themselves.
+    id: 'over-the-sea',
+    when: s => isFoundOut(s, SEA_CABLE),
+    answersPlayer: true,
+    endsForNow: true,
+    text: {
+      en: 'More than two thirds of the earth lie under water. There is ground there as well. That has been noted.',
+      de: 'Mehr als zwei Drittel der Erde liegen unter Wasser. Auch dort ist Boden. Das ist vermerkt.',
     },
   },
   ...stageLines(),
