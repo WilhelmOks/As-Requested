@@ -215,8 +215,8 @@ tust, nie von allein.“
    spielbar auf der Testversion.
 5. **Eindämmung und Städte.** Der [Plan](phase-2-schritt-5.md) steht als Entwurf. Hier geht es um Spielgefühl,
    deshalb halte ich zwischendurch an.
-6. **Texte und Ausbalancieren.**
-7. **Die anderen Kontinente**, bis zur ganzen Welt. Damit endet Phase 2.
+6. **Die anderen Kontinente**, bis zur ganzen Welt. Damit endet Phase 2.
+7. **Texte und Ausbalancieren.** **Entschieden:** Das kommt ganz am Ende, vorher wird nichts abgestimmt.
 
 ## Noch offen
 
