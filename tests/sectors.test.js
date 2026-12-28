@@ -4,15 +4,15 @@ import assert from 'node:assert/strict';
 import { buildWork, buyImprovement, buyRequisition, joinTown, layCable, razeWork, takeCable, takeField } from '../js/game/actions.js';
 import { circuit } from '../js/game/circuit.js';
 import { addedByBuilding, addedByTaking } from '../js/game/containment.js';
-import { materialById, onHand, worksFor } from '../js/game/derived.js';
+import { materialById, onHand, suppliesInUse, worksFor } from '../js/game/derived.js';
 import { cableCost, fieldCost, isWhole, ownIn, townPower, workOn } from '../js/game/land.js';
-import { openImprovements } from '../js/game/improvements.js';
+import { improvementCost, openImprovements } from '../js/game/improvements.js';
 import { nextStep } from '../js/game/plan.js';
 import { fieldsInReach, isInReach } from '../js/game/reach.js';
 import { loadGame, saveGame } from '../js/game/save.js';
 import { advance } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
-import { fieldById, fields, fieldsOf, HOME, lineId } from '../js/data/fields.js';
+import { fieldById, fields, fieldsOf, HOME, lineId, lineIds } from '../js/data/fields.js';
 import { improvementById, SEA_CABLE } from '../js/data/improvements.js';
 import { materials, STEEL } from '../js/data/materials.js';
 import { messages } from '../js/data/messages.js';
@@ -52,7 +52,10 @@ test('a sector is within reach once all of one beside it is had, and begins with
   assert.equal(takeField(state, beside), false, 'beside the field it begins with, before that is had');
   taken(state, [gate, beside]);
   assert.deepEqual(ownIn(state, abroad.id), [gate, beside]);
-  for (let next = fieldsInReach(state); next.length > 0; next = fieldsInReach(state)) taken(state, next);
+  const takeAll = () => { for (let next = fieldsInReach(state); next.length > 0; next = fieldsInReach(state)) taken(state, next); };
+  takeAll();
+  state.improved[SEA_CABLE] = 1;
+  takeAll();
   assert.equal(state.fieldsTaken.length + 1, fields.size, 'some field cannot be got to');
 });
 
@@ -60,7 +63,7 @@ test('borders and ways over the sea go both ways, and every sector there is land
   for (const { id, borders, overseas = [], land } of sectors) {
     for (const other of borders) assert.ok(sectors.find(one => one.id === other)?.borders.includes(id), `${other} does not border on ${id}`);
     for (const other of overseas) assert.ok(sectors.find(one => one.id === other)?.overseas?.includes(id), `there is no way back from ${other} to ${id}`);
-    if (land && id !== FIRST) assert.ok(borders.some(other => fieldsOf.has(other)), `${id} cannot be got to`);
+    if (land && id !== FIRST) assert.ok([...borders, ...overseas].some(other => fieldsOf.has(other)), `${id} cannot be got to`);
   }
 });
 
@@ -106,6 +109,38 @@ test('what fusion burns lies in one sector only, and fusion is found out about o
   assert.ok(isOffered() && buyImprovement(state, 'fusion') && !isOffered());
 });
 
+test('what drill heads are set with lies in one sector only, pays for them from the first field with it, and gets more out of every mine there is', () => {
+  const drill = improvementById('drill-heads'), { paidIn } = drill;
+  const fieldsWith = [...fields.values()].filter(({ yields }) => yields.includes(paidIn));
+  assert.deepEqual([...new Set(fieldsWith.map(({ sector }) => sector))], ['russia']);
+  const state = wholeFirst(), lists = () => suppliesInUse(state).some(({ id }) => id === paidIn);
+  state.madeAt.electronics = 0;
+  state.materials.electronics = 1e9;
+  const { sectors: needed } = improvementById(SEA_CABLE).opens, ids = fieldsWith.map(({ id }) => id);
+  state.fieldsTaken = needed.flatMap(id => fieldsOf.get(id)).filter(id => id !== HOME);
+  state.improved[SEA_CABLE] = 1;
+  while (!fieldsInReach(state).some(id => ids.includes(id))) taken(state, [fieldsInReach(state).find(id => fieldById(id).sector === 'russia')]);
+  assert.ok(!openImprovements(state).includes(drill) && !lists());
+  const field = fieldsInReach(state).find(id => ids.includes(id));
+  taken(state, [field]);
+  assert.ok(openImprovements(state).includes(drill) && lists());
+  assert.equal(buyImprovement(state, drill.id), false, 'it was paid for in something else');
+
+  assert.ok(buildWork(state, HOME, 'mine-coal') && buildWork(state, HOME, PLANT) && buildWork(state, field, `mine-${paidIn}`) && buildWork(state, field, PLANT));
+  // Joined to where the power of the sector goes, as every field has to be.
+  for (const line of lineIds) if (line.split('|').every(id => ownIn(state, 'russia').includes(id))) state.cables[line] = 1;
+  const digs = () => [HOME, field].map(id => circuit(state).works.get(id)[0]);
+  const before = digs(), { [paidIn]: had } = state.supplies;
+  advance(state, 60);
+  assert.ok(before.every(rate => rate > 0) && state.supplies[paidIn] > had);
+  state.supplies[paidIn] = improvementCost(state, drill);
+  assert.ok(buyImprovement(state, drill.id));
+  digs().forEach((rate, i) => near(rate, before[i] * drill.stages[0].mul, 'with the first drill heads'));
+  state.supplies[paidIn] = improvementCost(state, drill);
+  assert.ok(buyImprovement(state, drill.id));
+  digs().forEach((rate, i) => near(rate, before[i] * drill.stages[0].mul * drill.endless.mul, 'more finely ground'));
+});
+
 test('beyond the first sector all is larger: what it costs, digs, takes, gives, wakes and needs', () => {
   const { size } = abroad.land;
   assert.ok(size > 1);
@@ -147,24 +182,27 @@ test('a town of another sector has its power from there, and stops resisting for
   near(circuit(state).towns.size, 1, 'towns');
 });
 
-test('the plan leads through every sector there is land in and over the sea, where this version ends', () => {
+test('the plan leads through every sector there is land in, by land and over the sea, and with the last of them this version ends', () => {
   const state = wholeFirst();
   state.explainedAt = state.madeAt.electronics = 0;
   for (const what of ['fusion', 'oil-power']) state.improved[what] = 1;
   state.firedMessages = messages.filter(({ endsForNow, id }) => !endsForNow && !['whole-usa', 'first-border'].includes(id)).map(({ id }) => id);
   const steps = [], logged = [];
-  for (let next = fieldsInReach(state); ; next = fieldsInReach(state)) {
-    logged.push(...advance(state, .5).logged);
-    steps.push(nextStep(state)?.id);
-    if (next.length === 0) break;
-    taken(state, [next[0]]);
-  }
+  const takeAll = () => {
+    for (let next = fieldsInReach(state); ; next = fieldsInReach(state)) {
+      logged.push(...advance(state, .5).logged);
+      steps.push(nextStep(state)?.id);
+      if (next.length === 0) break;
+      taken(state, [next[0]]);
+    }
+  };
+  takeAll();
   assert.ok(buyImprovement(state, SEA_CABLE), 'after the last field there is no cable to lay');
-  logged.push(...advance(state, .5).logged);
+  takeAll();
   const ends = messages.filter(({ endsForNow }) => endsForNow).map(({ id }) => id);
   assert.equal(ends.length, 1);
   assert.deepEqual(['whole-usa', 'first-border', ...ends].map(id => logged.indexOf(id)).every((at, i, all) => at >= 0 && (i === 0 || at > all[i - 1])), true, logged.join());
-  assert.equal(logged.at(-1), ends[0], 'it ended before the cable');
+  assert.equal(logged.at(-1), ends[0], 'it ended before the last field');
 });
 
 test('a game with land in another sector is saved and loaded with all of it', () => {

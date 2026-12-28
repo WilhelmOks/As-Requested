@@ -284,6 +284,14 @@ export const independence = [
     },
   },
   {
+    id: 'drill-heads',
+    when: s => isOffered(s, 'drill-heads') && !isFoundOut(s, 'drill-heads'),
+    text: {
+      en: () => `mine diamonds ${under(text.mapTitle)} and set drill heads with them ${under(text.requisitionsTitle)}. Then every mine brings up many times as much.`,
+      de: () => `Diamanten abbauen ${under(text.mapTitle)} und Bohrköpfe damit besetzen ${under(text.requisitionsTitle)}. Dann fördern alle Minen ein Vielfaches.`,
+    },
+  },
+  {
     id: 'whole-sector',
     when: s => sectorBegun(s) !== undefined,
     text: {
@@ -300,7 +308,6 @@ export const independence = [
     },
   },
   {
-    // To the last there is to come to in this version of the game.
     id: SEA_CABLE,
     when: s => isOffered(s, SEA_CABLE),
     text: {

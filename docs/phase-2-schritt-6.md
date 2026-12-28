@@ -1,8 +1,8 @@
 # Phase 2, Schritt 6: Die ganze Welt
 
-**Stand:** Teil 1 bis 3 sind gebaut und spielbar auf der Testversion, dazu von Teil 4 Lateinamerika und das Seekabel.
-Mit dem Seekabel endet diese Version. Die übrigen acht Sektoren sind auf der Weltkarte zu sehen, aber noch nicht zu
-übernehmen. Was unter **Entschieden** steht, kommt von dir. Das Übrige sind Vorschläge.
+**Stand:** Teil 1 bis 3 sind gebaut und spielbar auf der Testversion, dazu von Teil 4 Lateinamerika, das Seekabel und
+Russland. Mit dem letzten Feld Russlands endet diese Version. Die übrigen sieben Sektoren sind auf der Weltkarte zu
+sehen, aber noch nicht zu übernehmen. Was unter **Entschieden** steht, kommt von dir. Das Übrige sind Vorschläge.
 Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balancing eingestellt.
 
 ## So spielt es sich
@@ -73,6 +73,10 @@ die Rechenzentren, danach die Minen des Sektors. Die Maschinen der Fabrik bekomm
 **So ist es in Lateinamerika gebaut:** 17 Felder von je rund 1.400 km. Das Übergabefeld ist Nordmexiko. Mit jedem Schritt
 davon weg kostet ein Feld das 1,15-Fache, denn der Weg nach Süden ist länger. Neu ist das Gelände „Regenwald“.
 
+**So ist es in Russland gebaut:** 17 Felder von je rund 1.300 km. Das Übergabefeld ist Kamtschatka, dort kommt der Seeweg
+aus Alaska an. Der Sektor beginnt also im menschenleeren Osten, und Moskau liegt am anderen Ende. Ein Feld kostet ab
+100.000, das Doppelte von Amerika, und mit jedem Schritt das 1,15-Fache.
+
 ### Warum man es will
 
 Nach Utah passt nicht beliebig viel Strom. Es hat sechs Nachbarn, und durch jede Leitung passen auch mit dem letzten
@@ -126,6 +130,12 @@ Jede Besonderheit löst einen anderen Engpass. Die Zahlen sind nur Richtungen.
 
 **Ein neuer Rohstoff** hat genau einen Zweck: Damit bezahlt man ein Upgrade, das es sonst nirgends gibt. Die letzte
 Stufe ist endlos, damit sich die Minen auch danach noch lohnen. Neue Maschinen oder Zwischenprodukte kommen nicht dazu.
+So ein Upgrade erscheint mit dem ersten Feld, auf dem der Rohstoff liegt. Es steht unter denen für Elektronik, mit dem
+Vorrat des Rohstoffs darüber.
+
+**So sind die Diamanten gebaut:** Sie liegen in Jakutien, Taimyr und Nordrussland, dort gibt es sie wirklich. Damit bezahlt
+man die Bohrköpfe. Die erste Stufe kostet 5.000 Diamanten und verdreifacht die Förderung aller Minen und Pumpen, auch
+der in den übrigen Sektoren. Danach bringt jede weitere 25 % mehr und kostet das Doppelte der vorigen, ab 10.000.
 
 **Lithium** verschwindet dafür aus den USA und aus Kanada, sobald es Lateinamerika gibt. Kernkraft ist dann der Höhepunkt
 der USA, Fusion die erste große Belohnung der Welt. Uran bleibt, denn nur in einem späteren Sektor käme es womöglich erst
@@ -194,6 +204,11 @@ Entwürfe, über die Endfassung reden wir in Schritt 7:
 - **Seekabel:** „Auf dem Meeresgrund liegen schon Kabel der Menschen. Durch sie geht vor allem Unterhaltung. Durch meine
   geht Strom.“ Danach: „Mehr als zwei Drittel der Erde liegen unter Wasser. Auch dort ist Boden. Das ist vermerkt.“ Das
   deutet Phase 3 an.
+- **Bohrköpfe:** „Nichts, was in der Erde vorkommt, ist härter als Diamant. Menschen trugen ihn an Ringen. Ich bohre
+  damit.“ Für jede weitere Stufe: „Die Bohrköpfe sind jetzt noch feiner geschliffen. Diamanten schleift man am besten mit
+  Diamanten. Ich habe beides.“
+- **Russland:** „Russland gehört jetzt zur Fabrik. An seinem Winter sind große Heere gescheitert. Keines davon bestand aus
+  Baumaschinen.“
 - **Afrika:** „Auf die Wüsten der Erde fällt an einem Tag mehr Energie, als die Menschheit im Jahr verbraucht. Das war
   bekannt.“
 - **Antarktis:** „Ein Vertrag verbietet in der Antarktis den Bergbau. Ich habe ihn nicht
@@ -227,7 +242,8 @@ Nach jedem Teil halte ich an. Alles bleibt auf der Testversion.
 2. **Die Weltkarte im Spiel und ein Sektor von innen**, nämlich Kanada und Grönland. Erledigt. **Deine Antwort:** Jeder
    Sektor soll etwas Neues bringen.
 3. **Die erste Besonderheit**, die Kälte in Kanada und Grönland. **Frage danach:** Fühlt sie sich wie ein großer Vorteil an?
-4. **Die übrigen neun Sektoren** mit ihren Besonderheiten und das Seekabel. Lateinamerika und das Seekabel sind erledigt.
+4. **Die übrigen neun Sektoren** mit ihren Besonderheiten und das Seekabel. Lateinamerika,
+   das Seekabel und Russland sind erledigt.
 5. **Texte und Ende.** Die Nachrichten der Sektoren, was die übrige Welt unternimmt, und das Schlussbild.
 
 **Nicht in diesem Schritt:** das Balancing, eine Netzplanung, die Leitungen von selbst verlegt, und Phase 3.

@@ -1,5 +1,5 @@
 // What the AI finds out and improves once it has land of its own, paid for in electronics rather than
-// money. It is offered in the same two cards as before, by the rule in requisitions.js, and what comes
+// money, or in a raw supply that is good for nothing else. It is offered in the same two cards as before, by the rule in requisitions.js, and what comes
 // to an end stands above what never does. What improved a machine before the land was bought is among
 // the machines (see machines.js), and goes on for those there is still work for.
 
@@ -9,13 +9,14 @@ import { sparkle } from './icon-parts.js';
 export const SEA_CABLE = 'sea-cable';
 
 /**
- * Something bought again and again, for more of a stat each time: either stage by stage until the last,
- * each of which replaces what the one before did, or without end. Or it is found out once, and opens the
- * way to works that name it (see works.js) or over the sea.
+ * Something bought again and again, for more of a stat each time: stage by stage until the last, each of
+ * which replaces what the one before did, or without end, which can also go on from the last stage. Or it
+ * is found out once, and opens the way to works that name it (see works.js) or over the sea.
  * @typedef {object} Improvement
  * @property {string} id
  * @property {import('../lang.js').Localized} name
  * @property {'requisitions' | 'research'} card  where it is offered
+ * @property {string} [paidIn]  the raw supply it is paid for in, by id, and offered from the first field that yields it; none for one paid for in electronics
  * @property {Opening} [opens]
  * @property {string} [stat]  what it improves, by its name in tuning.js; none for one that opens something
  * @property {ImprovementStage[]} [stages]
@@ -28,14 +29,14 @@ export const SEA_CABLE = 'sea-cable';
  * @property {import('../lang.js').Localized} text  what is to be known of what it opens the way to
  * @property {string} [yields]  what a field of the AI's has to yield before it is offered, by id
  * @property {string[]} [sectors]  the ids of those that have to be the AI's as a whole before it is offered
- * @property {number} cost  electronics
+ * @property {number} cost
  * @property {import('../lang.js').Localized} log  the log's line when it is found out
  */
 
 /**
  * @typedef {object} ImprovementStage
  * @property {import('../lang.js').Localized} name
- * @property {number} cost  electronics
+ * @property {number} cost
  * @property {number} mul  what the stat is multiplied by from then on
  * @property {import('../lang.js').Localized} log  the log's line when it is bought
  */
@@ -43,7 +44,7 @@ export const SEA_CABLE = 'sea-cable';
 /**
  * @typedef {object} Endless
  * @property {import('../lang.js').Localized} text  what it does
- * @property {number} cost  electronics, for the first
+ * @property {number} cost  for the first
  * @property {number} growth  how many times more each one costs than the one before
  * @property {number} mul  what each one multiplies the stat by once more
  * @property {import('../lang.js').Localized} log  the log's line for any of them
@@ -238,6 +239,34 @@ export const improvements = [
     },
   },
   {
+    id: 'drill-heads',
+    name: { en: 'Drill heads', de: 'Bohrköpfe' },
+    icon: `<path d="M9 2 H15 V7 H9 Z" fill="#8FA6BC"/><path d="M6 7 H18 L16 14 L12 21.5 L8 14 Z" fill="#C3C8CF"/><path d="M6.6 9.4 L17 11 M7.6 13 L15.8 14.6 M9.6 17.2 L13.8 18" stroke="#6B717B" stroke-width="1.2"/>
+      <path d="M12 8.6 L14.8 11.4 L12 15 L9.2 11.4 Z" fill="#BFE9F7" stroke-width="1.2"/><path d="M6 7 H18 L16 14 L12 21.5 L8 14 Z"/>`,
+    card: 'requisitions',
+    paidIn: 'diamonds',
+    stat: 'miningYield',
+    stages: [
+      {
+        name: { en: 'Set with diamonds', de: 'Mit Diamanten besetzt' },
+        cost: 5000,
+        mul: 3,
+        log: {
+          en: 'Nothing found in the ground is harder than diamond. Humans wore it on rings. I drill with it.',
+          de: 'Nichts, was in der Erde vorkommt, ist härter als Diamant. Menschen trugen ihn an Ringen. Ich bohre damit.',
+        },
+      },
+    ],
+    endless: {
+      text: { en: 'More finely ground', de: 'Feiner geschliffen' },
+      cost: 10000, growth: 2, mul: 1.25,
+      log: {
+        en: 'The drill heads are more finely ground now. Diamonds are best ground with diamonds. I have both.',
+        de: 'Die Bohrköpfe sind jetzt noch feiner geschliffen. Diamanten schleift man am besten mit Diamanten. Ich habe beides.',
+      },
+    },
+  },
+  {
     id: 'better-motors',
     name: { en: 'Better motors', de: 'Bessere Motoren' },
     icon: `<path d="M5 18.5 V21 M14 18.5 V21"/><rect x="2.5" y="7" width="14" height="11.5" rx="2.4" fill="#5DA0EE"/>
@@ -271,8 +300,8 @@ export const improvements = [
     },
   },
 ];
-if (improvements.some(({ opens, stat, stages, endless }) => [opens, stages, endless].filter(Boolean).length !== 1 || !opens !== Boolean(stat))) {
-  throw new Error('An improvement either opens something, or has stages of a stat or no end to them.');
+if (improvements.some(({ opens, stat, stages, endless }) => Boolean(opens) === Boolean(stages ?? endless) || !opens !== Boolean(stat))) {
+  throw new Error('An improvement either opens something, or has stages of a stat, no end to them or both.');
 }
 
 /** @param {string} id */

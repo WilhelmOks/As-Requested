@@ -7,7 +7,7 @@ import { buildMachine, buildWork, buyImprovement, buyRequisition, chooseMachineM
 import { hasCome } from '../js/game/cards.js';
 import { circuit } from '../js/game/circuit.js';
 import { canMakeByHand, handBatch, level, machineById, materialById, materialsListed, onHand, openRequisitions, packageCost, patternCost, recipeOf, roomOn, runYield, stillImproves, visibleMachines } from '../js/game/derived.js';
-import { hasLandFor, improvementCost, openImprovements } from '../js/game/improvements.js';
+import { hasLandFor, improvementCost, openImprovements, paymentFor } from '../js/game/improvements.js';
 import { isInReach } from '../js/game/reach.js';
 import { loadGame, saveGame } from '../js/game/save.js';
 import { advance } from '../js/game/sim.js';
@@ -214,6 +214,7 @@ const gains = {
     advance(state, 10);
     return state.supplies.coal;
   },
+  'drill-heads': state => gains['deeper-mines'](state),
   'better-motors': state => {
     assert.ok(buildMachine(state, 'silicon-works'));
     state.supplies.sand = state.supplies.coal = 1000;
@@ -228,27 +229,27 @@ const gains = {
   },
 };
 
-test('every improvement takes its price in electronics, gets more out of the land each time, and says so in the log', () => {
+test('every improvement takes its price in what it is paid for in, gets more out of the land each time, and says so in the log', () => {
   assert.deepEqual(Object.keys(gains).sort(), improvements.map(({ id }) => id).sort());
   for (const improvement of improvements) {
-    const { id, opens, stages, endless } = improvement;
+    const { id, opens, stages, endless } = improvement, { stock, id: paidIn } = paymentFor(improvement);
     const improved = times => {
       const state = landed();
       state.madeAt[ELECTRONICS] = 0;
       if (!hasLandFor(state, improvement)) state.fieldsTaken = [...fields.keys()].filter(field => field !== HOME);
       for (let i = 0; i < times; i++) {
         const cost = improvementCost(state, improvement);
-        state.materials[ELECTRONICS] = cost - 1;
+        state[stock][paidIn] = cost - 1;
         assert.equal(buyImprovement(state, id), false, `${id} for too little`);
-        state.materials[ELECTRONICS] = cost;
+        state[stock][paidIn] = cost;
         assert.ok(buyImprovement(state, id), `${id} number ${i + 1}`);
-        assert.equal(have(state, ELECTRONICS), 0);
+        assert.equal(state[stock][paidIn], 0);
         const { id: line, params } = state.log[0];
         assert.equal(messages.find(message => message.id === line).text.en(params), (stages?.[i] ?? opens ?? endless).log.en);
       }
       return state;
     };
-    const times = opens ? 1 : stages?.length ?? 3;
+    const times = opens ? 1 : (stages?.length ?? 0) + (endless ? 3 : 0);
     let [before, cost] = [gains[id](improved(0)), 0];
     for (let n = 1; n <= times; n++) {
       const state = improved(n), gain = gains[id](state);
@@ -263,7 +264,7 @@ test('every improvement takes its price in electronics, gets more out of the lan
     if (!endless) {
       const state = improved(times);
       assert.equal(improvementCost(state, improvement), null);
-      state.materials[ELECTRONICS] = 1e9;
+      state[stock][paidIn] = 1e9;
       assert.equal(buyImprovement(state, id), false, `${id} past its last stage`);
       assert.ok(!openImprovements(state).includes(improvement));
       assert.ok(hasCome(state, improvement.card), `${improvement.card} goes with the last of it`);

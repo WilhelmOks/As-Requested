@@ -16,6 +16,7 @@ import { plainStyle } from '../js/game/style.js';
 import { patterns, styleKinds } from '../js/data/styles.js';
 import { packageResearch, patternResearch } from '../js/data/research.js';
 import { ELECTRONICS, materials } from '../js/data/materials.js';
+import { improvements } from '../js/data/improvements.js';
 import { packageSets } from '../js/data/packages.js';
 import { machines, machinesSold } from '../js/data/machines.js';
 import { LAND, requisitions } from '../js/data/requisitions.js';
@@ -407,7 +408,7 @@ test('every recipe names materials and supplies that exist, in whole numbers', (
   }
 });
 
-test('every material is used by something, and every raw supply goes into a duck, a paint or a material, or is burnt for power', () => {
+test('every material is used by something, and every raw supply goes into a duck, a paint or a material, is burnt for power, or pays for an improvement', () => {
   // Ducks and their packages, whatever the AI builds, what is made of other materials, and improvements.
   const taken = [
     ...items.map(option => option.uses), ...machines.map(machine => machine.madeOf ?? {}), ...works.map(work => work.cost), cable.cost,
@@ -416,6 +417,7 @@ test('every material is used by something, and every raw supply goes into a duck
   for (const material of materials) assert.ok(taken.some(uses => Object.hasOwn(uses, material.id)), `${material.id} is used by nothing`);
   const recipes = [
     ...[...materials, ...supplies].map(thing => thing.made?.uses ?? {}), ...worn.map(option => option.paint ?? {}), ...works.map(({ burns }) => (burns ? { [burns]: 1 } : {})),
+    ...improvements.map(({ paidIn }) => (paidIn ? { [paidIn]: 1 } : {})),
   ];
   for (const supply of supplies.filter(s => s.id !== VINYL)) {
     assert.ok(recipes.some(uses => Object.hasOwn(uses, supply.id)), `${supply.id} goes into nothing`);
@@ -436,8 +438,8 @@ test('whatever belongs to a family of materials is listed in the order of the ma
     assert.deepEqual(order, [...order].sort((a, b) => a - b), what);
   }
   assert.deepEqual(materials.slice(0, materialsSold.length), materialsSold, 'what no machine makes stands among what one does');
-  const taken = [...[supplyById(VINYL), ...materials].flatMap(({ made }) => Object.keys(made.uses)), ...works.flatMap(({ burns }) => burns ?? [])];
-  assert.deepEqual(supplies.map(supply => supply.id), [VINYL, ...new Set(taken)], 'the raw supplies do not follow the materials they go into, and the plants that burn them');
+  const taken = [...[supplyById(VINYL), ...materials].flatMap(({ made }) => Object.keys(made.uses)), ...works.flatMap(({ burns }) => burns ?? []), ...improvements.flatMap(({ paidIn }) => paidIn ?? [])];
+  assert.deepEqual(supplies.map(supply => supply.id), [VINYL, ...new Set(taken)], 'the raw supplies do not follow the materials they go into, the plants that burn them, and the improvements they pay for');
 });
 
 test('in research and among the upgrades, what never ends stands below all that does', () => {

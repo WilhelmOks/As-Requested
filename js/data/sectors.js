@@ -5,6 +5,7 @@
 
 import { canada } from './lands/canada.js';
 import { latinAmerica } from './lands/latin-america.js';
+import { russia } from './lands/russia.js';
 import { usa } from './lands/usa.js';
 
 /**
@@ -25,7 +26,7 @@ export const sectors = [
   { id: 'canada', name: { en: 'Canada and Greenland', de: 'Kanada und Grönland' }, borders: [FIRST], overseas: ['europe'], land: canada },
   { id: 'latin-america', name: { en: 'Latin America', de: 'Lateinamerika' }, borders: [FIRST], overseas: ['africa', 'antarctica'], land: latinAmerica },
   { id: 'europe', name: { en: 'Europe', de: 'Europa' }, borders: ['russia', 'western-asia'], overseas: ['canada', 'africa'] },
-  { id: 'russia', name: { en: 'Russia', de: 'Russland' }, borders: ['europe', 'western-asia', 'eastern-asia'], overseas: [FIRST] },
+  { id: 'russia', name: { en: 'Russia', de: 'Russland' }, borders: ['europe', 'western-asia', 'eastern-asia'], overseas: [FIRST], land: russia },
   { id: 'africa', name: { en: 'Africa', de: 'Afrika' }, borders: ['western-asia'], overseas: ['latin-america', 'europe'] },
   { id: 'western-asia', name: { en: 'Western Asia', de: 'Westasien' }, borders: ['europe', 'russia', 'africa', 'southern-asia', 'eastern-asia'] },
   { id: 'southern-asia', name: { en: 'Southern Asia', de: 'Südasien' }, borders: ['western-asia', 'eastern-asia', 'australia'] },
