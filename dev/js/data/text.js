@@ -273,6 +273,14 @@ export const text = {
     de: (/** @type {{ factory: string }} */ { factory }) => `Der Sektor hat ein eigenes Stromnetz. Was dort an Strom übrig ist, geht von hier zur Fabrik in ${factory}.`,
   },
   layLines: { en: 'Power lines', de: 'Leitungen' },
+  computesNow: {
+    en: (/** @type {{ n: number }} */ { n }) => `${decimal(n)} computing power`,
+    de: (/** @type {{ n: number }} */ { n }) => `${decimal(n)} Rechenleistung`,
+  },
+  computesHow: {
+    en: (/** @type {{ n: number, power: number, inFactory: number }} */ { n, power, inFactory }) => `Adds ${decimal(n)} computing power, where one in the factory adds ${decimal(inFactory)}. The ${decimal(power)} power it takes comes from this sector.`,
+    de: (/** @type {{ n: number, power: number, inFactory: number }} */ { n, power, inFactory }) => `Bringt ${decimal(n)} Rechenleistung, eines in der Fabrik nur ${decimal(inFactory)}. Die nötigen ${decimal(power)} Strom kommen aus diesem Sektor.`,
+  },
   fieldYields: { en: 'Found here:', de: 'Hier gibt es:' },
   fieldYieldsNothing: { en: 'Nothing of use here.', de: 'Hier gibt es nichts Brauchbares.' },
   fieldRich: {

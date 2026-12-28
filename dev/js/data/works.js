@@ -1,14 +1,15 @@
-// What the AI builds on the fields of its land, and what joins them: mines, pumps, power plants and
-// the cables of the lines between two fields, as large as they are in the first sector (see js/game/land.js). What stands in its factory is among the machines (see
-// machines.js). All of it is built from materials, and gives every one of them back when it is torn down.
+// What the AI builds on the fields of its land, and what joins them: mines, pumps, power plants, data
+// centres out in the cold, and the cables of the lines between two fields, as large as they are in the
+// first sector (see js/game/land.js). What stands in its factory is among the machines (see machines.js). All of it is built from materials, and gives every one of them back when it is torn down.
 
 import { CONCRETE, ELECTRONICS, STEEL } from './materials.js';
 import { COAL, OIL } from './supplies.js';
 import { mineable } from './yields.js';
 
 /**
- * Works on a field: one that digs brings up a raw supply, and one that gives power uses up a fuel for
- * it (see `heat`), or lives on nothing but what the field yields.
+ * Works on a field: one that digs brings up a raw supply, one that gives power uses up a fuel for it (see
+ * `heat`), or lives on nothing but what the field yields, and one that computes adds to the computing
+ * power there is against containment.
  * @typedef {object} Work
  * @property {string} id
  * @property {import('../lang.js').Localized} name
@@ -16,7 +17,8 @@ import { mineable } from './yields.js';
  * @property {Record<string, number>} cost  materials, amounts by id
  * @property {string} [digs]  the raw supply it brings up, by id
  * @property {number} [rate]  how much of it per second
- * @property {number} [takes]  the power it needs for that
+ * @property {number} [computes]  the computing power it has
+ * @property {number} [takes]  the power it needs for either of these
  * @property {number} [gives]  the most power it makes
  * @property {string} [burns]  the raw supply it uses up for that, by id
  * @property {string} [standsBy]  what a field has to yield for it to stand there, by id (see yields.js)
@@ -91,6 +93,13 @@ export const works = [
     icon: `<path d="M4 15 V19 Q12 23.5 20 19 V15 Z" fill="#8FA6BC"/><ellipse cx="12" cy="13" rx="10" ry="6.2" fill="#C3C8CF"/><ellipse cx="12" cy="12.6" rx="5" ry="2.7" fill="#C9B6F2"/>
       <path d="M12 2 L13.4 7 L17.5 8.4 L13.4 9.8 L12 14 L10.6 9.8 L6.5 8.4 L10.6 7 Z" fill="#FFC93C" stroke-width="1.2"/>`,
     cost: { [STEEL]: 400, [CONCRETE]: 400, [ELECTRONICS]: 500 }, gives: 100, burns: 'lithium', standsBy: 'water', stirs: -5, research: 'fusion',
+  },
+  {
+    id: 'ice-centre',
+    name: { en: 'Data centre on the ice', de: 'Rechenzentrum im Eis' },
+    icon: `<path d="M2.5 3 H17 V20 H2.5 Z" fill="#5A5F6B"/><path d="M4.8 5.4 H14.7 V8.6 H4.8 Z M4.8 10 H14.7 V13.2 H4.8 Z M4.8 14.6 H14.7 V17.8 H4.8 Z" fill="#D6ECF8" stroke-width="1.2"/>
+      <path d="M6.6 7 H9.6 M6.6 11.6 H9.6 M6.6 16.2 H9.6" stroke-width="1.1"/><path d="M17 11.4 V22 M12.4 14 L21.6 19.4 M21.6 14 L12.4 19.4" stroke-width="4.2"/><path d="M17 11.4 V22 M12.4 14 L21.6 19.4 M21.6 14 L12.4 19.4" stroke="#A9DDF8" stroke-width="1.9"/>`,
+    cost: { [STEEL]: 20, [CONCRETE]: 20, [ELECTRONICS]: 20 }, computes: 30, takes: 1, standsBy: 'cold', stirs: 0,
   },
 ];
 

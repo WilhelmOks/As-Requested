@@ -16,7 +16,7 @@ import { LAND } from '../js/data/requisitions.js';
 import { COAL, OIL } from '../js/data/supplies.js';
 import { generator, heat, workById, works } from '../js/data/works.js';
 import { models } from '../js/ui/map/models.js';
-import { FIRST } from '../js/data/sectors.js';
+import { sectors } from '../js/data/sectors.js';
 import { drawWorks } from '../js/ui/map/net.js';
 
 const plants = works.filter(work => work.gives);
@@ -194,13 +194,14 @@ test('the plan sends the AI to find out about another kind of plant once it has 
 test('all that is drawn on the map has a model by day and by night, and smoke rises only from what burns something and is at work', () => {
   const state = landed();
   for (const work of works) {
-    const field = [...fields.values()].find(({ id }) => worksFor(state, id).includes(work) && !state.works[id]).id;
+    const field = [...fields.values()].find(({ id }) => worksFor(state, id).some(({ id: fits }) => fits === work.id) && !state.works[id]).id;
     assert.ok(buildWork(state, field, work.id), work.id);
   }
+  const drawnFor = now => sectors.map(({ id }) => drawWorks(state, now, id)).join('');
   const smoking = drawn => [...drawn.matchAll(/#model-([a-z-]+)-smoke/g)].map(([, id]) => id);
-  assert.deepEqual(smoking(drawWorks(state, circuit(state), FIRST)), []);
+  assert.deepEqual(smoking(drawnFor(circuit(state))), []);
   const atWork = { ...circuit(state), works: new Map(Object.entries(state.works).map(([id, there]) => [id, there.map(() => 1)])) };
-  const drawn = drawWorks(state, atWork, FIRST);
+  const drawn = drawnFor(atWork);
   assert.deepEqual(smoking(drawn).sort(), works.filter(work => work.burns).map(({ id }) => id).sort());
   for (const look of ['day', 'night']) {
     const there = models(look);

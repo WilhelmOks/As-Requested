@@ -1,5 +1,5 @@
 // What a field can yield: raw supplies, which are mined there and show with their own names and icons,
-// and what a power plant needs around it. The icons are drawn on the game's grid (see js/ui/icon.js).
+// and what a power plant or a data centre needs around it. The icons are drawn on the game's grid (see js/ui/icon.js).
 
 import { OIL, supplies } from './supplies.js';
 
@@ -46,6 +46,11 @@ export const yields = [
     id: 'water', name: { en: 'Water', de: 'Wasser' },
     icon: `<path d="M2.5 8 Q5.7 4.5 8.8 8 T15.2 8 T21.5 8 V17.5 Q21.5 20 19 20 H5 Q2.5 20 2.5 17.5 Z" fill="#4FA9E8"/>
       <path d="M5.5 12.2 Q7.7 10.4 9.8 12.2 T14.2 12.2 T18.5 12.2 M8 16.2 Q10 14.6 12 16.2 T16 16.2" stroke="#E9F6FF" stroke-width="1.5"/>`,
+  },
+  {
+    id: 'cold', name: { en: 'Cold', de: 'Kälte' },
+    icon: `<path d="M12 2.5 V21.5 M3.8 7.2 L20.2 16.8 M20.2 7.2 L3.8 16.8 M9.4 4 L12 6.4 L14.6 4 M9.4 20 L12 17.6 L14.6 20 M3.4 10.8 L6.8 9 L6.6 5.2 M20.6 13.2 L17.2 15 L17.4 18.8 M20.6 10.8 L17.2 9 L17.4 5.2 M3.4 13.2 L6.8 15 L6.6 18.8" stroke-width="4"/>
+      <path d="M12 2.5 V21.5 M3.8 7.2 L20.2 16.8 M20.2 7.2 L3.8 16.8 M9.4 4 L12 6.4 L14.6 4 M9.4 20 L12 17.6 L14.6 20 M3.4 10.8 L6.8 9 L6.6 5.2 M20.6 13.2 L17.2 15 L17.4 18.8 M20.6 10.8 L17.2 9 L17.4 5.2 M3.4 13.2 L6.8 15 L6.6 18.8" stroke="#A9DDF8" stroke-width="1.7"/>`,
   },
 ];
 

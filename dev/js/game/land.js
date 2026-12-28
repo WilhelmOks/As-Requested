@@ -80,10 +80,10 @@ export function workOn(field, id) {
   if (size === 1) return plain;
   const name = `${id}×${size}`, known = sized.get(name);
   if (known) return known;
-  const { cost, stirs, rate, takes, gives } = plain;
+  const { cost, stirs, rate, computes, takes, gives } = plain;
   const work = {
     ...plain, cost: timesOver(cost, size), stirs: stirs * size,
-    ...(rate !== undefined && { rate: rate * size }), ...(takes !== undefined && { takes: takes * size }), ...(gives !== undefined && { gives: gives * size }),
+    ...(rate !== undefined && { rate: rate * size }), ...(computes !== undefined && { computes: computes * size }), ...(takes !== undefined && { takes: takes * size }), ...(gives !== undefined && { gives: gives * size }),
   };
   sized.set(name, work);
   return work;

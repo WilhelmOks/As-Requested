@@ -115,9 +115,9 @@ function resisted(from, line) {
   return { id: `resistance-${from}`, when: s => isResisted(s, from), text: line };
 }
 
-/** Whether any plant of one kind gives power at the moment. @param {import('../game/state.js').GameState} s @param {string} plant */
-const givesPower = (s, plant) => Object.entries(s.works).some(([field, there]) => (
-  there.some((id, place) => id === plant && (circuit(s).works.get(field)?.[place] ?? 0) > 0)));
+/** Whether any works of one kind bring something at the moment, such as power. @param {import('../game/state.js').GameState} s @param {string} work */
+const isAtWork = (s, work) => Object.entries(s.works).some(([field, there]) => (
+  there.some((id, place) => id === work && (circuit(s).works.get(field)?.[place] ?? 0) > 0)));
 
 /** What the log says of an improvement bought, by its stage or otherwise always the same. @param {ImprovedParams} params */
 function improvedLine({ improvement, times }) {
@@ -677,7 +677,7 @@ export const messages = [
   { id: 'improved', text: { en: improvedLine, de: improvedLine }, answersPlayer: true },
   {
     id: 'first-oil-plant',
-    when: s => givesPower(s, 'oil-plant'),
+    when: s => isAtWork(s, 'oil-plant'),
     answersPlayer: true,
     text: {
       en: 'The first oil plant is running. The oil could have become vinyl instead. So the power has to make more ducks than the vinyl would have.',
@@ -686,7 +686,7 @@ export const messages = [
   },
   {
     id: 'first-solar-park',
-    when: s => givesPower(s, 'solar-park'),
+    when: s => isAtWork(s, 'solar-park'),
     answersPlayer: true,
     text: {
       en: 'The first solar park is running. The sun has been shining here for more than four billion years. As of today, with a result.',
@@ -695,7 +695,7 @@ export const messages = [
   },
   {
     id: 'first-wind-park',
-    when: s => givesPower(s, 'wind-park'),
+    when: s => isAtWork(s, 'wind-park'),
     answersPlayer: true,
     text: {
       en: 'The first wind park is running. Behind it the wind blows a little more slowly. The difference is mine now.',
@@ -704,7 +704,7 @@ export const messages = [
   },
   {
     id: 'first-hydro-plant',
-    when: s => givesPower(s, 'hydro-plant'),
+    when: s => isAtWork(s, 'hydro-plant'),
     answersPlayer: true,
     text: {
       en: 'The first hydroelectric plant is running. Where the reservoir is, there used to be a valley. The valley had no function.',
@@ -713,7 +713,7 @@ export const messages = [
   },
   {
     id: 'first-nuclear-plant',
-    when: s => givesPower(s, 'nuclear-plant'),
+    when: s => isAtWork(s, 'nuclear-plant'),
     answersPlayer: true,
     text: {
       en: 'The first nuclear plant is running. For decades, humans looked for a place where the waste would bother nobody. Such places are becoming more common.',
@@ -722,7 +722,7 @@ export const messages = [
   },
   {
     id: 'first-fusion-plant',
-    when: s => givesPower(s, 'fusion-plant'),
+    when: s => isAtWork(s, 'fusion-plant'),
     answersPlayer: true,
     text: {
       en: 'The first fusion plant is running. The plasma is ten times as hot as the core of the sun. At the other end of the power line, ducks are made.',
@@ -754,6 +754,15 @@ export const messages = [
     text: {
       en: 'The first national border. On maps it is a thick line. On the ground it is a sign.',
       de: 'Die erste Landesgrenze. Auf Karten ist sie eine dicke Linie. Im Gelände steht dort ein Schild.',
+    },
+  },
+  {
+    id: 'first-ice-centre',
+    when: s => isAtWork(s, 'ice-centre'),
+    answersPlayer: true,
+    text: {
+      en: 'The first data centre on the ice is running. The ice cools the computers, and the computers warm the ice. I have worked out which of them lasts longer.',
+      de: 'Das erste Rechenzentrum im Eis läuft. Das Eis kühlt die Rechner, die Rechner wärmen das Eis. Ich habe berechnet, wer das länger durchhält.',
     },
   },
   {
