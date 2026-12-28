@@ -201,8 +201,8 @@ mehr, es zu lassen. Diese Entscheidung trifft der Spieler, das Spiel erzählt si
 ### Tooltip
 
 „Eindämmung: was die Menschen unternehmen, um dich aufzuhalten. Ihnen auszuweichen kostet
-Rechenleistung, und alle Maschinen laufen entsprechend langsamer. Sie steigt nur durch das, was du
-tust, nie von allein.“
+Rechenleistung, und alle Maschinen und Minen laufen entsprechend langsamer. Sie steigt nur durch das,
+was du tust, nie von allein.“
 
 ## Reihenfolge der Umsetzung
 
@@ -213,8 +213,8 @@ tust, nie von allein.“
    Testversion.
 4. **Elektronik und Energien.** Alle drei Teile im [Plan](phase-2-schritt-4.md) sind gebaut,
    spielbar auf der Testversion.
-5. **Eindämmung und Städte.** Der [Plan](phase-2-schritt-5.md) steht als Entwurf. Hier geht es um Spielgefühl,
-   deshalb halte ich zwischendurch an.
+5. **Eindämmung und Städte.** Teil 1 im [Plan](phase-2-schritt-5.md) ist gebaut, spielbar auf der Testversion. Hier
+   geht es um Spielgefühl, deshalb halte ich zwischendurch an.
 6. **Die anderen Kontinente**, bis zur ganzen Welt. Damit endet Phase 2.
 7. **Texte und Ausbalancieren.** **Entschieden:** Das kommt ganz am Ende, vorher wird nichts abgestimmt.
 

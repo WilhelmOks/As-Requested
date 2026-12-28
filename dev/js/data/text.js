@@ -208,6 +208,19 @@ export const text = {
     en: (/** @type {{ cost: string }} */ { cost }) => `Build · ${cost}`,
     de: (/** @type {{ cost: string }} */ { cost }) => `Bauen · ${cost}`,
   },
+  // What humans do against it. It is explained wherever its name stands.
+  containment: { en: 'Containment', de: 'Eindämmung' },
+  containmentAsk: { en: 'What is containment?', de: 'Was ist die Eindämmung?' },
+  containmentHint: {
+    en: 'What humans do to stop you. Evading them takes computing power, and all machines and mines run that much slower. It rises only through what you do, never by itself.',
+    de: 'Was die Menschen unternehmen, um dich aufzuhalten. Ihnen auszuweichen kostet Rechenleistung, und alle Maschinen und Minen laufen entsprechend langsamer. Sie steigt nur durch das, was du tust, nie von allein.',
+  },
+  resistance: { en: 'Resistance', de: 'Widerstand' },
+  resistanceAdded: {
+    en: (/** @type {{ n: number }} */ { n }) => `Resistance ${signedDecimal(n)}`,
+    de: (/** @type {{ n: number }} */ { n }) => `Widerstand ${signedDecimal(n)}`,
+  },
+  computing: { en: 'Computing power', de: 'Rechenleistung' },
   noWork: { en: 'has no work any more', de: 'hat keine Arbeit mehr' },
   takesPower: {
     en: (/** @type {{ power: number }} */ { power }) => `takes ${decimal(power)} power each`,
@@ -235,6 +248,10 @@ export const text = {
   layLines: { en: 'Power lines', de: 'Leitungen' },
   fieldYields: { en: 'Found here:', de: 'Hier gibt es:' },
   fieldYieldsNothing: { en: 'Nothing of use here.', de: 'Hier gibt es nichts Brauchbares.' },
+  fieldRich: {
+    en: (/** @type {{ share: string }} */ { share }) => `Mines and pumps bring up ${share} more here.`,
+    de: (/** @type {{ share: string }} */ { share }) => `Minen und Pumpen fördern hier ${share} mehr.`,
+  },
   fieldFar: { en: 'Does not touch any field of your own yet.', de: 'Grenzt noch an kein eigenes Feld.' },
   takeField: { en: 'Take over', de: 'Übernehmen' },
   lacksFuel: {
@@ -340,6 +357,7 @@ export const text = {
   // The units a machine's rate is counted in.
   ducksPerSecond: { en: 'ducks/s', de: 'Enten/s' },
   runsPerSecond: { en: 'runs/s', de: 'Durchgänge/s' },
+  computingEach: { en: 'computing power', de: 'Rechenleistung' },
   rateTotal: {
     en: (/** @type {{ total: number, each: number, unit: string }} */ { total, each, unit }) => `${decimal(total)} ${unit} (${decimal(each)} each)`,
     de: (/** @type {{ total: number, each: number, unit: string }} */ { total, each, unit }) => `${decimal(total)} ${unit} (je ${decimal(each)})`,

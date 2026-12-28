@@ -1,12 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
+import './unresisted.js';
+
 import { buildMachine, buildWork, buyRequisition, layCable, mineByHand, razeWork, takeCable, takeField } from '../js/game/actions.js';
 import { logTimeAway, wentAway } from '../js/game/away.js';
 import { hasCome } from '../js/game/cards.js';
 import { circuit } from '../js/game/circuit.js';
 import { leftToBurn, machineById, materialById, onHand, rateOfOne, roomOn, runYield, supplyById, worksFor } from '../js/game/derived.js';
-import { fieldCost, fieldsApart, fieldsInReach, ownFields } from '../js/game/land.js';
+import { fieldCost, fieldsApart, fieldsInReach, ownFields, richness } from '../js/game/land.js';
 import { loadGame, saveGame } from '../js/game/save.js';
 import { advance } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
@@ -110,7 +112,7 @@ test('a mine digs once it has power: from the generator or a plant, where there 
   state.materials.felt = 100;
   advance(state, 10);
   const { rate, takes } = workById(mineOf('sand'));
-  assert.ok(Math.abs(state.supplies.sand - 10 * rate) < 1e-6);
+  assert.ok(Math.abs(state.supplies.sand - 10 * rate * (1 + richness(HOME))) < 1e-6);
   assert.ok(Math.abs(100 - state.materials.felt - 10 * takes / heat.leftover) < 1e-6, 'it burns as much as it gives power for');
 
   // On another field, out of the generator's reach until there is a line.
@@ -124,7 +126,7 @@ test('a mine digs once it has power: from the generator or a plant, where there 
     advance(state, 10);
     return { sand: Math.round(state.supplies.sand * 1e6) / 1e6, coal: Math.round((coal - state.supplies.coal) * 1e6) / 1e6 };
   };
-  const powered = { sand: 10 * rate, coal: 10 * takes / heat[COAL] };
+  const powered = { sand: 10 * rate * (1 + richness(far)), coal: 10 * takes / heat[COAL] };
   assert.deepEqual(digs(), { sand: 0, coal: 0 }, 'power came without a line');
   assert.deepEqual(fieldsApart(state), [far]);
   assert.ok(layCable(state, HOME, far));

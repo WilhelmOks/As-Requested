@@ -164,13 +164,15 @@ export function dismantledAtOnce(state, machine) {
 }
 
 /**
- * Runs per second one of a machine at a job does while it runs. A press moulds one duck a run, so
- * getting more ducks out of the same vinyl has it do more runs in the same time.
+ * Runs per second one of a machine at a job does while it runs, as far as containment lets it. A press
+ * moulds one duck a run, so getting more ducks out of the same vinyl has it do more runs in the same time.
+ * For one that computes, it is the computing power it has, which is not a speed and is not sped up.
  * @param {GameState} state @param {import('../data/machines.js').Machine} machine
  */
 export function rateOfOne(state, machine) {
   if (!machine.output) throw new Error(`Machine "${machine.id}" makes nothing, so it does no runs.`);
-  const rate = stat(state, machine.output.stat) * (machine.takes === undefined ? 1 : stat(state, 'factorySpeed'));
+  const isSpedUp = machine.takes !== undefined && machine.output.job !== 'compute';
+  const rate = stat(state, machine.output.stat) * (isSpedUp ? stat(state, 'factorySpeed') : 1);
   return machine.output.job === 'mould' ? rate * runYield(state, machine) : rate;
 }
 

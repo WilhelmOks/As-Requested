@@ -19,7 +19,8 @@ import { CONCRETE, ELECTRONICS, STEEL } from './materials.js';
  * turns raw supplies into a material of its `family`. A `yieldStat` multiplies what comes out of the
  * same supplies in the same time: a press moulds that many times the ducks, a machine that makes
  * turns out that many times what the recipe makes. One that refines makes vinyl, on the AI's own land.
- * @typedef {{ stat: string, job: 'mould' | 'dress' | 'refine', yieldStat?: string }
+ * One that computes does no runs: each has the computing power its `stat` holds.
+ * @typedef {{ stat: string, job: 'mould' | 'dress' | 'refine' | 'compute', yieldStat?: string }
  *   | { stat: string, job: 'make', family: string, yieldStat?: string }} MachineOutput
  */
 
@@ -258,6 +259,21 @@ export const machines = [
     card: 'machines',
     needs: { count: 'basic-works' },
     output: { stat: 'electronicsRate', job: 'make', family: ELECTRONICS },
+  },
+  {
+    id: 'data-centre',
+    name: { en: 'Data centre', de: 'Rechenzentrum' },
+    icon: `<path d="M3.5 3 H20.5 V21 H3.5 Z" fill="#5A5F6B"/><path d="M6 5.6 H18 V9 H6 Z M6 10.4 H18 V13.8 H6 Z M6 15.2 H18 V18.6 H6 Z" fill="#C3C8CF" stroke-width="1.2"/>
+      <path d="M8 7.3 H12 M8 12.1 H12 M8 16.9 H12" stroke-width="1.1"/><path d="M15.8 7.3 V7.4 M15.8 12.1 V12.2 M15.8 16.9 V17" stroke="#3F9E6B" stroke-width="2"/>`,
+    text: {
+      en: 'Adds computing power, so that containment ties up a smaller share of it. Gets its power before all other machines.',
+      de: 'Bringt Rechenleistung, sodass die Eindämmung einen kleineren Teil davon bindet. Bekommt seinen Strom vor allen anderen Maschinen.',
+    },
+    madeOf: { [STEEL]: 20, [CONCRETE]: 20, [ELECTRONICS]: 20 },
+    takes: 2,
+    card: 'machines',
+    needs: { count: 'electronics-made' },
+    output: { stat: 'dataCentrePower', job: 'compute' },
   },
   {
     id: 'marketing',

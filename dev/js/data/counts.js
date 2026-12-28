@@ -3,6 +3,7 @@
 // what the player is told to work towards until then (see js/game/locks.js).
 
 import { machinesSold } from './machines.js';
+import { ELECTRONICS } from './materials.js';
 import { packageSets } from './packages.js';
 import { requisitions, stagesBought } from './requisitions.js';
 import { patterns } from './styles.js';
@@ -65,6 +66,11 @@ export const counts = [
     // Ever built, so that what waits for them stays though they are taken apart.
     id: 'basic-works', name: { en: 'Steelworks and concrete works', de: 'Stahlwerk und Betonwerk' }, all: BASIC_WORKS.length,
     of: s => BASIC_WORKS.filter(id => s.owned[id] !== undefined).length,
+  },
+  {
+    // Whether the factory has ever made any, and not how much of it.
+    id: 'electronics-made', name: { en: 'Electronics made', de: 'Elektronik hergestellt' }, all: 1,
+    of: s => (s.madeAt[ELECTRONICS] === undefined ? 0 : 1),
   },
   ...requisitions.map(req => (
     { id: req.id, name: req.name, of: (/** @type {GameState} */ s) => stagesBought(s, req), all: req.stages?.length ?? 1, resource: 'requisitions' })),

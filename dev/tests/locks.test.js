@@ -9,6 +9,7 @@ import { nextLocks } from '../js/game/locks.js';
 import { neededAmount } from '../js/game/unlocks.js';
 import { counts } from '../js/data/counts.js';
 import { machinesSold as machines } from '../js/data/machines.js';
+import { ELECTRONICS } from '../js/data/materials.js';
 import { packageSets } from '../js/data/packages.js';
 import { patternResearch } from '../js/data/research.js';
 import { LAND, requisitions } from '../js/data/requisitions.js';
@@ -31,6 +32,7 @@ function gather(state, count, n) {
     packages: () => { state.packagesFound = packageSets.flatMap(({ packages: [, ...found] }) => found).slice(0, n).map(({ id }) => id); },
     'workshop-machines': () => { state.owned.stylist = n; },
     'basic-works': () => { for (const id of ['steelworks', 'concrete-works'].slice(0, n)) state.owned[id] = 1; },
+    'electronics-made': () => { state.madeAt[ELECTRONICS] = n; },
     'value-upgrades': () => { state.requisitions = ['collector-value', 'unboxing'].slice(0, n); },
   }[count];
   if (how) return how();

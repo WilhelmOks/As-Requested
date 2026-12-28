@@ -221,7 +221,7 @@ export const improvements = [
     card: 'requisitions',
     stat: 'factorySpeed',
     endless: {
-      text: { en: 'All machines work faster with the same power.', de: 'Alle Maschinen arbeiten schneller mit demselben Strom.' },
+      text: { en: 'All machines produce faster with the same power.', de: 'Alle Maschinen produzieren schneller mit demselben Strom.' },
       cost: 50, growth: 2, mul: 1.25,
       log: {
         en: 'With the same power the motors now do a little more still. None of it is saved. It makes more ducks.',
