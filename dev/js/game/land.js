@@ -4,7 +4,7 @@
 import { fieldById, fields, fieldsOf, HOME, lineEnds, lineId } from '../data/fields.js';
 import { CONCRETE, STEEL } from '../data/materials.js';
 import { LAND } from '../data/requisitions.js';
-import { landOf } from '../data/sectors.js';
+import { beyond, FIRST, landOf } from '../data/sectors.js';
 import { townNeeds } from '../data/towns.js';
 import { cable, crowdCosts, crowdDigs, workById } from '../data/works.js';
 import { connected } from './grid.js';
@@ -31,6 +31,9 @@ export const ownIn = (state, sector) => ownFields(state).filter(id => fieldById(
 /** Whether every field of a sector is the AI's; never of one without any land yet. @param {GameState} state @param {string} sector */
 export const isWhole = (state, sector) => ownIn(state, sector).length === fieldsOf.get(sector)?.length;
 
+/** The ids of the sectors beyond the first that the AI has land in, in the order it began with them. @param {GameState} state */
+export const sectorsBegun = state => [...new Set(state.fieldsTaken.map(id => fieldById(id).sector))].filter(id => id !== FIRST);
+
 /** How many steps each field is from the one its sector begins with. */
 const steps = new Map([...fieldsOf.keys()].map(sector => [landOf(sector).home, 0]));
 for (const [id, far] of steps) for (const next of fieldById(id).neighbours) if (!steps.has(next)) steps.set(next, far + 1);
@@ -42,11 +45,20 @@ function rounded(n) {
   return Math.round(n / step) * step;
 }
 
-/** What taking over a field costs, materials by id. @param {string} id @returns {Record<string, number>} */
-export function fieldCost(id) {
+/** What the way into a sector costs, materials by id: the next one, whichever that is, or one begun with already. @param {GameState} state @param {string} [sector] @returns {Record<string, number>} */
+export function entryCost(state, sector) {
+  const begun = sectorsBegun(state), at = sector === undefined ? -1 : begun.indexOf(sector);
+  const times = beyond.growth ** (at < 0 ? begun.length : at);
+  return Object.fromEntries(Object.entries(beyond.entry).map(([id, n]) => [id, n * times]));
+}
+
+/** What taking over a field costs, materials by id. @param {GameState} state @param {string} id @returns {Record<string, number>} */
+export function fieldCost(state, id) {
   if (id === HOME) throw new Error(`Field "${id}" is not one to be taken over.`);
-  const { people, sector } = fieldById(id), { first, farther } = landOf(sector).price;
-  const each = rounded(first * farther ** /** @type {number} */ (steps.get(id)) * (1 + crowdCosts * people));
+  const { people, sector } = fieldById(id), { home, price } = landOf(sector), far = /** @type {number} */ (steps.get(id));
+  if (id === home) return entryCost(state, sector);
+  const least = price ? price.first * price.farther ** far : entryCost(state, sector)[STEEL] * beyond.field * beyond.farther ** (far - 1);
+  const each = rounded(least * (1 + crowdCosts * people));
   return { [STEEL]: each, [CONCRETE]: each };
 }
 

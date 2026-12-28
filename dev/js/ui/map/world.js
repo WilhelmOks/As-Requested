@@ -1,15 +1,13 @@
 // The map of the world, on which the sectors lie as coasts and borders have them: which of them are the
-// factory's as a whole, which it can take land in, what they are called, and where cables cross the sea.
-// It has no fields; a tap on a sector leads to the map of that (see card.js).
+// factory's as a whole, which it can take land in, and what they are called. It has no fields; a tap on a
+// sector leads to the map of that (see card.js).
 
-import { SEA_CABLE } from '../../data/improvements.js';
 import { sectors } from '../../data/sectors.js';
-import { isFoundOut } from '../../game/improvements.js';
 import { isWhole } from '../../game/land.js';
 import { isInReach } from '../../game/reach.js';
 import { tr } from '../../lang.js';
 import { extents, WORLD } from './measure.js';
-import { borders, names, outlines, seaways } from './world-shapes.js';
+import { borders, names, outlines } from './world-shapes.js';
 
 /** @typedef {import('../../game/state.js').GameState} GameState */
 /** @typedef {{ x: number, y: number }} Point */
@@ -30,7 +28,7 @@ const shapes = new Map(sectors.map(({ id }) => {
   if (!outlines[id] || !names[id]) throw new Error(`The map of the world does not know sector "${id}"; draw it again with tools/landscape.mjs.`);
   return [id, outlines[id].map(ring => `${way(ring)}Z`).join('')];
 }));
-const frontiers = borders.map(way).join(''), crossings = seaways.map(way).join('');
+const frontiers = borders.map(way).join('');
 
 /** Whether there is a map of a sector to go to: there is land in it, and the AI has or could take some. @param {GameState} state @param {string} id */
 export const isOpen = (state, id) => sectors.some(sector => sector.id === id && sector.land) && (isWhole(state, id) || isInReach(state, id));
@@ -75,12 +73,11 @@ function ring(name, drawn, { gold, inside }) {
     + `<g mask="url(#map-${name})"><path class="${name}" stroke-width="${gold}" d="${drawn}"/></g>`;
 }
 
-/** What lies on the land and the sea: borders, a shade over all that cannot be taken yet, a ring round what is the factory's as a whole, and the ways over the sea once there is a cable for them. @param {GameState} state */
+/** What lies on the land: borders, a shade over all that cannot be taken yet, and a ring round what is the factory's as a whole. @param {GameState} state */
 export function drawSectors(state) {
   const far = sectors.filter(({ id }) => !isOpen(state, id)).map(({ id }) => shapes.get(id)).join('');
   const whole = sectors.filter(({ id }) => isWhole(state, id)).map(({ id }) => shapes.get(id)).join('');
-  const oversea = isFoundOut(state, SEA_CABLE) ? `<path class="seaway-back" d="${crossings}"/><path class="seaway" d="${crossings}"/>` : '';
-  return `<path class="veil" d="${far}"/><path class="frontier" d="${frontiers}"/>${oversea}${whole ? ring('ring-back', whole, SHADE) + ring('ring', whole, RING) : ''}`;
+  return `<path class="veil" d="${far}"/><path class="frontier" d="${frontiers}"/>${whole ? ring('ring-back', whole, SHADE) + ring('ring', whole, RING) : ''}`;
 }
 
 /** The name of every sector. @param {GameState} state */

@@ -4,6 +4,7 @@
 //   node tools/landscape.mjs usa
 //   node tools/landscape.mjs canada <countries.geojson>
 //   node tools/landscape.mjs latin-america <countries.geojson>
+//   node tools/landscape.mjs europe <countries.geojson>
 //   node tools/landscape.mjs russia <countries.geojson>
 //   node tools/landscape.mjs eastern-asia <countries.geojson>
 //   node tools/landscape.mjs world <countries.geojson>
@@ -22,12 +23,12 @@ import { isMainThread, parentPort, Worker, workerData } from 'node:worker_thread
 import * as canada from './landscape/canada.js';
 import { readLand } from './landscape/coasts.js';
 import * as easternAsia from './landscape/eastern-asia.js';
+import * as europe from './landscape/europe.js';
 import * as latinAmerica from './landscape/latin-america.js';
 import { mountainsAt, renderPiece, shoreOf, takeGround } from './landscape/relief.js';
 import * as russia from './landscape/russia.js';
 import * as usa from './landscape/usa.js';
 import * as world from './landscape/world.js';
-import { sectors } from '../js/data/sectors.js';
 import { WORLD } from '../js/ui/map/measure.js';
 
 /** @typedef {import('./landscape/coasts.js').Piece} Piece */
@@ -36,7 +37,7 @@ import { WORLD } from '../js/ui/map/measure.js';
 /** The maps there are, with how many pixels a unit of each gets in its picture, and how much of a town's reach has to lie dry round its middle. @type {Record<string, { detail: number, dry: number, ground: Ground, gridsOf?: (land: Piece[]) => Pick<Ground, 'shore' | 'abroad'> }>} */
 const maps = {
   usa: { ...usa, detail: 3, dry: .4 }, canada: { ...canada, detail: 3, dry: .4 }, 'latin-america': { ...latinAmerica, detail: 3, dry: .4 }, russia: { ...russia, detail: 3, dry: .4 },
-  'eastern-asia': { ...easternAsia, detail: 3, dry: .4 },
+  'eastern-asia': { ...easternAsia, detail: 3, dry: .4 }, europe: { ...europe, detail: 3, dry: .4 },
   [WORLD]: { ...world, detail: 2, dry: .13 },
 };
 /** How many times finer it is drawn first, so that edges come out smooth. */
@@ -135,17 +136,7 @@ function checkTowns() {
   if (wrong.length > 0) throw new Error(`Some towns have to be moved, in js/ui/map/towns.js or for the world in tools/landscape/earth.js: ${wrong.join(', ')}.`);
 }
 
-/** Sees to it that the game and the map of the world join the same sectors. @param {string} what @param {string[]} inGame  pairs of ids, whichever comes first @param {string[]} onMap */
-function agree(what, inGame, onMap) {
-  const [known, drawn] = [inGame, onMap].map(pairs => new Set(pairs.map(pair => pair.split('|').sort().join('|'))));
-  const wrong = [...[...known].filter(pair => !drawn.has(pair)), ...[...drawn].filter(pair => !known.has(pair))];
-  if (wrong.length > 0) throw new Error(`js/data/sectors.js and the map of the world do not agree on these ${what}: ${wrong.join(', ')}.`);
-}
-
-/** Writes the shapes the game marks on the map of the world, once their borders are those it goes by. @param {Piece[]} land */
+/** Writes the shapes the game marks on the map of the world. @param {Piece[]} land */
 function writeShapes(land) {
-  const { pairs, crossed, text } = world.shapesOf(land);
-  agree('borders', sectors.flatMap(({ id, borders }) => borders.map(other => `${id}|${other}`)), [...pairs]);
-  agree('ways over the sea', sectors.flatMap(({ id, overseas = [] }) => overseas.map(other => `${id}|${other}`)), crossed);
-  writeFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../js/ui/map/world-shapes.js'), text);
+  writeFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../js/ui/map/world-shapes.js'), world.shapesOf(land));
 }

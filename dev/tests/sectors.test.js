@@ -5,19 +5,18 @@ import { buildMachine, buildWork, buyImprovement, buyRequisition, joinTown, layC
 import { circuit } from '../js/game/circuit.js';
 import { addedByBuilding, addedByTaking } from '../js/game/containment.js';
 import { materialById, onHand, suppliesInUse, worksFor } from '../js/game/derived.js';
-import { cableCost, fieldCost, isWhole, ownIn, townPower, workOn } from '../js/game/land.js';
+import { cableCost, entryCost, fieldCost, isWhole, ownIn, townPower, workOn } from '../js/game/land.js';
 import { improvementCost, openImprovements } from '../js/game/improvements.js';
-import { nextStep } from '../js/game/plan.js';
-import { fieldsInReach, isInReach } from '../js/game/reach.js';
-import { loadGame, saveGame } from '../js/game/save.js';
+import { fieldsInReach, isAllTaken, isInReach } from '../js/game/reach.js';
+import { loadGame, saveGame, saveText } from '../js/game/save.js';
 import { advance } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
 import { fieldById, fields, fieldsOf, HOME, lineId, lineIds } from '../js/data/fields.js';
-import { improvementById, SEA_CABLE } from '../js/data/improvements.js';
-import { materials, STEEL } from '../js/data/materials.js';
+import { improvementById } from '../js/data/improvements.js';
+import { ELECTRONICS, materials, STEEL } from '../js/data/materials.js';
 import { messages } from '../js/data/messages.js';
 import { LAND } from '../js/data/requisitions.js';
-import { FIRST, landOf, sectors } from '../js/data/sectors.js';
+import { beyond, FIRST, landOf, sectors } from '../js/data/sectors.js';
 import { COAL } from '../js/data/supplies.js';
 import { townNeeds } from '../js/data/towns.js';
 import { tuning } from '../js/data/tuning.js';
@@ -41,59 +40,46 @@ function wholeFirst() {
 }
 const taken = (state, ids) => { for (const id of ids) assert.ok(takeField(state, id), id); };
 
-test('a sector is within reach once all of one beside it is had, and begins with one field of its own', () => {
+test('once the first sector is had as a whole every other is within reach, and begins with one field of its own', () => {
   const state = wholeFirst();
   const last = state.fieldsTaken.pop();
   assert.ok(!isWhole(state, FIRST) && !isInReach(state, abroad.id));
   assert.equal(takeField(state, gate), false, 'before the first sector is whole');
   assert.ok(takeField(state, last));
   assert.ok(isWhole(state, FIRST) && isInReach(state, abroad.id));
-  assert.deepEqual(fieldsInReach(state), farther.filter(({ borders }) => borders.includes(FIRST)).map(({ land }) => land.home));
+  assert.deepEqual(fieldsInReach(state), farther.map(({ land }) => land.home));
   assert.equal(takeField(state, beside), false, 'beside the field it begins with, before that is had');
   taken(state, [gate, beside]);
   assert.deepEqual(ownIn(state, abroad.id), [gate, beside]);
-  const takeAll = () => { for (let next = fieldsInReach(state); next.length > 0; next = fieldsInReach(state)) taken(state, next); };
-  takeAll();
-  state.improved[SEA_CABLE] = 1;
-  takeAll();
-  assert.equal(state.fieldsTaken.length + 1, fields.size, 'some field cannot be got to');
-});
-
-test('borders and ways over the sea go both ways, and every sector there is land in lies beside another such', () => {
-  for (const { id, borders, overseas = [], land } of sectors) {
-    for (const other of borders) assert.ok(sectors.find(one => one.id === other)?.borders.includes(id), `${other} does not border on ${id}`);
-    for (const other of overseas) assert.ok(sectors.find(one => one.id === other)?.overseas?.includes(id), `there is no way back from ${other} to ${id}`);
-    if (land && id !== FIRST) assert.ok([...borders, ...overseas].some(other => fieldsOf.has(other)), `${id} cannot be got to`);
+  for (const { land } of farther.slice(1)) assert.ok(fieldsInReach(state).includes(land.home), 'one begun shuts out the others');
+  state.materials = Object.fromEntries(Object.keys(state.materials).map(id => [id, 1e15]));
+  for (let next = fieldsInReach(state); next.length > 0; next = fieldsInReach(state)) {
+    assert.ok(!isAllTaken(state));
+    taken(state, next);
   }
+  assert.equal(state.fieldsTaken.length + 1, fields.size, 'some field cannot be got to');
+  assert.ok(isAllTaken(state));
 });
 
-test('with a cable over the sea every sector can be got to, and without one only those by land', () => {
-  const reached = isJoined => {
-    const from = [FIRST];
-    for (const id of from) {
-      const { borders, overseas = [] } = sectors.find(one => one.id === id);
-      from.push(...[...borders, ...(isJoined ? overseas : [])].filter(other => !from.includes(other)));
-    }
-    return from.sort();
-  };
-  const { sectors: needed } = improvementById(SEA_CABLE).opens;
-  assert.deepEqual(reached(false), [...needed].sort());
-  assert.deepEqual(reached(true), sectors.map(({ id }) => id).sort());
-});
-
-test('cables over the sea are found out about once all that can be got to by land is had, and only then bring what lies beyond within reach', () => {
-  const state = wholeFirst();
-  state.madeAt.electronics = 0;
-  const isOffered = () => openImprovements(state).some(({ id }) => id === SEA_CABLE);
-  const { sectors: needed } = improvementById(SEA_CABLE).opens;
-  state.fieldsTaken = needed.flatMap(id => fieldsOf.get(id)).filter(id => id !== HOME);
-  const last = state.fieldsTaken.pop();
-  assert.ok(!isOffered() && !buyImprovement(state, SEA_CABLE));
-  taken(state, [last]);
-  const beyond = sectors.filter(({ id }) => needed.some(from => sectors.find(one => one.id === from).overseas?.includes(id))).map(({ id }) => id);
-  assert.ok(isOffered() && beyond.length > 0 && !beyond.some(id => isInReach(state, id)));
-  assert.ok(buyImprovement(state, SEA_CABLE));
-  assert.ok(!isOffered() && beyond.every(id => isInReach(state, id)));
+test('the way in costs the same whichever sector it is, more than any field before or behind it, and many times more with every sector begun', () => {
+  const state = wholeFirst(), steel = id => fieldCost(state, id)[STEEL];
+  const dearest = Math.max(...fieldsOf.get(FIRST).filter(id => id !== HOME).map(steel));
+  const order = [...farther].reverse();
+  let last = 0;
+  order.forEach(({ id: sector, land }, i) => {
+    const left = order.slice(i).map(other => fieldCost(state, other.land.home));
+    for (const cost of left) assert.deepEqual(cost, left[0]);
+    assert.deepEqual(left[0], entryCost(state));
+    assert.ok(steel(land.home) > dearest && steel(land.home) >= last * beyond.growth && left[0][ELECTRONICS] > 0);
+    last = steel(land.home);
+    const inside = fieldsOf.get(sector).filter(id => id !== land.home);
+    assert.ok(inside.every(id => steel(id) > 0 && steel(id) < last), `${sector} has a field dearer than the way in`);
+    const before = inside.map(steel), had = onHand(state, materialById(ELECTRONICS));
+    taken(state, [land.home]);
+    assert.equal(had - onHand(state, materialById(ELECTRONICS)), left[0][ELECTRONICS]);
+    assert.deepEqual(inside.map(steel), before, 'begun with, its fields cost something else than they were said to');
+    if (i > 0) assert.ok(fieldCost(state, order[0].land.home)[STEEL] < last, 'the first begun has become dearer');
+  });
 });
 
 test('what fusion burns lies in one sector only, and fusion is found out about once the AI has a field with it', () => {
@@ -116,9 +102,7 @@ test('what drill heads are set with lies in one sector only, pays for them from 
   const state = wholeFirst(), lists = () => suppliesInUse(state).some(({ id }) => id === paidIn);
   state.madeAt.electronics = 0;
   state.materials.electronics = 1e9;
-  const { sectors: needed } = improvementById(SEA_CABLE).opens, ids = fieldsWith.map(({ id }) => id);
-  state.fieldsTaken = needed.flatMap(id => fieldsOf.get(id)).filter(id => id !== HOME);
-  state.improved[SEA_CABLE] = 1;
+  const ids = fieldsWith.map(({ id }) => id);
   while (!fieldsInReach(state).some(id => ids.includes(id))) taken(state, [fieldsInReach(state).find(id => fieldById(id).sector === 'russia')]);
   assert.ok(!openImprovements(state).includes(drill) && !lists());
   const field = fieldsInReach(state).find(id => ids.includes(id));
@@ -164,14 +148,36 @@ test('what magnets are made of lies in one sector only, and with them everything
   }
 });
 
+test('the special machines stand in one sector only, and with them the same supplies make many times as much electronics', () => {
+  const finer = improvementById('finer-circuits');
+  const fieldsWith = [...fields.values()].filter(({ yields }) => yields.includes(finer.yields));
+  assert.deepEqual([...new Set(fieldsWith.map(({ sector }) => sector))], ['europe']);
+  assert.ok(fieldsWith.every(({ id }) => id !== landOf('europe').home), 'they are to be had with the way in already');
+  const state = wholeFirst();
+  state.madeAt.electronics = 0;
+  const made = () => {
+    const tried = structuredClone(state);
+    assert.ok(buildWork(tried, HOME, PLANT, true) && ['steelworks', 'concrete-works', 'electronics-factory'].every(id => buildMachine(tried, id, true)));
+    Object.assign(tried.materials, { silicon: 1e6, 'gold-leaf': 1e6, [ELECTRONICS]: 0 });
+    tried.supplies.copper = 1e6;
+    advance(tried, 60);
+    return onHand(tried, materialById(ELECTRONICS)) / (1e6 - onHand(tried, materialById('silicon')));
+  };
+  const before = made();
+  while (!openImprovements(state).includes(finer)) {
+    const next = fieldsInReach(state).filter(id => fieldById(id).sector === 'europe');
+    assert.ok(next.length > 0 && !ownIn(state, 'europe').some(id => fieldById(id).yields.includes(finer.yields)));
+    taken(state, [next[0]]);
+  }
+  assert.ok(before > 0 && buyImprovement(state, finer.id));
+  near(made(), before * finer.stages[0].mul, 'electronics of the same silicon');
+});
+
 test('beyond the first sector all is larger: what it costs, digs, takes, gives, wakes and needs', () => {
   const { size } = abroad.land;
   assert.ok(size > 1);
   const state = wholeFirst();
   taken(state, [gate]);
-  const cheapest = Math.min(...fieldsOf.get(abroad.id).map(id => fieldCost(id)[STEEL]));
-  assert.ok(cheapest >= Math.max(...fieldsOf.get(FIRST).filter(id => id !== HOME).map(id => fieldCost(id)[STEEL])), 'its fields cost less than those before');
-
   const { cost, gives, stirs } = workById(PLANT);
   const steel = onHand(state, materialById(STEEL)), wakes = addedByBuilding(state, gate, PLANT);
   assert.ok(worksFor(state, gate).includes(workOn(gate, PLANT)) && buildWork(state, gate, PLANT));
@@ -184,11 +190,11 @@ test('beyond the first sector all is larger: what it costs, digs, takes, gives, 
 
   taken(state, [beside]);
   assert.ok(layCable(state, gate, beside));
-  assert.equal(steel - onHand(state, materialById(STEEL)), fieldCost(beside)[STEEL] + cable.cost[STEEL] * size);
+  assert.equal(steel - onHand(state, materialById(STEEL)), fieldCost(state, beside)[STEEL] + cable.cost[STEEL] * size);
   assert.deepEqual(cableCost(HOME), cable.cost);
   assert.equal(circuit(state).lines[0].carries, tuning.stats.cableCarries.base * size);
   assert.ok(takeCable(state, lineId(gate, beside)));
-  assert.equal(steel - onHand(state, materialById(STEEL)), fieldCost(beside)[STEEL]);
+  assert.equal(steel - onHand(state, materialById(STEEL)), fieldCost(state, beside)[STEEL]);
   assert.equal(townPower(gate), townNeeds[fieldById(gate).people] * size);
 });
 
@@ -205,27 +211,34 @@ test('a town of another sector has its power from there, and stops resisting for
   near(circuit(state).towns.size, 1, 'towns');
 });
 
-test('the plan leads through every sector there is land in, by land and over the sea, and with the last of them this version ends', () => {
-  const state = wholeFirst();
-  state.explainedAt = state.madeAt.electronics = 0;
-  for (const what of ['fusion', 'oil-power']) state.improved[what] = 1;
-  state.firedMessages = messages.filter(({ endsForNow, id }) => !endsForNow && !['whole-usa', 'first-border'].includes(id)).map(({ id }) => id);
-  const steps = [], logged = [];
-  const takeAll = () => {
+test('whichever way the player goes, the log tells of every sector as it is had, and of the first two ways over the sea one after the other', () => {
+  for (const pickOne of [ids => ids[0], ids => ids[ids.length - 1]]) {
+    const state = wholeFirst();
+    state.materials = Object.fromEntries(Object.keys(state.materials).map(id => [id, 1e15]));
+    state.explainedAt = state.madeAt.electronics = 0;
+    for (const what of ['fusion', 'oil-power']) state.improved[what] = 1;
+    const wholes = [FIRST, ...farther.map(({ id }) => id)].map(id => `whole-${id}`), told = [...wholes, 'first-border', 'first-over-sea', 'over-the-sea'];
+    state.firedMessages = messages.filter(({ id }) => !told.includes(id)).map(({ id }) => id);
+    const logged = [];
     for (let next = fieldsInReach(state); ; next = fieldsInReach(state)) {
       logged.push(...advance(state, .5).logged);
-      steps.push(nextStep(state)?.id);
       if (next.length === 0) break;
-      taken(state, [next[0]]);
+      taken(state, [pickOne(next)]);
     }
-  };
-  takeAll();
-  assert.ok(buyImprovement(state, SEA_CABLE), 'after the last field there is no cable to lay');
-  takeAll();
-  const ends = messages.filter(({ endsForNow }) => endsForNow).map(({ id }) => id);
-  assert.equal(ends.length, 1);
-  assert.deepEqual(['whole-usa', 'first-border', ...ends].map(id => logged.indexOf(id)).every((at, i, all) => at >= 0 && (i === 0 || at > all[i - 1])), true, logged.join());
-  assert.equal(logged.at(-1), ends[0], 'it ended before the last field');
+    assert.deepEqual([...logged].sort(), [...told].sort());
+    assert.ok(logged.indexOf('first-over-sea') < logged.indexOf('over-the-sea'), logged.join());
+    assert.ok(isAllTaken(state) && wholes.includes(logged.at(-1)));
+  }
+});
+
+test('a game saved when there were cables over the sea to find out about loads without them, and keeps the rest', () => {
+  const state = wholeFirst();
+  taken(state, [gate]);
+  Object.assign(state.improved, { 'sea-cable': 1, 'deeper-mines': 2 });
+  state.log = ['sea-cable', 'deeper-mines'].map(improvement => ({ id: 'improved', at: 0, params: { improvement, times: 1 } }));
+  const { state: loaded, problem } = loadGame({ getItem: () => saveText(state, 0), setItem() {}, removeItem() {} });
+  assert.equal(problem, null);
+  assert.deepEqual([loaded.improved, loaded.log.map(({ params }) => params.improvement), loaded.fieldsTaken], [{ 'deeper-mines': 2 }, ['deeper-mines'], state.fieldsTaken]);
 });
 
 test('a game with land in another sector is saved and loaded with all of it', () => {

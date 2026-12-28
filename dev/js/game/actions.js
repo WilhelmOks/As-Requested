@@ -317,7 +317,7 @@ export function mineByHand(state, fieldId) {
  * @param {GameState} state @param {string} fieldId @param {boolean} [free]  use no materials
  */
 export function takeField(state, fieldId, free = false) {
-  if (!fieldsInReach(state).includes(fieldId) || !use(state.materials, fieldCost(fieldId), free)) return false;
+  if (!fieldsInReach(state).includes(fieldId) || !use(state.materials, fieldCost(state, fieldId), free)) return false;
   state.fieldsTaken.push(fieldId);
   logOnce(state, 'first-field', { field: fieldId });
   return true;

@@ -43,20 +43,20 @@ test('every field yields what is known, touches those that touch it, and can be 
     for (const name of yields) yieldById(name);
     assert.ok(neighbours.length > 0 && !neighbours.includes(id), id);
     for (const other of neighbours) assert.ok(fields.get(other).neighbours.includes(id), `${other} does not touch ${id} back`);
-    if (id !== HOME) assert.ok(fieldCost(id)[STEEL] > 0, id);
+    if (id !== HOME) assert.ok(fieldCost(createState(), id)[STEEL] > 0, id);
   }
   for (const line of lineIds) assert.equal(lineId(...lineEnds(line)), line);
   assert.throws(() => lineId(HOME, 'maine'));
 });
 
 test('the farther a field, the more it costs, and the more people live there too; nothing changes that', () => {
-  const state = landed();
-  const before = [...fields.keys()].filter(id => id !== HOME).map(fieldCost);
-  const near = fields.get(HOME).neighbours.map(id => fieldCost(id)[STEEL]);
+  const state = landed(), costs = () => [...fields.keys()].filter(id => id !== HOME).map(id => fieldCost(state, id));
+  const before = costs();
+  const near = fields.get(HOME).neighbours.map(id => fieldCost(state, id)[STEEL]);
   for (const id of fields.get(HOME).neighbours) assert.ok(takeField(state, id));
-  const next = fieldsInReach(state).map(id => fieldCost(id)[STEEL]);
+  const next = fieldsInReach(state).map(id => fieldCost(state, id)[STEEL]);
   assert.ok(Math.min(...next) > Math.min(...near) && Math.max(...next) > Math.max(...near));
-  assert.deepEqual([...fields.keys()].filter(id => id !== HOME).map(fieldCost), before);
+  assert.deepEqual(costs(), before);
 });
 
 test('a field is taken over only from beside it, for its price, and once', () => {
@@ -64,7 +64,7 @@ test('a field is taken over only from beside it, for its price, and once', () =>
   assert.equal(takeField(state, 'maine'), false);
   const steel = have(state, STEEL);
   assert.ok(takeField(state, beside));
-  assert.equal(have(state, STEEL), steel - fieldCost(beside)[STEEL]);
+  assert.equal(have(state, STEEL), steel - fieldCost(state, beside)[STEEL]);
   assert.equal(takeField(state, beside), false);
   state.materials = {};
   assert.equal(takeField(state, fieldsInReach(state)[0]), false, 'without the materials');

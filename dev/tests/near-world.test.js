@@ -9,7 +9,6 @@ import { fieldsInReach, isInReach } from '../js/game/reach.js';
 import { loadGame, SAVE_KEY, saveText } from '../js/game/save.js';
 import { advance } from '../js/game/sim.js';
 import { HOME } from '../js/data/fields.js';
-import { SEA_CABLE } from '../js/data/improvements.js';
 import { FIRST, sectors } from '../js/data/sectors.js';
 
 /** The game as the page has it once it was put in place of another. */
@@ -20,8 +19,8 @@ function loadedNearWorld() {
   return state;
 }
 
-test('the game before the world has one field left to take in the first sector, and with it the way to the next is open', () => {
-  const state = loadedNearWorld(), nexts = sectors.filter(({ borders, land }) => land && borders.includes(FIRST));
+test('the game before the world has one field left to take in the first sector, and with it the way to all the others is open', () => {
+  const state = loadedNearWorld(), nexts = sectors.filter(({ id, land }) => land && id !== FIRST);
   assert.deepEqual([isWhole(state, FIRST), nexts.some(({ id }) => isInReach(state, id)), fieldsInReach(state).length], [false, false, 1]);
   assert.ok(takeField(state, fieldsInReach(state)[0]), 'there is not enough for the last field');
   assert.deepEqual([isWhole(state, FIRST), fieldsInReach(state)], [true, nexts.map(({ land }) => land.home)]);
@@ -37,7 +36,7 @@ test('everything is under way in it: no field is cut off, the factory makes what
 
 test('nothing is known or in stock in it that only another sector has', () => {
   const state = loadedNearWorld();
-  assert.deepEqual([state.improved.fusion, state.improved[SEA_CABLE], state.improved['drill-heads'], state.improved.magnets, state.supplies.lithium, state.supplies.diamonds, state.supplies['rare-earths']], [undefined, undefined, undefined, undefined, 0, 0, 0]);
+  assert.deepEqual([state.improved.fusion, state.improved['finer-circuits'], state.improved['drill-heads'], state.improved.magnets, state.supplies.lithium, state.supplies.diamonds, state.supplies['rare-earths']], [undefined, undefined, undefined, undefined, 0, 0, 0]);
   assert.ok(state.improved.fission > 0 && state.supplies.uranium > 0);
 });
 

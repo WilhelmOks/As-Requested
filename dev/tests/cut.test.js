@@ -9,7 +9,7 @@ import { improvementCost } from '../js/game/improvements.js';
 import { cableCost, fieldCost, fieldsApart, ownFields, townsToJoin, workOn } from '../js/game/land.js';
 import { nextLocks } from '../js/game/locks.js';
 import { nextStep } from '../js/game/plan.js';
-import { fieldsInReach } from '../js/game/reach.js';
+import { fieldsInReach, isAllTaken } from '../js/game/reach.js';
 import { bringBackBeforeLand, clearSave, hasBeforeLand, keepBeforeLand, loadGame, saveGame } from '../js/game/save.js';
 import { advance } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
@@ -230,7 +230,7 @@ test('a player who only does what the plan says comes from the offer of the land
       }
       throw new Error('There is no way there.');
     };
-    const take = id => takeField(state, id) || gather(fieldCost(id));
+    const take = id => takeField(state, id) || gather(fieldCost(state, id));
     // Builds where a field yields what that needs, and first takes the fields on the way to the nearest such.
     const settle = (work, needed) => {
       const fits = id => fieldById(id).yields.includes(needed);
@@ -252,13 +252,13 @@ test('a player who only does what the plan says comes from the offer of the land
       concrete: () => gather({ [CONCRETE]: 1 }),
       mine: () => buildAt(HOME, 'mine-iron-ore'),
       plant: () => {
-        if (!state.fieldsTaken.includes(beside)) takeField(state, beside) || gather(fieldCost(beside));
+        if (!state.fieldsTaken.includes(beside)) takeField(state, beside) || gather(fieldCost(state, beside));
         else buildAt(beside, 'coal-plant');
       },
       // Copper lies on a field farther off; whoever has no wire left digs it up there.
       connect: () => {
         const copper = [...fields.values()].find(({ id, yields, neighbours }) => yields.includes('copper') && neighbours.includes(HOME)).id;
-        if (!state.fieldsTaken.includes(copper)) takeField(state, copper) || gather(fieldCost(copper));
+        if (!state.fieldsTaken.includes(copper)) takeField(state, copper) || gather(fieldCost(state, copper));
         else {
           const [apart] = fieldsApart(state), { home } = landOf(fieldById(apart).sector);
           const way = wayTo([home], id => id === apart, id => ownFields(state).includes(id));
@@ -270,7 +270,7 @@ test('a player who only does what the plan says comes from the offer of the land
         if (!state.works[HOME].includes('mine-coal')) buildAt(HOME, 'mine-coal');
         else ['steelworks', 'concrete-works'].filter(id => level(state, id) === 0).forEach(build);
       },
-      expand: () => take(fieldsInReach(state).sort((a, b) => fieldCost(a)[STEEL] - fieldCost(b)[STEEL])[0]),
+      expand: () => take(fieldsInReach(state).sort((a, b) => fieldCost(state, a)[STEEL] - fieldCost(state, b)[STEEL])[0]),
       oil: () => settle(pump, OIL),
       electronics: () => {
         const missing = ['silicon-works', 'metalworks', 'electronics-factory'].find(id => level(state, id) === 0);
@@ -298,9 +298,9 @@ test('a player who only does what the plan says comes from the offer of the land
         wait(workOn(field, work).cost);
         assert.ok(buildWork(state, field, work));
       },
-      'sea-cable': () => {
-        wait({ [ELECTRONICS]: improvementCost(state, improvementById('sea-cable')) });
-        assert.ok(buyImprovement(state, 'sea-cable'));
+      'finer-circuits': () => {
+        wait({ [ELECTRONICS]: improvementCost(state, improvementById('finer-circuits')) });
+        assert.ok(buyImprovement(state, 'finer-circuits'));
       },
     };
     for (const { id, paidIn } of improvements.filter(improvement => improvement.paidIn)) follow[id] = () => {
@@ -317,7 +317,7 @@ test('a player who only does what the plan says comes from the offer of the land
     };
     follow['whole-usa'] = () => {
       const [next] = fieldsInReach(state);
-      wait(fieldCost(next));
+      wait(fieldCost(state, next));
       assert.ok(takeField(state, next));
     };
     follow['next-sector'] = follow['whole-sector'] = follow['whole-usa'];
@@ -333,13 +333,16 @@ test('a player who only does what the plan says comes from the offer of the land
       assert.ok(step && follow[step.id], `nobody could follow "${step?.id}"`);
       if (steps.at(-1) !== step.id) steps.push(step.id);
       follow[step.id]();
-      ends = advance(state, 0.5).logged.some(id => messages.find(message => message.id === id)?.endsForNow);
+      advance(state, 0.5);
+      ends = isAllTaken(state);
     }
     assert.ok(ends, `stuck at "${steps.at(-1)}"`);
+    assert.ok(!nextStep(state), 'there is something left to plan with everything done');
     assert.deepEqual(steps, [
       'land', ...(leaves ? ['dismantle'] : []), 'concrete', 'mine', 'plant', 'connect', 'cycle', 'electronics', 'energy', 'expand', 'town', 'expand', 'data-centre', 'expand',
       'oil', 'connect', 'refinery', ...(leaves ? [] : ['presses']), 'whole-usa', 'next-sector', 'whole-sector',
-      'cold', 'connect', 'whole-sector', 'next-sector', 'whole-sector', 'fusion', 'fusion-plant', 'connect', 'fusion-plant', 'connect', 'whole-sector', 'sea-cable',
+      'cold', 'connect', 'whole-sector', 'next-sector', 'whole-sector', 'fusion', 'fusion-plant', 'connect', 'fusion-plant', 'connect', 'whole-sector',
+      'next-sector', 'whole-sector', 'finer-circuits', 'whole-sector',
       'next-sector', 'whole-sector', 'drill-heads', 'connect', 'drill-heads', 'whole-sector',
       'next-sector', 'whole-sector', 'magnets', 'connect', 'magnets', 'whole-sector',
     ]);

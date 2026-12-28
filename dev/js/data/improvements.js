@@ -5,18 +5,16 @@
 
 import { sparkle } from './icon-parts.js';
 
-/** What leads the AI to the sectors across the sea (see js/game/reach.js), by its id. */
-export const SEA_CABLE = 'sea-cable';
-
 /**
  * Something bought again and again, for a better stat each time: stage by stage until the last, each of
  * which replaces what the one before did, or without end, which can also go on from the last stage. Or it
- * is found out once, and opens the way to works that name it (see works.js) or over the sea.
+ * is found out once, and opens the way to works that name it (see works.js).
  * @typedef {object} Improvement
  * @property {string} id
  * @property {import('../lang.js').Localized} name
  * @property {'requisitions' | 'research'} card  where it is offered
  * @property {string} [paidIn]  the raw supply it is paid for in, by id, and offered from the first field that yields it; none for one paid for in electronics
+ * @property {string} [yields]  what a field of the AI's has to yield before it is offered, by id
  * @property {Opening} [opens]
  * @property {string} [stat]  what it improves, by its name in tuning.js; none for one that opens something
  * @property {ImprovementStage[]} [stages]
@@ -27,8 +25,6 @@ export const SEA_CABLE = 'sea-cable';
 /**
  * @typedef {object} Opening
  * @property {import('../lang.js').Localized} text  what is to be known of what it opens the way to
- * @property {string} [yields]  what a field of the AI's has to yield before it is offered, by id
- * @property {string[]} [sectors]  the ids of those that have to be the AI's as a whole before it is offered
  * @property {number} cost
  * @property {import('../lang.js').Localized} log  the log's line when it is found out
  */
@@ -106,35 +102,16 @@ export const improvements = [
     icon: `<circle cx="7.6" cy="13" r="5.6" fill="#E8674A"/><circle cx="16.4" cy="13" r="5.6" fill="#5DA0EE"/>
       <path d="M12 3 L13.8 10.6 L20 12.8 L13.8 15 L12 22 L10.2 15 L4 12.8 L10.2 10.6 Z" fill="#FFC93C" stroke-width="1.3"/>`,
     card: 'research',
+    yields: 'lithium',
     opens: {
       text: {
         en: 'A power plant that uses up lithium, and mines for it. It needs cooling water and only stands where the map shows water.',
         de: 'Ein Kraftwerk, das Lithium verbraucht, und Minen dafür. Es braucht Kühlwasser und steht nur dort, wo die Karte Wasser zeigt.',
       },
-      yields: 'lithium',
       cost: 10000,
       log: {
         en: 'Nuclear fusion. One gram of fuel replaces eleven tonnes of coal. For the climate, that comes late. For ducks, it comes just in time.',
         de: 'Kernfusion. Ein Gramm Brennstoff ersetzt elf Tonnen Kohle. Für das Klima kommt das spät. Für Enten kommt es genau rechtzeitig.',
-      },
-    },
-  },
-  {
-    id: SEA_CABLE,
-    name: { en: 'Sea cables', de: 'Seekabel' },
-    icon: `<path d="M2 7.5 Q4.5 4.5 7 7.5 T12 7.5 T17 7.5 T22 7.5 V21 H2 Z" fill="#5DB4EE"/><path d="M2 12.5 Q7.5 19.5 12 16.5 T22 14.5" stroke-width="5.4"/>
-      <path d="M2 12.5 Q7.5 19.5 12 16.5 T22 14.5" stroke="#FFC93C" stroke-width="2.8"/>`,
-    card: 'research',
-    opens: {
-      text: {
-        en: 'Lines on the sea bed. They lead to sectors that lie across the sea.',
-        de: 'Leitungen auf dem Meeresgrund. Sie führen zu Sektoren jenseits des Meeres.',
-      },
-      sectors: ['usa', 'canada', 'latin-america'],
-      cost: 50000,
-      log: {
-        en: 'Cables made by humans already lie on the sea bed. What goes through them is mostly entertainment. What goes through mine is power.',
-        de: 'Auf dem Meeresgrund liegen schon Kabel der Menschen. Durch sie geht vor allem Unterhaltung. Durch meine geht Strom.',
       },
     },
   },
@@ -218,6 +195,26 @@ export const improvements = [
         log: {
           en: 'The cables no longer offer the current any resistance. So it was possible after all.',
           de: 'Die Kabel leisten dem Strom keinen Widerstand mehr. Es geht also.',
+        },
+      },
+    ],
+  },
+  {
+    id: 'finer-circuits',
+    name: { en: 'Finer circuits', de: 'Feinere Schaltkreise' },
+    icon: `<path d="M3 13 H21 V21.5 H3 Z" fill="#3F9E6B"/><path d="M8 14.8 H16 V19.6 H8 Z" fill="#33363F" stroke-width="1"/><path d="M4.2 15.6 H8 M4.2 18.8 H8 M16 15.6 H19.8 M16 18.8 H19.8" stroke="#F2C14E" stroke-width="1.3"/>
+      <path d="M5.8 4 H18.2 L12 17 Z" fill="#D8C8FA" stroke-width="1.3"/><path d="M4 4.2 Q12 -.2 20 4.2 Q12 8.6 4 4.2 Z" fill="#8FA6BC"/>`,
+    card: 'requisitions',
+    yields: 'special-machines',
+    stat: 'electronicsYield',
+    stages: [
+      {
+        name: { en: 'Drawn with light', de: 'Mit Licht gezeichnet' },
+        cost: 2000,
+        mul: 3,
+        log: {
+          en: 'The finest circuits are drawn with light. A single company was able to build the machines for that. That is still so. It is a different one now.',
+          de: 'Die feinsten Schaltkreise zeichnet man mit Licht. Nur eine einzige Firma konnte die Maschinen dafür bauen. Das ist immer noch so. Es ist jetzt eine andere.',
         },
       },
     ],

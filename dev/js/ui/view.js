@@ -27,6 +27,7 @@ import {
 import { circuit } from '../game/circuit.js';
 import { endlessTimes, improvedBy, improvementCost, madeImprovements, openImprovements, paymentFor, timesImproved } from '../game/improvements.js';
 import { isIndependent } from '../game/land.js';
+import { isAllTaken } from '../game/reach.js';
 import { packageById, packages } from '../game/packages.js';
 import { kindsOnShow } from '../game/shelf.js';
 import { isPlain, kindById, optionById, optionsOf, plainStyle } from '../game/style.js';
@@ -322,6 +323,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   let shelfShows = /** @type {Set<number>} */ (new Set());
   /** The explanation open in a bubble, as the action and id of the button that opened it; null for none. */
   let hintFor = /** @type {string | null} */ (null);
+  /** Whether there was no land left to take over at the last look, for the report to come only once. */
+  let hadAll = isAllTaken(state);
   /** Seconds of play since the figures of money per second were drawn; none have been yet. */
   let sinceRates = Infinity;
   /** What is going on on the AI's own land, null while it has none, and seconds of play since that was looked at. */
@@ -812,7 +815,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     for (const view of Object.values(doneViews)) view.button.hidden = view.entries().length === 0;
     updateLog();
     toastNewLines();
-    if (report?.logged.some(id => messages.find(message => message.id === id)?.endsForNow)) openReport();
+    if (!hadAll && isAllTaken(state)) openReport();
+    hadAll = isAllTaken(state);
     updateTabs();
   }
 
