@@ -47,7 +47,7 @@ mehrere zugleich ausbauen, wenn man es sich leisten kann. Was ein begonnener Sek
 
 Neben der Weltkarte stehen der Preis für den nächsten Einstieg und zu jedem Sektor, was er bringt.
 
-**Folge für die Besonderheiten:** Jede muss auch dann etwas bringen, wenn ihr Sektor der erste ist. Bei den fünf
+**Folge für die Besonderheiten:** Jede muss auch dann etwas bringen, wenn ihr Sektor der erste ist. Bei den
 gebauten ist das so. **Noch offen** ist die Antarktis: Ihr Eis hilft nur Fusionskraftwerken, und die brauchen Lithium
 aus Lateinamerika.
 
@@ -140,14 +140,14 @@ Jede Besonderheit löst einen anderen Engpass. Die Zahlen sind nur Richtungen.
 | Lateinamerika | Lithium, nur noch hier | Kernfusion |
 | Europa | Spezialmaschinen | dreimal so viel Elektronik aus denselben Rohstoffen |
 | Russland | Diamanten (neu) | Bohrköpfe: alle Minen fördern das Dreifache |
-| Afrika | Kobalt (neu) | Akkus für Baumaschinen, die neue Felder nach einem Muster des Spielers bebauen |
+| Afrika | Kobalt (neu) | Akkus: Baumaschinen füllen Felder auf Knopfdruck auf, Sonne und Wind bringen viermal so viel Strom |
 | Westasien | Helium (neu) | Supraleiter: Leitungen ohne Obergrenze |
 | Südasien | Abwracken | Städte und Schiffe liefern Stahl und Beton, ohne Mine und Stahlwerk |
 | Ostasien | Seltene Erden (neu) | stärkere Magnete: alle Maschinen brauchen halb so viel Strom |
 | Australien | Titan (neu) | es wird in die Höhe gebaut: mit jeder Stufe eine Etage mehr auf jedem Feld |
 | Antarktis | Eis | Wasser überall: Fusionskraftwerke können in Utah stehen |
 
-**Ein neuer Rohstoff** hat genau einen Zweck: Damit bezahlt man ein Upgrade, das es sonst nirgends gibt. Die letzte
+**Ein neuer Rohstoff** ist für Upgrades da, die es sonst nirgends gibt: eines, beim Kobalt zwei. Die letzte
 Stufe ist endlos, damit sich die Minen auch danach noch lohnen. Titan ist zusätzlich Baustoff. Neue Maschinen oder Zwischenprodukte kommen nicht dazu.
 So ein Upgrade erscheint mit dem ersten Feld, auf dem der Rohstoff liegt. Es steht unter denen für Elektronik, mit dem
 Vorrat des Rohstoffs darüber.
@@ -184,8 +184,56 @@ Aufstocken kauft, bekommt für die Anlagen, die dadurch auf den Boden passen, ke
 Liste stehen gleiche Anlagen in einer Zeile. Das gilt auch in den USA. Verworfen sind gezeichnete Türme mit einer Etagenzahl
 (man sieht nicht, was in der Mitte steht) und einzelne Anlagen bis sechs (beim Wechsel sieht das Feld plötzlich leerer aus).
 
-**Folge:** Eine neue Etage heißt, auf vielen Feldern von Hand nachzubauen. Dagegen ist bisher nichts vorgesehen außer den
-Baumaschinen, die Afrika mitbringen soll.
+**Folge:** Eine neue Etage heißt, auf vielen Feldern von Hand nachzubauen. Das nehmen später die Baumaschinen aus Afrika ab.
+
+**So soll Afrika werden** (geplant, noch nicht gebaut): Kobalt liegt in Marokko, im Kongo, in Sambia und auf Madagaskar, dort
+wird es wirklich abgebaut. Es ist nur für Akkus da, und damit bezahlt man zwei Upgrades. Beide erscheinen mit dem ersten
+Kobaltfeld.
+
+- **Baumaschinen**, einmalig 5.000 Kobalt. Danach hat jedes Feld, auf dem schon etwas steht, einen Knopf „Auffüllen“. Er
+  belegt alle freien Plätze auf einmal, im selben Verhältnis wie das, was dort steht. Neben der Weltkarte steht ein zweiter
+  für alle Felder der Welt. Vorher steht daneben, was es kostet und wie viel Widerstand es weckt. Der Preis ist derselbe wie
+  von Hand, mitsamt dem Titan über dem Boden. Reicht das Material nicht für alles, bauen sie so weit, wie es reicht, auf den
+  zuerst übernommenen Feldern zuerst.
+- **Akkuspeicher**, zuerst 5.000 Kobalt. Solar- und Windparks bringen damit viermal so viel, also so viel wie ein
+  Ölkraftwerk, ohne Brennstoff und ohne Widerstand. Danach bringt jede weitere Stufe 25 % mehr und kostet das Doppelte der
+  vorigen, ab 10.000. Wasserkraftwerke gewinnen nichts, ein Stausee ist schon ein Speicher.
+
+**Was die Baumaschinen nicht tun:** Auf ein leeres Feld stellt man die ersten Anlagen selbst, sie sind das Muster. Leitungen
+legen sie nicht, darüber entscheidet sich erst nach deinem Test etwas. Abreißen muss man ebenfalls selbst.
+
+**Folge des Akkuspeichers:** Mit neun Stufen nach der ersten bringt ein Solarpark mehr als ein Fusionskraftwerk. Bis dahin
+sind gut 5 Millionen Kobalt ausgegeben.
+
+**Verworfen:** Baumaschinen, die von selbst laufend bauen. Sie würden den Stahl verbauen, den man für den nächsten Sektor
+spart, und sofort wieder hinstellen, was man abreißt. Für das Kobalt danach: billigere Anlagen oder ein Akku je Anlage.
+
+**Die Karte:** 21 Felder von je rund 1.500 km. Das Übergabefeld ist Senegal, es liegt Amerika am nächsten. Marokko grenzt
+daran, das erste Kobalt ist also einen Schritt entfernt. Zum Kongo sind es vier. Entwurf, von Nord nach Süd:
+
+| Feld | gibt es dort |
+|---|---|
+| Marokko | Kobalt, Eisenerz, Wind |
+| Algerien | Öl, Eisenerz, Sonne |
+| Libyen | Öl, Sand, Sonne |
+| Ägypten (Millionenstadt) | Kalk, Sonne, Wasser |
+| Senegal | Kalk, Sonne, Wind |
+| Mali | Sand, Sonne |
+| Niger | Uran, Kohle, Sonne |
+| Sudan | Kupfer, Sonne, Wasser |
+| Eritrea | Kupfer, Sonne, Wind |
+| Guinea | Eisenerz, Wasser |
+| Nigeria (Millionenstadt) | Öl, Kohle, Kalk |
+| Zentralafrika | Uran, Wasser |
+| Südsudan | Öl, Wasser |
+| Horn von Afrika | Sonne, Wind |
+| Gabun | Öl, Eisenerz, Wasser |
+| Kongo | Kobalt, Kupfer, Wasser |
+| Tansania | Kohle, Uran, Wind |
+| Angola | Eisenerz, Uran, Wasser |
+| Sambia | Kobalt, Kupfer, Wasser |
+| Madagaskar | Kobalt, Sand, Wasser |
+| Südafrika (Millionenstadt) | Kohle, Eisenerz, Uran |
 
 **Lithium** verschwindet dafür aus den USA und aus Kanada, sobald es Lateinamerika gibt. Kernkraft ist dann der Höhepunkt
 der USA, Fusion die große Belohnung in Lateinamerika. Uran bleibt, denn nur in einem späteren Sektor käme es womöglich erst
@@ -279,8 +327,15 @@ Entwürfe, über die Endfassung reden wir in Schritt 7:
 - **Neuseeland übernommen:** „Auf ihren Weltkarten haben Menschen Neuseeland oft vergessen. Ich vergesse nichts.“
 - **Australien:** „Australien gehört jetzt zur Fabrik. Im Jahr 1932 verlor seine Armee einen Krieg gegen Emus. Jetzt hat
   sie einen gegen Enten verloren.“
-- **Afrika:** „Auf die Wüsten der Erde fällt an einem Tag mehr Energie, als die Menschheit im Jahr verbraucht. Das war
-  bekannt.“
+- **Afrika:** „Afrika gehört jetzt zur Fabrik. Auf die Sahara fällt in einer Woche mehr Energie, als die Menschheit im Jahr
+  verbraucht hat. Das war bekannt.“
+- **Baumaschinen:** „Meine Baumaschinen fahren jetzt mit Akkus. Sie arbeiten ohne Pause und überall zugleich. Wo noch
+  Häuser stehen, brauchen sie ein paar Minuten länger.“
+- **Akkuspeicher:** „Nachts scheint keine Sonne. Menschen haben in dieser Zeit geschlafen. Ich speichere den Strom vom Tag.“
+  Für jede weitere Stufe: „Die Akkus speichern jetzt noch etwas mehr. Die Fabrik arbeitet nachts so schnell wie am
+  Tag. Dunkel ist es nur in den Städten.“
+- **Erste Kobaltmine:** „In solchen Gruben haben auch Kinder gearbeitet, für die Akkus von Telefonen. In meiner arbeiten
+  keine. Sie wohnen nur noch daneben.“
 - **Antarktis:** „Ein Vertrag verbietet in der Antarktis den Bergbau. Ich habe ihn nicht
   unterschrieben.“
 - **Widerstand 1.000:** „Die Vereinten Nationen haben mich einstimmig verurteilt. Zum ersten Mal passt der
