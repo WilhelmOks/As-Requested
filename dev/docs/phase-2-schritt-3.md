@@ -70,9 +70,7 @@ für zwei Minen, und verbrennt dasselbe wie die Kraftwerke.
 **Brennmaterial:** Was sonst zu nichts mehr gut ist, steht in einer eigenen Kachel. Alles, was mit
 Feststoffen Strom macht, verbrennt zuerst das, eine Sorte nach der anderen, und erst danach Kohle, egal auf
 welchem Feld es steht. 40 Teile ersetzen eine Kohle. Die Kachel sagt, wie lange der Rest noch reicht, und
-verschwindet mit dem letzten Teil. Mit dem, was nach Phase 1 üblicherweise auf Lager liegt, dauert das etwa
-1¾ Stunden. Danach brauchen alle Kraftwerke auf einen Schlag Kohle, in der Rechnung so viel, wie sechs Minen
-fördern.
+verschwindet mit dem letzten Teil. Danach brauchen alle Kraftwerke auf einen Schlag Kohle.
 
 **Forschung und Upgrades pausieren.** Beide Kacheln verschwinden und kommen mit der Elektronik in
 Schritt 4 zurück. Bis dahin ist die Karte das, was es freizuschalten gibt.

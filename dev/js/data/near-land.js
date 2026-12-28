@@ -22,9 +22,6 @@ export const nearLand = {
     curing: 8, 'moulding-methods': 8, 'faster-spinning': 10, 'spinning-methods': 11,
     'hotter-furnaces': 11, 'recycling-methods': 10, 'heavier-hammers': 8, metallurgy: 9,
   },
-  /** @type {Record<string, number>} */
-  materials: {
-    yarn: 160000, fabric: 200000, felt: 160000, ribbon: 180000,
-    glass: 430000, card: 120000, wire: 80000, 'gold-leaf': 53000,
-  },
+  /** How much is left of each material that is for sale, going by games really played to this point. */
+  ofEachMaterial: 50000,
 };
