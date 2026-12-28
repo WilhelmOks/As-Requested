@@ -265,6 +265,14 @@ export const independence = [
     },
   },
   {
+    id: 'breaking-yard',
+    when: s => ownFields(s).some(id => fieldById(id).yields.includes('ship-graveyard')) && !allWorks(s).some(work => work.breaksInto),
+    text: {
+      en: () => `build a breaking yard at a ship graveyard ${under(text.mapTitle)}. It gives steel and concrete without a mine or a machine.`,
+      de: () => `auf einem Schiffsfriedhof eine Abwrackwerft bauen ${under(text.mapTitle)}. Sie gibt Stahl und Beton, ohne Mine und ohne Maschine.`,
+    },
+  },
+  {
     id: 'fusion',
     when: s => isOffered(s, 'fusion'),
     text: {

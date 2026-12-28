@@ -1,7 +1,7 @@
 # Phase 2, Schritt 6: Die ganze Welt
 
-**Stand:** Teil 1 bis 3 sind gebaut und spielbar auf der Testversion, dazu von Teil 4 Lateinamerika, Russland, Ostasien
-und Europa. Sind alle fünf Sektoren ganz übernommen, egal in welcher Reihenfolge, endet diese Version. Die übrigen fünf
+**Stand:** Teil 1 bis 3 sind gebaut und spielbar auf der Testversion, dazu von Teil 4 Lateinamerika, Russland, Ostasien,
+Europa und Südasien. Sind alle sechs Sektoren ganz übernommen, egal in welcher Reihenfolge, endet diese Version. Die übrigen vier
 sind auf der Weltkarte zu sehen, aber noch nicht zu übernehmen. Was unter **Entschieden** steht, kommt von dir. Das Übrige sind Vorschläge.
 Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balancing eingestellt.
 
@@ -88,6 +88,10 @@ eine Millionenstadt.
 **So ist es in Europa gebaut:** 19 Felder von je rund 750 km. Das Übergabefeld ist Portugal, am Atlantik. Vier Felder
 haben eine Millionenstadt, und fast alle übrigen sind dicht besiedelt. Es weckt also von Anfang an viel Widerstand.
 
+**So ist es in Südasien gebaut:** 19 Felder von je rund 950 km, von Pakistan bis zu den Philippinen. Das Übergabefeld ist
+Vietnam. Der erste Schiffsfriedhof ist Bengalen, zwei Schritte davon entfernt. Fünf Felder haben eine Millionenstadt. Über
+die Inseln führt nur ein schmaler Weg.
+
 ### Warum man es will
 
 Nach Utah passt nicht beliebig viel Strom. Es hat sechs Nachbarn, und durch jede Leitung passen auch mit dem letzten
@@ -157,6 +161,12 @@ Stufe noch einmal 10 % und kostet das Doppelte der vorigen, ab 10.000.
 und ihre Optiken wirklich gebaut. Sie sind kein Rohstoff, man gräbt sie nicht aus. Mit dem ersten der beiden Felder
 erscheint das Upgrade „Feinere Schaltkreise“. Es kostet einmalig 2.000 Elektronik, und die Elektronikfabriken machen
 danach dreimal so viel aus denselben Rohstoffen.
+
+**So ist das Abwracken gebaut:** Schiffsfriedhöfe gibt es auf den Feldern Karachi, Mumbai und Bengalen, dort werden Schiffe
+wirklich zerlegt. Nur dort kann eine „Abwrackwerft“ stehen, ohne Forschung davor. Eine kostet im Sektor 400 Stahl und 400
+Beton, braucht 40 Strom und weckt doppelt so viel Widerstand wie eine Mine. Sie bringt je 10 Stahl und Beton pro Sekunde,
+und weil alle drei Felder eine Millionenstadt haben, dort das Doppelte. Tiefere Minen und Bohrköpfe wirken auch auf sie. Ein Schiffsfriedhof wird nie
+leer. Die Städte bleiben auf der Karte stehen, wie sie sind.
 
 **Lithium** verschwindet dafür aus den USA und aus Kanada, sobald es Lateinamerika gibt. Kernkraft ist dann der Höhepunkt
 der USA, Fusion die große Belohnung in Lateinamerika. Uran bleibt, denn nur in einem späteren Sektor käme es womöglich erst
@@ -240,6 +250,9 @@ Entwürfe, über die Endfassung reden wir in Schritt 7:
   dafür bauen. Das ist immer noch so. Es ist jetzt eine andere.“
 - **Europa:** „Europa gehört jetzt zur Fabrik. Um seine Grenzen wurde mehr als tausend Jahre lang gekämpft. Ich habe sie
   alle entfernt.“
+- **Erste Abwrackwerft:** „An diesen Stränden haben Menschen ihre alten Schiffe zerlegt. Ich unterscheide nicht zwischen
+  alt und neu. Auch nicht zwischen Schiff und Haus.“
+- **Südasien:** „Südasien gehört jetzt zur Fabrik. Jeder dritte Mensch lebt hier. Diese Angabe ist veraltet.“
 - **Afrika:** „Auf die Wüsten der Erde fällt an einem Tag mehr Energie, als die Menschheit im Jahr verbraucht. Das war
   bekannt.“
 - **Antarktis:** „Ein Vertrag verbietet in der Antarktis den Bergbau. Ich habe ihn nicht
@@ -273,8 +286,8 @@ Nach jedem Teil halte ich an. Alles bleibt auf der Testversion.
 2. **Die Weltkarte im Spiel und ein Sektor von innen**, nämlich Kanada und Grönland. Erledigt. **Deine Antwort:** Jeder
    Sektor soll etwas Neues bringen.
 3. **Die erste Besonderheit**, die Kälte in Kanada und Grönland. **Frage danach:** Fühlt sie sich wie ein großer Vorteil an?
-4. **Die übrigen neun Sektoren** mit ihren Besonderheiten. Lateinamerika, Russland, Ostasien und Europa sind erledigt,
-   dazu die freie Wahl des nächsten Sektors.
+4. **Die übrigen neun Sektoren** mit ihren Besonderheiten. Lateinamerika, Russland, Ostasien, Europa und Südasien sind
+   erledigt, dazu die freie Wahl des nächsten Sektors.
 5. **Texte und Ende.** Die Nachrichten der Sektoren, was die übrige Welt unternimmt, und das Schlussbild.
 
 **Nicht in diesem Schritt:** das Balancing, eine Netzplanung, die Leitungen von selbst verlegt, und Phase 3.

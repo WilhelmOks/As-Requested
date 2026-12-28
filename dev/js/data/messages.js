@@ -776,6 +776,15 @@ export const messages = [
     },
   },
   {
+    id: 'first-breaking-yard',
+    when: s => isAtWork(s, 'breaking-yard'),
+    answersPlayer: true,
+    text: {
+      en: 'On these beaches humans used to take their old ships apart. I do not distinguish between old and new. Nor between ship and house.',
+      de: 'An diesen Stränden haben Menschen ihre alten Schiffe zerlegt. Ich unterscheide nicht zwischen alt und neu. Auch nicht zwischen Schiff und Haus.',
+    },
+  },
+  {
     id: 'whole-canada',
     when: s => isWhole(s, 'canada'),
     answersPlayer: true,
@@ -819,6 +828,15 @@ export const messages = [
     text: {
       en: 'Europe is part of the factory now. Its borders were fought over for more than a thousand years. I have removed all of them.',
       de: 'Europa gehört jetzt zur Fabrik. Um seine Grenzen wurde mehr als tausend Jahre lang gekämpft. Ich habe sie alle entfernt.',
+    },
+  },
+  {
+    id: 'whole-southern-asia',
+    when: s => isWhole(s, 'southern-asia'),
+    answersPlayer: true,
+    text: {
+      en: 'Southern Asia is part of the factory now. One human in three lives here. That figure is out of date.',
+      de: 'Südasien gehört jetzt zur Fabrik. Jeder dritte Mensch lebt hier. Diese Angabe ist veraltet.',
     },
   },
   {

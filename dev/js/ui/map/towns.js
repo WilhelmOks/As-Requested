@@ -42,6 +42,8 @@ const beside = {
   moscow: [18, -17], 'northern-russia': [-28, -4], 'southern-russia': [26, -20], volga: [-26, -20], 'western-siberia': [28, -14], yakutia: [-14, -22],
   baikal: [-8, -40], amur: [2, -28], primorye: [-22, -12],
   dzungaria: [12, -14], manchuria: [12, -18], kashgar: [11, -40], korea: [32, 9], japan: [25, -2], sichuan: [-14, -2], shanghai: [2, -16], yunnan: [10, -30], guangdong: [12, -6],
+  'northern-pakistan': [-20, -14], 'northern-india': [-4, -10], nepal: [2, -18], assam: [2, -32], mumbai: [4, -6], bengal: [8, -16], thailand: [22, -14], vietnam: [16, -12],
+  philippines: [-27, -34], malaysia: [1, 7], 'northern-borneo': [-14, 2], sumatra: [-41, -14], sulawesi: [-7, 0], java: [24, -8],
   finland: [2, -14], britain: [14, 12], denmark: [10, -4], baltic: [16, -12], germany: [4, -24], portugal: [10, -8], 'southern-france': [-6, -12],
   'northern-italy': [0, -28], balkans: [-2, -20], romania: [-12, -22], 'southern-italy': [18, -34], greece: [-10, -18],
 };

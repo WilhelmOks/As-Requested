@@ -286,6 +286,14 @@ export const text = {
     en: (/** @type {{ n: number, power: number, inFactory: number }} */ { n, power, inFactory }) => `Adds ${decimal(n)} computing power, where one in the factory adds ${decimal(inFactory)}. The ${decimal(power)} power it takes comes from this sector.`,
     de: (/** @type {{ n: number, power: number, inFactory: number }} */ { n, power, inFactory }) => `Bringt ${decimal(n)} Rechenleistung, eines in der Fabrik nur ${decimal(inFactory)}. Die nötigen ${decimal(power)} Strom kommen aus diesem Sektor.`,
   },
+  breaksNow: {
+    en: (/** @type {{ n: number, names: string }} */ { n, names }) => `${signedDecimal(n)}/s each of ${names}`,
+    de: (/** @type {{ n: number, names: string }} */ { n, names }) => `je ${signedDecimal(n)}/s ${names}`,
+  },
+  breaksHow: {
+    en: (/** @type {{ n: number, names: string }} */ { n, names }) => `Takes ships and houses apart. That makes up to ${decimal(n)} each of ${names} per second, without a mine or a machine in the factory.`,
+    de: (/** @type {{ n: number, names: string }} */ { n, names }) => `Zerlegt Schiffe und Häuser. Das gibt je bis zu ${decimal(n)} ${names} pro Sekunde, ohne Mine und ohne Maschine in der Fabrik.`,
+  },
   fieldYields: { en: 'Found here:', de: 'Hier gibt es:' },
   fieldYieldsNothing: { en: 'Nothing of use here.', de: 'Hier gibt es nichts Brauchbares.' },
   fieldRich: {

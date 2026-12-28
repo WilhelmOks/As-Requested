@@ -374,6 +374,47 @@ function iceCentre(paints) {
   ];
 }
 
+/** A breaking yard: a ship drawn up on the beach and cut off amidships, the crane that takes it apart, and heaps of what comes of it. @param {Paints} paints @returns {Solid[]} */
+function breakingYard(paints) {
+  const { steam: white, steel, dark, concrete, hall, roof, window, mat } = paints, rust = mat('#A8553C'), plate = mat('#8FA6BC');
+  const [south, north, stern, cut, deck, line] = [-3, 9, -17, 3, 9.5, 4.6];
+  /** On the side of the ship that is seen. @param {number[][]} points  east and up @param {string | Material} paint @param {number} bias @returns {Solid} */
+  const onSide = (points, paint, bias) => ({
+    type: 'panel', normal: [0, -1, 0], bias, points: points.map(([x, z]) => [x, south, z]), ...(typeof paint === 'string' ? { colour: paint } : { mat: paint }),
+  });
+  /** Across the ship where it is cut off. @param {number[][]} points  north and up @param {string} colour @param {number} bias @returns {Solid} */
+  const onCut = (points, colour, bias) => ({ type: 'panel', normal: [1, 0, 0], colour, bias, points: points.map(([y, z]) => [cut, y, z]) });
+  const mast = /** @type {Vec3} */ ([9.5, 6, 0]), top = 25, tip = /** @type {Vec3} */ ([-2, -2, 22]);
+  return [
+    { ...block([stern + 2, south, 0], [cut, north, deck], rust), bias: 0 },
+    // The stern leans out over the ground.
+    onSide([[stern, deck], [stern + 2, deck], [stern + 2, 0], [stern + 1.4, 2]], rust, 2),
+    onSide([[stern, deck], [cut, deck], [cut, line], [stern + .9, line]], dark, 3),
+    { type: 'panel', normal: [0, 0, 1], colour: plate.base, bias: 3, points: [[stern, south, deck], [cut, south, deck], [cut, north, deck], [stern + 1, north, deck]] },
+    // What is inside shows where it is cut: the decks, and what is left of its sides.
+    onCut([[south + .8, 1], [north - .8, 1], [north - .8, deck - .9], [south + .8, deck - .9]], dark.dark, 4),
+    onCut([[south + .8, 4.7], [north - .8, 4.7], [north - .8, 5.5], [south + .8, 5.5]], rust.light, 5),
+    onCut([[2.6, 1], [3.4, 1], [3.4, deck - .9], [2.6, deck - .9]], rust.light, 5),
+    // Its bridge and funnel, still standing.
+    { ...block([-14.5, 0, deck], [-8, 7, deck + 7], white), bias: 6 },
+    ...[1.6, 4.4].map(up => /** @type {Solid} */ ({ type: 'panel', normal: [0, -1, 0], colour: window, bias: 12, points: [[-13.6, 0, deck + up], [-8.9, 0, deck + up], [-8.9, 0, deck + up + 1.3], [-13.6, 0, deck + up + 1.3]] })),
+    { type: 'cylinder', c: [-11.4, 4, deck + 7], axis: [0, 0, 5], r0: 1.9, r1: 1.7, mat: roof, bias: 8 },
+    { type: 'cylinder', c: [-11.4, 4, deck + 10.4], axis: [0, 0, 1.6], r: 1.85, mat: dark, sleeve: true, bias: 9 },
+    // The crane, with a piece of the side on its rope.
+    { ...block([mast[0] - 2.6, mast[1] - 2.6, 0], [mast[0] + 2.6, mast[1] + 2.6, 2.4], concrete), bias: 4 },
+    { ...bar(add(mast, [0, 0, 2.4]), add(mast, [0, 0, top]), 1, hall), bias: 6 },
+    { ...bar(add(mast, [0, 0, top - 4]), tip, .75, hall), bias: 14 },
+    { type: 'line', colour: dark.base, width: .45, bias: 15, points: [add(mast, [0, 0, top]), tip] },
+    { type: 'line', colour: dark.base, width: .45, bias: 15, points: [tip, [tip[0], tip[1], 16.4]] },
+    { ...block([tip[0] - 2.4, tip[1] - .4, 12], [tip[0] + 2.4, tip[1] + .4, 16.4], rust), bias: 16 },
+    // What it was made of, sorted: plates of steel, and broken concrete.
+    ...[0, 1, 2, 3].map(i => /** @type {Solid} */ ({ ...block([-13 + i * .5, -13.4 + i * .3, i * 1.3], [-3.4 - i * .4, -8 - i * .2, i * 1.3 + 1.1], plate), bias: 18 + i })),
+    { type: 'cylinder', c: [7.4, -9, 0], axis: [0, 0, 5], r0: 6.6, r1: 1.4, mat: concrete, bias: 18 },
+    ...[lump([7.4, -9, 5], 1.7, 20, concrete), lump([4.4, -11.8, 2.6], 1.7, 65, concrete), lump([10.2, -11.6, 2.4], 1.8, 40, concrete), lump([2.4, -13.6, 1], 1.4, 10, concrete), lump([7.6, -14.4, 1.2], 1.8, 75, concrete), lump([13, -12.4, 1], 1.4, 50, concrete)]
+      .map(solid => ({ ...solid, bias: 24 })),
+  ];
+}
+
 /** The factory: a long hall under a roof of saw teeth, a chimney at its side, and the duck's yellow over the gate. @param {Paints} paints @returns {Solid[]} */
 function factory(paints) {
   const { hall, wall, concrete, roof, steel, window, dark } = paints;
@@ -484,6 +525,7 @@ const others = {
   'oil-plant': { model: oilPlant, smoke: ({ soot }) => puffs([[9.5, 7, 32, 2.6], [12, 7.6, 35, 3.2], [15, 8.4, 38, 2.6]], soot) },
   'solar-park': { model: solarPark },
   'ice-centre': { model: iceCentre },
+  'breaking-yard': { model: breakingYard },
   'wind-park': { model: windPark },
   'hydro-plant': { model: hydroPlant },
   'nuclear-plant': {

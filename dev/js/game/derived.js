@@ -13,7 +13,7 @@ import { packageSets } from '../data/packages.js';
 import { works } from '../data/works.js';
 import { mineable } from '../data/yields.js';
 import { hasLandFor, improvedBy, isFoundOut, timesImproved } from './improvements.js';
-import { isIndependent, workOn, worksOn } from './land.js';
+import { isIndependent, richness, workOn, worksOn } from './land.js';
 import { packageById, packages, shelfPlace } from './packages.js';
 import { countOnShelf } from './shelf.js';
 import { optionsOf, plainStyle } from './style.js';
@@ -964,6 +964,16 @@ export function worksFor(state, fieldId) {
   const { yields } = fieldById(fieldId);
   return works.filter(({ digs, standsBy, research }) => [digs, standsBy].every(takes => takes === undefined || yields.includes(takes))
     && isFoundOut(state, research)).map(({ id }) => workOn(fieldId, id));
+}
+
+/**
+ * How much of each thing works on a field bring per second at full speed, that dig or break up something:
+ * more as the AI gets better at it, and where there are many people.
+ * @param {GameState} state @param {string} fieldId @param {import('../data/works.js').Work} work
+ */
+export function bringRate(state, fieldId, { id, rate }) {
+  if (rate === undefined) throw new Error(`"${id}" neither digs nor breaks up anything.`);
+  return rate * stat(state, 'miningYield') * (1 + richness(fieldId));
 }
 
 /** What can be dug up on a field, as far as the AI has any use for it. @param {GameState} state @param {string} fieldId */

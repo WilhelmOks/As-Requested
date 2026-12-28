@@ -14,8 +14,8 @@ import { COAL, VINYL } from '../data/supplies.js';
 import { tuning } from '../data/tuning.js';
 import { generator, heat, works } from '../data/works.js';
 import { fullResistance, tiedUp } from './containment.js';
-import { isRunning, leftToBurn, level, madeOnLand, materialById, onHand, powerNeed, rateOfOne, recipeOf, runYield, stat, supplyById } from './derived.js';
-import { isIndependent, richness, sizeOn, townPower, worksOn } from './land.js';
+import { bringRate, isRunning, leftToBurn, level, madeOnLand, materialById, onHand, powerNeed, rateOfOne, recipeOf, runYield, stat, supplyById } from './derived.js';
+import { isIndependent, sizeOn, townPower, worksOn } from './land.js';
 import { shareOut } from './nets.js';
 import { produceDuck } from './produce.js';
 import { steady } from './steady.js';
@@ -46,7 +46,8 @@ import { plainStyle } from './style.js';
 /**
  * What stands on the land, which only the player changes.
  * @typedef {object} Layout
- * @property {{ field: string, place: number, raw: string, rate: number, takes: number }[]} mines  `place` is which of the works on its field it is
+ * @property {{ field: string, place: number, raw?: string, parts?: string[], rate: number, takes: number }[]} mines  what digs
+ *   up a raw supply or breaks something up into materials, by id; `place` is which of the works on its field it is
  * @property {{ field: string, place: number, gives: number, burns?: string }[]} plants
  * @property {Shift[]} shifts
  * @property {({ field: string, takes: number, computes: number } & ({ machine: import('../data/machines.js').Machine } | { place: number }))[]} centres
@@ -76,7 +77,7 @@ import { plainStyle } from './style.js';
  * @typedef {object} Circuit
  * @property {Map<string, FieldPower>} fields  every field that needs or makes any power, by its id
  * @property {Map<string, number[]>} works  what each of the works on a field brings, by the field's id: what a
- *   mine digs up per second, the power a plant makes, or the computing power a data centre has
+ *   mine digs up per second or a breaking yard gets of each material, the power a plant makes, or the computing power a data centre has
  * @property {{ id: string, a: string, b: string, cables: number, carries: number, load: number, isTight: boolean }[]} lines
  *   `load` is the power in it, below zero where it runs from b to a; a tight one is full and holds somebody up
  * @property {Amounts} supplies  how much of each there is more of every second, or less
@@ -131,10 +132,11 @@ const layoutOf = steady((/** @type {GameState} */ state) => {
   for (const field of state.fieldsTaken) {
     layout.people.push({ field, wakes: fullResistance(state, field), takes: state.townsOnNet.includes(field) ? townPower(field) : 0 });
   }
-  const [mining, carries] = [stat(state, 'miningYield'), stat(state, 'cableCarries')];
+  const carries = stat(state, 'cableCarries');
   for (const field of Object.keys(state.works)) {
-    worksOn(state, field).forEach(({ digs, rate = 0, computes, takes = 0, gives, burns }, place) => {
-      if (digs) layout.mines.push({ field, place, raw: digs, rate: rate * mining * (1 + richness(field)), takes: powerNeed(state, takes) });
+    worksOn(state, field).forEach((work, place) => {
+      const { digs, breaksInto, computes, takes = 0, gives, burns } = work;
+      if (digs || breaksInto) layout.mines.push({ field, place, raw: digs, parts: breaksInto, rate: bringRate(state, field, work), takes: powerNeed(state, takes) });
       if (gives) layout.plants.push({ field, place, gives, burns });
       if (computes) layout.centres.push({ field, place, takes: powerNeed(state, takes), computes });
     });
@@ -357,11 +359,13 @@ function workOut({ mines, plants, shifts, centres, people, lines, sectors }, pac
     there[place] = amount;
     now.works.set(field, there);
   };
-  for (const { field, place, raw, rate } of mines) {
-    const dug = rate * speed * (now.fields.get(field)?.share ?? 0);
-    brings(field, place, dug);
-    add(now.supplies, raw, dug);
-    now.dug += dug;
+  for (const { field, place, raw, parts = [], rate } of mines) {
+    const got = rate * speed * (now.fields.get(field)?.share ?? 0);
+    brings(field, place, got);
+    for (const id of parts) add(now.materials, id, got);
+    if (!raw) continue;
+    add(now.supplies, raw, got);
+    now.dug += got;
   }
   plants.forEach(({ field, place }, i) => brings(field, place, fromPlants[i]));
   for (const { field, computes, ...centre } of centres) {
