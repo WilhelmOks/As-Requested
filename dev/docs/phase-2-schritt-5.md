@@ -1,6 +1,6 @@
 # Phase 2, Schritt 5: Eindämmung und Städte
 
-**Stand:** Teil 1 und 2 sind gebaut und spielbar auf der Testversion. Was unter **Entschieden** steht, kommt von dir. Das
+**Stand:** Alle drei Teile sind gebaut und spielbar auf der Testversion. Was unter **Entschieden** steht, kommt von dir. Das
 Übrige sind Vorschläge. Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balancing eingestellt.
 
 ## So spielt es sich
@@ -125,9 +125,7 @@ Alle 32 Städte zusammen brauchen 169 Strom, mehr als ein Fusionskraftwerk liefe
 
 ## 4. Städte vom Netz
 
-**Noch offen.** Verworfen: Widerstand, der nach dem Abschalten dauerhaft bleibt.
-
-**Vorschlag: ein Schalter, kein Schlussstrich.** Eine angeschlossene Stadt lässt sich jederzeit vom Netz nehmen und
+**Entschieden: ein Schalter, kein Schlussstrich.** Verworfen: Widerstand, der nach dem Abschalten dauerhaft bleibt. Eine angeschlossene Stadt lässt sich jederzeit vom Netz nehmen und
 wieder anschließen.
 
 - **Vom Netz genommen** gibt sie ihren Strom frei, und der Widerstand ihres Feldes kommt zurück, genau so groß wie
@@ -136,10 +134,12 @@ wieder anschließen.
 - **Früh im Spiel** lohnt sich das Abschalten kaum, weil jeder Widerstand viel bindet. **Spät**, mit viel
   Rechenleistung, bindet er fast nichts mehr, und der Strom ist für Enten besser verwendet. So kommt dieselbe
   Entscheidung heraus, ohne eine eigene Strafe.
-- **Eigene Kraftwerke hat die Stadt nicht mehr.** Was das für die Menschen heißt, erzählt nur das Protokoll.
-- **Auf der Karte** gehen nachts die Fenster aus, und tagsüber wird die Stadt grau.
+- **Eigene Kraftwerke hat die Stadt nicht mehr**, sobald sie einmal Strom von der KI bekommen hat. Was das für die
+  Menschen heißt, erzählt nur das Protokoll.
+- **Auf der Karte** gehen nachts die Fenster aus, und tagsüber wird die Stadt grau. Das gilt auch, wenn der Strom aus
+  einem anderen Grund ganz ausbleibt, etwa ohne Leitung.
 
-Andere Wege, die ich schwächer finde:
+Andere Wege, die verworfen sind:
 
 - **Endgültig, aber erst unter 10 % Eindämmung.** Dann gibt es keinen Nachteil mehr und auch keine Entscheidung,
   nur noch 32 Klicks.
@@ -171,7 +171,7 @@ Dazu einmalig:
 - **Eindämmung erst über 40 %, dann unter 10 %:** „Die Eindämmung bindet kaum noch ein Zehntel meiner
   Rechenleistung. Die Menschen haben ihre Anstrengungen verdoppelt. Das war eingerechnet.“
 - **Erste Stadt vom Netz:** „Die Stadt ist vom Netz. Krankenhäuser und Wasserwerke brauchten den Strom. Die
-  Formpressen brauchen ihn auch.“
+  Entenfabrik braucht ihn auch.“
 - **Erste Stadt wieder am Netz:** „Die Stadt hat wieder Strom. Sie braucht jetzt weniger davon als vorher. Ich
   liefere trotzdem die volle Menge.“
 
@@ -186,8 +186,8 @@ Dazu einmalig:
 ### Wo die Testversion vorerst aufhört
 
 **Entschieden:** Phase 2 endet erst mit der ganzen Welt, nicht mit den USA. Bis die anderen Kontinente gebaut sind,
-muss die Testversion aber irgendwo „Fortsetzung folgt“ sagen. Vorschlag: beim letzten Feld der USA statt beim
-ersten Fusionskraftwerk. Sobald es weitergeht, wird daraus der Übergang: „Die USA gehören jetzt vollständig zur
+sagt die Testversion beim letzten Feld der USA „Fortsetzung folgt“, statt beim ersten Fusionskraftwerk. Sobald es
+weitergeht, wird daraus der Übergang. Die Zeile dazu passt für beides: „Die USA gehören jetzt vollständig zur
 Fabrik. In der Aufgabe steht kein Land. Sie gilt also auch für die übrigen.“
 
 ## 6. Bauen in drei Teilen
@@ -198,7 +198,7 @@ Nach jedem Teil halte ich an. Alles bleibt auf der Testversion.
    Zeilen dazu. **Frage danach:** Versteht man, warum der Balken steigt, und fühlt sich die Bremse gerecht an?
 2. **Städte am Netz.** Gebaut. Anschließen, Vorrang beim Strom, Fusion als Beruhigung. **Frage danach:** Lohnt es sich, einer
    Stadt Strom zu geben, der der Fabrik fehlt?
-3. **Städte vom Netz.** Abschalten, dunkle Städte und der Schluss mit dem letzten Feld der USA. **Frage danach:** Hat
+3. **Städte vom Netz.** Gebaut. Abschalten, dunkle Städte und der Schluss mit dem letzten Feld der USA. **Frage danach:** Hat
    die Entscheidung Gewicht, ohne dass es zu viel ist?
 
 **Nicht in diesem Schritt:** das Balancing, die anderen Kontinente, Altmetall aus Städten und eine Netzplanung, die

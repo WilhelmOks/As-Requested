@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { buildMachine, buildWork, buyImprovement, buyRequisition, chooseMachineMode, joinTown, layCable, razeWork, takeCable, takeField } from '../js/game/actions.js';
-import { circuit } from '../js/game/circuit.js';
+import { buildMachine, buildWork, buyImprovement, buyRequisition, chooseMachineMode, cutTown, joinTown, layCable, razeWork, takeCable, takeField } from '../js/game/actions.js';
+import { circuit, isDark } from '../js/game/circuit.js';
 import { addedByBuilding, addedByTaking, tiedUp } from '../js/game/containment.js';
 import { materialById, onHand, visibleMachines, worksFor } from '../js/game/derived.js';
 import { richness, townPower, townsToJoin } from '../js/game/land.js';
@@ -219,6 +219,59 @@ test('the log says what it means for a town to be on the net, once it gets any p
   assert.ok(said(state, 'first-town'));
 });
 
+test('a town taken off the net frees its power and resists exactly as before, and put on again is calm at once', () => {
+  const state = powered();
+  state.owned.steelworks = 2000;
+  while (buyImprovement(state, 'stronger-cables', true));
+  const [town] = townsToJoin(state), before = circuit(state);
+  assert.ok(!cutTown(state, town), 'it is not on the net');
+  for (let i = 0; i < 3; i++) {
+    assert.ok(joinTown(state, town));
+    advance(state, 1);
+    assert.deepEqual([on(state, town), isDark(state, circuit(state), town)], [0, false]);
+    assert.ok(cutTown(state, town));
+    const after = circuit(state);
+    assert.deepEqual([after.resistance, after.containment], [before.resistance, before.containment]);
+    assert.ok(near(after.fields.get(HOME).gets, before.fields.get(HOME).gets) && !after.towns.has(town));
+    assert.ok(isDark(state, after, town));
+  }
+});
+
+test('a town is dark only once it has relied on the AI, and then wherever its power fails to come', () => {
+  const state = powered(), dark = () => isDark(state, circuit(state), 'california');
+  assert.ok(takeField(state, 'california') && !dark());
+  // Without a line it keeps its own plants, on the net or off it.
+  assert.ok(joinTown(state, 'california'));
+  advance(state, 1);
+  assert.ok(!dark() && cutTown(state, 'california'));
+  advance(state, 1);
+  assert.ok(!dark() && !said(state, 'first-town-off'));
+
+  assert.ok(joinTown(state, 'california') && layCable(state, 'nevada', 'california'));
+  advance(state, 1);
+  assert.ok(!dark());
+  assert.ok(takeCable(state, lineId('nevada', 'california')) && dark());
+  assert.ok(layCable(state, 'nevada', 'california') && !dark());
+  assert.ok(cutTown(state, 'california') && dark());
+});
+
+test('the log tells of the first town taken off the net and of the first put on again, and the plan advises neither', () => {
+  const state = powered();
+  for (const id of ['steelworks', 'concrete-works', 'refinery', 'press']) assert.ok(buildMachine(state, id));
+  assert.ok(buildWork(state, HOME, mineOf('coal')));
+  const [town] = townsToJoin(state);
+  assert.ok(joinTown(state, town));
+  advance(state, 10);
+  assert.ok(!said(state, 'first-town-off') && !said(state, 'first-town-back'));
+  const planned = nextStep(state)?.id;
+  assert.ok(cutTown(state, town));
+  advance(state, 1);
+  assert.ok(said(state, 'first-town-off') && !said(state, 'first-town-back'));
+  assert.equal(nextStep(state)?.id, planned);
+  assert.ok(joinTown(state, town));
+  assert.ok(said(state, 'first-town-back'));
+});
+
 test('data centres come with the first electronics and not before', () => {
   const state = landed(), offered = () => visibleMachines(state).some(({ id }) => id === 'data-centre');
   assert.ok(offered());
@@ -290,9 +343,12 @@ test('a game from before there was any containment has it as soon as it is loade
 
   // From one that knew no towns on the net yet, none is on it; what is on it stays there.
   const older = JSON.parse(saved);
-  delete older.state?.townsOnNet;
-  delete older.townsOnNet;
-  assert.deepEqual(loadGame({ getItem: () => JSON.stringify(older), setItem() {}, removeItem() {} }).state.townsOnNet, []);
+  for (const field of ['townsOnNet', 'townsRelying']) {
+    assert.ok(field in older.state);
+    delete older.state[field];
+  }
+  const without = loadGame({ getItem: () => JSON.stringify(older), setItem() {}, removeItem() {} }).state;
+  assert.deepEqual([without.townsOnNet, without.townsRelying], [[], []]);
   assert.ok(joinTown(state, 'nevada'));
   saveGame(state, { getItem: () => null, setItem: (_, text) => { saved = text; }, removeItem() {} }, 0);
   assert.deepEqual(loadGame({ getItem: () => saved, setItem() {}, removeItem() {} }).state.townsOnNet, ['nevada']);

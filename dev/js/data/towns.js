@@ -1,5 +1,6 @@
 // The towns on the fields. The AI can put one on its own net: it takes power from then on, before the
-// factory gets any, and as far as it gets all it needs, nobody there resists the AI any more.
+// factory gets any, and as far as it gets all it needs, nobody there resists the AI any more. Taken off
+// the net again, it is without any, as its own plants were shut down the moment the AI's power came.
 
 /**
  * How much power a town takes all the time, by how many people live there. Where hardly anybody does,

@@ -12,6 +12,7 @@ import { pressedFree } from '../../dev.js';
 import { count, list, percent, signedDecimal, tenths } from '../../format.js';
 import { layCable, takeCable } from '../../game/actions.js';
 import { addedByBuilding, addedByTaking, fullResistance } from '../../game/containment.js';
+import { isDark } from '../../game/circuit.js';
 import { materialById, onHand, rawIn, roomOn, stat, supplyById, worksFor } from '../../game/derived.js';
 import { fieldCost, fieldsInReach, ownFields, richness, townPower, worksOn } from '../../game/land.js';
 import { tr } from '../../lang.js';
@@ -201,6 +202,9 @@ export function showMap(state, { map, stock, panel, lines, looks }, on, signal) 
       draw('models', models(look));
       draw('land', land(look));
     }
+    for (const town of /** @type {NodeListOf<SVGElement>} */ (map.querySelectorAll('[data-town]'))) {
+      town.classList.toggle('is-dark', isDark(state, now, /** @type {string} */ (town.dataset.town)));
+    }
     const own = new Set(ownFields(state)), near = new Set(fieldsInReach(state));
     draw('fields', veil([...own, ...near]) + [...fields.keys()].map(id => tile(id, {
       kind: own.has(id) || near.has(id) ? '' : 'is-far',
@@ -219,7 +223,7 @@ export function showMap(state, { map, stock, panel, lines, looks }, on, signal) 
     if (!now) return;
     const isOwn = ownFields(state).includes(picked);
     const key = laysLines ? `lines, ${stat(state, 'cableCarries')}`
-      : [picked, isOwn, fieldsInReach(state).includes(picked), roomOn(state, picked), state.townsOnNet.includes(picked), ...state.works[picked] ?? [], ...worksFor(state, picked).map(({ id }) => id)].join();
+      : [picked, isOwn, fieldsInReach(state).includes(picked), roomOn(state, picked), state.townsOnNet.includes(picked), state.townsRelying.includes(picked), ...state.works[picked] ?? [], ...worksFor(state, picked).map(({ id }) => id)].join();
     if (key !== builtFor) {
       builtFor = key;
       panel.innerHTML = laysLines ? linesMarkup(state) : fieldMarkup(state, picked);
@@ -239,12 +243,16 @@ export function showMap(state, { map, stock, panel, lines, looks }, on, signal) 
       tr(text.makesPower, { have, most: gives }) + (burns && now?.lacksFuel.includes(burns) ? ` · ${tr(text.lacksFuel, { fuel: tr(supplyById(burns).name) })}` : '');
     if (picked === HOME) setText(find(panel, '[data-generator]'), madeOf(now.fromGenerator, generator));
     const townGets = now.towns.get(picked);
-    if (townGets !== undefined) setText(find(panel, '[data-town]'), tr(text.getsPower, { have: townPower(picked) * townGets, most: townPower(picked) }));
+    if (townGets !== undefined) {
+      setText(find(panel, '[data-gets]'), tr(text.getsPower, { have: townPower(picked) * townGets, most: townPower(picked) }));
+      setText(find(panel, '[data-frees]'), tr(text.townFrees, { power: townPower(picked) * townGets }));
+    }
     const resists = panel.querySelector('[data-resists]');
     if (resists) setText(resists, tenths(now.resisted.get(picked) ?? 0));
     for (const added of /** @type {NodeListOf<HTMLElement>} */ (panel.querySelectorAll('[data-adds]'))) {
-      // Whatever is built beside a town that has its power, nobody there minds.
-      const n = Math.round(Number(added.dataset.adds) * (1 - (townGets ?? 0)) * 10) / 10;
+      // Whatever is built beside a town that has its power, nobody there minds; and without it, all that is there counts again.
+      const { adds, isBack } = added.dataset, kept = townGets ?? 0;
+      const n = Math.round(Number(adds) * (isBack === undefined ? 1 - kept : kept) * 10) / 10;
       added.hidden = n === 0;
       setText(find(added, 'span'), signedDecimal(n));
       setAttr(added, 'title', tr(text.resistanceAdded, { n }));
@@ -352,22 +360,27 @@ function costMarkup(amounts) {
   }).join('')}</span>`;
 }
 
-/** The resistance something wakes without power for the town there, before it is done; the panel fills in what is left of it. @param {number} n */
-function addedMarkup(n) {
-  return `<span class="land-added" data-adds="${n}" hidden>${iconSvg(resistanceIcon)}<span></span></span>`;
+/**
+ * The resistance something wakes without power for the town there, before it is done; the panel fills in what is left of it.
+ * @param {number} n @param {boolean} [isBack]  it is what that power holds back
+ */
+function addedMarkup(n, isBack = false) {
+  return `<span class="land-added" data-adds="${n}"${isBack ? ' data-is-back' : ''} hidden>${iconSvg(resistanceIcon)}<span></span></span>`;
 }
 
-/** The town on a field of the AI's: what it gets of its power, or how to put it on the net. @param {import('../../game/state.js').GameState} state @param {string} id */
+/** The town on a field of the AI's: what it gets of its power, and how to put it on the net or take it off. @param {import('../../game/state.js').GameState} state @param {string} id */
 function townMarkup(state, id) {
   const power = townPower(id);
   if (power === 0) return '';
-  if (state.townsOnNet.includes(id)) {
-    return `<div class="land-work">${iconSvg(townIcon)}
-        <span class="land-work-main"><strong>${tr(text.townOnNet)}</strong><span class="land-work-now" data-town></span></span>
-      </div>`;
-  }
-  return `<button type="button" class="buy land-buy" data-action="join-town" data-id="${id}"><span>${iconSvg(townIcon)}${tr(text.joinTown)}</span><strong>${tr(text.townTakes, { power })}</strong>${addedMarkup(-fullResistance(state, id))}</button>
-    <p class="land-why">${tr(text.joinTownWhy)}</p>`;
+  const isOn = state.townsOnNet.includes(id), relies = state.townsRelying.includes(id);
+  const there = isOn || relies ? `<div class="land-work">${iconSvg(townIcon)}
+        <span class="land-work-main"><strong>${tr(isOn ? text.townOnNet : text.townDark)}</strong>${isOn ? '<span class="land-work-now" data-gets></span>' : ''}</span>
+      </div>` : '';
+  const button = isOn
+    ? `<button type="button" class="buy land-buy" data-action="cut-town" data-id="${id}"><span>${tr(text.cutTown)}</span><strong data-frees></strong>${addedMarkup(fullResistance(state, id), true)}</button>`
+    : `<button type="button" class="buy land-buy" data-action="join-town" data-id="${id}"><span>${relies ? '' : iconSvg(townIcon)}${tr(relies ? text.rejoinTown : text.joinTown)}</span><strong>${tr(text.townTakes, { power })}</strong>${addedMarkup(-fullResistance(state, id))}</button>`;
+  const why = relies ? text.townRelies : isOn ? null : text.joinTownWhy;
+  return there + button + (why ? `<p class="land-why">${tr(why)}</p>` : '');
 }
 
 /** @param {import('../../game/state.js').GameState} state @param {string} id */

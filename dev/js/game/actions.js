@@ -19,6 +19,7 @@ import { cutTies } from './cut.js';
 import { improvementCost, openImprovements } from './improvements.js';
 import { cablesBetween, fieldCost, fieldsInReach, isIndependent, ownFields, townsToJoin } from './land.js';
 import { addLog, logOnce } from './log.js';
+import { circuit } from './circuit.js';
 import { book } from './ledger.js';
 import { produceDuck } from './produce.js';
 
@@ -329,6 +330,17 @@ export function takeField(state, fieldId, free = false) {
 export function joinTown(state, fieldId) {
   if (!townsToJoin(state).includes(fieldId)) return false;
   state.townsOnNet.push(fieldId);
+  if (state.townsRelying.includes(fieldId) && (circuit(state).towns.get(fieldId) ?? 0) > 0) logOnce(state, 'first-town-back');
+  return true;
+}
+
+/**
+ * Takes the town on a field off the AI's net, which it can be put on again at any time.
+ * @param {GameState} state @param {string} fieldId
+ */
+export function cutTown(state, fieldId) {
+  if (!state.townsOnNet.includes(fieldId)) return false;
+  state.townsOnNet = state.townsOnNet.filter(id => id !== fieldId);
   return true;
 }
 

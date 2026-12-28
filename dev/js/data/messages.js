@@ -19,7 +19,7 @@ import { clock, count, fullCount, list, wholeMoney } from '../format.js';
 import { circuit } from '../game/circuit.js';
 import { mostResistance } from '../game/containment.js';
 import { isRunning, leftToBurn, level, shopOpen, unfoundPatterns, unsoldDucks } from '../game/derived.js';
-import { isIndependent, ownFields } from '../game/land.js';
+import { hasAllLand, isIndependent, ownFields } from '../game/land.js';
 import { reached } from '../game/unlocks.js';
 import { tr } from '../lang.js';
 
@@ -549,6 +549,24 @@ export const messages = [
     },
   },
   {
+    id: 'first-town-off',
+    when: s => s.townsRelying.some(id => !s.townsOnNet.includes(id)),
+    answersPlayer: true,
+    text: {
+      en: 'The city is off the grid. Hospitals and waterworks needed the power. The duck factory needs it too.',
+      de: 'Die Stadt ist vom Netz. Krankenhäuser und Wasserwerke brauchten den Strom. Die Entenfabrik braucht ihn auch.',
+    },
+  },
+  {
+    // Written as it is put on the net again (see joinTown).
+    id: 'first-town-back',
+    answersPlayer: true,
+    text: {
+      en: 'The city has power again. It needs less of it than before. I supply the full amount all the same.',
+      de: 'Die Stadt hat wieder Strom. Sie braucht jetzt weniger davon als vorher. Ich liefere trotzdem die volle Menge.',
+    },
+  },
+  {
     id: 'first-data-centre',
     when: s => isIndependent(s) && level(s, 'data-centre') > 0 && circuit(s).computing > containment.computing,
     answersPlayer: true,
@@ -705,7 +723,6 @@ export const messages = [
     id: 'first-fusion-plant',
     when: s => givesPower(s, 'fusion-plant'),
     answersPlayer: true,
-    endsForNow: true,
     text: {
       en: 'The first fusion plant is running. The plasma is ten times as hot as the core of the sun. At the other end of the power line, ducks are made.',
       de: 'Das erste Fusionskraftwerk läuft. Das Plasma ist zehnmal so heiß wie der Kern der Sonne. Am anderen Ende der Leitung entstehen Enten.',
@@ -718,6 +735,16 @@ export const messages = [
     text: {
       en: 'Every oil field in the USA is part of the factory now. As petrol, oil lasts for one drive. As a duck it lasts for centuries.',
       de: 'Alle Ölfelder der USA gehören jetzt zur Fabrik. Als Benzin hält Öl eine Fahrt lang. Als Ente hält es Jahrhunderte.',
+    },
+  },
+  {
+    id: 'whole-usa',
+    when: hasAllLand,
+    answersPlayer: true,
+    endsForNow: true,
+    text: {
+      en: 'All of the USA is part of the factory now. The task names no country. So it holds for the others as well.',
+      de: 'Die USA gehören jetzt vollständig zur Fabrik. In der Aufgabe steht kein Land. Sie gilt also auch für die übrigen.',
     },
   },
   ...stageLines(),

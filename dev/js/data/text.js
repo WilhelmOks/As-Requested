@@ -45,8 +45,8 @@ export const text = {
   // Report, once the player has come to the end of what this version has
   reportTitle: { en: 'To be continued', de: 'Fortsetzung folgt' },
   reportEarly: {
-    en: 'This is an early version of the game, and this is as far as it goes. What comes next is still being built: humans who want to stop you. Your progress is kept, so you can carry on from here then.',
-    de: 'Dies ist eine frühe Version des Spiels, und hier endet sie. Wie es weitergeht, ist noch im Bau: Menschen, die dich aufhalten wollen. Dein Fortschritt bleibt erhalten, du kannst dann also hier weitermachen.',
+    en: 'This is an early version of the game, and this is as far as it goes. What comes next is still being built: the rest of the world. Your progress is kept, so you can carry on from here then.',
+    de: 'Dies ist eine frühe Version des Spiels, und hier endet sie. Wie es weitergeht, ist noch im Bau: der Rest der Welt. Dein Fortschritt bleibt erhalten, du kannst dann also hier weitermachen.',
   },
   reportDucks: { en: 'Ducks produced', de: 'Enten produziert' },
   reportTime: { en: 'Test time', de: 'Testdauer' },
@@ -261,6 +261,14 @@ export const text = {
     en: (/** @type {{ power: number }} */ { power }) => `takes ${decimal(power)} power`,
     de: (/** @type {{ power: number }} */ { power }) => `braucht ${decimal(power)} Strom`,
   },
+  rejoinTown: { en: 'Put it back on the grid', de: 'Wieder ans Netz anschließen' },
+  cutTown: { en: 'Take it off the grid', de: 'Vom Netz nehmen' },
+  townFrees: {
+    en: (/** @type {{ power: number }} */ { power }) => `frees ${decimal(power)} power`,
+    de: (/** @type {{ power: number }} */ { power }) => `gibt ${decimal(power)} Strom frei`,
+  },
+  townRelies: { en: 'It has no power plants of its own any more.', de: 'Eigene Kraftwerke hat sie nicht mehr.' },
+  townDark: { en: 'City without power', de: 'Stadt ohne Strom' },
   townOnNet: { en: 'City on the grid', de: 'Stadt am Netz' },
   fieldFar: { en: 'Does not touch any field of your own yet.', de: 'Grenzt noch an kein eigenes Feld.' },
   takeField: { en: 'Take over', de: 'Übernehmen' },

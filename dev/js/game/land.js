@@ -30,6 +30,9 @@ export function fieldsInReach(state) {
   return [...new Set(own.flatMap(id => fieldById(id).neighbours))].filter(id => !own.includes(id));
 }
 
+/** Whether there is no field left to take over. @param {GameState} state */
+export const hasAllLand = state => ownFields(state).length === fields.size;
+
 /** How many steps each field is from the first. */
 const steps = new Map([[HOME, 0]]);
 for (const [id, far] of steps) for (const next of fieldById(id).neighbours) if (!steps.has(next)) steps.set(next, far + 1);

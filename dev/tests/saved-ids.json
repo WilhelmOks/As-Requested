@@ -40,6 +40,7 @@
     "time",
     "totalEarned",
     "townsOnNet",
+    "townsRelying",
     "waveSurcharge",
     "works"
   ],
@@ -288,6 +289,8 @@
     "first-steel",
     "first-styled",
     "first-town",
+    "first-town-back",
+    "first-town-off",
     "first-wind-park",
     "full-line",
     "generator",
@@ -375,7 +378,8 @@
     "unsold-thousand",
     "vinyl-gift",
     "vinyl-hundred",
-    "wave-test"
+    "wave-test",
+    "whole-usa"
   ],
   "modes": [
     "concrete-works/on",

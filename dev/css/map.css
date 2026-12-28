@@ -53,6 +53,20 @@
 .map .window.is-lit { fill: var(--lit); }
 .map .shade { fill: var(--shade); opacity: .3; }
 .map .lamplight { fill: url(#map-light); }
+/* A town without any power: no light at night, and no colour by day. */
+.map.is-night .is-dark {
+  --wall-0: #232A3A; --wall-1: #2B303D; --wall-2: #2C2C37; --wall-3: #1F2634;
+  --top-0: #343D50; --top-1: #3D4352; --top-2: #3E3E4B; --top-3: #2F3849; --hatch: #1A1F2C;
+  --house-0: #353A48; --house-1: #37363F; --house-2: #2F3644; --roof: #2E2A33;
+  --window: #0E1220; --lit: #0E1220;
+}
+.map.is-day .is-dark {
+  --wall-0: #7D828B; --wall-1: #A3A29E; --wall-2: #8F8B88; --wall-3: #6F747E;
+  --top-0: #A3A8B0; --top-1: #BDBCB8; --top-2: #ACA8A5; --top-3: #8F949D; --hatch: #6C7078;
+  --house-0: #A9A7A2; --house-1: #A09C95; --house-2: #9BA0A5; --roof: #6E6664;
+  --window: #2E333C; --lit: #2E333C;
+}
+.map .is-dark .lamplight { display: none; }
 .map .light { stop-color: var(--light); stop-opacity: .5; }
 .map .light-end { stop-color: var(--light); stop-opacity: 0; }
 
