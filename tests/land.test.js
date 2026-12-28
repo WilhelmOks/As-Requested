@@ -73,7 +73,8 @@ test('works stand only on own fields, with room, and mines only where there is w
   const before = stocks(state);
   assert.equal(buildWork(state, beside, PLANT), false, 'on a field that is not its own');
   for (const { id, yields } of fields.values()) {
-    assert.deepEqual(worksFor(state, id).filter(work => work.digs).map(work => work.digs).sort(), yields.filter(raw => mineable.some(one => one.id === raw)).sort());
+    const known = mineable.filter(({ digging }) => !digging.research).map(raw => raw.id);
+    assert.deepEqual(worksFor(state, id).filter(work => work.digs).map(work => work.digs).sort(), yields.filter(raw => known.includes(raw)).sort());
   }
   assert.equal(buildWork(state, HOME, mineOf('copper')), false, 'a mine for what is not there');
   const room = roomOn(state, HOME);

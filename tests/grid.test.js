@@ -30,16 +30,15 @@ test('too little power is shared fairly, by how much each needs', () => {
   assert.deepEqual(short, ['power', 'power']);
 });
 
-test('a spare source gives only what the others cannot, however near it is', () => {
+test('a source of a later turn gives only what those before it cannot, however near it is', () => {
   const net = {
-    lines: [{ a: 'x', b: 'y', carries: 5 }, { a: 'y', b: 'z', carries: 5 }, { a: 'z', b: 'home', carries: 5 }],
-    sources: [{ field: 'home', gives: 8, isSpare: true }, { field: 'x', gives: 4 }],
+    lines: [{ a: 'x', b: 'y', carries: 6 }, { a: 'y', b: 'z', carries: 6 }, { a: 'z', b: 'home', carries: 6 }],
+    sources: [{ field: 'home', gives: 8, turn: 2 }, { field: 'x', gives: 4 }, { field: 'z', gives: 2, turn: 1 }],
   };
-  for (const [needs, spare, far] of [[3, 0, 3], [4, 0, 4], [6, 2, 4], [12, 8, 4], [20, 8, 4]]) {
+  for (const [needs, last, first, second] of [[3, 0, 3, 0], [4, 0, 4, 0], [5, 0, 4, 1], [8, 2, 4, 2], [20, 8, 4, 2]]) {
     const { made, served } = balance({ ...net, users: [{ field: 'home', needs }] });
-    near(made[0], spare, `spare for ${needs}`);
-    near(made[1], far, `the other for ${needs}`);
-    near(served[0], Math.min(1, (spare + far) / needs), `share of ${needs}`);
+    [last, first, second].forEach((gives, i) => near(made[i], gives, `source ${i} for ${needs}`));
+    near(served[0], Math.min(1, (last + first + second) / needs), `share of ${needs}`);
   }
 });
 

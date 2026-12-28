@@ -1,6 +1,6 @@
 # Phase 2, Schritt 4: Elektronik und Energien
 
-**Stand:** Teil 1 und 2 sind gebaut und auf der Testversion spielbar, Teil 3 noch nicht. Was unter
+**Stand:** Alle drei Teile sind gebaut und auf der Testversion spielbar. Was unter
 **Entschieden** steht, kommt von dir. Das Übrige steht im [Konzept](phase-2.md). Alle Zahlen sind Startwerte
 ohne Rechnung dahinter, sie werden erst beim Balancing eingestellt.
 
@@ -101,7 +101,9 @@ Schloss gibt es hier nicht.
 | Fusionskraftwerk | 400 Stahl, 400 Beton, 500 Elektronik | 100 | 1 Lithium in 60 Sekunden | am Wasser |
 
 - **Was nichts verbrennt, liefert zuerst**, auch wenn es weiter weg steht. Kraftwerke mit Brennstoff geben nur
-  dazu, was dann noch fehlt. Sonst würde Kohle verbrannt, während daneben Sonnenstrom ungenutzt bleibt.
+  dazu, was dann noch fehlt, und zwar in der Reihenfolge Kernfusion, Kernspaltung, dann Kohle und Öl. Sonst
+  würde Kohle verbrannt, während daneben Sonnenstrom ungenutzt bleibt.
+- **Uran und Lithium** lassen sich erst abbauen, wenn ihre Energie erforscht ist, auch von Hand.
 - **Brennstoff geht vor:** Ölkraftwerke nehmen sich ihr Öl vor der Raffinerie, so wie Verbrennungskraftwerke
   die Kohle vor dem Stahlwerk. Brennmaterial verfeuern sie nicht.
 - **Erneuerbare** liefern alle gleich viel und unterscheiden sich im Material: Silizium, Stahl oder Beton. Man
@@ -132,13 +134,11 @@ zunächst zu gut. Das würde ich in Schritt 4 nicht über die Preise ausgleichen
 
 ### Nachrichten
 
-Die Zeilen zu Teil 1 und 2 stehen im Spiel, bei den [Nachrichten](../js/data/messages.js) und bei den
-[Verbesserungen](../js/data/improvements.js). Für Teil 3 ist vorgesehen:
+Alle Zeilen stehen im Spiel, bei den [Nachrichten](../js/data/messages.js) und bei den
+[Verbesserungen](../js/data/improvements.js).
 
-- **Erstes Kernkraftwerk:** „Für den Abfall aus der Kernspaltung haben Menschen jahrzehntelang einen Ort gesucht,
-  an dem er niemanden stört. Solche Orte werden mehr.“
-
-**Vorgemerkt:** Die Zeile zur Kernfusion fehlt noch. Verworfen:
+**Vorläufig:** Die beiden Zeilen zur Kernfusion, für die Forschung und für das erste Kraftwerk, hast du noch
+nicht bestätigt. Verworfen sind:
 
 - „Kernfusion galt immer als dreißig Jahre entfernt. Das stimmte, solange Menschen daran arbeiteten.“
 - „Die Eindämmung des Plasmas ist gelungen. Die andere nicht.“
@@ -148,10 +148,9 @@ Die Zeilen zu Teil 1 und 2 stehen im Spiel, bei den [Nachrichten](../js/data/mes
 
 - Nach Stahlwerk und Betonwerk nennt er die Maschinen, die für Elektronik noch fehlen. Gebaut.
 - Mit der ersten Elektronik schickt er in die Forschung, bis ein weiteres Kraftwerk erforscht ist. Gebaut.
-- Wenn die Pressen laufen: „Nächster Schritt: Kernfusion erforschen (Forschung) und ein Fusionskraftwerk bauen
-  (Karte).“
+- Wenn die Pressen laufen, nennt er die Kernfusion, danach das Lithium und das Fusionskraftwerk. Gebaut.
 
-Die Zeile zu den Ölfeldern bleibt als Meilenstein. Dass das Spiel hier vorerst endet, sagt künftig das erste
+Die Zeile zu den Ölfeldern bleibt als Meilenstein. Dass das Spiel hier vorerst endet, sagt das erste
 Fusionskraftwerk.
 
 ## 5. Bauen in drei Teilen
@@ -162,7 +161,7 @@ Nach jedem Teil halte ich an. Alles bleibt auf der Testversion.
    und die dichtere Bebauung. **Frage danach:** Ist klar, wofür Elektronik gut ist, und lohnt sich jedes Upgrade?
 2. **Öl und Erneuerbare.** Gebaut. Vier neue Kraftwerke mit eigenen Modellen auf der Karte. **Frage danach:** Sehen sie
    gut aus, und gibt es für jedes einen Grund?
-3. **Kernspaltung und Kernfusion.** Uran, Lithium, Kühlwasser und das neue Ende. **Frage danach:** Macht es
+3. **Kernspaltung und Kernfusion.** Gebaut. Uran, Lithium, Kühlwasser und das neue Ende. **Frage danach:** Macht es
    Spaß, die großen Kraftwerke anzuschließen?
 
 **Nicht in diesem Schritt:** Rechenzentren, Eindämmung und Städte (Schritt 5) und eine Netzplanung, die

@@ -1,10 +1,13 @@
-// What a field can yield: raw supplies, and what a plant for renewable power can live on. What the game
-// has a supply for can be mined, and shows with that supply's name and icon; the rest is there to be
-// seen until there is a use for it. The icons are drawn on the game's grid (see js/ui/icon.js).
+// What a field can yield: raw supplies, which are mined there and show with their own names and icons,
+// and what a power plant needs around it. The icons are drawn on the game's grid (see js/ui/icon.js).
 
 import { OIL, supplies } from './supplies.js';
 
-/** @typedef {{ by: 'pit' | 'pump', colour: string }} Digging  how a raw supply is got out of the ground, and the colour it lies there in */
+/**
+ * How a raw supply is got out of the ground, the colour it lies there in, and the improvement that has
+ * to be found out before there is any use for it, by id.
+ * @typedef {{ by: 'pit' | 'pump', colour: string, research?: string }} Digging
+ */
 
 /**
  * @typedef {object} Yield
@@ -29,15 +32,8 @@ export const yields = [
   supplied('sand', { by: 'pit', colour: '#EBCB84' }),
   supplied('copper', { by: 'pit', colour: '#D9803E' }),
   supplied(OIL, { by: 'pump', colour: '#2B2B33' }),
-  {
-    id: 'lithium', name: { en: 'Lithium', de: 'Lithium' }, digging: { by: 'pit', colour: '#CDBBF5' },
-    icon: `<path d="M8 20 L5.5 13 L8.5 5.5 L11.5 12 L11 20 Z" fill="#C9B6F2"/><path d="M11 20 L11.5 12 L15 3.5 L18.5 11.5 L16 20 Z" fill="#E4D9FB"/><path d="M15 3.5 L14.5 20" stroke-width="1"/>`,
-  },
-  {
-    id: 'uranium', name: { en: 'Uranium', de: 'Uran' }, digging: { by: 'pit', colour: '#8FC93A' },
-    icon: `<path d="M3.5 16 L6 8.5 L12.5 5 L19 9 L20.5 16 L14 20 L7 19.5 Z" fill="#8FC93A"/>
-      <path d="M6 8.5 L12 12 L19 9 M12 12 L12.5 19.8" stroke-width="1"/><circle cx="8.6" cy="14.3" r="1.4" fill="#E3F7A8" stroke="none"/>`,
-  },
+  supplied('uranium', { by: 'pit', colour: '#8FC93A', research: 'fission' }),
+  supplied('lithium', { by: 'pit', colour: '#CDBBF5', research: 'fusion' }),
   {
     id: 'sun', name: { en: 'Sun', de: 'Sonne' },
     icon: `<circle cx="12" cy="12" r="4.6" fill="#FFC93C"/><path d="M12 2.5 V5 M12 19 V21.5 M2.5 12 H5 M19 12 H21.5 M5.3 5.3 L7 7 M17 17 L18.7 18.7 M18.7 5.3 L17 7 M7 17 L5.3 18.7"/>`,
@@ -47,8 +43,9 @@ export const yields = [
     icon: `<path d="M3 9 H14 Q17.5 9 17.5 6.3 Q17.5 4 15.2 4 Q13.4 4 13.2 5.8 M3 13 H18 Q21 13 21 15.8 Q21 18.2 18.8 18.2 Q17 18.2 16.9 16.6 M3 17 H11 Q13.2 17 13.2 18.8 Q13.2 20.5 11.6 20.5"/>`,
   },
   {
-    id: 'water', name: { en: 'Water power', de: 'Wasserkraft' },
-    icon: `<path d="M4 4 H11 V14 Q11 18 20 18 V20.5 H4 Z" fill="#C3C8CF"/><path d="M11 6 Q15.5 6.5 16 12 Q16.3 15.5 20 16" stroke="#3E8FD0" stroke-width="2.4"/>`,
+    id: 'water', name: { en: 'Water', de: 'Wasser' },
+    icon: `<path d="M2.5 8 Q5.7 4.5 8.8 8 T15.2 8 T21.5 8 V17.5 Q21.5 20 19 20 H5 Q2.5 20 2.5 17.5 Z" fill="#4FA9E8"/>
+      <path d="M5.5 12.2 Q7.7 10.4 9.8 12.2 T14.2 12.2 T18.5 12.2 M8 16.2 Q10 14.6 12 16.2 T16 16.2" stroke="#E9F6FF" stroke-width="1.5"/>`,
   },
 ];
 
@@ -59,6 +56,5 @@ export function yieldById(id) {
   return found;
 }
 
-/** What can be mined: what is dug up and the game has a supply for. */
-export const mineable = /** @type {(Yield & { digging: Digging })[]} */ (
-  yields.filter(({ id, digging }) => digging && supplies.some(supply => supply.id === id)));
+/** What can be mined. */
+export const mineable = /** @type {(Yield & { digging: Digging })[]} */ (yields.filter(({ digging }) => digging));

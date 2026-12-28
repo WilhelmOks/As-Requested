@@ -1,7 +1,7 @@
 // What the AI has improved on its own land, what it can improve next and what that costs (see
 // js/data/improvements.js for what there is).
 
-import { improvements } from '../data/improvements.js';
+import { improvementById, improvements } from '../data/improvements.js';
 import { ELECTRONICS } from '../data/materials.js';
 import { isIndependent } from './land.js';
 
@@ -11,6 +11,11 @@ import { isIndependent } from './land.js';
 /** How often an improvement has been bought. @param {GameState} state @param {Improvement} improvement */
 export function timesImproved(state, { id }) {
   return state.improved[id] ?? 0;
+}
+
+/** Whether something the AI may have to find out about is known to it. @param {GameState} state @param {string} [research]  the improvement it takes, by id; none for what it has always known */
+export function isFoundOut(state, research) {
+  return research === undefined || timesImproved(state, improvementById(research)) > 0;
 }
 
 /** What an improvement with a stat multiplies that by once it has been bought so often. @param {Improvement} improvement @param {number} times */

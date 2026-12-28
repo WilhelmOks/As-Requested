@@ -1816,9 +1816,9 @@ function effectLine(effect) {
   return `${n === null ? change(effect.mul) : count(n)} ${tr(statLabel(effect.stat))}`;
 }
 
-/** The works a piece of research opens the way to, and the power each gives. @param {string} improvementId */
+/** The plants a piece of research opens the way to, and the power each gives. @param {string} improvementId */
 function openedLine(improvementId) {
-  return works.filter(work => work.research === improvementId).map(({ name, gives = 0 }) => tr(text.givesPower, { name: tr(name), gives })).join(' · ');
+  return works.flatMap(({ name, gives, research }) => (gives && research === improvementId ? [tr(text.givesPower, { name: tr(name), gives })] : [])).join(' · ');
 }
 
 /**

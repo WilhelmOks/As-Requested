@@ -7,8 +7,8 @@ import { COAL, OIL } from './supplies.js';
 import { mineable } from './yields.js';
 
 /**
- * Works on a field: one that digs brings up a raw supply, and one that gives power either burns
- * something for it (see `heat`) or lives on what the field yields.
+ * Works on a field: one that digs brings up a raw supply, and one that gives power uses up a fuel for
+ * it (see `heat`), or lives on nothing but what the field yields.
  * @typedef {object} Work
  * @property {string} id
  * @property {import('../lang.js').Localized} name
@@ -18,8 +18,8 @@ import { mineable } from './yields.js';
  * @property {number} [rate]  how much of it per second
  * @property {number} [takes]  the power it needs for that
  * @property {number} [gives]  the most power it makes
- * @property {string} [burns]  the raw supply it burns for that, by id
- * @property {string} [livesOn]  what a field has to yield for it to stand there, by id (see yields.js)
+ * @property {string} [burns]  the raw supply it uses up for that, by id
+ * @property {string} [standsBy]  what a field has to yield for it to stand there, by id (see yields.js)
  * @property {string} [research]  the improvement that has to be found out before it can be built, by id
  */
 
@@ -38,7 +38,7 @@ export const works = [
     id: `${diggers[digging.by].id}-${id}`,
     name: diggers[digging.by].name(name),
     icon,
-    cost: { [STEEL]: 20, [CONCRETE]: 20 }, digs: id, rate: 1, takes: 2,
+    cost: { [STEEL]: 20, [CONCRETE]: 20 }, digs: id, rate: 1, takes: 2, research: digging.research,
   })),
   {
     id: 'coal-plant', // saves know it by this
@@ -59,21 +59,36 @@ export const works = [
     name: { en: 'Solar park', de: 'Solarpark' },
     icon: `<path d="M8 16.5 V21 M16 16.5 V21 M5.5 21 H18.5"/><path d="M5.5 5 H18.5 L22 17 H2 Z" fill="#4F7FD9"/>
       <path d="M12 5 V17 M8.6 5 L6.8 17 M15.4 5 L17.2 17 M4.4 8.8 H19.6 M3.2 12.8 H20.8" stroke="#D6E4FF" stroke-width="1.1"/><path d="M5.5 5 H18.5 L22 17 H2 Z"/>`,
-    cost: { [STEEL]: 20, silicon: 60, [ELECTRONICS]: 10 }, gives: 4, livesOn: 'sun', research: 'renewables',
+    cost: { [STEEL]: 20, silicon: 60, [ELECTRONICS]: 10 }, gives: 4, standsBy: 'sun', research: 'renewables',
   },
   {
     id: 'wind-park',
     name: { en: 'Wind park', de: 'Windpark' },
     icon: `<path d="M11.2 10 H12.8 L13.8 21.5 H10.2 Z" fill="#EDE8DE"/><path d="M12 9 L10.6 1.8 Q13.6 2.6 12.9 8 Z M12 9 L19 11.2 Q17 13.8 12.6 10.6 Z M12 9 L6.4 13.8 Q4.8 10.8 10.4 8.6 Z" fill="#FFFFFF"/>
       <circle cx="12" cy="9.2" r="1.7" fill="#FFC93C"/>`,
-    cost: { [STEEL]: 80, [CONCRETE]: 20 }, gives: 4, livesOn: 'wind', research: 'renewables',
+    cost: { [STEEL]: 80, [CONCRETE]: 20 }, gives: 4, standsBy: 'wind', research: 'renewables',
   },
   {
     id: 'hydro-plant',
     name: { en: 'Hydroelectric plant', de: 'Wasserkraftwerk' },
     icon: `<path d="M2 6.5 H9 V21 H2 Z" fill="#5DB4EE"/><path d="M8 4 H12.5 L17 21 H8 Z" fill="#C3C8CF"/><path d="M14.5 21 Q16 17.6 18.2 19.2 Q20 17.2 22 19.4 V21 Z" fill="#5DB4EE"/>
       <path d="M19 5 L15.4 9.4 H18 L16.8 13.4 L20.8 8.4 H18.2 Z" fill="#FFC93C" stroke-width="1.1"/>`,
-    cost: { [STEEL]: 20, [CONCRETE]: 150 }, gives: 4, livesOn: 'water', research: 'renewables',
+    cost: { [STEEL]: 20, [CONCRETE]: 150 }, gives: 4, standsBy: 'water', research: 'renewables',
+  },
+  {
+    // It stands by water to be cooled, as the one after it does.
+    id: 'nuclear-plant',
+    name: { en: 'Nuclear plant', de: 'Kernkraftwerk' },
+    icon: `<path d="M2.5 21 Q6.8 14 5.2 7 H12.8 Q11.2 14 15.5 21 Z" fill="#EDE8DE"/><path d="M5 4 Q6.6 1.8 8.8 3 Q10.8 1.4 13 3.2"/>
+      <path d="M12.8 21 V16 Q17.2 10 21.6 16 V21 Z" fill="#8FC93A"/><path d="M12.8 16.6 H21.6" stroke-width="1.2"/>`,
+    cost: { [STEEL]: 200, [CONCRETE]: 400, [ELECTRONICS]: 50 }, gives: 40, burns: 'uranium', standsBy: 'water', research: 'fission',
+  },
+  {
+    id: 'fusion-plant',
+    name: { en: 'Fusion plant', de: 'Fusionskraftwerk' },
+    icon: `<path d="M4 15 V19 Q12 23.5 20 19 V15 Z" fill="#8FA6BC"/><ellipse cx="12" cy="13" rx="10" ry="6.2" fill="#C3C8CF"/><ellipse cx="12" cy="12.6" rx="5" ry="2.7" fill="#C9B6F2"/>
+      <path d="M12 2 L13.4 7 L17.5 8.4 L13.4 9.8 L12 14 L10.6 9.8 L6.5 8.4 L10.6 7 Z" fill="#FFC93C" stroke-width="1.2"/>`,
+    cost: { [STEEL]: 400, [CONCRETE]: 400, [ELECTRONICS]: 500 }, gives: 100, burns: 'lithium', standsBy: 'water', research: 'fusion',
   },
 ];
 
@@ -92,12 +107,13 @@ export const cable = {
 };
 
 /**
- * For how many seconds a piece of something keeps up one power when it is burnt. Whatever burns coal takes
- * what there is no other use for any more (every supply and material marked `fuel`) before it takes any
- * of that, so more heat in `leftover` puts off the day the plants need coal.
+ * For how many seconds a piece of a fuel keeps up one power. Whatever burns coal takes what there is no
+ * other use for any more (every supply and material marked `fuel`) before it takes any of that, so more
+ * heat in `leftover` puts off the day the plants need coal. Where there is more than enough power, the
+ * fuel with more heat goes first.
  * @type {Record<string, number>}
  */
-export const heat = { leftover: 0.4, [COAL]: 16, [OIL]: 16 };
+export const heat = { leftover: 0.4, [COAL]: 16, [OIL]: 16, uranium: 800, lithium: 6000 };
 
 /**
  * The emergency generator, which stands beside the factory from the start. The power it makes at most is small, so that the AI soon needs plants of its own.

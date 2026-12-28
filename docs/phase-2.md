@@ -223,7 +223,7 @@ Die Zeilen für Auslöser, Schnitt und Kreislauf stehen im [Plan für Schritt 3]
    angelegt, Kartendaten braucht es erst für die ganze Welt.
 3. **Auslöser, Schnitt und Kreislauf.** Gebaut nach dem [Plan](phase-2-schritt-3.md), spielbar auf der
    Testversion.
-4. **Elektronik und Energien.** Von den drei Teilen im [Plan](phase-2-schritt-4.md) sind zwei gebaut,
+4. **Elektronik und Energien.** Alle drei Teile im [Plan](phase-2-schritt-4.md) sind gebaut,
    spielbar auf der Testversion.
 5. **Eindämmung und Städte.** Hier geht es um Spielgefühl, deshalb halte ich zwischendurch an.
 6. **Texte und Ausbalancieren.**
@@ -231,7 +231,7 @@ Die Zeilen für Auslöser, Schnitt und Kreislauf stehen im [Plan für Schritt 3]
 
 ## Noch offen
 
-- **Vorgemerkt:** eine Zeile zur Kernfusion. Welche Fassungen verworfen sind, steht im
+- **Vorgemerkt:** die Zeilen zur Kernfusion, sie sind vorläufig. Welche Fassungen verworfen sind, steht im
   [Plan für Schritt 4](phase-2-schritt-4.md#nachrichten).
 
 **Entschieden, aber noch umzusetzen:** Bei 100 Millionen Enten heißt es heute, die Menschen seien aus

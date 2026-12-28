@@ -32,8 +32,9 @@ function paintsOf(look) {
     mat,
     ground: mat('#B4AFA6'), wall: mat('#F1E7D3'), roof: mat('#D9583F'), steel: mat('#5D7396'), dark: mat('#3C4250'),
     concrete: mat('#EDE8DE'), hall: mat('#FFC93C'), steam: mat('#FFFFFF'), soot: mat('#8F929C'), sign: seen('#1E2025'),
-    cells: mat('#2F59AE'), grid: seen('#C9DAFA'), water: mat('#4FA9E8'), foam: seen('#E9F6FF'), bank: mat('#7FA45C'),
-    window: look === 'night' ? '#FFD76A' : '#4B6485',
+    cells: mat('#2F59AE'), grid: seen('#C9DAFA'), fission: mat('#8FC93A'), water: mat('#4FA9E8'), foam: seen('#E9F6FF'), bank: mat('#7FA45C'),
+    // What shines of itself keeps its colour by night.
+    window: look === 'night' ? '#FFD76A' : '#4B6485', plasma: { base: '#C65BF0', light: '#F9D3FF' },
   };
 }
 /** @typedef {ReturnType<typeof paintsOf>} Paints */
@@ -80,6 +81,12 @@ const bolt = ([x, y, z], size, colour) => ({
 /** A round chimney in bands. @param {Vec3} foot @param {{ bands: number, tall: number, r: number, slim: number }} shape  `tall` is one band, and `slim` how much narrower the next is @param {Paints} paints @returns {Solid[]} */
 const chimney = (foot, { bands, tall, r, slim }, { roof, concrete }) => Array.from({ length: bands }, (_, i) => (
   { type: 'cylinder', c: add(foot, [0, 0, i * tall]), axis: [0, 0, tall], r0: r - i * slim, r1: r - (i + 1) * slim, mat: i % 2 ? roof : concrete, bias: i * .01 }));
+
+/** A cooling tower. @param {Vec3} foot @param {number[][]} profile  its outline from the foot up: how high, and how wide there @param {Paints} paints @returns {Solid[]} */
+const coolingTower = ([x, y, z], profile, { concrete }) => profile.slice(1).map(([top, r1], i) => {
+  const [foot, r0] = profile[i];
+  return { type: 'cylinder', c: [x, y, z + foot], axis: [0, 0, top - foot], r0, r1, mat: concrete, hollow: i === profile.length - 2, bias: i * .01 };
+});
 
 /** Puffs of what rises from a chimney or tower. @param {number[][]} places  where each is, and its size @param {Material} mat @returns {Solid[]} */
 const puffs = (places, mat) => places.map(([x, y, z, r], i) => ({ type: 'ellipsoid', c: [x, y, z], r: [r * 1.15, r, r * .85], mat, shine: 0, bias: i }));
@@ -160,16 +167,11 @@ function pump(paints, heap) {
 /** A plant that burns what is solid: the hall under the sign of power, a cooling tower and a chimney. @param {Paints} paints @returns {Solid[]} */
 function combustionPlant(paints) {
   const { hall, concrete, window, sign } = paints;
-  /** The outline of the tower from the foot up: how high, and how wide there. */
-  const profile = [[.8, 9], [4, 8], [8, 7], [12, 6.3], [16, 6], [19, 6.1], [22, 6.6]];
   const [south, east] = [-11, 5];
   /** @param {number[][]} points  on the front of the hall, east and up @param {string} colour @returns {Solid} */
   const onFront = (points, colour) => ({ type: 'panel', normal: [0, -1, 0], colour, bias: 12, points: points.map(([x, z]) => [x, south, z]) });
   return [
-    ...profile.slice(1).map(([z, r1], i) => {
-      const [foot, r0] = profile[i];
-      return /** @type {Solid} */ ({ type: 'cylinder', c: [5, 6, foot], axis: [0, 0, z - foot], r0, r1, mat: concrete, hollow: i === profile.length - 2, bias: i * .01 });
-    }),
+    ...coolingTower([5, 6, 0], [[.8, 9], [4, 8], [8, 7], [12, 6.3], [16, 6], [19, 6.1], [22, 6.6]], paints),
     ...chimney([-11, 5, .8], { bands: 5, tall: 4.8, r: 1.9, slim: .12 }, paints),
     block([-13, south, .8], [east, -2, 10], hall),
     block([-10, -9, 10], [-5, -5, 12], concrete),
@@ -292,6 +294,58 @@ function hydroPlant(paints) {
   ];
 }
 
+/** A nuclear plant: two cooling towers, and before them the dome over the reactor, with a band in the colour of its fuel, and the hall. @param {Paints} paints @returns {Solid[]} */
+function nuclearPlant(paints) {
+  const { hall, steam: white, fission, window, sign } = paints, south = -12;
+  const profile = [[.8, 7.6], [4, 6.9], [8, 6], [13, 5.3], [18, 5], [22, 5.1], [25.5, 5.6]];
+  const dome = /** @type {Vec3} */ ([-7, -6.4, .8]), r = 6.2, wall = 7;
+  /** The outline of its top: how high, and how wide there, as shares of its radius. */
+  const round = [0, 18, 36, 54, 72, 90].map(deg => [Math.sin(deg * Math.PI / 180), Math.cos(deg * Math.PI / 180)]);
+  return [
+    ...coolingTower([-6.6, 8, 0], profile, paints), ...coolingTower([8.6, 6.4, 0], profile, paints),
+    { type: 'cylinder', c: dome, axis: [0, 0, wall], r, mat: white, bias: 6 },
+    { type: 'cylinder', c: add(dome, [0, 0, 3.4]), axis: [0, 0, 2.2], r: r + .1, mat: fission, sleeve: true, bias: 7 },
+    ...round.slice(1).map(([up, r1], i) => /** @type {Solid} */ ({
+      type: 'cylinder', c: add(dome, [0, 0, wall + round[i][0] * r * .8]), axis: [0, 0, (up - round[i][0]) * r * .8], r0: round[i][1] * r, r1: r1 * r, mat: white, bias: 8 + i * .01,
+    })),
+    { ...block([1.2, south, .8], [14, -3.6, 9], hall), bias: 5 },
+    bolt([7.6, south, 5], .95, sign),
+    ...[2.4, 11].map(x => /** @type {Solid} */ ({ type: 'panel', normal: [0, -1, 0], colour: window, bias: 12, points: [[x, south, 3.6], [x + 1.8, south, 3.6], [x + 1.8, south, 6.8], [x, south, 6.8]] })),
+  ];
+}
+
+/** A fusion plant: the glowing ring held by its coils, a small cooling tower, and the hall. @param {Paints} paints @returns {Solid[]} */
+function fusionPlant(paints) {
+  const { concrete, steel, hall, steam: white, plasma, sign } = paints;
+  const [x, y] = [-4, 1], r = 11, inner = 3, wall = 7, coils = 8, south = -14;
+  /** A place round the ring. @param {number} deg @param {number} out  from its middle @param {number} z @returns {Vec3} */
+  const at = (deg, out, z) => {
+    const [east, north] = dir(deg, 0);
+    return [x + east * out, y + north * out, z];
+  };
+  const round = (/** @type {number} */ out, /** @type {number} */ z) => Array.from({ length: 40 }, (_, i) => at(i * 9, out, z));
+  return [
+    ...coolingTower([10.4, 9.4, 0], [[.8, 5.6], [4, 5], [8, 4.5], [12, 4.3], [15, 4.7]], paints),
+    { type: 'cylinder', c: [x, y, .8], axis: [0, 0, wall], r, mat: white },
+    { type: 'cylinder', c: [x, y, 2.6], axis: [0, 0, 1.6], r: r + .1, mat: steel, sleeve: true, bias: 1 },
+    // What shines out from between the coils.
+    { type: 'panel', normal: [0, 0, 1], colour: plasma.base, bias: 4, points: round(r - 1.6, wall + .8), holes: [round(inner, wall + .8)] },
+    { type: 'panel', normal: [0, 0, 1], colour: plasma.light, bias: 5, points: round(r - 3.6, wall + .8), holes: [round(inner + 2, wall + .8)] },
+    { type: 'cylinder', c: [x, y, wall], axis: [0, 0, 4.4], r: inner, mat: concrete, bias: 8 },
+    ...Array.from({ length: coils }, (_, i) => {
+      // From the wall over the ring to the middle; those on the far side stand behind it.
+      const deg = 8 + i * 360 / coils, isNear = Math.sin((deg - 28) * Math.PI / 180) < 0, wide = 1.1;
+      const side = scale(/** @type {Vec3} */ (dir(deg + 90, 0)), wide), up = /** @type {Vec3} */ ([0, 0, .9]);
+      /** @param {Vec3} from @param {Vec3} to @param {Vec3} thick @returns {Solid} */
+      const beam = (from, to, thick) => ({ type: 'box', c: scale(add(from, to), .5), e: [scale(add(to, scale(from, -1)), .5), side, thick], mat: steel, bias: isNear ? 11 : 6 });
+      return [beam(at(deg, r, 1), at(deg, r, wall + 3.4), scale(/** @type {Vec3} */ (dir(deg, 0)), .9)), beam(at(deg, r + .9, wall + 3.6), at(deg, inner - 1, wall + 3.6), up)];
+    }).flat(),
+    { type: 'cylinder', c: [x, y, wall + 4], axis: [0, 0, 1.6], r: inner + .4, mat: hall, bias: 14 },
+    { ...block([3, south, .8], [14, -6, 7.4], hall), bias: 16 },
+    { ...bolt([8.5, south, 4.1], .78, sign), bias: 20 },
+  ];
+}
+
 /** The factory: a long hall under a roof of saw teeth, a chimney at its side, and the duck's yellow over the gate. @param {Paints} paints @returns {Solid[]} */
 function factory(paints) {
   const { hall, wall, concrete, roof, steel, window, dark } = paints;
@@ -376,6 +430,11 @@ const plants = {
   'solar-park': { model: solarPark },
   'wind-park': { model: windPark },
   'hydro-plant': { model: hydroPlant },
+  'nuclear-plant': {
+    model: nuclearPlant,
+    smoke: ({ steam }) => puffs([[8.6, 6.4, 27.5, 3.8], [11.2, 7, 31, 3.4], [9.4, 8, 34, 2.5], [-6.6, 8, 27.5, 3.8], [-4, 8.6, 31.4, 3.4], [-5.8, 9.4, 34.6, 2.5]], steam),
+  },
+  'fusion-plant': { model: fusionPlant, smoke: ({ steam }) => puffs([[10.4, 9.4, 17, 3.1], [12.6, 10, 20, 2.7], [11, 11, 22.6, 2]], steam) },
 };
 
 /**
