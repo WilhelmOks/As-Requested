@@ -52,6 +52,8 @@ import { plainStyle } from './style.js';
  * @property {string[]} lastWorn  ids of the style options and packages the crafting robots have given a duck, the one longest ago first
  * @property {string[]} fieldsTaken  ids of the fields the AI has taken over, besides the land it bought
  * @property {string[]} townsOnNet  ids of the fields among those whose town is on the AI's net
+ * @property {string[]} townsRelying  ids of the fields whose town has had its power from the AI, and with it has no
+ *   plants of its own any more, whether it is still on the net or not
  * @property {Record<string, string[]>} works  field id → ids of the works on it, in the order they were built
  * @property {Record<string, number>} cables  line id → how many cables lie there
  * @property {Record<string, number>} improved  improvement id → how often the AI has bought it on its own land
@@ -92,6 +94,7 @@ export function createState() {
     lastWorn: [],
     fieldsTaken: [],
     townsOnNet: [],
+    townsRelying: [],
     works: {},
     cables: {},
     improved: {},

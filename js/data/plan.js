@@ -6,7 +6,7 @@ import { circuit } from '../game/circuit.js';
 import { batchPrice, level, machineById, machineCost, openRequisitions, requisitionCost, shopOpen, supplyById } from '../game/derived.js';
 import { tiedUp } from '../game/containment.js';
 import { isFoundOut } from '../game/improvements.js';
-import { fieldsApart, isIndependent, ownFields, townsToJoin, worksOn } from '../game/land.js';
+import { fieldsApart, hasAllLand, isIndependent, ownFields, townsToJoin, worksOn } from '../game/land.js';
 import { reached } from '../game/unlocks.js';
 import { containment } from './containment.js';
 import { fieldById, HOME } from './fields.js';
@@ -163,8 +163,9 @@ export const independence = [
     },
   },
   {
+    // Until it knows what that does; whoever takes the last one off again meant to.
     id: 'town',
-    when: s => s.townsOnNet.length === 0 && townsToJoin(s).length > 0 && isHindered(s),
+    when: s => s.townsOnNet.length === 0 && s.townsRelying.length === 0 && townsToJoin(s).length > 0 && isHindered(s),
     text: {
       en: () => `put a city on my grid ${under(text.mapTitle)}. Then the humans there stop getting in my way.`,
       de: () => `eine Stadt ans Netz anschließen ${under(text.mapTitle)}. Dann hören die Menschen dort auf, mich zu stören.`,
@@ -245,12 +246,20 @@ export const independence = [
     },
   },
   {
-    // To the last there is to come to in this version of the game.
     id: 'fusion-plant',
     when: s => isIndependent(s) && !s.firedMessages.includes('first-fusion-plant'),
     text: {
       en: () => `mine lithium, and build a fusion plant by the water ${under(text.mapTitle)}.`,
       de: () => `Lithium abbauen und am Wasser ein Fusionskraftwerk bauen ${under(text.mapTitle)}.`,
+    },
+  },
+  {
+    // To the last there is to come to in this version of the game.
+    id: 'whole-usa',
+    when: s => isIndependent(s) && !hasAllLand(s),
+    text: {
+      en: () => `take over the remaining fields of the USA ${under(text.mapTitle)}.`,
+      de: () => `die übrigen Felder der USA übernehmen ${under(text.mapTitle)}.`,
     },
   },
 ];

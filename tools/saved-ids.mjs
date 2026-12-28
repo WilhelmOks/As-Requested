@@ -79,6 +79,7 @@ export const fields = {
   lastWorn: ['styles', 'packages'],
   fieldsTaken: ['land'],
   townsOnNet: ['land'],
+  townsRelying: ['land'],
   works: ['land', 'works'],
   cables: ['lines'],
   improved: ['improvements'],

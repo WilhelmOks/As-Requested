@@ -16,7 +16,7 @@ import { machines, OFF } from '../data/machines.js';
 import { ELECTRONICS } from '../data/materials.js';
 import {
   buildMachine, buildWork, buyImprovement, buyMachine, buyMaterial, buyRequisition, buySupply, makeMaterial, pickStyle, researchPackage, researchPattern, sellMachine, shipDuck,
-  chooseMachineMode, choosePackage, dismantleMachines, joinTown, mineByHand, razeWork, setPrice, stepPrice, switchReorder, takeField,
+  chooseMachineMode, choosePackage, cutTown, dismantleMachines, joinTown, mineByHand, razeWork, setPrice, stepPrice, switchReorder, takeField,
 } from '../game/actions.js';
 import {
   batchPrice, benchLacks, benchPackage, boughtRequisitions, canMakeByHand, dearestDuck, demand, dismantledAtOnce, duckNeeds, duckPrice, duckWorth, effectAt, effectCount, hasChoice, hasFlag, hasWork, isHandMade, isKnown, isMakeable, isRunning, leftToBurn, level, looksMatter,
@@ -466,6 +466,9 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
         break;
       case 'join-town':
         joinTown(state, /** @type {string} */ (id));
+        break;
+      case 'cut-town':
+        cutTown(state, /** @type {string} */ (id));
         break;
       case 'build-work':
         buildWork(state, /** @type {string} */ (target.dataset.field), /** @type {string} */ (id), free);
