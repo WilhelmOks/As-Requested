@@ -1,5 +1,6 @@
 // What the AI's land wakes in the people there, and how much of the AI that holds up (the numbers are in
-// js/data/containment.js). It rests only on what stands there now: nothing that was once is held against it.
+// js/data/containment.js). It rests only on what stands there now: nothing that was once is held against
+// it. How much of it the towns on the AI's net take back is worked out with their power, in circuit.js.
 
 import { containment } from '../data/containment.js';
 import { fieldById, HOME } from '../data/fields.js';
@@ -19,20 +20,20 @@ function stirred(id, there) {
   return Math.max(0, counts) * containment.byPeople[fieldById(id).people];
 }
 
-/** The resistance a field of the AI's own wakes. @param {GameState} state @param {string} id */
-export const resistanceOn = (state, id) => stirred(id, worksOn(state, id));
+/** The resistance a field of the AI's own wakes as long as its town gets no power from the AI. @param {GameState} state @param {string} id */
+export const fullResistance = (state, id) => stirred(id, worksOn(state, id));
+
+/** The most resistance all the land taken over could wake: what it does with no town on the AI's net. */
+export const mostResistance = steady((/** @type {GameState} */ state) => state.fieldsTaken.reduce((sum, id) => sum + fullResistance(state, id), 0));
 
 /** What taking over a field adds to the resistance. @param {string} id */
 export const addedByTaking = id => stirred(id, []);
 
-/** What one more of some works on a field adds to it, below none where it takes some away. @param {GameState} state @param {string} id @param {string} workId */
+/** What one more of some works on a field adds to that, below none where it takes some away. @param {GameState} state @param {string} id @param {string} workId */
 export function addedByBuilding(state, id, workId) {
   const there = worksOn(state, id);
   return stirred(id, [...there, workById(workId)]) - stirred(id, there);
 }
-
-/** The resistance all the land taken over wakes. */
-export const resistance = steady((/** @type {GameState} */ state) => state.fieldsTaken.reduce((sum, id) => sum + resistanceOn(state, id), 0));
 
 /** The share of its computing power that resistance ties up: never all of it. @param {number} against  the resistance @param {number} computing */
 export const tiedUp = (against, computing) => against / (against + computing);

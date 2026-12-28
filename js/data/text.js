@@ -252,6 +252,16 @@ export const text = {
     en: (/** @type {{ share: string }} */ { share }) => `Mines and pumps bring up ${share} more here.`,
     de: (/** @type {{ share: string }} */ { share }) => `Minen und Pumpen fördern hier ${share} mehr.`,
   },
+  joinTown: { en: 'Put the city on the grid', de: 'Stadt ans Netz anschließen' },
+  joinTownWhy: {
+    en: 'It gets its power before the factory. In return, nobody on this field resists any more.',
+    de: 'Sie bekommt ihren Strom vor der Fabrik. Dafür geht von diesem Feld kein Widerstand mehr aus.',
+  },
+  townTakes: {
+    en: (/** @type {{ power: number }} */ { power }) => `takes ${decimal(power)} power`,
+    de: (/** @type {{ power: number }} */ { power }) => `braucht ${decimal(power)} Strom`,
+  },
+  townOnNet: { en: 'City on the grid', de: 'Stadt am Netz' },
   fieldFar: { en: 'Does not touch any field of your own yet.', de: 'Grenzt noch an kein eigenes Feld.' },
   takeField: { en: 'Take over', de: 'Übernehmen' },
   lacksFuel: {

@@ -2,10 +2,11 @@
 // nobody explains to the player but the AI itself, by planning out loud. The first step whose time it
 // is shows, and none once the player knows the way: first the opening, then how it becomes independent.
 
+import { circuit } from '../game/circuit.js';
 import { batchPrice, level, machineById, machineCost, openRequisitions, requisitionCost, shopOpen, supplyById } from '../game/derived.js';
-import { resistance, tiedUp } from '../game/containment.js';
+import { tiedUp } from '../game/containment.js';
 import { isFoundOut } from '../game/improvements.js';
-import { fieldsApart, isIndependent, ownFields, worksOn } from '../game/land.js';
+import { fieldsApart, isIndependent, ownFields, townsToJoin, worksOn } from '../game/land.js';
 import { reached } from '../game/unlocks.js';
 import { containment } from './containment.js';
 import { fieldById, HOME } from './fields.js';
@@ -33,6 +34,8 @@ const under = (card, cost) => `(${tr(card)}${cost === undefined ? '' : `, ${pric
 
 /** How much containment there has to be for the AI to plan something against it. */
 const HINDERED = 0.25;
+/** Whether there is so much, or would be without any data centre. @param {GameState} s */
+const isHindered = s => isIndependent(s) && tiedUp(circuit(s).resistance, containment.computing) >= HINDERED;
 
 const press = machineById('press');
 /** @param {GameState} s */
@@ -160,6 +163,14 @@ export const independence = [
     },
   },
   {
+    id: 'town',
+    when: s => s.townsOnNet.length === 0 && townsToJoin(s).length > 0 && isHindered(s),
+    text: {
+      en: () => `put a city on my grid ${under(text.mapTitle)}. Then the humans there stop getting in my way.`,
+      de: () => `eine Stadt ans Netz anschließen ${under(text.mapTitle)}. Dann hören die Menschen dort auf, mich zu stören.`,
+    },
+  },
+  {
     // Whoever goes for oil early is told how to go on from there first.
     id: 'refinery',
     when: s => isIndependent(s) && allWorks(s).some(work => work.digs === OIL) && level(s, 'refinery') === 0,
@@ -194,7 +205,7 @@ export const independence = [
   },
   {
     id: 'data-centre',
-    when: s => isIndependent(s) && level(s, 'data-centre') === 0 && tiedUp(resistance(s), containment.computing) >= HINDERED,
+    when: s => level(s, 'data-centre') === 0 && isHindered(s),
     text: {
       en: () => `build data centres ${under(text.machinesTitle)}. Then resistance ties up a smaller share of my computing power.`,
       de: () => `Rechenzentren bauen ${under(text.machinesTitle)}. Dann bindet der Widerstand einen kleineren Teil.`,

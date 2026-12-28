@@ -4,6 +4,7 @@
 import { fieldById, fields, HOME, lineEnds, lineId } from '../data/fields.js';
 import { CONCRETE, STEEL } from '../data/materials.js';
 import { LAND } from '../data/requisitions.js';
+import { townNeeds } from '../data/towns.js';
 import { crowdDigs, fieldPrice, workById } from '../data/works.js';
 import { connected } from './grid.js';
 
@@ -59,13 +60,23 @@ export function worksOn(state, id) {
   return (state.works[id] ?? []).map(workById);
 }
 
-/** The fields with works on them that no line joins to the factory. @param {GameState} state */
+/** The power the town on a field would take on the AI's net; none where there is none to put on it, as on the land it bought. @param {string} id */
+export function townPower(id) {
+  return id === HOME ? 0 : townNeeds[fieldById(id).people];
+}
+
+/** The ids of the AI's fields with a town that is not on its net yet. @param {GameState} state */
+export function townsToJoin(state) {
+  return state.fieldsTaken.filter(id => townPower(id) > 0 && !state.townsOnNet.includes(id));
+}
+
+/** The fields with works on them, or a town on the AI's net, that no line joins to the factory. @param {GameState} state */
 export function fieldsApart(state) {
   const joined = connected(Object.keys(state.cables).map(line => {
     const [a, b] = lineEnds(line);
     return { a, b };
   }), HOME);
-  return ownFields(state).filter(id => worksOn(state, id).length > 0 && !joined.includes(id));
+  return ownFields(state).filter(id => (worksOn(state, id).length > 0 || state.townsOnNet.includes(id)) && !joined.includes(id));
 }
 
 /** How many cables lie between two fields. @param {GameState} state @param {string} a @param {string} b */

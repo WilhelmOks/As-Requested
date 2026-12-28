@@ -4,10 +4,10 @@
 
 import { resistanceIcon } from '../../data/containment.js';
 import { HOME } from '../../data/fields.js';
-import { count, decimal } from '../../format.js';
-import { resistanceOn } from '../../game/containment.js';
+import { decimal, tenths } from '../../format.js';
 import { ownFields, worksOn } from '../../game/land.js';
 import { FIELD, middle } from './measure.js';
+import { towns } from './towns.js';
 
 /** @typedef {import('../../game/circuit.js').Circuit} Circuit */
 /** @typedef {import('../../game/state.js').GameState} GameState */
@@ -34,12 +34,20 @@ const SIGN_ICON = 11;
 /** @param {number} amount */
 const tenth = amount => Math.round(amount * 10) / 10;
 
+/** Where a town begins that stands off the middle of its field, seen from there. @param {string} id @returns {[number, number]} */
+function townEdge(id) {
+  const town = towns.find(one => one.id === id), { x, y } = middle(id);
+  if (!town) throw new Error(`There is no town on "${id}" to lay power to.`);
+  const [east, south] = [town.x - x, town.y - y], part = Math.max(0, 1 - town.reach / Math.hypot(east, south));
+  return [+(east * part).toFixed(1), +(south * part).toFixed(1)];
+}
+
 /** The lines, and where they meet. @param {GameState} state @param {Circuit} now */
 export function drawLines(state, now) {
   const ends = new Set(now.lines.flatMap(({ a, b }) => [a, b]));
   return now.lines.map(drawLine).join('') + [...ends].map(id => {
     const { x, y } = middle(id);
-    const stubs = [...worksOn(state, id).map((_, i) => SITES[i]), ...(id === HOME ? [FACTORY, GENERATOR] : [])];
+    const stubs = [...worksOn(state, id).map((_, i) => SITES[i]), ...(id === HOME ? [FACTORY, GENERATOR] : []), ...(state.townsOnNet.includes(id) ? [townEdge(id)] : [])];
     return `<path class="stub" d="${stubs.map(([east, south]) => `M${x} ${y}l${east} ${south}`).join('')}"/><circle class="joint" cx="${x}" cy="${y}" r="7"/>`;
   }).join('');
 }
@@ -59,18 +67,19 @@ export function drawWorks(state, now) {
     `<g transform="translate(${x} ${y}) scale(${SMALL})"><ellipse class="lamplight" rx="40" ry="32"/>${names.map(name => `<use href="#model-${name}"/>`).join('')}</g>`).join('');
 }
 
-/** How much power there is on every field that needs or makes any, and how much resistance on every one that wakes some. @param {GameState} state @param {Circuit} now */
-export function drawSigns(state, now) {
-  const resisted = state.fieldsTaken.map(id => ({ ...middle(id), text: count(resistanceOn(state, id)), n: resistanceOn(state, id) })).filter(({ n }) => n > 0);
-  return resisted.map(({ x, y, text }) => {
+/** How much power there is on every field that needs or makes any, and how much resistance on every one that wakes some. @param {Circuit} now */
+export function drawSigns(now) {
+  return [...now.resisted].filter(([, n]) => tenth(n) > 0).map(([id, n]) => {
+    const { x, y } = middle(id), text = tenths(n);
     const wide = 9 + SIGN_ICON + text.length * 6.4;
     return `<g transform="translate(${x} ${y - RESISTS})"><g class="field-signs"><g class="field-sign is-resistance"><rect x="${-wide / 2}" y="-7" width="${wide}" height="14" rx="7"/>`
       + `<g class="sign-icon" transform="translate(${-wide / 2 + 3.5} ${-SIGN_ICON / 2}) scale(${(SIGN_ICON / 24).toFixed(3)})">${resistanceIcon}</g>`
       + `<text x="${(SIGN_ICON - 1) / 2}" y="3.8">${text}</text></g></g></g>`;
   }).join('') + [...now.fields].map(([id, { needs, gets, lack, made, gives }]) => {
     const signs = [
-      ...(needs > 0 ? [{ kind: lack ? 'is-short' : 'is-full', text: `${decimal(tenth(gets))}/${decimal(tenth(needs))}` }] : []),
-      ...(gives > 0 ? [{ kind: 'is-plant', text: `${decimal(tenth(made))}/${decimal(gives)}` }] : []),
+      // Rounded down where it is not enough, as the two would show as the same otherwise.
+      ...(needs > 0 ? [{ kind: lack ? 'is-short' : 'is-full', text: `${tenths(lack ? Math.floor(gets * 10) / 10 : gets)}/${tenths(needs)}` }] : []),
+      ...(gives > 0 ? [{ kind: 'is-plant', text: `${tenths(made)}/${decimal(gives)}` }] : []),
     ].map(sign => ({ ...sign, wide: 8 + sign.text.length * 6 }));
     const { x, y } = middle(id), gap = 3;
     let left = -(signs.reduce((sum, { wide }) => sum + wide + gap, -gap)) / 2;

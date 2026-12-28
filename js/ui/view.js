@@ -16,7 +16,7 @@ import { machines, OFF } from '../data/machines.js';
 import { ELECTRONICS } from '../data/materials.js';
 import {
   buildMachine, buildWork, buyImprovement, buyMachine, buyMaterial, buyRequisition, buySupply, makeMaterial, pickStyle, researchPackage, researchPattern, sellMachine, shipDuck,
-  chooseMachineMode, choosePackage, dismantleMachines, mineByHand, razeWork, setPrice, stepPrice, switchReorder, takeField,
+  chooseMachineMode, choosePackage, dismantleMachines, joinTown, mineByHand, razeWork, setPrice, stepPrice, switchReorder, takeField,
 } from '../game/actions.js';
 import {
   batchPrice, benchLacks, benchPackage, boughtRequisitions, canMakeByHand, dearestDuck, demand, dismantledAtOnce, duckNeeds, duckPrice, duckWorth, effectAt, effectCount, hasChoice, hasFlag, hasWork, isHandMade, isKnown, isMakeable, isRunning, leftToBurn, level, looksMatter,
@@ -34,7 +34,7 @@ import { isPlain, kindById, optionById, optionsOf, plainStyle } from '../game/st
 import { hasCome } from '../game/cards.js';
 import { nextLocks } from '../game/locks.js';
 import { nextStep } from '../game/plan.js';
-import { change, clock, count, fullCount, list, percent, priceTag, rateSign, roughMoney, signedRate, wholeMoney } from '../format.js';
+import { change, clock, count, fullCount, list, percent, priceTag, rateSign, roughMoney, signedRate, tenths, wholeMoney } from '../format.js';
 import { tr } from '../lang.js';
 import { DEV_PASSPHRASE, devMode, devModeSwitchShown, findDevMode, pressedFree } from '../dev.js';
 import { duckSvg } from './duck-art.js';
@@ -463,6 +463,9 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
         break;
       case 'take-field':
         takeField(state, /** @type {string} */ (id), free);
+        break;
+      case 'join-town':
+        joinTown(state, /** @type {string} */ (id));
         break;
       case 'build-work':
         buildWork(state, /** @type {string} */ (target.dataset.field), /** @type {string} */ (id), free);
@@ -1014,7 +1017,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       const all = (/** @type {string} */ selector) => /** @type {NodeListOf<HTMLElement>} */ (bar.querySelectorAll(selector));
       for (const fill of all('[data-fill]')) fill.style.width = `${(containment * 100).toFixed(1)}%`;
       for (const share of all('[data-share]')) setText(share, percent(containment));
-      for (const sum of all('[data-resistance]')) setText(sum, count(resistance));
+      for (const sum of all('[data-resistance]')) setText(sum, tenths(resistance));
       for (const sum of all('[data-computing]')) setText(sum, count(computing));
       for (const help of all('[data-help]')) help.hidden = !explained;
       for (const ask of all('[data-action]')) setAttr(ask, 'aria-expanded', String(explained));
