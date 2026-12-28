@@ -46,7 +46,7 @@ while humanity tries to stop it. The concept is still being worked out; this muc
   have too much of. **Lost:** energy as stages. Fusion is humanity's old dream as one more tool of
   its end.
 
-**No simulations for now:** until the user has the phase balanced, do not work out with a simulated
-player how fast it goes, how much comes out of it or how long anything lasts.
+**Balancing comes last of all,** once the whole phase stands: never propose to balance a part of it
+sooner, nor work out with a simulated player until then how fast it goes or what comes out of it.
 
 How dark its lines may be: [[game-text-voice]]. The chain it grows from: [[production-chain]].
