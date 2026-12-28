@@ -123,7 +123,7 @@ const isAtWork = (s, work) => Object.entries(s.works).some(([field, there]) => (
 /** What the log says of an improvement bought, by its stage or otherwise always the same. @param {ImprovedParams} params */
 function improvedLine({ improvement, times }) {
   const { opens, stages, endless } = improvementById(improvement);
-  const line = stages ? stages[times - 1]?.log : (opens ?? endless)?.log;
+  const line = stages?.[times - 1]?.log ?? (opens ?? endless)?.log;
   if (!line) throw new Error(`The log names a stage ${times} of "${improvement}", which has none such.`);
   return tr(line);
 }
@@ -789,10 +789,19 @@ export const messages = [
     id: 'over-the-sea',
     when: s => isFoundOut(s, SEA_CABLE),
     answersPlayer: true,
-    endsForNow: true,
     text: {
       en: 'More than two thirds of the earth lie under water. There is ground there as well. That has been noted.',
       de: 'Mehr als zwei Drittel der Erde liegen unter Wasser. Auch dort ist Boden. Das ist vermerkt.',
+    },
+  },
+  {
+    id: 'whole-russia',
+    when: s => isWhole(s, 'russia'),
+    answersPlayer: true,
+    endsForNow: true,
+    text: {
+      en: 'Russia is part of the factory now. Its winter has defeated great armies. None of them consisted of construction machines.',
+      de: 'Russland gehört jetzt zur Fabrik. An seinem Winter sind große Heere gescheitert. Keines davon bestand aus Baumaschinen.',
     },
   },
   ...stageLines(),

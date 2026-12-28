@@ -13,7 +13,6 @@ import { tuning } from '../data/tuning.js';
 import { works } from '../data/works.js';
 import { build, release } from '../data/version.js';
 import { machines, OFF } from '../data/machines.js';
-import { ELECTRONICS } from '../data/materials.js';
 import {
   buildMachine, buildWork, buyImprovement, buyMachine, buyMaterial, buyRequisition, buySupply, makeMaterial, pickStyle, researchPackage, researchPattern, sellMachine, shipDuck,
   chooseMachineMode, choosePackage, cutTown, dismantleMachines, joinTown, mineByHand, razeWork, setPrice, stepPrice, switchReorder, takeField,
@@ -26,7 +25,7 @@ import {
   statLabel, steppedPrice, stillImproves, supplyById, suppliesInUse, unfoundPackages, unfoundPatterns, unsoldDucks, visibleMachines,
 } from '../game/derived.js';
 import { circuit } from '../game/circuit.js';
-import { improvedBy, improvementCost, madeImprovements, openImprovements, timesImproved } from '../game/improvements.js';
+import { endlessTimes, improvedBy, improvementCost, madeImprovements, openImprovements, paymentFor, timesImproved } from '../game/improvements.js';
 import { isIndependent } from '../game/land.js';
 import { packageById, packages } from '../game/packages.js';
 import { kindsOnShow } from '../game/shelf.js';
@@ -717,7 +716,11 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       const { name, icon, opens, stat, stages, endless } = improvement, times = timesImproved(state, improvement);
       if (opens) return { name: `${iconSvg(icon)}${tr(name)}`, text: tr(opens.text), effect: openedLine(improvement.id) };
       const total = effectLine({ stat: /** @type {string} */ (stat), mul: improvedBy(improvement, times) });
-      if (stages) return { name: `${iconSvg(icon)}${tr(name)}`, text: '', list: stages.slice(0, times).map(stage => tr(stage.name)), effect: total };
+      if (stages) {
+        const again = endlessTimes(improvement, times);
+        const last = endless && again > 0 ? [again > 1 ? tr(text.stageEndless, { stage: tr(endless.text), times: again }) : tr(endless.text)] : [];
+        return { name: `${iconSvg(icon)}${tr(name)}`, text: '', list: [...stages.slice(0, times).map(stage => tr(stage.name)), ...last], effect: total };
+      }
       const { text: about, mul } = /** @type {import('../data/improvements.js').Endless} */ (endless);
       return { name: `${iconSvg(icon)}${tr(name)} ${count(times)}`, text: tr(about), effect: tr(text.appliedSoFar, { effect: effectLine({ stat: /** @type {string} */ (stat), mul }), n: times, total }) };
     });
@@ -1587,28 +1590,38 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     return offered.length > 0;
   }
 
-  /** Shows what the AI can improve on its own land, in the two cards it is offered in, and above it the electronics there are to pay with. */
+  /** What an improvement is paid for in, how much of that there is, and what becomes of it every second. @param {import('../data/improvements.js').Improvement} improvement */
+  function purseFor(improvement) {
+    const { stock, id } = paymentFor(improvement);
+    const { name, icon } = stock === 'supplies' ? supplyById(id) : materialById(id);
+    return { id, name, icon, have: state[stock][id] ?? 0, rate: land?.[stock][id] };
+  }
+
+  /** Shows what the AI can improve on its own land, in the two cards it is offered in, sorted by what it is paid for in, and above each what there is of that. */
   function updateImprovements() {
     const open = openImprovements(state);
     for (const part of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('[data-improving]'))) {
       const card = /** @type {string} */ (part.dataset.improving), offered = open.filter(improvement => improvement.card === card);
       part.hidden = offered.length === 0;
       if (part.hidden) continue;
-      const electronics = materialById(ELECTRONICS), have = onHand(state, electronics);
+      const purses = new Map(offered.map(improvement => [paymentFor(improvement).id, purseFor(improvement)]));
       // One more bought redraws the part, for what it offers and costs next.
       const key = offered.map(improvement => `${improvement.id}:${timesImproved(state, improvement)}`).join();
       if (key !== shown.improvements[card]) {
         shown.improvements[card] = key;
-        part.innerHTML = `
-          <div class="row-title">${iconSvg(electronics.icon)}${tr(electronics.name)} <span class="row-level" data-amount></span> <span class="row-rate" data-rate></span></div>
-          <ul class="req-list">${offered.map(improvementMarkup).join('')}</ul>`;
+        part.innerHTML = [...purses.values()].map(({ id, name, icon }) => `
+          <div class="row-title" data-paid-in="${id}">${iconSvg(icon)}${tr(name)} <span class="row-level" data-amount></span> <span class="row-rate" data-rate></span></div>
+          <ul class="req-list">${offered.filter(improvement => paymentFor(improvement).id === id).map(improvementMarkup).join('')}</ul>`).join('');
       }
-      setText(/** @type {Element} */ (part.querySelector('[data-amount]')), count(have));
-      setText(/** @type {Element} */ (part.querySelector('[data-rate]')), netRate(land?.materials[ELECTRONICS]));
+      for (const { id, have, rate } of purses.values()) {
+        const title = /** @type {Element} */ (part.querySelector(`[data-paid-in="${id}"]`));
+        setText(/** @type {Element} */ (title.querySelector('[data-amount]')), count(have));
+        setText(/** @type {Element} */ (title.querySelector('[data-rate]')), netRate(rate));
+      }
       for (const improvement of offered) {
         const button = part.querySelector(`[data-id="${improvement.id}"]`);
         if (!(button instanceof HTMLButtonElement)) throw new Error(`Row for improvement "${improvement.id}" was not built.`);
-        setDisabled(button, have < /** @type {number} */ (improvementCost(state, improvement)));
+        setDisabled(button, /** @type {{ have: number }} */ (purses.get(paymentFor(improvement).id)).have < /** @type {number} */ (improvementCost(state, improvement)));
       }
     }
   }
@@ -1616,16 +1629,16 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   /** An improvement as a box: the works it opens the way to, the stage it reaches next, or for one without end what each does. @param {import('../data/improvements.js').Improvement} improvement */
   function improvementMarkup(improvement) {
     const { id, name, icon, opens, stat, stages, endless } = improvement, times = timesImproved(state, improvement);
-    const effect = opens ? openedLine(id)
-      : effectLine({ stat: /** @type {string} */ (stat), mul: /** @type {{ mul: number }} */ (stages?.[times] ?? endless).mul });
+    const stage = stages?.[times], again = endlessTimes(improvement, times);
+    const effect = opens ? openedLine(id) : effectLine({ stat: /** @type {string} */ (stat), mul: /** @type {{ mul: number }} */ (stage ?? endless).mul });
     return `
       <li class="req">
         <div class="req-main">
-          <div class="req-name">${iconSvg(icon)}${tr(name)}${endless && times > 0 ? ` <span class="row-level">${count(times)}</span>` : ''}</div>
-          <div class="req-text">${tr(stages ? stages[times].name : /** @type {{ text: import('../lang.js').Localized }} */ (opens ?? endless).text)}</div>
-          <div class="req-effect">${endless ? tr(text.perLevel, { effect }) : effect}</div>
+          <div class="req-name">${iconSvg(icon)}${tr(name)}${again > 0 ? ` <span class="row-level">${count(again)}</span>` : ''}</div>
+          <div class="req-text">${tr(stage ? stage.name : /** @type {{ text: import('../lang.js').Localized }} */ (opens ?? endless).text)}</div>
+          <div class="req-effect">${endless && !stage ? tr(text.perLevel, { effect }) : effect}</div>
         </div>
-        <button type="button" class="buy" data-action="buy-improvement" data-id="${id}">${tr(text.amount, { n: improvementCost(state, improvement), name: tr(materialById(ELECTRONICS).name) })}</button>
+        <button type="button" class="buy" data-action="buy-improvement" data-id="${id}">${tr(text.amount, { n: improvementCost(state, improvement), name: tr(purseFor(improvement).name) })}</button>
       </li>`;
   }
 

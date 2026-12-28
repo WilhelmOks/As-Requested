@@ -61,12 +61,24 @@ export function bySector(land) {
 /** @param {Point} at */
 const key = ([x, y]) => `${x.toFixed(4)} ${y.toFixed(4)}`;
 
+/** Whether a longitude is that of the date line, along which the file cuts land in two. @param {number} lon */
+const isDateLine = lon => Math.abs(Math.abs(lon) - 180) < .001;
+
+/** A ring with a place on the date line wherever any land has one there, so that both sides of a cut have the same edges. @param {Point[]} ring @param {number[]} cuts  the latitudes of those, from the south */
+const cutAlike = (ring, cuts) => ring.flatMap(([lon, lat], i) => {
+  const [before, from] = ring[i - 1] ?? [0, 0];
+  if (!isDateLine(lon) || !isDateLine(before)) return [/** @type {Point} */ ([lon, lat])];
+  const between = cuts.filter(cut => cut > Math.min(from, lat) && cut < Math.max(from, lat));
+  return [...(from < lat ? between : between.reverse()), lat].map(cut => /** @type {Point} */ ([lon, cut]));
+});
+
 /** The outlines of some land taken together: every edge two pieces share falls away. In degrees, counted from the cut on. @param {Piece[]} land @returns {Point[][]} */
 export function outlinesOf(land) {
   /** @type {Map<string, [Point, Point]>} */
   const edges = new Map();
+  const cuts = [...new Set(land.flatMap(({ rings }) => rings.flat()).filter(([lon]) => isDateLine(lon)).map(([, lat]) => lat))].sort((a, b) => a - b);
   for (const { country, rings } of land) for (const ring of rings) {
-    const along = country === 'ATA' && ring.length > 1000 ? closedAtPole(ring) : ring.map(([lon, lat]) => /** @type {Point} */ ([fromCut(lon), lat]));
+    const along = country === 'ATA' && ring.length > 1000 ? closedAtPole(ring) : cutAlike(ring, cuts).map(([lon, lat]) => /** @type {Point} */ ([fromCut(lon), lat]));
     for (let i = 1; i < along.length; i++) {
       const [a, b] = [key(along[i - 1]), key(along[i])];
       if (a === b || Math.abs(along[i][0] - along[i - 1][0]) > 180) continue;

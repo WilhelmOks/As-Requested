@@ -6,7 +6,6 @@ import { fieldById, lineEnds, lineId } from '../data/fields.js';
 import { fullyBought, LAND, requisitionById } from '../data/requisitions.js';
 import { improvementById } from '../data/improvements.js';
 import { OFF } from '../data/machines.js';
-import { ELECTRONICS } from '../data/materials.js';
 import { cable } from '../data/works.js';
 import { packageById } from './packages.js';
 import { kindById, optionById, isPlain } from './style.js';
@@ -16,7 +15,7 @@ import {
   allPackagesHad, patternCost, rawIn, resaleValue, roomOn, runYield, shipBlocker, steppedPrice, supplyById, worksFor,
 } from './derived.js';
 import { cutTies } from './cut.js';
-import { improvementCost, openImprovements } from './improvements.js';
+import { improvementCost, openImprovements, paymentFor } from './improvements.js';
 import { cableCost, cablesBetween, fieldCost, isIndependent, ownFields, townsToJoin, workOn } from './land.js';
 import { addLog, logOnce } from './log.js';
 import { circuit } from './circuit.js';
@@ -440,14 +439,15 @@ export function choosePackage(state, packageId) {
 }
 
 /**
- * Buys an improvement once more, or its next stage, for electronics.
+ * Buys an improvement once more, or its next stage.
  * @param {GameState} state @param {string} improvementId @param {boolean} [free]  pay nothing
  */
 export function buyImprovement(state, improvementId, free = false) {
   const improvement = improvementById(improvementId);
   if (!openImprovements(state).includes(improvement)) return false;
   const cost = /** @type {number} */ (improvementCost(state, improvement));
-  if (!use(state.materials, { [ELECTRONICS]: cost }, free)) return false;
+  const { stock, id } = paymentFor(improvement);
+  if (!use(state[stock], { [id]: cost }, free)) return false;
   state.improved[improvement.id] = (state.improved[improvement.id] ?? 0) + 1;
   addLog(state, 'improved', { improvement: improvement.id, times: state.improved[improvement.id] });
   return true;

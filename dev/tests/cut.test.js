@@ -303,6 +303,18 @@ test('a player who only does what the plan says comes from the offer of the land
         assert.ok(buyImprovement(state, 'sea-cable'));
       },
     };
+    follow['drill-heads'] = () => {
+      const drill = improvementById('drill-heads'), { id: mine } = works.find(({ digs }) => digs === drill.paidIn);
+      if (Object.values(state.works).flat().includes(mine)) {
+        assert.ok(circuit(state).works.size > 0 && state.supplies[drill.paidIn] > 0, 'the mine brings up nothing');
+        state.supplies[drill.paidIn] += improvementCost(state, drill);
+        assert.ok(buyImprovement(state, drill.id));
+      } else {
+        const field = ownFields(state).find(own => fieldById(own).yields.includes(drill.paidIn));
+        wait(workOn(field, mine).cost);
+        assert.ok(buildWork(state, field, mine));
+      }
+    };
     follow['whole-usa'] = () => {
       const [next] = fieldsInReach(state);
       wait(fieldCost(next));
@@ -328,6 +340,7 @@ test('a player who only does what the plan says comes from the offer of the land
       'land', ...(leaves ? ['dismantle'] : []), 'concrete', 'mine', 'plant', 'connect', 'cycle', 'electronics', 'energy', 'expand', 'town', 'expand', 'data-centre', 'expand',
       'oil', 'connect', 'refinery', ...(leaves ? [] : ['presses']), 'whole-usa', 'next-sector', 'whole-sector',
       'cold', 'connect', 'whole-sector', 'next-sector', 'whole-sector', 'fusion', 'fusion-plant', 'connect', 'fusion-plant', 'connect', 'whole-sector', 'sea-cable',
+      'next-sector', 'whole-sector', 'drill-heads', 'connect', 'drill-heads', 'whole-sector',
     ]);
     const { ducksMade } = state;
     advance(state, 600);

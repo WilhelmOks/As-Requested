@@ -12,7 +12,7 @@ import { patterns, patternsOf, styleKinds } from '../data/styles.js';
 import { packageSets } from '../data/packages.js';
 import { works } from '../data/works.js';
 import { mineable } from '../data/yields.js';
-import { improvedBy, isFoundOut, timesImproved } from './improvements.js';
+import { hasLandFor, improvedBy, isFoundOut, timesImproved } from './improvements.js';
 import { isIndependent, workOn, worksOn } from './land.js';
 import { packageById, packages, shelfPlace } from './packages.js';
 import { countOnShelf } from './shelf.js';
@@ -280,8 +280,8 @@ export function recipeOf(state, material) {
 /**
  * The supplies to list: those something takes, which is vinyl for every duck, what the paint of a
  * found colour is mixed from, and what a material that can be made is made from, or once the AI is
- * independent vinyl itself, and what the plants it knows of burn; and below them what is left of
- * others, for which it has no other use then.
+ * independent vinyl itself, what the plants it knows of burn, and what an improvement is paid for in;
+ * and below them what is left of others, for which it has no other use then.
  * @param {GameState} state
  */
 export function suppliesInUse(state) {
@@ -290,7 +290,8 @@ export function suppliesInUse(state) {
     ...materialsListed(state).filter(material => isMakeable(state, material)).map(material => recipeOf(state, material).uses),
   ];
   const burnt = isIndependent(state) ? works.flatMap(({ burns, research }) => (burns && isFoundOut(state, research) ? [burns] : [])) : [];
-  const used = new Set([VINYL, ...recipes.flatMap(uses => Object.keys(uses)), ...burnt]);
+  const paid = isIndependent(state) ? improvements.flatMap(improvement => (improvement.paidIn && hasLandFor(state, improvement) ? [improvement.paidIn] : [])) : [];
+  const used = new Set([VINYL, ...recipes.flatMap(uses => Object.keys(uses)), ...burnt, ...paid]);
   return withLeftovers(state, supplies, supply => used.has(supply.id), supply => state.supplies[supply.id]);
 }
 

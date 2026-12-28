@@ -99,4 +99,9 @@ export const supplies = [
     id: 'lithium', name: { en: 'Lithium', de: 'Lithium' }, start: 0,
     icon: `<path d="M8 20 L5.5 13 L8.5 5.5 L11.5 12 L11 20 Z" fill="#C9B6F2"/><path d="M11 20 L11.5 12 L15 3.5 L18.5 11.5 L16 20 Z" fill="#E4D9FB"/><path d="M15 3.5 L14.5 20" stroke-width="1"/>`,
   },
+  {
+    id: 'diamonds', name: { en: 'Diamonds', de: 'Diamanten' }, start: 0,
+    icon: `<path d="M7 4.5 H17 L21.5 10 L12 21 L2.5 10 Z" fill="#BFE9F7"/><path d="M8.6 10 L12 4.5 L15.4 10 L12 21 Z" fill="#EAF9FE" stroke="none"/>
+      <path d="M2.5 10 H21.5 M8.6 10 L12 4.5 L15.4 10 M8.6 10 L12 21 L15.4 10" stroke-width="1"/><path d="M7 4.5 H17 L21.5 10 L12 21 L2.5 10 Z"/>`,
+  },
 ];

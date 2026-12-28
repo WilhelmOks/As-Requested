@@ -12,7 +12,7 @@ export const nearWorld = {
   owned: { mill: 0, glassworks: 0, stylist: 0, marketing: 0, press: 60, metalworks: 40, steelworks: 60, 'concrete-works': 60, refinery: 20, 'silicon-works': 20, 'electronics-factory': 30, 'data-centre': 20 },
   /** What stands on every field, as far as it can: one that digs for each raw supply there, and in the room left the first of these there is something for. */
   plants: ['nuclear-plant', 'solar-park', 'wind-park', 'oil-plant'],
-  /** How much there is of each material the AI makes on its land, and of each supply it has found a use for. */
+  /** How much there is of each material the AI makes on its land, and of each supply that is mined there. */
   ofEachMaterial: 300000,
   ofEachSupply: 50000,
 };

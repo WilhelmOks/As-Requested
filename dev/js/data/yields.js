@@ -34,6 +34,7 @@ export const yields = [
   supplied(OIL, { by: 'pump', colour: '#2B2B33' }),
   supplied('uranium', { by: 'pit', colour: '#8FC93A', research: 'fission' }),
   supplied('lithium', { by: 'pit', colour: '#CDBBF5', research: 'fusion' }),
+  supplied('diamonds', { by: 'pit', colour: '#BFE9F7' }),
   {
     id: 'sun', name: { en: 'Sun', de: 'Sonne' },
     icon: `<circle cx="12" cy="12" r="4.6" fill="#FFC93C"/><path d="M12 2.5 V5 M12 19 V21.5 M2.5 12 H5 M19 12 H21.5 M5.3 5.3 L7 7 M17 17 L18.7 18.7 M18.7 5.3 L17 7 M7 17 L5.3 18.7"/>`,
