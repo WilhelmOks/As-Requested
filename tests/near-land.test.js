@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 
 import { buyRequisition } from '../js/game/actions.js';
 import { cardsToCome } from '../js/game/cards.js';
-import { level, machineById, materialById, onHand, openRequisitions, unfoundPackages, unfoundPatterns } from '../js/game/derived.js';
+import { level, machineById, onHand, openRequisitions, unfoundPackages, unfoundPatterns } from '../js/game/derived.js';
 import { isIndependent } from '../js/game/land.js';
 import { nextLocks } from '../js/game/locks.js';
 import { gameNearLand } from '../js/game/near-land.js';
 import { nextStep } from '../js/game/plan.js';
 import { loadGame, SAVE_KEY, saveText } from '../js/game/save.js';
 import { advance } from '../js/game/sim.js';
+import { materials } from '../js/data/materials.js';
 import { nearLand } from '../js/data/near-land.js';
 import { LAND, requisitionById } from '../js/data/requisitions.js';
 
@@ -46,5 +47,8 @@ test('nothing is told in it of what happened before, but the reason for the land
 test('what it has of machines and materials is there in the game', () => {
   const state = gameNearLand();
   for (const id of Object.keys(nearLand.owned)) assert.ok(level(state, machineById(id).id) > 0, id);
-  for (const id of Object.keys(nearLand.materials)) assert.ok(onHand(state, materialById(id)) > 0, id);
+  for (const material of materials) {
+    const isSold = material.price !== undefined;
+    assert.equal(onHand(state, material), isSold ? nearLand.ofEachMaterial : 0, material.id);
+  }
 });
