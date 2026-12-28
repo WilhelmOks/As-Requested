@@ -16,7 +16,7 @@ import { count, list, percent, signedDecimal, tenths } from '../../format.js';
 import { layCable, takeCable } from '../../game/actions.js';
 import { addedByBuilding, addedByTaking, fullResistance } from '../../game/containment.js';
 import { isDark } from '../../game/circuit.js';
-import { materialById, onHand, powerNeed, rawIn, roomOn, stat, supplyById, worksFor } from '../../game/derived.js';
+import { bringRate, materialById, onHand, powerNeed, rawIn, roomOn, stat, supplyById, worksFor } from '../../game/derived.js';
 import { cableCost, entryCost, fieldCost, isWhole, ownFields, ownIn, richness, sizeOn, townPower, worksOn } from '../../game/land.js';
 import { fieldsInReach } from '../../game/reach.js';
 import { tr } from '../../lang.js';
@@ -337,7 +337,7 @@ export function showMap(state, { map, stock, panel, lines, looks }, on, signal) 
       const amount = brings[place] ?? 0, { gives, computes } = work, takes = powerNeed(state, work.takes ?? 0);
       setText(find(panel, `[data-work="${place}"]`), gives !== undefined ? madeOf(amount, work)
         : computes !== undefined ? `${tr(text.computesNow, { n: amount })} · ${tr(text.getsPower, { have: takes * amount / computes, most: takes })}`
-        : `${tr(text.perSecond, { n: amount })} · ${tr(text.getsPower, { have: takes * speed * share, most: takes * speed })}`);
+        : `${work.breaksInto ? tr(text.breaksNow, { n: amount, names: materialNames(work.breaksInto) }) : tr(text.perSecond, { n: amount })} · ${tr(text.getsPower, { have: takes * speed * share, most: takes * speed })}`);
     });
   }
 
@@ -514,8 +514,18 @@ function fieldMarkup(state, id, senders) {
         <button type="button" class="land-raze" data-action="raze-work" data-id="${id}" data-place="${place}" title="${tr(text.razeWork)}" aria-label="${tr(text.razeWork)}">×</button>
       </div>`).join('')
     + (room > 0 ? `<h4 class="land-room">${tr(text.buildHere, { room })}</h4>${worksFor(state, id).map(work =>
-      `<button type="button" class="buy land-buy" data-action="build-work" data-id="${work.id}" data-field="${id}"><span>${iconSvg(work.icon)}${tr(work.name)}</span>${costMarkup(work.cost)}${addedMarkup(addedByBuilding(state, id, work.id))}</button>${work.computes === undefined ? ''
-        : `<p class="land-why">${tr(text.computesHow, { n: work.computes, power: powerNeed(state, work.takes ?? 0), inFactory: stat(state, 'dataCentrePower') })}</p>`}`).join('')}` : '');
+      `<button type="button" class="buy land-buy" data-action="build-work" data-id="${work.id}" data-field="${id}"><span>${iconSvg(work.icon)}${tr(work.name)}</span>${costMarkup(work.cost)}${addedMarkup(addedByBuilding(state, id, work.id))}</button>${whyMarkup(state, id, work)}`).join('')}` : '');
+}
+
+/** The materials with these ids, by name. @param {string[]} ids */
+const materialNames = ids => list(ids.map(id => tr(materialById(id).name)));
+
+/** What works are good for that cannot stand just anywhere; nothing for all others. @param {import('../../game/state.js').GameState} state @param {string} field @param {import('../../data/works.js').Work} work */
+function whyMarkup(state, field, work) {
+  const { computes, breaksInto, takes = 0 } = work;
+  const why = computes !== undefined ? tr(text.computesHow, { n: computes, power: powerNeed(state, takes), inFactory: stat(state, 'dataCentrePower') })
+    : breaksInto ? tr(text.breaksHow, { n: bringRate(state, field, work), names: materialNames(breaksInto) }) : '';
+  return why && `<p class="land-why">${why}</p>`;
 }
 
 /** @param {import('../../game/state.js').GameState} state @param {string[]} open  the sectors there is a map to go to of */

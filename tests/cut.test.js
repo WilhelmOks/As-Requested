@@ -326,6 +326,11 @@ test('a player who only does what the plan says comes from the offer of the land
       wait(workOn(field, id).cost);
       assert.ok(buildWork(state, field, id));
     };
+    follow['breaking-yard'] = () => {
+      const { id, standsBy } = works.find(({ breaksInto }) => breaksInto), field = ownFields(state).find(own => fieldById(own).yields.includes(standsBy));
+      wait(workOn(field, id).cost);
+      assert.ok(buildWork(state, field, id));
+    };
     const steps = [];
     let ends = false;
     for (let i = 0; i < 20000 && !ends; i++) {
@@ -344,6 +349,7 @@ test('a player who only does what the plan says comes from the offer of the land
       'cold', 'connect', 'whole-sector', 'next-sector', 'whole-sector', 'fusion', 'fusion-plant', 'connect', 'fusion-plant', 'connect', 'whole-sector',
       'next-sector', 'whole-sector', 'finer-circuits', 'whole-sector',
       'next-sector', 'whole-sector', 'drill-heads', 'connect', 'drill-heads', 'whole-sector',
+      'next-sector', 'whole-sector', 'breaking-yard', 'connect', 'whole-sector',
       'next-sector', 'whole-sector', 'magnets', 'connect', 'magnets', 'whole-sector',
     ]);
     const { ducksMade } = state;

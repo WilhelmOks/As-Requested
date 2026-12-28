@@ -8,6 +8,7 @@ import { easternAsia } from './lands/eastern-asia.js';
 import { europe } from './lands/europe.js';
 import { latinAmerica } from './lands/latin-america.js';
 import { russia } from './lands/russia.js';
+import { southernAsia } from './lands/southern-asia.js';
 import { usa } from './lands/usa.js';
 import { CONCRETE, ELECTRONICS, STEEL } from './materials.js';
 
@@ -44,7 +45,10 @@ export const sectors = [
   },
   { id: 'africa', name: { en: 'Africa', de: 'Afrika' } },
   { id: 'western-asia', name: { en: 'Western Asia', de: 'Westasien' } },
-  { id: 'southern-asia', name: { en: 'Southern Asia', de: 'Südasien' } },
+  {
+    id: 'southern-asia', name: { en: 'Southern Asia', de: 'Südasien' }, land: southernAsia,
+    brings: { en: 'Ship graveyards: ships and houses become steel and concrete, without a mine or a steelworks.', de: 'Schiffsfriedhöfe: Schiffe und Häuser werden zu Stahl und Beton, ohne Mine und Stahlwerk.' },
+  },
   {
     id: 'eastern-asia', name: { en: 'Eastern Asia', de: 'Ostasien' }, land: easternAsia,
     brings: { en: 'Rare earths: with them everything needs far less power.', de: 'Seltene Erden: Damit braucht alles viel weniger Strom.' },

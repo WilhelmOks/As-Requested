@@ -7,7 +7,8 @@ import { COAL, OIL } from './supplies.js';
 import { mineable } from './yields.js';
 
 /**
- * Works on a field: one that digs brings up a raw supply, one that gives power uses up a fuel for it (see
+ * Works on a field: one that digs brings up a raw supply, one that breaks up what humans built brings the
+ * materials that is made of, one that gives power uses up a fuel for it (see
  * `heat`), or lives on nothing but what the field yields, and one that computes adds to the computing
  * power there is against containment.
  * @typedef {object} Work
@@ -16,9 +17,10 @@ import { mineable } from './yields.js';
  * @property {string} icon  drawn on the game's grid (see js/ui/icon.js)
  * @property {Record<string, number>} cost  materials, amounts by id
  * @property {string} [digs]  the raw supply it brings up, by id
- * @property {number} [rate]  how much of it per second
+ * @property {string[]} [breaksInto]  the materials it gets out of what it breaks up, by id
+ * @property {number} [rate]  how much of it per second, and of each of them
  * @property {number} [computes]  the computing power it has
- * @property {number} [takes]  the power it needs for either of these
+ * @property {number} [takes]  the power it needs for any of these
  * @property {number} [gives]  the most power it makes
  * @property {string} [burns]  the raw supply it uses up for that, by id
  * @property {string} [standsBy]  what a field has to yield for it to stand there, by id (see yields.js)
@@ -100,6 +102,15 @@ export const works = [
     icon: `<path d="M2.5 3 H17 V20 H2.5 Z" fill="#5A5F6B"/><path d="M4.8 5.4 H14.7 V8.6 H4.8 Z M4.8 10 H14.7 V13.2 H4.8 Z M4.8 14.6 H14.7 V17.8 H4.8 Z" fill="#D6ECF8" stroke-width="1.2"/>
       <path d="M6.6 7 H9.6 M6.6 11.6 H9.6 M6.6 16.2 H9.6" stroke-width="1.1"/><path d="M17 11.4 V22 M12.4 14 L21.6 19.4 M21.6 14 L12.4 19.4" stroke-width="4.2"/><path d="M17 11.4 V22 M12.4 14 L21.6 19.4 M21.6 14 L12.4 19.4" stroke="#A9DDF8" stroke-width="1.9"/>`,
     cost: { [STEEL]: 20, [CONCRETE]: 20, [ELECTRONICS]: 20 }, computes: 30, takes: 1, standsBy: 'cold', stirs: 0,
+  },
+  {
+    // In place of two mines, and of the machines in the factory that what they dig would go through.
+    id: 'breaking-yard',
+    name: { en: 'Breaking yard', de: 'Abwrackwerft' },
+    icon: `<path d="M3.6 10.5 V5.5 H8.4 V10.5 Z" fill="#EDE8DE"/><path d="M1.8 10.5 H13.5 L11.6 13.2 L13.8 15.4 L11.8 19.5 H4.4 Z" fill="#A8553C"/>
+      <path d="M3.4 15 H13.4" stroke-width="1.2"/><path d="M19.5 21 V3 H10.5 M19.5 7 L15.5 3 M14.2 3 V7.6" /><path d="M12.6 7.6 H15.8 V10.6 H12.6 Z" fill="#8FA6BC"/>
+      <path d="M15 21 L16.4 17.4 H22 L22.8 21 Z" fill="#B3B1AA"/><path d="M1.5 21.5 H22.8"/>`,
+    cost: { [STEEL]: 40, [CONCRETE]: 40 }, breaksInto: [STEEL, CONCRETE], rate: 1, takes: 4, standsBy: 'ship-graveyard', stirs: 2,
   },
 ];
 
