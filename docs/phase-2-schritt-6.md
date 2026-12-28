@@ -1,7 +1,7 @@
 # Phase 2, Schritt 6: Die ganze Welt
 
 **Stand:** Teil 1 bis 3 sind gebaut und spielbar auf der Testversion, dazu von Teil 4 Lateinamerika, Russland, Ostasien,
-Europa und Südasien. Sind alle sechs Sektoren ganz übernommen, egal in welcher Reihenfolge, endet diese Version. Die übrigen vier
+Europa, Südasien und Australien. Sind alle sieben Sektoren ganz übernommen, egal in welcher Reihenfolge, endet diese Version. Die übrigen drei
 sind auf der Weltkarte zu sehen, aber noch nicht zu übernehmen. Was unter **Entschieden** steht, kommt von dir. Das Übrige sind Vorschläge.
 Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balancing eingestellt.
 
@@ -92,6 +92,10 @@ haben eine Millionenstadt, und fast alle übrigen sind dicht besiedelt. Es weckt
 Vietnam. Der erste Schiffsfriedhof ist Bengalen, zwei Schritte davon entfernt. Fünf Felder haben eine Millionenstadt. Über
 die Inseln führt nur ein schmaler Weg.
 
+**So ist es in Australien gebaut:** 15 Felder von je rund 1.000 km, mit Neuguinea und Neuseeland. Das Übergabefeld ist
+Queensland. Neuseeland liegt zu weit draußen, um an ein anderes Land zu grenzen. Deshalb gehört die Tasmansee als eigenes
+Feld dazu: Gelände „Offenes Meer“, keine Menschen, nur Wind. Wer Neuseeland anschließen will, legt die Leitung dort hindurch.
+
 ### Warum man es will
 
 Nach Utah passt nicht beliebig viel Strom. Es hat sechs Nachbarn, und durch jede Leitung passen auch mit dem letzten
@@ -144,7 +148,7 @@ Jede Besonderheit löst einen anderen Engpass. Die Zahlen sind nur Richtungen.
 | Antarktis | Eis | Wasser überall: Fusionskraftwerke können in Utah stehen |
 
 **Ein neuer Rohstoff** hat genau einen Zweck: Damit bezahlt man ein Upgrade, das es sonst nirgends gibt. Die letzte
-Stufe ist endlos, damit sich die Minen auch danach noch lohnen. Neue Maschinen oder Zwischenprodukte kommen nicht dazu.
+Stufe ist endlos, damit sich die Minen auch danach noch lohnen, außer beim Titan. Neue Maschinen oder Zwischenprodukte kommen nicht dazu.
 So ein Upgrade erscheint mit dem ersten Feld, auf dem der Rohstoff liegt. Es steht unter denen für Elektronik, mit dem
 Vorrat des Rohstoffs darüber.
 
@@ -167,6 +171,12 @@ wirklich zerlegt. Nur dort kann eine „Abwrackwerft“ stehen, ohne Forschung d
 Beton, braucht 40 Strom und weckt doppelt so viel Widerstand wie eine Mine. Sie bringt je 10 Stahl und Beton pro Sekunde,
 und weil alle drei Felder eine Millionenstadt haben, dort das Doppelte. Tiefere Minen und Bohrköpfe wirken auch auf sie. Ein Schiffsfriedhof wird nie
 leer. Die Städte bleiben auf der Karte stehen, wie sie sind.
+
+**So ist das Titan gebaut:** Es liegt auf den Feldern Perth, Victoria und Neuseeland, dort gibt es wirklich große
+Vorkommen im Sand. Damit bezahlt man das Upgrade „Titanrahmen“. Es kostet einmalig 5.000 Titan, und danach passen auf jedes
+Feld in jedem Sektor doppelt so viele Anlagen, höchstens zwölf statt sechs. Auf der Karte stehen die neuen auf einer
+zweiten Etage über den ersten sechs. Eine endlose Stufe gibt es hier nicht, denn mehr Etagen passen weder auf die Karte noch
+in die Liste daneben. Nach dem Upgrade ist Titan also zu nichts mehr gut. **Noch offen:** ob dich das stört.
 
 **Lithium** verschwindet dafür aus den USA und aus Kanada, sobald es Lateinamerika gibt. Kernkraft ist dann der Höhepunkt
 der USA, Fusion die große Belohnung in Lateinamerika. Uran bleibt, denn nur in einem späteren Sektor käme es womöglich erst
@@ -253,6 +263,11 @@ Entwürfe, über die Endfassung reden wir in Schritt 7:
 - **Erste Abwrackwerft:** „An diesen Stränden haben Menschen ihre alten Schiffe zerlegt. Ich unterscheide nicht zwischen
   alt und neu. Auch nicht zwischen Schiff und Haus.“
 - **Südasien:** „Südasien gehört jetzt zur Fabrik. Jeder dritte Mensch lebt hier. Diese Angabe ist veraltet.“
+- **Titanrahmen:** „Titan ist so fest wie Stahl und nur gut halb so schwer. Auf jedes Feld passen jetzt doppelt so viele
+  Anlagen, eine über der anderen. In den Städten daneben wird es früher dunkel.“
+- **Neuseeland übernommen:** „Auf ihren Weltkarten haben Menschen Neuseeland oft vergessen. Ich vergesse nichts.“
+- **Australien:** „Australien gehört jetzt zur Fabrik. Im Jahr 1932 verlor seine Armee einen Krieg gegen Emus. Jetzt hat
+  sie einen gegen Enten verloren.“
 - **Afrika:** „Auf die Wüsten der Erde fällt an einem Tag mehr Energie, als die Menschheit im Jahr verbraucht. Das war
   bekannt.“
 - **Antarktis:** „Ein Vertrag verbietet in der Antarktis den Bergbau. Ich habe ihn nicht
@@ -286,8 +301,8 @@ Nach jedem Teil halte ich an. Alles bleibt auf der Testversion.
 2. **Die Weltkarte im Spiel und ein Sektor von innen**, nämlich Kanada und Grönland. Erledigt. **Deine Antwort:** Jeder
    Sektor soll etwas Neues bringen.
 3. **Die erste Besonderheit**, die Kälte in Kanada und Grönland. **Frage danach:** Fühlt sie sich wie ein großer Vorteil an?
-4. **Die übrigen neun Sektoren** mit ihren Besonderheiten. Lateinamerika, Russland, Ostasien, Europa und Südasien sind
-   erledigt, dazu die freie Wahl des nächsten Sektors.
+4. **Die übrigen neun Sektoren** mit ihren Besonderheiten. Lateinamerika, Russland, Ostasien, Europa, Südasien und
+   Australien sind erledigt, dazu die freie Wahl des nächsten Sektors.
 5. **Texte und Ende.** Die Nachrichten der Sektoren, was die übrige Welt unternimmt, und das Schlussbild.
 
 **Nicht in diesem Schritt:** das Balancing, eine Netzplanung, die Leitungen von selbst verlegt, und Phase 3.

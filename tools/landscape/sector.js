@@ -58,7 +58,8 @@ export function seen({ sector, wide, above, aboveAt, slim, moreRivers, moreLakes
   /** Whether a place is near enough to the picture to be seen in it. @param {[number, number]} at @param {number} room */
   const isNear = ([x, y], room) => x > left - room && x < left + width + room && y > top - room && y < top + height + room;
 
-  const own = (fieldsOf.get(sector) ?? []).map(fieldById).map(({ x, y, terrain }) => ({ x: x * FIELD, y: y * FIELD, kind: terrain }));
+  const own = (fieldsOf.get(sector) ?? []).map(fieldById)
+    .flatMap(({ x, y, terrain }) => (terrain === 'sea' ? [] : [{ x: x * FIELD, y: y * FIELD, kind: terrain }]));
   const others = /** @type {[Kind, Spot[]][]} */ (Object.entries(kindsAt)).flatMap(([kind, spots]) => spots.map(([lon, lat]) => {
     const [x, y] = project(lon, lat);
     return { x, y, kind };

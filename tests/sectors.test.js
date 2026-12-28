@@ -125,6 +125,23 @@ test('what drill heads are set with lies in one sector only, pays for them from 
   digs().forEach((rate, i) => near(rate, before[i] * drill.stages[0].mul * drill.endless.mul, 'more finely ground'));
 });
 
+test('what the frames for a second storey are made of lies in one sector only, and with them every field anywhere has room for twice as many works', () => {
+  const frames = improvementById('titanium-frames'), { paidIn } = frames;
+  assert.deepEqual([...new Set([...fields.values()].filter(({ yields }) => yields.includes(paidIn)).map(({ sector }) => sector))], ['australia']);
+  const state = wholeFirst();
+  state.madeAt.electronics = 0;
+  assert.ok(!openImprovements(state).includes(frames), 'offered before there is any titanium');
+  state.fieldsTaken = [...fields.keys()].filter(id => id !== HOME);
+  const had = id => { state.works = {}; let built = 0; while (buildWork(state, id, PLANT, true)) built += 1; return built; };
+  for (const denser of [0, improvementById('denser-building').stages.length]) {
+    state.improved = { 'denser-building': denser };
+    const before = [HOME, gate, beside].map(had);
+    state.supplies[paidIn] = improvementCost(state, frames);
+    assert.ok(buyImprovement(state, frames.id));
+    assert.deepEqual([HOME, gate, beside].map(had), before.map(n => 2 * n));
+  }
+});
+
 test('what magnets are made of lies in one sector only, and with them everything of the AI’s needs less power, and the towns as much as before', () => {
   const magnets = improvementById('magnets'), { paidIn } = magnets;
   const fieldsWith = [...fields.values()].filter(({ yields }) => yields.includes(paidIn));

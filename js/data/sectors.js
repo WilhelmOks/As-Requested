@@ -3,6 +3,7 @@
 // choose which to go on with (see js/game/reach.js). Those without any land here are on the map of the
 // world already, and nothing can be done with them yet.
 
+import { australia } from './lands/australia.js';
 import { canada } from './lands/canada.js';
 import { easternAsia } from './lands/eastern-asia.js';
 import { europe } from './lands/europe.js';
@@ -53,7 +54,10 @@ export const sectors = [
     id: 'eastern-asia', name: { en: 'Eastern Asia', de: 'Ostasien' }, land: easternAsia,
     brings: { en: 'Rare earths: with them everything needs far less power.', de: 'Seltene Erden: Damit braucht alles viel weniger Strom.' },
   },
-  { id: 'australia', name: { en: 'Australia', de: 'Australien' } },
+  {
+    id: 'australia', name: { en: 'Australia', de: 'Australien' }, land: australia,
+    brings: { en: 'Titanium: with it every field has room for twice as many works.', de: 'Titan: Damit passen auf jedes Feld doppelt so viele Anlagen.' },
+  },
   { id: 'antarctica', name: { en: 'Antarctica', de: 'Antarktis' } },
 ];
 for (const { id, land, brings } of sectors) if (land && id !== FIRST && !brings) throw new Error(`Nobody could tell what sector "${id}" is good for.`);
