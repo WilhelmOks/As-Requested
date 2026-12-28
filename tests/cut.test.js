@@ -267,7 +267,7 @@ test('a player who only does what the plan says comes from the offer of the land
         }
       },
       cycle: () => {
-        if (!state.works[HOME].includes('mine-coal')) buildAt(HOME, 'mine-coal');
+        if (!state.works[HOME]['mine-coal']) buildAt(HOME, 'mine-coal');
         else ['steelworks', 'concrete-works'].filter(id => level(state, id) === 0).forEach(build);
       },
       expand: () => take(fieldsInReach(state).sort((a, b) => fieldCost(state, a)[STEEL] - fieldCost(state, b)[STEEL])[0]),
@@ -293,7 +293,7 @@ test('a player who only does what the plan says comes from the offer of the land
       },
       'fusion-plant': () => {
         const { id, burns, standsBy } = workById('fusion-plant'), mine = works.find(work => work.digs === burns).id;
-        const [work, needed] = Object.values(state.works).flat().includes(mine) ? [id, standsBy] : [mine, burns];
+        const [work, needed] = Object.values(state.works).some(there => there[mine]) ? [id, standsBy] : [mine, burns];
         const field = ownFields(state).find(own => fieldById(own).sector !== FIRST && fieldById(own).yields.includes(needed));
         wait(workOn(field, work).cost);
         assert.ok(buildWork(state, field, work));
@@ -305,7 +305,7 @@ test('a player who only does what the plan says comes from the offer of the land
     };
     for (const { id, paidIn } of improvements.filter(improvement => improvement.paidIn)) follow[id] = () => {
       const improvement = improvementById(id), { id: mine } = works.find(({ digs }) => digs === paidIn);
-      if (Object.values(state.works).flat().includes(mine)) {
+      if (Object.values(state.works).some(there => there[mine])) {
         assert.ok(circuit(state).works.size > 0 && state.supplies[paidIn] > 0, `the mine of ${paidIn} brings up nothing`);
         state.supplies[paidIn] += improvementCost(state, improvement);
         assert.ok(buyImprovement(state, id));

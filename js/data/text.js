@@ -333,7 +333,12 @@ export const text = {
     en: (/** @type {{ room: number }} */ { room }) => `Build · ${room === 1 ? 'one site' : `${count(room)} sites`} free`,
     de: (/** @type {{ room: number }} */ { room }) => `Bauen · ${room === 1 ? 'ein Platz' : `${count(room)} Plätze`} frei`,
   },
+  groundFull: {
+    en: 'The ground is full. Every further one also takes titanium for its frame.',
+    de: 'Der Boden ist voll. Jede weitere Anlage braucht auch Titan für ihren Rahmen.',
+  },
   razeWork: { en: 'Tear down', de: 'Abreißen' },
+  razeOne: { en: 'Tear one down', de: 'Eine Anlage abreißen' },
   cable: { en: 'Cable', de: 'Kabel' },
   linesHow: {
     en: 'Drag from field to field to lay a cable. Dragging back or tapping a line takes one up again. All of the material comes back.',

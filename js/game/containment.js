@@ -11,11 +11,11 @@ import { steady } from './steady.js';
 
 /**
  * The resistance a field of the AI's wakes with certain works on it. The first wakes none: it was sold.
- * @param {string} id @param {{ stirs: number }[]} there
+ * @param {string} id @param {import('./land.js').Standing[]} there
  */
 function stirred(id, there) {
   if (id === HOME) return 0;
-  const counts = there.reduce((sum, { stirs }) => sum + stirs, containment.field * sizeOn(id));
+  const counts = there.reduce((sum, { work, n }) => sum + work.stirs * n, containment.field * sizeOn(id));
   return Math.max(0, counts) * containment.byPeople[fieldById(id).people];
 }
 
@@ -31,7 +31,7 @@ export const addedByTaking = id => stirred(id, []);
 /** What one more of some works on a field adds to that, below none where it takes some away. @param {GameState} state @param {string} id @param {string} workId */
 export function addedByBuilding(state, id, workId) {
   const there = worksOn(state, id);
-  return stirred(id, [...there, workOn(id, workId)]) - stirred(id, there);
+  return stirred(id, [...there, { work: workOn(id, workId), n: 1 }]) - stirred(id, there);
 }
 
 /** The share of its computing power that resistance ties up: never all of it. @param {number} against  the resistance @param {number} computing */

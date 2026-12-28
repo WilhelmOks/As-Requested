@@ -97,8 +97,8 @@ const land = requisitionById(LAND);
 const robot = machineById('stylist');
 const home = fieldById(HOME);
 
-/** All works on the AI's fields. @param {GameState} s */
-const allWorks = s => ownFields(s).flatMap(id => worksOn(s, id));
+/** All works on the AI's fields, those of a kind once for each field they are on. @param {GameState} s */
+const allWorks = s => ownFields(s).flatMap(id => worksOn(s, id)).map(({ work }) => work);
 
 /** The field that power has to get to from a field that no line joins to it yet, by its name. @param {GameState} s */
 const whereTo = s => tr(fieldById(landOf(fieldById(fieldsApart(s)[0]).sector).home).name);
@@ -306,7 +306,7 @@ export const independence = [
   },
   {
     id: 'titanium-frames',
-    when: s => isOffered(s, 'titanium-frames'),
+    when: s => isOffered(s, 'titanium-frames') && !isFoundOut(s, 'titanium-frames'),
     text: {
       en: () => `mine titanium ${under(text.mapTitle)} and make frames of it ${under(text.requisitionsTitle)}. Then every field has room for twice as many works.`,
       de: () => `Titan abbauen ${under(text.mapTitle)} und Rahmen daraus bauen ${under(text.requisitionsTitle)}. Dann passen auf jedes Feld doppelt so viele Anlagen.`,

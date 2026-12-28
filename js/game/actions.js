@@ -12,11 +12,11 @@ import { kindById, optionById, isPlain } from './style.js';
 import {
   batchPrice, batchesShort, benchNeeds, benchPackage, canHaveSupplies, handBatch, hasFor, isBuildable, isHandMade, isKnown, isMakeable, isPrice, level, looksMatter, machineById,
   machineCost, materialBatchPrice, nextPackages, nextPatterns, requisitionCost, materialById, onHand, openModes, packageCost,
-  allPackagesHad, patternCost, rawIn, resaleValue, roomOn, runYield, shipBlocker, steppedPrice, supplyById, worksFor,
+  allPackagesHad, frameUnder, patternCost, rawIn, resaleValue, roomOn, runYield, shipBlocker, steppedPrice, supplyById, worksFor,
 } from './derived.js';
 import { cutTies } from './cut.js';
 import { improvementCost, openImprovements, paymentFor } from './improvements.js';
-import { cableCost, cablesBetween, fieldCost, isIndependent, ownFields, townsToJoin, workOn } from './land.js';
+import { builtOn, cableCost, cablesBetween, fieldCost, isIndependent, ownFields, townsToJoin, workOn } from './land.js';
 import { addLog, logOnce } from './log.js';
 import { circuit } from './circuit.js';
 import { book } from './ledger.js';
@@ -349,10 +349,13 @@ export function cutTown(state, fieldId) {
  * @param {GameState} state @param {string} fieldId @param {string} workId @param {boolean} [free]  use no materials
  */
 export function buildWork(state, fieldId, workId, free = false) {
-  const work = workOn(fieldId, workId);
+  const work = workOn(fieldId, workId), frame = frameUnder(state, fieldId, builtOn(state, fieldId) + 1);
   if (!ownFields(state).includes(fieldId) || roomOn(state, fieldId) < 1 || !worksFor(state, fieldId).includes(work)) return false;
+  if (!free && !hasFor(state.supplies, frame)) return false;
   if (!use(state.materials, work.cost, free)) return false;
-  (state.works[fieldId] ??= []).push(work.id);
+  use(state.supplies, frame, free);
+  const there = state.works[fieldId] ??= {};
+  there[work.id] = (there[work.id] ?? 0) + 1;
   if (work.digs && fieldById(fieldId).people === CITY) logOnce(state, 'city-mine', { field: fieldId });
   return true;
 }
@@ -361,15 +364,18 @@ export function buildWork(state, fieldId, workId, free = false) {
 const CITY = 4;
 
 /**
- * Tears works on a field down, which gives back all they were built from.
- * @param {GameState} state @param {string} fieldId @param {number} place  which of those there, counted from zero
+ * Tears one of the works of a kind on a field down, which gives back all it was built from. Where there are any above
+ * the ground there is one fewer of those then, as the others move down, so it gives back a frame too.
+ * @param {GameState} state @param {string} fieldId @param {string} workId
  */
-export function razeWork(state, fieldId, place) {
-  const there = state.works[fieldId] ?? [];
-  if (place >= there.length) return false;
-  const [id] = there.splice(place, 1);
-  if (there.length === 0) delete state.works[fieldId];
-  giveBack(state, workOn(fieldId, id).cost);
+export function razeWork(state, fieldId, workId) {
+  const work = workOn(fieldId, workId), there = state.works[fieldId] ?? {};
+  if (!there[work.id]) return false;
+  for (const [id, n] of Object.entries(frameUnder(state, fieldId, builtOn(state, fieldId)))) state.supplies[id] += n;
+  there[work.id] -= 1;
+  if (there[work.id] === 0) delete there[work.id];
+  if (builtOn(state, fieldId) === 0) delete state.works[fieldId];
+  giveBack(state, work.cost);
   return true;
 }
 

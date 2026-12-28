@@ -6,7 +6,7 @@ import { CONCRETE, STEEL } from '../data/materials.js';
 import { LAND } from '../data/requisitions.js';
 import { beyond, FIRST, landOf } from '../data/sectors.js';
 import { townNeeds } from '../data/towns.js';
-import { cable, crowdCosts, crowdDigs, workById } from '../data/works.js';
+import { cable, crowdCosts, crowdDigs, storeyFrame, workById } from '../data/works.js';
 import { connected } from './grid.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
@@ -91,13 +91,24 @@ export function workOn(field, id) {
   return work;
 }
 
-/** The works on a field, in the order they were built. @param {GameState} state @param {string} id */
+/**
+ * Works of one kind on a field, and how many of them stand there.
+ * @typedef {{ work: import('../data/works.js').Work, n: number }} Standing
+ */
+
+/** The works on a field, each kind once, in the order the first of each was built. @param {GameState} state @param {string} id @returns {Standing[]} */
 export function worksOn(state, id) {
-  return (state.works[id] ?? []).map(work => workOn(id, work));
+  return Object.entries(state.works[id] ?? {}).map(([work, n]) => ({ work: workOn(id, work), n }));
 }
+
+/** How many works stand on a field, of all kinds together. @param {GameState} state @param {string} id */
+export const builtOn = (state, id) => Object.values(state.works[id] ?? {}).reduce((sum, n) => sum + n, 0);
 
 /** What a cable costs that is laid from a field. @param {string} id */
 export const cableCost = id => timesOver(cable.cost, sizeOn(id));
+
+/** What the frame takes of raw supplies that carries works on a field above others. @param {string} id */
+export const frameCost = id => timesOver(storeyFrame.cost, sizeOn(id));
 
 /** The power the town on a field would take on the AI's net; none where there is none to put on it, as on the land it bought. @param {string} id */
 export function townPower(id) {

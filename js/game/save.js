@@ -17,7 +17,7 @@ export const BEFORE_LAND_KEY = `${SAVE_KEY}/before-land`;
 /** Where a save that could not be read is kept, so a bug never costs anyone their progress. */
 export const UNREADABLE_KEY = `${SAVE_KEY}/unreadable`;
 /** Raised when the saved shape changes in a way old saves cannot simply be read as; each older format gets an upgrade below. */
-export const SAVE_FORMAT = 11;
+export const SAVE_FORMAT = 12;
 
 /** How many coats one paint tin of format 1 put on ducks. */
 const COATS_PER_TIN = 5;
@@ -161,6 +161,16 @@ const upgrades = {
     if (left === n) return;
     saved.owned[press.id] = left;
     addLog(/** @type {import('./state.js').GameState} */ (saved), 'presses-exchanged', { n, left });
+  },
+  // Format 11 listed the works on a field one by one, by their ids; now each kind is there once, with
+  // how many of it there are.
+  11: saved => {
+    for (const [field, listed] of Object.entries(/** @type {Record<string, string[]>} */ (saved.works ?? {}))) {
+      /** @type {Record<string, number>} */
+      const there = {};
+      for (const id of listed) there[id] = (there[id] ?? 0) + 1;
+      saved.works[field] = there;
+    }
   },
 };
 

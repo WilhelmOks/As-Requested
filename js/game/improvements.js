@@ -25,8 +25,8 @@ export const endlessTimes = ({ stages = [], endless }, times) => (endless ? Math
 /** What an improvement with a stat multiplies that by once it has been bought so often. @param {Improvement} improvement @param {number} times */
 export function improvedBy(improvement, times) {
   const { stages = [], endless } = improvement;
-  const staged = stages[Math.min(times, stages.length) - 1]?.mul ?? 1;
-  return staged * (endless?.mul ?? 1) ** endlessTimes(improvement, times);
+  const staged = stages[Math.min(times, stages.length) - 1]?.mul ?? 1, beyond = endlessTimes(improvement, times);
+  return staged * (endless?.mul ?? 1) ** beyond + (endless?.adds ?? 0) * beyond;
 }
 
 /** What an improvement costs next; null once there is no more of it to buy. @param {GameState} state @param {Improvement} improvement */

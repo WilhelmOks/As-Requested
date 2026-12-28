@@ -6,8 +6,9 @@ import './unresisted.js';
 import { buildMachine, buildWork, buyImprovement, buyRequisition, chooseMachineMode, dismantleMachines, layCable, makeMaterial, takeField } from '../js/game/actions.js';
 import { hasCome } from '../js/game/cards.js';
 import { circuit } from '../js/game/circuit.js';
-import { canMakeByHand, handBatch, level, machineById, materialById, materialsListed, onHand, openRequisitions, packageCost, patternCost, recipeOf, roomOn, runYield, stillImproves, visibleMachines } from '../js/game/derived.js';
+import { canMakeByHand, handBatch, level, machineById, materialById, materialsListed, onHand, openRequisitions, packageCost, patternCost, recipeOf, roomOn, runYield, stillImproves, visibleMachines, worksFor } from '../js/game/derived.js';
 import { hasLandFor, improvementCost, openImprovements, paymentFor } from '../js/game/improvements.js';
+import { ownIn } from '../js/game/land.js';
 import { loadGame, saveGame } from '../js/game/save.js';
 import { advance } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
@@ -19,8 +20,8 @@ import { messages } from '../js/data/messages.js';
 import { LAND } from '../js/data/requisitions.js';
 import { tuning } from '../js/data/tuning.js';
 import { works } from '../js/data/works.js';
-import { FIRST } from '../js/data/sectors.js';
-import { drawWorks } from '../js/ui/map/net.js';
+import { sectors } from '../js/data/sectors.js';
+import { drawSigns, drawWorks } from '../js/ui/map/net.js';
 
 const GOLD = 'gold-leaf';
 const beside = fields.get(HOME).neighbours[0];
@@ -200,7 +201,10 @@ const gains = {
     while (buildWork(state, HOME, mineOf('coal'))) built += 1;
     return built;
   },
-  'titanium-frames': state => gains['denser-building'](state),
+  'titanium-frames': state => {
+    state.supplies.titanium = 1e6;
+    return gains['denser-building'](state);
+  },
   'stronger-cables': state => {
     // More need at home than its lines and the generator can meet.
     for (let i = 0; i < 200; i++) buildMachine(state, 'silicon-works');
@@ -295,18 +299,20 @@ test('denser building leaves the works that stand and gives each field a place m
   assert.equal(roomOn(state, beside), rooms.at(-1) - rooms[0], 'a field that was full');
 });
 
-test('the map has a place for every one of the works there can ever be room for on a field', () => {
+test('the map has a place for every kind of works there can be on a field, and says of each how many there are', () => {
   const state = landed();
-  state.madeAt[ELECTRONICS] = 0;
   state.fieldsTaken = [...fields.keys()].filter(id => id !== HOME);
-  for (const { id } of improvements.filter(({ stat }) => stat === 'worksPerField')) while (buyImprovement(state, id, true));
-  const room = roomOn(state, HOME), drawn = () => drawWorks(state, circuit(state), FIRST);
-  const before = drawn().split(/#model-(?:site|storey)/).length;
-  while (buildWork(state, HOME, mineOf('coal')));
-  const places = [...drawn().matchAll(/translate\(([^)]+)\)[^#]*#model-(?:site|storey)/g)].map(([, place]) => place);
-  assert.equal(places.length, before - 1 + room);
-  assert.ok(places.every(place => /^-?[\d.]+ -?[\d.]+$/.test(place)), places.join());
-  assert.equal(new Set(places).size, places.length, 'two stand in the same place');
+  for (const { id, opens } of improvements) if (opens) state.improved[id] = 1;
+  state.works = Object.fromEntries([...fields.keys()].map(id => [id, Object.fromEntries(worksFor(state, id).map((work, i) => [work.id, 1000 * i + 1]))]));
+  for (const { id: sector } of sectors) {
+    const kinds = ownIn(state, sector).flatMap(id => Object.values(state.works[id]));
+    const places = [...drawWorks(state, circuit(state), sector).matchAll(/translate\(([^)]+)\)[^#]*#model-site/g)].map(([, place]) => place);
+    assert.equal(places.length, kinds.length, sector);
+    assert.ok(places.every(place => /^-?[\d.]+ -?[\d.]+$/.test(place)), places.join());
+    assert.equal(new Set(places).size, places.length, 'two stand in the same place');
+    const said = [...drawSigns(state, circuit(state), sector).matchAll(/is-count[^]*?>×([\d.,]+)<\/text>/g)].map(([, n]) => Number(n.replace(/\D/g, '')));
+    assert.deepEqual(said, kinds.filter(n => n > 1), sector);
+  }
 });
 
 test('in each card, what comes to an end stands above what never does', () => {

@@ -476,7 +476,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
         buildWork(state, /** @type {string} */ (target.dataset.field), /** @type {string} */ (id), free);
         break;
       case 'raze-work':
-        razeWork(state, /** @type {string} */ (id), Number(target.dataset.place));
+        razeWork(state, /** @type {string} */ (target.dataset.field), /** @type {string} */ (id));
         break;
       case 'map-lines':
         map.switchLines();
@@ -724,7 +724,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
         const last = endless && again > 0 ? [again > 1 ? tr(text.stageEndless, { stage: tr(endless.text), times: again }) : tr(endless.text)] : [];
         return { name: `${iconSvg(icon)}${tr(name)}`, text: '', list: [...stages.slice(0, times).map(stage => tr(stage.name)), ...last], effect: total };
       }
-      const { text: about, mul } = /** @type {import('../data/improvements.js').Endless} */ (endless);
+      const { text: about, mul = 1 } = /** @type {import('../data/improvements.js').Endless} */ (endless);
       return { name: `${iconSvg(icon)}${tr(name)} ${count(times)}`, text: tr(about), effect: tr(text.appliedSoFar, { effect: effectLine({ stat: /** @type {string} */ (stat), mul }), n: times, total }) };
     });
     const acting = own ? machines.filter(m => stillImproves(state, m)) : visibleMachines(state);
@@ -1630,17 +1630,18 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     }
   }
 
-  /** An improvement as a box: the works it opens the way to, the stage it reaches next, or for one without end what each does. @param {import('../data/improvements.js').Improvement} improvement */
+  /** An improvement as a box: the works it opens the way to, the stage it reaches next, or for one without end what each does or comes to. @param {import('../data/improvements.js').Improvement} improvement */
   function improvementMarkup(improvement) {
     const { id, name, icon, opens, stat, stages, endless } = improvement, times = timesImproved(state, improvement);
     const stage = stages?.[times], again = endlessTimes(improvement, times);
-    const effect = opens ? openedLine(id) : effectLine({ stat: /** @type {string} */ (stat), mul: /** @type {{ mul: number }} */ (stage ?? endless).mul });
+    const each = stage ? undefined : endless?.mul;
+    const effect = opens ? openedLine(id) : effectLine({ stat: /** @type {string} */ (stat), mul: each ?? improvedBy(improvement, times + 1) });
     return `
       <li class="req">
         <div class="req-main">
           <div class="req-name">${iconSvg(icon)}${tr(name)}${again > 0 ? ` <span class="row-level">${count(again)}</span>` : ''}</div>
           <div class="req-text">${tr(stage ? stage.name : /** @type {{ text: import('../lang.js').Localized }} */ (opens ?? endless).text)}</div>
-          <div class="req-effect">${endless && !stage ? tr(text.perLevel, { effect }) : effect}</div>
+          <div class="req-effect">${each ? tr(text.perLevel, { effect }) : effect}</div>
         </div>
         <button type="button" class="buy" data-action="buy-improvement" data-id="${id}">${tr(text.amount, { n: improvementCost(state, improvement), name: tr(purseFor(improvement).name) })}</button>
       </li>`;

@@ -57,7 +57,7 @@ test('what has to be found out about is built only then, and only where a field 
     state.improved = {};
     for (const id of fields.keys()) assert.ok(!worksFor(state, id).includes(work) && !buildWork(state, id, work.id), `${work.id} unheard of in ${id}`);
     state.improved = known;
-    const built = [...fields.keys()].filter(id => buildWork(state, id, work.id) && razeWork(state, id, 0));
+    const built = [...fields.keys()].filter(id => buildWork(state, id, work.id) && razeWork(state, id, work.id));
     assert.deepEqual(built, fit, work.id);
     assert.ok(fit.length > 0, `there is no field for ${work.id}`);
   }
@@ -158,7 +158,7 @@ test('an oil plant burns oil and none of what is left over, goes before the refi
   assert.ok(near(now.fields.get(HOME).gets, now.fields.get(HOME).needs) && now.machines.refinery.short === 'supplies', 'the refineries leave the plant too little');
   assert.ok(now.machines.refinery.runs > 0);
 
-  assert.ok(razeWork(state, 'kansas', 0));
+  assert.ok(razeWork(state, 'kansas', mineOf(OIL)));
   state.supplies[OIL] = 0;
   assert.deepEqual(circuit(state).lacksFuel.sort(), [COAL, OIL].sort());
 });
@@ -200,7 +200,7 @@ test('all that is drawn on the map has a model by day and by night, and smoke ri
   const drawnFor = now => sectors.map(({ id }) => drawWorks(state, now, id)).join('');
   const smoking = drawn => [...drawn.matchAll(/#model-([a-z-]+)-smoke/g)].map(([, id]) => id);
   assert.deepEqual(smoking(drawnFor(circuit(state))), []);
-  const atWork = { ...circuit(state), works: new Map(Object.entries(state.works).map(([id, there]) => [id, there.map(() => 1)])) };
+  const atWork = { ...circuit(state), works: new Map(Object.entries(state.works).map(([id, there]) => [id, Object.fromEntries(Object.keys(there).map(work => [work, 1]))])) };
   const drawn = drawnFor(atWork);
   assert.deepEqual(smoking(drawn).sort(), works.filter(work => work.burns).map(({ id }) => id).sort());
   for (const look of ['day', 'night']) {
