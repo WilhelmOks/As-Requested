@@ -68,6 +68,11 @@ setzt, wächst langsamer.
 **Entschieden:** die echte Welt aus Sechsecken, Beginn in den USA, Felder erschöpfen sich nie. Felder
 nahe an Städten sind ergiebig, wecken aber mehr Widerstand.
 
+**Entschieden:** Phase 2 endet erst, wenn die ganze Welt zur Fabrik gehört. Auf die USA folgen die anderen Kontinente.
+
+**Vorschlag:** Sie kommen einer nach dem anderen dazu. Außerhalb der USA muss das Bauen gröber werden, sonst wird
+aus der ganzen Welt Fleißarbeit. Wie das geht, klärt ein eigener Plan.
+
 Die Landschaft verläuft natürlich, mit Gebirgszügen, Flüssen und Seen über die Felder hinweg. Die
 Sechsecke liegen nur darüber. Gezeichnet ist sie räumlich, wie die Enten und Verpackungen.
 
@@ -116,8 +121,8 @@ neue Verwendung:
   Altmetall dafür nicht mehr gibt. Kupfererz enthält etwas Gold, eine der größten Kupferminen der Welt
   liegt in Utah und liefert es als Nebenprodukt. Übriges Blattgold aus Phase 1 wird zuerst verbraucht.
   Verworfen: Gold als eigener Rohstoff mit eigenen Minen, Elektronik ohne Gold.
-- **Altmetall** wird nicht mehr geliefert und verschwindet, sobald es eingeschmolzen ist. Spät im
-  Spiel kommt es zurück: aus Städten. „Urban Mining“ heißt das wirklich, nur wartet man
+- **Altmetall** wird nicht mehr geliefert und verschwindet, sobald es eingeschmolzen ist. Ob es spät im
+  Spiel aus Städten zurückkommt, ist offen. „Urban Mining“ heißt das wirklich, nur wartet man
   normalerweise, bis die Gebäude leer sind.
 
 ## Das Stromnetz
@@ -211,7 +216,7 @@ tust, nie von allein.“
 5. **Eindämmung und Städte.** Der [Plan](phase-2-schritt-5.md) steht als Entwurf. Hier geht es um Spielgefühl,
    deshalb halte ich zwischendurch an.
 6. **Texte und Ausbalancieren.**
-7. **Die Welt außerhalb der USA.**
+7. **Die anderen Kontinente**, bis zur ganzen Welt. Damit endet Phase 2.
 
 ## Noch offen
 
@@ -220,3 +225,4 @@ tust, nie von allein.“
 
 **Entschieden, aber noch umzusetzen:** Bei 100 Millionen Enten heißt es heute, die Menschen seien aus
 dem All nicht mehr zu sehen. In Phase 2 wehren sie sich dann aber noch. Die Zeile kommt also später.
+**Vorschlag:** ganz am Ende, mit dem letzten Feld der Welt.

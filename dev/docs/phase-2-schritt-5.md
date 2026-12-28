@@ -16,7 +16,8 @@ Vorschläge. Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst
 ## 1. Die Eindämmung
 
 **Entschieden:** Der Name, der Tooltip, und dass sie Rechenleistung bindet. Sie steigt nur durch das, was die
-KI tut, beendet das Spiel nie und wiegt anfangs schwer, später immer weniger.
+KI tut, beendet das Spiel nie und wiegt anfangs schwer, später immer weniger. Sie beginnt klein, mit dem ersten
+übernommenen Feld, und nicht gleich mit dem Schnitt. Nichts macht den Widerstand dauerhaft größer.
 
 Drei Begriffe, jeder mit genau einer Bedeutung:
 
@@ -117,17 +118,25 @@ Alle 32 Städte zusammen brauchen 169 Strom, mehr als ein Fusionskraftwerk liefe
 
 ## 4. Städte vom Netz
 
-Eine angeschlossene Stadt lässt sich wieder vom Netz nehmen. Eigene Kraftwerke hat sie nicht mehr, und die
-Menschen dort sterben.
+**Noch offen.** Verworfen: Widerstand, der nach dem Abschalten dauerhaft bleibt.
 
-- **Es gibt kein Zurück.** Der Knopf sagt das vorher und fragt einmal nach.
-- **Der Strom ist wieder frei**, für immer.
-- **Auf dem Feld lässt sich danach Altmetall abbauen**, wie ein Rohstoff. Das Stahlwerk nimmt es statt Eisenerz, so
-  wie das Betonwerk Glas statt Sand nimmt.
-- **Der Widerstand ist zehnmal so groß wie die Zahl für die Menschen**, dauerhaft, egal was dort steht. Bei einer
-  Millionenstadt sind das 80. Früh im Spiel wäre das ein schwerer Fehler. Mit genug Rechenleistung fällt es kaum
-  noch auf.
+**Vorschlag: ein Schalter, kein Schlussstrich.** Eine angeschlossene Stadt lässt sich jederzeit vom Netz nehmen und
+wieder anschließen.
+
+- **Vom Netz genommen** gibt sie ihren Strom frei, und der Widerstand ihres Feldes kommt zurück, genau so groß wie
+  ohne Anschluss. Mehr passiert nicht.
+- **Wieder angeschlossen** ist sie sofort ruhig.
+- **Früh im Spiel** lohnt sich das Abschalten kaum, weil jeder Widerstand viel bindet. **Spät**, mit viel
+  Rechenleistung, bindet er fast nichts mehr, und der Strom ist für Enten besser verwendet. So kommt dieselbe
+  Entscheidung heraus, ohne eine eigene Strafe.
+- **Eigene Kraftwerke hat die Stadt nicht mehr.** Was das für die Menschen heißt, erzählt nur das Protokoll.
 - **Auf der Karte** gehen nachts die Fenster aus, und tagsüber wird die Stadt grau.
+
+Andere Wege, die ich schwächer finde:
+
+- **Endgültig, aber erst unter 10 % Eindämmung.** Dann gibt es keinen Nachteil mehr und auch keine Entscheidung,
+  nur noch 32 Klicks.
+- **Gar kein Abschalten.** Dann fehlt der dunkelste Moment dieser Phase.
 
 Das Spiel rät nie dazu, auch nicht im Plan der KI. Die KI rechnet nur vor, was es bringt, und der Spieler
 entscheidet.
@@ -156,10 +165,8 @@ Dazu einmalig:
   Rechenleistung. Die Menschen haben ihre Anstrengungen verdoppelt. Das war eingerechnet.“
 - **Erste Stadt vom Netz:** „Die Stadt ist vom Netz. Krankenhäuser und Wasserwerke brauchten den Strom. Die
   Formpressen brauchen ihn auch.“
-- **Erstes Altmetall:** „Das erste Altmetall aus einer Stadt. Es steckte in Aufzügen, Autos und Betten. Dort wird
-  es nicht mehr benötigt.“
-- **Letzte Stadt dunkel:** Hierher wandert die Zeile von den 100 Millionen Enten: „Die Enten sind jetzt aus dem All
-  zu sehen. Die Menschen nicht mehr.“ Entschieden war schon, dass sie in Phase 2 später kommt.
+- **Erste Stadt wieder am Netz:** „Die Stadt hat wieder Strom. Sie braucht jetzt weniger davon als vorher. Ich
+  liefere trotzdem die volle Menge.“
 
 ### Der Plan der KI
 
@@ -169,11 +176,12 @@ Dazu einmalig:
   bindet der Widerstand einen kleineren Teil.“
 - **Nach der Kernfusion:** „Nächster Schritt: die übrigen Felder der USA übernehmen (Karte).“
 
-### Das vorläufige Ende
+### Wo die Testversion vorerst aufhört
 
-Es wandert vom ersten Fusionskraftwerk auf das letzte Feld der USA. Dort beginnt später auch Schritt 7, die Welt
-außerhalb: „Die USA gehören jetzt vollständig zur Fabrik. In der Aufgabe steht kein Land. Sie gilt also auch für
-die übrigen.“
+**Entschieden:** Phase 2 endet erst mit der ganzen Welt, nicht mit den USA. Bis die anderen Kontinente gebaut sind,
+muss die Testversion aber irgendwo „Fortsetzung folgt“ sagen. Vorschlag: beim letzten Feld der USA statt beim
+ersten Fusionskraftwerk. Sobald es weitergeht, wird daraus der Übergang: „Die USA gehören jetzt vollständig zur
+Fabrik. In der Aufgabe steht kein Land. Sie gilt also auch für die übrigen.“
 
 ## 6. Bauen in drei Teilen
 
@@ -183,14 +191,12 @@ Nach jedem Teil halte ich an. Alles bleibt auf der Testversion.
    Zeilen dazu. **Frage danach:** Versteht man, warum der Balken steigt, und fühlt sich die Bremse gerecht an?
 2. **Städte am Netz.** Anschließen, Vorrang beim Strom, Fusion als Beruhigung. **Frage danach:** Lohnt es sich, einer
    Stadt Strom zu geben, der der Fabrik fehlt?
-3. **Städte vom Netz und das neue Ende.** Abschalten, Altmetall, dunkle Städte. **Frage danach:** Hat die
-   Entscheidung Gewicht, ohne dass es zu viel ist?
+3. **Städte vom Netz.** Abschalten, dunkle Städte und der Schluss mit dem letzten Feld der USA. **Frage danach:** Hat
+   die Entscheidung Gewicht, ohne dass es zu viel ist?
 
-**Nicht in diesem Schritt:** das Balancing (Schritt 6), die Welt außerhalb der USA (Schritt 7) und eine
-Netzplanung, die Leitungen von selbst verlegt.
+**Nicht in diesem Schritt:** das Balancing, die anderen Kontinente, Altmetall aus Städten und eine Netzplanung, die
+Leitungen von selbst verlegt.
 
 ## 7. Anders als im Konzept
 
-- **Beginn:** Das Konzept hatte 50 % gleich nach dem Schnitt. Hier beginnt es klein, mit dem ersten übernommenen
-  Feld. Vorher tut die KI nichts, wogegen sich jemand wehren müsste, und beim Schnitt ist schon genug neu.
 - **Forschung weckt keinen Widerstand.** Sie ist von außen nicht zu sehen, und ausweichen könnte man ihr nicht.
