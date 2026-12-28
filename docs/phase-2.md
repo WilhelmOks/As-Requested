@@ -71,8 +71,8 @@ nahe an Städten sind ergiebig, wecken aber mehr Widerstand.
 **Entschieden:** Phase 2 endet erst, wenn die ganze Welt zur Fabrik gehört. Auf die USA folgen die anderen Kontinente.
 
 **Vorschlag:** Sie kommen einer nach dem anderen dazu. Außerhalb der USA muss das Bauen gröber werden, sonst wird
-aus der ganzen Welt Fleißarbeit. Wie das geht, steht im [Plan für Schritt 6](phase-2-schritt-6.md): Dort ist jedes Feld
-so groß wie die ganzen USA.
+aus der ganzen Welt Fleißarbeit. Wie das geht, steht im [Plan für Schritt 6](phase-2-schritt-6.md): Dort gibt es
+wenige große Sektoren entlang der Küsten und Ländergrenzen.
 
 Die Landschaft verläuft natürlich, mit Gebirgszügen, Flüssen und Seen über die Felder hinweg. Die
 Sechsecke liegen nur darüber. Gezeichnet ist sie räumlich, wie die Enten und Verpackungen.
@@ -227,4 +227,7 @@ was du tust, nie von allein.“
 
 **Entschieden, aber noch umzusetzen:** Bei 100 Millionen Enten heißt es heute, die Menschen seien aus
 dem All nicht mehr zu sehen. In Phase 2 wehren sie sich dann aber noch. Die Zeile kommt also später.
-**Vorschlag:** ganz am Ende, mit dem letzten Feld der Welt.
+**Vorschlag:** ganz am Ende, mit dem letzten Sektor der Welt.
+
+**Entschieden:** Auf Phase 2 folgt eine Phase 3, in der der gesamte Planet zu Enten verarbeitet wird. Geplant ist sie
+noch nicht.
