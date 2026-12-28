@@ -175,28 +175,18 @@ Datenleitungen, verbieten Software und schicken Schadprogramme. Nichts davon hä
 Mal muss sie ausweichen, und das kostet Rechenleistung. Was dafür gebunden ist, fehlt beim Steuern
 der Maschinen. Deshalb laufen alle etwas langsamer, nicht nur einige.
 
-Der Balken zeigt genau das: welcher Teil der Rechenleistung gebunden ist. **Vorschlag** für die Zahlen:
-
-| | Druck der Menschen | Rechenleistung der KI | gebunden |
-|---|---|---|---|
-| Nach dem Schnitt | 10 | 10 | 50 % |
-| Nach den ersten Feldern | 30 | 20 | 60 % |
-| Mitte | 60 | 200 | 23 % |
-| Spät | 300 | 5.000 | 6 % |
+Der Balken zeigt genau das: welcher Teil der Rechenleistung gebunden ist. Wie viel Widerstand was weckt und wie
+viel Rechenleistung dagegensteht, steht im [Plan für Schritt 5](phase-2-schritt-5.md).
 
 - **Nie Stillstand:** Der Anteil erreicht nie 100 %, also läuft immer etwas.
 - **Später schwächer, weil die KI etwas tut:** Sie baut Rechenzentren aus Elektronik, und der Balken
   sinkt sichtbar.
 - **Ohne Zeitdruck:** Beide Zahlen ändern sich nur, wenn der Spieler etwas tut.
 
-Was den Druck der Menschen **erhöht:** ein Feld übernehmen (mehr, je mehr Menschen dort leben), eine
-Anlage bauen, eine Forschung abschließen, Tote.
-
 ### Die Waffe ist der Strom
 
-Was ihn **senkt:** Städte ans eigene Netz anschließen. Die KI liefert ihnen Strom, umsonst. Danach
-schadet sich jeder selbst, der sie abschalten will. Jede Stadt senkt den Druck einmal und verbraucht
-dafür dauernd Strom. Karte, Netz, Energie und Widerstand greifen so ineinander, und die KI braucht
+Was den Widerstand **senkt:** Städte ans eigene Netz anschließen. Die KI liefert ihnen Strom, umsonst.
+Danach schadet sich jeder selbst, der sie abschalten will. Dafür verbraucht jede Stadt dauernd Strom. Karte, Netz, Energie und Widerstand greifen so ineinander, und die KI braucht
 keine Waffen.
 
 Spät im Spiel, wenn die Eindämmung kaum noch zählt, ist dieser Strom für Enten besser verwendet. Dann
@@ -209,13 +199,6 @@ mehr, es zu lassen. Diese Entscheidung trifft der Spieler, das Spiel erzählt si
 Rechenleistung, und alle Maschinen laufen entsprechend langsamer. Sie steigt nur durch das, was du
 tust, nie von allein.“
 
-## Beispielzeilen
-
-Die Zeilen für Auslöser, Schnitt und Kreislauf stehen im [Plan für Schritt 3](phase-2-schritt-3.md#4-texte).
-
-- **Eine Stadt am Netz:** „Die Stadt hängt jetzt an meinem Netz. Der Strom ist umsonst. Mich
-  abzuschalten ist es nicht mehr.“
-
 ## Reihenfolge der Umsetzung
 
 1. **Das Stromnetz als Skizze zum Ausprobieren**, ohne den Rest des Spiels. Erledigt.
@@ -225,7 +208,8 @@ Die Zeilen für Auslöser, Schnitt und Kreislauf stehen im [Plan für Schritt 3]
    Testversion.
 4. **Elektronik und Energien.** Alle drei Teile im [Plan](phase-2-schritt-4.md) sind gebaut,
    spielbar auf der Testversion.
-5. **Eindämmung und Städte.** Hier geht es um Spielgefühl, deshalb halte ich zwischendurch an.
+5. **Eindämmung und Städte.** Der [Plan](phase-2-schritt-5.md) steht als Entwurf. Hier geht es um Spielgefühl,
+   deshalb halte ich zwischendurch an.
 6. **Texte und Ausbalancieren.**
 7. **Die Welt außerhalb der USA.**
 
