@@ -6,6 +6,7 @@ import { fieldsOf } from '../../data/fields.js';
 import { extents, WORLD } from './measure.js';
 import { placements } from './placements.js';
 import { frame } from './tiles.js';
+import { outlines } from './world-shapes.js';
 
 /** @typedef {import('./viewport.js').Box} Box */
 /** @typedef {import('./viewport.js').Point} Point */
@@ -44,8 +45,17 @@ export function placed(sector, [left, top, width, height]) {
   return [size * left + east, size * top + south, size * width, size * height];
 }
 
+/** How much sea there is to see at the least above and below all land of the world, so that the ring round it has room. */
+const SEA = 14;
+/** The map of the world as wide as its picture, and as high as there is land on it. @type {Box} */
+const world = (() => {
+  const [left, , width] = extents[WORLD];
+  let [top, foot] = [Infinity, -Infinity];
+  for (const ring of Object.values(outlines).flat()) for (let i = 1; i < ring.length; i += 2) [top, foot] = [Math.min(top, ring[i]), Math.max(foot, ring[i])];
+  return [left, top - SEA, width, foot - top + 2 * SEA];
+})();
 /** All there is to see on a map, in the measure of the world. @param {string} map @returns {Box} */
-export const wholeOf = map => (map === WORLD ? extents[WORLD] : placed(map, frame(fieldsOf.get(map) ?? [])));
+export const wholeOf = map => (map === WORLD ? world : placed(map, frame(fieldsOf.get(map) ?? [])));
 
 /** The part of the map of the world where that turns into the map of a sector: nobody comes nearer to the sector on it. @param {string} sector @returns {Box} */
 export function meetingAt(sector) {

@@ -14,10 +14,14 @@ const THERE = .002;
 const PAUSE = 250;
 /** How many pixels a press may stray and still be a tap. */
 const TAP = 8;
+/** How much of its height what lies over the map may keep clear at the most, for a very low screen to have a map at all. */
+const COVERED = .5;
 
 /** @typedef {[number, number, number, number]} Box  a view box: left, top, width and height, in the measure of the map */
 /** @typedef {{ x: number, y: number }} Point */
-/** @typedef {{ width: number, height: number }} Screen  how large the map is on the screen, in pixels */
+/** A part of the screen nothing lies over, by how far it is from the top, the foot and either side, in pixels. @typedef {{ top: number, foot: number, side: number }} Clearing */
+/** @typedef {{ width: number, height: number, clearings: Clearing[] }} Screen  how large the map is on the screen, in pixels, and where on that all of it could be shown with nothing over it */
+/** What lies over the map: along its top, along its foot, and in a corner there. @typedef {{ top: Element[], foot: Element[], corner: Element[] }} Over */
 
 /**
  * What the map says of how it can be looked at. A scale is how many pixels one unit of it takes.
@@ -39,7 +43,7 @@ const isStill = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export class View {
   /** The part asked for last, until the map is moved by hand. @type {Box | null} */
   #goal = null;
-  /** The part that is on the screen, in the shape of the screen. @type {Box | null} */
+  /** All that is on the screen, in the shape of that, with what other things lie over. @type {Box | null} */
   #shown = null;
   #glide = 0;
   /** Has the map be at once where it is on its way to from another map; null while it is not. @type {(() => void) | null} */
@@ -58,14 +62,16 @@ export class View {
   /**
    * @param {SVGSVGElement} svg
    * @param {Ground} ground
+   * @param {Over} over  what the map keeps clear of with all there is to see
    * @param {{ tapped: (at: Point) => void, moved: () => void, zoomed: (scale: number) => void, wished: (place: Point, from: number, to: number) => boolean }} on
    *   tapped: at a place on the map; moved: by hand; zoomed: to so many pixels for one unit of the map;
    *   wished: to come from one scale to another about a place, which may be past what the map has; returns whether it is over on another map now
    * @param {AbortSignal} signal  ends it
    */
-  constructor(svg, ground, on, signal) {
+  constructor(svg, ground, over, on, signal) {
     this.svg = svg;
     this.ground = ground;
+    this.over = over;
     this.on = on;
     svg.addEventListener('wheel', event => {
       event.preventDefault();
@@ -85,15 +91,18 @@ export class View {
       this.#tap = null;
     }, { signal });
     const size = new ResizeObserver(() => {
-      const { width, height } = svg.getBoundingClientRect();
-      if (width === 0 || height === 0) return; // out of sight, as in a tab not open
-      this.#screen = { width, height };
-      const box = this.#goal ?? this.#shown;
-      if (!box) return;
+      const had = this.#screen, screen = this.#measured();
+      if (screen.width === 0 || screen.height === 0) return; // out of sight, as in a tab not open
+      if (JSON.stringify(had) === JSON.stringify(screen)) return;
+      const isAsLarge = had?.width === screen.width && had.height === screen.height;
+      const part = this.#shown && this.#part;
+      this.#screen = screen;
+      // What lies over the map may change with the map it is of, which ends no way there.
+      if (!part || (isAsLarge && this.#arrive)) return;
       this.rest();
-      this.#look(this.#fit(box));
+      this.#look(this.#fit(part));
     });
-    size.observe(svg);
+    for (const element of [svg, ...over.top, ...over.foot, ...over.corner]) size.observe(element);
     signal.addEventListener('abort', () => {
       size.disconnect();
       cancelAnimationFrame(this.#glide);
@@ -172,12 +181,12 @@ export class View {
 
   /** How many it takes now, or will once the map has glided to where it was told to go. */
   get scale() {
-    return this.scaleOf(this.#goal ?? this.#box);
+    return this.scaleOf(this.#part);
   }
 
   /** The place in the middle of what is shown. @returns {Point} */
   get middle() {
-    const [left, top, width, height] = this.#goal ?? this.#box;
+    const [left, top, width, height] = this.#part;
     return { x: left + width / 2, y: top + height / 2 };
   }
 
@@ -252,7 +261,7 @@ export class View {
     const scale = this.#limit(this.#scale * zoom), place = this.#pointAt(from);
     this.#goal = null;
     this.#tap = null;
-    this.#look(this.#fit([place.x - (to.x - left) / scale, place.y - (to.y - top) / scale, width / scale, height / scale]));
+    this.#look(this.#fit(this.#clear([place.x - (to.x - left) / scale, place.y - (to.y - top) / scale, width / scale, height / scale])));
     this.on.moved();
   }
 
@@ -268,9 +277,48 @@ export class View {
     return this.#shown;
   }
 
+  /** The part asked for, or else what is seen of the map with nothing over it. @returns {Box} */
+  get #part() {
+    return this.#goal ?? this.#clear(this.#box);
+  }
+
+  /** What nothing lies over, of what is on the screen. @param {Box} box @returns {Box} */
+  #clear([left, top, wide, high]) {
+    const { top: above, foot, side } = this.#clearing, scale = this.#size.width / wide;
+    return [left + side / scale, top + above / scale, wide - 2 * side / scale, high - (above + foot) / scale];
+  }
+
   /** As it was measured last, as measuring takes longer the more there is on the map. @returns {Screen} */
   get #size() {
-    return this.#screen ?? this.svg.getBoundingClientRect();
+    return this.#screen ?? this.#measured();
+  }
+
+  /** @returns {Screen} */
+  #measured() {
+    const { width, height, left, right, top, bottom } = this.svg.getBoundingClientRect();
+    /** What there is to see of some things. @param {Element[]} things */
+    const seen = things => things.map(thing => thing.getBoundingClientRect()).filter(rect => rect.height > 0);
+    const above = Math.max(0, ...seen(this.over.top).map(rect => Math.ceil(rect.bottom - top)));
+    const [foot, corner] = [this.over.foot, this.over.corner].map(things => Math.max(0, ...seen(things).map(rect => Math.ceil(bottom - rect.top))));
+    const side = Math.max(0, ...seen(this.over.corner).map(rect => Math.ceil(Math.min(rect.right - left, right - rect.left))));
+    // Either above all that is at the foot, or beside what is in the corner.
+    const clearings = [{ foot: Math.max(foot, corner), side: 0 }, { foot, side }].map(({ foot, side }) => {
+      const kept = Math.min(1, COVERED * height / Math.max(1, above + foot));
+      return { top: above * kept, foot: foot * kept, side };
+    });
+    return { width, height, clearings };
+  }
+
+  /** The clearing in which all of the map is shown the largest. */
+  get #clearing() {
+    const { clearings } = this.#size, [first, ...others] = clearings;
+    return others.reduce((best, clearing) => (this.#scaleIn(clearing, this.ground.whole) > this.#scaleIn(best, this.ground.whole) ? clearing : best), first);
+  }
+
+  /** The scale at which a box just fits into a clearing. @param {Clearing} clearing @param {Box} box */
+  #scaleIn({ top, foot, side }, [, , wide, high]) {
+    const { width, height } = this.#size;
+    return Math.min((width - 2 * side) / wide, (height - top - foot) / high);
   }
 
   /** How many pixels one unit of the map takes. */
@@ -278,10 +326,9 @@ export class View {
     return this.#size.width / this.#box[2];
   }
 
-  /** The scale at which a box just fits on the screen. @param {Box} box */
-  #scaleFor([, , wide, high]) {
-    const { width, height } = this.#size;
-    return Math.min(width / wide, height / high);
+  /** The scale at which a box just fits on the screen, with nothing over it. @param {Box} box */
+  #scaleFor(box) {
+    return this.#scaleIn(this.#clearing, box);
   }
 
   /** No farther off than the whole map, and no nearer than anybody may come. @param {number} scale */
@@ -289,13 +336,12 @@ export class View {
     return Math.max(this.#scaleFor(this.ground.whole), Math.min(this.ground.nearest, scale));
   }
 
-  /** A box as it can be shown: in the shape of the screen, inside the limits, and on the map. @param {Box} box @returns {Box} */
+  /** What is on the screen where nothing is to lie over a box: in the shape of the screen, inside the limits, and on the map. @param {Box} box @returns {Box} */
   #fit(box) {
-    const { width, height } = this.#size;
-    const scale = this.scaleOf(box);
+    const { width, height } = this.#size, { top: over, foot, side } = this.#clearing, scale = this.scaleOf(box);
     const [left, top, wide, high] = this.ground.whole;
-    const [w, h] = [width / scale, height / scale];
-    return [within(box[0] + box[2] / 2, w, left, wide), within(box[1] + box[3] / 2, h, top, high), w, h];
+    const [w, h, above, below, beside] = [width, height, over, foot, side].map(long => long / scale);
+    return [within(box[0] + box[2] / 2, w, left - beside, wide + 2 * beside), within(box[1] + (box[3] + below - above) / 2, h, top - above, high + above + below), w, h];
   }
 
   /** @param {Box} box */

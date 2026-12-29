@@ -133,7 +133,7 @@ export function showMap(state, { map, title, stock, panel, lenses, zooms }, on, 
   const crossing = new Crossing(at);
   /** Whether the picture of the sector's land is still to arrive, in place of which that of the world stays. */
   let isWaiting = false;
-  const view = new View(map, crossing, {
+  const view = new View(map, crossing, { top: [stock], foot: lenses, corner: zooms }, {
     tapped(place) {
       if (at === WORLD) return tapSector(place);
       const field = fieldAt(at, crossing.onSector(place), MEANT);
