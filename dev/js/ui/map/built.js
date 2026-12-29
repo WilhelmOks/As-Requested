@@ -4,19 +4,24 @@
 import { resistanceIcon } from '../../data/resistance.js';
 import { fieldById, HOME } from '../../data/fields.js';
 import { count, signedDecimal, tenths } from '../../format.js';
+import { unusedOn } from '../../game/derived.js';
 import { ownIn, worksOn } from '../../game/land.js';
 import { FIELD, middle } from './measure.js';
-import { outline } from './tiles.js';
+import { badge, outline } from './tiles.js';
 
 /** @typedef {import('../../game/circuit.js').Circuit} Circuit */
 /** @typedef {import('../../game/state.js').GameState} GameState */
 
 /** How large works are drawn, of the size they are made in. */
 const SMALL = .62;
-/** Where the works on a field stand, from its middle: one place for each kind there can be, however many there are of it, which leaves the middle to the town. */
-const SITES = [[-27, 3], [27, 3], [0, 21], [-25, 25], [25, 25], [-37, -16], [32, -16]];
-/** Where the sign is that says how many there are of a kind, from where that stands. */
-const COUNTS = [12, 2];
+/**
+ * Where the works on a field stand, from its middle: one place for each kind there can be, however many there are of it.
+ * It leaves the middle to the town. Below that is the last to be taken, as the field shows there what it yields and nothing
+ * uses yet: with every kind there can be, all of that is in use.
+ */
+const SITES = [[-27, 3], [27, 3], [-30, 25], [30, 25], [-37, -16], [32, -16], [0, 21]];
+/** Where the sign is that says how many there are of a kind, from where that stands: on the side away from the middle. @param {number} x  of where it stands */
+const countAt = x => ({ x: x < 0 ? -12 : 12, y: 2 });
 /** What stands on the field the factory is on besides any works, and where, from the middle of it. */
 const AT_HOME = [{ name: 'factory', at: [23, -21] }, { name: 'generator', at: [-14, -22] }];
 /** How far below the middle of a field the sign of its resistance is. */
@@ -47,14 +52,14 @@ export function drawWorks(state, now, sector) {
 }
 
 /**
- * How many works there are of a kind wherever it is more than one, and how much resistance on every field of a sector that wakes some.
+ * What the fields of a sector yield and nothing uses yet, how many works there are of a kind wherever it is more than one, and how much resistance on every field of a sector that wakes some.
  * @param {GameState} state @param {Circuit} now @param {string} sector
  */
 export function drawSigns(state, now, sector) {
-  return ownIn(state, sector).flatMap(id => worksOn(state, id).map(({ n }, i) => {
+  return ownIn(state, sector).map(id => badge(id, unusedOn(state, id))).join('') + ownIn(state, sector).flatMap(id => worksOn(state, id).map(({ n }, i) => {
     if (n < 2) return '';
-    const { x, y } = middle(id), text = count(n), wide = 6 + text.length * 5.4;
-    return `<g transform="translate(${x + SITES[i][0] + COUNTS[0]} ${y + SITES[i][1] + COUNTS[1]})"><g class="field-signs"><g class="field-sign is-count">`
+    const { x, y } = middle(id), beside = countAt(SITES[i][0]), text = count(n), wide = 6 + text.length * 5.4;
+    return `<g transform="translate(${x + SITES[i][0] + beside.x} ${y + SITES[i][1] + beside.y})"><g class="field-signs"><g class="field-sign is-count">`
       + `<rect x="${-wide / 2}" y="-5.5" width="${wide}" height="11" rx="3"/><text y="3.2">${text}</text></g></g></g>`;
   })).join('') + [...now.resisted].filter(([id, n]) => fieldById(id).sector === sector && tenth(n) > 0).map(([id, n]) => {
     const { x, y } = middle(id), text = tenths(n);

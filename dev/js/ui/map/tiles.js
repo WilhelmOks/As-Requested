@@ -13,6 +13,8 @@ const MARGIN = 14;
 const LEAST_WIDE = 3.5 * FIELD;
 /** How big the icon of a yield is. */
 const ICON = 19;
+/** How far below the middle of a field, and so below its town, they are. */
+const BELOW = 22.5;
 /** How many pixels such an icon needs on the screen to be told apart from the others. */
 const READABLE = 16;
 
@@ -51,18 +53,18 @@ export function land(map, look) {
 /** @param {{ x: number, y: number }} at  in widths of a field @param {string} drawn */
 const put = (at, drawn) => `<g transform="translate(${(at.x * FIELD).toFixed(1)} ${(at.y * FIELD).toFixed(1)})">${drawn}</g>`;
 
-/** A field's plate, with what the field yields. @param {string} id @param {{ kind?: string, showsYields?: boolean }} [how] */
+/** A field's plate, with what the field yields unless that is among the signs (see built.js). @param {string} id @param {{ kind?: string, showsYields?: boolean }} [how] */
 export function tile(id, { kind = '', showsYields = true } = {}) {
   const field = fieldById(id);
-  return put(field, `<g class="${kind}"><polygon class="plate" points="${outline(TILE)}"/>${showsYields ? badge(field.yields) : ''}</g>`);
+  return `<g class="${kind}">${put(field, `<polygon class="plate" points="${outline(TILE)}"/>`)}${showsYields ? badge(id, field.yields) : ''}</g>`;
 }
 
-/** @param {string[]} ids */
-function badge(ids) {
+/** The icons of some yields side by side on a field. @param {string} field  its id @param {string[]} ids  those of the yields */
+export function badge(field, ids) {
   if (ids.length === 0) return '';
-  const wide = ids.length * (ICON + 1) + 7;
-  return `<g class="yields"><rect class="badge" x="${-wide / 2}" y="11" width="${wide}" height="${ICON + 4}" rx="${(ICON + 4) / 2}"/>`
-    + ids.map((id, i) => `<g class="yield" transform="translate(${-wide / 2 + 4 + i * (ICON + 1)} 13) scale(${(ICON / 24).toFixed(3)})">${yieldById(id).icon}</g>`).join('') + '</g>';
+  const { x, y } = middle(field), wide = ids.length * (ICON + 1) + 7, high = ICON + 4;
+  return `<g class="yields" transform="translate(${x} ${y + BELOW})"><rect class="badge" x="${-wide / 2}" y="${-high / 2}" width="${wide}" height="${high}" rx="${high / 2}"/>`
+    + ids.map((id, i) => `<g class="yield" transform="translate(${-wide / 2 + 4 + i * (ICON + 1)} ${-ICON / 2}) scale(${(ICON / 24).toFixed(3)})">${yieldById(id).icon}</g>`).join('') + '</g>';
 }
 
 /** How far beyond the fields the shade goes, so that no screen shows its end. */

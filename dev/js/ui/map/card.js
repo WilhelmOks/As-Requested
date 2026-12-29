@@ -218,7 +218,7 @@ export function showMap(state, { map, stock, panel, power, looks }, on, signal) 
     const own = new Set(ownIn(state, at)), near = new Set(fieldsInReach(state).filter(id => fieldById(id).sector === at));
     draw('fields', veil([...own, ...near]) + (fieldsOf.get(at) ?? []).map(id => tile(id, {
       kind: own.has(id) || near.has(id) ? '' : 'is-far',
-      showsYields: worksOn(state, id).length === 0,
+      showsYields: !own.has(id),
     })).join('') + border(own));
     draw('pick', pick(picked()));
     draw('works', drawWorks(state, now, at));
