@@ -6,7 +6,7 @@ import './unresisted.js';
 import { buildMachine, buildWork, buyImprovement, buyRequisition, chooseMachineMode, dismantleMachines, fillField, makeMaterial, takeField } from '../js/game/actions.js';
 import { hasCome } from '../js/game/cards.js';
 import { circuit } from '../js/game/circuit.js';
-import { canMakeByHand, handBatch, level, machineById, materialById, materialsListed, onHand, openRequisitions, packageCost, patternCost, recipeOf, roomOn, runYield, stillImproves, unusedOn, visibleMachines, worksFor } from '../js/game/derived.js';
+import { canMakeByHand, handBatch, hasInstead, level, machineById, materialById, materialsListed, onHand, openRequisitions, packageCost, patternCost, recipeOf, roomOn, runYield, stillImproves, unusedOn, visibleMachines, worksFor } from '../js/game/derived.js';
 import { hasLandFor, improvementCost, openImprovements, paymentFor } from '../js/game/improvements.js';
 import { ownIn } from '../js/game/land.js';
 import { loadGame, saveGame } from '../js/game/save.js';
@@ -126,6 +126,8 @@ test('the concrete works grinds glass in place of sand, as much for as much and 
   assert.ok(buildMachine(state, 'concrete-works'));
   state.materials.glass = 30;
   state.supplies.limestone = 1000;
+  const saysSo = () => machines.filter(machine => hasInstead(state, machine)).map(({ id }) => id);
+  assert.deepEqual(saysSo(), machines.filter(({ textInstead }) => textInstead).map(({ id }) => id));
   const before = have(state, CONCRETE);
   advance(state, 200);
   // Without any sand at all it gets as far as the glass does.
@@ -133,6 +135,7 @@ test('the concrete works grinds glass in place of sand, as much for as much and 
   assert.ok(near(have(state, CONCRETE) - before, 30, 0.05), `${have(state, CONCRETE) - before} concrete of it`);
   assert.equal(circuit(state).machines['concrete-works'].short, 'supplies');
   assert.ok(!materialsListed(state).some(({ id }) => id === 'glass'), 'still listed');
+  assert.deepEqual(saysSo(), [], 'it still says that it grinds glass');
 
   state.supplies.sand = 100;
   state.materials.glass = 10;

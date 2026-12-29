@@ -49,6 +49,8 @@ export const OFF = { id: 'off', name: { en: 'Off', de: 'Aus' } };
  * @property {import('../lang.js').Localized} name
  * @property {import('../lang.js').Localized} [text]  what it does; one with stages names the next in its place
  * @property {import('../lang.js').Localized} [textOnLand]  what it does on the AI's own land, where that is something else
+ * @property {import('../lang.js').Localized} [textInstead]  what it does besides, as long as there is any of what
+ *   goes into its material in place of a raw supply (`instead`, see materials.js)
  * @property {MachineCost} [cost]  what it costs from humans; none for one nobody sells
  * @property {Record<string, number>} [madeOf]  for one at a job, the materials it gives when it is
  *   dismantled, and that it takes to build one once there is nobody to buy it from; amounts by id
@@ -213,9 +215,10 @@ export const machines = [
     name: { en: 'Concrete works', de: 'Betonwerk' },
     icon: `<path d="M9 3.5 L19 6.5 L16.5 15.5 L6.5 12.5 Z" fill="#D9A441"/><path d="M12.6 4.6 L10.2 13.6 M15.8 5.5 L13.4 14.5" stroke-width="1"/>
       <path d="M6.6 8 L3.4 7 M11.5 14 V18.5 M8 18.5 H15"/><path d="M2.5 21.3 H21.5" stroke="#B3B1AA" stroke-width="2.6"/>`,
-    text: {
-      en: 'Burns limestone and mixes it with sand into concrete. While there is any glass left, it grinds that and takes it in place of the sand.',
-      de: 'Brennt Kalk und mischt ihn mit Sand zu Beton. Solange noch Glas da ist, mahlt es das und nimmt es statt Sand.',
+    text: { en: 'Burns limestone and mixes it with sand into concrete.', de: 'Brennt Kalk und mischt ihn mit Sand zu Beton.' },
+    textInstead: {
+      en: 'While there is any glass left, it grinds that and takes it in place of the sand.',
+      de: 'Solange noch Glas da ist, mahlt es das und nimmt es statt Sand.',
     },
     madeOf: { [STEEL]: 30 },
     takes: 1,
