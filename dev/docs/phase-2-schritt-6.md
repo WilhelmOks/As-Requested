@@ -25,6 +25,9 @@ Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balanci
 - Sie sieht aus wie die Karte der USA, als Landschaft. Eigene Farben haben die Sektoren nicht.
 - Ein Knopf (− | +) rechts auf der Karte führt Stufe für Stufe von der Umgebung des eigenen Landes über die ganze Karte
   des Sektors bis zur Weltkarte und wieder zurück.
+- Mit Mausrad oder zwei Fingern geht die eine Karte fließend in die andere über: Beim Hineinzoomen kommt die Karte des
+  Sektors genau da hoch, wo er auf der Weltkarte liegt, und biegt sich dabei in ihre eigene Form.
+- In einem Sektor steht sein Name in der Überschrift der Kachel: „Karte: USA“.
 
 **Vorschlag:** Was welchem Sektor passiert ist, zeigt die Karte wie in den USA: Ein goldener Rand heißt, er gehört ganz
 der Fabrik. Abgedunkelt ist, was sich in dieser Version noch nicht übernehmen lässt.
@@ -277,6 +280,9 @@ nicht vom Spiel geladen. Das Spiel bekommt nur die vereinfachten Umrisse der Sek
 Russland, auf der Karte gehört sie zur Ukraine und damit zu Europa.
 
 Gebirge, Flüsse und große Seen trage ich von Hand ein, wie bei den USA.
+
+**Wo jede Sektorkarte auf der Weltkarte liegt**, rechnet `node tools/placements.mjs` aus den Feldern und Küsten aus. Nach
+jedem neuen Sektor und jedem geänderten Feld muss es neu laufen, sonst schlägt ein Test fehl.
 
 ## 5. Widerstand
 

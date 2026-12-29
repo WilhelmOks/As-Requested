@@ -12,10 +12,13 @@ import { FIRST, sectors } from '../js/data/sectors.js';
 import { works } from '../js/data/works.js';
 import { drawWorks } from '../js/ui/map/built.js';
 import { drawEnds, drawPower, drawYields, signScales } from '../js/ui/map/signs.js';
+import { Crossing } from '../js/ui/map/crossing.js';
 import { extents, FIELD, middle, WORLD } from '../js/ui/map/measure.js';
+import { placements } from '../js/ui/map/placements.js';
 import { drawNames, drawSectors, isOpen, sectorAt } from '../js/ui/map/world.js';
 import { cities, names, outlines } from '../js/ui/map/world-shapes.js';
 import { nextPart } from '../js/ui/map/zoom.js';
+import { placements as placementsNow } from '../tools/landscape/placements.js';
 
 const nexts = sectors.filter(({ id, land }) => land && id !== FIRST), [next] = nexts;
 /** @param {string[]} fieldsTaken */
@@ -41,6 +44,70 @@ test('a zoom button goes on to the next part from wherever the map was left, and
   assert.deepEqual(from(3), [null, 'near']);
   // Once all of a sector is the AI's, its land is as large as the map.
   for (const way of /** @type {const} */ (['in', 'out'])) assert.equal(nextPart({ near: .505, whole: .5 }, .5, way), null, way);
+});
+
+/** Screens from a phone's to a wide one's. */
+const screens = [[360, 420], [390, 700], [900, 506], [1500, 844], [2300, 1294]].map(([width, height]) => ({ width, height }));
+/** The least scale at which all of the world is seen. @param {{ width: number, height: number }} screen */
+const allOfWorld = ({ width, height }) => Math.min(width / extents[WORLD][2], height / extents[WORLD][3]);
+
+test('where the map of every sector lies on that of the world is as the fields and coasts have it now; tools/placements.mjs works it out', () => {
+  assert.deepEqual(placements, placementsNow());
+});
+
+test('going nearer to a sector turns the world into its map, without a leap and with the place gone to staying where it is, and going farther off turns it back', () => {
+  for (const screen of screens) for (const { id, land } of sectors.filter(sector => sector.land)) {
+    const crossing = new Crossing(wholeFirst, WORLD), [x, y] = names[id], STEP = 1.02;
+    let scale = allOfWorld(screen), place = { x, y }, turned = 0;
+    crossing.settle(scale, screen);
+    /** @param {number} zoom */
+    const go = zoom => {
+      const was = crossing.sector && crossing.onSector(place), next = crossing.go(place, scale, scale * zoom, screen);
+      const isFarther = next.scale !== scale;
+      ({ scale, place } = next);
+      crossing.settle(scale, screen);
+      if (was && crossing.sector) assert.ok(Math.hypot(crossing.onSector(place).x - was.x, crossing.onSector(place).y - was.y) < 1e-6, `${id} slips away`);
+      assert.ok(Math.abs(crossing.turned - turned) < .06, `${id} leaps from ${turned} to ${crossing.turned}`);
+      turned = crossing.turned;
+      return isFarther;
+    };
+    assert.equal(crossing.map, WORLD);
+    while (go(STEP));
+    assert.deepEqual([crossing.map, crossing.turned], [id, 1]);
+    // All of it fits on the screen as soon as there is nothing left of the world.
+    const near = scale;
+    while (go(1 / STEP)) if (crossing.turned < 1) { assert.ok(scale < near); break; }
+    while (go(1 / STEP));
+    assert.deepEqual([crossing.map, crossing.sector, crossing.turned], [WORLD, null, 0]);
+    assert.ok(Math.abs(scale - allOfWorld(screen)) < 1e-9 && land);
+    // Turned back, the world lies as it did, so that the place is the one it was.
+    assert.ok(Math.hypot(place.x - x, place.y - y) < 1e-6 && crossing.ofWorld.join() === '1,0,0,1,0,0');
+  }
+});
+
+test('the world turns only into what is open, and there is none to turn back to before a sector is had as a whole', () => {
+  const [screen] = screens, closed = sectors.filter(({ id }) => !isOpen(wholeFirst, id));
+  assert.ok(closed.length > 0);
+  for (const { id } of closed) {
+    const crossing = new Crossing(wholeFirst, WORLD), [x, y] = names[id], scale = allOfWorld(screen), next = crossing.go({ x, y }, scale, scale * 100, screen);
+    crossing.settle(next.scale, screen);
+    assert.ok(next.scale > scale);
+    assert.deepEqual([crossing.sector, crossing.meant], [null, null], id);
+  }
+  const alone = new Crossing(having([]), FIRST), { farthest, nearest } = alone.scales(screen);
+  alone.settle(farthest, screen);
+  assert.deepEqual([alone.map, alone.turned], [FIRST, 1]);
+  assert.ok(new Crossing(wholeFirst, FIRST).scales(screen).farthest < farthest && farthest < nearest);
+});
+
+test('gone over to another sector near by, the map turns into that as gently as from far off', () => {
+  for (const screen of screens) for (const { id } of nexts) {
+    const crossing = new Crossing(wholeFirst, WORLD), [x, y] = names[id], scale = crossing.scales(screen).nearest;
+    crossing.settle(scale, screen);
+    const next = crossing.go({ x, y }, scale, scale * 1.02, screen);
+    crossing.settle(next.scale, screen);
+    assert.ok(crossing.turned < .06, `${id} leaps to ${crossing.turned}`);
+  }
 });
 
 test('every name lies on the map, and every city on a sector', () => {

@@ -53,12 +53,12 @@ function isWithin(ring, { x, y }) {
   return isIn;
 }
 
-/** The sector at a place, or the nearest one unless even that is too far off. @param {Point} place @returns {string | null} */
-export function sectorAt(place) {
+/** The sector at a place, or the nearest one unless even that is too far off. @param {Point} place @param {number} [within]  how far off it may be @returns {string | null} */
+export function sectorAt(place, within = MEANT) {
   // One that lies all round another has a hole there, so that an even number of outlines is as good as none.
   const holds = sectors.find(({ id }) => outlines[id].filter(ring => isWithin(ring, place)).length % 2 === 1);
   if (holds) return holds.id;
-  let near = null, least = MEANT;
+  let near = null, least = within;
   for (const { id } of sectors) for (const ring of outlines[id]) for (let i = 0; i < ring.length; i += 2) {
     const off = Math.hypot(ring[i] - place.x, ring[i + 1] - place.y);
     if (off < least) [near, least] = [id, off];

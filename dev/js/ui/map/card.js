@@ -1,7 +1,7 @@
 // The card of the maps. That of a sector shows the AI's land and what stands on it, and over that what each field
 // yields, how much power it makes or uses, or what room there is on it, and by it what can be done with the field
 // picked. Once a sector is the factory's as a whole there is also that of the world, on which the player goes from
-// one sector to the next.
+// one sector to the next. Gone nearer or farther off by hand, the one turns into the other (see crossing.js).
 
 import { resistanceIcon } from '../../data/resistance.js';
 import { fieldById, fieldsOf, HOME, peopleNames, terrainNames } from '../../data/fields.js';
@@ -24,10 +24,11 @@ import { setAttr, setDisabled, setMarkup, setText } from '../dom.js';
 import { iconSvg } from '../icon.js';
 import { drawWorks } from './built.js';
 import { followClock } from './clock.js';
+import { Crossing, placed, wholeOf } from './crossing.js';
 import { extents, FIELD, middle, WORLD } from './measure.js';
 import { models } from './models.js';
 import { drawEnds, drawPower, drawYields, signScales } from './signs.js';
-import { border, defs, frame, land, pick, tile, veil } from './tiles.js';
+import { border, defs, fetchLand, frame, land, pick, softEdge, tile, veil } from './tiles.js';
 import { View } from './viewport.js';
 import { boxOf, drawNames, drawSectors, isOpen, nameScale, sectorAt } from './world.js';
 import { nextPart } from './zoom.js';
@@ -38,8 +39,6 @@ import { nextPart } from './zoom.js';
 
 /** How far from the middle of a field a press still means that field. */
 const MEANT = 0.55 * FIELD;
-/** How many pixels one unit of the map takes at the nearest: of that of a sector, and of that of the world. */
-const NEAREST = 3.2, WORLD_NEAREST = 1.6;
 /** From how few pixels for one unit of it on the map of the world names only the sectors there is a way to, as the names would lie over each other. */
 const NAMES_ALL = .3;
 
@@ -72,11 +71,6 @@ function firstMap(state) {
   return isWhole(state, sector) ? WORLD : sector;
 }
 
-/** All there is to see on a map. @param {string} map @returns {[number, number, number, number]} */
-const wholeOf = map => (map === WORLD ? extents[WORLD] : frame(fieldsOf.get(map) ?? []));
-/** @param {string} map */
-const nearestOf = map => (map === WORLD ? WORLD_NEAREST : NEAREST);
-
 /** The field of a sector nearest a place, unless even that is too far off. @param {string} sector @param {Point} place @param {number} within */
 function fieldAt(sector, place, within) {
   const near = (fieldsOf.get(sector) ?? []).map(id => ({ id, off: apart(middle(id), place) })).sort((p, q) => p.off - q.off)[0];
@@ -86,6 +80,7 @@ function fieldAt(sector, place, within) {
 /**
  * @typedef {object} Parts
  * @property {SVGSVGElement} map
+ * @property {HTMLElement} title  the name of the card, which says what sector is shown
  * @property {HTMLElement} stock  what there is to build with
  * @property {HTMLElement} panel  what is known of the field picked, and what can be done there
  * @property {HTMLButtonElement[]} lenses  the buttons that say what is shown of the fields, by their `data-id`
@@ -99,9 +94,13 @@ function fieldAt(sector, place, within) {
  *   pressed: the player put a finger on the map; changed: another field, sector or look at the map was picked on it
  * @param {AbortSignal} signal
  */
-export function showMap(state, { map, stock, panel, lenses, zooms }, on, signal) {
-  const layers = Object.fromEntries(['models', 'land', 'fields', 'pick', 'works', 'signs'].map(name => [name, '']));
-  map.innerHTML = defs + Object.keys(layers).map(name => `<g data-layer="${name}"></g>`).join('');
+export function showMap(state, { map, title, stock, panel, lenses, zooms }, on, signal) {
+  // The map of a sector lies over that of the world, while the one turns into the other.
+  const ofWorld = ['earth', 'sectors', 'names'], ofSector = ['land', 'fields', 'pick', 'works', 'signs'];
+  /** @type {Record<string, string>} */
+  const layers = Object.fromEntries(['models', 'edge', ...ofWorld, ...ofSector].map(name => [name, '']));
+  const places = (/** @type {string[]} */ names) => names.map(name => `<g data-layer="${name}"></g>`).join('');
+  map.innerHTML = `${defs}${places(['models', 'edge'])}<g data-map="world">${places(ofWorld)}</g><g data-map="sector">${places(ofSector)}</g>`;
   /** Draws a layer of the map anew if it is not what is there already. @param {string} name @param {string} drawn */
   const draw = (name, drawn) => {
     if (layers[name] === drawn) return;
@@ -110,10 +109,12 @@ export function showMap(state, { map, stock, panel, lenses, zooms }, on, signal)
   };
 
   let inSight = false;
-  /** The hour's look the map is to have, and the one it was drawn in. */
-  let look = /** @type {Look} */ ('day'), drawnLook = /** @type {Look | null} */ (null);
-  /** The map to be seen, and the one that was drawn. */
-  let at = shown ??= firstMap(state), drawnMap = '';
+  /** The hour's look the map is to have. */
+  let look = /** @type {Look} */ ('day');
+  /** What was drawn last for good and all: the models, and the land of either map. */
+  const drawnFor = { models: '', earth: '', land: '' };
+  /** The map to be seen, which the card is about: while one turns into the other, the one there is more of. */
+  let at = shown ??= firstMap(state);
   /** Whether the sector shown was the factory's as a whole at the last look. */
   let wasWhole = at === WORLD || isWhole(state, at);
   /** What is going on on the land; null while there is none. */
@@ -125,39 +126,87 @@ export function showMap(state, { map, stock, panel, lenses, zooms }, on, signal)
   /** What is said about the last sector tapped. */
   let said = '';
 
-  /** The field picked in the sector shown. */
-  const picked = () => picks.get(at) ?? landOf(at).home;
+  /** The field picked in a sector. @param {string} sector */
+  const pickedIn = sector => picks.get(sector) ?? landOf(sector).home;
 
-  const view = new View(map, wholeOf(at), nearestOf(at), {
+  const crossing = new Crossing(state, at);
+  const view = new View(map, crossing, {
     tapped(place) {
-      if (at === WORLD) return tapSector(place);
-      const field = fieldAt(at, place, MEANT);
+      if (at === WORLD) return tapSector(crossing.onWorld(place));
+      const field = fieldAt(at, crossing.onSector(place), MEANT);
       if (!field) return;
       picks.set(at, field);
       on.changed();
     },
     moved() {
       kept = null;
+      if (at === WORLD && crossing.meant) fetchLand(crossing.meant, look);
       markButtons();
     },
-    zoomed(scale) {
-      const { ends, centre } = signScales(scale);
-      map.classList.toggle('hides-details', at === WORLD && scale < NAMES_ALL);
+    looked(scale, screen) {
+      const before = crossing.sector, had = crossing.turned;
+      crossing.settle(scale, screen);
+      layMaps();
+      // What was out of sight so far may not be drawn as things are now.
+      if (crossing.sector !== before || (crossing.turned > 0) !== (had > 0) || (crossing.turned < 1) !== (had < 1)) drawMap();
+      if (crossing.map !== at) crossTo(crossing.map);
+      const { ends, centre } = signScales(scale * crossing.size);
+      map.classList.toggle('hides-details', scale < NAMES_ALL);
       map.style.setProperty('--name-scale', nameScale(scale).toFixed(2));
       map.style.setProperty('--end-scale', ends.toFixed(3));
       map.style.setProperty('--centre-scale', centre.toFixed(3));
     },
   }, signal);
 
-  /** Goes over to another map: to a part of that of a sector, or to that of the world as from the sector left. @param {string} to @param {'near' | 'whole'} [part] */
+  /** Lays both maps where they are now that the one has turned so far into the other. */
+  function layMaps() {
+    const { turned } = crossing, isTurning = turned > 0 && turned < 1;
+    for (const [name, isThere, lying] of /** @type {const} */ ([['world', turned < 1, crossing.ofWorld], ['sector', turned > 0, crossing.sector ? crossing.ofSector : null]])) {
+      const drawing = find(map, `[data-map="${name}"]`);
+      setAttr(drawing, 'display', isThere ? 'inline' : 'none');
+      if (isThere && lying) setAttr(drawing, 'transform', `matrix(${lying.map(value => value.toFixed(5)).join(' ')})`);
+    }
+    map.classList.toggle('is-turning', isTurning);
+    map.style.setProperty('--turned', turned.toFixed(3));
+  }
+
+  /** Has the card be about another map. @param {string} to */
+  function makeAbout(to) {
+    if (at !== WORLD) visited = at;
+    at = shown = to;
+    said = '';
+    wasWhole = to === WORLD || isWhole(state, to);
+    nameCard();
+  }
+
+  function nameCard() {
+    setText(title, at === WORLD ? tr(text.mapTitle) : tr(text.mapOf, { name: tr(sectorById(at).name) }));
+  }
+  nameCard();
+
+  /** Leaves the land of the world as it is for as long as that of the sector coming up over it has not arrived. @param {string} sector */
+  function awaitLand(sector) {
+    const picture = fetchLand(sector, look);
+    map.classList.toggle('is-waiting', !picture.complete);
+    if (!picture.complete) picture.addEventListener('load', () => { if (crossing.sector) awaitLand(crossing.sector); }, { once: true, signal });
+  }
+
+  /** Goes over to another map at once: to a part of that of a sector, or to that of the world as from the sector left. @param {string} to @param {'near' | 'whole'} [part] */
   function turnTo(to, part = 'near') {
     const from = at;
-    if (from !== WORLD) visited = from;
-    at = shown = to;
+    makeAbout(to);
     kept = to === WORLD ? 'whole' : part;
-    said = framed = '';
-    wasWhole = to === WORLD || isWhole(state, to);
-    view.turnTo(wholeOf(to), nearestOf(to), to === WORLD ? boxOf(from) : partShown(part));
+    framed = '';
+    crossing.turnTo(to);
+    view.turnTo(to === WORLD ? boxOf(from) : partShown(part));
+  }
+
+  /** Has the card tell of the other map once there is more of that. @param {string} to */
+  function crossTo(to) {
+    // The player is on the way somewhere, and nothing is to take the map back from there.
+    kept = null;
+    makeAbout(to);
+    on.changed();
   }
 
   /** Goes to the sector tapped, or says why there is no way there. @param {Point} place */
@@ -190,12 +239,13 @@ export function showMap(state, { map, stock, panel, lenses, zooms }, on, signal)
     const parts = at === WORLD ? ['whole'] : ['near', 'whole'];
     const part = nextPart(Object.fromEntries(parts.map(name => [name, view.scaleOf(partShown(name))])), view.scale, way);
     if (part) return part;
-    if (way === 'out') return at !== WORLD && sectors.some(({ id }) => isWhole(state, id)) ? WORLD : null;
+    if (way === 'out') return at !== WORLD && crossing.hasWorld ? WORLD : null;
     return at === WORLD ? sectorMeant() : null;
   }
 
-  /** The sector the way in from the map of the world leads to: the one in the middle where the map was moved there by hand, or else the one looked at last. */
+  /** The sector the way in from the map of the world leads to: the one that comes up already, the one in the middle where the map was moved there by hand, or else the one looked at last. */
   function sectorMeant() {
+    if (crossing.sector) return crossing.sector;
     const inMiddle = kept ? null : sectorAt(view.middle);
     return inMiddle && isOpen(state, inMiddle) ? inMiddle : visited ?? lastTakenIn(state);
   }
@@ -206,10 +256,11 @@ export function showMap(state, { map, stock, panel, lenses, zooms }, on, signal)
     framed = '';
   }
 
-  /** A part of the map shown. @param {'near' | 'whole'} part */
+  /** A part of the map shown, in the measure of the world. @param {'near' | 'whole'} part */
   function partShown(part) {
-    if (at === WORLD || part === 'whole') return wholeOf(at);
-    return frame([...ownFields(state), ...fieldsInReach(state)].filter(id => fieldById(id).sector === at));
+    if (at === WORLD) return extents[WORLD];
+    if (part === 'whole') return wholeOf(at);
+    return placed(at, frame([...ownFields(state), ...fieldsInReach(state)].filter(id => fieldById(id).sector === at)));
   }
 
   /** Has the map show the part it is to keep in sight, if that has changed. */
@@ -225,32 +276,42 @@ export function showMap(state, { map, stock, panel, lenses, zooms }, on, signal)
 
   function drawMap() {
     if (!now) return;
-    if (drawnLook !== look) draw('models', models(look));
-    if (drawnLook !== look || drawnMap !== at) draw('land', land(at, look));
-    [drawnLook, drawnMap] = [look, at];
-    map.classList.toggle('is-world', at === WORLD);
-    map.classList.toggle('has-lens', lens !== null && at !== WORLD);
-    if (at === WORLD) {
-      for (const name of ['pick', 'works']) draw(name, '');
-      draw('fields', drawSectors(state));
-      draw('signs', drawNames(state));
-      return;
+    const { sector, turned } = crossing;
+    if (drawnFor.models !== look) draw('models', models(look));
+    drawnFor.models = look;
+    map.classList.toggle('has-lens', lens !== null);
+    if (turned < 1) {
+      if (drawnFor.earth !== look) draw('earth', land(WORLD, look));
+      drawnFor.earth = look;
+      draw('sectors', drawSectors(state));
+      draw('names', drawNames(state));
+    } else if (crossing.hasWorld) fetchLand(WORLD, look);
+    if (sector) drawSector(now, sector);
+  }
+
+  /** @param {Circuit} now @param {string} sector */
+  function drawSector(now, sector) {
+    if (drawnFor.land !== `${sector} ${look}`) {
+      draw('edge', softEdge(sector));
+      draw('land', land(sector, look));
+      awaitLand(sector);
+      drawnFor.land = `${sector} ${look}`;
     }
     for (const town of /** @type {NodeListOf<SVGElement>} */ (map.querySelectorAll('[data-town]'))) {
       town.classList.toggle('is-dark', isDark(state, now, /** @type {string} */ (town.dataset.town)));
     }
-    const own = new Set(ownIn(state, at)), inReach = new Set([...own, ...fieldsInReach(state).filter(id => fieldById(id).sector === at)]);
-    draw('fields', veil(inReach) + (fieldsOf.get(at) ?? []).map(id => tile(id, !inReach.has(id))).join('') + border(own));
-    draw('pick', pick(picked()));
-    draw('works', drawWorks(state, now, at));
-    draw('signs', (lens === 'yields' ? drawYields(state, at, inReach) : lens === 'power' ? drawPower(state, now, at) : '') + (showsRoom ? drawEnds(state, now, at, lens) : ''));
+    const own = new Set(ownIn(state, sector)), inReach = new Set([...own, ...fieldsInReach(state).filter(id => fieldById(id).sector === sector)]);
+    draw('fields', veil(inReach) + (fieldsOf.get(sector) ?? []).map(id => tile(id, !inReach.has(id))).join('') + border(own));
+    draw('pick', pick(pickedIn(sector)));
+    draw('works', drawWorks(state, now, sector));
+    draw('signs', (lens === 'yields' ? drawYields(state, sector, inReach) : lens === 'power' ? drawPower(state, now, sector) : '') + (showsRoom ? drawEnds(state, now, sector, lens) : ''));
   }
 
   /** Builds the panel where it is about something else than before, and fills in what goes on there. */
   function drawPanel() {
     if (!now) return;
     if (at === WORLD) return drawWorldPanel(now);
-    const field = picked();
+    const field = pickedIn(at);
     const isOwn = ownFields(state).includes(field);
     const key = [field, isOwn, fieldsInReach(state).includes(field), roomOn(state, field), state.fieldsTaken.length, state.townsOnNet.includes(field), state.townsRelying.includes(field), ...Object.entries(state.works[field] ?? {}).flat(), stat(state, 'worksPerField'), ...worksFor(state, field).map(({ id }) => id), ...Object.values(worksInAll(state)), stat(state, 'powerNeed'), canFill(state)].join();
     if (key !== builtFor) {

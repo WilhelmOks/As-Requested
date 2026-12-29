@@ -39,6 +39,31 @@ export function land(map, look) {
   return `<image href="${landUrl(map, look)}" x="${x}" y="${y}" width="${width}" height="${height}" preserveAspectRatio="none"/>${drawTowns(map)}`;
 }
 
+/** The pictures of the land that were asked for before they are shown, by where they are; kept so that they stay there. @type {Map<string, HTMLImageElement>} */
+const fetched = new Map();
+/** Has the picture of a map's land there by the time it is shown. @param {string} map @param {import('../daylight.js').Look} look */
+export function fetchLand(map, look) {
+  const url = landUrl(map, look), had = fetched.get(url);
+  if (had) return had;
+  const picture = new Image();
+  picture.src = url;
+  fetched.set(url, picture);
+  return picture;
+}
+
+/** How far in from its edges the picture of a sector fades out while it lies over that of the world. */
+const SOFT = 120;
+/** What lets the picture of a sector fade out towards its edges: across it, and over that down it. The last of it lifts that again as the world goes. @param {string} map */
+export function softEdge(map) {
+  const [x, y, width, height] = extents[map], all = `x="${x}" y="${y}" width="${width}" height="${height}"`;
+  /** @param {string} id @param {string} way @param {number} long @param {(isIn: boolean) => string} paint */
+  const fade = (id, way, long, paint) => `<linearGradient id="${id}" ${way}>${[[0, false], [SOFT / long, true], [1 - SOFT / long, true], [1, false]]
+    .map(([offset, isIn]) => `<stop offset="${Number(offset).toFixed(3)}" ${paint(Boolean(isIn))}/>`).join('')}</linearGradient>`;
+  return fade('map-soft-across', 'x2="1" y2="0"', width, isIn => `stop-color="${isIn ? '#fff' : '#000'}"`)
+    + fade('map-soft-down', 'x2="0" y2="1"', height, isIn => `stop-color="#000" stop-opacity="${isIn ? 0 : 1}"`)
+    + `<mask id="map-soft" maskUnits="userSpaceOnUse" ${all}><rect ${all} fill="url(#map-soft-across)"/><rect ${all} fill="url(#map-soft-down)"/><rect ${all} class="soft-lift"/></mask>`;
+}
+
 /** @param {{ x: number, y: number }} at  in widths of a field @param {string} drawn */
 const put = (at, drawn) => `<g transform="translate(${(at.x * FIELD).toFixed(1)} ${(at.y * FIELD).toFixed(1)})">${drawn}</g>`;
 
