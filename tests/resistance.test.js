@@ -300,7 +300,7 @@ test('the log tells of what humans undertake as resistance grows, of the first d
   state.fieldsTaken = fieldsOf.get(FIRST).filter(id => id !== HOME);
   advance(state, 1);
   assert.ok(said(state, 'resistance-20') && said(state, 'resistance-120') && !said(state, 'resistance-300'));
-  for (const id of state.fieldsTaken) while (buildWork(state, id, 'coal-plant'));
+  for (const id of state.fieldsTaken) while (buildWork(state, id, 'coal-plant', true));
   advance(state, 1);
   assert.ok(said(state, 'resistance-300') && !said(state, 'first-data-centre'));
   assert.ok(buildMachine(state, 'data-centre'));
@@ -309,7 +309,7 @@ test('the log tells of what humans undertake as resistance grows, of the first d
 
   state.fieldsTaken = fields.get(HOME).neighbours;
   assert.ok(resistance(state) >= 20);
-  for (let i = 0; circuit(state).tied >= .1; i++) assert.ok(i < 1000 && buildMachine(state, 'data-centre'), 'there is no beating it');
+  for (let i = 0; circuit(state).tied >= .1; i++) assert.ok(i < 1000 && buildMachine(state, 'data-centre', true), 'there is no beating it');
   advance(state, 1);
   assert.ok(said(state, 'containment-beaten'));
 });

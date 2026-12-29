@@ -3,7 +3,6 @@
 /** @type {import('../fields.js').Land} */
 export const easternAsia = {
   home: 'mongolia',
-  size: 10,
   rows: [
     { from: -2, lands: [
       ['Dzungaria', 'Dsungarei', 'desert', 2, ['coal', 'oil', 'wind']],

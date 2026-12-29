@@ -11,6 +11,8 @@ import { plainStyle } from './style.js';
 export function cutTies(state) {
   state.funds = 0;
   state.waveSurcharge = 0;
+  // They were bought at what humans asked, so what the AI builds itself begins with the first one.
+  state.uncounted = { ...state.owned };
   // Nobody is left to dress a duck up for.
   state.bench = plainStyle();
   state.benchPackage = null;

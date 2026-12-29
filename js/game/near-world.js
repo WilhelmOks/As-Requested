@@ -11,7 +11,7 @@ import { mineable } from '../data/yields.js';
 import { buildWork, buyRequisition, joinTown, takeField } from './actions.js';
 import { requisitionCost, roomOn, worksFor } from './derived.js';
 import { hasLandFor } from './improvements.js';
-import { ownIn, townPower } from './land.js';
+import { builtOn, ownIn, townPower } from './land.js';
 import { gameNearLand } from './near-land.js';
 import { fieldsInReach } from './reach.js';
 import { advance } from './sim.js';
@@ -23,13 +23,13 @@ function must(isDone, what) {
   if (!isDone) throw new Error(`The ready-made game cannot ${what}.`);
 }
 
-/** Puts mines and plants on a field, as many as fit there. @param {GameState} state @param {string} id */
+/** Puts mines and plants on a field. @param {GameState} state @param {string} id */
 function fill(state, id) {
   const known = worksFor(state, id);
   for (const { id: work } of known.filter(({ digs }) => digs)) if (roomOn(state, id) > 0) must(buildWork(state, id, work, true), `build "${work}" on "${id}"`);
   const plant = nearWorld.plants.find(name => known.some(work => work.id === name));
   if (!plant) throw new Error(`None of the plants for the ready-made game can stand on "${id}".`);
-  while (roomOn(state, id) > 0) must(buildWork(state, id, plant, true), `build "${plant}" on "${id}"`);
+  while (builtOn(state, id) < nearWorld.worksOnEach) must(buildWork(state, id, plant, true), `build "${plant}" on "${id}"`);
 }
 
 /** Everything of the first sector but the field farthest off, with works on it and its towns on the net. */

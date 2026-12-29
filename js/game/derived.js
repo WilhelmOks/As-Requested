@@ -10,10 +10,10 @@ import { materials } from '../data/materials.js';
 import { packageResearch, patternResearch } from '../data/research.js';
 import { patterns, patternsOf, styleKinds } from '../data/styles.js';
 import { packageSets } from '../data/packages.js';
-import { works } from '../data/works.js';
+import { storeyFrame, works } from '../data/works.js';
 import { mineable } from '../data/yields.js';
 import { hasLandFor, improvedBy, isFoundOut, timesImproved } from './improvements.js';
-import { builtOn, frameCost, isIndependent, richness, workOn, worksOn } from './land.js';
+import { builtOn, isIndependent, richness, worksOn } from './land.js';
 import { packageById, packages, shelfPlace } from './packages.js';
 import { countOnShelf } from './shelf.js';
 import { optionsOf, plainStyle } from './style.js';
@@ -971,14 +971,14 @@ export function requisitionEffects(state, req) {
 }
 
 /**
- * The works that could stand on a field, as large as they are there, whether or not there is room: a mine only where there is what
+ * The works that could stand on a field, whether or not there is room: a mine only where there is what
  * it digs, a plant only beside what it needs there, and only what the AI has found out about.
  * @param {GameState} state @param {string} fieldId
  */
 export function worksFor(state, fieldId) {
   const { yields } = fieldById(fieldId);
   return works.filter(({ digs, standsBy, research }) => [digs, standsBy].every(takes => takes === undefined || yields.includes(takes))
-    && isFoundOut(state, research)).map(({ id }) => workOn(fieldId, id));
+    && isFoundOut(state, research));
 }
 
 /**
@@ -1020,9 +1020,9 @@ export function roomOn(state, fieldId) {
   return stat(state, 'worksPerField') * stat(state, 'storeys') - builtOn(state, fieldId);
 }
 
-/** What one of the works on a field takes of raw supplies for what it stands on: nothing on the ground, which fills up first. @param {GameState} state @param {string} fieldId @param {number} which  counted from one, in the order they are built */
-export function frameUnder(state, fieldId, which) {
-  return which > stat(state, 'worksPerField') ? frameCost(fieldId) : {};
+/** What one of the works on a field takes of raw supplies for what it stands on: nothing on the ground, which fills up first. @param {GameState} state @param {number} which  counted from one, in the order they are built */
+export function frameUnder(state, which) {
+  return which > stat(state, 'worksPerField') ? storeyFrame.cost : {};
 }
 
 /** Whether there are presses that could stand idle: any owned, switched on or not. @param {GameState} state */

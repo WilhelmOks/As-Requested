@@ -18,11 +18,6 @@ import { FIRST, landOf, sectors } from './sectors.js';
  * The land of a sector.
  * @typedef {object} Land
  * @property {string} home  the id of the field the sector begins with, and that its power has to get to
- * @property {number} size  how many times as large as in the first sector all is there that is built on it, lies
- *   between its fields or lives there: what it costs, gives and needs, and the resistance it wakes
- * @property {{ first: number, farther: number }} [price]  what a field costs of steel and as much again of concrete,
- *   where hardly anybody lives: the first one, and how many times more every step from there; none for a sector
- *   beyond the first, as those all cost the same (see `beyond` in sectors.js)
  * @property {{ from: number, lands: (Ground | null)[] }[]} rows  where each begins, and its fields; null where there is water
  */
 

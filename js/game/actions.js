@@ -6,6 +6,7 @@ import { fieldById } from '../data/fields.js';
 import { fullyBought, LAND, requisitionById } from '../data/requisitions.js';
 import { improvementById } from '../data/improvements.js';
 import { OFF } from '../data/machines.js';
+import { workById } from '../data/works.js';
 import { packageById } from './packages.js';
 import { kindById, optionById, isPlain } from './style.js';
 import {
@@ -13,11 +14,11 @@ import {
   machineCost, materialBatchPrice, nextPackages, nextPatterns, requisitionCost, materialById, onHand, openModes, packageCost,
   allPackagesHad, frameUnder, patternCost, rawIn, resaleValue, roomOn, runYield, shipBlocker, steppedPrice, supplyById, worksFor,
 } from './derived.js';
-import { machineParts, partsBack, workBack, workCost, worksInAll } from './building.js';
+import { machineParts, partsBack, workBack, workCost } from './building.js';
 import { cutTies } from './cut.js';
-import { hasForLoad, loadsFor } from './filling.js';
+import { loadsToBuild } from './filling.js';
 import { improvementCost, openImprovements, paymentFor } from './improvements.js';
-import { builtOn, fieldCost, isIndependent, ownFields, townsToJoin, workOn } from './land.js';
+import { builtOn, fieldCost, isIndependent, ownFields, townsToJoin } from './land.js';
 import { addLog, logOnce } from './log.js';
 import { circuit } from './circuit.js';
 import { book } from './ledger.js';
@@ -344,10 +345,10 @@ export function cutTown(state, fieldId) {
  * @param {GameState} state @param {string} fieldId @param {string} workId @param {boolean} [free]  use no materials
  */
 export function buildWork(state, fieldId, workId, free = false) {
-  const work = workOn(fieldId, workId), frame = frameUnder(state, fieldId, builtOn(state, fieldId) + 1);
+  const work = workById(workId), frame = frameUnder(state, builtOn(state, fieldId) + 1);
   if (!ownFields(state).includes(fieldId) || roomOn(state, fieldId) < 1 || !worksFor(state, fieldId).includes(work)) return false;
   if (!free && !hasFor(state.supplies, frame)) return false;
-  if (!use(state.materials, workCost(fieldId, work.id, worksInAll(state)), free)) return false;
+  if (!use(state.materials, workCost(state, work.id), free)) return false;
   use(state.supplies, frame, free);
   const there = state.works[fieldId] ??= {};
   there[work.id] = (there[work.id] ?? 0) + 1;
@@ -356,39 +357,38 @@ export function buildWork(state, fieldId, workId, free = false) {
 }
 
 /**
- * Has construction machines fill the free places on a field, storey by storey as long as there is enough for one.
- * @param {GameState} state @param {string} fieldId @param {boolean} [free]  use no materials
+ * Has construction machines fill the free places on some fields, storey by storey as long as there is enough for one.
+ * @param {GameState} state @param {string[]} ids  of the fields, the one to be filled first before the others @param {boolean} free  use no materials
  */
-export function fillField(state, fieldId, free = false) {
-  let isBuilt = false;
-  for (const load of loadsFor(state, fieldId)) {
-    if (!free && !hasForLoad(state, load)) break;
-    use(state.materials, load.materials, free);
-    use(state.supplies, load.supplies, free);
-    for (const [id, n] of Object.entries(load.works)) state.works[fieldId][id] += n;
-    isBuilt = true;
+function fill(state, ids, free) {
+  const loads = loadsToBuild(state, ids, free);
+  for (const { field, works, materials, supplies } of loads) {
+    use(state.materials, materials, free);
+    use(state.supplies, supplies, free);
+    for (const [id, n] of Object.entries(works)) state.works[field][id] += n;
   }
-  return isBuilt;
+  return loads.length > 0;
 }
 
-/** Has them fill all fields the same way, the one the AI has had the longest first. @param {GameState} state @param {boolean} [free]  use no materials */
-export function fillFields(state, free = false) {
-  return ownFields(state).map(id => fillField(state, id, free)).some(Boolean);
-}
+/** Has them fill one field. @param {GameState} state @param {string} fieldId @param {boolean} [free]  use no materials */
+export const fillField = (state, fieldId, free = false) => fill(state, [fieldId], free);
+
+/** Has them fill all fields, the one the AI has had the longest first. @param {GameState} state @param {boolean} [free]  use no materials */
+export const fillFields = (state, free = false) => fill(state, ownFields(state), free);
 
 /** How many people a field has that has a city of millions on it. @type {import('../data/fields.js').People} */
 const CITY = 4;
 
 /**
- * Tears one of the works of a kind on a field down, which gives back what the last one took. Where there are any above
+ * Tears one of the works of a kind on a field down, which gives back what building it again would take. Where there are any above
  * the ground there is one fewer of those then, as the others move down, so it gives back a frame too.
  * @param {GameState} state @param {string} fieldId @param {string} workId
  */
 export function razeWork(state, fieldId, workId) {
-  const work = workOn(fieldId, workId), there = state.works[fieldId] ?? {};
+  const work = workById(workId), there = state.works[fieldId] ?? {};
   if (!there[work.id]) return false;
-  for (const [id, n] of Object.entries(frameUnder(state, fieldId, builtOn(state, fieldId)))) state.supplies[id] += n;
-  giveBack(state, workBack(fieldId, work.id, worksInAll(state)));
+  for (const [id, n] of Object.entries(frameUnder(state, builtOn(state, fieldId)))) state.supplies[id] += n;
+  giveBack(state, workBack(state, work.id));
   there[work.id] -= 1;
   if (there[work.id] === 0) delete there[work.id];
   if (builtOn(state, fieldId) === 0) delete state.works[fieldId];

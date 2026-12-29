@@ -41,8 +41,8 @@ while humanity tries to stop it. The concept is still being worked out; this muc
   reaction, a set number of machines shut down, which could leave none.
 - Resistance slows the AI by tying up its computing power, and only that effect is told. **Lost:** a
   name of its own for the share tied up (Eindämmung, containment), hard to tell from resistance.
-- What the AI builds gets dearer the more of its kind there is, but slowly. **Lost:** fixed prices, as
-  all could be had in masses later. Nothing may be bought with raw supplies and sold for money.
+- What the AI builds, and land, gets dearer by a factor with each one, as for money. **Lost:** fixed or
+  evenly rising prices; a larger scale in later sectors. Nothing bought with raw supplies is sold for money.
 - Kinds of energy stand side by side, as far as fusion, and none builds on another; the renewable
   ones count as one kind. Which to use is the player's to weigh, by what they value and what they
   have too much of. **Lost:** energy as stages. Fusion is humanity's old dream as one more tool of

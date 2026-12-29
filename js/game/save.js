@@ -5,9 +5,12 @@ import { isPlain, plainStyle } from './style.js';
 import { messages } from '../data/messages.js';
 import { styleKinds } from '../data/styles.js';
 import { materials } from '../data/materials.js';
+import { fieldById } from '../data/fields.js';
 import { improvements } from '../data/improvements.js';
+import { LAND } from '../data/requisitions.js';
+import { FIRST } from '../data/sectors.js';
+import { workById } from '../data/works.js';
 import { packages } from './packages.js';
-import { sizeOn } from './land.js';
 import { putOnShelf } from './shelf.js';
 import { addLog } from './log.js';
 import { hasBegun, machineById, shopOpen } from './derived.js';
@@ -18,7 +21,7 @@ export const BEFORE_LAND_KEY = `${SAVE_KEY}/before-land`;
 /** Where a save that could not be read is kept, so a bug never costs anyone their progress. */
 export const UNREADABLE_KEY = `${SAVE_KEY}/unreadable`;
 /** Raised when the saved shape changes in a way old saves cannot simply be read as; each older format gets an upgrade below. */
-export const SAVE_FORMAT = 13;
+export const SAVE_FORMAT = 14;
 
 /** How many coats one paint tin of format 1 put on ducks. */
 const COATS_PER_TIN = 5;
@@ -51,6 +54,8 @@ const OLD_PRESS_COST = { money: 20, growth: 1.15 };
 
 /** What one cable was made of up to format 12, in the first sector. */
 const CABLE_COST = { steel: 10, wire: 50 };
+/** How many times as large as in the first sector everything was in the others up to format 13. */
+const ONCE_LARGER = 10;
 
 /** The packages of format 6 that were bought one by one, in order, under the id of their set. */
 const BOUGHT_PACKAGES = {
@@ -181,12 +186,28 @@ const upgrades = {
   12: saved => {
     const back = (saved.materials ??= {});
     for (const [line, n] of Object.entries(/** @type {Record<string, number>} */ (saved.cables ?? {}))) {
-      const times = n * sizeOn(line.split('|')[0]);
+      const times = n * (isAbroad(line.split('|')[0]) ? ONCE_LARGER : 1);
       for (const [id, each] of Object.entries(CABLE_COST)) back[id] = (back[id] ?? 0) + each * times;
     }
     delete saved.cables;
   },
+  // Format 13 had everything larger beyond the first sector. What works there took more than they do now is given
+  // back. And no one of a kind made the next any dearer, or hardly, so what there is by now does not either.
+  13: saved => {
+    if (!saved.requisitions?.includes(LAND)) return;
+    const back = (saved.materials ??= {}), uncounted = { ...saved.owned };
+    for (const [field, there] of Object.entries(/** @type {Record<string, Record<string, number>>} */ (saved.works ?? {}))) {
+      for (const [id, n] of Object.entries(there)) {
+        uncounted[id] = (uncounted[id] ?? 0) + n;
+        if (isAbroad(field)) for (const [material, each] of Object.entries(workById(id).cost)) back[material] = (back[material] ?? 0) + each * n * (ONCE_LARGER - 1);
+      }
+    }
+    saved.uncounted = uncounted;
+  },
 };
+
+/** Whether a field lies beyond the first sector. @param {string} id */
+const isAbroad = id => fieldById(id).sector !== FIRST;
 
 /**
  * What a number of one machine cost, bought one after another.

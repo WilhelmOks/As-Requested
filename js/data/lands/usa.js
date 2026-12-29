@@ -3,8 +3,6 @@
 /** @type {import('../fields.js').Land} */
 export const usa = {
   home: 'utah',
-  size: 1,
-  price: { first: 20, farther: 2.5 },
   rows: [
     { from: -4, lands: [
       ['Washington', 'Washington', 'forest', 2, ['water']],

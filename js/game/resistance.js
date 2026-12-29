@@ -4,7 +4,8 @@
 
 import { contest } from '../data/resistance.js';
 import { fieldById, HOME } from '../data/fields.js';
-import { sizeOn, workOn, worksOn } from './land.js';
+import { workById } from '../data/works.js';
+import { worksOn } from './land.js';
 import { steady } from './steady.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
@@ -15,7 +16,7 @@ import { steady } from './steady.js';
  */
 function stirred(id, there) {
   if (id === HOME) return 0;
-  const counts = there.reduce((sum, { work, n }) => sum + work.stirs * n, contest.field * sizeOn(id));
+  const counts = there.reduce((sum, { work, n }) => sum + work.stirs * n, contest.field);
   return Math.max(0, counts) * contest.byPeople[fieldById(id).people];
 }
 
@@ -30,7 +31,7 @@ export const addedByTaking = id => stirred(id, []);
 
 /** What more works on a field add to that, below none where they take some away. @param {GameState} state @param {string} id @param {Record<string, number>} works  how many of each kind, by id */
 export function addedByBuilding(state, id, works) {
-  const there = worksOn(state, id), more = Object.entries(works).map(([work, n]) => ({ work: workOn(id, work), n }));
+  const there = worksOn(state, id), more = Object.entries(works).map(([work, n]) => ({ work: workById(work), n }));
   return stirred(id, [...there, ...more]) - stirred(id, there);
 }
 

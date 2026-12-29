@@ -4,7 +4,6 @@
 /** @type {import('../fields.js').Land} */
 export const australia = {
   home: 'queensland',
-  size: 10,
   rows: [
     { from: 0, lands: [
       ['New Guinea', 'Neuguinea', 'jungle', 2, ['copper', 'oil', 'water']],

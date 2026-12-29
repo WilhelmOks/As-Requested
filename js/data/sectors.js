@@ -66,19 +66,16 @@ export const sectors = [
 for (const { id, land, brings } of sectors) if (land && id !== FIRST && !brings) throw new Error(`Nobody could tell what sector "${id}" is good for.`);
 
 /**
- * What land beyond the first sector costs. The way into a sector is an investment to save up for, and
- * the same for all of them, so that where to go next is a free choice. Each sector begun makes the next
- * one dearer, for the last to be built up first.
+ * What land costs. Every field the AI has makes the next one dearer, wherever that lies. The way into a sector
+ * is an investment to save up for, and the same for all of them, so that where to go next is a free choice.
  */
-export const beyond = {
-  /** What the field the first of them begins with costs, materials by id. @type {Record<string, number>} */
-  entry: { [STEEL]: 100000, [CONCRETE]: 100000, [ELECTRONICS]: 10000 },
-  /** How many times as much all of it costs in each sector as in the one begun before. */
-  growth: 3,
-  /** What a field beside that one costs of steel and as much again of concrete where hardly anybody lives, as a share of the steel for the way in. */
-  field: .1,
-  /** How many times more every step from there. */
-  farther: 1.15,
+export const landPrice = {
+  /** What the first field costs of steel, and as much again of concrete, where hardly anybody lives. */
+  first: 50,
+  /** How many times as much each one costs as the one before it. */
+  growth: 1.08,
+  /** What the first field of a sector costs, materials by id, each as so many times what one inside a sector takes of steel then. @type {Record<string, number>} */
+  entry: { [STEEL]: 10, [CONCRETE]: 10, [ELECTRONICS]: 1 },
 };
 
 /** @param {string} id */

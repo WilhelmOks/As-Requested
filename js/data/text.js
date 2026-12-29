@@ -279,8 +279,8 @@ export const text = {
   },
   nextSector: { en: 'The way into the next sector', de: 'Einstieg in den nächsten Sektor' },
   nextSectorHow: {
-    en: 'Which one is up to you. Each sector makes the one after it more expensive.',
-    de: 'Welcher es wird, ist frei wählbar. Jeder Sektor macht den nächsten teurer.',
+    en: 'Which one is up to you. Every field makes the next one more expensive, and the way into a sector too.',
+    de: 'Welcher es wird, ist frei wählbar. Jedes Feld macht das nächste teurer, und den Einstieg in einen Sektor auch.',
   },
   sectorFields: {
     en: (/** @type {{ have: number, all: number }} */ { have, all }) => `${count(have)} of ${count(all)} fields`,

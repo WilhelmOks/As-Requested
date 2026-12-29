@@ -6,7 +6,6 @@ import './unresisted.js';
 import { buildMachine, buildWork, buyRequisition, razeWork, takeField } from '../js/game/actions.js';
 import { circuit } from '../js/game/circuit.js';
 import { leftToBurn, machineById, worksFor } from '../js/game/derived.js';
-import { workOn } from '../js/game/land.js';
 import { fieldsInReach } from '../js/game/reach.js';
 import { createState } from '../js/game/state.js';
 import { contest } from '../js/data/resistance.js';
@@ -17,6 +16,7 @@ import { LAND } from '../js/data/requisitions.js';
 import { FIRST, landOf } from '../js/data/sectors.js';
 import { supplies } from '../js/data/supplies.js';
 import { tuning } from '../js/data/tuning.js';
+import { workById } from '../js/data/works.js';
 
 const CENTRE = 'ice-centre';
 const cold = [...fields.values()].filter(({ yields }) => yields.includes('cold'));
@@ -55,7 +55,7 @@ test('it is cold only beyond the first sector, and only there a data centre can 
 });
 
 test('a data centre in the cold computes many times what one in the factory does, for its power as well as for what it is made of', () => {
-  const { computes, takes, cost } = workOn(cold[0].id, CENTRE), inside = machineById('data-centre');
+  const { computes, takes, cost } = workById(CENTRE), inside = machineById('data-centre');
   const there = tuning.stats.dataCentrePower.base;
   assert.ok(computes / takes >= 3 * there / inside.takes, 'by power');
   for (const [id, n] of Object.entries(inside.madeOf)) assert.ok(computes / cost[id] >= 2 * there / n, id);
@@ -70,7 +70,7 @@ test('it computes with the power of any plant there is, and not at all without',
   assert.deepEqual([without.computing, without.works.get(field)], [contest.computing, { [CENTRE]: 0 }], 'it computes without any power');
   // The one nearest to it, and the one farthest off.
   for (const [at, plant] of [[field, 'wind-park'], [HOME, 'coal-plant']]) {
-    const powered = structuredClone(state), { computes } = workOn(field, CENTRE);
+    const powered = structuredClone(state), { computes } = workById(CENTRE);
     powered.supplies.coal = plant === 'coal-plant' ? coal : 0;
     while (circuit(powered).computing < contest.computing + computes) assert.ok(buildWork(powered, at, plant), `too little of the ${plant}`);
     near(circuit(powered).works.get(field)[CENTRE], computes, 'what the field shows');
@@ -78,7 +78,7 @@ test('it computes with the power of any plant there is, and not at all without',
 });
 
 test('it has its power before the mines beside it, and less of that is less computing power', () => {
-  const state = begun(), field = reach(state, 'wind'), { computes, takes } = workOn(field, CENTRE), { gives } = workOn(field, 'wind-park');
+  const state = begun(), field = reach(state, 'wind'), { computes, takes } = workById(CENTRE), { gives } = workById('wind-park');
   const mine = worksFor(state, field).find(({ digs }) => digs).id;
   assert.ok(buildWork(state, field, 'wind-park') && buildWork(state, field, mine));
   near(circuit(state).power.rest, 1, 'the mine alone');
@@ -97,7 +97,7 @@ test('it has its power before the mines beside it, and less of that is less comp
 });
 
 test('those in the cold and those in the factory add up, and go short of power alike', () => {
-  const state = begun(), field = reach(state, 'wind'), { computes, takes } = workOn(field, CENTRE);
+  const state = begun(), field = reach(state, 'wind'), { computes, takes } = workById(CENTRE);
   assert.ok(buildWork(state, field, CENTRE) && buildWork(state, field, 'wind-park') && buildMachine(state, 'data-centre'));
   const now = circuit(state), inside = now.machines['data-centre'];
   assert.equal(inside.short, null);

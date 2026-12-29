@@ -3,7 +3,6 @@
 /** @type {import('../fields.js').Land} */
 export const canada = {
   home: 'saskatchewan',
-  size: 10,
   rows: [
     { from: 1, lands: [
       ['North Greenland', 'Nordgrönland', 'ice', 0, ['wind', 'cold']],
