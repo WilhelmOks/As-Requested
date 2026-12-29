@@ -23,7 +23,7 @@ import { tr } from '../../lang.js';
 import { costMarkup, dealMarkup, gainMarkup, markCosts, powerMarkup } from '../amounts.js';
 import { setAttr, setDisabled, setMarkup, setText } from '../dom.js';
 import { iconSvg } from '../icon.js';
-import { drawPower, drawSigns, drawWorks, drawYields } from './built.js';
+import { drawPower, drawResistance, drawWorks, drawYields } from './built.js';
 import { followClock } from './clock.js';
 import { extents, FIELD, middle, WORLD } from './measure.js';
 import { models } from './models.js';
@@ -40,7 +40,7 @@ import { nextPart } from './zoom.js';
 const MEANT = 0.55 * FIELD;
 /** How many pixels one unit of the map takes below which the signs are drawn larger, to stay readable. */
 const SIGNS_FROM = 1.15;
-/** And from how few of them the signs beside what stands on the fields are left out, as they would cover each other. */
+/** And from how few of them the signs of the resistance are left out, as they would cover each other. */
 const DETAILS_FROM = .84;
 /** How many pixels one unit of the map takes at the nearest: of that of a sector, and of that of the world. */
 const NEAREST = 3.2, WORLD_NEAREST = 1.6;
@@ -247,7 +247,7 @@ export function showMap(state, { map, stock, panel, lenses, zooms }, on, signal)
     draw('fields', veil(inReach) + (fieldsOf.get(at) ?? []).map(id => tile(id, !inReach.has(id))).join('') + border(own));
     draw('pick', pick(picked()));
     draw('works', drawWorks(state, now, at));
-    draw('signs', lens === 'yields' ? drawYields(state, at, inReach) : lens === 'power' ? drawPower(state, now, at) : drawSigns(state, now, at));
+    draw('signs', lens === 'yields' ? drawYields(state, at, inReach) : lens === 'power' ? drawPower(state, now, at) : drawResistance(now, at));
   }
 
   /** Builds the panel where it is about something else than before, and fills in what goes on there. */

@@ -22,7 +22,7 @@ import { tuning } from '../js/data/tuning.js';
 import { works } from '../js/data/works.js';
 import { sectors } from '../js/data/sectors.js';
 import { yieldById } from '../js/data/yields.js';
-import { drawSigns, drawWorks, drawYields } from '../js/ui/map/built.js';
+import { drawWorks, drawYields } from '../js/ui/map/built.js';
 
 const GOLD = 'gold-leaf';
 const beside = fields.get(HOME).neighbours[0];
@@ -312,19 +312,17 @@ test('denser building leaves the works that stand and gives each field a place m
   assert.equal(roomOn(state, beside), rooms.at(-1) - rooms[0], 'a field that was full');
 });
 
-test('the map has a place for every kind of works there can be on a field, and says of each how many there are', () => {
+test('the map has a place for every kind of works there can be on a field', () => {
   const state = landed();
   state.fieldsTaken = [...fields.keys()].filter(id => id !== HOME);
   for (const { id, opens, yields } of improvements) if (opens || yields) state.improved[id] = 1;
-  state.works = Object.fromEntries([...fields.keys()].map(id => [id, Object.fromEntries(worksFor(state, id).map((work, i) => [work.id, 1000 * i + 1]))]));
+  state.works = Object.fromEntries([...fields.keys()].map(id => [id, Object.fromEntries(worksFor(state, id).map(work => [work.id, 1000]))]));
   for (const { id: sector } of sectors) {
-    const kinds = ownIn(state, sector).flatMap(id => Object.values(state.works[id]));
+    const kinds = ownIn(state, sector).flatMap(id => Object.keys(state.works[id]));
     const places = [...drawWorks(state, circuit(state), sector).matchAll(/translate\(([^)]+)\)[^#]*#model-site/g)].map(([, place]) => place);
     assert.equal(places.length, kinds.length, sector);
     assert.ok(places.every(place => /^-?[\d.]+ -?[\d.]+$/.test(place)), places.join());
     assert.equal(new Set(places).size, places.length, 'two stand in the same place');
-    const said = [...drawSigns(state, circuit(state), sector).matchAll(/is-count[^]*?>([\d.,]+)<\/text>/g)].map(([, n]) => Number(n.replace(/\D/g, '')));
-    assert.deepEqual(said, kinds.filter(n => n > 1), sector);
   }
 });
 
