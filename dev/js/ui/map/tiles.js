@@ -2,7 +2,6 @@
 
 import { fieldById } from '../../data/fields.js';
 import { CORNER, extents, FIELD, middle } from './measure.js';
-import { drawTowns } from './towns.js';
 
 /** The gap between two tiles. */
 const GAP = 2;
@@ -33,10 +32,10 @@ export const defs = `<defs><radialGradient id="map-light"><stop class="light" of
 /** The land without any fields, made by tools/landscape.mjs. @param {string} map @param {import('../daylight.js').Look} look */
 const landUrl = (map, look) => new URL(`../../../pictures/map/${map}-${look}.webp`, import.meta.url).href;
 
-/** The land and the towns on it. @param {string} map  the id of a sector, or that of the world @param {import('../daylight.js').Look} look */
+/** @param {string} map  the id of a sector, or that of the world @param {import('../daylight.js').Look} look */
 export function land(map, look) {
   const [x, y, width, height] = extents[map];
-  return `<image href="${landUrl(map, look)}" x="${x}" y="${y}" width="${width}" height="${height}" preserveAspectRatio="none"/>${drawTowns(map)}`;
+  return `<image href="${landUrl(map, look)}" x="${x}" y="${y}" width="${width}" height="${height}" preserveAspectRatio="none"/>`;
 }
 
 /** The pictures of the land that were asked for before they are shown, by where they are; kept so that they stay there. @type {Map<string, HTMLImageElement>} */
@@ -53,7 +52,7 @@ export function fetchLand(map, look) {
 
 /** How far in from its edges the picture of a sector fades out while it lies over that of the world. */
 const SOFT = 120;
-/** What lets the picture of a sector fade out towards its edges: across it, and over that down it. The last of it lifts that again as the world goes. @param {string} map */
+/** What lets the picture of a sector fade out towards its edges: across it, and over that down it. Its `data-lift`, once that is seen, lifts it again. @param {string} map */
 export function softEdge(map) {
   const [x, y, width, height] = extents[map], all = `x="${x}" y="${y}" width="${width}" height="${height}"`;
   /** @param {string} id @param {string} way @param {number} long @param {(isIn: boolean) => string} paint */
@@ -61,7 +60,7 @@ export function softEdge(map) {
     .map(([offset, isIn]) => `<stop offset="${Number(offset).toFixed(3)}" ${paint(Boolean(isIn))}/>`).join('')}</linearGradient>`;
   return fade('map-soft-across', 'x2="1" y2="0"', width, isIn => `stop-color="${isIn ? '#fff' : '#000'}"`)
     + fade('map-soft-down', 'x2="0" y2="1"', height, isIn => `stop-color="#000" stop-opacity="${isIn ? 0 : 1}"`)
-    + `<mask id="map-soft" maskUnits="userSpaceOnUse" ${all}><rect ${all} fill="url(#map-soft-across)"/><rect ${all} fill="url(#map-soft-down)"/><rect ${all} class="soft-lift"/></mask>`;
+    + `<mask id="map-soft" maskUnits="userSpaceOnUse" ${all}><rect ${all} fill="url(#map-soft-across)"/><rect ${all} fill="url(#map-soft-down)"/><rect ${all} fill="#fff" opacity="0" data-lift/></mask>`;
 }
 
 /** @param {{ x: number, y: number }} at  in widths of a field @param {string} drawn */

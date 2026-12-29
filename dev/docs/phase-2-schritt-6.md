@@ -25,8 +25,11 @@ Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balanci
 - Sie sieht aus wie die Karte der USA, als Landschaft. Eigene Farben haben die Sektoren nicht.
 - Ein Knopf (− | +) rechts auf der Karte führt Stufe für Stufe von der Umgebung des eigenen Landes über die ganze Karte
   des Sektors bis zur Weltkarte und wieder zurück.
-- Mit Mausrad oder zwei Fingern geht die eine Karte fließend in die andere über: Beim Hineinzoomen kommt die Karte des
-  Sektors genau da hoch, wo er auf der Weltkarte liegt, und biegt sich dabei in ihre eigene Form.
+- Die eine Karte geht fließend in die andere über, ob mit dem Knopf, mit Mausrad oder zwei Fingern oder durch einen Tipp
+  auf einen Sektor. Einmal angestoßen, läuft der Übergang von selbst bis zum Ende. Niemand kann dazwischen stehen bleiben.
+- Unterwegs ist nur die Landschaft zu sehen. Sechsecke, Zahlen, Symbole, Namen, Ränder und Städte erscheinen erst, wenn
+  die Karte da ist.
+- Ein Sektor öffnet sich immer ganz herausgezoomt.
 - In einem Sektor steht sein Name in der Überschrift der Kachel: „Karte: USA“.
 
 **Vorschlag:** Was welchem Sektor passiert ist, zeigt die Karte wie in den USA: Ein goldener Rand heißt, er gehört ganz
