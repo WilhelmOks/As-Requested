@@ -353,12 +353,12 @@ button, label, input { touch-action: manipulation; }
 .cost .icon { width: 17px; height: 17px; margin: 0 3px 0 0; }
 .cost.is-lacking { color: var(--alarm); }
 .buy .icon { color: inherit; }
-/* A button with amounts on it has what it does on the first line, and below that what it takes or gives. How much
-   it adds to the resistance stands at the right of those. */
-.deal-name, .deal { text-align: left; }
+/* A button with amounts on it has what it does on the first line, and below that what it takes or gives, with how much
+   it adds to the resistance last, all in the middle. */
 .deal-name { display: block; }
 .deal-name .icon { width: 18px; height: 18px; }
-.deal { display: flex; align-items: flex-start; justify-content: space-between; gap: 2px 10px; }
+.deal { display: flex; align-items: flex-start; justify-content: center; gap: 2px 10px; }
+.deal .costs { justify-content: center; }
 .deal > [data-takes] { display: flex; }
 
 /* The map of the AI's land over what can be done on it, which is as high for every field and scrolls in
@@ -440,7 +440,7 @@ button, label, input { touch-action: manipulation; }
 /* The one to mine by hand stands above whatever comes next. */
 .land-parts > :first-child > .land-buy { margin-bottom: 8px; }
 .land-room { margin: 10px 0 0; font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
-.land-added { display: inline-flex; align-items: center; margin-left: auto; font-weight: 700; color: var(--resistance-deep); }
+.land-added { display: inline-flex; align-items: center; font-weight: 700; color: var(--resistance-deep); }
 .land-added[hidden] { display: none; }
 /* On a button that can be pressed it stands on ink. */
 .buy:not([aria-disabled="true"]) .land-added { color: var(--resistance-light); }
