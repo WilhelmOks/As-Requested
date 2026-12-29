@@ -40,7 +40,7 @@ Jedes übernommene Feld weckt Widerstand: **(1 + Anlagen) × Menschen.**
 
 | Anlage | zählt |
 |---|---|
-| Mine, Pumpe, Verbrennungskraftwerk, Ölkraftwerk | 1 |
+| Mine, Pumpe, Heizkraftwerk, Ölkraftwerk | 1 |
 | Solarpark, Windpark, Wasserkraftwerk | 0 |
 | Kernkraftwerk | 5 |
 | Fusionskraftwerk | −5, unter 0 geht ein Feld aber nicht |
@@ -56,7 +56,7 @@ Jedes übernommene Feld weckt Widerstand: **(1 + Anlagen) × Menschen.**
 Beispiele:
 
 - Nevada, gerade übernommen: 2. Alles läuft 6 % langsamer.
-- Nevada und Colorado, beide mit drei Minen oder Verbrennungskraftwerken: 8 + 12 = 20. Das sind 40 %.
+- Nevada und Colorado, beide mit drei Minen oder Heizkraftwerken: 8 + 12 = 20. Das sind 40 %.
 - Ein Kernkraftwerk weckt in Idaho 12, in New York 48.
 
 Was daraus folgt:

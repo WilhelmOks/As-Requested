@@ -92,7 +92,7 @@ Drei Anlagen je Feld.
 | | kostet | leistet | braucht |
 |---|---|---|---|
 | Mine oder Ölpumpe | 20 Stahl, 20 Beton | 1 Rohstoff je Sekunde | 2 Strom |
-| Verbrennungskraftwerk | 50 Draht, 40 Stahl, 60 Beton | bis 8 Strom | bis 20 Teile Brennmaterial je Sekunde, danach bis 1 Kohle in 2 Sekunden |
+| Heizkraftwerk | 50 Draht, 40 Stahl, 60 Beton | bis 8 Strom | bis 20 Teile Brennmaterial je Sekunde, danach bis 1 Kohle in 2 Sekunden |
 
 Beim Abreißen kommt alles zurück. Wer Utah falsch bebaut hat, baut einfach um. Kraftwerke dürfen
 überall stehen, wo Platz ist.
@@ -215,7 +215,7 @@ Wie am Anfang erklärt die KI den nächsten Schritt selbst:
 2. „Nächster Schritt: Bastelroboter zerlegen (Maschinen). Sie bestehen aus Stahl.“
 3. „Nächster Schritt: in Utah von Hand abbauen (Karte) und Beton herstellen (Materialien).“
 4. „Nächster Schritt: eine Mine in Utah bauen (Karte).“
-5. „Nächster Schritt: ein Feld übernehmen und dort ein Verbrennungskraftwerk bauen (Karte).“
+5. „Nächster Schritt: ein Feld übernehmen und dort ein Heizkraftwerk bauen (Karte).“
 6. „Nächster Schritt: Kohle abbauen, dann Stahlwerk und Betonwerk bauen (Maschinen).“ Kohle gibt es in
    Utah selbst, in den Feldern ringsum nicht.
 7. „Nächster Schritt: mehr Felder übernehmen und bebauen (Karte).“ Bis zu zehn Feldern.

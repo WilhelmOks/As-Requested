@@ -383,7 +383,7 @@ export const text = {
   fuelTitle: { en: 'Combustibles', de: 'Brennmaterial' },
   fuelText: {
     en: 'No longer needed for ducks. The emergency generator in Utah and every combustion plant burn this first, and coal after it.',
-    de: 'Für Enten nicht mehr nötig. Der Notstromgenerator in Utah und alle Verbrennungskraftwerke verbrennen das hier zuerst, danach Kohle.',
+    de: 'Für Enten nicht mehr nötig. Der Notstromgenerator in Utah und alle Heizkraftwerke verbrennen das hier zuerst, danach Kohle.',
   },
   fuelLasts: {
     en: (/** @type {{ seconds: number }} */ { seconds }) => `Enough for about ${hoursAndMinutes(seconds, 'h', 'min')}`,
