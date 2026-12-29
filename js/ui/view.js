@@ -124,7 +124,7 @@ const PADLOCK = `<path d="M7.5 10.5 V7.5 A4.5 4.5 0 0 1 16.5 7.5 V10.5" stroke-w
   <circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/><path d="M12 15.5 V18.2" stroke-width="1.8"/>`;
 
 /** The buttons that open an explanation in a bubble, which a tap anywhere else closes. */
-const hintActions = ['reorder-hint', 'status-hint', 'waves-hint', 'resistance-hint'];
+const hintActions = ['reorder-hint', 'status-hint', 'waves-hint', 'resistance-hint', 'rich-hint'];
 
 /**
  * Builds the page for the state, in the current language. Choosing another language closes this
@@ -435,7 +435,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       case 'reorder-hint':
       case 'status-hint':
       case 'waves-hint':
-      case 'resistance-hint': {
+      case 'resistance-hint':
+      case 'rich-hint': {
         const key = `${action}:${id}`;
         hintFor = hintFor === key ? null : key;
         break;
@@ -1024,7 +1025,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     land = isIndependent(state) ? circuit(state) : null;
     // With no money left to earn, it is ducks that come in by the second.
     setText(el.ducksRate, land?.ducks ? tr(text.tallyRate, { n: land.ducks }) : '');
-    map.update(land);
+    map.update(land, hintFor);
   }
 
   /** How the power on the land stands, and where it comes from and goes. */

@@ -54,10 +54,11 @@ export function fieldCost(state, id) {
   return { [STEEL]: each, [CONCRETE]: each };
 }
 
-/** How much more mines and pumps bring up on a field than where hardly anybody lives, as a share of that. @param {string} id */
-export function richness(id) {
-  return crowdDigs * fieldById(id).people;
-}
+/** How much more mines and pumps bring up where so many people live than where hardly anybody does, as a share of that. @param {number} people */
+export const richnessWith = people => crowdDigs * people;
+
+/** The same on a field. @param {string} id */
+export const richness = id => richnessWith(fieldById(id).people);
 
 /**
  * Works of one kind on a field, and how many of them stand there.

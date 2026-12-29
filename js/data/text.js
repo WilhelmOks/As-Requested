@@ -323,6 +323,20 @@ export const text = {
     en: (/** @type {{ share: string }} */ { share }) => `Mines and pumps bring up ${share} more here.`,
     de: (/** @type {{ share: string }} */ { share }) => `Minen und Pumpen fördern hier ${share} mehr.`,
   },
+  fieldRichAsk: { en: 'Why is there more here?', de: 'Warum gibt es hier mehr?' },
+  /** Why that is, how much it is where, and what is to be said against such fields. */
+  fieldRichWhy: {
+    en: 'Humans settle where the ground has something to give. They have surveyed it and laid roads and rails to it. Mines and pumps now make use of all that.',
+    de: 'Menschen siedeln dort, wo der Boden etwas hergibt. Sie haben ihn vermessen und mit Straßen und Gleisen erschlossen. Das nutzen jetzt die Minen und Pumpen.',
+  },
+  fieldRichSteps: {
+    en: (/** @type {{ steps: string }} */ { steps }) => `The more people live on a field, the more there is: ${steps}.`,
+    de: (/** @type {{ steps: string }} */ { steps }) => `Je mehr Menschen auf einem Feld leben, desto mehr ist es: ${steps}.`,
+  },
+  fieldRichBut: {
+    en: 'In return, such fields cost more and wake more resistance.',
+    de: 'Dafür kosten solche Felder mehr und wecken mehr Widerstand.',
+  },
   joinTown: { en: 'Put the city on the grid', de: 'Stadt ans Netz anschließen' },
   joinTownWhy: {
     en: 'It gets its power before the factory. In return, nobody on this field resists any more.',
