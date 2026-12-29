@@ -25,7 +25,7 @@
   height: 100%;
   background: var(--sea);
   cursor: pointer;
-  /* A finger on the map moves the map, or lays a cable, and does not move the page. */
+  /* A finger on the map moves the map, and does not move the page. */
   touch-action: none;
   -webkit-user-select: none;
   user-select: none;
@@ -100,43 +100,31 @@
 .map .sector-name.is-far rect { fill: #CFCBC0; }
 .map.is-world.hides-details .sector-name.is-far { display: none; }
 
-/* ---------- Lines and works ---------- */
-
-/* What sets a line off from the land, which by day is as bright as the power on it. */
-.map .back { fill: none; stroke: #1E2025; opacity: .72; }
-.map .strand, .map .lit, .map .current { fill: none; stroke-width: 2.4; }
-.map .strand { stroke: #6A6E78; }
-.map .lit { stroke: #FFC93C; }
-.map .current { display: none; stroke: #FFF1BF; stroke-dasharray: 7 9; animation: map-current 1s linear infinite; }
-.map .glow { fill: none; stroke: #FF3B30; opacity: .45; }
-.map .is-tight .lit { stroke: #FF4A3F; }
-.map .is-tight .current { stroke: #FFC1BB; }
-.map .joint { fill: #6A6E78; stroke: #1E2025; stroke-width: 2.4; }
-.map .stub { fill: none; stroke: #1E2025; stroke-width: 3.4; stroke-linecap: round; }
-
-/* The power moves along the lines only while they are being laid: a picture that moves for as long as
-   the map is in sight would keep the graphics card busy for nothing. */
-.map.lays-lines { cursor: crosshair; }
-.map.lays-lines .current { display: inline; }
-.map.lays-lines .yields { opacity: 0; }
-
-@keyframes map-current { from { stroke-dashoffset: 16; } to { stroke-dashoffset: 0; } }
+/* ---------- Works and signs ---------- */
 
 /* Drawn larger the farther off the map is, so that they can still be read. */
 .map .field-signs { transform: scale(var(--sign-scale, 1)); }
 .map .field-sign rect { stroke: #1E2025; stroke-width: 1.2; }
 .map .field-sign text { fill: #FFFFFF; font-size: 10.5px; }
-.map .field-sign.is-full rect { fill: #14804F; }
-.map .field-sign.is-short rect { fill: #C9470F; }
-.map .field-sign.is-plant rect { fill: #FFC93C; }
-.map .field-sign.is-plant text { fill: #1E2025; }
-/* In none of the colours the power has, as the two have nothing to do with each other. */
 .map .field-sign.is-resistance { transition: opacity .2s; }
 .map .field-sign.is-resistance rect { fill: #5B3E96; }
 /* Of the works rather than of the field, and so smaller than the others, and in no colour of its own. */
 .map .field-sign.is-count { transition: opacity .2s; }
 .map .field-sign.is-count rect { fill: #2B2B33; }
 .map .field-sign.is-count text { font-size: 9px; }
-/* From so far off that the fields run together, they would cover each other and the signs of the power. */
+/* From so far off that the fields run together, they would cover each other. */
 .map.hides-details .field-sign:is(.is-resistance, .is-count) { opacity: 0; }
-.map .field-sign .sign-icon { color: #1E2025; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* The look at the power: what gives any in the colour of light, what takes it in that of the cold, and
+   behind them, fainter, what stands there. The signs grow with the distance only as far as their field goes. */
+.map.shows-power [data-layer="works"] { opacity: .5; }
+.map.shows-power .yields { opacity: 0; }
+.map .power-plate { fill: #FFFFFF; fill-opacity: .3; }
+.map .field-power.is-made .power-plate { fill: #FFC93C; fill-opacity: .6; }
+.map .field-power.is-used .power-plate { fill: #2F66C8; fill-opacity: .6; }
+.map .power-sign { transform: scale(min(var(--sign-scale, 1), var(--most))); }
+.map .power-sign rect { fill: #2B2B33; stroke: #1E2025; stroke-width: 1.2; }
+.map .power-sign text { fill: #FFFFFF; font-size: 16px; }
+.map .is-made .power-sign text { fill: #FFD96B; }
+
+.map :is(.field-sign, .power-sign) .sign-icon { color: #1E2025; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

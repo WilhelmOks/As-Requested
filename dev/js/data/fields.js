@@ -108,19 +108,3 @@ export function fieldById(id) {
   if (!field) throw new Error(`The map has no field "${id}".`);
   return field;
 }
-
-/** The line between two fields, whichever way round they are named. @param {string} a @param {string} b */
-export function lineId(a, b) {
-  if (!fieldById(a).neighbours.includes(b)) throw new Error(`Fields "${a}" and "${b}" do not touch, so no line joins them.`);
-  return [a, b].sort().join('|');
-}
-
-/** The two fields a line joins. @param {string} line  its id */
-export function lineEnds(line) {
-  const [a, b] = line.split('|');
-  if (lineId(a, b) !== line) throw new Error(`"${line}" is not the id of a line.`);
-  return [a, b];
-}
-
-/** Every line there can be, by its id. */
-export const lineIds = [...new Set([...fields.values()].flatMap(({ id, neighbours }) => neighbours.map(other => lineId(id, other))))].sort();

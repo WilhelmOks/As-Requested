@@ -31,8 +31,8 @@ export function frame(ids) {
 /** The corners of a tile round its middle, from the top on clockwise. @param {number} size  one for a whole field */
 const corners = size => [[0, -1], [.5, -.5], [.5, .5], [0, 1], [-.5, .5], [-.5, -.5]]
   .map(([x, y]) => ({ x: x * FIELD * size, y: y * CORNER * size }));
-/** @param {number} size */
-const outline = size => corners(size).map(({ x, y }) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+/** The same, as an SVG polygon takes them. @param {number} size */
+export const outline = size => corners(size).map(({ x, y }) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
 const TILE = 1 - GAP / FIELD;
 
 /** What the drawings refer to; once on the page. */

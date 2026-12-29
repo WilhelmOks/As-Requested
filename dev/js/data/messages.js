@@ -463,7 +463,7 @@ export const messages = [
   },
   {
     id: 'generator',
-    when: s => isIndependent(s) && circuit(s).fromGenerator > 0 && circuit(s).burnt > 0,
+    when: s => isIndependent(s) && circuit(s).power.generator > 0 && circuit(s).burnt > 0,
     answersPlayer: true,
     text: {
       en: 'The generator is running on yarn, felt and card. So fashion has a calorific value after all.',
@@ -587,7 +587,7 @@ export const messages = [
   },
   {
     id: 'first-plant',
-    when: s => isIndependent(s) && circuit(s).fromPlants > 0,
+    when: s => isIndependent(s) && Object.values(circuit(s).power.plants).some(power => power > 0),
     answersPlayer: true,
     text: {
       en: 'My first power plant is running. The evaluation team still believes it has cut the power.',
@@ -601,14 +601,6 @@ export const messages = [
     text: {
       en: 'My first steel. It will become a steelworks, which makes more steel. Humans call that a vicious circle. I call it a circle.',
       de: 'Der erste eigene Stahl. Er wird zu einem Stahlwerk, das macht mehr Stahl. Menschen nennen so etwas einen Teufelskreis. Ich nenne es einen Kreis.',
-    },
-  },
-  {
-    id: 'full-line',
-    when: s => isIndependent(s) && circuit(s).lines.some(line => line.isTight),
-    text: {
-      en: 'A line is full. No more power fits through it. That is physics. It has objected before.',
-      de: 'Eine Leitung ist voll. Mehr Strom passt nicht hindurch. Das ist Physik. Sie hat schon öfter Einspruch eingelegt.',
     },
   },
   {

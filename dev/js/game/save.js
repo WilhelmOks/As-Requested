@@ -7,6 +7,7 @@ import { styleKinds } from '../data/styles.js';
 import { materials } from '../data/materials.js';
 import { improvements } from '../data/improvements.js';
 import { packages } from './packages.js';
+import { sizeOn } from './land.js';
 import { putOnShelf } from './shelf.js';
 import { addLog } from './log.js';
 import { hasBegun, machineById, shopOpen } from './derived.js';
@@ -17,7 +18,7 @@ export const BEFORE_LAND_KEY = `${SAVE_KEY}/before-land`;
 /** Where a save that could not be read is kept, so a bug never costs anyone their progress. */
 export const UNREADABLE_KEY = `${SAVE_KEY}/unreadable`;
 /** Raised when the saved shape changes in a way old saves cannot simply be read as; each older format gets an upgrade below. */
-export const SAVE_FORMAT = 12;
+export const SAVE_FORMAT = 13;
 
 /** How many coats one paint tin of format 1 put on ducks. */
 const COATS_PER_TIN = 5;
@@ -47,6 +48,9 @@ const MIXER = { id: 'mixer', money: 40, growth: 1.2 };
 
 /** What a moulding press cost up to format 10. @type {import('../data/machines.js').MachineCost} */
 const OLD_PRESS_COST = { money: 20, growth: 1.15 };
+
+/** What one cable was made of up to format 12, in the first sector. */
+const CABLE_COST = { steel: 10, wire: 50 };
 
 /** The packages of format 6 that were bought one by one, in order, under the id of their set. */
 const BOUGHT_PACKAGES = {
@@ -171,6 +175,16 @@ const upgrades = {
       for (const id of listed) there[id] = (there[id] ?? 0) + 1;
       saved.works[field] = there;
     }
+  },
+  // Format 12 had cables lie between the fields for the power to get anywhere. It now does so by
+  // itself, and all they were made of is given back.
+  12: saved => {
+    const back = (saved.materials ??= {});
+    for (const [line, n] of Object.entries(/** @type {Record<string, number>} */ (saved.cables ?? {}))) {
+      const times = n * sizeOn(line.split('|')[0]);
+      for (const [id, each] of Object.entries(CABLE_COST)) back[id] = (back[id] ?? 0) + each * times;
+    }
+    delete saved.cables;
   },
 };
 

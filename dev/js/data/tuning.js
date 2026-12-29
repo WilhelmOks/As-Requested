@@ -73,8 +73,8 @@ export const tuning = {
     powerNeed: { base: 1, label: { en: 'power needed by machines and works', de: 'Strombedarf von Maschinen und Anlagen' } },
     /** The power plants that live on sun or wind give, as a multiple of what they otherwise would. */
     fitfulPower: { base: 1, label: { en: 'power from sun and wind', de: 'Strom aus Sonne und Wind' } },
-    /** The power one cable carries. */
-    cableCarries: { base: 3, isCount: true, label: { en: 'power per cable', de: 'Strom je Kabel' } },
+    /** What arrives of the power every plant makes from the same fuel, as a multiple of what otherwise would. */
+    powerYield: { base: 1, label: { en: 'power from all plants', de: 'Strom aus allen Kraftwerken' } },
     /** How many works there is room for on a field, on every storey. */
     worksPerField: { base: 3, isCount: true, label: { en: 'works per field', de: 'Anlagen je Feld' } },
     /** How many storeys of works can stand above each other on a field, the ground among them. */

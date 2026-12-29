@@ -41,6 +41,8 @@ const listing = {
   materials: s => materialsListed(s).length > 0,
   fuel: s => leftToBurn(s).length > 0,
   waves: s => hasFlag(s, 'waves'),
+  // What power is there comes in place of the money.
+  power: isIndependent,
   map: isIndependent,
 };
 

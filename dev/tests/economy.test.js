@@ -22,7 +22,7 @@ import { machines, machinesSold } from '../js/data/machines.js';
 import { LAND, requisitions } from '../js/data/requisitions.js';
 import { supplies, VINYL } from '../js/data/supplies.js';
 import { tuning } from '../js/data/tuning.js';
-import { cable, works } from '../js/data/works.js';
+import { works } from '../js/data/works.js';
 import { pageMarkup } from '../js/ui/page.js';
 import { shelvedDucks } from './shelved.js';
 
@@ -411,7 +411,7 @@ test('every recipe names materials and supplies that exist, in whole numbers', (
 test('every material is used by something, and every raw supply goes into a duck, a paint or a material, is burnt for power, or pays for an improvement', () => {
   // Ducks and their packages, whatever the AI builds, what is made of other materials, and improvements.
   const taken = [
-    ...items.map(option => option.uses), ...machines.map(machine => machine.madeOf ?? {}), ...works.map(work => work.cost), cable.cost,
+    ...items.map(option => option.uses), ...machines.map(machine => machine.madeOf ?? {}), ...works.map(work => work.cost),
     ...materials.map(material => material.made.parts ?? {}), { [ELECTRONICS]: 1 },
   ];
   for (const material of materials) assert.ok(taken.some(uses => Object.hasOwn(uses, material.id)), `${material.id} is used by nothing`);

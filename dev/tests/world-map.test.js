@@ -1,15 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { buildWork, layCable } from '../js/game/actions.js';
+import { buildWork } from '../js/game/actions.js';
 import { circuit } from '../js/game/circuit.js';
 import { fieldsInReach } from '../js/game/reach.js';
 import { createState } from '../js/game/state.js';
 import { fieldById, fieldsOf, HOME } from '../js/data/fields.js';
 import { FIRST, sectors } from '../js/data/sectors.js';
-import { extents, middle, WORLD } from '../js/ui/map/measure.js';
-import { models } from '../js/ui/map/models.js';
-import { drawLines, drawSigns, drawWorks } from '../js/ui/map/net.js';
+import { drawPower, drawSigns, drawWorks } from '../js/ui/map/built.js';
+import { extents, FIELD, middle, WORLD } from '../js/ui/map/measure.js';
 import { drawNames, drawSectors, isOpen, sectorAt } from '../js/ui/map/world.js';
 import { cities, names, outlines } from '../js/ui/map/world-shapes.js';
 
@@ -54,14 +53,29 @@ test('the map of a sector lies within its picture, and shows only what stands th
   const { home } = next.land, beside = fieldById(home).neighbours[0];
   const state = structuredClone(wholeFirst);
   state.fieldsTaken.push(home, beside);
-  assert.ok(buildWork(state, HOME, 'coal-plant', true) && buildWork(state, beside, 'coal-plant', true) && layCable(state, home, beside, true));
+  assert.ok(buildWork(state, HOME, 'coal-plant', true) && buildWork(state, beside, 'coal-plant', true));
   const now = circuit(state), count = (/** @type {string} */ drawn, /** @type {string} */ what) => drawn.split(what).length - 1;
   assert.equal(count(drawWorks(state, now, FIRST), '#model-coal-plant'), 1);
   assert.equal(count(drawWorks(state, now, FIRST), '#model-factory'), 1);
   const there = drawWorks(state, now, next.id);
-  assert.deepEqual(['#model-coal-plant', '#model-factory', '#model-sender'].map(what => count(there, what)), [1, 0, 1]);
-  assert.ok(models('day').includes('id="model-sender"') && models('night').includes('id="model-sender"'));
-  assert.ok(count(drawLines(state, now, next.id), 'class="back"') > 0 && !drawLines(state, now, FIRST).includes('class="back"'));
+  assert.deepEqual(['#model-coal-plant', '#model-factory'].map(what => count(there, what)), [1, 0]);
   assert.equal(count(drawSigns(state, now, next.id), 'is-resistance'), 2);
   assert.ok(nexts.every(({ id, land }) => id === next.id || fieldsInReach(state).includes(land.home)));
+});
+
+test('the look at the power shows what every field of a sector makes more than it uses, or the other way round, and nothing where there is neither', () => {
+  const state = structuredClone(wholeFirst), [mined, plain] = state.fieldsTaken, { home } = next.land;
+  state.fieldsTaken.push(home);
+  state.supplies.coal = 1e6;
+  assert.ok(buildWork(state, home, 'coal-plant', true));
+  for (let i = 0; i < 2; i++) assert.ok(buildWork(state, HOME, 'mine-coal', true));
+  state.works[mined] = { 'mine-coal': 3 };
+  const now = circuit(state), balance = (/** @type {string} */ id) => { const { made, used } = now.fields.get(id) ?? { made: 0, used: 0 }; return made - used; };
+  const shown = (/** @type {string} */ sector) => [...drawPower(state, now, sector).matchAll(/field-power( is-\w+)?"[^]*?--most:([\d.]+)[^]*?width="([\d.]+)"[^]*?<text[^>]*>([^<]+)<\/text>/g)];
+  assert.ok(balance(home) > 0 && balance(mined) < 0 && !now.fields.has(plain));
+  assert.deepEqual(shown(next.id).map(([, kind, , , sign]) => [kind, sign[0]]), [[' is-made', '+']]);
+  assert.ok(shown(FIRST).some(([, kind, , , sign]) => kind === ' is-used' && sign.startsWith('−')));
+  assert.equal(shown(FIRST).length, [...now.fields].filter(([id, { made, used }]) => fieldById(id).sector === FIRST && made + used > 0).length);
+  // However far off the map is, no sign gets wider than its field, so that no two can touch.
+  for (const [, , most, wide] of [...shown(FIRST), ...shown(next.id)]) assert.ok(most * wide <= FIELD, `${most * wide} wide`);
 });

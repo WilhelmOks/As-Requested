@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 import './unresisted.js';
 
-import { buildMachine, buildWork, buyImprovement, buyRequisition, chooseMachineMode, dismantleMachines, fillField, layCable, makeMaterial, takeField } from '../js/game/actions.js';
+import { buildMachine, buildWork, buyImprovement, buyRequisition, chooseMachineMode, dismantleMachines, fillField, makeMaterial, takeField } from '../js/game/actions.js';
 import { hasCome } from '../js/game/cards.js';
 import { circuit } from '../js/game/circuit.js';
 import { canMakeByHand, handBatch, level, machineById, materialById, materialsListed, onHand, openRequisitions, packageCost, patternCost, recipeOf, roomOn, runYield, stillImproves, visibleMachines, worksFor } from '../js/game/derived.js';
@@ -15,13 +15,13 @@ import { createState } from '../js/game/state.js';
 import { fields, HOME } from '../js/data/fields.js';
 import { improvementById, improvements } from '../js/data/improvements.js';
 import { machines, OFF } from '../js/data/machines.js';
-import { CONCRETE, ELECTRONICS, materials, STEEL } from '../js/data/materials.js';
+import { CONCRETE, ELECTRONICS, materials } from '../js/data/materials.js';
 import { messages } from '../js/data/messages.js';
 import { LAND } from '../js/data/requisitions.js';
 import { tuning } from '../js/data/tuning.js';
 import { works } from '../js/data/works.js';
 import { sectors } from '../js/data/sectors.js';
-import { drawSigns, drawWorks } from '../js/ui/map/net.js';
+import { drawSigns, drawWorks } from '../js/ui/map/built.js';
 
 const GOLD = 'gold-leaf';
 const beside = fields.get(HOME).neighbours[0];
@@ -41,7 +41,6 @@ function landed() {
   for (const id of [...fields.get(HOME).neighbours]) {
     assert.ok(takeField(state, id));
     while (buildWork(state, id, plant));
-    while (layCable(state, HOME, id));
   }
   return state;
 }
@@ -69,7 +68,7 @@ test('silicon works and electronics factory are on offer once both of the first 
 });
 
 test('electronics is made of silicon, copper and gold leaf by the recipes, and none of it appears or gets lost', () => {
-  const state = makingElectronics();
+  const state = makingElectronics(), wire = have(state, 'wire');
   advance(state, 1200);
   const made = have(state, ELECTRONICS);
   // At full speed but for the start, before there is any silicon or gold.
@@ -77,17 +76,12 @@ test('electronics is made of silicon, copper and gold leaf by the recipes, and n
   assert.ok(made > 1100 * perSecond && made <= 1200 * perSecond, `${made} made`);
   assert.equal(circuit(state).machines['electronics-factory'].short, null);
 
-  const silicon = made + have(state, 'silicon'), gold = made + have(state, GOLD), wire = have(state, 'wire') - 1e6 + 10;
+  const silicon = made + have(state, 'silicon'), gold = made + have(state, GOLD), drawn = have(state, 'wire') - wire;
   assert.ok(near(1e5 - state.supplies.sand, 2 * silicon, 1e-6), 'sand');
   assert.ok(near(1e5 - state.supplies.coal, silicon, 1e-6), 'coal');
-  assert.ok(near(1e5 - state.supplies.copper, made + 5 * gold + (have(state, 'wire') - wireBefore(state)) / 2, 1e-6), 'copper');
-  assert.ok(wire > 0);
+  assert.ok(near(1e5 - state.supplies.copper, made + 5 * gold + drawn / 2, 1e-6), 'copper');
+  assert.ok(drawn > 0);
 });
-/** The wire there was once the machines were built, which take none. @param {object} state */
-function wireBefore(state) {
-  const laid = Object.values(state.cables).reduce((sum, n) => sum + n, 0);
-  return 1e6 - laid * 50;
-}
 
 test('the metal workshop beats gold leaf only as fast as electronics takes it, once what is left over is used, and draws wire the rest of the time', () => {
   const state = makingElectronics();
@@ -212,19 +206,20 @@ const gains = {
     const { id, research } = works.find(({ gives, standsBy }) => gives && standsBy === 'sun');
     state.improved[research] = 1;
     state.works[field] = {};
+    const without = circuit(state).power.most;
     assert.ok(buildWork(state, field, id, true));
-    return circuit(state).fields.get(field).gives;
+    return circuit(state).power.most - without;
   },
   'titanium-frames': state => {
     state.supplies.titanium = 1e6;
     return gains['denser-building'](state);
   },
   'stronger-cables': state => {
-    // More need at home than its lines and the generator can meet.
+    // More need than all the plants can meet.
     for (let i = 0; i < 200; i++) buildMachine(state, 'silicon-works');
     state.supplies.sand = state.supplies.coal = 1e6;
     advance(state, 1);
-    return Math.max(...circuit(state).lines.map(({ load }) => Math.abs(load)));
+    return circuit(state).fields.get(HOME).used;
   },
   'deeper-mines': state => {
     assert.ok(buildWork(state, HOME, mineOf('coal')));
@@ -241,7 +236,7 @@ const gains = {
   magnets: state => {
     assert.ok(buildMachine(state, 'silicon-works'));
     state.supplies.sand = state.supplies.coal = 1000;
-    return 1 / circuit(state).fields.get(HOME).needs;
+    return 1 / circuit(state).power.needs;
   },
   'finer-circuits': state => {
     assert.ok(buildWork(state, HOME, 'coal-plant', true) && buildMachine(state, 'electronics-factory'));

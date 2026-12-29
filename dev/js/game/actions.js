@@ -2,11 +2,10 @@
 // an ordinary state and returns false; naming something that does not exist is a wiring error
 // and throws.
 
-import { fieldById, lineEnds, lineId } from '../data/fields.js';
+import { fieldById } from '../data/fields.js';
 import { fullyBought, LAND, requisitionById } from '../data/requisitions.js';
 import { improvementById } from '../data/improvements.js';
 import { OFF } from '../data/machines.js';
-import { cable } from '../data/works.js';
 import { packageById } from './packages.js';
 import { kindById, optionById, isPlain } from './style.js';
 import {
@@ -17,7 +16,7 @@ import {
 import { cutTies } from './cut.js';
 import { hasForLoad, loadsFor } from './filling.js';
 import { improvementCost, openImprovements, paymentFor } from './improvements.js';
-import { builtOn, cableCost, cablesBetween, fieldCost, isIndependent, ownFields, townsToJoin, workOn } from './land.js';
+import { builtOn, fieldCost, isIndependent, ownFields, townsToJoin, workOn } from './land.js';
 import { addLog, logOnce } from './log.js';
 import { circuit } from './circuit.js';
 import { book } from './ledger.js';
@@ -398,30 +397,6 @@ export function razeWork(state, fieldId, workId) {
   if (there[work.id] === 0) delete there[work.id];
   if (builtOn(state, fieldId) === 0) delete state.works[fieldId];
   giveBack(state, work.cost);
-  return true;
-}
-
-/**
- * Lays a cable between two fields of the AI's own that touch, where the line has room for another.
- * @param {GameState} state @param {string} a @param {string} b @param {boolean} [free]  use no materials
- */
-export function layCable(state, a, b, free = false) {
-  const own = ownFields(state);
-  if (!own.includes(a) || !own.includes(b) || cablesBetween(state, a, b) >= cable.most) return false;
-  if (!use(state.materials, cableCost(a), free)) return false;
-  state.cables[lineId(a, b)] = cablesBetween(state, a, b) + 1;
-  return true;
-}
-
-/**
- * Takes a cable of a line back in, which gives back all it is made of.
- * @param {GameState} state @param {string} line  its id
- */
-export function takeCable(state, line) {
-  if (!state.cables[line]) return false;
-  state.cables[line] -= 1;
-  if (state.cables[line] === 0) delete state.cables[line];
-  giveBack(state, cableCost(lineEnds(line)[0]));
   return true;
 }
 

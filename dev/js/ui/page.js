@@ -35,7 +35,7 @@ const CHEVRON = `<svg class="chevron" viewBox="-6 -6 12 12" aria-hidden="true"><
  * @type {Record<string, string>}
  */
 export const cardTitles = {
-  shop: 'shopTitle', till: 'funds',
+  shop: 'shopTitle', till: 'funds', power: 'power',
   map: 'mapTitle', supplies: 'suppliesTitle', materials: 'materialsTitle', fuel: 'fuelTitle',
   bench: 'benchTitle', machines: 'machinesTitle',
   research: 'researchTitle', requisitions: 'requisitionsTitle', log: 'logTitle',
@@ -166,6 +166,18 @@ export const pageMarkup = `
       </section>
     </div>
 
+    <div class="column" id="column-power">
+      <section class="card till" data-card="power" aria-labelledby="power-title">
+        ${head('power')}
+        <p class="till-funds" id="power-left"></p>
+        <p class="till-rate" id="power-use"></p>
+        <details class="flows" open>
+          <summary data-text="powerFlow"></summary>
+          <div class="flows-table" id="power-flows"></div>
+        </details>
+      </section>
+    </div>
+
     <div class="column" id="column-map">
       <section class="card is-wide" data-card="map" aria-labelledby="map-title">
         ${head('map')}
@@ -174,7 +186,7 @@ export const pageMarkup = `
             <svg class="map" id="map" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="map-title"></svg>
             <div class="land-stock" id="land-stock"></div>
             <div class="land-tools">
-              <button type="button" class="land-tool" id="map-lines" data-action="map-lines" data-text="layLines" aria-pressed="false"></button>
+              <button type="button" class="land-tool" id="map-power" data-action="map-power" data-text="power" aria-pressed="false"></button>
               <button type="button" class="land-tool" data-action="map-part" data-id="near" data-text="mapNear" aria-pressed="false"></button>
               <button type="button" class="land-tool" data-action="map-part" data-id="whole" data-text="mapWhole" aria-pressed="false"></button>
               <button type="button" class="land-tool" data-action="map-part" data-id="world" data-text="mapWorld" hidden></button>
@@ -299,6 +311,7 @@ export const pageMarkup = `
     <nav class="tabs" id="tabs" data-label="tabs">
       <button type="button" class="tab" data-action="tab" data-id="column-shop" aria-controls="column-shop">${markedName('tabShop')}</button>
       <button type="button" class="tab" data-action="tab" data-id="column-waves" aria-controls="column-waves">${markedName('tabWaves')}</button>
+      <button type="button" class="tab" data-action="tab" data-id="column-power" aria-controls="column-power">${markedName('power')}</button>
       <button type="button" class="tab" data-action="tab" data-id="column-map" aria-controls="column-map">${markedName('tabMap')}</button>
       <button type="button" class="tab" data-action="tab" data-id="column-storage" aria-controls="column-storage">${markedName('tabStorage')}</button>
       <button type="button" class="tab" data-action="tab" data-id="column-factory" aria-controls="column-factory">${markedName('tabFactory')}</button>

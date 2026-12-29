@@ -447,8 +447,6 @@ button, label, input { touch-action: manipulation; }
 .land-sector:hover { background: var(--surface-2); }
 .land-sector.is-whole { background: var(--duck); }
 .land-sector.is-whole:hover { filter: brightness(1.04); }
-.land-panel .land-note { margin: 0; font-weight: 600; color: var(--warn); }
-.land-panel .land-note.is-fine { color: var(--good); }
 
 /* The word on what something new waits behind: a card, or something to buy, make or research. */
 .new-mark {
@@ -697,7 +695,8 @@ button, label, input { touch-action: manipulation; }
   font-weight: 700;
   color: var(--good);
 }
-.till-rate.is-falling { color: var(--warn); }
+.till-rate.is-falling, .till :is(.till-funds, .till-rate).is-short { color: var(--warn); }
+#power-use:not(.is-short) { color: var(--ink-2); }
 
 /* Where the money comes from and where it goes, folded away under the till until asked for: the
    sides, under them the cards, under those each thing, each further in. */

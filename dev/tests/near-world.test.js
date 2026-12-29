@@ -3,12 +3,11 @@ import assert from 'node:assert/strict';
 
 import { takeField } from '../js/game/actions.js';
 import { circuit } from '../js/game/circuit.js';
-import { fieldsApart, isWhole } from '../js/game/land.js';
+import { isWhole } from '../js/game/land.js';
 import { gameNearWorld } from '../js/game/near-world.js';
 import { fieldsInReach, isInReach } from '../js/game/reach.js';
 import { loadGame, SAVE_KEY, saveText } from '../js/game/save.js';
 import { advance } from '../js/game/sim.js';
-import { HOME } from '../js/data/fields.js';
 import { FIRST, sectors } from '../js/data/sectors.js';
 
 /** The game as the page has it once it was put in place of another. */
@@ -27,11 +26,11 @@ test('the game before the world has one field left to take in the first sector, 
   assert.ok(takeField(state, nexts[0].land.home), 'there is not enough for the first field of the next sector');
 });
 
-test('everything is under way in it: no field is cut off, the factory makes what is built with, and could do with more power', () => {
+test('everything is under way in it: every town has its power, the factory makes what is built with, and nothing in it lacks power', () => {
   const state = loadedNearWorld(), now = circuit(state);
-  assert.deepEqual([fieldsApart(state), [...now.towns.values()].filter(share => share < 1)], [[], []]);
+  assert.ok(now.towns.size > 0 && [...now.towns.values()].every(share => share === 1));
   for (const made of ['steel', 'concrete', 'wire', 'electronics']) assert.ok(now.materials[made] > 0, made);
-  assert.notEqual(now.fields.get(HOME).lack, null);
+  assert.equal(now.power.rest, 1);
 });
 
 test('nothing is known or in stock in it that only another sector has', () => {

@@ -10,8 +10,7 @@ ohne Rechnung dahinter, sie werden erst beim Balancing eingestellt.
    verbrauchen viel Strom. Aus Silizium, Kupfer und Blattgold entsteht Elektronik.
 2. Mit der ersten Elektronik kommen Forschung und Upgrades zurück. Bezahlt wird beides mit Elektronik.
 3. In der Forschung stehen vier Energien offen nebeneinander. Der Spieler wählt, welche er zuerst will.
-4. Mehr Strom heißt mehr Fabrik, und der Strom muss nach Utah. Je größer die Kraftwerke, desto wichtiger
-   werden die Leitungen.
+4. Mehr Strom heißt mehr Fabrik.
 5. Das Ziel ist die Kernfusion. Dort endet diese Version vorerst.
 
 ## 1. Elektronik
@@ -68,7 +67,7 @@ Phase 2 eng wird:
 | Tiefere Minen | Minen und Pumpen fördern 25 % mehr | endlos | 50 Elektronik |
 | Bessere Motoren | alle Maschinen der Fabrik arbeiten 25 % schneller, mit demselben Strom | endlos | 50 |
 | Weniger Abfall | alle Maschinen der Fabrik machen 10 % mehr aus denselben Rohstoffen | endlos | 50 |
-| Stärkere Kabel | ein Kabel trägt 4, 6, 9 und mit Supraleitern 15 statt 3 Strom | 4 | 100 |
+| Stärkere Kabel | alle Kraftwerke bringen 10, 20, 35 und mit Supraleitern 50 % mehr Strom aus demselben Brennstoff | 4 | 100 |
 
 Eigene Verbesserungen für jede Maschine wären über ein Dutzend Einträge, die sich kaum unterscheiden.
 
@@ -93,12 +92,12 @@ Lithiumfeld dazu, siehe [Schritt 6](phase-2-schritt-6.md). Keine setzt eine ande
 | | kostet | liefert | verbraucht | steht |
 |---|---|---|---|---|
 | Verbrennungskraftwerk (gibt es schon) | 40 Stahl, 60 Beton | 8 | Brennmaterial, dann 1 Kohle in 2 Sekunden | überall |
-| Ölkraftwerk | 80 Stahl, 40 Beton | 16 | 1 Öl je Sekunde | überall |
-| Solarpark | 20 Stahl, 60 Silizium, 10 Elektronik | 4 | nichts | bei Sonne |
-| Windpark | 80 Stahl, 20 Beton | 4 | nichts | bei Wind |
-| Wasserkraftwerk | 20 Stahl, 150 Beton | 4 | nichts | am Wasser |
-| Kernkraftwerk | 200 Stahl, 400 Beton, 50 Elektronik | 40 | 1 Uran in 20 Sekunden | am Wasser |
-| Fusionskraftwerk | 400 Stahl, 400 Beton, 500 Elektronik | 100 | 1 Lithium in 60 Sekunden | am Wasser |
+| Ölkraftwerk | 100 Draht, 80 Stahl, 40 Beton | 16 | 1 Öl je Sekunde | überall |
+| Solarpark | 50 Draht, 20 Stahl, 60 Silizium, 10 Elektronik | 4 | nichts | bei Sonne |
+| Windpark | 50 Draht, 80 Stahl, 20 Beton | 4 | nichts | bei Wind |
+| Wasserkraftwerk | 50 Draht, 20 Stahl, 150 Beton | 4 | nichts | am Wasser |
+| Kernkraftwerk | 200 Draht, 200 Stahl, 400 Beton, 50 Elektronik | 40 | 1 Uran in 20 Sekunden | am Wasser |
+| Fusionskraftwerk | 500 Draht, 400 Stahl, 400 Beton, 500 Elektronik | 100 | 1 Lithium in 60 Sekunden | am Wasser |
 
 - **Was nichts verbrennt, liefert zuerst**, auch wenn es weiter weg steht. Kraftwerke mit Brennstoff geben nur
   dazu, was dann noch fehlt, und zwar in der Reihenfolge Kernfusion, Kernspaltung, dann Kohle und Öl. Sonst
@@ -118,12 +117,7 @@ Lithiumfeld dazu, siehe [Schritt 6](phase-2-schritt-6.md). Keine setzt eine ande
 **Entschieden:** Kern- und Fusionskraftwerke brauchen Kühlwasser und stehen deshalb nur auf Feldern mit
 Wasser: Idaho, Washington, Oregon, Tennessee und New York.
 
-Ohne diese Regel stünden sie am besten direkt in Utah, neben der Fabrik. Dann bräuchte man keine Leitungen
-mehr, und das Netz als Rätsel wäre gerade dann vorbei, wenn es groß wird. Mit ihr steht das nächste
-Kernkraftwerk in Idaho, zwei Felder entfernt. Nach Utah führen sechs Nachbarfelder, und durch je zwei Kabel
-zu 3 Strom passen zusammen höchstens 36. Ein einziges Kernkraftwerk ist mehr, als das Netz am Anfang trägt.
-So bekommen die stärkeren Kabel ihren Sinn, und Yellowstone, wo es keine Rohstoffe gibt, wird zum Weg für den
-Strom.
+Ohne diese Regel stünden sie am besten in Utah, wo nichts Widerstand weckt.
 
 ### Was bis Schritt 5 fehlt
 
@@ -163,7 +157,6 @@ Nach jedem Teil halte ich an. Alles bleibt auf der Testversion.
 2. **Öl und Erneuerbare.** Gebaut. Vier neue Kraftwerke mit eigenen Modellen auf der Karte. **Frage danach:** Sehen sie
    gut aus, und gibt es für jedes einen Grund?
 3. **Kernspaltung und Kernfusion.** Gebaut. Uran, Lithium, Kühlwasser und das neue Ende. **Frage danach:** Macht es
-   Spaß, die großen Kraftwerke anzuschließen?
+   Spaß, auf die großen Kraftwerke hinzuarbeiten?
 
-**Nicht in diesem Schritt:** Rechenzentren, Eindämmung und Städte (Schritt 5) und eine Netzplanung, die
-Leitungen von selbst verlegt.
+**Nicht in diesem Schritt:** Rechenzentren, Eindämmung und Städte (Schritt 5).

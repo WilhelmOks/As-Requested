@@ -1,13 +1,12 @@
 // The land of its own the AI lives on: which fields it has, what others cost, and what stands and lies
 // there. What all of it does is worked out in circuit.js, and what it could take over next in reach.js.
 
-import { fieldById, fields, fieldsOf, HOME, lineEnds, lineId } from '../data/fields.js';
+import { fieldById, fields, fieldsOf, HOME } from '../data/fields.js';
 import { CONCRETE, STEEL } from '../data/materials.js';
 import { LAND } from '../data/requisitions.js';
 import { beyond, FIRST, landOf } from '../data/sectors.js';
 import { townNeeds } from '../data/towns.js';
-import { cable, crowdCosts, crowdDigs, storeyFrame, workById } from '../data/works.js';
-import { connected } from './grid.js';
+import { crowdCosts, crowdDigs, storeyFrame, workById } from '../data/works.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
 
@@ -104,9 +103,6 @@ export function worksOn(state, id) {
 /** How many works stand on a field, of all kinds together. @param {GameState} state @param {string} id */
 export const builtOn = (state, id) => Object.values(state.works[id] ?? {}).reduce((sum, n) => sum + n, 0);
 
-/** What a cable costs that is laid from a field. @param {string} id */
-export const cableCost = id => timesOver(cable.cost, sizeOn(id));
-
 /** What the frame takes of raw supplies that carries works on a field above others. @param {string} id */
 export const frameCost = id => timesOver(storeyFrame.cost, sizeOn(id));
 
@@ -118,19 +114,4 @@ export function townPower(id) {
 /** The ids of the AI's fields with a town that is not on its net yet. @param {GameState} state */
 export function townsToJoin(state) {
   return state.fieldsTaken.filter(id => townPower(id) > 0 && !state.townsOnNet.includes(id));
-}
-
-/** The fields with works on them, or a town on the AI's net, that no line joins to the field their sector begins with. @param {GameState} state */
-export function fieldsApart(state) {
-  const lines = Object.keys(state.cables).map(line => {
-    const [a, b] = lineEnds(line);
-    return { a, b };
-  });
-  const joined = [...fieldsOf.keys()].flatMap(sector => connected(lines, landOf(sector).home));
-  return ownFields(state).filter(id => (worksOn(state, id).length > 0 || state.townsOnNet.includes(id)) && !joined.includes(id));
-}
-
-/** How many cables lie between two fields. @param {GameState} state @param {string} a @param {string} b */
-export function cablesBetween(state, a, b) {
-  return state.cables[lineId(a, b)] ?? 0;
 }

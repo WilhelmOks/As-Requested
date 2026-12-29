@@ -34,13 +34,14 @@ import { isPlain, kindById, optionById, optionsOf, plainStyle } from '../game/st
 import { hasCome } from '../game/cards.js';
 import { nextLocks } from '../game/locks.js';
 import { nextStep } from '../game/plan.js';
-import { change, clock, count, fullCount, list, percent, priceTag, rateSign, roughMoney, signedRate, tenths, wholeMoney } from '../format.js';
+import { change, clock, count, fullCount, list, percent, priceTag, rateSign, roughMoney, signedDecimal, signedRate, tenths, wholeMoney } from '../format.js';
 import { tr } from '../lang.js';
 import { DEV_PASSPHRASE, devMode, devModeSwitchShown, findDevMode, pressedFree } from '../dev.js';
 import { duckSvg } from './duck-art.js';
 import { noPackageSign, packageImage } from './package-art.js';
 import { pageMarkup } from './page.js';
 import { flowRows, netOf } from './flows.js';
+import { powerRows } from './power-flow.js';
 import { cadenceMeter } from './cadence.js';
 import { setAttr, setDisabled, setText } from './dom.js';
 import { chooseOneOpen, foldOrOpen, foldOrOpenPart } from './folding.js';
@@ -209,6 +210,9 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     log: byId('log'),
     toasts: byId('toasts'),
     flows: byId('flows'),
+    powerLeft: byId('power-left'),
+    powerUse: byId('power-use'),
+    powerFlows: byId('power-flows'),
     toastChoices: byId('toast-choices'),
     toastStays: byId('toast-stays'),
     saveStatus: byId('save-status'),
@@ -314,7 +318,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   const shown = {
     bench: null, benchPackage: /** @type {string | null} */ (null), costs: /** @type {Record<string, string>} */ ({}), shelf: null, supplies: null, machines: /** @type {Record<string, string>} */ ({}),
     materials: null, fuel: null, packaging: /** @type {Record<string, number>} */ ({}), packageCosts: /** @type {string | null} */ (null),
-    requisitions: /** @type {Record<string, string>} */ ({}), improvements: /** @type {Record<string, string>} */ ({}), log: null, flows: null,
+    requisitions: /** @type {Record<string, string>} */ ({}), improvements: /** @type {Record<string, string>} */ ({}), log: null, flows: null, powerFlows: null,
   };
   let benchEntrance = '';
   /** The catalog place of the look tapped on the shelf, whose line shows under it; null for none. */
@@ -348,7 +352,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   }, listening.signal);
   const map = showMap(state, {
     map: /** @type {SVGSVGElement} */ (/** @type {unknown} */ (byId('map'))), stock: byId('land-stock'), panel: byId('land-panel'),
-    lines: byId('map-lines'), looks: /** @type {HTMLElement[]} */ ([...document.querySelectorAll('[data-action="map-part"]')]),
+    power: byId('map-power'), looks: /** @type {HTMLElement[]} */ ([...document.querySelectorAll('[data-action="map-part"]')]),
   }, {
     pressed() {
       // Nor does a press on the map come to a click.
@@ -484,8 +488,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       case 'raze-work':
         razeWork(state, /** @type {string} */ (target.dataset.field), /** @type {string} */ (id));
         break;
-      case 'map-lines':
-        map.switchLines();
+      case 'map-power':
+        map.switchPower();
         break;
       case 'map-part':
         map.lookAt(/** @type {string} */ (id));
@@ -805,6 +809,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     updatePackaging(lacks);
     updateShop();
     updateLand(report);
+    updatePower();
     updateContainment();
     updateSupplies();
     updateMachines();
@@ -976,9 +981,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
 
   /** @param {{ account: import('./flows.js').Account, rate: number }[]} current */
   function updateFlows(current) {
-    const rows = flowRows(current);
-    const html = rows.map(row => `
-      <div class="flow flow-${row.level} flow-depth-${row.depth}"><span>${row.label}</span>${flowAmount(row.rate)}</div>`).join('');
+    const html = flowMarkup(flowRows(current), signedRate);
     if (html === shown.flows) return;
     shown.flows = html;
     el.flows.innerHTML = html;
@@ -1017,6 +1020,19 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     // With no money left to earn, it is ducks that come in by the second.
     setText(el.ducksRate, land?.ducks ? tr(text.tallyRate, { n: land.ducks }) : '');
     map.update(land);
+  }
+
+  /** How the power on the land stands, and where it comes from and goes. */
+  function updatePower() {
+    if (!land) return;
+    const { most, needs, first, rest } = land.power, lacks = (/** @type {number} */ share) => share < 1 - 1e-6, isShort = lacks(first) || lacks(rest);
+    setText(el.powerLeft, tr(isShort ? text.powerMissing : text.powerLeft, { n: Math.abs(most - needs) }));
+    setText(el.powerUse, lacks(first) ? tr(text.powerForFirst, { share: percent(first) }) : isShort ? tr(text.powerForRest, { share: percent(rest) }) : tr(text.powerUsed, { needs, most }));
+    for (const line of [el.powerLeft, el.powerUse]) line.classList.toggle('is-short', isShort);
+    const html = flowMarkup(powerRows(land).map(row => ({ ...row, rate: Math.round(row.rate * 10) / 10 })), signedDecimal);
+    if (html === shown.powerFlows) return;
+    shown.powerFlows = html;
+    el.powerFlows.innerHTML = html;
   }
 
   /** Whether anybody has a reason to stop the AI, and with it the bar of how far they get. */
@@ -1839,11 +1855,16 @@ function choiceButtons(action, choices, chosen) {
     </label>`).join('');
 }
 
-/** Money moved per second with its sign, as markup; a dash where it shows as none. @param {number} amount */
-function flowAmount(amount) {
-  const sign = rateSign(amount);
-  if (sign === 0) return '<span class="flow-amount">—</span>';
-  return `<span class="flow-amount ${sign > 0 ? 'is-in' : 'is-out'}">${signedRate(amount)}</span>`;
+/**
+ * The rows of a breakdown, as markup, each with how much comes in or goes out; a dash where that shows as none.
+ * @param {import('./flows.js').FlowRow[]} rows @param {(amount: number) => string} signed  an amount with its sign
+ */
+function flowMarkup(rows, signed) {
+  return rows.map(({ level, depth, label, rate }) => {
+    const sign = rateSign(rate);
+    const amount = sign === 0 ? '<span class="flow-amount">—</span>' : `<span class="flow-amount ${sign > 0 ? 'is-in' : 'is-out'}">${signed(rate)}</span>`;
+    return `<div class="flow flow-${level} flow-depth-${depth}"><span>${label}</span>${amount}</div>`;
+  }).join('');
 }
 
 /** @param {import('../game/state.js').LogEntry} entry */
