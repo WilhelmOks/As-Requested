@@ -5,16 +5,14 @@
 
 import { resistanceIcon } from '../../data/resistance.js';
 import { fieldById, fieldsOf, HOME, peopleNames, terrainNames } from '../../data/fields.js';
-import { CONCRETE, materials, STEEL } from '../../data/materials.js';
 import { FIRST, landOf, sectorById, sectors } from '../../data/sectors.js';
-import { supplies } from '../../data/supplies.js';
 import { text } from '../../data/text.js';
 import { townIcon } from '../../data/towns.js';
-import { generator, storeyFrame, workById } from '../../data/works.js';
+import { generator, workById } from '../../data/works.js';
 import { mineable, yieldById } from '../../data/yields.js';
 import { count, decimal, list, percent, signedDecimal, tenths } from '../../format.js';
 import { addedByBuilding, addedByTaking, fullResistance } from '../../game/resistance.js';
-import { workCost, worksInAll } from '../../game/building.js';
+import { takenOnLand, workCost, worksInAll } from '../../game/building.js';
 import { isDark } from '../../game/circuit.js';
 import { canFill, fillingNow, placesToFill } from '../../game/filling.js';
 import { bringRate, frameUnder, inStock, materialById, powerFrom, powerNeed, rawIn, roomOn, stat, supplyById, thingById, worksFor } from '../../game/derived.js';
@@ -44,13 +42,6 @@ const MEANT = 0.55 * FIELD;
 const NEAREST = 3.2, WORLD_NEAREST = 1.6;
 /** From how few pixels for one unit of it on the map of the world names only the sectors there is a way to, as the names would lie over each other. */
 const NAMES_ALL = .3;
-
-/** What is shown of the stocks over the map, by id, as they are listed everywhere: all that is needed to build on the AI's fields as far as it knows how. @param {import('../../game/state.js').GameState} state */
-function stocked(state) {
-  const needed = new Set([STEEL, CONCRETE, ...ownFields(state).flatMap(id => worksFor(state, id)).flatMap(work => Object.keys(work.cost)),
-    ...(stat(state, 'storeys') > 1 ? Object.keys(storeyFrame.cost) : [])]);
-  return [...materials, ...supplies].map(({ id }) => id).filter(id => needed.has(id));
-}
 
 // What the player looks at, kept while the page is built again for another language.
 /** The map shown: that of a sector, by its id, or that of the world. None before the first look. @type {string | null} */
@@ -337,7 +328,7 @@ export function showMap(state, { map, stock, panel, lenses, zooms }, on, signal)
   }
 
   function drawStock() {
-    const ids = stocked(state);
+    const ids = takenOnLand(state);
     if (ids.join() !== stockFor) {
       stockFor = ids.join();
       stock.innerHTML = ids.map(id => {

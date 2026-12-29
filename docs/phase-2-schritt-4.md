@@ -24,8 +24,9 @@ ohne Rechnung dahinter, sie werden erst beim Balancing eingestellt.
 
 - **Entschieden, warum diese drei:** Aus Silizium sind die Chips, aus Kupfer die Leiterbahnen, aus Gold die
   Kontakte, weil es nicht anläuft. Verworfen: Glas und Draht.
-- **Silizium** ist ein eigenes Material, weil es zwei Zwecke hat: Elektronik und Solarparks. Echtes Silizium
-  entsteht genauso, aus Quarzsand und Kohle in einem sehr stromhungrigen Ofen.
+- **Silizium** ist ein eigenes Material, weil es nicht nur in der Elektronik steckt: Solarparks und
+  einige Upgrades brauchen es auch. **Entschieden:** Solarparks kosten Silizium, aber keine Elektronik, denn die ist
+  knapp und wird für die Forschung gebraucht. Echtes Silizium entsteht genauso, aus Quarzsand und Kohle in einem sehr stromhungrigen Ofen.
 - **Glas. Entschieden:** Das Betonwerk mahlt übriges Glas mit und nimmt es statt Sand, 1 zu 1, bis keines mehr
   da ist. Deine Bedingung dafür: Später braucht wirklich nichts mehr Glas. Das gilt für alle geplanten Schritte.
   Das alte Glaswerk bleibt ohne Arbeit. Verworfen: das Glas beim Schnitt zu Sand mahlen, das wäre schwer zu
@@ -36,7 +37,7 @@ ohne Rechnung dahinter, sie werden erst beim Balancing eingestellt.
 - **Blattgold nur nach Bedarf:** Die Werkstatt schlägt nur so viel, wie die Elektronikfabrik verbraucht, mit
   einem Vorrat für etwa eine Minute. Den Rest ihrer Zeit zieht sie Draht. So gibt es nichts einzustellen, und
   kein Kupfer wird zu Gold, das niemand braucht.
-- **Draht** bleibt für die Stromleitungen.
+- **Draht** bleibt für Kraftwerke und Upgrades.
 - **Der Strom bremst, nicht das Material:** Aus Phase 1 können Zehntausende Blattgold übrig sein. Eine
   schnelle, sparsame Fabrik würde damit alles in diesem Schritt auf einmal bezahlen. Deshalb ist sie
   langsam und braucht viel Strom.
@@ -111,7 +112,7 @@ dahinter steckt, sagt das Schloss nicht.
 |---|---|---|---|---|
 | Heizkraftwerk (gibt es schon) | 50 Draht, 40 Stahl, 60 Beton | 8 | Brennmaterial, dann 1 Kohle in 2 Sekunden | überall |
 | Ölkraftwerk | 100 Draht, 80 Stahl, 40 Beton | 16 | 1 Öl je Sekunde | überall |
-| Solarpark | 50 Draht, 20 Stahl, 60 Silizium, 10 Elektronik | 4 | nichts | bei Sonne |
+| Solarpark | 50 Draht, 20 Stahl, 60 Silizium | 4 | nichts | bei Sonne |
 | Windpark | 50 Draht, 80 Stahl, 20 Beton | 4 | nichts | bei Wind |
 | Wasserkraftwerk | 50 Draht, 20 Stahl, 150 Beton | 4 | nichts | am Wasser |
 | Kernkraftwerk | 200 Draht, 200 Stahl, 400 Beton, 50 Elektronik | 40 | 1 Uran in 20 Sekunden | am Wasser |
