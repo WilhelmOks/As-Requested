@@ -279,9 +279,8 @@ export const text = {
     en: (/** @type {{ have: number, most: number }} */ { have, most }) => `makes ${decimal(have)} of ${decimal(most)} power`,
     de: (/** @type {{ have: number, most: number }} */ { have, most }) => `erzeugt ${decimal(have)} von ${decimal(most)} Strom`,
   },
-  mapNear: { en: 'Close up', de: 'Umgebung' },
-  mapWhole: { en: 'Whole map', de: 'Ganze Karte' },
-  mapWorld: { en: 'World', de: 'Welt' },
+  zoomIn: { en: 'Zoom in', de: 'Näher heran' },
+  zoomOut: { en: 'Zoom out', de: 'Weiter weg' },
   worldTitle: { en: 'World map', de: 'Weltkarte' },
   worldHow: {
     en: 'Whatever has a golden edge is part of the factory as a whole. Tap a sector to go to its map. Those with a grey name cannot be taken over yet.',

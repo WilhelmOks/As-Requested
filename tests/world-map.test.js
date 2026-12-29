@@ -11,6 +11,7 @@ import { drawPower, drawSigns, drawWorks } from '../js/ui/map/built.js';
 import { extents, FIELD, middle, WORLD } from '../js/ui/map/measure.js';
 import { drawNames, drawSectors, isOpen, sectorAt } from '../js/ui/map/world.js';
 import { cities, names, outlines } from '../js/ui/map/world-shapes.js';
+import { nextPart } from '../js/ui/map/zoom.js';
 
 const nexts = sectors.filter(({ id, land }) => land && id !== FIRST), [next] = nexts;
 /** @param {string[]} fieldsTaken */
@@ -24,6 +25,18 @@ test('a tap on the name of a sector means that sector, and one out at sea none',
   }
   const [left, top] = extents[WORLD];
   assert.equal(sectorAt({ x: left, y: top }), null);
+});
+
+test('a zoom button goes on to the next part from wherever the map was left, and never to one that looks the same', () => {
+  const parts = { near: 2, whole: .5 };
+  /** @param {number} scale */
+  const from = scale => [nextPart(parts, scale, 'in'), nextPart(parts, scale, 'out')];
+  assert.deepEqual(from(.5), ['near', null]);
+  assert.deepEqual(from(1), ['near', 'whole']);
+  assert.deepEqual(from(2), [null, 'whole']);
+  assert.deepEqual(from(3), [null, 'near']);
+  // Once all of a sector is the AI's, its land is as large as the map.
+  for (const way of /** @type {const} */ (['in', 'out'])) assert.equal(nextPart({ near: .505, whole: .5 }, .5, way), null, way);
 });
 
 test('every name lies on the map, and every city on a sector', () => {

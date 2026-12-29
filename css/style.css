@@ -373,8 +373,10 @@ button, label, input { touch-action: manipulation; }
   color: var(--ink);
   white-space: nowrap;
 }
-.land-tools { position: absolute; bottom: 8px; left: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
 .land-tool {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
   padding: 7px 12px;
   border: 1.5px solid var(--ink);
   border-radius: 999px;
@@ -387,6 +389,24 @@ button, label, input { touch-action: manipulation; }
 .land-tool:hover { background: #fff; }
 .land-tool[aria-pressed="true"] { background: var(--duck); }
 .land-tool .icon { width: 16px; height: 16px; margin: 0 3px 0 -3px; vertical-align: -3px; }
+.land-zoom {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .92);
+  overflow: hidden;
+}
+.land-step { display: grid; place-items: center; width: 44px; height: 32px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
+.land-step + .land-step { border-left: 1.5px solid var(--ink); }
+.land-step .sign { width: 14px; height: 14px; }
+.land-step:hover:not([aria-disabled="true"]) { background: #fff; }
+.land-step:active:not([aria-disabled="true"]) { background: var(--duck); }
+.land-step:focus-visible { outline-offset: -3px; }
+.land-step[aria-disabled="true"] { cursor: not-allowed; }
+.land-step[aria-disabled="true"] .sign { opacity: .3; }
 
 .land-panel p { margin: 0 0 6px; }
 .land-name { margin: 0; font-size: 16px; font-weight: 700; color: var(--ink); }
