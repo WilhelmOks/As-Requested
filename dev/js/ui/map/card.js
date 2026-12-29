@@ -300,14 +300,10 @@ export function showMap(state, { map, stock, panel, power, looks }, on, signal) 
       stockFor = ids.join();
       stock.innerHTML = ids.map(id => {
         const { name, icon } = thingById(id).thing;
-        return `<span class="land-stocked" data-stock="${id}" title="${tr(name)}">${iconSvg(icon)}<strong data-have></strong> <span data-rate></span></span>`;
+        return `<span class="land-stocked" data-stock="${id}" title="${tr(name)}">${iconSvg(icon)}<strong data-have></strong></span>`;
       }).join('');
     }
-    for (const id of ids) {
-      const row = find(stock, `[data-stock="${id}"]`), rate = now?.[thingById(id).stock][id];
-      setText(find(row, '[data-have]'), count(inStock(state, id)));
-      setText(find(row, '[data-rate]'), rate ? tr(text.perSecond, { n: rate }) : '');
-    }
+    for (const id of ids) setText(find(stock, `[data-stock="${id}"] [data-have]`), count(inStock(state, id)));
   }
 
   /** Shows what there is to build with now, and what that is enough for. */
