@@ -54,7 +54,7 @@ import { leave } from './leave.js';
 import { percentAt, stepOf } from './price-slider.js';
 import { spreadBoard } from './spread.js';
 import { stretchMeter } from './stretch.js';
-import { costMarkup, gainMarkup, markCosts } from './amounts.js';
+import { costMarkup, dealMarkup, gainMarkup, markCosts } from './amounts.js';
 import { iconSvg } from './icon.js';
 import { install, installWay } from './install.js';
 import { languageButtons } from './language-picker.js';
@@ -1365,8 +1365,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     // One more or fewer changes what the next takes and gives back.
     if (dismantle.dataset.offer !== offer) {
       dismantle.dataset.offer = offer;
-      make.innerHTML = `<span>${tr(text.buildMachine)}</span>${costMarkup(parts)}`;
-      dismantle.innerHTML = `<span>${tr(works ? text.dismantle : text.dismantleAll)}</span>${gainMarkup(partsBack(state, machine, dismantledAtOnce(state, machine)))}`;
+      make.innerHTML = dealMarkup(tr(text.buildMachine), costMarkup(parts));
+      dismantle.innerHTML = dealMarkup(tr(works ? text.dismantle : text.dismantleAll), gainMarkup(partsBack(state, machine, dismantledAtOnce(state, machine))));
     }
     make.hidden = !works;
     markCosts(state, make);
