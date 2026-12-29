@@ -38,6 +38,7 @@ const firstShown = {
  */
 const listing = {
   machines: s => offersIn(s, 'machines'),
+  hightech: s => offersIn(s, 'hightech'),
   materials: s => materialsListed(s).length > 0,
   fuel: s => leftToBurn(s).length > 0,
   waves: s => hasFlag(s, 'waves'),

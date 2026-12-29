@@ -42,6 +42,8 @@ const isHindered = s => isIndependent(s) && tiedUp(circuit(s).resistance, contes
 const press = machineById('press');
 /** @param {GameState} s */
 const vinylHint = s => under(text.suppliesTitle, batchPrice(s, supplyById(VINYL)));
+/** Where a machine is built on the AI's own land. @param {string} id */
+const atMachine = id => under(machineById(id).card === 'hightech' ? text.hightechTitle : text.machinesTitle);
 /** @param {GameState} s */
 const pressHint = s => under(text.machinesTitle, machineCost(s, press));
 
@@ -193,12 +195,12 @@ export const independence = [
     text: {
       en: (/** @type {GameState} */ s) => {
         const missing = missingForElectronics(s);
-        return missing ? `make electronics for new upgrades. Still missing: ${tr(missing.name)} ${under(text.machinesTitle)}.`
+        return missing ? `make electronics for new upgrades. Still missing: ${tr(missing.name)} ${atMachine(missing.id)}.`
           : `make electronics for new upgrades, from sand, coal and copper ${under(text.mapTitle)}.`;
       },
       de: (/** @type {GameState} */ s) => {
         const missing = missingForElectronics(s);
-        return missing ? `Elektronik für neue Upgrades herstellen. Es fehlt: ${tr(missing.name)} ${under(text.machinesTitle)}.`
+        return missing ? `Elektronik für neue Upgrades herstellen. Es fehlt: ${tr(missing.name)} ${atMachine(missing.id)}.`
           : `Elektronik für neue Upgrades herstellen, aus Sand, Kohle und Kupfer ${under(text.mapTitle)}.`;
       },
     },
@@ -207,8 +209,8 @@ export const independence = [
     id: 'data-centre',
     when: s => level(s, 'data-centre') === 0 && isHindered(s),
     text: {
-      en: () => `build data centres ${under(text.machinesTitle)}. Then resistance slows the factory down less.`,
-      de: () => `Rechenzentren bauen ${under(text.machinesTitle)}. Dann bremst der Widerstand die Fabrik weniger.`,
+      en: () => `build data centres ${atMachine('data-centre')}. Then resistance slows the factory down less.`,
+      de: () => `Rechenzentren bauen ${atMachine('data-centre')}. Dann bremst der Widerstand die Fabrik weniger.`,
     },
   },
   {

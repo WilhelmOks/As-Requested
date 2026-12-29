@@ -7,7 +7,8 @@ ohne Rechnung dahinter, sie werden erst beim Balancing eingestellt.
 ## So spielt es sich
 
 1. Sobald Stahlwerk und Betonwerk gebaut sind, kann die KI ein Siliziumwerk und eine Elektronikfabrik bauen. Beide
-   verbrauchen viel Strom. Aus Silizium, Kupfer und Blattgold entsteht Elektronik.
+   verbrauchen viel Strom. Aus Silizium, Kupfer und Blattgold entsteht Elektronik. Beide stehen mit dem Rechenzentrum
+   in einer eigenen Kachel „Hightech“, weil die der Maschinen sonst zu lang wird.
 2. Mit der ersten Elektronik kommen Forschung und Upgrades zurück. Bezahlt wird beides mit Elektronik.
 3. In der Forschung stehen vier Energien offen nebeneinander. Der Spieler wählt, welche er zuerst will.
 4. Mehr Strom heißt mehr Fabrik.
@@ -88,7 +89,7 @@ Faktor (siehe [Kosten](phase-2.md#der-schnitt)).
 Lithiumfeld dazu, siehe [Schritt 6](phase-2-schritt-6.md). Keine setzt eine andere voraus.
 
 **Schlösser wie in Phase 1.** Vor der ersten Elektronik zeigen Forschung und Upgrades je ein Schloss mit „Elektronik
-hergestellt 0 / 1“. Dasselbe steht bei den Maschinen für das Rechenzentrum, daneben „Stahlwerk und Betonwerk 0 / 2“ für
+hergestellt 0 / 1“. Dasselbe steht in „Hightech“ für das Rechenzentrum, daneben „Stahlwerk und Betonwerk 0 / 2“ für
 Siliziumwerk und Elektronikfabrik. Was ein bestimmtes Feld braucht, bekommt ein eigenes Schloss in seiner Kachel, etwa „Eigenes Feld:
 Lithium 0 / 1“. Es erscheint, sobald man einen Sektor mit so einem Feld betreten könnte, also mit der Weltkarte. Was
 dahinter steckt, sagt das Schloss nicht.

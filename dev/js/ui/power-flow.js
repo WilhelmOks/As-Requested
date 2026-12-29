@@ -6,6 +6,7 @@ import { text } from '../data/text.js';
 import { generator, works } from '../data/works.js';
 import { supplyById } from '../game/derived.js';
 import { tr } from '../lang.js';
+import { cardTitles } from './page.js';
 
 /** @typedef {import('./flows.js').FlowRow} FlowRow */
 
@@ -27,11 +28,16 @@ export function powerRows({ power, lacksFuel }) {
     ...works.filter(({ id }) => Object.hasOwn(power.plants, id)).map(work => account(nameOf(work), power.plants[work.id])),
     account(nameOf(generator), power.generator),
   ];
-  const inFactory = machines.filter(({ id }) => Object.hasOwn(power.machines, id)).map(machine => account(tr(machine.name), -power.machines[machine.id], 2));
+  const working = machines.filter(({ id }) => Object.hasOwn(power.machines, id));
+  // By the card each is in, as what is spent of the money was.
+  const inFactory = [...new Set(working.map(({ card }) => card))].flatMap(card => {
+    const here = working.filter(machine => machine.card === card).map(({ id, name }) => account(tr(name), -power.machines[id], 2));
+    return [{ level: /** @type {const} */ ('card'), depth: 1, label: tr(text[cardTitles[card]]), rate: total(here) }, ...here];
+  });
   const running = works.filter(({ id }) => Object.hasOwn(power.works, id)), digging = running.filter(({ digs }) => digs);
   const used = [
     ...(power.towns > 0 ? [account(tr(text.powerTowns), -power.towns)] : []),
-    ...(inFactory.length > 0 ? [{ level: /** @type {const} */ ('card'), depth: 1, label: tr(text.machinesTitle), rate: total(inFactory) }, ...inFactory] : []),
+    ...inFactory,
     ...(digging.length > 0 ? [account(tr(text.powerMines), -digging.reduce((sum, { id }) => sum + power.works[id], 0))] : []),
     ...running.filter(({ digs }) => !digs).map(({ id, name }) => account(tr(name), -power.works[id])),
   ];
