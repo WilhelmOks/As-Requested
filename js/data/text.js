@@ -6,6 +6,9 @@ import { tuning } from './tuning.js';
 
 /** @typedef {import('../lang.js').Localized} Localized */
 
+/** How much there is of the most there could be, which is one number where both read the same. @param {number} have @param {string} of @param {number} most */
+const ofMost = (have, of, most) => (decimal(have) === decimal(most) ? decimal(most) : `${decimal(have)} ${of} ${decimal(most)}`);
+
 /** @satisfies {Record<string, Localized>} */
 export const text = {
   // Masthead
@@ -258,14 +261,21 @@ export const text = {
     en: (/** @type {{ n: number }} */ { n }) => `Power ${signedDecimal(n)}`,
     de: (/** @type {{ n: number }} */ { n }) => `Strom ${signedDecimal(n)}`,
   },
+  // How much power something gets of what it takes, or makes of what it can: the numbers beside the picture, and all
+  // of it in words, for whoever cannot see that.
+  powerNow: {
+    en: (/** @type {{ have: number, most: number }} */ { have, most }) => ofMost(have, 'of', most),
+    de: (/** @type {{ have: number, most: number }} */ { have, most }) => ofMost(have, 'von', most),
+  },
   getsPower: {
-    en: (/** @type {{ have: number, most: number }} */ { have, most }) => `${decimal(have)} of ${decimal(most)} power`,
-    de: (/** @type {{ have: number, most: number }} */ { have, most }) => `${decimal(have)} von ${decimal(most)} Strom`,
+    en: (/** @type {{ have: number, most: number }} */ { have, most }) => `gets ${ofMost(have, 'of', most)} power`,
+    de: (/** @type {{ have: number, most: number }} */ { have, most }) => `bekommt ${ofMost(have, 'von', most)} Strom`,
   },
   makesPower: {
-    en: (/** @type {{ have: number, most: number }} */ { have, most }) => `makes ${decimal(have)} of ${decimal(most)} power`,
-    de: (/** @type {{ have: number, most: number }} */ { have, most }) => `erzeugt ${decimal(have)} von ${decimal(most)} Strom`,
+    en: (/** @type {{ have: number, most: number }} */ { have, most }) => `makes ${ofMost(have, 'of', most)} power`,
+    de: (/** @type {{ have: number, most: number }} */ { have, most }) => `erzeugt ${ofMost(have, 'von', most)} Strom`,
   },
+  makes: { en: 'makes', de: 'erzeugt' },
   zoomIn: { en: 'Zoom in', de: 'Näher heran' },
   zoomOut: { en: 'Zoom out', de: 'Weiter weg' },
   worldTitle: { en: 'World map', de: 'Weltkarte' },

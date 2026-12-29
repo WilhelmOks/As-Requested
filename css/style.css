@@ -454,6 +454,8 @@ button, label, input { touch-action: manipulation; }
 .land-work-main { flex: 1; min-width: 0; }
 .land-work-main strong { display: block; color: var(--ink); }
 .land-work-now { font-size: 12.5px; }
+.land-work-now .cost { vertical-align: bottom; }
+.land-work-now .cost .icon { width: 15px; height: 15px; margin-right: 2px; }
 .land-raze {
   flex: none;
   width: 30px;

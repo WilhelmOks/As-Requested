@@ -6,6 +6,16 @@ export function setText(node, value) {
   if (node.textContent !== value) node.textContent = value;
 }
 
+/** @type {WeakMap<Element, string>} */
+const markups = new WeakMap();
+
+/** Sets what stands in an element that nothing else writes into. @param {Element} node @param {string} markup */
+export function setMarkup(node, markup) {
+  if (markups.get(node) === markup) return;
+  markups.set(node, markup);
+  node.innerHTML = markup;
+}
+
 /** @param {Element} node @param {string} name @param {string} value */
 export function setAttr(node, name, value) {
   if (node.getAttribute(name) !== value) node.setAttribute(name, value);
