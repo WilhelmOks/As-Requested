@@ -8,6 +8,7 @@
 
 import { machines } from '../data/machines.js';
 import { resistanceIcon } from '../data/resistance.js';
+import { powerIcon } from '../data/works.js';
 import { iconSvg } from './icon.js';
 import { SLIDER_STEPS } from './price-slider.js';
 
@@ -73,9 +74,6 @@ const improving = card => `<div class="improving" data-improving="${card}" hidde
 
 /** What is still locked in a card, under what has been unlocked there. */
 const LOCKS = '<ul class="lock-list list-after" data-locks hidden></ul>';
-
-/** A bolt, for the look at the power on the map. */
-const BOLT = '<path d="M13.6 1.8 L5 13.6 H11 L9.4 22.2 L19 9.4 H12.6 Z" fill="#FFC93C"/>';
 
 /** The picture of computing power: that of what adds it. */
 const computingIcon = machines.find(({ id }) => id === 'data-centre')?.icon ?? '';
@@ -191,7 +189,7 @@ export const pageMarkup = `
           <div class="land-view">
             <svg class="map" id="map" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="map-title"></svg>
             <div class="land-stock" id="land-stock"></div>
-            <button type="button" class="land-tool" id="map-power" data-action="map-power" aria-pressed="false">${iconSvg(BOLT)}<span data-text="power"></span></button>
+            <button type="button" class="land-tool" id="map-power" data-action="map-power" aria-pressed="false">${iconSvg(powerIcon)}<span data-text="power"></span></button>
             <div class="land-zoom">
               <button type="button" class="land-step" data-action="map-zoom" data-id="out" data-label="zoomOut">${MINUS}</button>
               <button type="button" class="land-step" data-action="map-zoom" data-id="in" data-label="zoomIn">${PLUS}</button>

@@ -347,12 +347,31 @@ button, label, input { touch-action: manipulation; }
   overflow: hidden;
 }
 
-/* The map of the AI's land beside what can be done on it, which keeps its place and scrolls in itself,
-   so that no field picked ever moves the map or lies under anything. */
-.land { display: flex; background: var(--surface-2); }
-.land-view { position: relative; flex: 1; min-width: 0; min-height: 0; overflow: hidden; }
+/* What something takes or gives, each thing as its picture and a number. */
+.costs { display: inline-flex; flex-wrap: wrap; gap: 2px 8px; font-weight: 700; }
+.cost { display: inline-flex; align-items: center; }
+.cost .icon { width: 17px; height: 17px; margin: 0 3px 0 0; }
+.cost.is-lacking { color: var(--alarm); }
+.buy .icon { color: inherit; }
+/* Beside a text the cost stands below what the button does, which leaves the text more room. */
+.row-actions .buy > .costs { display: flex; justify-content: center; }
+
+/* The map of the AI's land over what can be done on it, which is as high for every field and scrolls in
+   itself, so that no field picked ever moves the page. The map gives way where the window is too low
+   for both. */
+.land { display: flex; flex-direction: column; aspect-ratio: auto; max-height: 90vh; background: var(--surface-2); }
+.land-view { position: relative; flex: 0 1 auto; aspect-ratio: 16 / 9; min-width: 0; min-height: 0; overflow: hidden; }
 .land-view > .map { position: absolute; inset: 0; }
-.land-panel { flex: none; width: 260px; padding: 10px 12px; overflow-y: auto; overscroll-behavior: contain; font-size: 13px; color: var(--ink-2); }
+.land-panel { flex: none; height: 270px; padding: 12px 14px; overflow-y: auto; overscroll-behavior: contain; container-type: inline-size; font-size: 13px; color: var(--ink-2); }
+/* The parts stand side by side where there is room, so that nothing that comes to stand on a field moves what can be built. */
+@container (min-width: 560px) {
+  .land-parts { display: grid; grid-template-columns: 4fr 4fr 5fr; gap: 0 20px; }
+  .land-parts > * > :is(.land-room, .land-buy):first-child { margin-top: 0; }
+  .land-parts > * > .land-work:first-child { padding-top: 0; border-top: 0; }
+}
+/* What is done for all fields at once need not be as wide as the map. */
+.land-panel > .land-buy { max-width: 420px; }
+.land-sectors { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; margin-top: 6px; }
 
 /* What there is to build with, over the map; a press goes through it to the map. */
 .land-stock {
@@ -414,14 +433,10 @@ button, label, input { touch-action: manipulation; }
 .land-yield .icon { width: 17px; height: 17px; margin: 0 3px 0 0; }
 .land-panel .buy { display: flex; width: 100%; white-space: normal; text-align: left; }
 .land-panel .land-dig { flex-direction: column; align-items: center; margin-bottom: 8px; text-align: center; }
-.land-dig small { font-size: 11.5px; font-weight: 600; opacity: .75; }
+.land-dig .costs { justify-content: center; }
 .land-panel .land-buy { flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 8px; margin-top: 5px; padding: 6px 10px; }
-.land-buy .icon { width: 18px; height: 18px; color: inherit; }
+.land-buy > span:first-child > .icon { width: 18px; height: 18px; }
 .land-room { margin: 10px 0 0; font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
-.land-costs { display: inline-flex; flex-wrap: wrap; gap: 2px 8px; font-weight: 700; }
-.land-cost { display: inline-flex; align-items: center; }
-.land-cost .icon { width: 17px; height: 17px; margin-right: 3px; }
-.land-cost.is-lacking { color: var(--alarm); }
 .land-added { display: inline-flex; align-items: center; margin-left: auto; font-weight: 700; color: var(--resistance-deep); }
 .land-added[hidden] { display: none; }
 /* On a button that can be pressed it stands on ink. */
@@ -455,8 +470,6 @@ button, label, input { touch-action: manipulation; }
 .land-sector {
   display: flex;
   flex-direction: column;
-  width: 100%;
-  margin-top: 6px;
   padding: 7px 11px;
   border: 1.5px solid var(--ink);
   border-radius: 10px;
@@ -1877,10 +1890,10 @@ button, label, input { touch-action: manipulation; }
   .wide-tab-open .is-wide { flex: 1; display: flex; min-width: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
   .wide-tab-open .is-wide > .card-head { display: none; }
   .wide-tab-open .is-wide > .wide-body { flex: 1; display: block; width: auto; max-height: none; aspect-ratio: auto; border-radius: 0; }
-  /* The map lies over what can be done on it, or beside it on a phone held sideways. */
-  .wide-tab-open .is-wide > .land { display: flex; flex-direction: column; min-height: 0; }
-  .wide-tab-open .land-view { flex: 58 1 0; }
-  .wide-tab-open .land-panel { flex: 42 1 0; width: auto; min-height: 0; border-top: var(--bar-line) solid var(--duck); }
+  /* The map lies over what can be done on it here as well, or beside it on a phone held sideways. */
+  .wide-tab-open .is-wide > .land { display: flex; min-height: 0; }
+  .wide-tab-open .land-view { flex: 58 1 0; aspect-ratio: auto; }
+  .wide-tab-open .land-panel { flex: 42 1 0; height: auto; min-height: 0; border-top: var(--bar-line) solid var(--duck); }
   .wide-tab-open .land-stock { top: calc(8px + env(safe-area-inset-top)); }
   /* What went wrong with saving stands between the picture and the tabs. */
   .wide-tab-open .footer { width: 100%; margin: 0; padding-block: 6px; background: var(--bg); }

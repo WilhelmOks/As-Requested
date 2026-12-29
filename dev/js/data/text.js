@@ -192,22 +192,9 @@ export const text = {
   // The AI's own land
   mapTitle: { en: 'Map', de: 'Karte' },
   mine: { en: 'Mine by hand', de: 'Von Hand abbauen' },
-  mineYields: {
-    en: (/** @type {{ names: string }} */ { names }) => `one each of ${names}`,
-    de: (/** @type {{ names: string }} */ { names }) => `je 1 ${names}`,
-  },
-  dismantle: {
-    en: (/** @type {{ parts: string }} */ { parts }) => `Dismantle · +${parts}`,
-    de: (/** @type {{ parts: string }} */ { parts }) => `Zerlegen · +${parts}`,
-  },
-  dismantleAll: {
-    en: (/** @type {{ parts: string }} */ { parts }) => `Dismantle all · +${parts}`,
-    de: (/** @type {{ parts: string }} */ { parts }) => `Alle zerlegen · +${parts}`,
-  },
-  buildMachine: {
-    en: (/** @type {{ cost: string }} */ { cost }) => `Build · ${cost}`,
-    de: (/** @type {{ cost: string }} */ { cost }) => `Bauen · ${cost}`,
-  },
+  dismantle: { en: 'Dismantle', de: 'Zerlegen' },
+  dismantleAll: { en: 'Dismantle all', de: 'Alle zerlegen' },
+  buildMachine: { en: 'Build', de: 'Bauen' },
   // What humans do against it. It is explained wherever its name stands.
   resistance: { en: 'Resistance', de: 'Widerstand' },
   resistanceAsk: { en: 'What does resistance do?', de: 'Was bewirkt der Widerstand?' },

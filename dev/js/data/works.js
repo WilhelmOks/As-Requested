@@ -7,6 +7,9 @@ import { CONCRETE, ELECTRONICS, STEEL } from './materials.js';
 import { COAL, OIL } from './supplies.js';
 import { mineable } from './yields.js';
 
+/** The picture of power. */
+export const powerIcon = '<path d="M13.6 1.8 L5 13.6 H11 L9.4 22.2 L19 9.4 H12.6 Z" fill="#FFC93C"/>';
+
 /**
  * Works on a field: one that digs brings up a raw supply, one that breaks up what humans built brings the
  * materials that is made of, one that gives power uses up a fuel for it (see
