@@ -77,11 +77,7 @@
 .map .veil { fill: var(--veil); fill-opacity: var(--veil-strength); fill-rule: evenodd; }
 .map .is-far .plate { stroke-opacity: calc(var(--plate-strength) * .6); }
 
-.map .badge { fill: #F6F1E4; stroke: #1E2025; stroke-width: 1; }
 .map .yield { color: #1E2025; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.map .yields { transition: opacity .2s; }
-.map .is-far .yields { opacity: .6; }
-.map.hides-details .yields { opacity: 0; }
 
 .map .border, .map .border-back { fill: none; stroke: #FFC93C; stroke-width: 4; stroke-linecap: round; }
 .map .border-back { stroke: #1E2025; stroke-width: 7; stroke-opacity: .5; }
@@ -116,14 +112,17 @@
 /* From so far off that the fields run together, they would cover each other. */
 .map.hides-details .field-sign:is(.is-resistance, .is-count) { opacity: 0; }
 
-/* The look at the power: what gives any in the colour of light, what takes it in that of the cold, and
-   behind them, fainter, what stands there. The signs grow with the distance only as far as their field goes. */
-.map.shows-power [data-layer="works"] { opacity: .5; }
-.map.shows-power .yields { opacity: 0; }
+/* The looks at what the fields yield and at their power: behind them, fainter, is what stands there. Their signs
+   grow with the distance only as far as their field goes. */
+.map.has-lens [data-layer="works"] { opacity: .5; }
+.map :is(.field-yields, .power-sign) { transform: scale(min(var(--sign-scale, 1), var(--most))); }
+.map .yield-sign rect { fill: #F6F1E4; stroke: #1E2025; stroke-width: 1.1; }
+.map .yield-sign text { fill: #1E2025; font-size: 15px; text-anchor: start; }
+.map .is-far .field-yields { opacity: .6; }
+/* What gives power is in the colour of light, what takes it in that of the cold. */
 .map .power-plate { fill: #FFFFFF; fill-opacity: .3; }
 .map .field-power.is-made .power-plate { fill: #FFC93C; fill-opacity: .6; }
 .map .field-power.is-used .power-plate { fill: #2F66C8; fill-opacity: .6; }
-.map .power-sign { transform: scale(min(var(--sign-scale, 1), var(--most))); }
 .map .power-sign rect { fill: #2B2B33; stroke: #1E2025; stroke-width: 1.2; }
 .map .power-sign text { fill: #FFFFFF; font-size: 16px; }
 .map .is-made .power-sign text { fill: #FFD96B; }

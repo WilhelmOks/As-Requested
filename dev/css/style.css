@@ -400,10 +400,8 @@ button, label, input { touch-action: manipulation; }
   color: var(--ink);
   white-space: nowrap;
 }
-.land-tool {
-  position: absolute;
-  bottom: 8px;
-  left: 8px;
+.land-lenses { position: absolute; bottom: 8px; left: 8px; display: flex; gap: 6px; }
+.land-lens {
   padding: 7px 12px;
   border: 1.5px solid var(--ink);
   border-radius: 999px;
@@ -413,9 +411,10 @@ button, label, input { touch-action: manipulation; }
   font-weight: 700;
   cursor: pointer;
 }
-.land-tool:hover { background: #fff; }
-.land-tool[aria-pressed="true"] { background: var(--duck); }
-.land-tool .icon { width: 16px; height: 16px; margin: 0 3px 0 -3px; vertical-align: -3px; }
+.land-lens[hidden] { display: none; }
+.land-lens:hover { background: #fff; }
+.land-lens[aria-pressed="true"] { background: var(--duck); }
+.land-lens .icon { width: 16px; height: 16px; margin: 0 3px 0 -3px; vertical-align: -3px; }
 .land-zoom {
   position: absolute;
   right: 8px;

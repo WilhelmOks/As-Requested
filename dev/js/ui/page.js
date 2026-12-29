@@ -9,6 +9,7 @@
 import { machines } from '../data/machines.js';
 import { resistanceIcon } from '../data/resistance.js';
 import { powerIcon } from '../data/works.js';
+import { yieldById } from '../data/yields.js';
 import { iconSvg } from './icon.js';
 import { SLIDER_STEPS } from './price-slider.js';
 
@@ -189,7 +190,10 @@ export const pageMarkup = `
           <div class="land-view">
             <svg class="map" id="map" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="map-title"></svg>
             <div class="land-stock" id="land-stock"></div>
-            <button type="button" class="land-tool" id="map-power" data-action="map-power" aria-pressed="false">${iconSvg(powerIcon)}<span data-text="power"></span></button>
+            <div class="land-lenses">
+              <button type="button" class="land-lens" data-action="map-lens" data-id="yields" aria-pressed="false">${iconSvg(yieldById('copper').icon)}<span data-text="yields"></span></button>
+              <button type="button" class="land-lens" data-action="map-lens" data-id="power" aria-pressed="false">${iconSvg(powerIcon)}<span data-text="power"></span></button>
+            </div>
             <div class="land-zoom">
               <button type="button" class="land-step" data-action="map-zoom" data-id="out" data-label="zoomOut">${MINUS}</button>
               <button type="button" class="land-step" data-action="map-zoom" data-id="in" data-label="zoomIn">${PLUS}</button>
