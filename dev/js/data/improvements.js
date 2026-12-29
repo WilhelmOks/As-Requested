@@ -325,7 +325,7 @@ export const improvements = [
       {
         name: { en: 'For the night', de: 'Für die Nacht' },
         cost: { cobalt: 5000 },
-        mul: 4,
+        mul: 3,
         log: {
           en: 'The sun does not shine at night. Humans slept during those hours. I store the power from the day.',
           de: 'Nachts scheint keine Sonne. Menschen haben in dieser Zeit geschlafen. Ich speichere den Strom vom Tag.',

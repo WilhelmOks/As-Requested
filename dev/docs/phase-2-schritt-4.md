@@ -110,16 +110,42 @@ dahinter steckt, sagt das Schloss nicht.
 
 | | kostet | liefert | verbraucht | steht |
 |---|---|---|---|---|
-| Heizkraftwerk (gibt es schon) | 50 Draht, 40 Stahl, 60 Beton | 8 | Brennmaterial, dann 1 Kohle in 2 Sekunden | überall |
-| Ölkraftwerk | 100 Draht, 80 Stahl, 40 Beton | 16 | 1 Öl je Sekunde | überall |
-| Solarpark | 50 Draht, 20 Stahl, 60 Silizium | 4 | nichts | bei Sonne |
-| Windpark | 50 Draht, 80 Stahl, 20 Beton | 4 | nichts | bei Wind |
-| Wasserkraftwerk | 50 Draht, 20 Stahl, 150 Beton | 4 | nichts | am Wasser |
-| Kernkraftwerk | 200 Draht, 200 Stahl, 400 Beton, 50 Elektronik | 40 | 1 Uran in 20 Sekunden | am Wasser |
-| Fusionskraftwerk | 500 Draht, 400 Stahl, 400 Beton, 500 Elektronik | 100 | 1 Lithium in 60 Sekunden | am Wasser |
+| Heizkraftwerk (gibt es schon) | 50 Draht, 40 Stahl, 60 Beton | 8 | Brennmaterial, dann 0,8 Kohle je Sekunde | überall |
+| Ölkraftwerk | 100 Draht, 80 Stahl, 40 Beton | 12 | 2,4 Öl je Sekunde | überall |
+| Solarpark | 50 Draht, 20 Stahl, 60 Silizium | 6 | nichts | bei Sonne |
+| Windpark | 50 Draht, 80 Stahl, 20 Beton | 6 | nichts | bei Wind |
+| Wasserkraftwerk | 50 Draht, 20 Stahl, 150 Beton | 6 | nichts | am Wasser |
+| Kernkraftwerk | 200 Draht, 200 Stahl, 400 Beton, 50 Elektronik | 24 | 1 Uran je Sekunde | am Wasser |
+| Fusionskraftwerk | 500 Draht, 400 Stahl, 400 Beton, 500 Elektronik | 80 | 1 Lithium je Sekunde | am Wasser |
+
+**Entschieden: Es braucht beides.** Wer nur auf Sonne, Wind und Wasser setzt, dem fehlt Strom. Wer nur verbrennt, dem
+fehlen Rohstoffe, weil Kohle und Öl in den Kraftwerken landen statt in Stahl, Silizium und Vinyl. Die Werte in der Tabelle
+sind der Ausgangspunkt dafür, die Feinabstimmung kommt beim Balancing. Vorher kostete Brennstoff fast nichts:
+Ein Kernkraftwerk brauchte ein Zwanzigstel einer Mine, und Erneuerbare lohnten sich kaum.
+
+So stehen die Wege da, gerechnet im [fertigen Spielstand](../js/data/near-world.js) kurz vor dem Ende der USA, ohne Brennmaterial,
+mit genug Strom für alles:
+
+| Weg | Baumaterial, die Mischung = 1 | geht im Kraftwerk verloren |
+|---|---|---|
+| Mischung, knapp die Hälfte erneuerbar | 1 | gut die Hälfte des Öls, ein Fünftel der Kohle |
+| nur Erneuerbare | 4,3 | nichts |
+| nur Verbrennung | 1,1 | 86 % des Öls, 30 % der Kohle |
+
+**Offen für die Feinabstimmung:**
+
+- **Spät trägt das Ziel nicht mehr.** Mit Bohrköpfen, Magneten und Akkuspeicher kostet Strom auf jedem Weg fast nichts.
+- **Kohle darf nicht viel weniger Heizwert haben.** Mit der Hälfte steht schon die erste kleine Fabrik still, sobald
+  die Reste verbrannt sind, wenn man nur dem Plan folgt.
+- **Zu wenig Kohleminen machen ganz dunkel, nicht nur langsam.** Ohne Kohle kein Strom, ohne Strom keine Kohle. Heraus
+  kommt man mit mehr Kohleminen und ein paar Klicks zum Graben von Hand. Das war schon vorher so, tritt jetzt aber
+  früher ein: Eine Fabrik, der bisher zwei Kohleminen reichten, braucht jetzt drei.
+
+Zwei Stellschrauben gibt es: Der Heizwert der Brennstoffe (`heat` in [works.js](../js/data/works.js)) bestimmt, wie sehr
+Verbrennen an den Rohstoffen zehrt, die Leistung der Erneuerbaren, wie weit man ohne Verbrennen kommt.
 
 - **Was nichts verbrennt, liefert zuerst**, auch wenn es weiter weg steht. Kraftwerke mit Brennstoff geben nur
-  dazu, was dann noch fehlt, und zwar in der Reihenfolge Kernfusion, Kernspaltung, dann Kohle und Öl. Sonst
+  dazu, was dann noch fehlt, und zwar in der Reihenfolge Kernfusion, Kernspaltung, Kohle, Öl. Sonst
   würde Kohle verbrannt, während daneben Sonnenstrom ungenutzt bleibt.
 - **Uran und Lithium** lassen sich erst abbauen, wenn ihre Energie erforscht ist, auch von Hand.
 - **Brennstoff geht vor:** Ölkraftwerke nehmen sich ihr Öl vor der Raffinerie, so wie Heizkraftwerke

@@ -83,13 +83,13 @@ test('it has its power before the mines beside it, and less of that is less comp
   assert.ok(buildWork(state, field, 'wind-park') && buildWork(state, field, mine));
   near(circuit(state).power.rest, 1, 'the mine alone');
   assert.ok(razeWork(state, field, 'wind-park'));
-  state.improved['denser-building'] = improvements.find(({ id }) => id === 'denser-building').stages.length;
+  Object.assign(state.improved, { 'denser-building': improvements.find(({ id }) => id === 'denser-building').stages.length, 'titanium-frames': 1 });
   // More than the one park has power for, and nothing to burn for the generator.
   withoutCoal(state);
   const centres = Math.floor(gives / takes) + 1;
   assert.ok(buildWork(state, field, 'wind-park'));
   let built = 0;
-  while (built < centres && buildWork(state, field, CENTRE)) built += 1;
+  while (built < centres && buildWork(state, field, CENTRE, true)) built += 1;
   assert.ok(built * takes >= gives, `there is room for only ${built}`);
   const now = circuit(state);
   near(now.computing - contest.computing, computes * gives / takes, 'the computing power');
