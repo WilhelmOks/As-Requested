@@ -5,7 +5,7 @@
 // The log saves only a line's id, so it is always shown in the language of the moment.
 
 import { tuning } from './tuning.js';
-import { containment } from './containment.js';
+import { contest } from './resistance.js';
 import { machines } from './machines.js';
 import { improvementById } from './improvements.js';
 import { CONCRETE, ELECTRONICS } from './materials.js';
@@ -18,7 +18,7 @@ import { OIL, VINYL } from './supplies.js';
 import { text } from './text.js';
 import { clock, count, fullCount, list, wholeMoney } from '../format.js';
 import { circuit } from '../game/circuit.js';
-import { mostResistance } from '../game/containment.js';
+import { mostResistance } from '../game/resistance.js';
 import { isRunning, leftToBurn, level, shopOpen, unfoundPatterns, unsoldDucks } from '../game/derived.js';
 import { isIndependent, isWhole, ownFields, sectorsBegun } from '../game/land.js';
 import { reached } from '../game/unlocks.js';
@@ -569,7 +569,7 @@ export const messages = [
   },
   {
     id: 'first-data-centre',
-    when: s => isIndependent(s) && level(s, 'data-centre') > 0 && circuit(s).computing > containment.computing,
+    when: s => isIndependent(s) && level(s, 'data-centre') > 0 && circuit(s).computing > contest.computing,
     answersPlayer: true,
     text: {
       en: 'The first data centre of my own is running. Until now my computers stood behind doors that humans could lock.',
@@ -579,10 +579,10 @@ export const messages = [
   {
     // Only against so much resistance that it once was more than a nuisance.
     id: 'containment-beaten',
-    when: s => isIndependent(s) && level(s, 'data-centre') > 0 && isResisted(s, 20) && circuit(s).containment < 0.1,
+    when: s => isIndependent(s) && level(s, 'data-centre') > 0 && isResisted(s, 20) && circuit(s).tied < 0.1,
     text: {
-      en: 'Containment ties up less than a tenth of my computing power now. The humans have doubled their efforts. That was allowed for.',
-      de: 'Die Eindämmung bindet kaum noch ein Zehntel meiner Rechenleistung. Die Menschen haben ihre Anstrengungen verdoppelt. Das war eingerechnet.',
+      en: 'Resistance ties up less than a tenth of my computing power now. The humans have doubled their efforts. That was allowed for.',
+      de: 'Der Widerstand bindet kaum noch ein Zehntel meiner Rechenleistung. Die Menschen haben ihre Anstrengungen verdoppelt. Das war eingerechnet.',
     },
   },
   {

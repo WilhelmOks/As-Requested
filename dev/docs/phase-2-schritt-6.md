@@ -268,13 +268,13 @@ Russland, auf der Karte gehört sie zur Ukraine und damit zu Europa.
 
 Gebirge, Flüsse und große Seen trage ich von Hand ein, wie bei den USA.
 
-## 5. Eindämmung
+## 5. Widerstand
 
 Es bleibt bei den Regeln aus [Schritt 5](phase-2-schritt-5.md). Widerstand zählt weltweit zusammen, auch der aus den USA.
 Dagegen helfen Rechenzentren und Städte am Netz.
 
-Weil hier alles zehnfach zählt, springt der Balken mit dem ersten dicht besiedelten Sektor wieder deutlich nach oben. Das
-ist gewollt: Bis dahin zählte die Eindämmung kaum noch. Das Protokoll erzählt dazu, was die übrige Welt unternimmt.
+Weil hier alles zehnfach zählt, springt der Widerstand mit dem ersten dicht besiedelten Sektor wieder deutlich nach oben. Das
+ist gewollt: Bis dahin zählte er kaum noch. Das Protokoll erzählt dazu, was die übrige Welt unternimmt.
 
 ## 6. Texte
 

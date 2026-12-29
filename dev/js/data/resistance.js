@@ -1,12 +1,15 @@
 // What humans do to stop the AI, once it takes land nobody sold it. Every field it takes over wakes
-// resistance, evading that ties up computing power, and the share of it tied up is called containment.
-// How they come together is worked out in js/game/containment.js.
+// resistance, evading that ties up computing power, and all mines and machines go slower by the share of
+// it tied up. How they come together is worked out in js/game/resistance.js.
 
-/** @type {{ computing: number, field: number, byPeople: Record<import('./fields.js').People, number> }} */
-export const containment = {
+/**
+ * What each side starts from: the AI's computing power, and the people it has against it.
+ * @type {{ computing: number, field: number, byPeople: Record<import('./fields.js').People, number> }}
+ */
+export const contest = {
   /**
-   * The computing power the AI has without any data centre. More of it makes the first fields wake less
-   * containment, and the first data centres do less against it.
+   * The computing power the AI has without any data centre. More of it makes the resistance of the first
+   * fields slow it down less, and the first data centres do less against that.
    */
   computing: 30,
   /** What a field taken over counts by itself, beside what stands on it (`stirs` in works.js). */

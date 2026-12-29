@@ -2,7 +2,7 @@
 // field makes or uses, and beside it what can be done with the field picked. Once a sector is the
 // factory's as a whole there is also that of the world, on which the player goes from one sector to the next.
 
-import { resistanceIcon } from '../../data/containment.js';
+import { resistanceIcon } from '../../data/resistance.js';
 import { fieldById, fieldsOf, HOME, peopleNames, terrainNames } from '../../data/fields.js';
 import { improvementById } from '../../data/improvements.js';
 import { CONCRETE, materials, STEEL } from '../../data/materials.js';
@@ -13,7 +13,7 @@ import { townIcon } from '../../data/towns.js';
 import { generator, storeyFrame, workById } from '../../data/works.js';
 import { mineable, yieldById } from '../../data/yields.js';
 import { count, list, percent, signedDecimal, tenths } from '../../format.js';
-import { addedByBuilding, addedByTaking, fullResistance } from '../../game/containment.js';
+import { addedByBuilding, addedByTaking, fullResistance } from '../../game/resistance.js';
 import { isDark } from '../../game/circuit.js';
 import { canBegin, canFill, fillingOf, fillingsOf, MACHINES } from '../../game/filling.js';
 import { bringRate, frameUnder, materialById, powerFrom, powerNeed, rawIn, roomOn, stat, supplyById, thingById, worksFor } from '../../game/derived.js';

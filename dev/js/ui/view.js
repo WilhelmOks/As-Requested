@@ -122,7 +122,7 @@ const PADLOCK = `<path d="M7.5 10.5 V7.5 A4.5 4.5 0 0 1 16.5 7.5 V10.5" stroke-w
   <circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/><path d="M12 15.5 V18.2" stroke-width="1.8"/>`;
 
 /** The buttons that open an explanation in a bubble, which a tap anywhere else closes. */
-const hintActions = ['reorder-hint', 'status-hint', 'waves-hint', 'containment-hint'];
+const hintActions = ['reorder-hint', 'status-hint', 'waves-hint', 'resistance-hint'];
 
 /**
  * Builds the page for the state, in the current language. Choosing another language closes this
@@ -164,7 +164,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     ducksMade: byId('ducks-made'),
     ducksRate: byId('ducks-rate'),
     topBar: byId('top-bar'),
-    containments: /** @type {HTMLElement[]} */ ([...document.querySelectorAll('[data-containment]')]),
+    contests: /** @type {HTMLElement[]} */ ([...document.querySelectorAll('[data-contest]')]),
     tabs: byId('tabs'),
     benchDuck: byId('bench-duck'),
     benchPackage: byId('bench-package'),
@@ -239,7 +239,6 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   };
 
   el.taskQuote.textContent = tr(text.quote, { s: tr(text.task) });
-  for (const bar of el.containments) bar.title = tr(text.containmentHint);
   buildPickers(el.pickers);
   buildPackaging(el.packaging);
   el.languages.innerHTML = languageButtons();
@@ -433,7 +432,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       case 'reorder-hint':
       case 'status-hint':
       case 'waves-hint':
-      case 'containment-hint': {
+      case 'resistance-hint': {
         const key = `${action}:${id}`;
         hintFor = hintFor === key ? null : key;
         break;
@@ -810,7 +809,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     updateShop();
     updateLand(report);
     updatePower();
-    updateContainment();
+    updateContest();
     updateSupplies();
     updateMachines();
     updateMaterials();
@@ -1035,23 +1034,27 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     el.powerFlows.innerHTML = html;
   }
 
-  /** Whether anybody has a reason to stop the AI, and with it the bar of how far they get. */
+  /** Whether anybody has a reason to stop the AI, and with it the bar of what they and the AI have against each other. */
   function isResisted() {
     return state.fieldsTaken.length > 0;
   }
 
-  function updateContainment() {
-    const explained = hintFor === 'containment-hint:containment';
-    for (const bar of el.containments) {
+  function updateContest() {
+    const explained = hintFor === 'resistance-hint:contest', knowsCentres = visibleMachines(state).some(({ id }) => id === 'data-centre');
+    const said = [[text.resistanceHint], [text.lessResistance, text.lessResistanceHow], ...(knowsCentres ? [[text.moreComputing, text.moreComputingHow]] : []), [text.contestRests]];
+    for (const bar of el.contests) {
       bar.hidden = !isResisted();
       if (bar.hidden || !land) continue;
-      const { containment, resistance, computing } = land;
+      const { tied, resistance, computing } = land;
       const all = (/** @type {string} */ selector) => /** @type {NodeListOf<HTMLElement>} */ (bar.querySelectorAll(selector));
-      for (const fill of all('[data-fill]')) fill.style.width = `${(containment * 100).toFixed(1)}%`;
-      for (const share of all('[data-share]')) setText(share, percent(containment));
+      setAttr(bar, 'title', said.map(line => line.map(part => tr(part)).join(' ')).join('\n'));
+      for (const fill of all('[data-fill]')) fill.style.width = `${(tied * 100).toFixed(1)}%`;
       for (const sum of all('[data-resistance]')) setText(sum, tenths(resistance));
       for (const sum of all('[data-computing]')) setText(sum, count(computing));
+      // It never ties up all of the AI, and so is never said to.
+      for (const slower of all('[data-slower]')) setText(slower, tr(text.slowedBy, { share: percent(Math.min(tied, .99)) }));
       for (const help of all('[data-help]')) help.hidden = !explained;
+      for (const more of all('[data-more-computing]')) more.hidden = !knowsCentres;
       for (const ask of all('[data-action]')) setAttr(ask, 'aria-expanded', String(explained));
     }
   }
@@ -1429,7 +1432,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       const { job } = machine.output;
       const onDucks = job === 'mould' || job === 'dress';
       const unit = tr(job === 'compute' ? text.computingEach : onDucks ? text.ducksPerSecond : text.runsPerSecond);
-      // Containment holds back all of them but those that compute.
+      // Resistance holds back all of them but those that compute.
       const speed = land && job !== 'compute' ? land.speed : 1;
       const each = rateOfOne(state, machine) * speed;
       if (!owned) parts.push(tr(text.rateEach, { each, unit }));

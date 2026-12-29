@@ -266,8 +266,8 @@ export const machines = [
     icon: `<path d="M3.5 3 H20.5 V21 H3.5 Z" fill="#5A5F6B"/><path d="M6 5.6 H18 V9 H6 Z M6 10.4 H18 V13.8 H6 Z M6 15.2 H18 V18.6 H6 Z" fill="#C3C8CF" stroke-width="1.2"/>
       <path d="M8 7.3 H12 M8 12.1 H12 M8 16.9 H12" stroke-width="1.1"/><path d="M15.8 7.3 V7.4 M15.8 12.1 V12.2 M15.8 16.9 V17" stroke="#3F9E6B" stroke-width="2"/>`,
     text: {
-      en: 'Adds computing power, so that containment ties up a smaller share of it. Gets its power before all other machines.',
-      de: 'Bringt Rechenleistung, sodass die Eindämmung einen kleineren Teil davon bindet. Bekommt seinen Strom vor allen anderen Maschinen.',
+      en: 'Adds computing power against the resistance, so that it slows mines and machines down less. Gets its power before all other machines.',
+      de: 'Bringt Rechenleistung gegen den Widerstand, sodass er Minen und Maschinen weniger bremst. Bekommt seinen Strom vor allen anderen Maschinen.',
     },
     madeOf: { [STEEL]: 20, [CONCRETE]: 20, [ELECTRONICS]: 20 },
     takes: 2,

@@ -35,12 +35,12 @@ while humanity tries to stop it. The concept is still being worked out; this muc
 - Sectors near cities yield well but stir up more resistance.
 - Resistance weighs heavily at first and ever less as the AI grows.
 - Resistance rises only through the AI's own actions, such as a machine built, a sector taken or a
-  research, never by itself as time passes, so being away is never punished. A full bar never ends
-  the game; it slows the AI, the more the fuller it is, in a way that says plausibly how people do
-  it. **Lost:** resistance growing with time, a game over, countermeasures that need a quick
+  research, never by itself as time passes, so being away is never punished. However much there is
+  never ends the game; it slows the AI, the more the more there is, in a way that says plausibly how
+  people do it. **Lost:** resistance growing with time, a game over, countermeasures that need a quick
   reaction, a set number of machines shut down, which could leave none.
-- The bar for it is called Eindämmung, in English containment, and a tooltip says what it means. It
-  slows the AI by tying up its computing power.
+- Resistance slows the AI by tying up its computing power, and only that effect is told. **Lost:** a
+  name of its own for the share tied up (Eindämmung, containment), hard to tell from resistance.
 - What a machine costs in materials stays the same however many are owned: the advantage over
   money, whose costs grow. Nothing may be bought with raw supplies and sold for money.
 - Kinds of energy stand side by side, as far as fusion, and none builds on another; the renewable

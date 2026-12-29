@@ -1,7 +1,7 @@
 // What stands on the AI's land in a sector, as SVG over the map of that: its works and its factory, and
 // the signs on the fields. Those of the power take the place of all others while the player looks at it.
 
-import { resistanceIcon } from '../../data/containment.js';
+import { resistanceIcon } from '../../data/resistance.js';
 import { fieldById, HOME } from '../../data/fields.js';
 import { count, signedDecimal, tenths } from '../../format.js';
 import { ownIn, worksOn } from '../../game/land.js';

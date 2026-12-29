@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { buildWork, buyRequisition, fillField, fillFields } from '../js/game/actions.js';
-import { fullResistance } from '../js/game/containment.js';
+import { fullResistance } from '../js/game/resistance.js';
 import { roomOn } from '../js/game/derived.js';
 import { canBegin, fillingOf, fillingsOf } from '../js/game/filling.js';
 import { ownFields } from '../js/game/land.js';

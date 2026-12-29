@@ -6,7 +6,8 @@
 //
 // `data-text` names the text.js entry an element shows, `data-label` its accessible name.
 
-import { resistanceIcon } from '../data/containment.js';
+import { machines } from '../data/machines.js';
+import { resistanceIcon } from '../data/resistance.js';
 import { iconSvg } from './icon.js';
 import { SLIDER_STEPS } from './price-slider.js';
 
@@ -76,21 +77,23 @@ const LOCKS = '<ul class="lock-list list-after" data-locks hidden></ul>';
 /** A bolt, for the look at the power on the map. */
 const BOLT = '<path d="M13.6 1.8 L5 13.6 H11 L9.4 22.2 L19 9.4 H12.6 Z" fill="#FFC93C"/>';
 
-/** What resistance and computing power come to, side by side; the view fills in how much of each. */
-const SUMS = `${iconSvg(resistanceIcon)}<span data-text="resistance"></span> <strong data-resistance></strong> · <span data-text="computing"></span> <strong data-computing></strong>`;
+/** The picture of computing power: that of what adds it. */
+const computingIcon = machines.find(({ id }) => id === 'data-centre')?.icon ?? '';
 /**
- * How much of the AI is tied up, as a bar: in the masthead and, on a phone, in the bar at the top of
- * the screen, where the figures are found with the explanation for want of room.
+ * Resistance against computing power, as a bar the two of them share, and what comes of it: in the masthead
+ * and, on a phone, in the bar at the top of the screen, which has no room for the words.
  */
-const CONTAINMENT = `<div class="containment" data-containment hidden>
-      <span class="containment-name" data-text="containment"></span>
-      <button type="button" class="hint-button" data-action="containment-hint" data-id="containment" data-label="containmentAsk" aria-expanded="false">?</button>
-      <span class="containment-track"><span class="containment-fill" data-fill></span></span>
-      <strong class="containment-share" data-share></strong>
-      <span class="containment-sums">${SUMS}</span>
-      <div class="hint-bubble containment-help" role="tooltip" data-help hidden>
-        <p data-text="containmentHint"></p>
-        <p>${SUMS}</p>
+const CONTEST = `<div class="contest" data-contest hidden>
+      <button type="button" class="hint-button" data-action="resistance-hint" data-id="contest" data-label="resistanceAsk" aria-expanded="false">?</button>
+      <span class="contest-side">${iconSvg(resistanceIcon)}<span class="contest-words" data-text="resistance"></span> <strong data-resistance></strong></span>
+      <span class="contest-bar"><span class="contest-fill" data-fill></span></span>
+      <span class="contest-side is-own"><strong data-computing></strong> <span class="contest-words" data-text="computing"></span>${iconSvg(computingIcon)}</span>
+      <span class="contest-effect"><span class="contest-words" data-text="slowedDown"></span> <strong data-slower></strong></span>
+      <div class="hint-bubble contest-help" role="tooltip" data-help hidden>
+        <p data-text="resistanceHint"></p>
+        <p>${iconSvg(resistanceIcon)}<strong data-text="lessResistance"></strong> <span data-text="lessResistanceHow"></span></p>
+        <p data-more-computing>${iconSvg(computingIcon)}<strong data-text="moreComputing"></strong> <span data-text="moreComputingHow"></span></p>
+        <p data-text="contestRests"></p>
       </div>
     </div>`;
 
@@ -115,7 +118,7 @@ export const pageMarkup = `
         <h1 class="brand-mark">As Requested</h1>
         <p class="brand-task"><span class="brand-task-id" data-text="taskId"></span> <span id="task-quote"></span></p>
         <p class="brand-plan" id="plan"><span class="brand-plan-label" data-text="nextStep"></span> <span id="next-step"></span></p>
-        ${CONTAINMENT}
+        ${CONTEST}
       </div>
       <div class="tally" aria-live="off">
         <span class="tally-number" id="ducks-made">0</span>
@@ -128,7 +131,7 @@ export const pageMarkup = `
   <div class="top-bar" id="top-bar" aria-live="off">
     <span class="top-bar-rate" id="bar-rate"></span>
     <span class="top-bar-funds" id="bar-funds"></span>
-    ${CONTAINMENT}
+    ${CONTEST}
   </div>
 
   <main class="board" id="board">
