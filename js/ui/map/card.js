@@ -262,11 +262,11 @@ export function showMap(state, { map, stock, panel, power, zooms }, on, signal) 
       panel.scrollTop = 0;
     }
     const madeOf = (/** @type {number} */ have, /** @type {{ gives?: number, burns?: string }} */ { gives = 0, burns }) =>
-      `${tr(text.makes)} ${powerNow(text.makesPower, have, gives)}` + (burns && now?.lacksFuel.includes(burns) ? ` · ${tr(text.lacksFuel, { fuel: tr(supplyById(burns).name) })}` : '');
+      powerMade(have, gives) + (burns && now?.lacksFuel.includes(burns) ? ` · ${tr(text.lacksFuel, { fuel: tr(supplyById(burns).name) })}` : '');
     if (field === HOME) setMarkup(find(panel, '[data-generator]'), madeOf(now.power.generator, generator));
     const townGets = now.towns.get(field);
     if (townGets !== undefined) {
-      setMarkup(find(panel, '[data-gets]'), powerNow(text.getsPower, townPower(field) * townGets, townPower(field)));
+      setMarkup(find(panel, '[data-gets]'), powerUsed(townPower(field) * townGets, townPower(field)));
       const frees = find(panel, '[data-frees]'), power = townPower(field) * townGets, said = tr(text.townFrees, { power });
       setText(find(frees, 'span'), signedDecimal(power));
       for (const name of ['title', 'aria-label']) setAttr(frees, name, said);
@@ -282,8 +282,9 @@ export function showMap(state, { map, stock, panel, power, zooms }, on, signal) 
     for (const { work, n } of worksOn(state, field)) {
       const amount = brings[work.id] ?? 0, { gives, computes, burns } = work, takes = n * powerNeed(state, work.takes ?? 0);
       setMarkup(find(panel, `[data-work="${work.id}"]`), gives !== undefined ? madeOf(amount, { gives: n * powerFrom(state, work), burns })
-        : computes !== undefined ? `${tr(text.computesNow, { n: amount })} · ${powerNow(text.getsPower, takes * amount / (n * computes), takes)}`
-        : `${work.breaksInto ? tr(text.breaksNow, { n: amount, names: materialNames(work.breaksInto) }) : tr(text.perSecond, { n: amount })} · ${powerNow(text.getsPower, takes * speed * share, takes * speed)}`);
+        : computes !== undefined ? powerUsed(takes * amount / (n * computes), takes) : powerUsed(takes * speed * share, takes * speed));
+      if (gives === undefined) setText(find(panel, `[data-brings="${work.id}"]`), computes !== undefined ? tr(text.computesNow, { n: amount })
+        : work.breaksInto ? tr(text.breaksNow, { n: amount, names: materialNames(work.breaksInto) }) : tr(text.perSecond, { n: amount }));
     }
   }
 
@@ -424,8 +425,13 @@ function showAdded(added, exact) {
   setAttr(added, 'title', tr(text.resistanceAdded, { n }));
 }
 
-/** The power something gets or makes now, of the most it could. @param {import('../../lang.js').Localized} said @param {number} have @param {number} most */
-const powerNow = (said, have, most) => powerMarkup(tr(said, { have, most }), tr(text.powerNow, { have, most }));
+/** The power plants make now, and the most they could where that reads as more: nobody needs the rest. @param {number} have @param {number} most */
+const powerMade = (have, most) => `<span class="power-made">${powerMarkup(tr(text.makesPower, { have, most }), signedDecimal(have))}</span>`
+  + (decimal(have) === decimal(most) ? '' : ` · ${tr(text.powerMost, { most })}`);
+
+/** The power something uses up now, and what it lacks of all it takes. @param {number} have @param {number} most */
+const powerUsed = (have, most) => `<span class="power-used">${powerMarkup(tr(text.getsPower, { have, most }), signedDecimal(-have))}</span>`
+  + (decimal(most - have) === decimal(0) ? '' : ` · <span class="power-lacking">${tr(text.powerLacking, { n: most - have })}</span>`);
 
 /** The button that has construction machines fill a field, or all of them; what it takes and adds is filled in as it changes with what there is. @param {import('../../lang.js').Localized} name @param {string} [id]  of the field */
 const fillButton = (name, id) => `<button type="button" class="buy land-buy land-fill" ${id === undefined ? 'data-action="fill-fields"' : `data-action="fill-field" data-id="${id}"`}>${dealMarkup(tr(name), `<span data-takes></span><span class="land-added" hidden>${iconSvg(resistanceIcon)}<span></span></span>`)}</button>`;
@@ -477,7 +483,7 @@ function fieldMarkup(state, id) {
     + worksOn(state, id).map(({ work, n }) => {
       const raze = tr(n > 1 ? text.razeOne : text.razeWork);
       return `<div class="land-work">${iconSvg(work.icon)}
-        <span class="land-work-main"><strong>${n > 1 ? `${count(n)} × ` : ''}${tr(work.name)}</strong><span class="land-work-now" data-work="${work.id}"></span></span>
+        <span class="land-work-main"><strong>${n > 1 ? `${count(n)} × ` : ''}${tr(work.name)}</strong>${work.gives === undefined ? ` <span class="land-work-brings" data-brings="${work.id}"></span>` : ''}<span class="land-work-now" data-work="${work.id}"></span></span>
         <button type="button" class="land-raze" data-action="raze-work" data-id="${work.id}" data-field="${id}" title="${raze}" aria-label="${raze}">×</button>
       </div>`;
     }).join('');

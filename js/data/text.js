@@ -261,12 +261,8 @@ export const text = {
     en: (/** @type {{ n: number }} */ { n }) => `Power ${signedDecimal(n)}`,
     de: (/** @type {{ n: number }} */ { n }) => `Strom ${signedDecimal(n)}`,
   },
-  // How much power something gets of what it takes, or makes of what it can: the numbers beside the picture, and all
-  // of it in words, for whoever cannot see that.
-  powerNow: {
-    en: (/** @type {{ have: number, most: number }} */ { have, most }) => ofMost(have, 'of', most),
-    de: (/** @type {{ have: number, most: number }} */ { have, most }) => ofMost(have, 'von', most),
-  },
+  // How much power something gets of what it takes, or makes of what it can, all in words, for whoever cannot see the
+  // picture and the sign that say it on the page; and what stands behind those where it is not all of it.
   getsPower: {
     en: (/** @type {{ have: number, most: number }} */ { have, most }) => `gets ${ofMost(have, 'of', most)} power`,
     de: (/** @type {{ have: number, most: number }} */ { have, most }) => `bekommt ${ofMost(have, 'von', most)} Strom`,
@@ -275,7 +271,14 @@ export const text = {
     en: (/** @type {{ have: number, most: number }} */ { have, most }) => `makes ${ofMost(have, 'of', most)} power`,
     de: (/** @type {{ have: number, most: number }} */ { have, most }) => `erzeugt ${ofMost(have, 'von', most)} Strom`,
   },
-  makes: { en: 'makes', de: 'erzeugt' },
+  powerMost: {
+    en: (/** @type {{ most: number }} */ { most }) => `max. ${decimal(most)}`,
+    de: (/** @type {{ most: number }} */ { most }) => `max. ${decimal(most)}`,
+  },
+  powerLacking: {
+    en: (/** @type {{ n: number }} */ { n }) => `${decimal(n)} missing`,
+    de: (/** @type {{ n: number }} */ { n }) => `${decimal(n)} fehlen`,
+  },
   zoomIn: { en: 'Zoom in', de: 'Näher heran' },
   zoomOut: { en: 'Zoom out', de: 'Weiter weg' },
   worldTitle: { en: 'World map', de: 'Weltkarte' },
