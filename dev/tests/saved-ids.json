@@ -7,7 +7,6 @@
     "till"
   ],
   "fields": [
-    "atFirstPrice",
     "batchesBought",
     "bench",
     "benchPackage",

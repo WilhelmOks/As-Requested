@@ -56,7 +56,8 @@ Unverkaufte Enten zählen weiter mit, sie sind ja hergestellt.
 
 | Aus Phase 1 | in Schritt 3 |
 |---|---|
-| Jede Maschine | beim Zerlegen 10 Stahl |
+| Spinnerei, Glas- und Papierwerk, Bastelroboter | beim Zerlegen je 10 Stahl |
+| Formpresse, Metallwerkstatt | arbeiten weiter, beim Zerlegen so viel Stahl, wie der Nachbau kostet |
 | Rest Altmetall | wird beim Schnitt zu Stahl, 1 zu 1 |
 | Garn, Stoff, Filz, Band, Karton, Rohwolle, Altpapier | werden verbrannt, noch vor der Kohle |
 | Draht, Kupfer | Stromleitungen |

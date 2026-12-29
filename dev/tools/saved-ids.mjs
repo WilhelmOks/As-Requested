@@ -70,7 +70,6 @@ export const fields = {
   machineModes: ['machines', 'modes'],
   reorderOff: ['supplies'],
   owned: ['machines'],
-  atFirstPrice: ['machines', 'works'],
   requisitions: ['requisitions'],
   patterns: ['styles'],
   packagesFound: ['packages'],

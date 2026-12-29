@@ -44,9 +44,12 @@ Weil der Spieler den Schnitt selbst auslöst, kommt er nie, während jemand weg 
   - Verworfen: ein gleichmäßiger Aufschlag von 1 % des Grundpreises je Stück. Er stieg viel zu langsam.
 - **Zerlegen statt Verkaufen:** gibt immer genau so viel zurück, wie der Nachbau kostet. Beim Abreißen auf der Karte ist es
   genauso. Man kann also umbauen, ohne etwas zu verlieren.
-  - Für Geld gekaufte Maschinen geben je 10 Stahl. Mit dem gestiegenen Preis brächten 57 Bastelroboter gleich am Anfang
-    über eine Million Stahl. Dafür kostet der Nachbau auch nur je 10 Stahl, bis so viele dastehen wie beim Schnitt. Erst
-    die nächste kostet den gestiegenen Preis.
+  - Es zählt nur, wie viele Maschinen gerade dastehen, nie, woher sie kommen. Eine Formpresse aus Phase 1 bringt also
+    dasselbe wie eine selbst gebaute.
+  - Spinnerei, Glas- und Papierwerk und Bastelroboter geben je 10 Stahl, denn nachbauen kann man sie nicht. Mit dem
+    gestiegenen Preis brächten 57 Bastelroboter gleich am Anfang über eine Million Stahl.
+  - Verworfen: ein eigener Preis für mitgebrachte Maschinen. Entweder verliert man beim Umbauen, oder sie bleiben
+    dauerhaft billiger, je nachdem, wie viele man mitgebracht hat.
 - **Strom:** Maschinen haben schon immer Strom gebraucht. Er kam aus der Steckdose, und das Labor hat
   ihn bezahlt. Dazu passt die Zeile, die es bei 5.000 Enten schon gibt: „Thema: der Stecker.“ Diesmal
   finden sie ihn.

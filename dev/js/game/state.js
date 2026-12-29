@@ -44,7 +44,6 @@ import { plainStyle } from './style.js';
  * @property {Record<string, string>} machineModes  machine id → the id of the mode last chosen for it
  * @property {string[]} reorderOff   ids of supplies whose standing order the player has switched off
  * @property {Record<string, number>} owned  machine id → level
- * @property {Record<string, number>} atFirstPrice  id of a machine or works → up to how many of it each takes only what the first one does, and gives back as much: as many as there were before the AI built any itself
  * @property {string[]} requisitions  ids bought, one with stages once for each stage bought
  * @property {string[]} patterns      style option ids found by research
  * @property {string[]} packagesFound  ids of the packages found by research; the first of each set needs no finding
@@ -86,7 +85,6 @@ export function createState() {
     machineModes: {},
     reorderOff: [],
     owned: {},
-    atFirstPrice: {},
     requisitions: [],
     patterns: [],
     packagesFound: [],
