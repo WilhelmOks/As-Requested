@@ -98,19 +98,11 @@
 
 /* ---------- Works and signs ---------- */
 
-/* Drawn larger the farther off the map is, so that they can still be read. */
-.map .field-signs { transform: scale(var(--sign-scale, 1)); }
-.map .field-sign rect { stroke: #1E2025; stroke-width: 1.2; }
-.map .field-sign text { fill: #FFFFFF; font-size: 10.5px; }
-.map .field-sign.is-resistance { transition: opacity .2s; }
-.map .field-sign.is-resistance rect { fill: #5B3E96; }
-/* Of the works rather than of the field, and so smaller than the others, in no colour of its own, and
-   the ground shows through. */
-.map .field-sign.is-count { transition: opacity .2s; }
-.map .field-sign.is-count rect { fill: #2B2B33; fill-opacity: .7; stroke: none; }
-.map .field-sign.is-count text { font-size: 9px; }
-/* From so far off that the fields run together, they would cover each other. */
-.map.hides-details .field-sign:is(.is-resistance, .is-count) { opacity: 0; }
+/* Drawn larger the farther off the map is, so that they can still be read, until they would cover each other. */
+.map .resistance-sign { transform: scale(var(--sign-scale, 1)); transition: opacity .2s; }
+.map .resistance-sign rect { fill: #5B3E96; stroke: #1E2025; stroke-width: 1.2; }
+.map .resistance-sign text { fill: #FFFFFF; font-size: 10.5px; }
+.map.hides-details .resistance-sign { opacity: 0; }
 
 /* The looks at what the fields yield and at their power: behind them, fainter, is what stands there. Their signs
    grow with the distance only as far as their field goes. */
@@ -128,4 +120,4 @@
 .map .is-made .power-sign text { fill: #FFD96B; }
 .map .is-used .power-sign text { fill: #8FC1FF; }
 
-.map .field-sign .sign-icon { color: #1E2025; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.map .sign-icon { color: #1E2025; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

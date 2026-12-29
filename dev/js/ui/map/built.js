@@ -1,6 +1,6 @@
 // What stands on the AI's land in a sector, as SVG over the map of that: its works and its factory, and
-// the signs on the fields. Those of what the fields yield, or of their power, take the place of all others
-// while the player looks at that.
+// the signs on the fields: of their resistance, or of what they yield or their power while the player
+// looks at that.
 
 import { resistanceIcon } from '../../data/resistance.js';
 import { fieldById, fieldsOf, HOME } from '../../data/fields.js';
@@ -21,8 +21,6 @@ const SMALL = .62;
  * It leaves the middle to the town. Below that is the last to be taken, close to the sign of the resistance.
  */
 const SITES = [[-27, 3], [27, 3], [-30, 25], [30, 25], [-37, -16], [32, -16], [0, 21]];
-/** Where the sign is that says how many there are of a kind, from where that stands: on the side away from the middle. @param {number} x  of where it stands */
-const countAt = x => ({ x: x < 0 ? -12 : 12, y: 2 });
 /** What stands on the field the factory is on besides any works, and where, from the middle of it. */
 const AT_HOME = [{ name: 'factory', at: [23, -21] }, { name: 'generator', at: [-14, -22] }];
 /** How far below the middle of a field the sign of its resistance is. */
@@ -36,7 +34,7 @@ const POWER_HIGH = 22;
  * apart, how many stand side by side, and how high all of them together may get where they are drawn larger.
  */
 const YIELD_HIGH = 25, YIELD_ICON = 20, YIELD_DIGIT = 8.6, YIELD_GAP = 3, YIELD_ROW = 2, YIELDS_HIGHEST = .75 * FIELD;
-/** How big the icon on a sign is. */
+/** How big the icon on the sign of its resistance is. */
 const SIGN_ICON = 11;
 
 /** From what amount on the sign of the power shows only whole ones. */
@@ -59,22 +57,14 @@ export function drawWorks(state, now, sector) {
     `<g transform="translate(${x} ${y}) scale(${SMALL})"><ellipse class="lamplight" rx="40" ry="32"/>${names.map(name => `<use href="#model-${name}"/>`).join('')}</g>`).join('');
 }
 
-/**
- * How many works there are of a kind on the fields of a sector, wherever it is more than one, and how much resistance on every field that wakes some.
- * @param {GameState} state @param {Circuit} now @param {string} sector
- */
-export function drawSigns(state, now, sector) {
-  return ownIn(state, sector).flatMap(id => worksOn(state, id).map(({ n }, i) => {
-    if (n < 2) return '';
-    const { x, y } = middle(id), beside = countAt(SITES[i][0]), text = count(n), wide = 6 + text.length * 5.4;
-    return `<g transform="translate(${x + SITES[i][0] + beside.x} ${y + SITES[i][1] + beside.y})"><g class="field-signs"><g class="field-sign is-count">`
-      + `<rect x="${-wide / 2}" y="-5.5" width="${wide}" height="11" rx="3"/><text y="3.2">${text}</text></g></g></g>`;
-  })).join('') + [...now.resisted].filter(([id, n]) => fieldById(id).sector === sector && tenth(n) > 0).map(([id, n]) => {
+/** How much resistance there is on every field of a sector that wakes some. @param {Circuit} now @param {string} sector */
+export function drawResistance(now, sector) {
+  return [...now.resisted].filter(([id, n]) => fieldById(id).sector === sector && tenth(n) > 0).map(([id, n]) => {
     const { x, y } = middle(id), text = tenths(n);
     const wide = 9 + SIGN_ICON + text.length * 6.4;
-    return `<g transform="translate(${x} ${y + RESISTS})"><g class="field-signs"><g class="field-sign is-resistance"><rect x="${-wide / 2}" y="-7" width="${wide}" height="14" rx="7"/>`
+    return `<g transform="translate(${x} ${y + RESISTS})"><g class="resistance-sign"><rect x="${-wide / 2}" y="-7" width="${wide}" height="14" rx="7"/>`
       + `<g class="sign-icon" transform="translate(${-wide / 2 + 3.5} ${-SIGN_ICON / 2}) scale(${(SIGN_ICON / 24).toFixed(3)})">${resistanceIcon}</g>`
-      + `<text x="${(SIGN_ICON - 1) / 2}" y="3.8">${text}</text></g></g></g>`;
+      + `<text x="${(SIGN_ICON - 1) / 2}" y="3.8">${text}</text></g></g>`;
   }).join('');
 }
 

@@ -8,7 +8,7 @@ import { createState } from '../js/game/state.js';
 import { fieldById, fields, fieldsOf, HOME } from '../js/data/fields.js';
 import { FIRST, sectors } from '../js/data/sectors.js';
 import { works } from '../js/data/works.js';
-import { drawPower, drawSigns, drawWorks, drawYields } from '../js/ui/map/built.js';
+import { drawPower, drawResistance, drawWorks, drawYields } from '../js/ui/map/built.js';
 import { extents, FIELD, middle, WORLD } from '../js/ui/map/measure.js';
 import { drawNames, drawSectors, isOpen, sectorAt } from '../js/ui/map/world.js';
 import { cities, names, outlines } from '../js/ui/map/world-shapes.js';
@@ -73,7 +73,7 @@ test('the map of a sector lies within its picture, and shows only what stands th
   assert.equal(count(drawWorks(state, now, FIRST), '#model-factory'), 1);
   const there = drawWorks(state, now, next.id);
   assert.deepEqual(['#model-coal-plant', '#model-factory'].map(what => count(there, what)), [1, 0]);
-  assert.equal(count(drawSigns(state, now, next.id), 'is-resistance'), 2);
+  assert.equal(count(drawResistance(now, next.id), 'resistance-sign'), 2);
   assert.ok(nexts.every(({ id, land }) => id === next.id || fieldsInReach(state).includes(land.home)));
 });
 

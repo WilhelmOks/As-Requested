@@ -169,9 +169,10 @@ Titan ist außerdem Baustoff: Ist der Boden eines Feldes voll, kostet jede weite
 Beim Abreißen kommt es zurück. Wer die „Dichtere Bebauung“ erst nach dem
 Aufstocken kauft, bekommt für die Anlagen, die dadurch auf den Boden passen, kein Titan zurück.
 
-**Damit beliebig viele Anlagen auf ein Feld passen,** zeigt die Karte jede Art nur einmal, mit ihrer Anzahl daneben. In der
-Liste stehen gleiche Anlagen in einer Zeile. Das gilt auch in den USA. Verworfen sind gezeichnete Türme mit einer Etagenzahl
-(man sieht nicht, was in der Mitte steht) und einzelne Anlagen bis sechs (beim Wechsel sieht das Feld plötzlich leerer aus).
+**Damit beliebig viele Anlagen auf ein Feld passen,** zeigt die Karte jede Art nur einmal. Die Anzahl steht in der
+Liste, wo gleiche Anlagen eine Zeile haben. Das gilt auch in den USA. Verworfen sind die Anzahl neben
+jedem Gebäude (zu viele Zahlen auf der Karte), gezeichnete Türme mit einer Etagenzahl (man sieht nicht, was in der Mitte
+steht) und einzelne Anlagen bis sechs (beim Wechsel sieht das Feld plötzlich leerer aus).
 
 **Folge:** Eine neue Etage heißt, auf vielen Feldern von Hand nachzubauen. Das nehmen die Baumaschinen aus Afrika ab.
 
