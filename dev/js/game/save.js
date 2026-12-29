@@ -21,7 +21,7 @@ export const BEFORE_LAND_KEY = `${SAVE_KEY}/before-land`;
 /** Where a save that could not be read is kept, so a bug never costs anyone their progress. */
 export const UNREADABLE_KEY = `${SAVE_KEY}/unreadable`;
 /** Raised when the saved shape changes in a way old saves cannot simply be read as; each older format gets an upgrade below. */
-export const SAVE_FORMAT = 14;
+export const SAVE_FORMAT = 15;
 
 /** How many coats one paint tin of format 1 put on ducks. */
 const COATS_PER_TIN = 5;
@@ -191,18 +191,25 @@ const upgrades = {
     }
     delete saved.cables;
   },
-  // Format 13 had everything larger beyond the first sector. What works there took more than they do now is given
-  // back. And no one of a kind made the next any dearer, or hardly, so what there is by now does not either.
+  // Format 13 had everything larger beyond the first sector. What works there took more than they do now is given back.
   13: saved => {
     if (!saved.requisitions?.includes(LAND)) return;
-    const back = (saved.materials ??= {}), uncounted = { ...saved.owned };
+    const back = (saved.materials ??= {});
     for (const [field, there] of Object.entries(/** @type {Record<string, Record<string, number>>} */ (saved.works ?? {}))) {
+      if (!isAbroad(field)) continue;
       for (const [id, n] of Object.entries(there)) {
-        uncounted[id] = (uncounted[id] ?? 0) + n;
-        if (isAbroad(field)) for (const [material, each] of Object.entries(workById(id).cost)) back[material] = (back[material] ?? 0) + each * n * (ONCE_LARGER - 1);
+        for (const [material, each] of Object.entries(workById(id).cost)) back[material] = (back[material] ?? 0) + each * n * (ONCE_LARGER - 1);
       }
     }
-    saved.uncounted = uncounted;
+  },
+  // Up to format 14 what stood made the next one no dearer, or hardly. By now it does, but it gives back no more than it took.
+  14: saved => {
+    if (!saved.requisitions?.includes(LAND)) return;
+    const atFirstPrice = { ...saved.owned };
+    for (const there of Object.values(/** @type {Record<string, Record<string, number>>} */ (saved.works ?? {}))) {
+      for (const [id, n] of Object.entries(there)) atFirstPrice[id] = (atFirstPrice[id] ?? 0) + n;
+    }
+    saved.atFirstPrice = atFirstPrice;
   },
 };
 

@@ -65,17 +65,24 @@ test('works make the next dearer by as much wherever they stand, and building on
   assert.deepEqual([next[1], next[2]], [next[0], next[0]]);
 });
 
-test('machines bought for money make none dearer that the AI builds itself, and give back only what the first would take', () => {
-  const state = createState(), press = machineById('press');
-  state.owned = { [press.id]: 40 };
+test('machines bought for money make the next one as much dearer as any other, but give back only what the first would take', () => {
+  const state = createState(), press = machineById('press'), bought = 40, first = press.madeOf[STEEL];
+  state.owned = { [press.id]: bought };
   assert.ok(buyRequisition(state, LAND, true));
-  state.materials[STEEL] = 1000;
-  const first = press.madeOf[STEEL];
-  assert.deepEqual([machineParts(state, press)[STEEL], partsBack(state, press, 40)[STEEL]], [first, 40 * first]);
-  assert.ok(buildMachine(state, press.id));
-  assert.ok(machineParts(state, press)[STEEL] > first);
-  assert.ok(dismantleMachines(state, press.id, 41));
-  assert.deepEqual([state.materials[STEEL], machineParts(state, press)[STEEL]], [1000 + 40 * first, first]);
+  const built = structuredClone(state);
+  built.atFirstPrice = {};
+  assert.deepEqual(machineParts(state, press), machineParts(built, press));
+  assert.ok(machineParts(state, press)[STEEL] > 1000 * first);
+  assert.equal(partsBack(state, press, bought)[STEEL], bought * first);
+  // One built after them gives back all it took, and so does one built in place of one of them.
+  state.materials[STEEL] = 1e6;
+  for (const rest of [bought, bought - 1]) {
+    assert.ok(dismantleMachines(state, press.id, level(state, press.id) - rest) || level(state, press.id) === rest);
+    const before = state.materials[STEEL];
+    assert.ok(buildMachine(state, press.id) && state.materials[STEEL] < before - 1000 * first);
+    assert.ok(dismantleMachines(state, press.id, 1));
+    assert.equal(state.materials[STEEL], before);
+  }
 });
 
 test('machines give back what they took, one by one or all at once', () => {

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createState } from '../js/game/state.js';
 import { advance } from '../js/game/sim.js';
 import { sellMachine, shipDuck } from '../js/game/actions.js';
-import { machineParts, workCost } from '../js/game/building.js';
+import { machineParts, partsBack, workBack, workCost } from '../js/game/building.js';
 import { loadGame, saveGame, SAVE_FORMAT, SAVE_KEY, UNREADABLE_KEY } from '../js/game/save.js';
 import { hasBegun, level, machineById, machineMode, nextPackages, packageCost, packagesHad, shopStock } from '../js/game/derived.js';
 import { packageResearch } from '../js/data/research.js';
@@ -242,18 +242,29 @@ test('a save from when power needed cables loads with all they were made of give
   assert.deepEqual([state.works, 'cables' in state], [old.works, false]);
 });
 
-test('a save from when all was larger beyond the first sector gets back what works there took more than now, and what stands makes nothing dearer', () => {
+test('a save from when all was larger beyond the first sector gets back what works there took more than now', () => {
   const { home } = landOf('canada'), { steel } = workById('coal-plant').cost;
-  const old = { ...createState(), requisitions: [LAND], owned: { press: 30 }, materials: { ...createState().materials, steel: 5 }, works: { [HOME]: { 'coal-plant': 3 }, [home]: { 'coal-plant': 2 } } };
-  delete old.uncounted;
+  const old = { ...createState(), requisitions: [LAND], materials: { ...createState().materials, steel: 5 }, works: { [HOME]: { 'coal-plant': 3 }, [home]: { 'coal-plant': 2 } } };
   const storage = memoryStorage();
   storage.setItem(SAVE_KEY, JSON.stringify({ format: 13, state: old }));
   const { state, problem } = loadGame(storage);
   assert.equal(problem, null);
   assert.equal(state.materials.steel, 5 + 2 * 9 * steel);
   assert.deepEqual(state.works, old.works);
-  const press = machineById('press');
-  assert.deepEqual([workCost(state, 'coal-plant'), machineParts(state, press)], [workById('coal-plant').cost, press.madeOf]);
+});
+
+test('what stands in a save from when nothing got dearer makes the next one dearer now, and gives back no more than it took', () => {
+  const press = machineById('press'), plant = workById('coal-plant');
+  const old = { ...createState(), requisitions: [LAND], owned: { press: 30 }, works: { [HOME]: { [plant.id]: 3 }, nevada: { [plant.id]: 6 } }, fieldsTaken: ['nevada'] };
+  delete old.atFirstPrice;
+  const storage = memoryStorage();
+  for (const format of [13, 14]) {
+    storage.setItem(SAVE_KEY, JSON.stringify({ format, state: old }));
+    const { state, problem } = loadGame(storage);
+    assert.equal(problem, null);
+    assert.ok(machineParts(state, press).steel > 100 * press.madeOf.steel && workCost(state, plant.id).steel > 5 * plant.cost.steel);
+    assert.deepEqual([partsBack(state, press, 1), workBack(state, plant.id)], [press.madeOf, plant.cost]);
+  }
 });
 
 test('whoever has only the first few presses keeps them all, and is told nothing', () => {
