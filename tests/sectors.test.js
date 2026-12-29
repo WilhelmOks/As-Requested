@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { buildMachine, buildWork, buyImprovement, buyRequisition, joinTown, razeWork, takeField } from '../js/game/actions.js';
+import { workCost, worksInAll } from '../js/game/building.js';
 import { circuit } from '../js/game/circuit.js';
 import { addedByBuilding, addedByTaking, fullResistance } from '../js/game/resistance.js';
 import { materialById, onHand, roomOn, suppliesInUse, worksFor } from '../js/game/derived.js';
@@ -184,13 +185,13 @@ test('works above the ground take titanium besides, as much more as they are lar
     const ground = roomOn(state, id);
     state.improved['titanium-frames'] = 1;
     for (let i = 0; i < ground; i++) assert.ok(buildWork(state, id, PLANT), 'on the ground');
-    const steel = () => onHand(state, materialById(STEEL)), before = steel();
+    const steel = () => onHand(state, materialById(STEEL)), before = steel(), cost = workCost(id, PLANT, worksInAll(state))[STEEL];
     state.supplies.titanium = titanium * size - 1;
     assert.equal(buildWork(state, id, PLANT), false, 'without enough of it');
     assert.equal(steel(), before, 'and paid for all the same');
     state.supplies.titanium += 1;
     assert.ok(buildWork(state, id, PLANT));
-    assert.deepEqual([state.supplies.titanium, before - steel()], [0, workOn(id, PLANT).cost[STEEL]]);
+    assert.deepEqual([state.supplies.titanium, before - steel()], [0, cost]);
     assert.ok(razeWork(state, id, PLANT));
     assert.deepEqual([state.supplies.titanium, steel()], [titanium * size, before]);
     assert.ok(razeWork(state, id, PLANT));

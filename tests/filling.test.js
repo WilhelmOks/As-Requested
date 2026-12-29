@@ -81,14 +81,18 @@ test('with too little for all of it they build whole storeys as long as there is
   assert.deepEqual([roomOn(state, HOME), purse(state)], [0, before]);
 });
 
-test('all fields at once are filled from the one had longest on, those with nothing on them are left out, and it costs what each does', () => {
+test('all fields at once are filled from the one had longest on, those with nothing on them are left out, for as much as is told', () => {
   const state = allTaken(0), [first, second, empty] = fieldsOf.get('africa').filter(id => fields.get(id).yields.includes('limestone'));
   state.fieldsTaken = [second, empty, first];
   for (const id of [first, second]) assert.ok(buildWork(state, id, 'mine-limestone'));
   const each = [second, first].map(id => fillingOf(state, id)), all = fillingsOf(state, ownFields(state));
   assert.deepEqual(all.adds, each.map(({ field, adds }) => ({ field, adds })));
   assert.equal(all.places, [first, second].reduce((sum, id) => sum + roomOn(state, id), 0));
-  for (const [id, n] of Object.entries(all.cost)) assert.equal(n, each[0].cost[id] + each[1].cost[id], id);
+  // What is built on the first makes the same dearer on the second.
+  for (const id of materials.map(({ id }) => id).filter(id => all.cost[id])) assert.ok(all.cost[id] > each[0].cost[id] + each[1].cost[id], id);
+  const whole = structuredClone(state), before = purse(whole);
+  assert.ok(fillFields(whole));
+  assert.deepEqual(all.cost, spent(before, purse(whole)));
   // Enough for one of them only.
   for (const [id, n] of Object.entries(each[0].cost)) state.materials[id] = n;
   assert.ok(fillFields(state));

@@ -13,6 +13,7 @@ import {
   machineCost, materialBatchPrice, nextPackages, nextPatterns, requisitionCost, materialById, onHand, openModes, packageCost,
   allPackagesHad, frameUnder, patternCost, rawIn, resaleValue, roomOn, runYield, shipBlocker, steppedPrice, supplyById, worksFor,
 } from './derived.js';
+import { machineParts, partsBack, workBack, workCost, worksInAll } from './building.js';
 import { cutTies } from './cut.js';
 import { hasForLoad, loadsFor } from './filling.js';
 import { improvementCost, openImprovements, paymentFor } from './improvements.js';
@@ -262,12 +263,6 @@ export function sellMachine(state, machineId) {
   return true;
 }
 
-/** What a machine is made of. @param {import('../data/machines.js').Machine} machine */
-function partsOf(machine) {
-  if (!machine.madeOf) throw new Error(`Machine "${machine.id}" is made of nothing, so it can be neither built nor dismantled.`);
-  return machine.madeOf;
-}
-
 /** Puts materials back in stock, amounts by id. @param {GameState} state @param {Record<string, number>} amounts */
 function giveBack(state, amounts) {
   for (const [id, n] of Object.entries(amounts)) state.materials[id] = onHand(state, materialById(id)) + n;
@@ -281,7 +276,7 @@ function giveBack(state, amounts) {
 export function buildMachine(state, machineId, free = false) {
   const machine = machineById(machineId);
   if (!isBuildable(state, machine)) return false;
-  if (!use(state.materials, partsOf(machine), free)) return false;
+  if (!use(state.materials, machineParts(state, machine), free)) return false;
   state.owned[machine.id] = level(state, machine.id) + 1;
   return true;
 }
@@ -295,8 +290,8 @@ export function dismantleMachines(state, machineId, n) {
   const machine = machineById(machineId);
   if (!machine.output) throw new Error(`Machine "${machine.id}" makes nothing, so there is none to take apart.`);
   if (!isIndependent(state) || n < 1 || level(state, machine.id) < n) return false;
+  giveBack(state, partsBack(state, machine, n));
   state.owned[machine.id] -= n;
-  giveBack(state, Object.fromEntries(Object.entries(partsOf(machine)).map(([id, amount]) => [id, n * amount])));
   logOnce(state, 'machine-dismantled', { n });
   return true;
 }
@@ -352,7 +347,7 @@ export function buildWork(state, fieldId, workId, free = false) {
   const work = workOn(fieldId, workId), frame = frameUnder(state, fieldId, builtOn(state, fieldId) + 1);
   if (!ownFields(state).includes(fieldId) || roomOn(state, fieldId) < 1 || !worksFor(state, fieldId).includes(work)) return false;
   if (!free && !hasFor(state.supplies, frame)) return false;
-  if (!use(state.materials, work.cost, free)) return false;
+  if (!use(state.materials, workCost(fieldId, work.id, worksInAll(state)), free)) return false;
   use(state.supplies, frame, free);
   const there = state.works[fieldId] ??= {};
   there[work.id] = (there[work.id] ?? 0) + 1;
@@ -385,7 +380,7 @@ export function fillFields(state, free = false) {
 const CITY = 4;
 
 /**
- * Tears one of the works of a kind on a field down, which gives back all it was built from. Where there are any above
+ * Tears one of the works of a kind on a field down, which gives back what the last one took. Where there are any above
  * the ground there is one fewer of those then, as the others move down, so it gives back a frame too.
  * @param {GameState} state @param {string} fieldId @param {string} workId
  */
@@ -393,10 +388,10 @@ export function razeWork(state, fieldId, workId) {
   const work = workOn(fieldId, workId), there = state.works[fieldId] ?? {};
   if (!there[work.id]) return false;
   for (const [id, n] of Object.entries(frameUnder(state, fieldId, builtOn(state, fieldId)))) state.supplies[id] += n;
+  giveBack(state, workBack(fieldId, work.id, worksInAll(state)));
   there[work.id] -= 1;
   if (there[work.id] === 0) delete there[work.id];
   if (builtOn(state, fieldId) === 0) delete state.works[fieldId];
-  giveBack(state, work.cost);
   return true;
 }
 

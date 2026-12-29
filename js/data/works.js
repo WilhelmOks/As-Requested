@@ -19,7 +19,7 @@ export const powerIcon = '<path d="M13.6 1.8 L5 13.6 H11 L9.4 22.2 L19 9.4 H12.6
  * @property {string} id
  * @property {import('../lang.js').Localized} name
  * @property {string} icon  drawn on the game's grid (see js/ui/icon.js)
- * @property {Record<string, number>} cost  materials, amounts by id
+ * @property {Record<string, number>} cost  the materials the first one takes, amounts by id (see building.js for the next)
  * @property {string} [digs]  the raw supply it brings up, by id
  * @property {string[]} [breaksInto]  the materials it gets out of what it breaks up, by id
  * @property {number} [rate]  how much of it per second, and of each of them

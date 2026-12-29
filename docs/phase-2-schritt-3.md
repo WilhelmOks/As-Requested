@@ -128,7 +128,7 @@ mit jedem Schritt das Zweieinhalbfache. Wo Menschen leben, kostet es mehr, bis z
 | 5 | Louisiana, Ohio | 3.900 bis 4.900 |
 | 6 bis 8 | Georgia, New York, Maine | 9.800 bis 46.000 |
 
-Das passt zu deiner Regel, dass Materialkosten nicht mit der Anzahl steigen: Kein Preis ändert sich je.
+Der Preis eines Feldes ändert sich nie, auch wenn man viele hat.
 Ohne diese Staffelung wäre die ganze Karte nach kurzer Zeit gekauft.
 
 ### Tempo
