@@ -155,7 +155,9 @@ in jedem Sektor und in der Fabrik. Niemand verlegt etwas.
 3. **Eine eigene Kachel „Strom“** zeigt wie früher die der Einnahmen, wo er herkommt und wo er hingeht: oben, was frei
    ist oder fehlt, darunter Erzeugung und Verbrauch.
 4. **Auf der Karte** zeigt ihn ein Knopf „Strom“, und nur dann: Gelbe Felder machen mehr Strom, als sie brauchen, blaue
-   brauchen mehr, als sie machen, und eine große Zahl sagt, wie viel. Sonst steht auf den Feldern nur der Widerstand.
+   brauchen mehr, als sie machen, und eine große Zahl sagt, wie viel. Daneben zeigt ein Knopf „Ressourcen“, was jedes
+   Feld hat, mit der Zahl der Gebäude, die es schon nutzen. Es ist immer nur eine der beiden Ansichten an, am Anfang
+   keine. Dann stehen auf den Feldern nur die Gebäude mit ihrer Anzahl und der Widerstand.
 5. **Jedes Kraftwerk kostet Draht**, für die Wicklungen des Generators und den Anschluss. Draht hätte sonst keinen Zweck mehr.
 6. **„Stärkere Kabel“** heißt, dass weniger unterwegs verloren geht: Alle Kraftwerke bringen aus demselben Brennstoff
    mehr. Der Notstromgenerator nicht, er steht neben der Fabrik.

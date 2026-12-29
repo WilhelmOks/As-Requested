@@ -1,5 +1,5 @@
-// The card of the maps. That of a sector shows the AI's land and what stands on it, or how much power each
-// field makes or uses, and by it what can be done with the field picked. Once a sector is the
+// The card of the maps. That of a sector shows the AI's land and what stands on it, or what each field yields,
+// or how much power it makes or uses, and by it what can be done with the field picked. Once a sector is the
 // factory's as a whole there is also that of the world, on which the player goes from one sector to the next.
 
 import { resistanceIcon } from '../../data/resistance.js';
@@ -23,11 +23,11 @@ import { tr } from '../../lang.js';
 import { costMarkup, dealMarkup, gainMarkup, markCosts, powerMarkup } from '../amounts.js';
 import { setAttr, setDisabled, setMarkup, setText } from '../dom.js';
 import { iconSvg } from '../icon.js';
-import { drawPower, drawSigns, drawWorks } from './built.js';
+import { drawPower, drawSigns, drawWorks, drawYields } from './built.js';
 import { followClock } from './clock.js';
 import { extents, FIELD, middle, WORLD } from './measure.js';
 import { models } from './models.js';
-import { border, canReadYields, defs, frame, land, pick, tile, veil } from './tiles.js';
+import { border, defs, frame, land, pick, tile, veil } from './tiles.js';
 import { View } from './viewport.js';
 import { boxOf, drawNames, drawSectors, isOpen, nameScale, sectorAt } from './world.js';
 import { nextPart } from './zoom.js';
@@ -40,6 +40,8 @@ import { nextPart } from './zoom.js';
 const MEANT = 0.55 * FIELD;
 /** How many pixels one unit of the map takes below which the signs are drawn larger, to stay readable. */
 const SIGNS_FROM = 1.15;
+/** And from how few of them the signs beside what stands on the fields are left out, as they would cover each other. */
+const DETAILS_FROM = .84;
 /** How many pixels one unit of the map takes at the nearest: of that of a sector, and of that of the world. */
 const NEAREST = 3.2, WORLD_NEAREST = 1.6;
 /** From how few pixels for one unit of it on the map of the world names only the sectors there is a way to, as the names would lie over each other. */
@@ -59,8 +61,8 @@ let shown = null;
 let visited = null;
 /** The field picked in every sector that was looked at. @type {Map<string, string>} */
 const picks = new Map();
-/** Whether the map of a sector shows how much power each field makes or uses. */
-let showsPower = false;
+/** What the map of a sector shows of its fields in place of what stands there: what they yield, or their power. @type {'yields' | 'power' | null} */
+let lens = null;
 /** The part of the map that is kept in sight as the land grows; none once the map was moved by hand. @type {'near' | 'whole' | null} */
 let kept = 'near';
 
@@ -95,7 +97,7 @@ function fieldAt(sector, place, within) {
  * @property {SVGSVGElement} map
  * @property {HTMLElement} stock  what there is to build with
  * @property {HTMLElement} panel  what is known of the field picked, and what can be done there
- * @property {HTMLElement} power  the button that says whether the power of the fields is shown
+ * @property {HTMLButtonElement[]} lenses  the buttons that say whether what the fields yield, or their power, is shown, by their `data-id`
  * @property {HTMLButtonElement[]} zooms  the buttons to go nearer and farther off, by their `data-id`
  */
 
@@ -106,7 +108,7 @@ function fieldAt(sector, place, within) {
  *   pressed: the player put a finger on the map; changed: another field, sector or look at the map was picked on it
  * @param {AbortSignal} signal
  */
-export function showMap(state, { map, stock, panel, power, zooms }, on, signal) {
+export function showMap(state, { map, stock, panel, lenses, zooms }, on, signal) {
   const layers = Object.fromEntries(['models', 'land', 'fields', 'pick', 'works', 'signs'].map(name => [name, '']));
   map.innerHTML = defs + Object.keys(layers).map(name => `<g data-layer="${name}"></g>`).join('');
   /** Draws a layer of the map anew if it is not what is there already. @param {string} name @param {string} drawn */
@@ -146,7 +148,7 @@ export function showMap(state, { map, stock, panel, power, zooms }, on, signal) 
       markButtons();
     },
     zoomed(scale) {
-      map.classList.toggle('hides-details', at === WORLD ? scale < NAMES_ALL : !canReadYields(scale));
+      map.classList.toggle('hides-details', scale < (at === WORLD ? NAMES_ALL : DETAILS_FROM));
       map.style.setProperty('--sign-scale', (at === WORLD ? nameScale(scale) : Math.max(1, SIGNS_FROM / scale)).toFixed(2));
     },
   }, signal);
@@ -179,8 +181,10 @@ export function showMap(state, { map, stock, panel, power, zooms }, on, signal) 
   }
 
   function markButtons() {
-    setAttr(power, 'aria-pressed', String(showsPower));
-    power.hidden = at === WORLD;
+    for (const button of lenses) {
+      setAttr(button, 'aria-pressed', String(button.dataset.id === lens));
+      button.hidden = at === WORLD;
+    }
     for (const button of zooms) setDisabled(button, stepTo(/** @type {'in' | 'out'} */ (button.dataset.id)) === null);
   }
 
@@ -229,7 +233,7 @@ export function showMap(state, { map, stock, panel, power, zooms }, on, signal) 
     if (drawnLook !== look || drawnMap !== at) draw('land', land(at, look));
     [drawnLook, drawnMap] = [look, at];
     map.classList.toggle('is-world', at === WORLD);
-    map.classList.toggle('shows-power', showsPower && at !== WORLD);
+    map.classList.toggle('has-lens', lens !== null && at !== WORLD);
     if (at === WORLD) {
       for (const name of ['pick', 'works']) draw(name, '');
       draw('fields', drawSectors(state));
@@ -239,14 +243,11 @@ export function showMap(state, { map, stock, panel, power, zooms }, on, signal) 
     for (const town of /** @type {NodeListOf<SVGElement>} */ (map.querySelectorAll('[data-town]'))) {
       town.classList.toggle('is-dark', isDark(state, now, /** @type {string} */ (town.dataset.town)));
     }
-    const own = new Set(ownIn(state, at)), near = new Set(fieldsInReach(state).filter(id => fieldById(id).sector === at));
-    draw('fields', veil([...own, ...near]) + (fieldsOf.get(at) ?? []).map(id => tile(id, {
-      kind: own.has(id) || near.has(id) ? '' : 'is-far',
-      showsYields: !own.has(id),
-    })).join('') + border(own));
+    const own = new Set(ownIn(state, at)), inReach = new Set([...own, ...fieldsInReach(state).filter(id => fieldById(id).sector === at)]);
+    draw('fields', veil(inReach) + (fieldsOf.get(at) ?? []).map(id => tile(id, !inReach.has(id))).join('') + border(own));
     draw('pick', pick(picked()));
     draw('works', drawWorks(state, now, at));
-    draw('signs', showsPower ? drawPower(state, now, at) : drawSigns(state, now, at));
+    draw('signs', lens === 'yields' ? drawYields(state, at, inReach) : lens === 'power' ? drawPower(state, now, at) : drawSigns(state, now, at));
   }
 
   /** Builds the panel where it is about something else than before, and fills in what goes on there. */
@@ -377,9 +378,9 @@ export function showMap(state, { map, stock, panel, power, zooms }, on, signal) 
       now = circuit;
       redraw();
     },
-    /** Goes over to showing the power of the fields, or back to what stands there. */
-    switchPower() {
-      showsPower = !showsPower;
+    /** Goes over to showing what the fields yield, or their power, or from that back to what stands there. @param {'yields' | 'power'} to */
+    switchLens(to) {
+      lens = lens === to ? null : to;
     },
     /** Goes one step nearer or farther off, from the map of the world down to the AI's land in a sector. @param {'in' | 'out'} way */
     zoom(way) {

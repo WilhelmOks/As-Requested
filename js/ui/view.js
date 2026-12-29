@@ -353,7 +353,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   }, listening.signal);
   const map = showMap(state, {
     map: /** @type {SVGSVGElement} */ (/** @type {unknown} */ (byId('map'))), stock: byId('land-stock'), panel: byId('land-panel'),
-    power: byId('map-power'), zooms: /** @type {HTMLButtonElement[]} */ ([...document.querySelectorAll('[data-action="map-zoom"]')]),
+    lenses: /** @type {HTMLButtonElement[]} */ ([...document.querySelectorAll('[data-action="map-lens"]')]),
+    zooms: /** @type {HTMLButtonElement[]} */ ([...document.querySelectorAll('[data-action="map-zoom"]')]),
   }, {
     pressed() {
       // Nor does a press on the map come to a click.
@@ -489,8 +490,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       case 'raze-work':
         razeWork(state, /** @type {string} */ (target.dataset.field), /** @type {string} */ (id));
         break;
-      case 'map-power':
-        map.switchPower();
+      case 'map-lens':
+        map.switchLens(/** @type {'yields' | 'power'} */ (id));
         break;
       case 'map-zoom':
         map.zoom(/** @type {'in' | 'out'} */ (id));

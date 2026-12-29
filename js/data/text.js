@@ -231,6 +231,7 @@ export const text = {
     de: (/** @type {{ n: number }} */ { n }) => `${signedDecimal(n)}/s`,
   },
   power: { en: 'Power', de: 'Strom' },
+  yields: { en: 'Resources', de: 'Ressourcen' },
   /** How the power of all the land stands: what is left of it, or missing, and under that how far it goes. */
   powerLeft: {
     en: (/** @type {{ n: number }} */ { n }) => `${tenths(n)} free`,
