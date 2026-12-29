@@ -18,7 +18,7 @@ import {
   chooseMachineMode, choosePackage, cutTown, dismantleMachines, fillField, fillFields, joinTown, mineByHand, razeWork, setPrice, stepPrice, switchReorder, takeField,
 } from '../game/actions.js';
 import {
-  batchPrice, benchLacks, benchPackage, boughtRequisitions, canMakeByHand, dearestDuck, demand, dismantledAtOnce, duckNeeds, duckPrice, duckWorth, effectAt, effectCount, hasChoice, hasFlag, hasWork, isHandMade, isKnown, isMakeable, isRunning, leftToBurn, level, looksMatter,
+  batchPrice, benchLacks, benchPackage, boughtRequisitions, canMakeByHand, dearestDuck, demand, dismantledAtOnce, duckNeeds, duckPrice, duckWorth, effectAt, effectCount, hasChoice, hasFlag, hasInstead, hasWork, isHandMade, isKnown, isMakeable, isRunning, leftToBurn, level, looksMatter,
   machineMode, openModes, powerFrom, packageCost, packagesHad, patternCost,
   machineById, machineCost, materialBatchPrice, materialById, materialsListed, needed, needOnHand, onHand, openRequisitions, optionNeeds, optionWorth, packageWorth,
   handBatch, hasPresses, nextStage, powerNeed, pressesIdle, rateOfOne, recipeOf, reorders, requisitionCost, requisitionEffects, resaleValue, shipBlocker, shopOpen, shopStock, stageAt,
@@ -2057,7 +2057,7 @@ function machineAbout(state, machine, owned) {
   if (machine.stages) return stageName(machine, owned + 1);
   if (machine.textOnLand && isIndependent(state)) return tr(machine.textOnLand);
   if (!machine.text) throw new Error(`Machine "${machine.id}" says neither what it does nor what its stages are.`);
-  return tr(machine.text);
+  return tr(machine.text) + (machine.textInstead && hasInstead(state, machine) ? ` ${tr(machine.textInstead)}` : '');
 }
 
 /**
