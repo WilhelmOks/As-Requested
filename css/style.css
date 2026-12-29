@@ -356,6 +356,8 @@ button, label, input { touch-action: manipulation; }
 .cost .icon { width: 17px; height: 17px; margin: 0 3px 0 0; }
 .cost.is-lacking { color: var(--alarm); }
 .buy .icon { color: inherit; }
+/* As nothing but a price it is no part of a line of text, whose room for letters that reach below it would push it up. */
+.buy > .costs { display: flex; }
 /* A button with amounts on it has what it does on the first line, and below that what it takes or gives, with how much
    it adds to the resistance last, all in the middle. */
 .deal-name { display: block; }
