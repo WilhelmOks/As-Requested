@@ -6,7 +6,7 @@ import './unresisted.js';
 import { buildMachine, buildWork, buyImprovement, buyRequisition, chooseMachineMode, dismantleMachines, fillField, makeMaterial, takeField } from '../js/game/actions.js';
 import { hasCome } from '../js/game/cards.js';
 import { circuit } from '../js/game/circuit.js';
-import { canMakeByHand, handBatch, level, machineById, materialById, materialsListed, onHand, openRequisitions, packageCost, patternCost, recipeOf, roomOn, runYield, stillImproves, visibleMachines, worksFor } from '../js/game/derived.js';
+import { canMakeByHand, handBatch, level, machineById, materialById, materialsListed, onHand, openRequisitions, packageCost, patternCost, recipeOf, roomOn, runYield, stillImproves, unusedOn, visibleMachines, worksFor } from '../js/game/derived.js';
 import { hasLandFor, improvementCost, openImprovements, paymentFor } from '../js/game/improvements.js';
 import { ownIn } from '../js/game/land.js';
 import { loadGame, saveGame } from '../js/game/save.js';
@@ -21,6 +21,7 @@ import { LAND } from '../js/data/requisitions.js';
 import { tuning } from '../js/data/tuning.js';
 import { works } from '../js/data/works.js';
 import { sectors } from '../js/data/sectors.js';
+import { yieldById } from '../js/data/yields.js';
 import { drawSigns, drawWorks } from '../js/ui/map/built.js';
 
 const GOLD = 'gold-leaf';
@@ -311,7 +312,7 @@ test('denser building leaves the works that stand and gives each field a place m
 test('the map has a place for every kind of works there can be on a field, and says of each how many there are', () => {
   const state = landed();
   state.fieldsTaken = [...fields.keys()].filter(id => id !== HOME);
-  for (const { id, opens } of improvements) if (opens) state.improved[id] = 1;
+  for (const { id, opens, yields } of improvements) if (opens || yields) state.improved[id] = 1;
   state.works = Object.fromEntries([...fields.keys()].map(id => [id, Object.fromEntries(worksFor(state, id).map((work, i) => [work.id, 1000 * i + 1]))]));
   for (const { id: sector } of sectors) {
     const kinds = ownIn(state, sector).flatMap(id => Object.values(state.works[id]));
@@ -321,6 +322,38 @@ test('the map has a place for every kind of works there can be on a field, and s
     assert.equal(new Set(places).size, places.length, 'two stand in the same place');
     const said = [...drawSigns(state, circuit(state), sector).matchAll(/is-count[^]*?>([\d.,]+)<\/text>/g)].map(([, n]) => Number(n.replace(/\D/g, '')));
     assert.deepEqual(said, kinds.filter(n => n > 1), sector);
+    // The last of the places is where a field shows what nothing uses yet, of which there is none then.
+    assert.ok(!drawSigns(state, circuit(state), sector).includes('class="yields"'), `${sector} shows something unused`);
+  }
+});
+
+test('a field of the AI shows each thing it yields until something there uses it', () => {
+  const state = landed();
+  for (const { id, opens } of improvements) if (opens) state.improved[id] = 1;
+  const { id, sector, yields } = [...fields.values()].find(field => field.id !== HOME && field.yields.length === 3 && field.yields.includes('water'));
+  state.fieldsTaken = [id];
+  const shown = () => [...drawSigns(state, circuit(state), sector).matchAll(/class="yield"[^>]*>([^]*?)<\/g>/g)].map(([, icon]) => icon);
+  const iconsOf = (/** @type {string[]} */ ids) => ids.map(found => yieldById(found).icon);
+  assert.deepEqual(shown(), iconsOf(yields));
+
+  const kinds = worksFor(state, id), needs = (/** @type {typeof kinds[number]} */ { digs, standsBy }) => digs ?? standsBy;
+  state.works[id] = { [kinds.find(work => !needs(work)).id]: 2 };
+  assert.deepEqual(shown(), iconsOf(yields), 'what lives on nothing there used something up');
+  yields.forEach((found, i) => {
+    state.works[id][kinds.find(work => needs(work) === found).id] = 1;
+    assert.deepEqual(shown(), iconsOf(yields.slice(i + 1)));
+  });
+});
+
+test('what no works can use is shown on its field until the AI has improved something with it', () => {
+  const state = landed(), isUsable = (/** @type {string} */ found) => works.some(({ digs, standsBy }) => [digs, standsBy].includes(found));
+  const idle = [...fields.values()].filter(({ yields }) => yields.some(found => !isUsable(found)));
+  assert.ok(idle.length > 0);
+  for (const { id, yields } of idle) {
+    const found = yields.find(one => !isUsable(one)), finer = improvements.find(improvement => improvement.yields === found);
+    assert.ok(finer, `nothing ever uses ${found}`);
+    assert.ok(unusedOn(state, id).includes(found));
+    assert.ok(!unusedOn({ ...state, improved: { [finer.id]: 1 } }, id).includes(found));
   }
 });
 

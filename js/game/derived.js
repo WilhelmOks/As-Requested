@@ -13,7 +13,7 @@ import { packageSets } from '../data/packages.js';
 import { works } from '../data/works.js';
 import { mineable } from '../data/yields.js';
 import { hasLandFor, improvedBy, isFoundOut, timesImproved } from './improvements.js';
-import { builtOn, frameCost, isIndependent, richness, workOn } from './land.js';
+import { builtOn, frameCost, isIndependent, richness, workOn, worksOn } from './land.js';
 import { packageById, packages, shelfPlace } from './packages.js';
 import { countOnShelf } from './shelf.js';
 import { optionsOf, plainStyle } from './style.js';
@@ -980,6 +980,21 @@ export function worksFor(state, fieldId) {
 export function bringRate(state, fieldId, { id, rate }) {
   if (rate === undefined) throw new Error(`"${id}" neither digs nor breaks up anything.`);
   return rate * stat(state, 'miningYield') * (1 + richness(fieldId));
+}
+
+/** Whether works dig something up that a field yields, or live on it. @param {import('../data/works.js').Work} work @param {string} found  the yield, by id */
+const usesYield = ({ digs, standsBy }, found) => digs === found || standsBy === found;
+
+/**
+ * What a field of the AI's yields that nothing uses yet, by id. What no works can use is in use once
+ * the AI has improved something with it.
+ * @param {GameState} state @param {string} fieldId
+ */
+export function unusedOn(state, fieldId) {
+  const there = worksOn(state, fieldId);
+  return fieldById(fieldId).yields.filter(found => (works.some(work => usesYield(work, found))
+    ? !there.some(({ work }) => usesYield(work, found))
+    : !improvements.some(({ id, yields }) => yields === found && isFoundOut(state, id))));
 }
 
 /** What can be dug up on a field, as far as the AI has any use for it. @param {GameState} state @param {string} fieldId */
