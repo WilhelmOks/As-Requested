@@ -65,9 +65,6 @@ export function drawSigns(state, now, sector) {
   }).join('');
 }
 
-/** A bolt, which stands for power wherever there is no room for the word. */
-const BOLT = '<path d="M13.6 1.8 L5 13.6 H11 L9.4 22.2 L19 9.4 H12.6 Z" fill="#FFC93C"/>';
-
 /**
  * Every field of a sector that makes or uses power, in the colour of what it does more of, with how much that is.
  * @param {GameState} state @param {Circuit} now @param {string} sector
@@ -77,9 +74,9 @@ export function drawPower(state, now, sector) {
     const { made, used } = now.fields.get(id) ?? { made: 0, used: 0 };
     if (made + used === 0) return '';
     const { x, y } = middle(id), more = tenth(made - used), text = signedDecimal(Math.abs(more) < WHOLE ? more : Math.round(more));
-    const wide = 24 + text.length * 9.4, kind = more > 0 ? ' is-made' : more < 0 ? ' is-used' : '';
+    const wide = 14 + text.length * 9.4, kind = more > 0 ? ' is-made' : more < 0 ? ' is-used' : '';
     return `<g class="field-power${kind}" transform="translate(${x} ${y})"><polygon class="power-plate" points="${outline(.95)}"/>`
       + `<g class="power-sign" style="--most:${(FIELD * POWER_WIDEST / wide).toFixed(2)}"><rect x="${-wide / 2}" y="${-POWER_HIGH / 2}" width="${wide}" height="${POWER_HIGH}" rx="${POWER_HIGH / 2}"/>`
-      + `<g class="sign-icon" transform="translate(${-wide / 2 + 5} -8) scale(.667)">${BOLT}</g><text x="8" y="5.8">${text}</text></g></g>`;
+      + `<text y="5.8">${text}</text></g></g>`;
   }).join('');
 }
