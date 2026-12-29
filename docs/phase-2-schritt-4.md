@@ -88,7 +88,8 @@ Faktor (siehe [Kosten](phase-2.md#der-schnitt)).
 Lithiumfeld dazu, siehe [Schritt 6](phase-2-schritt-6.md). Keine setzt eine andere voraus.
 
 **Schlösser wie in Phase 1.** Vor der ersten Elektronik zeigen Forschung und Upgrades je ein Schloss mit „Elektronik
-hergestellt 0 / 1“. Was ein bestimmtes Feld braucht, bekommt ein eigenes Schloss in seiner Kachel, etwa „Eigenes Feld:
+hergestellt 0 / 1“. Dasselbe steht bei den Maschinen für das Rechenzentrum, daneben „Stahlwerk und Betonwerk 0 / 2“ für
+Siliziumwerk und Elektronikfabrik. Was ein bestimmtes Feld braucht, bekommt ein eigenes Schloss in seiner Kachel, etwa „Eigenes Feld:
 Lithium 0 / 1“. Es erscheint, sobald man einen Sektor mit so einem Feld betreten könnte, also mit der Weltkarte. Was
 dahinter steckt, sagt das Schloss nicht.
 

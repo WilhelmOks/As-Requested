@@ -3,10 +3,10 @@
 
 import { counts } from '../data/counts.js';
 import { improvements } from '../data/improvements.js';
-import { machinesSold } from '../data/machines.js';
+import { machines, machinesSold } from '../data/machines.js';
 import { requisitions } from '../data/requisitions.js';
 import { cardsToCome } from './cards.js';
-import { openRequisitions, visibleMachines } from './derived.js';
+import { isForLand, needsToBuild, openRequisitions, visibleMachines } from './derived.js';
 import { nextNeeds } from './improvements.js';
 import { isIndependent } from './land.js';
 import { neededAmount, neededCount, reached } from './unlocks.js';
@@ -39,15 +39,15 @@ function locksForMoney(state) {
 }
 
 /**
- * What the improvements wait for, told of in every card that has any: both cards go when the money does, and the
- * player is to see in each what brings it back.
+ * What the machines and the improvements wait for, told of in every card that has any that do: those of the
+ * improvements go when the money does, and the player is to see in each what brings it back.
  * @param {GameState} state
  */
 function locksOnLand(state) {
-  const waiting = improvements.flatMap(improvement => {
-    const needs = nextNeeds(state, improvement);
-    return needs ? [{ card: improvement.card, needs }] : [];
-  });
+  const waiting = [
+    ...machines.filter(machine => isForLand(state, machine)).map(machine => ({ card: machine.card, needs: needsToBuild(state, machine) })),
+    ...improvements.map(improvement => ({ card: improvement.card, needs: nextNeeds(state, improvement) })),
+  ].flatMap(({ card, needs }) => (needs ? [{ card, needs }] : []));
   return nearest(locksOf(state, waiting), ({ card, count }) => `${card}/${count.id}`);
 }
 

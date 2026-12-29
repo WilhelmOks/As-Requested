@@ -145,14 +145,17 @@ export function stillImproves(state, { effect }) {
 }
 
 /**
- * Whether the AI can build a machine on its own land: one there is work for, and one that only it has
- * not before its time has come.
+ * What a machine still waits for before the AI can build it on its own land; none for one that waits for nothing
+ * more, nor for one that was sold before, as what that waited for was before it could be bought.
  * @param {GameState} state @param {import('../data/machines.js').Machine} machine
  */
-export function isBuildable(state, machine) {
-  return isIndependent(state) && machine.output !== undefined && hasWork(state, machine)
-    && (machine.cost !== undefined || !machine.needs || reached(state, machine.needs));
-}
+export const needsToBuild = (state, { cost, needs }) => (cost === undefined && needs && !reached(state, needs) ? needs : undefined);
+
+/** Whether the AI has any use for a machine on its own land, be it one to be built yet. @param {GameState} state @param {import('../data/machines.js').Machine} machine */
+export const isForLand = (state, machine) => isIndependent(state) && machine.output !== undefined && hasWork(state, machine);
+
+/** Whether the AI can build a machine on its own land. @param {GameState} state @param {import('../data/machines.js').Machine} machine */
+export const isBuildable = (state, machine) => isForLand(state, machine) && !needsToBuild(state, machine);
 
 /**
  * How many of a machine the player dismantles in one go: one where there is work for it, and otherwise
