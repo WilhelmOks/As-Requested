@@ -36,13 +36,6 @@ export const isOpen = (state, id) => sectors.some(sector => sector.id === id && 
 /** How much larger than drawn a name has to be to be read. @param {number} scale  how many pixels one unit of the map takes */
 export const nameScale = scale => Math.max(1, READABLE / (LETTERS * scale));
 
-/** The part of the map a sector lies in. @param {string} id @returns {[number, number, number, number]} */
-export function boxOf(id) {
-  const along = outlines[id].flat(), xs = along.filter((_, i) => i % 2 === 0), ys = along.filter((_, i) => i % 2 === 1);
-  const [left, top] = [Math.min(...xs), Math.min(...ys)];
-  return [left, top, Math.max(...xs) - left, Math.max(...ys) - top];
-}
-
 /** Whether a place lies within an outline. @param {number[]} ring @param {Point} place */
 function isWithin(ring, { x, y }) {
   let isIn = false;

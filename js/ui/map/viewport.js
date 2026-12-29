@@ -1,7 +1,7 @@
 // The part of a map that is looked at: gliding there, and zooming and moving it by wheel, mouse or fingers.
 
-/** How long the map takes to glide to another part, in milliseconds. */
-const GLIDE = 450;
+/** How long the map takes to glide to another part, and to turn into another map, in milliseconds. */
+const GLIDE = 450, CROSS = 700;
 /** How much the wheel zooms for each pixel it reports. */
 const WHEEL = 0.002;
 /** The same for two fingers on a touchpad, which arrive as a wheel with the ctrl key and in far smaller steps. */
@@ -10,6 +10,8 @@ const TOUCHPAD = 0.01;
 const LAG = 70;
 /** How little may be left of that way for the map to be there. */
 const THERE = .002;
+/** How long the wheel or the fingers may rest for what comes next to still belong to the same turn or pinch, in milliseconds. */
+const PAUSE = 250;
 /** How many pixels a press may stray and still be a tap. */
 const TAP = 8;
 
@@ -20,10 +22,8 @@ const TAP = 8;
 /**
  * What the map says of how it can be looked at. A scale is how many pixels one unit of it takes.
  * @typedef {object} Ground
- * @property {(screen: Screen) => { farthest: number, nearest: number }} scales  how far off and how near one may come
- * @property {(scale: number, screen: Screen) => Box} room  the part of the map the screen has to stay in
- * @property {(place: Point, from: number, to: number, screen: Screen) => { scale: number, place: Point }} go  goes nearer to a place or
- *   farther off; returns the scale that is allowed, and where what lies at the place lies then
+ * @property {Box} whole  all there is to see
+ * @property {number} nearest  the largest scale there is, unless all of it is larger than that already
  */
 
 /** @param {Point} p @param {Point} q */
@@ -42,8 +42,12 @@ export class View {
   /** The part that is on the screen, in the shape of the screen. @type {Box | null} */
   #shown = null;
   #glide = 0;
+  /** Has the map be at once where it is on its way to from another map; null while it is not. @type {(() => void) | null} */
+  #arrive = null;
   /** Where the wheel takes the map: about which place of the screen, and to which scale. @type {{ at: Point, scale: number } | null} */
   #pulled = null;
+  /** The turn of the wheel or the pinch under way: from which scale to which it would take the map if that had no end, and when it last did. */
+  #wish = { from: 1, to: 1, last: -Infinity };
   /** @type {Screen | null} */
   #screen = null;
   /** The fingers on the map, or the mouse while its button is down. @type {Map<number, Point>} */
@@ -54,8 +58,9 @@ export class View {
   /**
    * @param {SVGSVGElement} svg
    * @param {Ground} ground
-   * @param {{ tapped: (at: Point) => void, moved: () => void, looked: (scale: number, screen: Screen) => void }} on
-   *   tapped: at a place on the map; moved: by hand; looked: another part of the map is shown, or as large on the screen as it was not before
+   * @param {{ tapped: (at: Point) => void, moved: () => void, zoomed: (scale: number) => void, wished: (place: Point, from: number, to: number) => boolean }} on
+   *   tapped: at a place on the map; moved: by hand; zoomed: to so many pixels for one unit of the map;
+   *   wished: to come from one scale to another about a place, which may be past what the map has; returns whether it is over on another map now
    * @param {AbortSignal} signal  ends it
    */
   constructor(svg, ground, on, signal) {
@@ -85,36 +90,77 @@ export class View {
       this.#screen = { width, height };
       const box = this.#goal ?? this.#shown;
       if (!box) return;
-      this.#stop();
+      this.rest();
       this.#look(this.#fit(box));
     });
     size.observe(svg);
     signal.addEventListener('abort', () => {
       size.disconnect();
-      this.#stop();
+      cancelAnimationFrame(this.#glide);
+      this.#arrive = null;
     });
   }
 
-  /** Turns to a part of the map at once, without gliding there. @param {Box} box */
-  turnTo(box) {
-    this.#stop();
+  /** Ends all that moves the map by itself. On its way from another map it is there at once. */
+  rest() {
+    cancelAnimationFrame(this.#glide);
+    this.#pulled = null;
+    this.#arrive?.();
+  }
+
+  /**
+   * Goes over to a part of another map, which the ground has to be of already. Whatever the player still does to
+   * the map until it is there does not count.
+   * @param {Box} box
+   * @param {(part: number) => void} turn  has the one map turn into the other, as far as there is a part of the way behind
+   */
+  cross(box, turn) {
+    this.rest();
+    const from = this.#shown, to = this.#fit(box);
     this.#goal = box;
-    this.#look(this.#fit(box));
+    this.#held.clear();
+    this.#tap = null;
+    this.#wish.last = -Infinity;
+    const arrive = () => {
+      this.#arrive = null;
+      turn(1);
+      this.#look(this.#fit(box));
+    };
+    if (!from || isStill()) return arrive();
+    this.#arrive = arrive;
+    const middleOf = (/** @type {Box} */ [left, top, wide, high]) => [left + wide / 2, top + high / 2];
+    const start = middleOf(from), end = middleOf(to);
+    this.#run(CROSS, part => {
+      if (part === 1) return arrive();
+      const eased = part * part * (3 - 2 * part), wide = from[2] * (to[2] / from[2]) ** eased, high = wide * to[3] / to[2];
+      // As if it only came nearer to one place, or went farther off from it.
+      const along = to[2] === from[2] ? eased : (wide - from[2]) / (to[2] - from[2]);
+      const [x, y] = start.map((side, i) => side + (end[i] - side) * along);
+      turn(eased);
+      this.#look([x - wide / 2, y - high / 2, wide, high]);
+    });
   }
 
   /** Glides to a part of the map. @param {Box} box */
   show(box) {
-    this.#stop();
+    this.rest();
     this.#goal = box;
     const [from, to] = [this.#shown, this.#fit(box)];
     if (!from || isStill()) return this.#look(to);
+    this.#run(GLIDE, part => {
+      const eased = 1 - (1 - part) ** 3;
+      this.#look(/** @type {Box} */ (to.map((end, i) => from[i] + (end - from[i]) * eased)));
+    });
+  }
+
+  /** @param {number} long  in milliseconds @param {(part: number) => void} show  how the map lies once such a part of that is over */
+  #run(long, show) {
     const start = performance.now();
     /** @param {number} now */
     const step = now => {
-      const part = Math.min(1, Math.max(0, (now - start) / GLIDE));
-      const eased = 1 - (1 - part) ** 3;
-      this.#look(/** @type {Box} */ (to.map((end, i) => from[i] + (end - from[i]) * eased)));
+      const part = Math.min(1, Math.max(0, (now - start) / long));
       if (part < 1) this.#glide = requestAnimationFrame(step);
+      show(part);
     };
     this.#glide = requestAnimationFrame(step);
   }
@@ -135,38 +181,45 @@ export class View {
     return { x: left + width / 2, y: top + height / 2 };
   }
 
-  /** Ends all that moves the map by itself. */
-  #stop() {
-    cancelAnimationFrame(this.#glide);
-    this.#pulled = null;
+  /**
+   * Takes in how many times nearer the player wants to be about a place of the screen, or farther off.
+   * @param {Point} at @param {number} zoom
+   * @returns {number | null}  the scale that makes, as far as the map has it; null where it leads over to another map
+   */
+  #take(at, zoom) {
+    const now = performance.now(), wish = this.#wish;
+    if (now - wish.last > PAUSE) wish.from = wish.to = this.#scale;
+    wish.to *= zoom;
+    wish.last = now;
+    return this.on.wished(this.#pointAt(at), wish.from, wish.to) ? null : this.#limit(wish.to);
   }
 
-  /** Has the map come nearer or go farther off about a place of the screen, on top of what it is still to do of that. @param {Point} at @param {number} zoom */
+  /** Has the map come nearer or go farther off about a place of the screen. @param {Point} at @param {number} zoom */
   #pull(at, zoom) {
-    if (isStill()) return this.#move(at, at, zoom);
+    if (this.#arrive) return;
+    const scale = this.#take(at, zoom);
+    if (scale === null) return;
+    if (isStill()) return this.#move(at, at, scale / this.#scale);
     const isUnderWay = this.#pulled !== null;
-    this.#pulled = { at, scale: (this.#pulled?.scale ?? this.#scale) * zoom };
+    this.#pulled = { at, scale };
     if (isUnderWay) return;
     cancelAnimationFrame(this.#glide);
     let last = performance.now();
     /** @param {number} now */
     const step = now => {
       if (!this.#pulled) return;
-      const { at: about, scale } = this.#pulled, left = scale / this.#scale;
-      const isThere = Math.abs(Math.log(left)) < THERE, part = isThere ? left : left ** (1 - Math.exp(-Math.max(0, now - last) / LAG));
-      const wanted = this.#scale * part;
-      last = now;
-      this.#move(about, about, part);
-      // There it is, or as near or far off as it can go.
-      if (isThere || Math.abs(this.#scale / wanted - 1) > THERE / 10) this.#pulled = null;
+      const { at: about, scale: goal } = this.#pulled, left = goal / this.#scale, isThere = Math.abs(Math.log(left)) < THERE;
+      if (isThere) this.#pulled = null;
       else this.#glide = requestAnimationFrame(step);
+      this.#move(about, about, isThere ? left : left ** (1 - Math.exp(-Math.max(0, now - last) / LAG)));
+      last = now;
     };
     this.#glide = requestAnimationFrame(step);
   }
 
   /** @param {PointerEvent} event */
   #press(event) {
-    if (event.button !== 0) return;
+    if (event.button !== 0 || this.#arrive) return;
     const at = { x: event.clientX, y: event.clientY };
     this.svg.setPointerCapture(event.pointerId);
     this.#tap = this.#held.size === 0 ? { from: at, place: this.#pointAt(at) } : null;
@@ -180,8 +233,10 @@ export class View {
     this.#held.set(event.pointerId, { x: event.clientX, y: event.clientY });
     const after = this.#hold();
     if (this.#tap && apart(this.#tap.from, after.middle) <= TAP) return;
-    this.#stop();
-    this.#move(before.middle, after.middle, this.#held.size > 1 ? after.spread / before.spread : 1);
+    const zoom = this.#held.size > 1 ? after.spread / before.spread : 1;
+    if (zoom !== 1 && this.#take(after.middle, zoom) === null) return;
+    this.rest();
+    this.#move(before.middle, after.middle, zoom);
   }
 
   /** The middle of all fingers on the map, and how far they are from it. */
@@ -194,7 +249,7 @@ export class View {
   /** Takes what is at one place of the screen to another, and zooms about it. @param {Point} from @param {Point} to @param {number} zoom */
   #move(from, to, zoom) {
     const { left, top } = this.svg.getBoundingClientRect(), { width, height } = this.#size;
-    const { scale, place } = this.ground.go(this.#pointAt(from), this.#scale, this.#scale * zoom, this.#size);
+    const scale = this.#limit(this.#scale * zoom), place = this.#pointAt(from);
     this.#goal = null;
     this.#tap = null;
     this.#look(this.#fit([place.x - (to.x - left) / scale, place.y - (to.y - top) / scale, width / scale, height / scale]));
@@ -229,17 +284,16 @@ export class View {
     return Math.min(width / wide, height / high);
   }
 
-  /** @param {number} scale */
+  /** No farther off than the whole map, and no nearer than anybody may come. @param {number} scale */
   #limit(scale) {
-    const { farthest, nearest } = this.ground.scales(this.#size);
-    return Math.max(farthest, Math.min(nearest, scale));
+    return Math.max(this.#scaleFor(this.ground.whole), Math.min(this.ground.nearest, scale));
   }
 
   /** A box as it can be shown: in the shape of the screen, inside the limits, and on the map. @param {Box} box @returns {Box} */
   #fit(box) {
     const { width, height } = this.#size;
     const scale = this.scaleOf(box);
-    const [left, top, wide, high] = this.ground.room(scale, this.#size);
+    const [left, top, wide, high] = this.ground.whole;
     const [w, h] = [width / scale, height / scale];
     return [within(box[0] + box[2] / 2, w, left, wide), within(box[1] + box[3] / 2, h, top, high), w, h];
   }
@@ -248,6 +302,6 @@ export class View {
   #look(box) {
     this.#shown = box;
     this.svg.setAttribute('viewBox', box.map(value => value.toFixed(3)).join(' '));
-    this.on.looked(this.#scale, this.#size);
+    this.on.zoomed(this.#scale);
   }
 }
