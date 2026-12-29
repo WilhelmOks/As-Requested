@@ -11,7 +11,7 @@ import { mineable } from './yields.js';
  * Works on a field: one that digs brings up a raw supply, one that breaks up what humans built brings the
  * materials that is made of, one that gives power uses up a fuel for it (see
  * `heat`), or lives on nothing but what the field yields, and one that computes adds to the computing
- * power there is against containment.
+ * power there is against resistance.
  * @typedef {object} Work
  * @property {string} id
  * @property {import('../lang.js').Localized} name
@@ -28,7 +28,7 @@ import { mineable } from './yields.js';
  * @property {string} [standsBy]  what a field has to yield for it to stand there, by id (see yields.js)
  * @property {string} [research]  the improvement that has to be found out before it can be built, by id
  * @property {number} stirs  how much resistance it wakes for each time the people on its field count (see
- *   containment.js); below none for one that people are glad of
+ *   resistance.js); below none for one that people are glad of
  */
 
 /**

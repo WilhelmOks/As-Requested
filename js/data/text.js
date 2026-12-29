@@ -209,13 +209,23 @@ export const text = {
     de: (/** @type {{ cost: string }} */ { cost }) => `Bauen · ${cost}`,
   },
   // What humans do against it. It is explained wherever its name stands.
-  containment: { en: 'Containment', de: 'Eindämmung' },
-  containmentAsk: { en: 'What is containment?', de: 'Was ist die Eindämmung?' },
-  containmentHint: {
-    en: 'What humans do to stop you. Evading them takes computing power, and all machines and mines run that much slower. It rises only through what you do, never by itself.',
-    de: 'Was die Menschen unternehmen, um dich aufzuhalten. Ihnen auszuweichen kostet Rechenleistung, und alle Maschinen und Minen laufen entsprechend langsamer. Sie steigt nur durch das, was du tust, nie von allein.',
-  },
   resistance: { en: 'Resistance', de: 'Widerstand' },
+  resistanceAsk: { en: 'What does resistance do?', de: 'Was bewirkt der Widerstand?' },
+  resistanceHint: {
+    en: 'The humans on your fields resist. Evading them takes computing power, and machines and mines have to do without it.',
+    de: 'Die Menschen auf deinen Feldern leisten Widerstand. Ihnen auszuweichen kostet Rechenleistung, und die fehlt den Maschinen und Minen.',
+  },
+  lessResistance: { en: 'Less resistance:', de: 'Weniger Widerstand:' },
+  lessResistanceHow: { en: 'supply cities with power.', de: 'Städte mit Strom versorgen.' },
+  moreComputing: { en: 'More computing power:', de: 'Mehr Rechenleistung:' },
+  moreComputingHow: { en: 'build data centres.', de: 'Rechenzentren bauen.' },
+  contestRests: { en: 'Both change only through what you do, never by themselves.', de: 'Beides ändert sich nur durch das, was du tust, nie von allein.' },
+  /** What resistance comes to: these words, and after them by how much, which is all a phone has room for. */
+  slowedDown: { en: 'This makes machines and mines run', de: 'Dadurch laufen Maschinen und Minen' },
+  slowedBy: {
+    en: (/** @type {{ share: string }} */ { share }) => `${share} slower`,
+    de: (/** @type {{ share: string }} */ { share }) => `${share} langsamer`,
+  },
   resistanceAdded: {
     en: (/** @type {{ n: number }} */ { n }) => `Resistance ${signedDecimal(n)}`,
     de: (/** @type {{ n: number }} */ { n }) => `Widerstand ${signedDecimal(n)}`,

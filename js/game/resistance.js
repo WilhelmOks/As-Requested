@@ -1,8 +1,8 @@
 // What the AI's land wakes in the people there, and how much of the AI that holds up (the numbers are in
-// js/data/containment.js). It rests only on what stands there now: nothing that was once is held against
+// js/data/resistance.js). It rests only on what stands there now: nothing that was once is held against
 // it. How much of it the towns on the AI's net take back is worked out with their power, in circuit.js.
 
-import { containment } from '../data/containment.js';
+import { contest } from '../data/resistance.js';
 import { fieldById, HOME } from '../data/fields.js';
 import { sizeOn, workOn, worksOn } from './land.js';
 import { steady } from './steady.js';
@@ -15,8 +15,8 @@ import { steady } from './steady.js';
  */
 function stirred(id, there) {
   if (id === HOME) return 0;
-  const counts = there.reduce((sum, { work, n }) => sum + work.stirs * n, containment.field * sizeOn(id));
-  return Math.max(0, counts) * containment.byPeople[fieldById(id).people];
+  const counts = there.reduce((sum, { work, n }) => sum + work.stirs * n, contest.field * sizeOn(id));
+  return Math.max(0, counts) * contest.byPeople[fieldById(id).people];
 }
 
 /** The resistance a field of the AI's own wakes as long as its town gets no power from the AI. @param {GameState} state @param {string} id */

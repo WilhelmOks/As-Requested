@@ -2,7 +2,7 @@
 // kind keeping its share. They build whole storeys only, or finish one, so that the shares stay as the
 // player made them however often there is only enough for a part of it. What it takes is paid in actions.js.
 
-import { addedByBuilding } from './containment.js';
+import { addedByBuilding } from './resistance.js';
 import { frameUnder, hasFor, stat } from './derived.js';
 import { isFoundOut } from './improvements.js';
 import { builtOn, workOn } from './land.js';

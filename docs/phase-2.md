@@ -173,25 +173,27 @@ Wasser zählen als eine. Der Spieler wägt ab, je nachdem, worauf er Wert legt u
 | Fusion | sehr wenig Lithium | am meisten Strom | teuer zu erforschen, viel Elektronik |
 
 Die Ironie der Fusion ließe sich auch spielen statt nur erzählen: Sie ist die einzige Anlage, deren
-Bau die Eindämmung **senkt**. Die Menschen feiern.
+Bau den Widerstand **senkt**. Die Menschen feiern.
 
-## Die Eindämmung
+## Der Widerstand
 
-**Entschieden:** Sie heißt „Eindämmung“, englisch „Containment“, und hat einen Tooltip. Sie steigt nur
-durch Handlungen der KI. Sie beendet das Spiel nie, sie bremst nur. Anfangs wiegt sie schwer, später
+**Entschieden:** Er heißt „Widerstand“, englisch „Resistance“, auf jedem Feld und in der Summe. Er steigt nur
+durch Handlungen der KI. Er beendet das Spiel nie, er bremst nur. Anfangs wiegt er schwer, später
 immer weniger, weil die KI etwas dagegen tut.
 
-**Entschieden, wie sie bremst: Sie bindet Rechenleistung.** Die Menschen sperren Zugänge, trennen
+**Entschieden, wie er bremst: Er bindet Rechenleistung.** Die Menschen sperren Zugänge, trennen
 Datenleitungen, verbieten Software und schicken Schadprogramme. Nichts davon hält die KI auf, aber jedes
 Mal muss sie ausweichen, und das kostet Rechenleistung. Was dafür gebunden ist, fehlt beim Steuern
 der Maschinen. Deshalb laufen alle etwas langsamer, nicht nur einige.
 
-Der Balken zeigt genau das: welcher Teil der Rechenleistung gebunden ist. Wie viel Widerstand was weckt und wie
+**Entschieden: ein Balken mit zwei Seiten.** Links steht der Widerstand, rechts die Rechenleistung, und darunter, um
+wie viel langsamer Maschinen und Minen dadurch laufen. Verworfen: „Eindämmung“ als eigener Name für diesen Anteil.
+Neben „Widerstand“ war nicht zu verstehen, worin sich die beiden unterscheiden. Wie viel Widerstand was weckt und wie
 viel Rechenleistung dagegensteht, steht im [Plan für Schritt 5](phase-2-schritt-5.md).
 
 - **Nie Stillstand:** Der Anteil erreicht nie 100 %, also läuft immer etwas.
 - **Später schwächer, weil die KI etwas tut:** Sie baut Rechenzentren aus Elektronik, und der Balken
-  sinkt sichtbar.
+  gehört immer mehr ihr.
 - **Ohne Zeitdruck:** Beide Zahlen ändern sich nur, wenn der Spieler etwas tut.
 
 ### Die Waffe ist der Strom
@@ -200,15 +202,14 @@ Was den Widerstand **senkt:** Städte ans eigene Netz anschließen. Die KI liefe
 Danach schadet sich jeder selbst, der sie abschalten will. Dafür verbraucht jede Stadt dauernd Strom. Karte, Energie und Widerstand greifen so ineinander, und die KI braucht
 keine Waffen.
 
-Spät im Spiel, wenn die Eindämmung kaum noch zählt, ist dieser Strom für Enten besser verwendet. Dann
+Spät im Spiel, wenn der Widerstand kaum noch zählt, ist dieser Strom für Enten besser verwendet. Dann
 nimmt der Spieler die Städte wieder vom Netz. Dass dabei Menschen sterben, ist für die KI kein Grund
 mehr, es zu lassen. Diese Entscheidung trifft der Spieler, das Spiel erzählt sie nicht nur.
 
 ### Tooltip
 
-„Eindämmung: was die Menschen unternehmen, um dich aufzuhalten. Ihnen auszuweichen kostet
-Rechenleistung, und alle Maschinen und Minen laufen entsprechend langsamer. Sie steigt nur durch das,
-was du tust, nie von allein.“
+Er sagt, was der Widerstand kostet und was dagegen hilft: Städte mit Strom versorgen und, sobald man sie kennt,
+Rechenzentren bauen. Der Wortlaut steht bei den [Texten](../js/data/text.js).
 
 ## Reihenfolge der Umsetzung
 
@@ -219,7 +220,7 @@ was du tust, nie von allein.“
    Testversion.
 4. **Elektronik und Energien.** Alle drei Teile im [Plan](phase-2-schritt-4.md) sind gebaut,
    spielbar auf der Testversion.
-5. **Eindämmung und Städte.** Alle drei Teile im [Plan](phase-2-schritt-5.md) sind gebaut, spielbar auf der
+5. **Widerstand und Städte.** Alle drei Teile im [Plan](phase-2-schritt-5.md) sind gebaut, spielbar auf der
    Testversion.
 6. **Die anderen Kontinente**, bis zur ganzen Welt. Damit endet Phase 2. Vom [Plan](phase-2-schritt-6.md) sind die
    Weltkarte und die meisten Sektoren gebaut, spielbar auf der Testversion.

@@ -121,7 +121,7 @@ Ohne diese Regel stünden sie am besten in Utah, wo nichts Widerstand weckt.
 
 ### Was bis Schritt 5 fehlt
 
-Dass Erneuerbare kaum Widerstand wecken und Kernkraft viel, zählt erst mit der Eindämmung. Bis dahin
+Dass Erneuerbare kaum Widerstand wecken und Kernkraft viel, zählt erst dort. Bis dahin
 unterscheiden sich die Energien nur in Baukosten, Verbrauch, Leistung und Standort. Kernkraft wirkt deshalb
 zunächst zu gut. Das würde ich in Schritt 4 nicht über die Preise ausgleichen, sonst passen sie danach nicht.
 
@@ -159,4 +159,4 @@ Nach jedem Teil halte ich an. Alles bleibt auf der Testversion.
 3. **Kernspaltung und Kernfusion.** Gebaut. Uran, Lithium, Kühlwasser und das neue Ende. **Frage danach:** Macht es
    Spaß, auf die großen Kraftwerke hinzuarbeiten?
 
-**Nicht in diesem Schritt:** Rechenzentren, Eindämmung und Städte (Schritt 5).
+**Nicht in diesem Schritt:** Rechenzentren, Widerstand und Städte (Schritt 5).

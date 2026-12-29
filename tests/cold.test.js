@@ -9,7 +9,7 @@ import { leftToBurn, machineById, worksFor } from '../js/game/derived.js';
 import { workOn } from '../js/game/land.js';
 import { fieldsInReach } from '../js/game/reach.js';
 import { createState } from '../js/game/state.js';
-import { containment } from '../js/data/containment.js';
+import { contest } from '../js/data/resistance.js';
 import { fieldById, fields, fieldsOf, HOME } from '../js/data/fields.js';
 import { improvements } from '../js/data/improvements.js';
 import { materials } from '../js/data/materials.js';
@@ -67,12 +67,12 @@ test('it computes with the power of any plant there is, and not at all without',
   const { coal } = state.supplies;
   withoutCoal(state);
   const without = circuit(state);
-  assert.deepEqual([without.computing, without.works.get(field)], [containment.computing, { [CENTRE]: 0 }], 'it computes without any power');
+  assert.deepEqual([without.computing, without.works.get(field)], [contest.computing, { [CENTRE]: 0 }], 'it computes without any power');
   // The one nearest to it, and the one farthest off.
   for (const [at, plant] of [[field, 'wind-park'], [HOME, 'coal-plant']]) {
     const powered = structuredClone(state), { computes } = workOn(field, CENTRE);
     powered.supplies.coal = plant === 'coal-plant' ? coal : 0;
-    while (circuit(powered).computing < containment.computing + computes) assert.ok(buildWork(powered, at, plant), `too little of the ${plant}`);
+    while (circuit(powered).computing < contest.computing + computes) assert.ok(buildWork(powered, at, plant), `too little of the ${plant}`);
     near(circuit(powered).works.get(field)[CENTRE], computes, 'what the field shows');
   }
 });
@@ -92,7 +92,7 @@ test('it has its power before the mines beside it, and less of that is less comp
   while (built < centres && buildWork(state, field, CENTRE)) built += 1;
   assert.ok(built * takes >= gives, `there is room for only ${built}`);
   const now = circuit(state);
-  near(now.computing - containment.computing, computes * gives / takes, 'the computing power');
+  near(now.computing - contest.computing, computes * gives / takes, 'the computing power');
   near(now.power.rest, 0, 'the mine');
 });
 
@@ -101,7 +101,7 @@ test('those in the cold and those in the factory add up, and go short of power a
   assert.ok(buildWork(state, field, CENTRE) && buildWork(state, field, 'wind-park') && buildMachine(state, 'data-centre'));
   const now = circuit(state), inside = now.machines['data-centre'];
   assert.equal(inside.short, null);
-  near(now.computing, containment.computing + inside.runs + computes, 'all of it');
+  near(now.computing, contest.computing + inside.runs + computes, 'all of it');
   state.owned['data-centre'] = 200;
   const short = circuit(state), { runs, most } = short.machines['data-centre'];
   assert.ok(runs < most && takes > 0);

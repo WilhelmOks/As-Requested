@@ -164,7 +164,7 @@ export function dismantledAtOnce(state, machine) {
 }
 
 /**
- * Runs per second one of a machine at a job does while it runs, as far as containment lets it. A press
+ * Runs per second one of a machine at a job does while it runs, as far as resistance lets it. A press
  * moulds one duck a run, so getting more ducks out of the same vinyl has it do more runs in the same time.
  * For one that computes, it is the computing power it has, which is not a speed and is not sped up.
  * @param {GameState} state @param {import('../data/machines.js').Machine} machine

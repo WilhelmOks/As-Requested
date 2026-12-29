@@ -4,12 +4,12 @@
 
 import { circuit } from '../game/circuit.js';
 import { batchPrice, level, machineById, machineCost, openRequisitions, requisitionCost, shopOpen, supplyById } from '../game/derived.js';
-import { tiedUp } from '../game/containment.js';
+import { tiedUp } from '../game/resistance.js';
 import { isFoundOut, openImprovements } from '../game/improvements.js';
 import { isIndependent, isWhole, ownFields, ownIn, townsToJoin, worksOn } from '../game/land.js';
 import { sectorsInReach } from '../game/reach.js';
 import { reached } from '../game/unlocks.js';
-import { containment } from './containment.js';
+import { contest } from './resistance.js';
 import { fieldById, HOME } from './fields.js';
 import { improvements } from './improvements.js';
 import { CONCRETE, ELECTRONICS } from './materials.js';
@@ -34,10 +34,10 @@ import { tr } from '../lang.js';
 /** Where a step is done, and what it costs there. @param {import('../lang.js').Localized} card  the card's title @param {number} [cost] */
 const under = (card, cost) => `(${tr(card)}${cost === undefined ? '' : `, ${priceTag(cost)}`})`;
 
-/** How much containment there has to be for the AI to plan something against it. */
+/** How much of the AI resistance has to tie up for it to plan something against that. */
 const HINDERED = 0.25;
 /** Whether there is so much, or would be without any data centre. @param {GameState} s */
-const isHindered = s => isIndependent(s) && tiedUp(circuit(s).resistance, containment.computing) >= HINDERED;
+const isHindered = s => isIndependent(s) && tiedUp(circuit(s).resistance, contest.computing) >= HINDERED;
 
 const press = machineById('press');
 /** @param {GameState} s */
@@ -207,8 +207,8 @@ export const independence = [
     id: 'data-centre',
     when: s => level(s, 'data-centre') === 0 && isHindered(s),
     text: {
-      en: () => `build data centres ${under(text.machinesTitle)}. Then resistance ties up a smaller share of my computing power.`,
-      de: () => `Rechenzentren bauen ${under(text.machinesTitle)}. Dann bindet der Widerstand einen kleineren Teil.`,
+      en: () => `build data centres ${under(text.machinesTitle)}. Then resistance slows the factory down less.`,
+      de: () => `Rechenzentren bauen ${under(text.machinesTitle)}. Dann bremst der Widerstand die Fabrik weniger.`,
     },
   },
   {

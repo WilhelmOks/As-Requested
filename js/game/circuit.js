@@ -2,17 +2,17 @@
 // is mined into what is built with, and all of it goes only as fast as there is power and what it takes.
 // The power is one for all of the land (see power.js). The towns on the AI's net take of it as well, and
 // wake less resistance the more of it they get. Everything flows evenly rather than in whole pieces, so
-// that what is short slows down what hangs on it instead of switching it on and off. Containment slows
+// that what is short slows down what hangs on it instead of switching it on and off. Resistance slows
 // down everything that digs or makes something, and never what gives power or computes, so that whatever
 // is wrong with the power is never its doing.
 
-import { containment } from '../data/containment.js';
+import { contest } from '../data/resistance.js';
 import { HOME } from '../data/fields.js';
 import { machines } from '../data/machines.js';
 import { COAL, VINYL } from '../data/supplies.js';
 import { tuning } from '../data/tuning.js';
 import { generator, heat, works } from '../data/works.js';
-import { fullResistance, tiedUp } from './containment.js';
+import { fullResistance, tiedUp } from './resistance.js';
 import { bringRate, isRunning, leftToBurn, level, madeOnLand, materialById, onHand, powerFrom, powerNeed, rateOfOne, recipeOf, runYield, stat, supplyById } from './derived.js';
 import { isIndependent, townPower, worksOn } from './land.js';
 import { shareOut } from './power.js';
@@ -98,7 +98,7 @@ import { plainStyle } from './style.js';
  * @property {Map<string, number>} resisted  the resistance on every field taken over, by its id
  * @property {number} resistance  all of that together
  * @property {number} computing  the computing power there is against it
- * @property {number} containment  the share of that it ties up
+ * @property {number} tied  the share of the AI it ties up
  * @property {number} speed  how fast that lets mines and machines go, as a share of their own speed
  * @property {string[]} lacksFuel  the raw supplies there is too little of to burn, by id, so that less power can be made than otherwise
  */
@@ -270,15 +270,15 @@ function workOut({ mines, plants, shifts, centres, people }, paces) {
   const most = sources.reduce((sum, { gives }) => sum + gives, 0);
 
   // The towns and what computes are served first. So the power they get does not hang on what the machines
-  // need, which hangs on containment, and that on the two of them; nor does containment rise where power
-  // runs short for the machines alone.
+  // need, which hangs on how much resistance ties up, and that on the two of them; nor does it tie up more
+  // where power runs short for the machines alone.
   const first = [...people, ...centres].reduce((sum, { takes }) => sum + takes, 0);
   const { first: served } = shareOut(sources, first, 0);
   const towns = new Map(people.filter(({ takes }) => takes > 0).map(({ field }) => [field, served]));
   const resisted = new Map(people.map(({ field, wakes }) => [field, wakes * (1 - (towns.get(field) ?? 0))]));
   const resistance = [...resisted.values()].reduce((sum, one) => sum + one, 0);
-  const computing = centres.reduce((sum, { computes }) => sum + computes * served, containment.computing);
-  const held = tiedUp(resistance, computing), speed = 1 - held;
+  const computing = centres.reduce((sum, { computes }) => sum + computes * served, contest.computing);
+  const tied = tiedUp(resistance, computing), speed = 1 - tied;
 
   /** What each shift needs of power, as fast as it can go on what there is. */
   const inShifts = shifts.map(({ takes }, i) => takes * speed * paces.shifts[i].share * paces.shifts[i].supplied);
@@ -294,7 +294,7 @@ function workOut({ mines, plants, shifts, centres, people }, paces) {
     power: { most, needs: first + later, first: served, rest, generator: fromGenerator, plants: {}, towns: 0, machines: {}, works: {} },
     fields: new Map(), works: new Map(), supplies: {}, materials: {}, machines: {},
     burnt: paces.onLeftovers ? fires[COAL] / heat.leftover : 0, dug: 0, made: {}, ducks: 0,
-    towns, resisted, resistance, computing, containment: held, speed,
+    towns, resisted, resistance, computing, tied, speed,
     lacksFuel: Object.keys(paces.fires).filter(id => paces.fires[id] < 1),
   };
 

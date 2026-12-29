@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 
 import { buildMachine, buildWork, buyImprovement, buyRequisition, chooseMachineMode, cutTown, joinTown, razeWork, takeField } from '../js/game/actions.js';
 import { circuit, isDark } from '../js/game/circuit.js';
-import { addedByBuilding, addedByTaking, tiedUp } from '../js/game/containment.js';
+import { addedByBuilding, addedByTaking, tiedUp } from '../js/game/resistance.js';
 import { leftToBurn, materialById, onHand, visibleMachines, worksFor } from '../js/game/derived.js';
 import { richness, townPower, townsToJoin } from '../js/game/land.js';
 import { nextStep } from '../js/game/plan.js';
 import { loadGame, saveGame } from '../js/game/save.js';
 import { advance } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
-import { containment } from '../js/data/containment.js';
+import { contest } from '../js/data/resistance.js';
 import { fields, fieldsOf, HOME } from '../js/data/fields.js';
 import { improvements } from '../js/data/improvements.js';
 import { machines, OFF } from '../js/data/machines.js';
@@ -94,19 +94,19 @@ test('the first field wakes none whatever stands there, and a fusion plant calms
   assert.deepEqual(signs, [String(other)]);
 });
 
-test('containment slows down mines and machines alike, and what they need, but neither plants nor computing', () => {
+test('resistance slows down mines and machines alike, and what they need, but neither plants nor computing', () => {
   const state = powered();
   for (const id of ['steelworks', 'data-centre']) assert.ok(buildMachine(state, id));
   assert.ok(buildWork(state, HOME, mineOf('sand')));
   const held = circuit(state), { computing } = held;
-  assert.ok(held.containment > 0 && near(held.containment, tiedUp(resistance(state), computing)) && near(held.speed, 1 - held.containment));
+  assert.ok(held.tied > 0 && near(held.tied, tiedUp(resistance(state), computing)) && near(held.speed, 1 - held.tied));
 
   // The same with nobody there to mind.
-  const counted = { ...containment.byPeople };
-  for (const people of Object.keys(counted)) containment.byPeople[people] = 0;
+  const counted = { ...contest.byPeople };
+  for (const people of Object.keys(counted)) contest.byPeople[people] = 0;
   const free = circuit(state);
-  Object.assign(containment.byPeople, counted);
-  assert.deepEqual([free.containment, free.speed, free.computing], [0, 1, computing]);
+  Object.assign(contest.byPeople, counted);
+  assert.deepEqual([free.tied, free.speed, free.computing], [0, 1, computing]);
   assert.ok(near(held.dug, free.dug * held.speed) && held.dug > 0);
   assert.ok(near(held.machines.steelworks.runs, free.machines.steelworks.runs * held.speed) && held.machines.steelworks.runs > 0);
   assert.equal(held.machines.steelworks.short, null, 'a machine held back says it lacks something');
@@ -115,12 +115,12 @@ test('containment slows down mines and machines alike, and what they need, but n
   assert.deepEqual([held.power.rest, held.power.most], [1, free.power.most]);
 });
 
-test('data centres bring containment down, each a little less than the one before, and better motors do nothing for them', () => {
+test('data centres bring down how much resistance slows, each a little less than the one before, and better motors do nothing for them', () => {
   const state = powered();
-  const found = [circuit(state).containment];
+  const found = [circuit(state).tied];
   for (let i = 0; i < 4; i++) {
     assert.ok(buildMachine(state, 'data-centre'));
-    found.push(circuit(state).containment);
+    found.push(circuit(state).tied);
   }
   const less = found.slice(1).map((now, i) => found[i] - now);
   assert.ok(less.every((step, i) => step > 0 && (i === 0 || step < less[i - 1])), `${found}`);
@@ -129,7 +129,7 @@ test('data centres bring containment down, each a little less than the one befor
   assert.ok(buyImprovement(state, 'better-motors', true));
   assert.equal(circuit(state).computing, computing);
   chooseMachineMode(state, 'data-centre', OFF.id);
-  assert.deepEqual([circuit(state).computing, circuit(state).containment], [containment.computing, found[0]]);
+  assert.deepEqual([circuit(state).computing, circuit(state).tied], [contest.computing, found[0]]);
 });
 
 test('data centres get their power before everything else, and compute less only where there is too little for them alone', () => {
@@ -155,7 +155,7 @@ test('a town on the net with all its power wakes no resistance, whatever stands 
   const after = circuit(state);
   assert.equal(after.towns.get(town), 1);
   assert.deepEqual([on(state, town), after.resistance], [0, before.resistance - wakes]);
-  assert.ok(after.containment < before.containment);
+  assert.ok(after.tied < before.tied);
   assert.ok(near(after.fields.get(town).used, townPower(town)) && near(after.power.towns, townPower(town)));
   assert.ok(near(before.fields.get(HOME).used - after.fields.get(HOME).used, townPower(town)), 'the power came from somewhere else');
 
@@ -225,7 +225,7 @@ test('a town taken off the net frees its power and resists exactly as before, an
     assert.deepEqual([on(state, town), isDark(state, circuit(state), town)], [0, false]);
     assert.ok(cutTown(state, town));
     const after = circuit(state);
-    assert.deepEqual([after.resistance, after.containment], [before.resistance, before.containment]);
+    assert.deepEqual([after.resistance, after.tied], [before.resistance, before.tied]);
     assert.ok(near(after.fields.get(HOME).used, before.fields.get(HOME).used) && !after.towns.has(town));
     assert.ok(isDark(state, after, town));
   }
@@ -289,7 +289,7 @@ test('mines and pumps bring up more the more people live there', () => {
   assert.ok(near(empty, workById(mineOf('coal')).rate) && near(city, empty * (1 + richness('illinois'))) && city > empty);
 });
 
-test('the log tells of what humans undertake as resistance grows, of the first data centre and of containment beaten', () => {
+test('the log tells of what humans undertake as resistance grows, of the first data centre and of resistance hardly felt', () => {
   const state = landed();
   advance(state, 1);
   assert.ok(!said(state, 'containment-begins'));
@@ -309,12 +309,12 @@ test('the log tells of what humans undertake as resistance grows, of the first d
 
   state.fieldsTaken = fields.get(HOME).neighbours;
   assert.ok(resistance(state) >= 20);
-  for (let i = 0; circuit(state).containment >= .1; i++) assert.ok(i < 1000 && buildMachine(state, 'data-centre'), 'there is no beating it');
+  for (let i = 0; circuit(state).tied >= .1; i++) assert.ok(i < 1000 && buildMachine(state, 'data-centre'), 'there is no beating it');
   advance(state, 1);
   assert.ok(said(state, 'containment-beaten'));
 });
 
-test('once containment is felt, the plan sends the AI to put a town on its net and then to build data centres, until it has one of each', () => {
+test('once resistance is felt, the plan sends the AI to put a town on its net and then to build data centres, until it has one of each', () => {
   const state = powered();
   for (const id of ['steelworks', 'concrete-works', 'refinery', 'press']) assert.ok(buildMachine(state, id));
   assert.ok(buildWork(state, HOME, mineOf('coal')));
@@ -326,13 +326,13 @@ test('once containment is felt, the plan sends the AI to put a town on its net a
   assert.notEqual(nextStep(state)?.id, 'data-centre');
 });
 
-test('a game from before there was any containment has it as soon as it is loaded, and is told what it is', () => {
+test('a game from before there was any resistance has it as soon as it is loaded, and is told what it is', () => {
   const state = powered();
   let saved = '';
   saveGame(state, { getItem: () => null, setItem: (_, text) => { saved = text; }, removeItem() {} }, 0);
   const { state: loaded } = loadGame({ getItem: () => saved, setItem() {}, removeItem() {} });
   assert.equal(resistance(loaded), resistance(state));
-  assert.ok(circuit(loaded).containment > 0 && !said(loaded, 'containment-begins'));
+  assert.ok(circuit(loaded).tied > 0 && !said(loaded, 'containment-begins'));
   advance(loaded, 1);
   assert.ok(said(loaded, 'containment-begins'));
   assert.ok(near(onHand(loaded, materialById('steel')), onHand(state, materialById('steel')), 1e-3));

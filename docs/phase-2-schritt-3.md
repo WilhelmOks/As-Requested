@@ -157,7 +157,7 @@ Ohne diese Staffelung wäre die ganze Karte nach kurzer Zeit gekauft.
   wenig davon, und man wartet 40 Minuten auf das nächste Feld.
 
 **Eine Schwäche bleibt:** Wer eine Nacht weg war, kann sich danach fast alle übrigen Felder der USA
-leisten. Bebauen muss er sie noch selbst. Wirklich bremsen wird erst die Eindämmung in
+leisten. Bebauen muss er sie noch selbst. Wirklich bremsen wird erst der Widerstand in
 Schritt 5, deshalb würde ich dagegen jetzt nichts einbauen.
 
 ## 4. Texte
