@@ -137,9 +137,10 @@ mit genug Strom für alles:
 - **Spät trägt das Ziel nicht mehr.** Mit Bohrköpfen, Magneten und Akkuspeicher kostet Strom auf jedem Weg fast nichts.
 - **Kohle darf nicht viel weniger Heizwert haben.** Mit der Hälfte steht schon die erste kleine Fabrik still, sobald
   die Reste verbrannt sind, wenn man nur dem Plan folgt.
-- **Zu wenig Kohleminen machen ganz dunkel, nicht nur langsam.** Ohne Kohle kein Strom, ohne Strom keine Kohle. Heraus
-  kommt man mit mehr Kohleminen und ein paar Klicks zum Graben von Hand. Das war schon vorher so, tritt jetzt aber
-  früher ein: Eine Fabrik, der bisher zwei Kohleminen reichten, braucht jetzt drei.
+
+**Entschieden: Zu wenig Kohleminen machen ganz dunkel, nicht nur langsam.** Ohne Kohle kein Strom, ohne Strom keine
+Kohle. Heraus kommt man mit mehr Kohleminen und ein paar Klicks zum Graben von Hand. Verworfen: Minen für Brennstoff
+bekommen ihren Strom vor der Fabrik, sodass sie nur langsamer wird.
 
 Zwei Stellschrauben gibt es: Der Heizwert der Brennstoffe (`heat` in [works.js](../js/data/works.js)) bestimmt, wie sehr
 Verbrennen an den Rohstoffen zehrt, die Leistung der Erneuerbaren, wie weit man ohne Verbrennen kommt.
