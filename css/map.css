@@ -111,7 +111,7 @@
 /* Of the works rather than of the field, and so smaller than the others, in no colour of its own, and
    the ground shows through. */
 .map .field-sign.is-count { transition: opacity .2s; }
-.map .field-sign.is-count rect { fill: #2B2B33; fill-opacity: .5; stroke: none; }
+.map .field-sign.is-count rect { fill: #2B2B33; fill-opacity: .7; stroke: none; }
 .map .field-sign.is-count text { font-size: 9px; }
 /* From so far off that the fields run together, they would cover each other. */
 .map.hides-details .field-sign:is(.is-resistance, .is-count) { opacity: 0; }
