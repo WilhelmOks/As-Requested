@@ -28,7 +28,7 @@ import { Crossing, meetingAt, placed, wholeOf } from './crossing.js';
 import { FIELD, middle, WORLD } from './measure.js';
 import { models } from './models.js';
 import { drawEnds, drawPower, drawYields, signScales } from './signs.js';
-import { border, defs, fetchLand, frame, land, pick, softEdge, tile, veil } from './tiles.js';
+import { border, defs, fetchLand, frame, land, pick, seaRim, softEdge, tile, veil } from './tiles.js';
 import { drawTowns } from './towns.js';
 import { View } from './viewport.js';
 import { drawNames, drawSectors, isOpen, nameScale, sectorAt } from './world.js';
@@ -97,7 +97,7 @@ function fieldAt(sector, place, within) {
  */
 export function showMap(state, { map, title, stock, panel, lenses, zooms }, on, signal) {
   // The map of a sector lies over that of the world, while the one turns into the other.
-  const ofWorld = ['earth', 'cities', 'sectors', 'names'], ofSector = ['land', 'towns', 'fields', 'pick', 'works', 'signs'];
+  const ofWorld = ['earth', 'cities', 'sectors', 'names'], ofSector = ['land', 'rim', 'towns', 'fields', 'pick', 'works', 'signs'];
   /** @type {Record<string, string>} */
   const layers = Object.fromEntries(['models', 'edge', ...ofWorld, ...ofSector].map(name => [name, '']));
   const places = (/** @type {string[]} */ names) => names.map(name => `<g data-layer="${name}"></g>`).join('');
@@ -170,8 +170,7 @@ export function showMap(state, { map, title, stock, panel, lenses, zooms }, on, 
     setAttr(land, 'opacity', seen.sector.toFixed(3));
     setAttr(land, 'mask', isUnderWay ? 'url(#map-soft)' : 'none');
     setAttr(find(map, '[data-layer="earth"]'), 'opacity', isWaiting ? '1' : seen.world.toFixed(3));
-    const lift = map.querySelector('[data-lift]');
-    if (lift) setAttr(lift, 'opacity', seen.edges.toFixed(3));
+    setAttr(find(map, '[data-layer="rim"]'), 'display', isUnderWay || isWaiting ? 'none' : 'inline');
     map.classList.toggle('is-crossing', isUnderWay);
   }
   layMaps();
@@ -326,6 +325,7 @@ export function showMap(state, { map, title, stock, panel, lenses, zooms }, on, 
     if (drawnFor.land !== `${sector} ${look}`) {
       draw('edge', softEdge(sector));
       draw('land', land(sector, look));
+      draw('rim', seaRim(sector));
       draw('towns', drawTowns(sector));
       drawnFor.land = `${sector} ${look}`;
     }

@@ -5,7 +5,7 @@ import { extents, WORLD } from '../../js/ui/map/measure.js';
 import { onWorld } from '../../js/ui/map/towns.js';
 import { areaOf, bySector, CUT, fromCut, outlinesOf, shoreGrid, thinned } from './coasts.js';
 import { cities, kindsAt, lakes, ranges, rivers, UNIT } from './earth.js';
-import { smooth } from './noise.js';
+import { layered, smooth } from './noise.js';
 
 /** @typedef {import('./earth.js').Spot} Spot */
 /** @typedef {import('./coasts.js').Point} Point */
@@ -58,26 +58,33 @@ export const ground = {
 
 /** Smaller islands are left out of the picture, in square units of the map. */
 const SMALLEST = 4.3;
-/** How the Antarctic goes on where it meets the edge of the world, so that it does not end in a straight cut: steps outwards and down. */
-const BEND = [[8, 5], [17, 9], [22, 17], [31, 24], [33, 36], [41, 47], [43, 62], [52, 78], [55, 140]];
+/** How far south the pole lies, which is a whole line on this map. */
+const POLE = project(0, -90)[1];
+/**
+ * The coast the Antarctic is given beyond that line, as it would end there in a straight cut: how far south it lies,
+ * how much it winds, how long a winding is, how far from its ends it takes to get there, and how far apart its places are.
+ */
+const SOUTH = { off: 14, winds: 44, long: 130, round: 90, step: 1 };
+
+/** The outlines of some land on the map, with a coast in place of the line of the pole. @param {import('./coasts.js').Piece[]} land @returns {Point[][]} */
+const coastsOf = land => outlinesOf(land).map(ring => ring.map(([lon, lat]) => project(lon, lat))).map(ring => {
+  const coast = ring.filter(([, y]) => y < POLE - .01);
+  if (coast.length === ring.length) return ring;
+  const [from, to] = [coast[coast.length - 1], coast[0]], steps = Math.round(Math.abs(to[0] - from[0]) / SOUTH.step);
+  return [...coast, ...Array.from({ length: steps - 1 }, (_, i) => {
+    const part = (i + 1) / steps, x = from[0] + (to[0] - from[0]) * part, near = Math.min(1, Math.min(part, 1 - part) * steps * SOUTH.step / SOUTH.round);
+    const start = from[1] + (to[1] - from[1]) * part, there = POLE + SOUTH.off + layered(x / SOUTH.long, 0, 7, 40) * SOUTH.winds;
+    return /** @type {Point} */ ([x, start + (there - start) * Math.sqrt(1 - (1 - near) ** 2)]);
+  })];
+});
 
 /** What of it comes from the coasts: how far the sea is. @param {import('./coasts.js').Piece[]} land */
-export function gridsOf(land) {
-  const rings = outlinesOf(land).map(ring => ring.map(([lon, lat]) => project(lon, lat))).filter(ring => ring.length > 2 && Math.abs(areaOf(ring)) > SMALLEST);
-  const foot = Math.max(...rings.flat().map(([, y]) => y)), south = rings.findIndex(ring => ring.some(([, y]) => y === foot));
-  const coast = rings[south].filter(([, y]) => y < foot - .01), first = coast[0], last = coast[coast.length - 1], out = first[0] < last[0] ? -1 : 1;
-  rings[south] = [
-    ...coast,
-    ...BEND.map(([a, b]) => /** @type {Point} */ ([last[0] - out * a, last[1] + b])),
-    ...BEND.map(([a, b]) => /** @type {Point} */ ([first[0] + out * a, first[1] + b])).reverse(),
-  ];
-  return { shore: shoreGrid(rings, extents[WORLD]), abroad: null };
-}
+export const gridsOf = land => ({ shore: shoreGrid(coastsOf(land).filter(ring => ring.length > 2 && Math.abs(areaOf(ring)) > SMALLEST), extents[WORLD]), abroad: null });
 
 /** Where the name of each sector stands. @type {Record<string, Spot>} */
 const names = {
   usa: [-99, 38], canada: [-104, 58], 'latin-america': [-57, -12], europe: [17, 50], russia: [98, 62], africa: [20, 6], 'western-asia': [55, 33],
-  'southern-asia': [88, 19], 'eastern-asia': [108, 34], australia: [134, -25], antarctica: [62, -74],
+  'southern-asia': [88, 19], 'eastern-asia': [108, 34], australia: [134, -25], antarctica: [62, -80],
 };
 /** How far an outline and a border may stray from the real ones, and which islands are too small to be marked, in units and square units. */
 const STRAYS = 1.2, UNMARKED = 25;
@@ -89,9 +96,9 @@ const flat = way => thinned(way, STRAYS).flatMap(([x, y]) => [n(x), n(y)]);
 
 /** The shapes on the map of the world as the text of the file the game has them from. @param {import('./coasts.js').Piece[]} land */
 export function shapesOf(land) {
-  const sorted = [...bySector(land)].map(([id, pieces]) => ({ id, rings: outlinesOf(pieces) }));
+  const sorted = [...bySector(land)].map(([id, pieces]) => ({ id, pieces, rings: outlinesOf(pieces) }));
   /** @type {Record<string, number[][]>} */
-  const outlines = Object.fromEntries(sorted.map(({ id, rings }) => [id, rings.map(ring => ring.map(([lon, lat]) => project(lon, lat)))
+  const outlines = Object.fromEntries(sorted.map(({ id, pieces }) => [id, coastsOf(pieces)
     .filter(ring => ring.length > 2 && Math.abs(areaOf(ring)) > UNMARKED).map(flat)]));
   // Where the outline of one runs back along that of another, they share a border.
   const key = (/** @type {Point} */ [lon, lat]) => `${lon.toFixed(4)} ${lat.toFixed(4)}`;

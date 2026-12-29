@@ -108,10 +108,9 @@ export class Crossing {
     return this.sector && this.turned > 0 ? after(this.ofSector, undone(placementOf(this.sector).bent)) : [1, 0, 0, 1, 0, 0];
   }
 
-  /** How much is seen of the land of the sector, of that of the world under it, and of the edges of the sector's picture, which are soft while the world is there. */
+  /** How much is seen of the land of the sector, and of that of the world under it. */
   get seen() {
-    const going = Math.max(0, (this.turned - RISEN) / (1 - RISEN));
-    return { sector: Math.min(1, this.turned / RISEN), world: 1 - going, edges: going };
+    return { sector: Math.min(1, this.turned / RISEN), world: 1 - Math.max(0, (this.turned - RISEN) / (1 - RISEN)) };
   }
 
   /** The place on the map of the sector that lies at one in the measure of the world. @param {Point} place */

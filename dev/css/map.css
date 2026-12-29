@@ -1,6 +1,6 @@
 /* The map of the AI's land, and what stands under it. The colours of what lies on the land are given
    for day and for night. The land itself is a picture for each (see tools/landscape/relief.js), and the
-   sea goes on in the colour the picture has at its edge. */
+   sea goes on in the colour the picture has far from any land. */
 
 .map.is-night {
   --sea: #132E5F;
@@ -31,6 +31,7 @@
   user-select: none;
   -webkit-touch-callout: none;
 }
+.map .sea { stop-color: var(--sea); }
 .map text { text-anchor: middle; font-weight: 700; pointer-events: none; }
 
 /* ---------- Towns ---------- */
@@ -86,8 +87,8 @@
 /* ---------- From the world to a sector ---------- */
 
 /* On the way from one map to the other only the land is seen. What lies on it goes at once, and comes up when the map is there. */
-.map [data-map] > :not([data-layer="earth"], [data-layer="land"]) { transition: opacity .25s; }
-.map.is-crossing [data-map] > :not([data-layer="earth"], [data-layer="land"]) { opacity: 0; transition-duration: .08s; }
+.map [data-map] > :not([data-layer="earth"], [data-layer="land"], [data-layer="rim"]) { transition: opacity .25s; }
+.map.is-crossing [data-map] > :not([data-layer="earth"], [data-layer="land"], [data-layer="rim"]) { opacity: 0; transition-duration: .08s; }
 
 /* ---------- Sectors, on the map of the world ---------- */
 
