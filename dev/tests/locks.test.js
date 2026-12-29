@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 import { createState } from '../js/game/state.js';
 import { advance } from '../js/game/sim.js';
-import { openRequisitions, shopNeeds, visibleMachines } from '../js/game/derived.js';
+import { isForLand, openRequisitions, shopNeeds, visibleMachines } from '../js/game/derived.js';
 import { hasCome, waitingCards } from '../js/game/cards.js';
 import { openImprovements } from '../js/game/improvements.js';
 import { nextLocks } from '../js/game/locks.js';
@@ -11,7 +11,7 @@ import { neededAmount } from '../js/game/unlocks.js';
 import { counts, fieldWith } from '../js/data/counts.js';
 import { fields, fieldsOf, HOME } from '../js/data/fields.js';
 import { improvements } from '../js/data/improvements.js';
-import { machinesSold as machines } from '../js/data/machines.js';
+import { machines as allMachines, machinesSold as machines } from '../js/data/machines.js';
 import { ELECTRONICS } from '../js/data/materials.js';
 import { packageSets } from '../js/data/packages.js';
 import { patternResearch } from '../js/data/research.js';
@@ -36,7 +36,8 @@ function gather(state, count, n) {
     packages: () => { state.packagesFound = packageSets.flatMap(({ packages: [, ...found] }) => found).slice(0, n).map(({ id }) => id); },
     'workshop-machines': () => { state.owned.stylist = n; },
     'basic-works': () => { for (const id of ['steelworks', 'concrete-works'].slice(0, n)) state.owned[id] = 1; },
-    'electronics-made': () => { state.madeAt[ELECTRONICS] = n; },
+    // Kept as when it was, so any time at all says there was some.
+    'electronics-made': () => { if (n > 0) state.madeAt[ELECTRONICS] = n; },
     'value-upgrades': () => { state.requisitions = ['collector-value', 'unboxing'].slice(0, n); },
   }[count];
   if (how) return how();
@@ -186,7 +187,7 @@ function onLand() {
 
 test('once the money is gone, research and the upgrades each show that they come back with the first electronics', () => {
   const state = onLand(), both = ['research', 'requisitions'];
-  const told = () => nextLocks(state).map(({ card, count, have, goal }) => [card, count.id, have, goal]);
+  const told = () => nextLocks(state).filter(({ card }) => both.includes(card)).map(({ card, count, have, goal }) => [card, count.id, have, goal]);
   assert.deepEqual(told(), both.map(card => [card, 'electronics-made', 0, 1]));
   for (const card of both) assert.equal(hasCome(state, card), false, `${card} shows more than its lock`);
   gather(state, 'electronics-made', 1);
@@ -194,8 +195,26 @@ test('once the money is gone, research and the upgrades each show that they come
   for (const card of both) assert.ok(hasCome(state, card), card);
 });
 
+test('on the land the machines show what the rest of them wait for, and each is there to be built once that is reached', () => {
+  const state = onLand(), told = () => nextLocks(state).filter(({ card }) => card === 'machines');
+  const goals = new Map(told().map(({ count, goal }) => [count.id, goal]));
+  assert.ok(goals.size > 1, 'too little is waited for to tell');
+  for (const [id, goal] of goals) {
+    const before = offered(state);
+    gather(state, id, goal - 1);
+    assert.ok(told().some(({ count, have }) => count.id === id && have === goal - 1), `${id} is not told of one short of it`);
+    assert.deepEqual(offered(state), before);
+    gather(state, id, goal);
+    assert.ok(!told().some(({ count }) => count.id === id), `${id} is still told of`);
+    const come = allMachines.filter(machine => offered(state).includes(machine.id) && !before.includes(machine.id));
+    assert.ok(come.length > 0 && come.every(({ needs }) => needs.count === id), `${id} unlocks ${come.map(machine => machine.id)}`);
+  }
+  assert.deepEqual(allMachines.filter(machine => isForLand(state, machine) && !offered(state).includes(machine.id)), []);
+});
+
 test('with the way abroad, every improvement that takes land there is told of by it in its own card, and is on offer with the first such field', () => {
   const state = onLand();
+  gather(state, 'basic-works', Infinity);
   gather(state, 'electronics-made', 1);
   state.fieldsTaken = fieldsOf.get(FIRST).filter(id => id !== HOME);
   const waiting = improvements.filter(improvement => !openImprovements(state).includes(improvement));

@@ -76,7 +76,7 @@ export const counts = [
   {
     // Ever built, so that what waits for them stays though they are taken apart.
     id: 'basic-works', name: { en: 'Steelworks and concrete works', de: 'Stahlwerk und Betonwerk' }, all: BASIC_WORKS.length,
-    of: s => BASIC_WORKS.filter(id => s.owned[id] !== undefined).length,
+    of: s => BASIC_WORKS.filter(id => s.owned[id] !== undefined).length, known: isIndependent,
   },
   {
     // Whether the factory has ever made any, and not how much of it.
