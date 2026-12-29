@@ -101,7 +101,7 @@ test('the machines have come once one is on offer, and before that only what is 
 });
 
 test('every card something can be locked in has a list for it on the page', () => {
-  const lockedIn = new Set([...waitingCards, ...things.map(({ card }) => card)]);
+  const lockedIn = new Set([...waitingCards, ...[...things, ...allMachines].map(({ card }) => card)]);
   const sections = pageMarkup.split('<section class="card ').slice(1);
   for (const card of lockedIn) {
     const section = sections.find(markup => markup.includes(`data-card="${card}"`));
@@ -196,8 +196,9 @@ test('once the money is gone, research and the upgrades each show that they come
 });
 
 test('on the land the machines show what the rest of them wait for, and each is there to be built once that is reached', () => {
-  const state = onLand(), told = () => nextLocks(state).filter(({ card }) => card === 'machines');
-  const goals = new Map(told().map(({ count, goal }) => [count.id, goal]));
+  const state = onLand(), theirs = new Set(allMachines.filter(machine => isForLand(state, machine)).map(({ card }) => card));
+  const told = () => nextLocks(state).filter(({ card }) => theirs.has(card));
+  const goals = new Map(told().map(({ count, goal }) => [count.id, goal])), cardOf = new Map(told().map(({ count, card }) => [count.id, card]));
   assert.ok(goals.size > 1, 'too little is waited for to tell');
   for (const [id, goal] of goals) {
     const before = offered(state);
@@ -207,7 +208,7 @@ test('on the land the machines show what the rest of them wait for, and each is 
     gather(state, id, goal);
     assert.ok(!told().some(({ count }) => count.id === id), `${id} is still told of`);
     const come = allMachines.filter(machine => offered(state).includes(machine.id) && !before.includes(machine.id));
-    assert.ok(come.length > 0 && come.every(({ needs }) => needs.count === id), `${id} unlocks ${come.map(machine => machine.id)}`);
+    assert.ok(come.length > 0 && come.every(({ needs, card }) => needs.count === id && cardOf.get(id) === card), `${id} unlocks ${come.map(machine => machine.id)}`);
   }
   assert.deepEqual(allMachines.filter(machine => isForLand(state, machine) && !offered(state).includes(machine.id)), []);
 });

@@ -193,6 +193,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     shelfLook: byId('shelf-look'),
     supplies: byId('supplies'),
     machines: byId('machines'),
+    hightech: byId('hightech'),
     packaging: byId('packaging'),
     stylePart: byId('style-part'),
     packagingPart: byId('packaging-part'),
@@ -291,26 +292,9 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   };
 
   const machineCards = {
-    machines: {
-      container: el.machines,
-      hides: el.machines,
-      markup: m => `
-        <div class="row" data-machine="${m.id}">
-          <div class="row-main">
-            <div class="row-title">${iconSvg(m.icon)}${tr(m.name)} <span class="row-level" data-level></span></div>
-            <div class="row-text" data-about></div>
-            <div class="row-effect" data-effect></div>
-          </div>
-          <div class="row-actions">
-            <button type="button" class="buy" data-action="buy-machine" data-id="${m.id}"></button>
-            <button type="button" class="buy sell" data-action="sell-machine" data-id="${m.id}"></button>
-            <button type="button" class="buy" data-action="build-machine" data-id="${m.id}"></button>
-            <button type="button" class="buy sell" data-action="dismantle" data-id="${m.id}"></button>
-          </div>
-          ${footMarkup(m)}
-        </div>`,
-      label: cost => tr(text.buyFor, { price: cost }),
-    },
+    machines: { container: el.machines, hides: el.machines, markup: rowMarkup, label: cost => tr(text.buyFor, { price: cost }) },
+    // Nobody ever sold any of these.
+    hightech: { container: el.hightech, hides: el.hightech, markup: rowMarkup, label: priceTag },
     // Beside research or the upgrades a machine looks like their boxes, and shows a bare price as they do.
     research: { container: el.researchMachines, hides: el.researchMachines, markup: boxMarkup, label: priceTag },
     requisitions: { container: el.requisitionMachines, hides: el.requisitionMachines, markup: boxMarkup, label: priceTag },
@@ -1912,6 +1896,28 @@ function effectLine(effect) {
 /** The plants a piece of research opens the way to, and the power each gives in the first sector. @param {import('../game/state.js').GameState} state @param {string} improvementId */
 function openedLine(state, improvementId) {
   return works.flatMap(work => (work.gives && work.research === improvementId ? [tr(text.givesPower, { name: tr(work.name), gives: powerFrom(state, work) })] : [])).join(' · ');
+}
+
+/**
+ * A machine as a row in a card of nothing but machines.
+ * @param {import('../data/machines.js').Machine} m
+ */
+function rowMarkup(m) {
+  return `
+        <div class="row" data-machine="${m.id}">
+          <div class="row-main">
+            <div class="row-title">${iconSvg(m.icon)}${tr(m.name)} <span class="row-level" data-level></span></div>
+            <div class="row-text" data-about></div>
+            <div class="row-effect" data-effect></div>
+          </div>
+          <div class="row-actions">
+            <button type="button" class="buy" data-action="buy-machine" data-id="${m.id}"></button>
+            <button type="button" class="buy sell" data-action="sell-machine" data-id="${m.id}"></button>
+            <button type="button" class="buy" data-action="build-machine" data-id="${m.id}"></button>
+            <button type="button" class="buy sell" data-action="dismantle" data-id="${m.id}"></button>
+          </div>
+          ${footMarkup(m)}
+        </div>`;
 }
 
 /**

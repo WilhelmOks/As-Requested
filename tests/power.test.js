@@ -105,8 +105,11 @@ test('all that is made is used somewhere, and the rows of the breakdown say wher
     for (const [from, to] of [[sides[0], sides[1]], [sides[1], rows.length]]) {
       const inside = rows.slice(from + 1, to);
       near(total(inside.filter(({ depth }) => depth === 1).map(({ rate }) => rate)), rows[from].rate, rows[from].label);
-      const cards = inside.filter(({ level }) => level === 'card');
-      for (const card of cards) near(total(inside.filter(({ depth }) => depth === 2).map(({ rate }) => rate)), card.rate, card.label);
+      inside.forEach((card, i) => {
+        if (card.level !== 'card') return;
+        const after = inside.slice(i + 1), end = after.findIndex(({ depth }) => depth === 1);
+        near(total(after.slice(0, end < 0 ? undefined : end).map(({ rate }) => rate)), card.rate, card.label);
+      });
     }
   }
   near(circuit(state).power.towns, townPower(town), 'the towns');

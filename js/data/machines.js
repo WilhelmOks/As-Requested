@@ -56,7 +56,7 @@ export const OFF = { id: 'off', name: { en: 'Off', de: 'Aus' } };
  *   there is nobody to buy it from, and gives when it is dismantled; amounts by id (see building.js for the next)
  * @property {number} [takes]  the power one needs at work once the AI has to make its own; none for
  *   one that has no work any more by then
- * @property {'machines' | 'research' | 'requisitions'} card
+ * @property {'machines' | 'hightech' | 'research' | 'requisitions'} card  where it is offered
  * @property {import('./counts.js').Needs} [needs]  what has to be reached for it to be offered; one that
  *   only the AI builds can do without
  * @property {MachineOutput} [output]  a machine at a job can be switched off, and sold or dismantled
@@ -246,7 +246,7 @@ export const machines = [
     text: { en: 'Melts sand with coal into silicon. Takes a lot of power.', de: 'Schmilzt Sand mit Kohle zu Silizium. Braucht viel Strom.' },
     madeOf: { [STEEL]: 30 },
     takes: 2,
-    card: 'machines',
+    card: 'hightech',
     needs: { count: 'basic-works' },
     output: { stat: 'siliconRate', job: 'make', family: 'silicon' },
   },
@@ -259,7 +259,7 @@ export const machines = [
     text: { en: 'Makes electronics from silicon, copper and gold leaf. Takes a lot of power.', de: 'Macht Elektronik aus Silizium, Kupfer und Blattgold. Braucht viel Strom.' },
     madeOf: { [STEEL]: 60, [CONCRETE]: 20 },
     takes: 2,
-    card: 'machines',
+    card: 'hightech',
     needs: { count: 'basic-works' },
     output: { stat: 'electronicsRate', yieldStat: 'electronicsYield', job: 'make', family: ELECTRONICS },
   },
@@ -274,7 +274,7 @@ export const machines = [
     },
     madeOf: { [STEEL]: 20, [CONCRETE]: 20, [ELECTRONICS]: 20 },
     takes: 2,
-    card: 'machines',
+    card: 'hightech',
     needs: { count: 'electronics-made' },
     output: { stat: 'dataCentrePower', job: 'compute' },
   },

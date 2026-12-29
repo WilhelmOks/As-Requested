@@ -395,6 +395,7 @@ export const text = {
   // Supplies and machines
   suppliesTitle: { en: 'Supplies', de: 'Rohstoffe' },
   machinesTitle: { en: 'Machines', de: 'Maschinen' },
+  hightechTitle: { en: 'High tech', de: 'Hightech' },
   materialsTitle: { en: 'Materials', de: 'Materialien' },
   fuelTitle: { en: 'Combustibles', de: 'Brennmaterial' },
   fuelText: {

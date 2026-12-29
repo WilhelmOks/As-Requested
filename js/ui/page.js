@@ -40,7 +40,7 @@ const CHEVRON = `<svg class="chevron" viewBox="-6 -6 12 12" aria-hidden="true"><
 export const cardTitles = {
   shop: 'shopTitle', till: 'funds', power: 'power',
   map: 'mapTitle', supplies: 'suppliesTitle', materials: 'materialsTitle', fuel: 'fuelTitle',
-  bench: 'benchTitle', machines: 'machinesTitle',
+  bench: 'benchTitle', machines: 'machinesTitle', hightech: 'hightechTitle',
   research: 'researchTitle', requisitions: 'requisitionsTitle', log: 'logTitle',
   waves: 'wavesTitle',
 };
@@ -242,6 +242,12 @@ export const pageMarkup = `
       <section class="card machines" data-card="machines" aria-labelledby="machines-title">
         ${head('machines')}
         <div id="machines"></div>
+        ${LOCKS}
+      </section>
+
+      <section class="card hightech" data-card="hightech" aria-labelledby="hightech-title">
+        ${head('hightech')}
+        <div id="hightech"></div>
         ${LOCKS}
       </section>
     </div>
