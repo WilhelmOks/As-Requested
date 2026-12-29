@@ -1659,7 +1659,6 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       for (const improvement of offered) {
         const button = part.querySelector(`[data-id="${improvement.id}"]`);
         if (!(button instanceof HTMLButtonElement)) throw new Error(`Row for improvement "${improvement.id}" was not built.`);
-        markCosts(state, button);
         setDisabled(button, /** @type {{ have: number }} */ (purses.get(paymentFor(improvement).id)).have < /** @type {number} */ (improvementCost(state, improvement)));
       }
     }
