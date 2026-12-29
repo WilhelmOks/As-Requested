@@ -412,6 +412,8 @@ button, label, input { touch-action: manipulation; }
   cursor: pointer;
 }
 .land-lens[hidden] { display: none; }
+/* Apart from those of which only one can be on, as it goes with either. */
+.land-lens.is-beside { margin-left: 6px; }
 .land-lens:hover { background: #fff; }
 .land-lens[aria-pressed="true"] { background: var(--duck); }
 .land-lens .icon { width: 16px; height: 16px; margin: 0 3px 0 -3px; vertical-align: -3px; }
@@ -441,7 +443,7 @@ button, label, input { touch-action: manipulation; }
 .land-panel .land-buy { display: block; width: 100%; margin-top: 5px; padding: 6px 10px; white-space: normal; }
 /* The one to mine by hand stands above whatever comes next. */
 .land-parts > :first-child > .land-buy { margin-bottom: 8px; }
-.land-room { margin: 10px 0 0; font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
+.land-room { display: flex; align-items: center; gap: 5px; margin: 10px 0 0; font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
 .land-added { display: inline-flex; align-items: center; font-weight: 700; color: var(--resistance-deep); }
 .land-added[hidden] { display: none; }
 /* On a button that can be pressed it stands on ink. */
@@ -1902,6 +1904,10 @@ button, label, input { touch-action: manipulation; }
   .wide-tab-open .is-wide > .card-head { display: none; }
   .wide-tab-open .is-wide > .wide-body { flex: 1; display: block; width: auto; max-height: none; aspect-ratio: auto; border-radius: 0; }
   /* The map lies over what can be done on it here as well, or beside it on a phone held sideways. */
+  /* Beside the buttons for what is shown there is only room for one more. */
+  .land-zoom { flex-direction: column-reverse; }
+  .land-step { height: 36px; }
+  .land-step + .land-step { border-left: 0; border-bottom: 1.5px solid var(--ink); }
   .wide-tab-open .is-wide > .land { display: flex; min-height: 0; }
   .wide-tab-open .land-view { flex: 58 1 0; aspect-ratio: auto; }
   .wide-tab-open .land-panel { flex: 42 1 0; height: auto; min-height: 0; border-top: var(--bar-line) solid var(--duck); }

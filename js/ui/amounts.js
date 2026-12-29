@@ -1,8 +1,8 @@
-// Amounts of raw supplies and materials as they stand on buttons: each as its picture and a number, as
+// Amounts of raw supplies, materials and the like as they stand on buttons: each as its picture and a number, as
 // there is no room for its name. That is its tooltip, and what a screen reader says.
 
 import { text } from '../data/text.js';
-import { powerIcon } from '../data/works.js';
+import { powerIcon, siteIcon } from '../data/works.js';
 import { count } from '../format.js';
 import { inStock, thingById } from '../game/derived.js';
 import { tr } from '../lang.js';
@@ -26,6 +26,9 @@ function costs(amounts, marks, written) {
 
 /** Power that something takes or gives. @param {string} said  that in words @param {string} written @param {string} [marks]  attributes to find it by */
 export const powerMarkup = (said, written, marks = '') => oneMarkup(powerIcon, said, written, marks);
+
+/** Sites there are to build on. @param {string} said  that in words @param {string} written */
+export const sitesMarkup = (said, written) => oneMarkup(siteIcon, said, written, '');
 
 /** @param {string} icon @param {string} said @param {string} written @param {string} marks */
 const oneMarkup = (icon, said, written, marks) => `<span class="cost" role="img" title="${said}" aria-label="${said}"${marks}>${iconSvg(icon)}<span>${written}</span></span>`;

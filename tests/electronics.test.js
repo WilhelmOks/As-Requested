@@ -22,7 +22,8 @@ import { tuning } from '../js/data/tuning.js';
 import { works } from '../js/data/works.js';
 import { sectors } from '../js/data/sectors.js';
 import { yieldById } from '../js/data/yields.js';
-import { drawWorks, drawYields } from '../js/ui/map/built.js';
+import { drawWorks } from '../js/ui/map/built.js';
+import { drawYields } from '../js/ui/map/signs.js';
 
 const GOLD = 'gold-leaf';
 const beside = fields.get(HOME).neighbours[0];

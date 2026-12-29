@@ -6,6 +6,9 @@ import { CONCRETE, ELECTRONICS, STEEL } from './materials.js';
 import { COAL, OIL } from './supplies.js';
 import { mineable } from './yields.js';
 
+/** The picture of a site there is to build on: marked out, with nothing there yet. */
+export const siteIcon = '<rect x="4" y="4" width="16" height="16" rx="2.5" stroke-dasharray="4.4 3.4" stroke-width="2.4"/>';
+
 /** The picture of power. */
 export const powerIcon = '<path d="M13.6 1.8 L5 13.6 H11 L9.4 22.2 L19 9.4 H12.6 Z" fill="#FFC93C"/>';
 

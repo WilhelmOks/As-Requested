@@ -89,25 +89,30 @@
 .map .ring, .map .ring-back { fill: none; stroke: #FFC93C; stroke-linejoin: round; }
 .map .ring-back { stroke: #1E2025; stroke-opacity: .5; }
 /* Drawn larger the farther off the map is, as the signs on the fields are. */
-.map .sector-name { transform: scale(var(--sign-scale, 1)); }
+.map .sector-name { transform: scale(var(--name-scale, 1)); }
 .map .sector-name rect { fill: #F6F1E4; stroke: #1E2025; stroke-width: 1.6; }
 .map .sector-name text { font-size: 21px; fill: #1E2025; }
 .map .sector-name.is-whole rect { fill: #FFC93C; }
 .map .sector-name.is-far rect { fill: #CFCBC0; }
 .map.is-world.hides-details .sector-name.is-far { display: none; }
 
-/* ---------- Works and signs ---------- */
+/* ---------- Signs on the fields ---------- */
 
-/* Drawn larger the farther off the map is, so that they can still be read, until they would cover each other. */
-.map .resistance-sign { transform: scale(var(--sign-scale, 1)); transition: opacity .2s; }
-.map .resistance-sign rect { fill: #5B3E96; stroke: #1E2025; stroke-width: 1.2; }
-.map .resistance-sign text { fill: #FFFFFF; font-size: 10.5px; }
-.map.hides-details .resistance-sign { opacity: 0; }
+/* What room there is on a field and the resistance it wakes. Drawn larger the farther off the map is, so that they can
+   still be read, they move in from its tips, and go once they no longer fit beside what is in the middle (see signs.js). */
+.map .end-sign {
+  transform: translateY(calc(var(--way) * min(var(--at), var(--tip) - var(--off) * var(--end-scale, 1)) * 1px)) scale(var(--end-scale, 1));
+  opacity: calc((var(--fits) - var(--end-scale, 1)) * 1000);
+  transition: opacity .2s;
+}
+.map .end-sign > rect { fill: #5B3E96; stroke: #1E2025; stroke-width: 1.2; }
+.map .end-sign.is-room > rect { rx: 4px; fill: #1E2025; fill-opacity: .82; stroke: none; }
+.map .end-sign > text { fill: #FFFFFF; font-size: 10.5px; }
 
 /* The looks at what the fields yield and at their power: behind them, fainter, is what stands there. Their signs
    grow with the distance only as far as their field goes. */
 .map.has-lens [data-layer="works"] { opacity: .5; }
-.map :is(.field-yields, .power-sign) { transform: scale(min(var(--sign-scale, 1), var(--most))); }
+.map :is(.field-yields, .power-sign) { transform: scale(min(var(--centre-scale, 1), var(--most))); }
 .map .yield-sign rect { fill: #F6F1E4; stroke: #1E2025; stroke-width: 1.1; }
 .map .yield-sign text { fill: #1E2025; font-size: 15px; text-anchor: start; }
 .map .is-far .field-yields { opacity: .6; }
@@ -121,3 +126,4 @@
 .map .is-used .power-sign text { fill: #8FC1FF; }
 
 .map .sign-icon { color: #1E2025; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.map .is-room .sign-icon { color: #FFFFFF; }

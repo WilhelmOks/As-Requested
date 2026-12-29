@@ -232,6 +232,7 @@ export const text = {
   },
   power: { en: 'Power', de: 'Strom' },
   yields: { en: 'Resources', de: 'Ressourcen' },
+  room: { en: 'Space', de: 'Platz' },
   /** How the power of all the land stands: what is left of it, or missing, and under that how far it goes. */
   powerLeft: {
     en: (/** @type {{ n: number }} */ { n }) => `${tenths(n)} free`,
@@ -351,9 +352,10 @@ export const text = {
     en: (/** @type {{ name: string, gives: number }} */ { name, gives }) => `${name}: ${decimal(gives)} power`,
     de: (/** @type {{ name: string, gives: number }} */ { name, gives }) => `${name}: ${decimal(gives)} Strom`,
   },
-  buildHere: {
-    en: (/** @type {{ room: number }} */ { room }) => `Build · ${room === 1 ? 'one site' : `${count(room)} sites`} free`,
-    de: (/** @type {{ room: number }} */ { room }) => `Bauen · ${room === 1 ? 'ein Platz' : `${count(room)} Plätze`} frei`,
+  buildHere: { en: 'Build', de: 'Bauen' },
+  sitesFree: {
+    en: (/** @type {{ room: number }} */ { room }) => `${room === 1 ? 'one site' : `${count(room)} sites`} free`,
+    de: (/** @type {{ room: number }} */ { room }) => `${room === 1 ? 'ein Platz' : `${count(room)} Plätze`} frei`,
   },
   groundFull: {
     en: 'The ground is full. Every further one also takes titanium for its frame.',
