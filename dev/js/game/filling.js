@@ -6,7 +6,7 @@ import { addedByBuilding } from './resistance.js';
 import { frameUnder, hasFor, stat } from './derived.js';
 import { isFoundOut } from './improvements.js';
 import { workCost, worksInAll } from './building.js';
-import { builtOn, sizeOn } from './land.js';
+import { builtOn } from './land.js';
 import { materials } from '../data/materials.js';
 import { supplies } from '../data/supplies.js';
 
@@ -65,7 +65,7 @@ export function* loadsFor(state, field, inAll = worksInAll(state)) {
     add(load.supplies, frameUnder(state, field, n + 1), places);
     yield load;
     add(there, works);
-    add(inAll, works, sizeOn(field));
+    add(inAll, works);
     n += places;
   }
 }

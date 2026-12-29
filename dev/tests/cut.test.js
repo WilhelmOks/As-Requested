@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { buildMachine, buildWork, buyImprovement, buyRequisition, dismantleMachines, joinTown, makeMaterial, mineByHand, shipDuck, takeField } from '../js/game/actions.js';
-import { machineParts, workCost, worksInAll } from '../js/game/building.js';
+import { machineParts, partsBack, workCost, worksInAll } from '../js/game/building.js';
 import { hasCome, showCards } from '../js/game/cards.js';
 import { circuit } from '../js/game/circuit.js';
 import { canMakeByHand, dismantledAtOnce, hasWork, isMakeable, leftToBurn, level, materialById, materialsListed, onHand, openRequisitions, roomOn, suppliesInUse, supplyById, unsoldDucks } from '../js/game/derived.js';
@@ -138,15 +138,16 @@ test('every machine at a job can be dismantled for what it is made of, but only 
   for (const { id } of sold) assert.equal(dismantleMachines(before, id, 1), false, `${id} before the land is bought`);
   const state = independent();
   for (const { id } of working) state.owned[id] = 4;
-  for (const { id, madeOf } of working) {
-    const steel = onHand(state, materialById(STEEL));
-    const owned = level(state, id);
+  for (const machine of working) {
+    const { id, madeOf } = machine, steel = onHand(state, materialById(STEEL));
+    const owned = level(state, id), [one, all] = [1, owned].map(n => partsBack(state, machine, n)[STEEL]);
     assert.ok(madeOf[STEEL] > 0, `${id} has no steel in it`);
+    assert.ok(one >= madeOf[STEEL] && all >= owned * madeOf[STEEL], `${id} gives less than it is made of`);
     assert.ok(dismantleMachines(state, id, 1));
-    assert.equal(onHand(state, materialById(STEEL)), steel + madeOf[STEEL]);
+    assert.equal(onHand(state, materialById(STEEL)), steel + one);
     assert.equal(dismantleMachines(state, id, owned), false, 'more than there are');
     assert.ok(dismantleMachines(state, id, owned - 1));
-    assert.equal(onHand(state, materialById(STEEL)), steel + owned * madeOf[STEEL]);
+    assert.equal(onHand(state, materialById(STEEL)), steel + all);
     assert.equal(level(state, id), 0);
   }
   assert.equal(logged(state, 'machine-dismantled'), 1);
