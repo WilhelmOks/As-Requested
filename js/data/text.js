@@ -194,6 +194,7 @@ export const text = {
 
   // The AI's own land
   mapTitle: { en: 'Map', de: 'Karte' },
+  mapOf: { en: (/** @type {{ name: string }} */ { name }) => `Map: ${name}`, de: (/** @type {{ name: string }} */ { name }) => `Karte: ${name}` },
   mine: { en: 'Mine by hand', de: 'Von Hand abbauen' },
   dismantle: { en: 'Dismantle', de: 'Zerlegen' },
   dismantleAll: { en: 'Dismantle all', de: 'Alle zerlegen' },

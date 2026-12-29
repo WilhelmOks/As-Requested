@@ -83,6 +83,20 @@
 .map .border-back { stroke: #1E2025; stroke-width: 7; stroke-opacity: .5; }
 .map .pick { fill: none; stroke: #FFFFFF; stroke-width: 3; stroke-linejoin: round; }
 
+/* ---------- From the world to a sector ---------- */
+
+/* What lies on the world goes first. Then the land of the sector comes up over that of the world, which stays under it
+   until nothing shows through, and at last what lies on the fields. */
+.map :is([data-layer="sectors"], [data-layer="names"]) { opacity: calc(1 - var(--turned) * 2); }
+/* How far it has turned by the time the land of the sector is all there. */
+.map { --up: .6; }
+.map [data-layer="land"] { opacity: calc(var(--turned) / var(--up)); }
+.map [data-layer="earth"] { opacity: calc((1 - var(--turned)) / (1 - var(--up))); }
+.map.is-waiting [data-layer="earth"] { opacity: 1; }
+.map .soft-lift { fill: #FFFFFF; opacity: calc((var(--turned) - var(--up)) / (1 - var(--up))); }
+.map :is([data-layer="fields"], [data-layer="pick"], [data-layer="works"], [data-layer="signs"]) { opacity: calc(var(--turned) * 2 - 1); }
+.map.is-turning [data-layer="land"] { mask: url(#map-soft); }
+
 /* ---------- Sectors, on the map of the world ---------- */
 
 .map .frontier { fill: none; stroke: var(--plate); stroke-width: 2; stroke-opacity: .85; stroke-linejoin: round; }
@@ -94,7 +108,7 @@
 .map .sector-name text { font-size: 21px; fill: #1E2025; }
 .map .sector-name.is-whole rect { fill: #FFC93C; }
 .map .sector-name.is-far rect { fill: #CFCBC0; }
-.map.is-world.hides-details .sector-name.is-far { display: none; }
+.map.hides-details .sector-name.is-far { display: none; }
 
 /* ---------- Signs on the fields ---------- */
 
@@ -111,7 +125,7 @@
 
 /* The looks at what the fields yield and at their power: behind them, fainter, is what stands there. Their signs
    grow with the distance only as far as their field goes. */
-.map.has-lens [data-layer="works"] { opacity: .5; }
+.map.has-lens [data-layer="works"] { opacity: calc((var(--turned) * 2 - 1) * .5); }
 .map :is(.field-yields, .power-sign) { transform: scale(min(var(--centre-scale, 1), var(--most))); }
 .map .yield-sign rect { fill: #F6F1E4; stroke: #1E2025; stroke-width: 1.1; }
 .map .yield-sign text { fill: #1E2025; font-size: 15px; text-anchor: start; }

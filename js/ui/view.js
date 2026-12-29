@@ -336,7 +336,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     update(null);
   }, listening.signal);
   const map = showMap(state, {
-    map: /** @type {SVGSVGElement} */ (/** @type {unknown} */ (byId('map'))), stock: byId('land-stock'), panel: byId('land-panel'),
+    map: /** @type {SVGSVGElement} */ (/** @type {unknown} */ (byId('map'))), title: /** @type {HTMLElement} */ (document.querySelector('#map-title [data-text="mapTitle"]')), stock: byId('land-stock'), panel: byId('land-panel'),
     lenses: /** @type {HTMLButtonElement[]} */ ([...document.querySelectorAll('[data-action="map-lens"]')]),
     zooms: /** @type {HTMLButtonElement[]} */ ([...document.querySelectorAll('[data-action="map-zoom"]')]),
   }, {

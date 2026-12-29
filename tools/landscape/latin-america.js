@@ -6,7 +6,7 @@ import { seen } from './sector.js';
 /** How far down the map the equator lies. */
 const EQUATOR = 217;
 
-export const { ground, gridsOf } = seen({
+export const { ground, gridsOf, project } = seen({
   sector: 'latin-america',
   wide: 1.4,
   above: [-68, -15], aboveAt: [-.166, 4 * Math.sqrt(3) / 2 - .109],

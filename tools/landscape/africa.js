@@ -3,7 +3,7 @@
 import { smooth } from './noise.js';
 import { seen } from './sector.js';
 
-export const { ground, gridsOf } = seen({
+export const { ground, gridsOf, project } = seen({
   sector: 'africa',
   wide: 1.5,
   above: [20, 2], aboveAt: [.167, 3 * Math.sqrt(3) / 2 - .541],

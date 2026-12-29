@@ -37,7 +37,7 @@ const BLEND = 17;
 /** How far from where it is seen from there is still land to draw, in degrees: round the point opposite, the projection has no place for any. */
 const IN_SIGHT = 150;
 
-/** @param {Sight} sight @returns {{ ground: Ground, gridsOf: (land: Piece[]) => Pick<Ground, 'shore' | 'abroad'> }} */
+/** @param {Sight} sight @returns {{ ground: Ground, gridsOf: (land: Piece[]) => Pick<Ground, 'shore' | 'abroad'>, project: import('./coasts.js').Projection }} */
 export function seen({ sector, wide, above, aboveAt, slim, moreRivers, moreLakes, weather }) {
   const extent = extents[sector], [left, top, width, height] = extent;
   const middle = above[1] * RADIANS;
@@ -66,6 +66,7 @@ export function seen({ sector, wide, above, aboveAt, slim, moreRivers, moreLakes
   })).filter(({ x, y }) => isNear([x, y], 300) && own.every(field => Math.hypot(field.x - x, field.y - y) > ELSEWHERE));
 
   return {
+    project,
     ground: {
       extent,
       places: [...own, ...others],

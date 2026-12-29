@@ -105,6 +105,17 @@ function kindAbroad({ x, y }) {
   return y > -1.5 && x < 0 ? 'plains' : 'forest';
 }
 
+/**
+ * Where some of its fields really are, in degrees: its map is not drawn after real coasts, so that nothing else
+ * says how it lies on that of the world.
+ * @type {Record<string, import('./earth.js').Spot>}
+ */
+export const really = {
+  washington: [-120.5, 47.4], idaho: [-114.5, 45.5], montana: [-109.5, 47], 'north-dakota': [-100.5, 47.5], minnesota: [-94.5, 46.3], wisconsin: [-89.8, 44.6], maine: [-69.2, 45.3],
+  oregon: [-122.5, 44], 'new-york': [-75.5, 42.9], utah: [-111.7, 39.3], colorado: [-105.5, 39], kansas: [-98.3, 38.5], missouri: [-92.5, 38.4], illinois: [-89.2, 40], ohio: [-82.8, 40.3], virginia: [-78.5, 37.5],
+  california: [-119.5, 36.5], arizona: [-111.7, 34.3], 'new-mexico': [-106, 34.4], tennessee: [-86.4, 35.8], louisiana: [-92, 31], georgia: [-83.4, 32.7], 'south-texas': [-98.3, 27.8], florida: [-81.5, 28.2],
+};
+
 /** How far a field reaches into its neighbours. */
 const BLEND = 52;
 
