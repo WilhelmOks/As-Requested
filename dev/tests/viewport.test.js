@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 
 import { View } from '../js/ui/map/viewport.js';
 
-/** A picture on a page that has only what the view asks of it, and a clock that is moved by hand. */
-function stage() {
-  const width = 800, height = 400;
+/** A picture on a page that has only what the view asks of it, and a clock that is moved by hand. @param {number} [height] */
+function stage(height = 400) {
+  const width = 800;
   /** @type {Map<string, (event: object) => void>} */
   const heard = new Map();
   let box = '', clock = 0, next = 0;
@@ -20,7 +20,7 @@ function stage() {
   performance.now = () => clock;
   const svg = /** @type {SVGSVGElement} */ (/** @type {unknown} */ ({
     addEventListener: (/** @type {string} */ name, /** @type {(event: object) => void} */ hear) => heard.set(name, hear),
-    getBoundingClientRect: () => ({ left: 0, top: 0, width, height }),
+    getBoundingClientRect: () => ({ left: 0, right: width, top: 0, bottom: height, width, height }),
     setPointerCapture() {},
     setAttribute: (/** @type {string} */ name, /** @type {string} */ value) => { if (name === 'viewBox') box = value; },
   }));
@@ -42,6 +42,9 @@ function stage() {
   };
 }
 
+/** Something that lies over the picture. @param {number} top @param {number} bottom @param {number} [left] @param {number} [right] */
+const over = (top, bottom, left = 0, right = 300) => /** @type {Element} */ (/** @type {unknown} */ ({ getBoundingClientRect: () => ({ top, bottom, left, right, height: bottom - top }) }));
+
 /** @typedef {[number, number, number, number]} Box */
 const FAR = /** @type {Box} */ ([0, 0, 800, 400]), NEAR = /** @type {Box} */ ([300, 100, 200, 100]);
 
@@ -52,7 +55,7 @@ function twoMaps() {
   const turned = [];
   let taps = 0;
   /** @type {View} */
-  const view = new View(page.svg, ground, {
+  const view = new View(page.svg, ground, { top: [], foot: [], corner: [] }, {
     tapped: () => { taps += 1; }, moved() {}, zoomed() {},
     wished(_, from, to) {
       if (ground.whole === NEAR || to < 2.5 || to < from) return false;
@@ -119,4 +122,40 @@ test('a turn of the wheel moves the map evenly on, and as far as it asks for', (
   }
   assert.ok(wides[0] > .9 * FAR[2] && wides.every((wide, i) => i === 0 || wide <= wides[i - 1]));
   assert.ok(Math.abs(wides.at(-1) - FAR[2] / Math.exp(.4)) < 1 && !page.isMoving());
+});
+
+test('all of a map is shown clear of what lies over its top and its foot, and so are its ends from close up', () => {
+  const height = 500, page = stage(height), [left, top, wide, high] = FAR;
+  // A button that is hidden is nowhere, and has nothing kept clear of it.
+  const view = new View(page.svg, { whole: FAR, nearest: 4 }, { top: [over(8, 40)], foot: [over(430, 490), over(0, 0)], corner: [] }, { tapped() {}, moved() {}, zoomed() {}, wished: () => false }, new AbortController().signal);
+  /** Where a place of the map is on the screen, from its top. @param {number} y */
+  const onScreen = y => (y - page.box()[1]) / page.box()[3] * height;
+  view.show(FAR);
+  const scale = 390 / high;
+  assert.ok(Math.abs(onScreen(top) - 40) < .01 && Math.abs(onScreen(top + high) - 430) < .01);
+  assert.ok(Math.abs(page.box()[0] + page.box()[2] / 2 - left - wide / 2) < .01 && Math.abs(view.scale - scale) < 1e-9);
+  page.tell('wheel', { deltaY: -400 });
+  page.pass(2000);
+  const near = view.scale;
+  assert.ok(near > 2 * scale);
+  for (const [far, y, at] of [[5000, top, 40], [-5000, top + high, 430]]) {
+    page.tell('pointerdown', {});
+    page.tell('pointermove', { clientY: far });
+    page.tell('pointerup', {});
+    assert.ok(Math.abs(onScreen(y) - at) < .01, `the end at ${y} stops at ${onScreen(y)}`);
+    assert.ok(Math.abs(view.scale - near) < 1e-9, 'moving it zoomed it');
+  }
+});
+
+test('what lies in a corner takes no room from a map that is shown beside it', () => {
+  const height = 500, rows = { top: [over(8, 40)], foot: [over(460, 490)], corner: [over(400, 490, 740, 790)] };
+  for (const [whole, foot] of /** @type {[Box, number][]} */ ([[[0, 0, 100, 400], 460], [[0, 0, 800, 200], 460], [[0, 0, 800, 380], 400]])) {
+    const page = stage(height), view = new View(page.svg, { whole, nearest: 100 }, rows, { tapped() {}, moved() {}, zoomed() {}, wished: () => false }, new AbortController().signal);
+    view.show(whole);
+    const [left, top, wide, high] = page.box(), scale = 800 / wide, [, , w, h] = whole;
+    const [start, end, head, bottom] = [-left * scale, (w - left) * scale, -top * scale, (h - top) * scale];
+    assert.ok(head >= 40 - .01 && bottom <= foot + .01, `from ${head} to ${bottom}`);
+    assert.ok(end <= 740.01 || bottom <= 400.01, 'the corner lies over it');
+    assert.ok(Math.abs(start + end - 800) < .01, 'it is not in the middle');
+  }
 });

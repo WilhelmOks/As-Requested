@@ -30,6 +30,8 @@ Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balanci
 - Unterwegs ist nur die Landschaft zu sehen. Sechsecke, Zahlen, Symbole, Namen, Ränder und Städte erscheinen erst, wenn
   die Karte da ist.
 - Ein Sektor öffnet sich immer ganz herausgezoomt.
+- Ganz herausgezoomt liegt nichts über den Feldern: Oben bleibt Platz für die Vorräte, unten für die Knöpfe. Näher dran
+  lässt sich jeder Rand der Karte bis unter die Vorräte und über die Knöpfe ziehen. Das gilt in jedem Sektor.
 - In einem Sektor steht sein Name in der Überschrift der Kachel: „Karte: USA“.
 
 **Vorschlag:** Was welchem Sektor passiert ist, zeigt die Karte wie in den USA: Ein goldener Rand heißt, er gehört ganz
