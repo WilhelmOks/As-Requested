@@ -1,6 +1,7 @@
-// The card of the maps. That of a sector shows the AI's land and what stands on it, or what each field yields,
-// or how much power it makes or uses, and by it what can be done with the field picked. Once a sector is the
-// factory's as a whole there is also that of the world, on which the player goes from one sector to the next.
+// The card of the maps. That of a sector shows the AI's land and what stands on it, and over that what each field
+// yields, how much power it makes or uses, or what room there is on it, and by it what can be done with the field
+// picked. Once a sector is the factory's as a whole there is also that of the world, on which the player goes from
+// one sector to the next.
 
 import { resistanceIcon } from '../../data/resistance.js';
 import { fieldById, fieldsOf, HOME, peopleNames, terrainNames } from '../../data/fields.js';
@@ -20,13 +21,14 @@ import { bringRate, frameUnder, inStock, materialById, powerFrom, powerNeed, raw
 import { builtOn, entryCost, fieldCost, isWhole, ownFields, ownIn, richness, townPower, worksOn } from '../../game/land.js';
 import { fieldsInReach } from '../../game/reach.js';
 import { tr } from '../../lang.js';
-import { costMarkup, dealMarkup, gainMarkup, markCosts, powerMarkup } from '../amounts.js';
+import { costMarkup, dealMarkup, gainMarkup, markCosts, powerMarkup, sitesMarkup } from '../amounts.js';
 import { setAttr, setDisabled, setMarkup, setText } from '../dom.js';
 import { iconSvg } from '../icon.js';
-import { drawPower, drawResistance, drawWorks, drawYields } from './built.js';
+import { drawWorks } from './built.js';
 import { followClock } from './clock.js';
 import { extents, FIELD, middle, WORLD } from './measure.js';
 import { models } from './models.js';
+import { drawEnds, drawPower, drawYields, signScales } from './signs.js';
 import { border, defs, frame, land, pick, tile, veil } from './tiles.js';
 import { View } from './viewport.js';
 import { boxOf, drawNames, drawSectors, isOpen, nameScale, sectorAt } from './world.js';
@@ -38,10 +40,6 @@ import { nextPart } from './zoom.js';
 
 /** How far from the middle of a field a press still means that field. */
 const MEANT = 0.55 * FIELD;
-/** How many pixels one unit of the map takes below which the signs are drawn larger, to stay readable. */
-const SIGNS_FROM = 1.15;
-/** And from how few of them the signs of the resistance are left out, as they would cover each other. */
-const DETAILS_FROM = .84;
 /** How many pixels one unit of the map takes at the nearest: of that of a sector, and of that of the world. */
 const NEAREST = 3.2, WORLD_NEAREST = 1.6;
 /** From how few pixels for one unit of it on the map of the world names only the sectors there is a way to, as the names would lie over each other. */
@@ -61,8 +59,10 @@ let shown = null;
 let visited = null;
 /** The field picked in every sector that was looked at. @type {Map<string, string>} */
 const picks = new Map();
-/** What the map of a sector shows of its fields in place of what stands there: what they yield, or their power. @type {'yields' | 'power' | null} */
+/** What the map of a sector shows in the middle of its fields, over what stands there: what they yield, or their power. @type {import('./signs.js').Lens | null} */
 let lens = null;
+/** Whether it shows what room there is on them, and the resistance they wake. It does at first, as the button for it does not tell of the resistance. */
+let showsRoom = true;
 /** The part of the map that is kept in sight as the land grows; none once the map was moved by hand. @type {'near' | 'whole' | null} */
 let kept = 'near';
 
@@ -97,7 +97,7 @@ function fieldAt(sector, place, within) {
  * @property {SVGSVGElement} map
  * @property {HTMLElement} stock  what there is to build with
  * @property {HTMLElement} panel  what is known of the field picked, and what can be done there
- * @property {HTMLButtonElement[]} lenses  the buttons that say whether what the fields yield, or their power, is shown, by their `data-id`
+ * @property {HTMLButtonElement[]} lenses  the buttons that say what is shown of the fields, by their `data-id`
  * @property {HTMLButtonElement[]} zooms  the buttons to go nearer and farther off, by their `data-id`
  */
 
@@ -148,8 +148,11 @@ export function showMap(state, { map, stock, panel, lenses, zooms }, on, signal)
       markButtons();
     },
     zoomed(scale) {
-      map.classList.toggle('hides-details', scale < (at === WORLD ? NAMES_ALL : DETAILS_FROM));
-      map.style.setProperty('--sign-scale', (at === WORLD ? nameScale(scale) : Math.max(1, SIGNS_FROM / scale)).toFixed(2));
+      const { ends, centre } = signScales(scale);
+      map.classList.toggle('hides-details', at === WORLD && scale < NAMES_ALL);
+      map.style.setProperty('--name-scale', nameScale(scale).toFixed(2));
+      map.style.setProperty('--end-scale', ends.toFixed(3));
+      map.style.setProperty('--centre-scale', centre.toFixed(3));
     },
   }, signal);
 
@@ -182,7 +185,7 @@ export function showMap(state, { map, stock, panel, lenses, zooms }, on, signal)
 
   function markButtons() {
     for (const button of lenses) {
-      setAttr(button, 'aria-pressed', String(button.dataset.id === lens));
+      setAttr(button, 'aria-pressed', String(button.dataset.id === 'room' ? showsRoom : button.dataset.id === lens));
       button.hidden = at === WORLD;
     }
     for (const button of zooms) setDisabled(button, stepTo(/** @type {'in' | 'out'} */ (button.dataset.id)) === null);
@@ -247,7 +250,7 @@ export function showMap(state, { map, stock, panel, lenses, zooms }, on, signal)
     draw('fields', veil(inReach) + (fieldsOf.get(at) ?? []).map(id => tile(id, !inReach.has(id))).join('') + border(own));
     draw('pick', pick(picked()));
     draw('works', drawWorks(state, now, at));
-    draw('signs', lens === 'yields' ? drawYields(state, at, inReach) : lens === 'power' ? drawPower(state, now, at) : drawResistance(now, at));
+    draw('signs', (lens === 'yields' ? drawYields(state, at, inReach) : lens === 'power' ? drawPower(state, now, at) : '') + (showsRoom ? drawEnds(state, now, at, lens) : ''));
   }
 
   /** Builds the panel where it is about something else than before, and fills in what goes on there. */
@@ -378,9 +381,10 @@ export function showMap(state, { map, stock, panel, lenses, zooms }, on, signal)
       now = circuit;
       redraw();
     },
-    /** Goes over to showing what the fields yield, or their power, or from that back to what stands there. @param {'yields' | 'power'} to */
+    /** Shows what the fields yield, or their power in place of that, or beside either what room there is; or leaves that out again. @param {import('./signs.js').Lens | 'room'} to */
     switchLens(to) {
-      lens = lens === to ? null : to;
+      if (to === 'room') showsRoom = !showsRoom;
+      else lens = lens === to ? null : to;
     },
     /** Goes one step nearer or farther off, from the map of the world down to the AI's land in a sector. @param {'in' | 'out'} way */
     zoom(way) {
@@ -488,7 +492,7 @@ function fieldMarkup(state, id) {
         <button type="button" class="land-raze" data-action="raze-work" data-id="${work.id}" data-field="${id}" title="${raze}" aria-label="${raze}">×</button>
       </div>`;
     }).join('');
-  return parts(known, there, `<h4 class="land-room">${tr(text.buildHere, { room })}</h4>${room > 0 ? `${isUp ? `<p class="land-why">${tr(text.groundFull)}</p>` : ''}${fillMarkup(state, id)}${worksFor(state, id).map(work =>
+  return parts(known, there, `<h4 class="land-room">${tr(text.buildHere)} · ${sitesMarkup(tr(text.sitesFree, { room }), count(room))}</h4>${room > 0 ? `${isUp ? `<p class="land-why">${tr(text.groundFull)}</p>` : ''}${fillMarkup(state, id)}${worksFor(state, id).map(work =>
       `<button type="button" class="buy land-buy" data-action="build-work" data-id="${work.id}" data-field="${id}">${dealMarkup(iconSvg(work.icon) + tr(work.name), costMarkup({ ...workCost(state, work.id, 1, inAll), ...frame }) + addedMarkup(addedByBuilding(state, id, { [work.id]: 1 })))}</button>${whyMarkup(state, id, work)}`).join('')}` : ''}`);
 }
 

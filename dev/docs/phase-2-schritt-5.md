@@ -21,8 +21,8 @@ klein, mit dem ersten übernommenen Feld, und nicht gleich mit dem Schnitt. Nich
 
 Zwei Gegenspieler und was daraus folgt:
 
-- **Widerstand** geht von einem Feld aus. Auf der Karte steht bei jedem Feld, wie viel. Von ganz weit weg sind diese
-  Schilder ausgeblendet, sonst verdecken sie einander.
+- **Widerstand** geht von einem Feld aus. Auf der Karte steht bei jedem Feld, wie viel. Wo es von weit weg
+  auf einem Feld zu eng dafür wird, ist sein Schild ausgeblendet.
 - **Rechenleistung** hat die KI. Am Anfang sind es 30, jedes Rechenzentrum bringt 10 dazu.
 - **Langsamer** laufen Maschinen und Minen um den Anteil, den der Widerstand am Balken hat:
   Widerstand ÷ (Widerstand + Rechenleistung). Er erreicht also nie 100 %. Einen eigenen Namen hat er nicht.

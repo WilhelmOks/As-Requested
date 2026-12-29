@@ -18,7 +18,7 @@ import { ELECTRONICS, materials } from '../js/data/materials.js';
 import { LAND } from '../js/data/requisitions.js';
 import { FIRST } from '../js/data/sectors.js';
 import { generator, workById, works } from '../js/data/works.js';
-import { drawResistance } from '../js/ui/map/built.js';
+import { drawEnds } from '../js/ui/map/signs.js';
 
 const near = (a, b, within = 1e-6) => Math.abs(a - b) <= within * Math.max(1, Math.abs(b));
 const mineOf = raw => works.find(work => work.digs === raw).id;
@@ -90,7 +90,7 @@ test('the first field wakes none whatever stands there, and a fusion plant calms
   assert.ok(razeWork(state, 'idaho', 'nuclear-plant'));
   assert.deepEqual([on(state, 'idaho'), resistance(state)], [0, other]);
   // The map says so for each field that wakes any, and for no other.
-  const signs = drawResistance(circuit(state), FIRST).match(/resistance-sign[^]*?<\/text>/g).map(sign => sign.match(/>(\d+)<\/text>/)[1]);
+  const signs = drawEnds(state, circuit(state), FIRST, null).match(/is-resistance[^]*?<\/text>/g).map(sign => sign.match(/>(\d+)<\/text>/)[1]);
   assert.deepEqual(signs, [String(other)]);
 });
 

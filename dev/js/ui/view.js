@@ -491,7 +491,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
         razeWork(state, /** @type {string} */ (target.dataset.field), /** @type {string} */ (id));
         break;
       case 'map-lens':
-        map.switchLens(/** @type {'yields' | 'power'} */ (id));
+        map.switchLens(/** @type {'yields' | 'power' | 'room'} */ (id));
         break;
       case 'map-zoom':
         map.zoom(/** @type {'in' | 'out'} */ (id));
