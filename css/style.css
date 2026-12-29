@@ -387,6 +387,7 @@ button, label, input { touch-action: manipulation; }
 }
 .land-tool:hover { background: #fff; }
 .land-tool[aria-pressed="true"] { background: var(--duck); }
+.land-tool .icon { width: 16px; height: 16px; margin: 0 3px 0 -3px; vertical-align: -3px; }
 
 .land-panel p { margin: 0 0 6px; }
 .land-name { margin: 0; font-size: 16px; font-weight: 700; color: var(--ink); }

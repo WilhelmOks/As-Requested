@@ -127,4 +127,4 @@
 .map .power-sign text { fill: #FFFFFF; font-size: 16px; }
 .map .is-made .power-sign text { fill: #FFD96B; }
 
-.map :is(.field-sign, .power-sign) .sign-icon { color: #1E2025; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.map .field-sign .sign-icon { color: #1E2025; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

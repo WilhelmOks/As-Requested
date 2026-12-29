@@ -73,6 +73,9 @@ const improving = card => `<div class="improving" data-improving="${card}" hidde
 /** What is still locked in a card, under what has been unlocked there. */
 const LOCKS = '<ul class="lock-list list-after" data-locks hidden></ul>';
 
+/** A bolt, for the look at the power on the map. */
+const BOLT = '<path d="M13.6 1.8 L5 13.6 H11 L9.4 22.2 L19 9.4 H12.6 Z" fill="#FFC93C"/>';
+
 /** What resistance and computing power come to, side by side; the view fills in how much of each. */
 const SUMS = `${iconSvg(resistanceIcon)}<span data-text="resistance"></span> <strong data-resistance></strong> · <span data-text="computing"></span> <strong data-computing></strong>`;
 /**
@@ -186,7 +189,7 @@ export const pageMarkup = `
             <svg class="map" id="map" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="map-title"></svg>
             <div class="land-stock" id="land-stock"></div>
             <div class="land-tools">
-              <button type="button" class="land-tool" id="map-power" data-action="map-power" data-text="power" aria-pressed="false"></button>
+              <button type="button" class="land-tool" id="map-power" data-action="map-power" aria-pressed="false">${iconSvg(BOLT)}<span data-text="power"></span></button>
               <button type="button" class="land-tool" data-action="map-part" data-id="near" data-text="mapNear" aria-pressed="false"></button>
               <button type="button" class="land-tool" data-action="map-part" data-id="whole" data-text="mapWhole" aria-pressed="false"></button>
               <button type="button" class="land-tool" data-action="map-part" data-id="world" data-text="mapWorld" hidden></button>
