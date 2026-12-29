@@ -253,6 +253,9 @@ Rechenzentren bauen. Der Wortlaut steht bei den [Texten](../js/data/text.js).
 
 - **Vorgemerkt:** die Zeilen zur Kernfusion, sie sind vorläufig. Welche Fassungen verworfen sind, steht im
   [Plan für Schritt 4](phase-2-schritt-4.md#nachrichten).
+- **Vorgemerkt:** die Regel, dass Städte und Rechenzentren ihren Strom zuerst bekommen, vielleicht später noch einmal
+  überdenken. Sie verhindert, dass knapper Strom den Widerstand steigen lässt, siehe
+  [Plan für Schritt 5](phase-2-schritt-5.md).
 
 **Entschieden, aber noch umzusetzen:** Bei 100 Millionen Enten heißt es heute, die Menschen seien aus
 dem All nicht mehr zu sehen. In Phase 2 wehren sie sich dann aber noch. Die Zeile kommt also später.
