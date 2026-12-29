@@ -91,7 +91,7 @@ Lithiumfeld dazu, siehe [Schritt 6](phase-2-schritt-6.md). Keine setzt eine ande
 
 | | kostet | liefert | verbraucht | steht |
 |---|---|---|---|---|
-| Verbrennungskraftwerk (gibt es schon) | 40 Stahl, 60 Beton | 8 | Brennmaterial, dann 1 Kohle in 2 Sekunden | überall |
+| Heizkraftwerk (gibt es schon) | 50 Draht, 40 Stahl, 60 Beton | 8 | Brennmaterial, dann 1 Kohle in 2 Sekunden | überall |
 | Ölkraftwerk | 100 Draht, 80 Stahl, 40 Beton | 16 | 1 Öl je Sekunde | überall |
 | Solarpark | 50 Draht, 20 Stahl, 60 Silizium, 10 Elektronik | 4 | nichts | bei Sonne |
 | Windpark | 50 Draht, 80 Stahl, 20 Beton | 4 | nichts | bei Wind |
@@ -103,7 +103,7 @@ Lithiumfeld dazu, siehe [Schritt 6](phase-2-schritt-6.md). Keine setzt eine ande
   dazu, was dann noch fehlt, und zwar in der Reihenfolge Kernfusion, Kernspaltung, dann Kohle und Öl. Sonst
   würde Kohle verbrannt, während daneben Sonnenstrom ungenutzt bleibt.
 - **Uran und Lithium** lassen sich erst abbauen, wenn ihre Energie erforscht ist, auch von Hand.
-- **Brennstoff geht vor:** Ölkraftwerke nehmen sich ihr Öl vor der Raffinerie, so wie Verbrennungskraftwerke
+- **Brennstoff geht vor:** Ölkraftwerke nehmen sich ihr Öl vor der Raffinerie, so wie Heizkraftwerke
   die Kohle vor dem Stahlwerk. Brennmaterial verfeuern sie nicht.
 - **Erneuerbare** liefern alle gleich viel und unterscheiden sich im Material: Silizium, Stahl oder Beton. Man
   baut, wovon man zu viel hat.

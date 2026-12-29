@@ -150,7 +150,7 @@ export const independence = [
     when: s => isIndependent(s) && !allWorks(s).some(work => work.gives),
     text: {
       en: () => `take over a field and build a combustion plant there ${under(text.mapTitle)}.`,
-      de: () => `ein Feld übernehmen und dort ein Verbrennungskraftwerk bauen ${under(text.mapTitle)}.`,
+      de: () => `ein Feld übernehmen und dort ein Heizkraftwerk bauen ${under(text.mapTitle)}.`,
     },
   },
   {

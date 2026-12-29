@@ -50,7 +50,7 @@ export const works = [
   })),
   {
     id: 'coal-plant', // saves know it by this
-    name: { en: 'Combustion plant', de: 'Verbrennungskraftwerk' },
+    name: { en: 'Combustion plant', de: 'Heizkraftwerk' },
     icon: `<path d="M3 21 L5 8 H10 L12 21 Z" fill="#EDE8DE"/><path d="M12 21 V13 H21.5 V21 Z" fill="#8FA6BC"/><path d="M4.6 5.5 Q6 3 8.5 4 Q10.5 2 12.5 4"/>
       <path d="M17.6 6.5 L14.6 11.2 H17 L16 15.5 L19.6 10 H17.2 Z" fill="#FFC93C" stroke-width="1.1"/>`,
     cost: { wire: 50, [STEEL]: 40, [CONCRETE]: 60 }, gives: 8, burns: COAL, stirs: 1,
