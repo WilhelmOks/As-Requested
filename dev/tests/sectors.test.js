@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { buildMachine, buildWork, buyImprovement, buyRequisition, joinTown, razeWork, takeField } from '../js/game/actions.js';
-import { workCost } from '../js/game/building.js';
+import { takenOnLand, workCost } from '../js/game/building.js';
 import { circuit } from '../js/game/circuit.js';
 import { addedByBuilding, addedByTaking, fullResistance } from '../js/game/resistance.js';
 import { materialById, onHand, roomOn, suppliesInUse } from '../js/game/derived.js';
@@ -194,6 +194,19 @@ test('works above the ground take titanium besides, in every sector, and give it
     assert.ok(razeWork(state, id, PLANT));
     assert.equal(state.supplies.titanium, titanium, 'one on the ground had a frame');
   }
+});
+
+test('the map lists all that can be paid for on it, and electronics no later than when it takes some to enter a sector', () => {
+  const state = wholeFirst(), last = state.fieldsTaken.pop();
+  assert.ok(!takenOnLand(state).includes(ELECTRONICS), 'listed with nothing to pay for in it');
+  state.fieldsTaken.push(last);
+  const priced = () => fieldsInReach(state).flatMap(id => Object.keys(fieldCost(state, id)));
+  assert.ok(priced().includes(ELECTRONICS));
+  for (const id of priced()) assert.ok(takenOnLand(state).includes(id), id);
+  state.improved = { renewables: 1, fission: 1, 'titanium-frames': 1 };
+  const all = takenOnLand(state);
+  for (const { cost, research } of works) if (state.improved[research]) for (const id of Object.keys(cost)) assert.ok(all.includes(id), id);
+  for (const id of Object.keys(storeyFrame.cost)) assert.ok(all.includes(id), id);
 });
 
 test('many works of a kind bring, take and wake as many times what one does', () => {

@@ -72,7 +72,7 @@ export const works = [
     name: { en: 'Solar park', de: 'Solarpark' },
     icon: `<path d="M8 16.5 V21 M16 16.5 V21 M5.5 21 H18.5"/><path d="M5.5 5 H18.5 L22 17 H2 Z" fill="#4F7FD9"/>
       <path d="M12 5 V17 M8.6 5 L6.8 17 M15.4 5 L17.2 17 M4.4 8.8 H19.6 M3.2 12.8 H20.8" stroke="#D6E4FF" stroke-width="1.1"/><path d="M5.5 5 H18.5 L22 17 H2 Z"/>`,
-    cost: { wire: 50, [STEEL]: 20, silicon: 60, [ELECTRONICS]: 10 }, gives: 4, isFitful: true, standsBy: 'sun', stirs: 0, research: 'renewables',
+    cost: { wire: 50, [STEEL]: 20, silicon: 60 }, gives: 4, isFitful: true, standsBy: 'sun', stirs: 0, research: 'renewables',
   },
   {
     id: 'wind-park',
