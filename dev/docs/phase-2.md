@@ -55,7 +55,7 @@ Weil der Spieler den Schnitt selbst auslöst, kommt er nie, während jemand weg 
   finden sie ihn.
 - **Verbesserungen aus Phase 1. Entschieden:** Sie wirken nicht mehr, außer bei den Formpressen und der
   Metallwerkstatt. Stattdessen gibt es [neue](phase-2-schritt-4.md#2-forschung-und-upgrades), die für alles
-  gelten und Elektronik kosten.
+  gelten. Sie kosten die Materialien, aus denen sie bestehen.
 
 ### Keine Sackgasse
 

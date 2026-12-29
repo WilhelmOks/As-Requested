@@ -35,6 +35,8 @@ function landed() {
   for (const id of Object.keys(state.supplies)) state.supplies[id] = 0;
   state.materials = Object.fromEntries(materials.filter(({ onLand }) => onLand).map(({ id }) => [id, 1e6]));
   state.madeAt[ELECTRONICS] = 0;
+  // Both of the first works built once, as nobody gets this far without them.
+  state.owned = { steelworks: 0, 'concrete-works': 0 };
   state.fieldsTaken = [...fields.keys()].filter(id => id !== HOME);
   for (const { id, opens } of improvements) if (opens) assert.ok(buyImprovement(state, id, true));
   return state;

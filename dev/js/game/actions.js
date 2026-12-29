@@ -10,14 +10,14 @@ import { workById } from '../data/works.js';
 import { packageById } from './packages.js';
 import { kindById, optionById, isPlain } from './style.js';
 import {
-  batchPrice, batchesShort, benchNeeds, benchPackage, canHaveSupplies, handBatch, hasFor, isBuildable, isHandMade, isKnown, isMakeable, isPrice, level, looksMatter, machineById,
+  batchPrice, batchesShort, benchNeeds, benchPackage, canHaveSupplies, handBatch, hasAll, hasFor, isBuildable, isHandMade, isKnown, isMakeable, isPrice, level, looksMatter, machineById,
   machineCost, materialBatchPrice, nextPackages, nextPatterns, requisitionCost, materialById, onHand, openModes, packageCost,
-  allPackagesHad, frameUnder, patternCost, rawIn, resaleValue, roomOn, runYield, shipBlocker, steppedPrice, supplyById, worksFor,
+  allPackagesHad, frameUnder, patternCost, rawIn, resaleValue, roomOn, runYield, shipBlocker, steppedPrice, supplyById, thingById, worksFor,
 } from './derived.js';
 import { machineParts, partsBack, workBack, workCost } from './building.js';
 import { cutTies } from './cut.js';
 import { loadsToBuild } from './filling.js';
-import { improvementCost, openImprovements, paymentFor } from './improvements.js';
+import { improvementCost, openImprovements } from './improvements.js';
 import { builtOn, fieldCost, isIndependent, ownFields, townsToJoin } from './land.js';
 import { addLog, logOnce } from './log.js';
 import { circuit } from './circuit.js';
@@ -50,6 +50,14 @@ function use(stock, uses, free) {
   if (free) return true;
   if (!hasFor(stock, uses)) return false;
   for (const [id, amount] of Object.entries(uses)) stock[id] -= amount;
+  return true;
+}
+
+/** Like `use`, for raw supplies and materials alike: each out of the stock it lies in. @param {GameState} state @param {Record<string, number>} amounts @param {boolean} free */
+function useAll(state, amounts, free) {
+  if (free) return true;
+  if (!hasAll(state, amounts)) return false;
+  for (const [id, amount] of Object.entries(amounts)) state[thingById(id).stock][id] -= amount;
   return true;
 }
 
@@ -347,9 +355,7 @@ export function cutTown(state, fieldId) {
 export function buildWork(state, fieldId, workId, free = false) {
   const work = workById(workId), frame = frameUnder(state, builtOn(state, fieldId) + 1);
   if (!ownFields(state).includes(fieldId) || roomOn(state, fieldId) < 1 || !worksFor(state, fieldId).includes(work)) return false;
-  if (!free && !hasFor(state.supplies, frame)) return false;
-  if (!use(state.materials, workCost(state, work.id), free)) return false;
-  use(state.supplies, frame, free);
+  if (!useAll(state, { ...workCost(state, work.id), ...frame }, free)) return false;
   const there = state.works[fieldId] ??= {};
   there[work.id] = (there[work.id] ?? 0) + 1;
   if (work.digs && fieldById(fieldId).people === CITY) logOnce(state, 'city-mine', { field: fieldId });
@@ -443,9 +449,7 @@ export function choosePackage(state, packageId) {
 export function buyImprovement(state, improvementId, free = false) {
   const improvement = improvementById(improvementId);
   if (!openImprovements(state).includes(improvement)) return false;
-  const cost = /** @type {number} */ (improvementCost(state, improvement));
-  const { stock, id } = paymentFor(improvement);
-  if (!use(state[stock], { [id]: cost }, free)) return false;
+  if (!useAll(state, improvementCost(state, improvement) ?? {}, free)) return false;
   state.improved[improvement.id] = (state.improved[improvement.id] ?? 0) + 1;
   addLog(state, 'improved', { improvement: improvement.id, times: state.improved[improvement.id] });
   return true;

@@ -18,7 +18,7 @@ import {
   chooseMachineMode, choosePackage, cutTown, dismantleMachines, fillField, fillFields, joinTown, mineByHand, razeWork, setPrice, stepPrice, switchReorder, takeField,
 } from '../game/actions.js';
 import {
-  batchPrice, benchLacks, benchPackage, boughtRequisitions, canMakeByHand, dearestDuck, demand, dismantledAtOnce, duckNeeds, duckPrice, duckWorth, effectAt, effectCount, hasChoice, hasFlag, hasFor, hasInstead, hasWork, inStock, isHandMade, isKnown, isMakeable, isRunning, leftToBurn, level, looksMatter,
+  batchPrice, benchLacks, benchPackage, boughtRequisitions, canMakeByHand, dearestDuck, demand, dismantledAtOnce, duckNeeds, duckPrice, duckWorth, effectAt, effectCount, hasAll, hasChoice, hasFlag, hasFor, hasInstead, hasWork, inStock, isHandMade, isKnown, isMakeable, isRunning, leftToBurn, level, looksMatter,
   machineMode, openModes, powerFrom, packageCost, packagesHad, patternCost,
   machineById, machineCost, materialBatchPrice, materialById, materialsListed, needed, needOnHand, onHand, openRequisitions, optionNeeds, optionWorth, packageWorth,
   handBatch, hasPresses, nextStage, powerNeed, pressesIdle, rateOfOne, recipeOf, reorders, requisitionCost, requisitionEffects, resaleValue, shipBlocker, shopOpen, shopStock, stageAt,
@@ -26,7 +26,7 @@ import {
 } from '../game/derived.js';
 import { machineParts, partsBack } from '../game/building.js';
 import { circuit } from '../game/circuit.js';
-import { endlessTimes, improvedBy, improvementCost, madeImprovements, openImprovements, paymentFor, timesImproved } from '../game/improvements.js';
+import { endlessTimes, improvedBy, improvementCost, madeImprovements, openImprovements, soleCurrency, timesImproved } from '../game/improvements.js';
 import { isIndependent } from '../game/land.js';
 import { isAllTaken } from '../game/reach.js';
 import { packageById, packages } from '../game/packages.js';
@@ -1612,38 +1612,34 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     return offered.length > 0;
   }
 
-  /** What an improvement is paid for in, how much of that there is, and what becomes of it every second. @param {import('../data/improvements.js').Improvement} improvement */
-  function purseFor(improvement) {
-    const { stock, id } = paymentFor(improvement);
-    const { name, icon } = stock === 'supplies' ? supplyById(id) : materialById(id);
-    return { id, name, icon, have: state[stock][id] ?? 0, rate: land?.[stock][id] };
-  }
-
-  /** Shows what the AI can improve on its own land, in the two cards it is offered in, sorted by what it is paid for in, and above each what there is of that. */
+  /**
+   * Shows what the AI can improve on its own land, in the two cards it is offered in; and above it, where all of
+   * that is paid for in the same, how much of it there is and what becomes of that every second.
+   */
   function updateImprovements() {
     const open = openImprovements(state);
     for (const part of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('[data-improving]'))) {
       const card = /** @type {string} */ (part.dataset.improving), offered = open.filter(improvement => improvement.card === card);
       part.hidden = offered.length === 0;
       if (part.hidden) continue;
-      const purses = new Map(offered.map(improvement => [paymentFor(improvement).id, purseFor(improvement)]));
+      const paidIn = soleCurrency(card), purse = paidIn === undefined ? undefined : thingById(paidIn);
       // One more bought redraws the part, for what it offers and costs next.
       const key = offered.map(improvement => `${improvement.id}:${timesImproved(state, improvement)}`).join();
       if (key !== shown.improvements[card]) {
         shown.improvements[card] = key;
-        part.innerHTML = [...purses.values()].map(({ id, name, icon }) => `
-          <div class="row-title" data-paid-in="${id}">${iconSvg(icon)}${tr(name)} <span class="row-level" data-amount></span> <span class="row-rate" data-rate></span></div>
-          <ul class="req-list">${offered.filter(improvement => paymentFor(improvement).id === id).map(improvementMarkup).join('')}</ul>`).join('');
+        part.innerHTML = `${purse ? `<div class="row-title">${iconSvg(purse.thing.icon)}${tr(purse.thing.name)} <span class="row-level" data-amount></span> <span class="row-rate" data-rate></span></div>` : ''}
+          <ul class="req-list">${offered.map(improvementMarkup).join('')}</ul>`;
       }
-      for (const { id, have, rate } of purses.values()) {
-        const title = /** @type {Element} */ (part.querySelector(`[data-paid-in="${id}"]`));
-        setText(/** @type {Element} */ (title.querySelector('[data-amount]')), count(have));
-        setText(/** @type {Element} */ (title.querySelector('[data-rate]')), netRate(rate));
+      if (purse) {
+        setText(/** @type {Element} */ (part.querySelector('[data-amount]')), count(inStock(state, purse.thing.id)));
+        setText(/** @type {Element} */ (part.querySelector('[data-rate]')), netRate(land?.[purse.stock][purse.thing.id]));
       }
       for (const improvement of offered) {
-        const button = part.querySelector(`[data-id="${improvement.id}"]`);
+        const button = part.querySelector(`[data-id="${improvement.id}"]`), cost = improvementCost(state, improvement) ?? {};
         if (!(button instanceof HTMLButtonElement)) throw new Error(`Row for improvement "${improvement.id}" was not built.`);
-        setDisabled(button, /** @type {{ have: number }} */ (purses.get(paymentFor(improvement).id)).have < /** @type {number} */ (improvementCost(state, improvement)));
+        setDisabled(button, !hasAll(state, cost));
+        // With a single one the button itself already says that there is too little of it.
+        if (Object.keys(cost).length > 1) markCosts(state, button);
       }
     }
   }
@@ -1661,7 +1657,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
           <div class="req-text">${tr(stage ? stage.name : /** @type {{ text: import('../lang.js').Localized }} */ (opens ?? endless).text)}</div>
           ${effect && `<div class="req-effect">${each ? tr(text.perLevel, { effect }) : effect}</div>`}
         </div>
-        <button type="button" class="buy" data-action="buy-improvement" data-id="${id}">${costMarkup({ [purseFor(improvement).id]: /** @type {number} */ (improvementCost(state, improvement)) })}</button>
+        <button type="button" class="buy" data-action="buy-improvement" data-id="${id}">${costMarkup(improvementCost(state, improvement) ?? {})}</button>
       </li>`;
   }
 

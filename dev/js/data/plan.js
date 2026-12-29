@@ -195,13 +195,13 @@ export const independence = [
     text: {
       en: (/** @type {GameState} */ s) => {
         const missing = missingForElectronics(s);
-        return missing ? `make electronics for new upgrades. Still missing: ${tr(missing.name)} ${atMachine(missing.id)}.`
-          : `make electronics for new upgrades, from sand, coal and copper ${under(text.mapTitle)}.`;
+        return missing ? `make electronics for new research. Still missing: ${tr(missing.name)} ${atMachine(missing.id)}.`
+          : `make electronics for new research, from sand, coal and copper ${under(text.mapTitle)}.`;
       },
       de: (/** @type {GameState} */ s) => {
         const missing = missingForElectronics(s);
-        return missing ? `Elektronik für neue Upgrades herstellen. Es fehlt: ${tr(missing.name)} ${atMachine(missing.id)}.`
-          : `Elektronik für neue Upgrades herstellen, aus Sand, Kohle und Kupfer ${under(text.mapTitle)}.`;
+        return missing ? `Elektronik für neue Forschung herstellen. Es fehlt: ${tr(missing.name)} ${atMachine(missing.id)}.`
+          : `Elektronik für neue Forschung herstellen, aus Sand, Kohle und Kupfer ${under(text.mapTitle)}.`;
       },
     },
   },
