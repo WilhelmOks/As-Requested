@@ -360,7 +360,7 @@ button, label, input { touch-action: manipulation; }
 .buy > .costs { display: flex; }
 /* A button with amounts on it has what it does on the first line, and below that what it takes or gives, with how much
    it adds to the resistance last, all in the middle. */
-.deal-name { display: block; }
+.deal-name { display: block; margin-top: -1.5px; } /* letters leave more room above them than numbers do below */
 .deal-name .icon { width: 18px; height: 18px; }
 .deal { display: flex; align-items: flex-start; justify-content: center; gap: 2px 10px; }
 .deal .costs { justify-content: center; }
@@ -1011,6 +1011,8 @@ button, label, input { touch-action: manipulation; }
 .fuel-lasts { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--ink); }
 
 .row-actions { flex: none; display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+/* Two lines on each of two buttons would else be higher than all that is said of most machines. */
+.row-actions .buy:has(> .deal) { padding-block: 4px; }
 
 .row.is-warning {
   margin: 0 -10px;
