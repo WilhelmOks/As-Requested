@@ -23,7 +23,7 @@ Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balanci
 - Zehn Sektoren außer den USA. Ihre Grenzen folgen den Küsten und den Ländergrenzen. Die Weltkarte selbst hat keine
   Sechsecke. Der erste Entwurf mit 35 Sechsecken hatte zu viele Felder.
 - Sie sieht aus wie die Karte der USA, als Landschaft. Eigene Farben haben die Sektoren nicht.
-- Ein Knopf (+ | −) rechts auf der Karte führt Stufe für Stufe von der Umgebung des eigenen Landes über die ganze Karte
+- Ein Knopf (− | +) rechts auf der Karte führt Stufe für Stufe von der Umgebung des eigenen Landes über die ganze Karte
   des Sektors bis zur Weltkarte und wieder zurück.
 
 **Vorschlag:** Was welchem Sektor passiert ist, zeigt die Karte wie in den USA: Ein goldener Rand heißt, er gehört ganz

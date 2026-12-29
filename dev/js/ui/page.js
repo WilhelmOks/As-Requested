@@ -193,8 +193,8 @@ export const pageMarkup = `
             <div class="land-stock" id="land-stock"></div>
             <button type="button" class="land-tool" id="map-power" data-action="map-power" aria-pressed="false">${iconSvg(BOLT)}<span data-text="power"></span></button>
             <div class="land-zoom">
-              <button type="button" class="land-step" data-action="map-zoom" data-id="in" data-label="zoomIn">${PLUS}</button>
               <button type="button" class="land-step" data-action="map-zoom" data-id="out" data-label="zoomOut">${MINUS}</button>
+              <button type="button" class="land-step" data-action="map-zoom" data-id="in" data-label="zoomIn">${PLUS}</button>
             </div>
           </div>
           <div class="land-panel" id="land-panel" data-quiet></div>
