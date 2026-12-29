@@ -4,7 +4,6 @@
 
 import { resistanceIcon } from '../../data/resistance.js';
 import { fieldById, fieldsOf, HOME, peopleNames, terrainNames } from '../../data/fields.js';
-import { improvementById } from '../../data/improvements.js';
 import { CONCRETE, materials, STEEL } from '../../data/materials.js';
 import { FIRST, landOf, sectorById, sectors } from '../../data/sectors.js';
 import { supplies } from '../../data/supplies.js';
@@ -16,12 +15,12 @@ import { count, decimal, list, percent, signedDecimal, tenths } from '../../form
 import { addedByBuilding, addedByTaking, fullResistance } from '../../game/resistance.js';
 import { workCost, worksInAll } from '../../game/building.js';
 import { isDark } from '../../game/circuit.js';
-import { canFill, fillingNow, MACHINES, placesToFill } from '../../game/filling.js';
+import { canFill, fillingNow, placesToFill } from '../../game/filling.js';
 import { bringRate, frameUnder, inStock, materialById, powerFrom, powerNeed, rawIn, roomOn, stat, supplyById, thingById, worksFor } from '../../game/derived.js';
 import { builtOn, entryCost, fieldCost, isWhole, ownFields, ownIn, richness, townPower, worksOn } from '../../game/land.js';
 import { fieldsInReach } from '../../game/reach.js';
 import { tr } from '../../lang.js';
-import { costMarkup, gainMarkup, markCosts, powerMarkup } from '../amounts.js';
+import { costMarkup, dealMarkup, gainMarkup, markCosts, powerMarkup } from '../amounts.js';
 import { setAttr, setDisabled, setText } from '../dom.js';
 import { iconSvg } from '../icon.js';
 import { drawPower, drawSigns, drawWorks } from './built.js';
@@ -316,7 +315,7 @@ export function showMap(state, { map, stock, panel, power, zooms }, on, signal) 
       showCost(find(fill, '[data-takes]'), filling.cost);
       showAdded(find(fill, '.land-added'), filling.adds.reduce((sum, { field, adds }) => sum + adds * (1 - (now?.towns.get(field) ?? 0)), 0));
       const how = panel.querySelector('[data-builds]');
-      if (how) setText(how, tr(text.fillFieldHow, { works: list(Object.entries(filling.works).map(([work, n]) => `${count(n)} × ${tr(workById(work).name)}`)) }));
+      if (how) setText(how, tr(text.fillFieldHow, { works: list(Object.entries(filling.works).map(([work, n]) => `${count(n)}\u00a0× ${tr(workById(work).name)}`)) }));
     }
     markCosts(state, panel);
     for (const button of /** @type {NodeListOf<HTMLButtonElement>} */ (panel.querySelectorAll('.buy'))) {
@@ -426,7 +425,7 @@ function showAdded(added, exact) {
 }
 
 /** The button that has construction machines fill a field, or all of them; what it takes and adds is filled in as it changes with what there is. @param {import('../../lang.js').Localized} name @param {string} [id]  of the field */
-const fillButton = (name, id) => `<button type="button" class="buy land-buy land-fill" ${id === undefined ? 'data-action="fill-fields"' : `data-action="fill-field" data-id="${id}"`}><span>${iconSvg(improvementById(MACHINES).icon)}${tr(name)}</span><span data-takes></span><span class="land-added" hidden>${iconSvg(resistanceIcon)}<span></span></span></button>`;
+const fillButton = (name, id) => `<button type="button" class="buy land-buy land-fill" ${id === undefined ? 'data-action="fill-fields"' : `data-action="fill-field" data-id="${id}"`}>${dealMarkup(tr(name), `<span data-takes></span><span class="land-added" hidden>${iconSvg(resistanceIcon)}<span></span></span>`)}</button>`;
 
 /** The same with what they would build there; nothing where there are no such machines, or nothing to fill it with. @param {import('../../game/state.js').GameState} state @param {string} id */
 const fillMarkup = (state, id) => (placesToFill(state, [id]) ? `${fillButton(text.fillField, id)}<p class="land-why" data-builds></p>` : '');
@@ -440,8 +439,8 @@ function townMarkup(state, id) {
         <span class="land-work-main"><strong>${tr(isOn ? text.townOnNet : text.townDark)}</strong>${isOn ? '<span class="land-work-now" data-gets></span>' : ''}</span>
       </div>` : '';
   const button = isOn
-    ? `<button type="button" class="buy land-buy" data-action="cut-town" data-id="${id}"><span>${tr(text.cutTown)}</span>${powerMarkup('', '', ' data-frees')}${addedMarkup(fullResistance(state, id), true)}</button>`
-    : `<button type="button" class="buy land-buy" data-action="join-town" data-id="${id}"><span>${relies ? '' : iconSvg(townIcon)}${tr(relies ? text.rejoinTown : text.joinTown)}</span>${powerMarkup(tr(text.townTakes, { power }), decimal(power))}${addedMarkup(-fullResistance(state, id))}</button>`;
+    ? `<button type="button" class="buy land-buy" data-action="cut-town" data-id="${id}">${dealMarkup(tr(text.cutTown), powerMarkup('', '', ' data-frees') + addedMarkup(fullResistance(state, id), true))}</button>`
+    : `<button type="button" class="buy land-buy" data-action="join-town" data-id="${id}">${dealMarkup(tr(relies ? text.rejoinTown : text.joinTown), powerMarkup(tr(text.townTakes, { power }), decimal(power)) + addedMarkup(-fullResistance(state, id)))}</button>`;
   const why = relies ? text.townRelies : isOn ? null : text.joinTownWhy;
   return there + button + (why ? `<p class="land-why">${tr(why)}</p>` : '');
 }
@@ -459,14 +458,14 @@ function fieldMarkup(state, id) {
   if (!ownFields(state).includes(id)) {
     const price = costMarkup(fieldCost(state, id)) + addedMarkup(addedByTaking(id));
     return parts(about, fieldsInReach(state).includes(id)
-      ? `<button type="button" class="buy land-buy" data-action="take-field" data-id="${id}"><span>${tr(text.takeField)}</span>${price}</button>`
+      ? `<button type="button" class="buy land-buy" data-action="take-field" data-id="${id}">${dealMarkup(tr(text.takeField), price)}</button>`
       : `<p>${tr(text.fieldFar)}</p><p class="land-price">${price}</p>`);
   }
   const room = roomOn(state, id), inAll = worksInAll(state), frame = frameUnder(state, builtOn(state, id) + 1), isUp = Object.keys(frame).length > 0;
   const known = about
     // Nobody resists where the land was bought.
     + (id === HOME ? '' : `<p class="land-resists">${iconSvg(resistanceIcon)}${tr(text.resistance)} <strong data-resists></strong></p>`)
-    + (rawIn(state, id).length > 0 ? `<button type="button" class="buy land-dig" data-action="mine" data-id="${id}"><span>${tr(text.mine)}</span>${gainMarkup(Object.fromEntries(rawIn(state, id).map(raw => [raw.id, 1])))}</button>` : '');
+    + (rawIn(state, id).length > 0 ? `<button type="button" class="buy land-buy" data-action="mine" data-id="${id}">${dealMarkup(tr(text.mine), gainMarkup(Object.fromEntries(rawIn(state, id).map(raw => [raw.id, 1]))))}</button>` : '');
   const there = townMarkup(state, id)
     // It was there before the land was, takes up no room and cannot be torn down.
     + (id === HOME ? `<div class="land-work">${iconSvg(generator.icon)}
@@ -480,7 +479,7 @@ function fieldMarkup(state, id) {
       </div>`;
     }).join('');
   return parts(known, there, `<h4 class="land-room">${tr(text.buildHere, { room })}</h4>${room > 0 ? `${isUp ? `<p class="land-why">${tr(text.groundFull)}</p>` : ''}${fillMarkup(state, id)}${worksFor(state, id).map(work =>
-      `<button type="button" class="buy land-buy" data-action="build-work" data-id="${work.id}" data-field="${id}"><span>${iconSvg(work.icon)}${tr(work.name)}</span>${costMarkup({ ...workCost(state, work.id, 1, inAll), ...frame })}${addedMarkup(addedByBuilding(state, id, { [work.id]: 1 }))}</button>${whyMarkup(state, id, work)}`).join('')}` : ''}`);
+      `<button type="button" class="buy land-buy" data-action="build-work" data-id="${work.id}" data-field="${id}">${dealMarkup(iconSvg(work.icon) + tr(work.name), costMarkup({ ...workCost(state, work.id, 1, inAll), ...frame }) + addedMarkup(addedByBuilding(state, id, { [work.id]: 1 })))}</button>${whyMarkup(state, id, work)}`).join('')}` : ''}`);
 }
 
 /** The materials with these ids, by name. @param {string[]} ids */

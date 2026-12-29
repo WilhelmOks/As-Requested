@@ -30,6 +30,13 @@ export const powerMarkup = (said, written, marks = '') => oneMarkup(powerIcon, s
 /** @param {string} icon @param {string} said @param {string} written @param {string} marks */
 const oneMarkup = (icon, said, written, marks) => `<span class="cost" role="img" title="${said}" aria-label="${said}"${marks}>${iconSvg(icon)}<span>${written}</span></span>`;
 
+/**
+ * What stands on a button that has amounts on it, in the same places on all of them: what it does, and on a line of
+ * its own below what that takes or gives.
+ * @param {string} does  the picture before it is only for a button that is one of several things to choose from @param {string} amounts  markup as from the functions above
+ */
+export const dealMarkup = (does, amounts) => `<span class="deal-name">${does}</span><span class="deal">${amounts}</span>`;
+
 /** Marks each cost there is too little on hand for. @param {import('../game/state.js').GameState} state @param {Element} parent */
 export function markCosts(state, parent) {
   for (const cost of /** @type {NodeListOf<HTMLElement>} */ (parent.querySelectorAll('[data-cost]'))) {

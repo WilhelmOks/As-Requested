@@ -22,7 +22,7 @@ import { supplies } from '../data/supplies.js';
  */
 
 /** The improvement that gets the AI the machines for it. */
-export const MACHINES = 'construction-machines';
+const MACHINES = 'construction-machines';
 
 /** Whether there are machines to fill fields with. @param {GameState} state */
 export const canFill = state => isFoundOut(state, MACHINES);
