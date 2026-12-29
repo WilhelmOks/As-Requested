@@ -53,7 +53,7 @@ export function drawWorks(state, now, sector) {
 export function drawSigns(state, now, sector) {
   return ownIn(state, sector).flatMap(id => worksOn(state, id).map(({ n }, i) => {
     if (n < 2) return '';
-    const { x, y } = middle(id), text = `×${count(n)}`, wide = 5 + text.length * 5.4;
+    const { x, y } = middle(id), text = count(n), wide = 6 + text.length * 5.4;
     return `<g transform="translate(${x + SITES[i][0] + COUNTS[0]} ${y + SITES[i][1] + COUNTS[1]})"><g class="field-signs"><g class="field-sign is-count">`
       + `<rect x="${-wide / 2}" y="-5.5" width="${wide}" height="11" rx="3"/><text y="3.2">${text}</text></g></g></g>`;
   })).join('') + [...now.resisted].filter(([id, n]) => fieldById(id).sector === sector && tenth(n) > 0).map(([id, n]) => {

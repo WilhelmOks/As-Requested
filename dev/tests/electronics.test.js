@@ -319,7 +319,7 @@ test('the map has a place for every kind of works there can be on a field, and s
     assert.equal(places.length, kinds.length, sector);
     assert.ok(places.every(place => /^-?[\d.]+ -?[\d.]+$/.test(place)), places.join());
     assert.equal(new Set(places).size, places.length, 'two stand in the same place');
-    const said = [...drawSigns(state, circuit(state), sector).matchAll(/is-count[^]*?>×([\d.,]+)<\/text>/g)].map(([, n]) => Number(n.replace(/\D/g, '')));
+    const said = [...drawSigns(state, circuit(state), sector).matchAll(/is-count[^]*?>([\d.,]+)<\/text>/g)].map(([, n]) => Number(n.replace(/\D/g, '')));
     assert.deepEqual(said, kinds.filter(n => n > 1), sector);
   }
 });
