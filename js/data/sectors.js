@@ -1,6 +1,5 @@
-// The sectors the world is divided into, along coasts and borders. Each has a map of its own in hexagons
-// and a net of its own for its power. Once the first is the factory's as a whole, the player is free to
-// choose which to go on with (see js/game/reach.js). Those without any land here are on the map of the
+// The sectors the world is divided into, along coasts and borders. Each has a map of its own in hexagons.
+// Once the first is the factory's as a whole, the player is free to choose which to go on with (see js/game/reach.js). Those without any land here are on the map of the
 // world already, and nothing can be done with them yet.
 
 import { africa } from './lands/africa.js';
@@ -19,7 +18,7 @@ import { CONCRETE, ELECTRONICS, STEEL } from './materials.js';
  * @property {string} id
  * @property {import('../lang.js').Localized} name
  * @property {import('../lang.js').Localized} [brings]  what is to be had there and nowhere else, for whoever has to choose
- * @property {boolean} [isByLand]  whether its line to the factory gets there without crossing the sea
+ * @property {boolean} [isByLand]  whether its power gets to the factory without crossing the sea
  * @property {import('./fields.js').Land} [land]
  */
 

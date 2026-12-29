@@ -1,5 +1,4 @@
-// The part of a map that is looked at: gliding there, and zooming and moving it by wheel, mouse or
-// fingers. While something is pulled over the map, one finger does that instead of moving it.
+// The part of a map that is looked at: gliding there, and zooming and moving it by wheel, mouse or fingers.
 
 /** How long the map takes to glide to another part, in milliseconds. */
 const GLIDE = 450;
@@ -30,18 +29,13 @@ export class View {
   #held = new Map();
   /** Where the press under way began, on the screen and on the map, for as long as it can still be a tap. @type {{ from: Point, place: Point } | null} */
   #tap = null;
-  /** The finger that pulls something over the map. @type {number | null} */
-  #pulling = null;
-  /** Whether a finger alone on the map pulls something over it, rather than the map itself. */
-  pulls = false;
 
   /**
    * @param {SVGSVGElement} svg
    * @param {Box} whole  all there is to see
    * @param {number} nearest  how many pixels one unit of the map takes at the most
-   * @param {{ tapped: (at: Point) => void, moved: () => void, zoomed: (scale: number) => void, pulled: (at: Point | null) => void }} on
-   *   tapped: at a place on the map; moved: by hand; zoomed: to so many pixels for one unit of the map;
-   *   pulled: to a place on the map, or null once let go
+   * @param {{ tapped: (at: Point) => void, moved: () => void, zoomed: (scale: number) => void }} on
+   *   tapped: at a place on the map; moved: by hand; zoomed: to so many pixels for one unit of the map
    * @param {AbortSignal} signal  ends it
    */
   constructor(svg, whole, nearest, on, signal) {
@@ -58,14 +52,12 @@ export class View {
     svg.addEventListener('pointermove', event => this.#drag(event), { signal });
     svg.addEventListener('pointerup', event => {
       this.#held.delete(event.pointerId);
-      this.#letGo();
       const tap = this.#tap;
       this.#tap = null;
       if (tap) on.tapped(tap.place);
     }, { signal });
     svg.addEventListener('pointercancel', event => {
       this.#held.delete(event.pointerId);
-      this.#letGo();
       this.#tap = null;
     }, { signal });
     const size = new ResizeObserver(([{ contentRect: { width, height } }]) => {
@@ -79,13 +71,6 @@ export class View {
       size.disconnect();
       cancelAnimationFrame(this.#glide);
     });
-  }
-
-  /** Ends the pull under way, if there is one. */
-  #letGo() {
-    if (this.#pulling === null) return;
-    this.#pulling = null;
-    this.on.pulled(null);
   }
 
   /** Turns to another map, at once and without gliding there. @param {Box} whole @param {number} nearest @param {Box} box  the part to show of it */
@@ -119,8 +104,6 @@ export class View {
     if (event.button !== 0) return;
     const at = { x: event.clientX, y: event.clientY };
     this.svg.setPointerCapture(event.pointerId);
-    // A second finger moves and zooms the map, whatever the first was doing.
-    this.#letGo();
     this.#tap = this.#held.size === 0 ? { from: at, place: this.#pointAt(at) } : null;
     this.#held.set(event.pointerId, at);
   }
@@ -132,12 +115,6 @@ export class View {
     this.#held.set(event.pointerId, { x: event.clientX, y: event.clientY });
     const after = this.#hold();
     if (this.#tap && apart(this.#tap.from, after.middle) <= TAP) return;
-    if (this.pulls && this.#tap) {
-      this.#pulling = event.pointerId;
-      this.on.pulled(this.#tap.place);
-      this.#tap = null;
-    }
-    if (this.#pulling !== null) return this.on.pulled(this.#pointAt(after.middle));
     this.#move(before.middle, after.middle, this.#held.size > 1 ? after.spread / before.spread : 1);
   }
 

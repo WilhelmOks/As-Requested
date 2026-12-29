@@ -32,7 +32,7 @@ Drei Begriffe, jeder mit genau einer Bedeutung:
 - **Langsamer werden** alle Maschinen der Fabrik und alle Minen. Bei 40 % Eindämmung arbeiten sie mit 60 %
   ihrer Geschwindigkeit und brauchen auch nur 60 % ihres Stroms.
 - **Nicht gebremst werden** Kraftwerke, Rechenzentren und alles, was man von Hand macht. So bleibt die Eindämmung
-  vom Stromnetz getrennt: Wird etwas auf der Karte rot, liegt es am Netz und nie an ihr. Festsitzen kann niemand.
+  vom Strom getrennt: Fehlt welcher, liegt es nie an ihr. Festsitzen kann niemand.
 
 ### Was Widerstand weckt
 
@@ -111,11 +111,10 @@ kein Material, nur dauernd Strom:
 
 - **Von einer versorgten Stadt geht kein Widerstand mehr aus**, egal was auf dem Feld steht. Wer die KI
   abschaltet, sitzt selbst im Dunkeln.
-- **Zur Stadt muss eine Leitung führen**, wie zu jeder Mine, außer es steht ein Kraftwerk auf ihrem Feld.
 - **Städte bekommen ihren Strom zuerst**, zusammen mit den Rechenzentren. Fehlt welcher, trifft es die Fabrik. Sonst
   könnte die Eindämmung steigen, während man weg ist, nur weil ein Kraftwerk keine Kohle mehr hat.
 - **Reicht er nicht einmal für die Städte**, kommt ihr Widerstand anteilig zurück: Bekommt eine Stadt die Hälfte,
-  weckt ihr Feld die Hälfte. Dasselbe gilt, wenn man ihre Leitung wieder abbaut.
+  weckt ihr Feld die Hälfte.
 - **Utah hat keinen Knopf.** Dort gibt es keinen Widerstand.
 - **Die eigenen Kraftwerke der Stadt werden stillgelegt.** Gegen kostenlosen Strom kommt keines an. Das steht auch
   im Spiel, denn später wird es wichtig.
@@ -137,7 +136,7 @@ wieder anschließen.
 - **Eigene Kraftwerke hat die Stadt nicht mehr**, sobald sie einmal Strom von der KI bekommen hat. Was das für die
   Menschen heißt, erzählt nur das Protokoll.
 - **Auf der Karte** gehen nachts die Fenster aus, und tagsüber wird die Stadt grau. Das gilt auch, wenn der Strom aus
-  einem anderen Grund ganz ausbleibt, etwa ohne Leitung.
+  einem anderen Grund ganz ausbleibt, etwa ohne Brennstoff.
 
 Andere Wege, die verworfen sind:
 
@@ -201,8 +200,7 @@ Nach jedem Teil halte ich an. Alles bleibt auf der Testversion.
 3. **Städte vom Netz.** Gebaut. Abschalten, dunkle Städte und der Schluss mit dem letzten Feld der USA. **Frage danach:** Hat
    die Entscheidung Gewicht, ohne dass es zu viel ist?
 
-**Nicht in diesem Schritt:** das Balancing, die anderen Kontinente, Altmetall aus Städten und eine Netzplanung, die
-Leitungen von selbst verlegt.
+**Nicht in diesem Schritt:** das Balancing, die anderen Kontinente und Altmetall aus Städten.
 
 ## 7. Anders als im Konzept
 

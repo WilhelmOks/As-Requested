@@ -6,7 +6,7 @@ import { circuit } from '../game/circuit.js';
 import { batchPrice, level, machineById, machineCost, openRequisitions, requisitionCost, shopOpen, supplyById } from '../game/derived.js';
 import { tiedUp } from '../game/containment.js';
 import { isFoundOut, openImprovements } from '../game/improvements.js';
-import { fieldsApart, isIndependent, isWhole, ownFields, ownIn, townsToJoin, worksOn } from '../game/land.js';
+import { isIndependent, isWhole, ownFields, ownIn, townsToJoin, worksOn } from '../game/land.js';
 import { sectorsInReach } from '../game/reach.js';
 import { reached } from '../game/unlocks.js';
 import { containment } from './containment.js';
@@ -14,7 +14,7 @@ import { fieldById, HOME } from './fields.js';
 import { improvements } from './improvements.js';
 import { CONCRETE, ELECTRONICS } from './materials.js';
 import { LAND, requisitionById } from './requisitions.js';
-import { FIRST, landOf, sectors } from './sectors.js';
+import { FIRST, sectors } from './sectors.js';
 import { OIL, VINYL } from './supplies.js';
 import { text } from './text.js';
 import { priceTag } from '../format.js';
@@ -100,9 +100,6 @@ const home = fieldById(HOME);
 /** All works on the AI's fields, those of a kind once for each field they are on. @param {GameState} s */
 const allWorks = s => ownFields(s).flatMap(id => worksOn(s, id)).map(({ work }) => work);
 
-/** The field that power has to get to from a field that no line joins to it yet, by its name. @param {GameState} s */
-const whereTo = s => tr(fieldById(landOf(fieldById(fieldsApart(s)[0]).sector).home).name);
-
 /** The name of a sector besides the first that the AI has a part of and not yet all, or nothing. @param {GameState} s */
 const sectorBegun = s => sectors.filter(({ id }) => id !== FIRST && ownIn(s, id).length > 0 && !isWhole(s, id)).map(({ name }) => tr(name))[0];
 
@@ -154,15 +151,6 @@ export const independence = [
     text: {
       en: () => `take over a field and build a combustion plant there ${under(text.mapTitle)}.`,
       de: () => `ein Feld übernehmen und dort ein Verbrennungskraftwerk bauen ${under(text.mapTitle)}.`,
-    },
-  },
-  {
-    // Whatever stands apart, whether it is a plant that gives nobody power or a mine that gets none.
-    id: 'connect',
-    when: s => isIndependent(s) && fieldsApart(s).length > 0,
-    text: {
-      en: (/** @type {GameState} */ s) => `connect every built-up field to ${whereTo(s)} with power lines ${under(text.mapTitle)}.`,
-      de: (/** @type {GameState} */ s) => `alle bebauten Felder durch Leitungen mit ${whereTo(s)} verbinden ${under(text.mapTitle)}.`,
     },
   },
   {

@@ -10,6 +10,8 @@ import { packageResearch } from '../js/data/research.js';
 import { plainStyle } from '../js/game/style.js';
 import { styleKinds } from '../js/data/styles.js';
 import { packageSets } from '../js/data/packages.js';
+import { fieldById, HOME } from '../js/data/fields.js';
+import { landOf } from '../js/data/sectors.js';
 import { waitingCards } from '../js/game/cards.js';
 import { tuning } from '../js/data/tuning.js';
 
@@ -224,6 +226,17 @@ test('works listed one by one are all still there once they are counted by kind'
   const loaded = loadGame(storage).state;
   assert.deepEqual(loaded.works, { utah: { 'mine-coal': 3, 'coal-plant': 1, 'mine-sand': 1 }, nevada: { 'solar-park': 1 } });
   assert.deepEqual(Object.keys(loaded.works.utah), ['mine-coal', 'coal-plant', 'mine-sand'], 'they changed places');
+});
+
+test('a save from when power needed cables loads with all they were made of given back, and nothing else changed', () => {
+  const { home, size } = landOf('canada'), [near] = fieldById(home).neighbours, [other] = fieldById(HOME).neighbours;
+  const old = { ...createState(), materials: { ...createState().materials, steel: 5, wire: 7 }, works: { [home]: { 'coal-plant': 2 } }, cables: { [`${HOME}|${other}`]: 3, [[home, near].sort().join('|')]: 2 } };
+  const storage = memoryStorage();
+  storage.setItem(SAVE_KEY, JSON.stringify({ format: 12, state: old }));
+  const { state, problem } = loadGame(storage);
+  assert.equal(problem, null);
+  assert.deepEqual([state.materials.steel, state.materials.wire], [5 + 10 * (3 + 2 * size), 7 + 50 * (3 + 2 * size)]);
+  assert.deepEqual([state.works, 'cables' in state], [old.works, false]);
 });
 
 test('whoever has only the first few presses keeps them all, and is told nothing', () => {

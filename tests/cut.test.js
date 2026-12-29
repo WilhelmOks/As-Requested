@@ -1,12 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { buildMachine, buildWork, buyImprovement, buyRequisition, dismantleMachines, joinTown, layCable, makeMaterial, mineByHand, shipDuck, takeField } from '../js/game/actions.js';
+import { buildMachine, buildWork, buyImprovement, buyRequisition, dismantleMachines, joinTown, makeMaterial, mineByHand, shipDuck, takeField } from '../js/game/actions.js';
 import { hasCome, showCards } from '../js/game/cards.js';
 import { circuit } from '../js/game/circuit.js';
-import { canMakeByHand, dismantledAtOnce, hasWork, isMakeable, leftToBurn, level, materialById, materialsListed, onHand, openRequisitions, suppliesInUse, supplyById, unsoldDucks } from '../js/game/derived.js';
+import { canMakeByHand, dismantledAtOnce, hasWork, isMakeable, leftToBurn, level, materialById, materialsListed, onHand, openRequisitions, roomOn, suppliesInUse, supplyById, unsoldDucks } from '../js/game/derived.js';
 import { improvementCost } from '../js/game/improvements.js';
-import { cableCost, fieldCost, fieldsApart, ownFields, townsToJoin, workOn } from '../js/game/land.js';
+import { fieldCost, ownFields, townsToJoin, workOn } from '../js/game/land.js';
 import { nextLocks } from '../js/game/locks.js';
 import { nextStep } from '../js/game/plan.js';
 import { fieldsInReach, isAllTaken } from '../js/game/reach.js';
@@ -14,13 +14,13 @@ import { bringBackBeforeLand, clearSave, hasBeforeLand, keepBeforeLand, loadGame
 import { advance } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
 import { counts } from '../js/data/counts.js';
-import { fieldById, fields, HOME, lineId } from '../js/data/fields.js';
+import { fieldById, fields, HOME } from '../js/data/fields.js';
 import { improvementById, improvements } from '../js/data/improvements.js';
 import { machines, machinesSold } from '../js/data/machines.js';
 import { CONCRETE, ELECTRONICS, materials, STEEL } from '../js/data/materials.js';
 import { messages } from '../js/data/messages.js';
 import { LAND, requisitionById } from '../js/data/requisitions.js';
-import { FIRST, landOf } from '../js/data/sectors.js';
+import { FIRST } from '../js/data/sectors.js';
 import { OIL, SCRAP, supplies, VINYL } from '../js/data/supplies.js';
 import { tuning } from '../js/data/tuning.js';
 import { workById, works } from '../js/data/works.js';
@@ -252,19 +252,11 @@ test('a player who only does what the plan says comes from the offer of the land
       concrete: () => gather({ [CONCRETE]: 1 }),
       mine: () => buildAt(HOME, 'mine-iron-ore'),
       plant: () => {
-        if (!state.fieldsTaken.includes(beside)) takeField(state, beside) || gather(fieldCost(state, beside));
+        // Copper lies on a field farther off; whoever has no wire left digs it up there.
+        const copper = fieldById(HOME).neighbours.find(id => fieldById(id).yields.includes('copper'));
+        const next = [beside, copper].find(id => !state.fieldsTaken.includes(id));
+        if (next) take(next);
         else buildAt(beside, 'coal-plant');
-      },
-      // Copper lies on a field farther off; whoever has no wire left digs it up there.
-      connect: () => {
-        const copper = [...fields.values()].find(({ id, yields, neighbours }) => yields.includes('copper') && neighbours.includes(HOME)).id;
-        if (!state.fieldsTaken.includes(copper)) takeField(state, copper) || gather(fieldCost(state, copper));
-        else {
-          const [apart] = fieldsApart(state), { home } = landOf(fieldById(apart).sector);
-          const way = wayTo([home], id => id === apart, id => ownFields(state).includes(id));
-          const gap = way.findIndex((id, i) => i > 0 && !state.cables[lineId(way[i - 1], id)]);
-          layCable(state, way[gap - 1], way[gap]) || gather(cableCost(apart));
-        }
       },
       cycle: () => {
         if (!state.works[HOME]['mine-coal']) buildAt(HOME, 'mine-coal');
@@ -326,6 +318,12 @@ test('a player who only does what the plan says comes from the offer of the land
       const { id, standsBy } = works.find(({ computes }) => computes), field = ownFields(state).find(own => fieldById(own).yields.includes(standsBy));
       wait(workOn(field, id).cost);
       assert.ok(buildWork(state, field, id));
+      // It has its power before all mines and machines, which would stand still for want of any.
+      while (circuit(state).power.rest < 1) {
+        const free = ownFields(state).find(own => roomOn(state, own) > 0);
+        wait(workOn(free, 'coal-plant').cost);
+        assert.ok(buildWork(state, free, 'coal-plant'));
+      }
     };
     follow['breaking-yard'] = () => {
       const { id, standsBy } = works.find(({ breaksInto }) => breaksInto), field = ownFields(state).find(own => fieldById(own).yields.includes(standsBy));
@@ -345,20 +343,20 @@ test('a player who only does what the plan says comes from the offer of the land
     assert.ok(ends, `stuck at "${steps.at(-1)}"`);
     assert.ok(!nextStep(state), 'there is something left to plan with everything done');
     assert.deepEqual(steps, [
-      'land', ...(leaves ? ['dismantle'] : []), 'concrete', 'mine', 'plant', 'connect', 'cycle', 'electronics', 'energy', 'expand', 'town', 'expand', 'data-centre', 'expand',
-      'oil', 'connect', 'refinery', ...(leaves ? [] : ['presses']), 'whole-usa', 'next-sector', 'whole-sector',
-      'cold', 'connect', 'whole-sector', 'next-sector', 'whole-sector', 'fusion', 'fusion-plant', 'connect', 'fusion-plant', 'connect', 'whole-sector',
+      'land', ...(leaves ? ['dismantle'] : []), 'concrete', 'mine', 'plant', 'cycle', 'electronics', 'energy', 'expand', 'town', 'expand', 'data-centre', 'expand',
+      'oil', 'refinery', ...(leaves ? [] : ['presses']), 'whole-usa', 'next-sector', 'whole-sector',
+      'cold', 'whole-sector', 'next-sector', 'whole-sector', 'fusion', 'fusion-plant', 'whole-sector',
       'next-sector', 'whole-sector', 'finer-circuits', 'whole-sector',
-      'next-sector', 'whole-sector', 'drill-heads', 'connect', 'drill-heads', 'whole-sector',
-      'next-sector', 'whole-sector', 'cobalt', 'connect', 'cobalt', 'whole-sector',
-      'next-sector', 'whole-sector', 'breaking-yard', 'connect', 'whole-sector',
-      'next-sector', 'whole-sector', 'magnets', 'connect', 'magnets', 'whole-sector',
-      'next-sector', 'whole-sector', 'titanium-frames', 'connect', 'titanium-frames', 'whole-sector',
+      'next-sector', 'whole-sector', 'drill-heads', 'whole-sector',
+      'next-sector', 'whole-sector', 'cobalt', 'whole-sector',
+      'next-sector', 'whole-sector', 'breaking-yard', 'whole-sector',
+      'next-sector', 'whole-sector', 'magnets', 'whole-sector',
+      'next-sector', 'whole-sector', 'titanium-frames', 'whole-sector',
     ]);
     const { ducksMade } = state;
     advance(state, 600);
     assert.ok(state.ducksMade > ducksMade, 'no ducks are made at the end of it');
-    assert.ok(circuit(state).fromPlants > 0 || circuit(state).burnt > 0, 'nothing makes any power');
+    assert.ok(Object.values(circuit(state).power.plants).some(power => power > 0) || circuit(state).burnt > 0, 'nothing makes any power');
     assert.equal(nextStep(state), null, 'the plan goes on after the end');
   }
 });

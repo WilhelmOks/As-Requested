@@ -988,8 +988,8 @@ export function rawIn(state, fieldId) {
   return mineable.filter(raw => yields.includes(raw.id) && isFoundOut(state, raw.digging.research));
 }
 
-/** The most power works give: those that live on sun or wind more as the AI gets better at storing it. @param {GameState} state @param {import('../data/works.js').Work} work */
-export const powerFrom = (state, { gives = 0, isFitful }) => gives * (isFitful ? stat(state, 'fitfulPower') : 1);
+/** The most power works give: more as less of it gets lost on the way, and those that live on sun or wind also as the AI gets better at storing it. @param {GameState} state @param {import('../data/works.js').Work} work */
+export const powerFrom = (state, { gives = 0, isFitful }) => gives * stat(state, 'powerYield') * (isFitful ? stat(state, 'fitfulPower') : 1);
 
 /** How many more works there is room for on a field, on all storeys together. @param {GameState} state @param {string} fieldId */
 export function roomOn(state, fieldId) {

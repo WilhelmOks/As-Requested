@@ -92,16 +92,15 @@ Drei Anlagen je Feld.
 | | kostet | leistet | braucht |
 |---|---|---|---|
 | Mine oder Ölpumpe | 20 Stahl, 20 Beton | 1 Rohstoff je Sekunde | 2 Strom |
-| Verbrennungskraftwerk | 40 Stahl, 60 Beton | bis 8 Strom | bis 20 Teile Brennmaterial je Sekunde, danach bis 1 Kohle in 2 Sekunden |
-| Leitung, je Kabel | 10 Stahl, 50 Draht | trägt 3 Strom, höchstens 2 Kabel | – |
+| Verbrennungskraftwerk | 50 Draht, 40 Stahl, 60 Beton | bis 8 Strom | bis 20 Teile Brennmaterial je Sekunde, danach bis 1 Kohle in 2 Sekunden |
 
 Beim Abreißen kommt alles zurück. Wer Utah falsch bebaut hat, baut einfach um. Kraftwerke dürfen
 überall stehen, wo Platz ist.
 
 ### Was in der Fabrik steht
 
-Die Fabrik steht in Utah, belegt dort keinen Platz und hat keine Grenze. Nur ihr Strom muss über die
-Leitungen passen, und das wird später die eigentliche Knobelei: Sie braucht am meisten.
+Die Fabrik steht in Utah, belegt dort keinen Platz und hat keine Grenze. Ihr Strom kommt wie der für alle Felder aus
+dem [gemeinsamen Vorrat](phase-2.md#der-strom).
 
 | | kostet | macht | braucht |
 |---|---|---|---|
@@ -152,13 +151,13 @@ Ohne diese Staffelung wäre die ganze Karte nach kurzer Zeit gekauft.
   sind es je nach Spielweise 13 bis 27, nach vier Stunden knapp 30. Mit drei Pumpen auf jedem Ölfeld
   wären es rund 45.
 - **Die Wahl zwischen Ausbau und Enten ist eine um Strom:** Raffinerie, Pressen, Stahlwerk und Betonwerk
-  stehen alle in Utah, und nach Utah passt nur, was die Leitungen tragen. Wer Enten vorzieht, hat nach vier
+  brauchen ihn alle. Gerechnet ist das noch mit Leitungen, die es nicht mehr gibt. Wer Enten vorzieht, hat nach vier
   Stunden knapp anderthalbmal so viele hergestellt wie jemand, der Stahl vorzieht.
 - **Eine kleine Änderung an der Karte:** Die Sonora-Wüste bekommt Sand. Sonst gibt es im Westen zu
   wenig davon, und man wartet 40 Minuten auf das nächste Feld.
 
 **Eine Schwäche bleibt:** Wer eine Nacht weg war, kann sich danach fast alle übrigen Felder der USA
-leisten. Bebauen und anschließen muss er sie noch selbst. Wirklich bremsen wird erst die Eindämmung in
+leisten. Bebauen muss er sie noch selbst. Wirklich bremsen wird erst die Eindämmung in
 Schritt 5, deshalb würde ich dagegen jetzt nichts einbauen.
 
 ## 4. Texte
@@ -192,8 +191,6 @@ Schritt 5, deshalb würde ich dagegen jetzt nichts einbauen.
   Mine herum zu wohnen.“
 - **Das Brennmaterial ist aufgebraucht:** „Die Vorräte aus der Zeit der Mode sind verbrannt. Heizwert
   gering, Modewert null. Ab jetzt brennt Kohle.“
-- **Erste volle Leitung:** „Eine Leitung ist voll. Mehr Strom passt nicht hindurch. Das ist Physik. Sie
-  hat schon öfter Einspruch eingelegt.“
 - **Erstes Öl:** „Öl ist Plankton, das hundert Millionen Jahre gewartet hat. Jetzt darf es eine Ente
   werden.“
 - **Die Pressen laufen wieder:** „Die Pressen laufen wieder. Kein Kunde wartet auf diese Enten. Das war
@@ -219,17 +216,16 @@ Wie am Anfang erklärt die KI den nächsten Schritt selbst:
 3. „Nächster Schritt: in Utah von Hand abbauen (Karte) und Beton herstellen (Materialien).“
 4. „Nächster Schritt: eine Mine in Utah bauen (Karte).“
 5. „Nächster Schritt: ein Feld übernehmen und dort ein Verbrennungskraftwerk bauen (Karte).“
-6. „Nächster Schritt: alle bebauten Felder durch Leitungen mit Utah verbinden (Karte).“
-7. „Nächster Schritt: Kohle abbauen, dann Stahlwerk und Betonwerk bauen (Maschinen).“ Kohle gibt es in
+6. „Nächster Schritt: Kohle abbauen, dann Stahlwerk und Betonwerk bauen (Maschinen).“ Kohle gibt es in
    Utah selbst, in den Feldern ringsum nicht.
-8. „Nächster Schritt: mehr Felder übernehmen und bebauen (Karte).“ Bis zu zehn Feldern.
-9. „Nächster Schritt: Öl finden und dort eine Pumpe bauen (Karte). Dann laufen die Pressen wieder.“
-10. „Nächster Schritt: eine Raffinerie bauen (Maschinen). Sie macht aus Öl Vinyl.“
-11. „Nächster Schritt: Formpressen bauen (Maschinen).“ Nur für den, der alle zerlegt hat.
-12. „Nächster Schritt: mehr Enten. Dafür die übrigen Ölfelder übernehmen (Karte).“ Bis zum siebten, wo
+7. „Nächster Schritt: mehr Felder übernehmen und bebauen (Karte).“ Bis zu zehn Feldern.
+8. „Nächster Schritt: Öl finden und dort eine Pumpe bauen (Karte). Dann laufen die Pressen wieder.“
+9. „Nächster Schritt: eine Raffinerie bauen (Maschinen). Sie macht aus Öl Vinyl.“
+10. „Nächster Schritt: Formpressen bauen (Maschinen).“ Nur für den, der alle zerlegt hat.
+11. „Nächster Schritt: mehr Enten. Dafür die übrigen Ölfelder übernehmen (Karte).“ Bis zum siebten, wo
     diese Version endet.
 
-Wer früher zum Öl geht, bekommt Schritt 10 und 11 vor Schritt 8.
+Wer früher zum Öl geht, bekommt Schritt 9 und 10 vor Schritt 7.
 
 ## 5. Bauen in drei Teilen
 
@@ -239,7 +235,7 @@ Nach jedem Teil halte ich an, damit du es ausprobieren kannst. Alles bleibt auf 
    hier noch eine einfache Kachel, und mit dem ersten Beton sagt das Spiel, dass es hier vorerst endet.
    **Frage danach:** Fühlt sich der Schnitt richtig an?
 2. **Der Kreislauf.** Die Karte aus den Skizzen kommt ins Spiel, mit Feldern, Minen, Kraftwerken,
-   Leitungen, Stahlwerk und Betonwerk. **Frage danach:** Macht der Aufbau Spaß, stimmt das Tempo?
+   Stahlwerk und Betonwerk. **Frage danach:** Macht der Aufbau Spaß, stimmt das Tempo?
 3. **Öl und Enten.** Raffinerie und Pressen, dazu Feinschliff an den Zahlen. **Frage danach:** Ist die
    Wahl zwischen Ausbau und Enten interessant?
 

@@ -7,9 +7,8 @@ import { messages } from '../data/messages.js';
 import { nearWorld } from '../data/near-world.js';
 import { LAND, requisitionById } from '../data/requisitions.js';
 import { FIRST } from '../data/sectors.js';
-import { cable } from '../data/works.js';
 import { mineable } from '../data/yields.js';
-import { buildWork, buyRequisition, joinTown, layCable, takeField } from './actions.js';
+import { buildWork, buyRequisition, joinTown, takeField } from './actions.js';
 import { requisitionCost, roomOn, worksFor } from './derived.js';
 import { hasLandFor } from './improvements.js';
 import { ownIn, townPower } from './land.js';
@@ -22,14 +21,6 @@ import { advance } from './sim.js';
 /** Does something the game has to allow. @param {boolean} isDone @param {string} what */
 function must(isDone, what) {
   if (!isDone) throw new Error(`The ready-made game cannot ${what}.`);
-}
-
-/** Takes over a field and lays a line to it, as thick as they get, from the one it was got to by. @param {GameState} state @param {string} id */
-function settle(state, id) {
-  must(takeField(state, id, true), `take over "${id}"`);
-  const from = fieldById(id).neighbours.find(next => ownIn(state, FIRST).includes(next));
-  if (!from) throw new Error(`Nothing of the AI's lies beside "${id}".`);
-  for (let n = 0; n < cable.most; n++) must(layCable(state, from, id, true), `lay a cable to "${id}"`);
 }
 
 /** Puts mines and plants on a field, as many as fit there. @param {GameState} state @param {string} id */
@@ -51,9 +42,11 @@ export function gameNearWorld() {
   state.owned = { ...state.owned, ...owned };
   state.improved = Object.fromEntries(improvements.filter(one => hasLandFor(state, one)).map(({ id, stages, endless }) => [id, stages?.length ?? (endless ? endlessTimes : 1)]));
 
-  // Outwards from the factory, so that every line leads on from one that is there already.
   const all = fieldsOf.get(FIRST) ?? [];
-  while (ownIn(state, FIRST).length < all.length - 1) settle(state, fieldsInReach(state)[0]);
+  while (ownIn(state, FIRST).length < all.length - 1) {
+    const [next] = fieldsInReach(state);
+    must(takeField(state, next, true), `take over "${next}"`);
+  }
   for (const id of ownIn(state, FIRST)) {
     fill(state, id);
     if (id !== HOME && townPower(id) > 0) must(joinTown(state, id), `put the town on "${id}" on the net`);

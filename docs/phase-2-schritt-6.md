@@ -11,8 +11,7 @@ Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balanci
 2. Ab jetzt stehen alle Sektoren offen. Der Spieler wählt einen aus und spart auf den Einstieg, wie damals auf Utah.
 3. Jeder Sektor bringt etwas mit, das es sonst nirgends gibt, und das ist für die ganze Fabrik ein großer Vorteil. Was
    das ist, steht neben der Weltkarte, bevor man sich entscheidet.
-4. Auf der Karte des Sektors geht es wie in den USA weiter: Felder übernehmen, Minen und Kraftwerke bauen, Leitungen
-   legen. Ist er ganz übernommen, bekommt auch er den goldenen Rand.
+4. Auf der Karte des Sektors geht es wie in den USA weiter: Felder übernehmen, Minen und Kraftwerke bauen. Ist er ganz übernommen, bekommt auch er den goldenen Rand.
 5. Der Einstieg in den nächsten Sektor kostet ein Mehrfaches. Dafür muss man die bisherigen ausbauen.
 6. Mit dem letzten Sektor gehört die ganze Welt zur Fabrik. Damit endet Phase 2.
 
@@ -61,65 +60,51 @@ Im Maßstab der USA wären das zusammen rund 600 Felder, also fünfzehnmal die U
 Dafür sind die Felder je nach Sektor verschieden groß, in Europa etwa 750 km, in der Antarktis etwa 1.500 km. Zusammen
 sind das rund 150 Felder, knapp viermal die USA.
 
-- **Das Übergabefeld:** Ein Feld in jedem Sektor ist, was Utah in den USA ist. Damit beginnt der Sektor, und dorthin muss
-  der Strom. Eine Fernleitung bringt ihn von dort in die Fabrik. Auf der Weltkarte legt man deshalb keine Leitungen.
-- **Jeder Sektor ist ein eigenes Netz.** Fällt in einem der Strom aus, merken die anderen nichts davon.
+- **Das Einstiegsfeld:** Ein Feld in jedem Sektor ist, was Utah in den USA ist. Damit beginnt der Sektor.
+- **Der Strom ist einer für alle Sektoren** und die Fabrik (siehe [Der Strom](phase-2.md#der-strom)).
 - **Die Anlagen sind zehnmal so groß** wie in den USA. Sie kosten, bringen, brauchen und wecken zehnmal so viel. Dasselbe
-  gilt für Kabel und Städte. So bringt ein Sektor mit weniger Feldern trotzdem viel mehr als die USA.
+  gilt für Städte. So bringt ein Sektor mit weniger Feldern trotzdem viel mehr als die USA.
 - **Alle Upgrades und Forschungen** wirken auch hier.
 - **Ein Feld kostet** neben dem Einstieg ein Zehntel von dessen Stahl und Beton, und mit jedem Schritt davon weg das
   1,15-Fache. Wo viele Menschen leben, kostet es wie in den USA mehr.
-- **Es gibt nur diese eine Fabrik.** Rohstoffe kommen wie bisher ohne Transport dort an, nur der Strom braucht
-  Leitungen.
+- **Es gibt nur diese eine Fabrik.** Rohstoffe und Strom kommen ohne Transport dort an.
 
-**So ist es in Kanada und Grönland gebaut:** 16 Felder von je rund 1.000 km. Das Übergabefeld ist Saskatchewan, es liegt
-an der Grenze zu den USA. Strom bekommen zuerst die Städte und die Rechenzentren, danach die Minen des Sektors. Die
-Maschinen der Fabrik bekommen, was übrig bleibt.
+**So ist es in Kanada und Grönland gebaut:** 16 Felder von je rund 1.000 km. Das Einstiegsfeld ist Saskatchewan, es liegt
+an der Grenze zu den USA.
 
-**So ist es in Lateinamerika gebaut:** 17 Felder von je rund 1.400 km. Das Übergabefeld ist Nordmexiko. Neu ist das
+**So ist es in Lateinamerika gebaut:** 17 Felder von je rund 1.400 km. Das Einstiegsfeld ist Nordmexiko. Neu ist das
 Gelände „Regenwald“.
 
-**So ist es in Russland gebaut:** 17 Felder von je rund 1.300 km. Das Übergabefeld ist Kamtschatka, gegenüber von Alaska.
+**So ist es in Russland gebaut:** 17 Felder von je rund 1.300 km. Das Einstiegsfeld ist Kamtschatka, gegenüber von Alaska.
 Der Sektor beginnt also im menschenleeren Osten, und Moskau liegt am anderen Ende.
 
-**So ist es in Ostasien gebaut:** 17 Felder von je rund 1.000 km. Das Übergabefeld ist die Mongolei. Sechs Felder haben
+**So ist es in Ostasien gebaut:** 17 Felder von je rund 1.000 km. Das Einstiegsfeld ist die Mongolei. Sechs Felder haben
 eine Millionenstadt.
 
-**So ist es in Europa gebaut:** 19 Felder von je rund 750 km. Das Übergabefeld ist Portugal, am Atlantik. Vier Felder
+**So ist es in Europa gebaut:** 19 Felder von je rund 750 km. Das Einstiegsfeld ist Portugal, am Atlantik. Vier Felder
 haben eine Millionenstadt, und fast alle übrigen sind dicht besiedelt. Es weckt also von Anfang an viel Widerstand.
 
-**So ist es in Südasien gebaut:** 19 Felder von je rund 950 km, von Pakistan bis zu den Philippinen. Das Übergabefeld ist
+**So ist es in Südasien gebaut:** 19 Felder von je rund 950 km, von Pakistan bis zu den Philippinen. Das Einstiegsfeld ist
 Vietnam. Der erste Schiffsfriedhof ist Bengalen, zwei Schritte davon entfernt. Fünf Felder haben eine Millionenstadt. Über
 die Inseln führt nur ein schmaler Weg.
 
-**So ist es in Australien gebaut:** 15 Felder von je rund 1.000 km, mit Neuguinea und Neuseeland. Das Übergabefeld ist
+**So ist es in Australien gebaut:** 15 Felder von je rund 1.000 km, mit Neuguinea und Neuseeland. Das Einstiegsfeld ist
 Queensland. Neuseeland liegt zu weit draußen, um an ein anderes Land zu grenzen. Deshalb gehört die Tasmansee als eigenes
-Feld dazu: Gelände „Offenes Meer“, keine Menschen, nur Wind. Wer Neuseeland anschließen will, legt die Leitung dort hindurch.
-
-### Warum man es will
-
-Nach Utah passt nicht beliebig viel Strom. Es hat sechs Nachbarn, und durch jede Leitung passen auch mit dem letzten
-Kabel-Upgrade nur 30. Bei 180 von außen ist Schluss, dazu kommen ohne Titan höchstens sechs Kraftwerke in Utah selbst. Damit ist
-auch begrenzt, wie viele Maschinen laufen können. Jeder Sektor bringt eine eigene Fernleitung mit und hebt diese Grenze.
+Feld dazu: Gelände „Offenes Meer“, keine Menschen, nur Wind. Nach Neuseeland geht es nur dort hindurch.
 
 ### Was sich trotzdem anders anfühlt
 
 - **Jeder Sektor hat eine andere Form und andere Lücken.** Russland hat viel Kohle, aber keine Sonne. Australien hat viel
   Sonne, aber wenig Wasser.
 - **Europa, Südasien und Ostasien** sind voller Städte und wecken viel Widerstand. Die Antarktis hat keine einzige.
-- **Inseln und Engstellen** wie in Südasien machen das Verlegen schwieriger als die runde Fläche der USA.
+- **Inseln und Engstellen** wie in Südasien geben den Weg vor, auf dem man sich ausbreitet.
 
 Vor allem aber hat jeder seine eigene Besonderheit, siehe unten.
 
-**Noch offen:** Ob das Verlegen der Kabel auf Dauer zu eintönig ist. Das entscheidest du, wenn du es getestet hast. Zur
-Wahl stehen: außerhalb der USA schließt sich ein neues Feld von selbst an, es gibt gar keine Kabel mehr, oder es bleibt,
-wie es ist. Helium (Westasien) hängt davon ab.
-
 Verworfen habe ich:
 
-- **Leitungen zwischen den Sektoren auf der Weltkarte.** Bei so wenigen Sektoren gäbe es kaum etwas zu entscheiden.
-- **Fabriken auf jedem Kontinent.** Dann verschwindet das Rätsel, den Strom an einen Ort zu bringen.
-- **Schiffe für Rohstoffe.** Das wäre ein zweites Netz neben dem Strom.
+- **Fabriken auf jedem Kontinent.** Sie wären überall dieselbe.
+- **Schiffe für Rohstoffe.** Das wäre so eintönig zu verlegen, wie es die Stromleitungen waren.
 
 ## 3. Die Sektoren
 
@@ -136,16 +121,16 @@ Jede Besonderheit löst einen anderen Engpass. Die Zahlen sind nur Richtungen.
 
 | Sektor | Besonderheit | Vorteil |
 |---|---|---|
-| Kanada und Grönland | Kälte | Rechenzentren im Eis leisten ein Mehrfaches und brauchen keinen Strom der Fabrik |
+| Kanada und Grönland | Kälte | Rechenzentren im Eis leisten für denselben Strom ein Mehrfaches |
 | Lateinamerika | Lithium, nur noch hier | Kernfusion |
 | Europa | Spezialmaschinen | dreimal so viel Elektronik aus denselben Rohstoffen |
 | Russland | Diamanten (neu) | Bohrköpfe: alle Minen fördern das Dreifache |
 | Afrika | Kobalt (neu) | Akkus: Baumaschinen füllen Felder auf Knopfdruck auf, Sonne und Wind bringen viermal so viel Strom |
-| Westasien | Helium (neu) | Supraleiter: Leitungen ohne Obergrenze |
+| Westasien | Helium (neu) | offen: „Leitungen ohne Obergrenze“ gibt es ohne Leitungen nicht mehr |
 | Südasien | Abwracken | Städte und Schiffe liefern Stahl und Beton, ohne Mine und Stahlwerk |
 | Ostasien | Seltene Erden (neu) | stärkere Magnete: alle Maschinen brauchen halb so viel Strom |
 | Australien | Titan (neu) | es wird in die Höhe gebaut: mit jeder Stufe eine Etage mehr auf jedem Feld |
-| Antarktis | Eis | Wasser überall: Fusionskraftwerke können in Utah stehen |
+| Antarktis | Eis | offen: „Fusionskraftwerke in Utah“ bringt fast nichts, seit der Strom von überall kommt |
 
 **Ein neuer Rohstoff** ist für Upgrades da, die es sonst nirgends gibt: eines, beim Kobalt zwei. Die letzte
 Stufe ist endlos, damit sich die Minen auch danach noch lohnen. Titan ist zusätzlich Baustoff. Neue Maschinen oder Zwischenprodukte kommen nicht dazu.
@@ -200,8 +185,8 @@ Kobaltfeld.
   Ölkraftwerk, ohne Brennstoff und ohne Widerstand. Danach bringt jede weitere Stufe 25 % mehr und kostet das Doppelte der
   vorigen, ab 10.000. Wasserkraftwerke gewinnen nichts, ein Stausee ist schon ein Speicher.
 
-**Was die Baumaschinen nicht tun:** Auf ein leeres Feld stellt man die ersten Anlagen selbst, sie sind das Muster. Leitungen
-legen sie nicht, darüber entscheidet sich erst nach deinem Test etwas. Abreißen muss man ebenfalls selbst.
+**Was die Baumaschinen nicht tun:** Auf ein leeres Feld stellt man die ersten Anlagen selbst, sie sind das Muster.
+Abreißen muss man ebenfalls selbst.
 
 **Folge des Akkuspeichers:** Mit neun Stufen nach der ersten bringt ein Solarpark mehr als ein Fusionskraftwerk. Bis dahin
 sind gut 5 Millionen Kobalt ausgegeben.
@@ -209,7 +194,7 @@ sind gut 5 Millionen Kobalt ausgegeben.
 **Verworfen:** Baumaschinen, die von selbst laufend bauen. Sie würden den Stahl verbauen, den man für den nächsten Sektor
 spart, und sofort wieder hinstellen, was man abreißt. Für das Kobalt danach: billigere Anlagen oder ein Akku je Anlage.
 
-**Die Karte:** 21 Felder von je rund 1.500 km. Das Übergabefeld ist Senegal, es liegt Amerika am nächsten. Marokko grenzt
+**Die Karte:** 21 Felder von je rund 1.500 km. Das Einstiegsfeld ist Senegal, es liegt Amerika am nächsten. Marokko grenzt
 daran, das erste Kobalt ist also einen Schritt entfernt. Zum Kongo sind es vier. Von Nord nach Süd:
 
 | Feld | gibt es dort |
@@ -248,8 +233,8 @@ behält nur die Sonne.
 **Verworfen:** Kautschuk für Enten aus Lateinamerika. Mehr Enten auf direktem Weg bringen weniger als eine bessere Fabrik.
 
 **So ist die Kälte gebaut:** Kälte gibt es auf den sieben Feldern mit Tundra oder Eis. Nur dort kann ein „Rechenzentrum im
-Eis“ stehen. Eines bringt 300 Rechenleistung für 10 Strom, eines in der Fabrik 10 für 2. Den Strom bekommt es im Sektor,
-und zwar wie die Städte vor den Minen. Steht ein Windpark auf demselben Feld, braucht es nicht einmal eine Leitung.
+Eis“ stehen. Eines bringt 300 Rechenleistung für 10 Strom, eines in der Fabrik 10 für 2. Den Strom bekommt es
+wie die Städte vor den Minen.
 
 ### Was es dort sonst gibt
 
@@ -372,4 +357,4 @@ Nach jedem Teil halte ich an. Alles bleibt auf der Testversion.
    Australien und Afrika sind erledigt, dazu die freie Wahl des nächsten Sektors.
 5. **Texte und Ende.** Die Nachrichten der Sektoren, was die übrige Welt unternimmt, und das Schlussbild.
 
-**Nicht in diesem Schritt:** das Balancing, eine Netzplanung, die Leitungen von selbst verlegt, und Phase 3.
+**Nicht in diesem Schritt:** das Balancing und Phase 3.

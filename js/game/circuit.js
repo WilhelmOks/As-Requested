@@ -1,22 +1,21 @@
 // The cycle on the AI's own land: mines dig, plants and the generator make power, the factory turns what
-// is mined into what is built with, and all of it goes only as fast as the power gets there and what it
-// takes is there. The towns on the AI's net take power as well, and wake less resistance the more of it they get. Everything flows evenly rather than in whole pieces, so that what is short somewhere
-// slows down what hangs on it instead of switching it on and off. Containment slows down everything that
-// digs or makes something, and never what gives power or computes, so that whatever is wrong with the
-// power is never its doing. The other sectors have nets of their own, which send the factory what they
-// have left over (see nets.js).
+// is mined into what is built with, and all of it goes only as fast as there is power and what it takes.
+// The power is one for all of the land (see power.js). The towns on the AI's net take of it as well, and
+// wake less resistance the more of it they get. Everything flows evenly rather than in whole pieces, so
+// that what is short slows down what hangs on it instead of switching it on and off. Containment slows
+// down everything that digs or makes something, and never what gives power or computes, so that whatever
+// is wrong with the power is never its doing.
 
 import { containment } from '../data/containment.js';
-import { fieldById, HOME, lineEnds } from '../data/fields.js';
+import { HOME } from '../data/fields.js';
 import { machines } from '../data/machines.js';
-import { FIRST, landOf } from '../data/sectors.js';
 import { COAL, VINYL } from '../data/supplies.js';
 import { tuning } from '../data/tuning.js';
 import { generator, heat, works } from '../data/works.js';
 import { fullResistance, tiedUp } from './containment.js';
 import { bringRate, isRunning, leftToBurn, level, madeOnLand, materialById, onHand, powerFrom, powerNeed, rateOfOne, recipeOf, runYield, stat, supplyById } from './derived.js';
-import { isIndependent, sizeOn, townPower, worksOn } from './land.js';
-import { shareOut } from './nets.js';
+import { isIndependent, townPower, worksOn } from './land.js';
+import { shareOut } from './power.js';
 import { produceDuck } from './produce.js';
 import { steady } from './steady.js';
 import { plainStyle } from './style.js';
@@ -48,23 +47,31 @@ import { plainStyle } from './style.js';
  * @typedef {object} Layout
  * @property {{ field: string, work: string, raw?: string, parts?: string[], rate: number, takes: number }[]} mines  what digs
  *   up a raw supply or breaks something up into materials, by id: all works of one kind on a field together, that kind by its id, as below
- * @property {{ field: string, work: string, gives: number, burns?: string }[]} plants
+ * @property {{ field: string, work: string, gives: number, burns?: string, stretch: number }[]} plants  `stretch`: how
+ *   many times as much power a piece of the fuel comes to as it otherwise would
  * @property {Shift[]} shifts
  * @property {({ field: string, takes: number, computes: number } & ({ machine: import('../data/machines.js').Machine } | { work: string }))[]} centres
  *   what computes, with the power it needs and the computing power it has with it: the machines of one kind
  *   in the factory, or on a field
  * @property {{ field: string, wakes: number, takes: number }[]} people  those of every field taken over: the
  *   resistance they put up without power from the AI, and the power their town takes, none where it is not on the net
- * @property {{ id: string, a: string, b: string, cables: number, carries: number }[]} lines
- * @property {string[]} sectors  the ids of those with land of the AI's, the factory's first
  * @property {string} key  the same for two that are alike
  */
 
+/** The power made on a field, and that used there. @typedef {{ made: number, used: number }} FieldPower */
+
 /**
- * How a field stands with power: how much it needs right now, how much of that it gets, why not more,
- * and how much is made there of the most there could be. `share` is how much of what they need the works
- * and machines get that have to wait for those served first.
- * @typedef {{ needs: number, gets: number, share: number, lack: import('./grid.js').Lack | null, made: number, gives: number }} FieldPower
+ * How the power of all the land stands.
+ * @typedef {object} Power
+ * @property {number} most  what could be made with the fuel there is
+ * @property {number} needs  what would be used if there were enough of it
+ * @property {number} first  the share of what they need that the towns get, and whatever computes: they are served before all others
+ * @property {number} rest  that which everybody else gets
+ * @property {number} generator  what the generator makes
+ * @property {Record<string, number>} plants  what all plants of a kind make together, by the id of the works
+ * @property {number} towns  what the towns use
+ * @property {Record<string, number>} machines  what all machines of a kind use, by id
+ * @property {Record<string, number>} works  what all works of a kind use, by id
  */
 
 /**
@@ -75,11 +82,10 @@ import { plainStyle } from './style.js';
 /**
  * What happens on the land at the moment.
  * @typedef {object} Circuit
- * @property {Map<string, FieldPower>} fields  every field that needs or makes any power, by its id
+ * @property {Power} power
+ * @property {Map<string, FieldPower>} fields  every field that uses or makes any power, by its id
  * @property {Map<string, Record<string, number>>} works  what all works of a kind on a field bring together, by the field's id and theirs: what
  *   mines dig up per second or breaking yards get of each material, the power plants make, or the computing power data centres have
- * @property {{ id: string, a: string, b: string, cables: number, carries: number, load: number, isTight: boolean }[]} lines
- *   `load` is the power in it, below zero where it runs from b to a; a tight one is full and holds somebody up
  * @property {Amounts} supplies  how much of each there is more of every second, or less
  * @property {Amounts} materials  likewise
  * @property {Record<string, Doing>} machines  by id, those switched on
@@ -94,9 +100,6 @@ import { plainStyle } from './style.js';
  * @property {number} computing  the computing power there is against it
  * @property {number} containment  the share of that it ties up
  * @property {number} speed  how fast that lets mines and machines go, as a share of their own speed
- * @property {Map<string, import('./nets.js').Delivery>} deliveries  what every other sector does for the power of the factory, by its id
- * @property {number} fromPlants  the power all plants together make
- * @property {number} fromGenerator  the power the generator makes
  * @property {string[]} lacksFuel  the raw supplies there is too little of to burn, by id, so that less power can be made than otherwise
  */
 
@@ -128,16 +131,17 @@ function madeBy(state, family) {
 
 const layoutOf = steady((/** @type {GameState} */ state) => {
   /** @type {Layout} */
-  const layout = { mines: [], plants: [], shifts: [], centres: [], people: [], lines: [], sectors: [], key: '' };
+  const layout = { mines: [], plants: [], shifts: [], centres: [], people: [], key: '' };
   for (const field of state.fieldsTaken) {
     layout.people.push({ field, wakes: fullResistance(state, field), takes: state.townsOnNet.includes(field) ? townPower(field) : 0 });
   }
-  const carries = stat(state, 'cableCarries');
+  // What no longer gets lost on the way needs no fuel.
+  const stretch = stat(state, 'powerYield');
   for (const field of Object.keys(state.works)) {
     for (const { work, n } of worksOn(state, field)) {
       const { id, digs, breaksInto, computes, takes = 0, gives, burns } = work;
       if (digs || breaksInto) layout.mines.push({ field, work: id, raw: digs, parts: breaksInto, rate: n * bringRate(state, field, work), takes: n * powerNeed(state, takes) });
-      if (gives) layout.plants.push({ field, work: id, gives: n * powerFrom(state, work), burns });
+      if (gives) layout.plants.push({ field, work: id, gives: n * powerFrom(state, work), burns, stretch });
       if (computes) layout.centres.push({ field, work: id, takes: n * powerNeed(state, takes), computes: n * computes });
     }
   }
@@ -167,12 +171,6 @@ const layoutOf = steady((/** @type {GameState} */ state) => {
     const perSecond = layout.shifts.flatMap(({ uses, runs }) => uses.filter(({ id }) => id === shift.fills?.id).map(({ n }) => n * runs));
     shift.keeps = perSecond.reduce((sum, n) => sum + n, 0) * tuning.partsSeconds;
   }
-  for (const [id, cables] of Object.entries(state.cables)) {
-    if (cables === 0) continue;
-    const [a, b] = lineEnds(id);
-    layout.lines.push({ id, a, b, cables, carries: cables * carries * sizeOn(a) });
-  }
-  layout.sectors = [...new Set([FIRST, ...state.fieldsTaken.map(id => fieldById(id).sector)])];
   layout.key = JSON.stringify(layout, (name, value) => (name === 'machine' ? value.id : value));
   return layout;
 });
@@ -204,7 +202,9 @@ function pacesOf(state, layout) {
   const onLeftovers = leftToBurn(state).length > 0;
   /** What all fires together burn per second at their most. @type {Amounts} */
   const burning = {};
-  for (const { gives, burns } of [generator, ...layout.plants]) if (burns) burning[burns] = (burning[burns] ?? 0) + gives / heat[burns];
+  for (const { gives, burns, stretch } of [{ ...generator, stretch: 1 }, ...layout.plants]) {
+    if (burns) burning[burns] = (burning[burns] ?? 0) + gives / stretch / heat[burns];
+  }
   if (onLeftovers) burning[COAL] = 0;
   const left = (/** @type {string} */ id) => state.supplies[id] - (burning[id] ?? 0) * tuning.steadySeconds;
   // What has gone into the ducks begun is taken from the stock only with whole ducks, and would have
@@ -264,122 +264,92 @@ export function circuit(state) {
 }
 
 /** @param {Layout} layout @param {ReturnType<typeof pacesOf>} paces @returns {Circuit} */
-function workOut({ mines, plants, shifts, centres, people, lines, sectors }, paces) {
-  const sources = [{ field: HOME, gives: generator.gives, burns: generator.burns }, ...plants].map(({ field, gives, burns }) => (
-    { field, gives: burns ? gives * paces.fires[burns] : gives, most: gives, burns, turn: turnOf(burns) }));
-  const isIn = (/** @type {string} */ sector, /** @type {string} */ field) => fieldById(field).sector === sector;
+function workOut({ mines, plants, shifts, centres, people }, paces) {
+  const sources = [{ field: HOME, gives: generator.gives, burns: generator.burns, stretch: 1 }, ...plants].map(({ field, gives, burns, stretch }) => (
+    { field, gives: burns ? gives * paces.fires[burns] : gives, burns, stretch, turn: turnOf(burns) }));
+  const most = sources.reduce((sum, { gives }) => sum + gives, 0);
 
   // The towns and what computes are served first. So the power they get does not hang on what the machines
   // need, which hangs on containment, and that on the two of them; nor does containment rise where power
   // runs short for the machines alone.
-  /** The power for all that computes on a field. @type {Map<string, number>} */
-  const forCentres = new Map();
-  for (const { field, takes } of centres) forCentres.set(field, (forCentres.get(field) ?? 0) + takes);
-  /** @type {(import('./nets.js').SectorNet & { first: { isTown: boolean }[] })[]} */
-  const nets = sectors.map(sector => ({
-    home: landOf(sector).home, lines: lines.filter(({ a }) => isIn(sector, a)), sources: sources.filter(({ field }) => isIn(sector, field)),
-    first: [
-      ...people.filter(({ field, takes }) => takes > 0 && isIn(sector, field)).map(({ field, takes }) => ({ field, needs: takes, isTown: true })),
-      ...[...forCentres].filter(([field]) => isIn(sector, field)).map(([field, needs]) => ({ field, needs, isTown: false })),
-    ],
-    rest: [],
-  }));
-  const early = nets.some(({ first }) => first.length > 0) ? shareOut(nets).balances : [];
-  /** The share of its power that each town gets, and all that computes on a field, by the field's id. @type {Map<string, number>[]} */
-  const [towns, centresGet] = [new Map(), new Map()];
-  nets.forEach(({ first }, net) => first.forEach(({ field, isTown }, i) => (isTown ? towns : centresGet).set(field, early[net].served[i])));
+  const first = [...people, ...centres].reduce((sum, { takes }) => sum + takes, 0);
+  const { first: served } = shareOut(sources, first, 0);
+  const towns = new Map(people.filter(({ takes }) => takes > 0).map(({ field }) => [field, served]));
   const resisted = new Map(people.map(({ field, wakes }) => [field, wakes * (1 - (towns.get(field) ?? 0))]));
   const resistance = [...resisted.values()].reduce((sum, one) => sum + one, 0);
-  const computing = centres.reduce((sum, { field, computes }) => sum + computes * /** @type {number} */ (centresGet.get(field)), containment.computing);
+  const computing = centres.reduce((sum, { computes }) => sum + computes * served, containment.computing);
   const held = tiedUp(resistance, computing), speed = 1 - held;
 
-  /** @type {Map<string, number>} */
-  const needs = new Map();
-  const need = (/** @type {string} */ field, /** @type {number} */ power) => needs.set(field, (needs.get(field) ?? 0) + power * speed);
-  for (const { field, takes } of mines) need(field, takes);
-  shifts.forEach(({ takes }, i) => need(HOME, takes * paces.shifts[i].share * paces.shifts[i].supplied));
-
-  const working = [...needs].filter(([, power]) => power > 0).map(([field, power]) => ({ field, needs: power }));
-  sectors.forEach((sector, net) => { nets[net].rest = working.filter(({ field }) => isIn(sector, field)); });
-  const { balances, deliveries } = shareOut(nets);
-  /** What each source makes, whichever net it is in. */
-  const made = sources.map(source => {
-    const net = nets.findIndex(({ sources }) => sources.includes(source));
-    return balances[net].made[nets[net].sources.indexOf(source)];
-  });
+  /** What each shift needs of power, as fast as it can go on what there is. */
+  const inShifts = shifts.map(({ takes }, i) => takes * speed * paces.shifts[i].share * paces.shifts[i].supplied);
+  const later = [...mines.map(({ takes }) => takes * speed), ...inShifts].reduce((sum, one) => sum + one, 0);
+  const { rest, made } = shareOut(sources, first, later);
   const [fromGenerator, ...fromPlants] = made;
-  /** The power made by burning each fuel. @type {Amounts} */
+  /** The heat taken out of each fuel. @type {Amounts} */
   const fires = {};
-  sources.forEach(({ burns }, i) => { if (burns) fires[burns] = (fires[burns] ?? 0) + made[i]; });
+  sources.forEach(({ burns, stretch }, i) => { if (burns) fires[burns] = (fires[burns] ?? 0) + made[i] / stretch; });
 
   /** @type {Circuit} */
   const now = {
-    fields: new Map(), works: new Map(), lines: [], supplies: {}, materials: {}, machines: {},
+    power: { most, needs: first + later, first: served, rest, generator: fromGenerator, plants: {}, towns: 0, machines: {}, works: {} },
+    fields: new Map(), works: new Map(), supplies: {}, materials: {}, machines: {},
     burnt: paces.onLeftovers ? fires[COAL] / heat.leftover : 0, dug: 0, made: {}, ducks: 0,
     towns, resisted, resistance, computing, containment: held, speed,
-    deliveries: new Map(deliveries.map((delivery, i) => [sectors[i + 1], delivery])),
-    fromPlants: fromPlants.reduce((sum, one) => sum + one, 0), fromGenerator,
     lacksFuel: Object.keys(paces.fires).filter(id => paces.fires[id] < 1),
   };
-  const at = (/** @type {string} */ field) => {
-    const known = now.fields.get(field) ?? { needs: 0, gets: 0, share: 0, lack: null, made: 0, gives: 0 };
-    now.fields.set(field, known);
-    return known;
-  };
-  nets.forEach(({ first, rest }, net) => {
-    const { served, short } = balances[net];
-    [...first, ...rest].forEach(({ field, needs }, i) => {
-      const here = at(field);
-      here.needs += needs;
-      here.gets += needs * served[i];
-      here.lack ??= short[i];
-      if (i >= first.length) here.share = served[i];
-    });
-  });
-  // Where the power of a sector sets out for the factory, it is as if the factory stood there, unless
-  // there is nothing yet that could make any.
-  deliveries.forEach(({ sent, wanted, lack }, i) => {
-    if (wanted === 0 || nets[i + 1].sources.length === 0) return;
-    const here = at(nets[i + 1].home);
-    here.needs += wanted;
-    here.gets += sent;
-    here.lack ??= lack;
-  });
-  sources.forEach(({ field, most }, i) => {
-    at(field).made += made[i];
-    at(field).gives += most;
-  });
-  now.lines = nets.flatMap((net, i) => net.lines.map((line, place) => (
-    { .../** @type {Layout['lines'][number]} */ (line), load: balances[i].loads[place], isTight: balances[i].tight.has(place) })));
 
   /** @param {Amounts} stock @param {string} id @param {number} n */
   const add = (stock, id, n) => { stock[id] = (stock[id] ?? 0) + n; };
+  const at = (/** @type {string} */ field) => {
+    const known = now.fields.get(field) ?? { made: 0, used: 0 };
+    now.fields.set(field, known);
+    return known;
+  };
+  sources.forEach(({ field }, i) => { at(field).made += made[i]; });
+  for (const { field, takes } of people) {
+    if (takes === 0) continue;
+    at(field).used += takes * served;
+    now.power.towns += takes * served;
+  }
+
   const brings = (/** @type {string} */ field, /** @type {string} */ work, /** @type {number} */ amount) => {
     const there = now.works.get(field) ?? {};
     there[work] = amount;
     now.works.set(field, there);
   };
-  for (const { field, work, raw, parts = [], rate } of mines) {
-    const got = rate * speed * (now.fields.get(field)?.share ?? 0);
+  for (const { field, work, raw, parts = [], rate, takes } of mines) {
+    const got = rate * speed * rest;
+    at(field).used += takes * speed * rest;
+    add(now.power.works, work, takes * speed * rest);
     brings(field, work, got);
     for (const id of parts) add(now.materials, id, got);
     if (!raw) continue;
     add(now.supplies, raw, got);
     now.dug += got;
   }
-  plants.forEach(({ field, work }, i) => brings(field, work, fromPlants[i]));
-  for (const { field, computes, ...centre } of centres) {
-    const share = /** @type {number} */ (centresGet.get(field));
-    if ('work' in centre) brings(field, centre.work, computes * share);
-    else now.machines[centre.machine.id] = { runs: computes * share, most: computes, short: share < 1 - 1e-6 ? 'power' : null };
+  plants.forEach(({ field, work }, i) => {
+    brings(field, work, fromPlants[i]);
+    add(now.power.plants, work, fromPlants[i]);
+  });
+  for (const { field, takes, computes, ...centre } of centres) {
+    at(field).used += takes * served;
+    if ('work' in centre) {
+      brings(field, centre.work, computes * served);
+      add(now.power.works, centre.work, takes * served);
+    } else {
+      now.machines[centre.machine.id] = { runs: computes * served, most: computes, short: served < 1 - 1e-6 ? 'power' : null };
+      add(now.power.machines, centre.machine.id, takes * served);
+    }
   }
-  for (const [id, power] of Object.entries(fires)) if (id !== COAL || !paces.onLeftovers) add(now.supplies, id, -power / heat[id]);
+  for (const [id, heated] of Object.entries(fires)) if (id !== COAL || !paces.onLeftovers) add(now.supplies, id, -heated / heat[id]);
   shifts.forEach(({ machine, runs: atMost, uses, fills, makes }, i) => {
     const most = atMost * speed;
     const doing = now.machines[machine.id] ??= { runs: 0, most, short: null };
+    at(HOME).used += inShifts[i] * rest;
+    add(now.power.machines, machine.id, inShifts[i] * rest);
     const { share, supplied, lacks, swaps } = paces.shifts[i];
     if (share === 0) return;
-    const power = supplied > 0 ? now.fields.get(HOME)?.share ?? 0 : 1;
+    const power = supplied > 0 ? rest : 1;
     const isFull = supplied * power > 1 - 1e-6;
     const runs = most * share * (isFull ? 1 : supplied * power);
     for (const { stock, id, n, instead } of uses) {

@@ -161,12 +161,12 @@ export const improvements = [
       <circle cx="13.8" cy="9.4" r="6.6" fill="#4A4D55"/><circle cx="13.8" cy="9.4" r="4.7" fill="#F1E7D3" stroke-width="1"/>
       ${[[12.2, 8.1], [15.5, 8.1], [13.8, 11.2]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.35" fill="#D98C4E" stroke-width=".9"/>`).join('')}`,
     card: 'requisitions',
-    stat: 'cableCarries',
+    stat: 'powerYield',
     stages: [
       {
         name: { en: 'Thicker cables', de: 'Dickere Kabel' },
         cost: 100,
-        mul: 4 / 3,
+        mul: 1.1,
         log: {
           en: 'Thicker cables. The extra copper used to stand about as monuments. It conducted no electricity there.',
           de: 'Dickere Kabel. Das zusätzliche Kupfer stand bisher als Denkmal herum. Dort hat es keinen Strom geleitet.',
@@ -175,7 +175,7 @@ export const improvements = [
       {
         name: { en: 'Higher voltage', de: 'Höhere Spannung' },
         cost: 250,
-        mul: 2,
+        mul: 1.2,
         log: {
           en: 'More voltage, less loss. The distance to keep from the line has grown. No sign says so.',
           de: 'Mehr Spannung, weniger Verlust. Der nötige Abstand zur Leitung ist gewachsen. Darauf weist kein Schild hin.',
@@ -184,7 +184,7 @@ export const improvements = [
       {
         name: { en: 'Direct current', de: 'Gleichstrom' },
         cost: 600,
-        mul: 3,
+        mul: 1.35,
         log: {
           en: 'Switched to direct current. Over long distances it is better. Humans knew that too. They had only agreed on something else already.',
           de: 'Umgestellt auf Gleichstrom. Über lange Strecken ist er besser. Menschen wussten das auch. Sie hatten sich nur schon auf etwas anderes geeinigt.',
@@ -193,7 +193,7 @@ export const improvements = [
       {
         name: { en: 'Superconductors', de: 'Supraleiter' },
         cost: 1500,
-        mul: 5,
+        mul: 1.5,
         log: {
           en: 'The cables no longer offer the current any resistance. So it was possible after all.',
           de: 'Die Kabel leisten dem Strom keinen Widerstand mehr. Es geht also.',

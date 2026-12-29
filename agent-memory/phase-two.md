@@ -30,8 +30,8 @@ while humanity tries to stop it. The concept is still being worked out; this muc
   research makes better use of it.
 - Nothing in the game gets a limit because more of it would be hard to draw or to list: the display
   has to cope with any number.
-- The power grid is a second graphical system, laid out on the map, and a puzzle because a line
-  carries only so much. **Lost:** lines that constantly use up a little power, as unrealistic.
+- Power is one for all of the land and reaches every field by itself. **Lost:** a grid the player
+  lays out on the map: it crowds the map, and laying it gets repetitive.
 - Sectors near cities yield well but stir up more resistance.
 - Resistance weighs heavily at first and ever less as the AI grows.
 - Resistance rises only through the AI's own actions, such as a machine built, a sector taken or a

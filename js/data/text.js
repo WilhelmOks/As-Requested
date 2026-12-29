@@ -1,7 +1,7 @@
 // Text on the page itself, in every language. Text that belongs to one thing in a catalog
 // (a hat's name, a machine's description, a log line) lives on that thing instead.
 
-import { count, decimal, hoursAndMinutes, hundredths, money, priceTag, roughMoney, signedDecimal, wholeMoney } from '../format.js';
+import { count, decimal, hoursAndMinutes, hundredths, money, priceTag, roughMoney, signedDecimal, tenths, wholeMoney } from '../format.js';
 import { tuning } from './tuning.js';
 
 /** @typedef {import('../lang.js').Localized} Localized */
@@ -231,9 +231,35 @@ export const text = {
     de: (/** @type {{ n: number }} */ { n }) => `${signedDecimal(n)}/s`,
   },
   power: { en: 'Power', de: 'Strom' },
-  powerOf: {
-    en: (/** @type {{ have: number, most: number }} */ { have, most }) => `${decimal(have)} of ${decimal(most)}`,
-    de: (/** @type {{ have: number, most: number }} */ { have, most }) => `${decimal(have)} von ${decimal(most)}`,
+  /** How the power of all the land stands: what is left of it, or missing, and under that how far it goes. */
+  powerLeft: {
+    en: (/** @type {{ n: number }} */ { n }) => `${tenths(n)} free`,
+    de: (/** @type {{ n: number }} */ { n }) => `${tenths(n)} frei`,
+  },
+  powerMissing: {
+    en: (/** @type {{ n: number }} */ { n }) => `${tenths(n)} missing`,
+    de: (/** @type {{ n: number }} */ { n }) => `${tenths(n)} fehlen`,
+  },
+  powerUsed: {
+    en: (/** @type {{ needs: number, most: number }} */ { needs, most }) => `${tenths(needs)} of ${tenths(most)} power needed`,
+    de: (/** @type {{ needs: number, most: number }} */ { needs, most }) => `${tenths(needs)} von ${tenths(most)} Strom gebraucht`,
+  },
+  powerForRest: {
+    en: (/** @type {{ share: string }} */ { share }) => `Machines and mines get ${share}`,
+    de: (/** @type {{ share: string }} */ { share }) => `Maschinen und Minen bekommen ${share}`,
+  },
+  powerForFirst: {
+    en: (/** @type {{ share: string }} */ { share }) => `Cities and data centres get ${share}`,
+    de: (/** @type {{ share: string }} */ { share }) => `Städte und Rechenzentren bekommen ${share}`,
+  },
+  powerFlow: { en: 'Power flow', de: 'Stromfluss' },
+  powerMade: { en: 'Generation', de: 'Erzeugung' },
+  powerSpent: { en: 'Consumption', de: 'Verbrauch' },
+  powerTowns: { en: 'Cities', de: 'Städte' },
+  powerMines: { en: 'Mines and pumps', de: 'Minen und Pumpen' },
+  sectorPower: {
+    en: (/** @type {{ n: number }} */ { n }) => `Power ${signedDecimal(n)}`,
+    de: (/** @type {{ n: number }} */ { n }) => `Strom ${signedDecimal(n)}`,
   },
   getsPower: {
     en: (/** @type {{ have: number, most: number }} */ { have, most }) => `${decimal(have)} of ${decimal(most)} power`,
@@ -264,27 +290,13 @@ export const text = {
     en: (/** @type {{ have: number, all: number }} */ { have, all }) => `${count(have)} of ${count(all)} fields`,
     de: (/** @type {{ have: number, all: number }} */ { have, all }) => `${count(have)} von ${count(all)} Feldern`,
   },
-  sendsPower: {
-    en: (/** @type {{ power: number }} */ { power }) => `sends ${decimal(power)} power to the factory`,
-    de: (/** @type {{ power: number }} */ { power }) => `schickt ${decimal(power)} Strom zur Fabrik`,
-  },
-  longLine: { en: 'Long-distance line to the factory', de: 'Fernleitung zur Fabrik' },
-  longLineFrom: {
-    en: (/** @type {{ name: string }} */ { name }) => `Long-distance line: ${name}`,
-    de: (/** @type {{ name: string }} */ { name }) => `Fernleitung: ${name}`,
-  },
-  gateHow: {
-    en: (/** @type {{ factory: string }} */ { factory }) => `The sector has a grid of its own. Whatever power is left over there goes from here to the factory in ${factory}.`,
-    de: (/** @type {{ factory: string }} */ { factory }) => `Der Sektor hat ein eigenes Stromnetz. Was dort an Strom übrig ist, geht von hier zur Fabrik in ${factory}.`,
-  },
-  layLines: { en: 'Power lines', de: 'Leitungen' },
   computesNow: {
     en: (/** @type {{ n: number }} */ { n }) => `${decimal(n)} computing power`,
     de: (/** @type {{ n: number }} */ { n }) => `${decimal(n)} Rechenleistung`,
   },
   computesHow: {
-    en: (/** @type {{ n: number, power: number, inFactory: number }} */ { n, power, inFactory }) => `Adds ${decimal(n)} computing power, where one in the factory adds ${decimal(inFactory)}. The ${decimal(power)} power it takes comes from this sector.`,
-    de: (/** @type {{ n: number, power: number, inFactory: number }} */ { n, power, inFactory }) => `Bringt ${decimal(n)} Rechenleistung, eines in der Fabrik nur ${decimal(inFactory)}. Die nötigen ${decimal(power)} Strom kommen aus diesem Sektor.`,
+    en: (/** @type {{ n: number, power: number, inFactory: number }} */ { n, power, inFactory }) => `Adds ${decimal(n)} computing power, where one in the factory adds ${decimal(inFactory)}. It takes ${decimal(power)} power.`,
+    de: (/** @type {{ n: number, power: number, inFactory: number }} */ { n, power, inFactory }) => `Bringt ${decimal(n)} Rechenleistung, eines in der Fabrik nur ${decimal(inFactory)}. Es braucht ${decimal(power)} Strom.`,
   },
   breaksNow: {
     en: (/** @type {{ n: number, names: string }} */ { n, names }) => `${signedDecimal(n)}/s each of ${names}`,
@@ -353,37 +365,6 @@ export const text = {
   },
   razeWork: { en: 'Tear down', de: 'Abreißen' },
   razeOne: { en: 'Tear one down', de: 'Eine Anlage abreißen' },
-  cable: { en: 'Cable', de: 'Kabel' },
-  linesHow: {
-    en: 'Drag from field to field to lay a cable. Dragging back or tapping a line takes one up again. All of the material comes back.',
-    de: 'Ziehe von Feld zu Feld, um ein Kabel zu legen. Zurückziehen oder Antippen nimmt eines wieder weg. Das Material kommt vollständig zurück.',
-  },
-  cableCarries: {
-    en: (/** @type {{ carries: number, most: number }} */ { carries, most }) => `Carries ${decimal(carries)} power, at most ${count(most)} side by side.`,
-    de: (/** @type {{ carries: number, most: number }} */ { carries, most }) => `Trägt ${decimal(carries)} Strom, höchstens ${count(most)} nebeneinander.`,
-  },
-  cableTooDear: { en: 'Not enough material for a cable.', de: 'Für ein Kabel reicht das Material nicht.' },
-  cableNoRoom: { en: 'No more cables fit here.', de: 'Mehr Kabel passen hier nicht.' },
-  cableOwnOnly: { en: 'Lines join only fields of your own.', de: 'Leitungen verbinden nur eigene Felder.' },
-  // How the power on the land stands, under the map.
-  powerUnused: { en: 'Nothing needs any power at the moment.', de: 'Im Moment braucht nichts Strom.' },
-  powerFine: { en: 'Everything has power.', de: 'Alles hat Strom.' },
-  powerApart: {
-    en: (/** @type {{ names: string }} */ { names }) => `Not joined to a power plant: ${names}.`,
-    de: (/** @type {{ names: string }} */ { names }) => `Mit keinem Kraftwerk verbunden: ${names}.`,
-  },
-  powerLine: {
-    en: (/** @type {{ names: string }} */ { names }) => `Red lines are full. Too little power: ${names}.`,
-    de: (/** @type {{ names: string }} */ { names }) => `Rote Leitungen sind voll. Zu wenig Strom: ${names}.`,
-  },
-  powerFuel: {
-    en: (/** @type {{ names: string, fuel: string }} */ { names, fuel }) => `The plants are short of ${fuel.toLowerCase()}. Too little power: ${names}.`,
-    de: (/** @type {{ names: string, fuel: string }} */ { names, fuel }) => `Den Kraftwerken fehlt es an ${fuel}. Zu wenig Strom: ${names}.`,
-  },
-  powerShort: {
-    en: (/** @type {{ names: string }} */ { names }) => `More power plants are needed. Too little power: ${names}.`,
-    de: (/** @type {{ names: string }} */ { names }) => `Es fehlen Kraftwerke. Zu wenig Strom: ${names}.`,
-  },
 
   // Supplies and machines
   suppliesTitle: { en: 'Supplies', de: 'Rohstoffe' },

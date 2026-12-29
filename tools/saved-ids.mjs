@@ -15,7 +15,7 @@ import { supplies } from '../js/data/supplies.js';
 import { machines, RUNNING } from '../js/data/machines.js';
 import { materials } from '../js/data/materials.js';
 import { styleKinds } from '../js/data/styles.js';
-import { fields as land, lineIds } from '../js/data/fields.js';
+import { fields as land } from '../js/data/fields.js';
 import { works } from '../js/data/works.js';
 import { packages } from '../js/game/packages.js';
 import { requisitions } from '../js/data/requisitions.js';
@@ -40,7 +40,6 @@ const groups = {
   messages: () => messages.map(message => message.id),
   cards: () => [...waitingCards],
   land: () => [...land.keys()],
-  lines: () => [...lineIds],
   works: () => works.map(work => work.id),
   // An improvement is kept as how often it was bought, so each stage is a name too.
   improvements: () => improvements.flatMap(({ id, stages }) => (stages ? stages.map((_, i) => `${id}/${i + 1}`) : [id])),
@@ -81,7 +80,6 @@ export const fields = {
   townsOnNet: ['land'],
   townsRelying: ['land'],
   works: ['land', 'works'],
-  cables: ['lines'],
   improved: ['improvements'],
   firedMessages: ['messages'],
   cardsShown: ['cards'],

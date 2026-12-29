@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 
 import './unresisted.js';
 
-import { buildWork, buyRequisition, layCable, takeField } from '../js/game/actions.js';
+import { buildWork, buyRequisition, takeField } from '../js/game/actions.js';
 import { circuit } from '../js/game/circuit.js';
-import { bringRate, onHand, materialById, worksFor } from '../js/game/derived.js';
+import { bringRate, onHand, materialById, roomOn, worksFor } from '../js/game/derived.js';
 import { workOn } from '../js/game/land.js';
 import { fieldsInReach } from '../js/game/reach.js';
 import { advance } from '../js/game/sim.js';
@@ -46,10 +46,12 @@ test('ships are broken up in one sector beyond the first, and nowhere else', () 
 
 test('with power, a yard gives what the AI builds with, although nothing is mined and the factory has no machine', () => {
   const { state, field } = withYard(), stock = () => breaksInto.map(id => onHand(state, materialById(id)));
-  const idle = stock();
+  const idle = stock(), { [COAL]: coal } = state.supplies;
+  state.supplies[COAL] = 0;
   advance(state, 10);
   assert.deepEqual([stock(), circuit(state).works.get(field)], [idle, { [YARD]: 0 }], 'without any power');
-  assert.ok(buildWork(state, field, PLANT));
+  state.supplies[COAL] = coal;
+  while (circuit(state).power.rest < 1) assert.ok(buildWork(state, field, PLANT));
   const rate = bringRate(state, field, workOn(field, YARD)), before = stock();
   near(circuit(state).works.get(field)[YARD], rate, 'what the field shows');
   advance(state, 10);
@@ -64,16 +66,12 @@ test('what a yard gives would take many times its power to mine, and still more 
   assert.ok(raw * yard.rate / yard.takes >= 2 * mine.rate / mine.takes);
 });
 
-test('whatever makes mines better makes yards better, and so does a line that brings more power', () => {
+test('whatever makes mines better makes yards better, and so does a plant anywhere', () => {
   const { state, field } = withYard(), brings = () => circuit(state).works.get(field)[YARD];
-  assert.ok(buildWork(state, field, PLANT));
-  const before = brings();
+  const alone = brings();
+  while (roomOn(state, home) > 0) assert.ok(buildWork(state, home, PLANT));
+  const powered = brings();
+  assert.ok(powered > alone, `${powered} after ${alone}`);
   state.improved['deeper-mines'] = 1;
-  assert.ok(brings() > before);
-  const { state: other, field: far } = withYard(), way = [far];
-  while (!way.includes(home)) way.push(fieldById(way.at(-1)).neighbours.filter(id => other.fieldsTaken.includes(id)).sort((a, b) => other.fieldsTaken.indexOf(a) - other.fieldsTaken.indexOf(b))[0]);
-  assert.ok(buildWork(other, home, PLANT));
-  assert.equal(circuit(other).works.get(far)[YARD], 0, 'before any line');
-  for (let i = 1; i < way.length; i++) assert.ok(layCable(other, way[i - 1], way[i]));
-  assert.ok(circuit(other).works.get(far)[YARD] > 0, 'with a line to a plant');
+  assert.ok(brings() > powered);
 });

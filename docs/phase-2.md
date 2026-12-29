@@ -128,31 +128,34 @@ neue Verwendung:
   Spiel aus Städten zurückkommt, ist offen. „Urban Mining“ heißt das wirklich, nur wartet man
   normalerweise, bis die Gebäude leer sind.
 
-## Das Stromnetz
+## Der Strom
 
-**Entschieden:** Es ist das zweite grafische System und liegt direkt auf der Karte. Zum Rätsel wird
-es, weil **eine Leitung nur eine begrenzte Menge Strom trägt**, genau wie bei echten Netzen. Du hast das
-in einer Skizze ausprobiert. Verworfen: Leitungen, die dauernd selbst ein
-wenig Strom verbrauchen.
+**Entschieden:** Strom ist einer für alles. Was ein Kraftwerk macht, steht sofort überall zur Verfügung, auf jedem Feld
+in jedem Sektor und in der Fabrik. Niemand verlegt etwas.
 
-So funktioniert es:
+1. **Zuerst bekommen Städte und Rechenzentren ihren Strom**, danach alle Minen und Maschinen.
+2. **Fehlt welcher**, bekommen alle Minen und Maschinen denselben Anteil von dem, was sie brauchen, und laufen
+   entsprechend langsamer.
+3. **Eine eigene Kachel „Strom“** zeigt wie früher die der Einnahmen, wo er herkommt und wo er hingeht: oben, was frei
+   ist oder fehlt, darunter Erzeugung und Verbrauch.
+4. **Auf der Karte** zeigt ihn ein Knopf „Strom“, und nur dann: Gelbe Felder machen mehr Strom, als sie brauchen, blaue
+   brauchen mehr, als sie machen, und eine große Zahl sagt, wie viel. Sonst steht auf den Feldern nur der Widerstand.
+5. **Jedes Kraftwerk kostet Draht**, für die Wicklungen des Generators und den Anschluss. Draht hätte sonst keinen Zweck mehr.
+6. **„Stärkere Kabel“** heißt, dass weniger unterwegs verloren geht: Alle Kraftwerke bringen aus demselben Brennstoff
+   mehr. Der Notstromgenerator nicht, er steht neben der Fabrik.
 
-1. Leitungen verbinden benachbarte eigene Felder und kosten Draht. Wer sie wieder abbaut, bekommt
-   allen Draht zurück.
-2. Alles, was verbunden ist, teilt sich den Strom.
-3. Durch jede Leitung passt nur so viel. Eine volle Leitung leuchtet rot.
-4. Kommt irgendwo zu wenig Strom an, laufen die Anlagen dort entsprechend langsamer.
+**Verworfen: ein Stromnetz auf der Karte.** Bis Build 404 lagen Leitungen zwischen den Feldern, von denen jede nur
+begrenzt viel Strom trug, und Engstellen waren das Rätsel. Mit den Zahlen dazu war die Karte überladen, und in jedem
+Sektor dasselbe Netz zu legen wäre eintönig geworden. Damit entfallen auch das eigene Netz je Sektor, Fernleitungen und
+eine Grenze dafür, wie viel Strom die Fabrik bekommen kann. Auch verworfen: Schilder mit mehreren Zahlen auf jedem Feld
+und Leitungen, die dauernd selbst Strom verbrauchen.
 
-Die Aufgabe ist dann, Engstellen zu vermeiden: einen zweiten Weg legen, die Leitung verstärken oder
-das Kraftwerk näher an den Verbrauch bauen. Damit wird auch wichtig, wo etwas steht. Es gibt keinen
-Zeitdruck, und während man weg ist, bleibt das Netz, wie es ist. Felder ohne Rohstoffe bekommen einen
-Zweck, weil Leitungen über sie führen.
+**Folge:** Wo ein Kraftwerk steht, zählt nur noch für den Widerstand und den Platz. Und Städte und Rechenzentren können
+allen Strom aufbrauchen. Dann stehen Minen und Maschinen überall still, nicht nur in einem Sektor.
 
 **Wo Kraftwerke stehen dürfen:** Kohle und Öl überall, wo Platz ist. Sonne, Wind und Wasser nur, wo das Feld
 dafür taugt. **Entschieden:** Kern- und Fusionskraftwerke brauchen Kühlwasser und stehen nur auf Feldern mit
-Wasser. Dann braucht man für sie längere Leitungen.
-
-**Vorschlag:** Wer am Verlegen keinen Spaß hat, erforscht später eine Netzplanung, die von selbst verlegt.
+Wasser.
 
 ## Energie
 
@@ -194,7 +197,7 @@ viel Rechenleistung dagegensteht, steht im [Plan für Schritt 5](phase-2-schritt
 ### Die Waffe ist der Strom
 
 Was den Widerstand **senkt:** Städte ans eigene Netz anschließen. Die KI liefert ihnen Strom, umsonst.
-Danach schadet sich jeder selbst, der sie abschalten will. Dafür verbraucht jede Stadt dauernd Strom. Karte, Netz, Energie und Widerstand greifen so ineinander, und die KI braucht
+Danach schadet sich jeder selbst, der sie abschalten will. Dafür verbraucht jede Stadt dauernd Strom. Karte, Energie und Widerstand greifen so ineinander, und die KI braucht
 keine Waffen.
 
 Spät im Spiel, wenn die Eindämmung kaum noch zählt, ist dieser Strom für Enten besser verwendet. Dann
@@ -209,7 +212,7 @@ was du tust, nie von allein.“
 
 ## Reihenfolge der Umsetzung
 
-1. **Das Stromnetz als Skizze zum Ausprobieren**, ohne den Rest des Spiels. Erledigt.
+1. **Das Stromnetz als Skizze zum Ausprobieren**, ohne den Rest des Spiels. Erledigt, später gestrichen (siehe [Der Strom](#der-strom)).
 2. **Das Aussehen der Karte**, ebenfalls als Skizze. Erledigt. Für die USA sind die Felder von Hand
    angelegt, Kartendaten braucht es erst für die ganze Welt.
 3. **Auslöser, Schnitt und Kreislauf.** Gebaut nach dem [Plan](phase-2-schritt-3.md), spielbar auf der
