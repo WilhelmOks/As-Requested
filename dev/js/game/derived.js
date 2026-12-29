@@ -253,49 +253,60 @@ export function hasWorkshop(state) {
   return hasFlag(state, 'crafting');
 }
 
+/** @typedef {import('../data/supplies.js').Supply} Supply */
+
 /**
  * Whether a material can be made, by hand or by a machine: any with a workshop, and once the AI is
  * independent, with or without one, what it makes on its own land.
- * @param {GameState} state @param {Material} material
+ * @param {GameState} state @param {Material | Supply} material
  */
 export function isMakeable(state, material) {
   return isIndependent(state) ? madeOnLand(state).includes(material) : hasWorkshop(state);
 }
 
-/** Whether a material can be made by hand. @param {GameState} state @param {Material} material */
+/** Whether a material can be made by hand. @param {GameState} state @param {Material | Supply} material */
 export function isHandMade(state, material) {
-  return isMakeable(state, material) && (!isIndependent(state) || material.onLand === 'by-hand');
+  return isMakeable(state, material) && (!isIndependent(state) || ('onLand' in material && material.onLand === 'by-hand'));
 }
 
-/** What the AI makes on its own land as far as it has got: what the machines it can build make, and of what others take, only what those do. */
+/**
+ * What the AI makes on its own land as far as it has got, in the order of the machines: what those it can build make,
+ * and of what others take, only what those do. What it had to buy as a raw supply before is a material like any other there.
+ */
 export const madeOnLand = steady(state => {
+  /** @type {(Material | Supply)[]} */
   const made = machines.filter(machine => isBuildable(state, machine)).flatMap(({ output }) => (
-    output?.job === 'make' ? materials.filter(({ onLand, family }) => onLand && family === output.family) : []));
+    output?.job === 'make' ? materials.filter(({ onLand, family }) => onLand && family === output.family)
+      : output?.job === 'refine' ? supplies.filter(supply => supply.made) : []));
   const parts = made.flatMap(material => Object.keys(recipeOf(state, material).parts ?? {}));
-  return made.filter(({ id, onLand }) => onLand !== 'as-needed' || parts.includes(id));
+  return made.filter(material => !('onLand' in material) || material.onLand !== 'as-needed' || parts.includes(material.id));
 });
 
-/** What making a material takes, which can be something else once the AI is independent. @param {GameState} state @param {Material} material @returns {Recipe} */
+/** What making a material takes, which can be something else once the AI is independent. @param {GameState} state @param {Material | Supply} material @returns {Recipe} */
 export function recipeOf(state, material) {
-  return (isIndependent(state) && material.madeOnLand) || material.made;
+  const recipe = (isIndependent(state) && 'madeOnLand' in material && material.madeOnLand) || material.made;
+  if (!recipe) throw new Error(`Nothing says what "${material.id}" is made from.`);
+  return recipe;
 }
 
 /**
  * The supplies to list: those something takes, which is vinyl for every duck, what the paint of a
  * found colour is mixed from, and what a material that can be made is made from, or once the AI is
- * independent vinyl itself, what the plants it knows of burn, and what an improvement is paid for in;
- * and below them what is left of others, for which it has no other use then.
+ * independent, what the plants it knows of burn, and what an improvement is paid for in; and below
+ * them what is left of others, for which it has no other use then. Not what it makes itself by then,
+ * which is listed with the materials.
  * @param {GameState} state
  */
 export function suppliesInUse(state) {
   const recipes = [
-    ...(isIndependent(state) ? supplies.map(supply => supply.made?.uses ?? {}) : foundOptions(state).map(option => option.paint ?? {})),
+    ...(isIndependent(state) ? [] : foundOptions(state).map(option => option.paint ?? {})),
     ...materialsListed(state).filter(material => isMakeable(state, material)).map(material => recipeOf(state, material).uses),
   ];
   const burnt = isIndependent(state) ? works.flatMap(({ burns, research }) => (burns && isFoundOut(state, research) ? [burns] : [])) : [];
   const paid = isIndependent(state) ? improvements.flatMap(improvement => (improvement.paidIn && hasLandFor(state, improvement) ? [improvement.paidIn] : [])) : [];
   const used = new Set([VINYL, ...recipes.flatMap(uses => Object.keys(uses)), ...burnt, ...paid]);
-  return withLeftovers(state, supplies, supply => used.has(supply.id), supply => state.supplies[supply.id]);
+  const raw = supplies.filter(supply => !madeOnLand(state).includes(supply));
+  return withLeftovers(state, raw.filter(supply => used.has(supply.id)), raw);
 }
 
 /**
@@ -304,8 +315,7 @@ export function suppliesInUse(state) {
  * @param {GameState} state
  */
 export function materialsListed(state) {
-  const used = isIndependent(state) ? materials.filter(material => isMakeable(state, material)) : materialsInUse(state);
-  return withLeftovers(state, materials, material => used.includes(material), material => onHand(state, material));
+  return isIndependent(state) ? withLeftovers(state, madeOnLand(state), materials) : materialsInUse(state);
 }
 
 /**
@@ -324,14 +334,13 @@ export function leftToBurn(state) {
 }
 
 /**
- * Those of a catalog that are used, in its order, and once the AI is independent, after them those
- * there still are some of, except what is only there to be burnt (see leftToBurn).
- * @template {{ fuel?: boolean }} T
- * @param {GameState} state @param {T[]} catalog @param {(thing: T) => boolean} isUsed @param {(thing: T) => number} have
+ * What is used, and once the AI is independent, after it what there still is some of in a catalog,
+ * except what is only there to be burnt (see leftToBurn).
+ * @template {Material | Supply} T
+ * @param {GameState} state @param {T[]} used @param {T[]} catalog
  */
-function withLeftovers(state, catalog, isUsed, have) {
-  const used = catalog.filter(isUsed);
-  return isIndependent(state) ? [...used, ...catalog.filter(thing => !isUsed(thing) && !thing.fuel && have(thing) > 0)] : used;
+function withLeftovers(state, used, catalog) {
+  return isIndependent(state) ? [...used, ...catalog.filter(thing => !used.includes(thing) && !thing.fuel && inStock(state, thing.id) > 0)] : used;
 }
 
 /**

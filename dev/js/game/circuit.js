@@ -103,13 +103,6 @@ import { plainStyle } from './style.js';
  * @property {string[]} lacksFuel  the raw supplies there is too little of to burn, by id, so that less power can be made than otherwise
  */
 
-/** What the AI makes its vinyl from. */
-function vinylRecipe() {
-  const { made } = supplyById(VINYL);
-  if (!made) throw new Error('Nothing says what vinyl is made from.');
-  return made;
-}
-
 /** Everything a run by a recipe takes. @param {import('../data/materials.js').Recipe} recipe @returns {Taken[]} */
 function takenBy({ uses, parts = {}, instead = {} }) {
   return [
@@ -123,7 +116,7 @@ function takenBy({ uses, parts = {}, instead = {} }) {
  * @param {GameState} state @param {string} family
  */
 function madeBy(state, family) {
-  const made = madeOnLand(state).filter(material => material.family === family);
+  const made = /** @type {import('../data/materials.js').Material[]} */ (madeOnLand(state).filter(material => 'family' in material && material.family === family));
   const always = made.filter(material => material.onLand !== 'as-needed').length;
   if (always !== 1) throw new Error(`Machines at work on the AI's land make one material all the time, but there are ${always} of "${family}".`);
   return made;
@@ -158,7 +151,7 @@ const layoutOf = steady((/** @type {GameState} */ state) => {
         });
       }
     } else if (machine.output?.job === 'refine') {
-      const recipe = vinylRecipe();
+      const recipe = recipeOf(state, supplyById(VINYL));
       layout.shifts.push({ ...at, uses: takenBy(recipe), fills: { stock: 'supplies', id: VINYL }, makes: recipe.makes * runYield(state, machine) });
     } else if (machine.output?.job === 'compute') {
       layout.centres.push({ field: HOME, machine, takes: at.takes, computes: at.runs });

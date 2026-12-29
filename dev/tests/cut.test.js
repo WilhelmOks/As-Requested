@@ -172,13 +172,15 @@ test('what is listed after the cut is what the AI can make by now and what that 
   state.supplies = Object.fromEntries(supplies.map(supply => [supply.id, 0]));
   state.materials = {};
   const building = materials.filter(material => material.onLand === 'by-hand');
-  assert.deepEqual(materialsListed(state), building);
-  const takes = new Set([VINYL, ...[supplyById(VINYL), ...building].flatMap(({ made }) => Object.keys(made.uses))]);
+  // Vinyl, which was bought as a raw supply before, is one of the materials by now.
+  const vinyl = supplyById(VINYL);
+  assert.deepEqual(materialsListed(state), [...building, vinyl]);
+  const takes = new Set([vinyl, ...building].flatMap(({ made }) => Object.keys(made.uses)));
   assert.deepEqual(new Set(suppliesInUse(state).map(supply => supply.id)), takes);
 
   const other = materials.find(material => !material.onLand && !material.fuel);
   state.materials[other.id] = 3;
-  assert.deepEqual(materialsListed(state), [...building, other]);
+  assert.deepEqual(materialsListed(state), [...building, vinyl, other]);
 
   // The machines that make what all else is built from are what the rest waits for.
   for (const id of ['steelworks', 'concrete-works']) {
@@ -187,9 +189,11 @@ test('what is listed after the cut is what the AI can make by now and what that 
     assert.ok(buildMachine(state, id));
   }
   const all = materials.filter(material => material.onLand);
-  assert.deepEqual(materialsListed(state), [...all, other]);
+  const listed = materialsListed(state);
+  assert.deepEqual(listed.filter(material => material !== vinyl), [...all, other]);
+  assert.equal(listed[listed.indexOf(vinyl) - 1].id, CONCRETE, 'it does not stand where the machine that makes it does');
   const own = new Set(all.flatMap(({ made, madeOnLand }) => Object.keys((madeOnLand ?? made).uses)));
-  assert.deepEqual(new Set(suppliesInUse(state).map(supply => supply.id)), new Set([VINYL, ...Object.keys(supplyById(VINYL).made.uses), ...own]));
+  assert.deepEqual(new Set(suppliesInUse(state).map(supply => supply.id)), new Set([...Object.keys(vinyl.made.uses), ...own]));
 
   // What is only there to be burnt has a card to itself, for as long as there is any.
   assert.equal(hasCome(state, 'fuel'), false);
