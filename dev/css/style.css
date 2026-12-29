@@ -32,6 +32,7 @@
   /* Resistance, wherever it shows. */
   --resistance: #9A6BEA;
   --resistance-deep: #5B3E96;
+  --resistance-light: #CDB4F9;
   --radius: 18px;
   --shadow: 0 1px 2px rgba(30, 32, 37, .06), 0 10px 28px rgba(30, 32, 37, .07);
   --mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace;
@@ -404,6 +405,8 @@ button, label, input { touch-action: manipulation; }
 .land-cost.is-lacking { color: var(--alarm); }
 .land-added { display: inline-flex; align-items: center; margin-left: auto; font-weight: 700; color: var(--resistance-deep); }
 .land-added[hidden] { display: none; }
+/* On a button that can be pressed it stands on ink. */
+.buy:not([aria-disabled="true"]) .land-added { color: var(--resistance-light); }
 .land-added .icon, .land-resists .icon { width: 17px; height: 17px; margin-right: 3px; }
 .land-panel .land-price { display: flex; flex-wrap: wrap; gap: 2px 8px; }
 .land-resists strong { color: var(--resistance-deep); }
