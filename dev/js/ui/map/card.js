@@ -18,7 +18,7 @@ import { workCost, worksInAll } from '../../game/building.js';
 import { isDark } from '../../game/circuit.js';
 import { canFill, fillingNow, placesToFill } from '../../game/filling.js';
 import { bringRate, frameUnder, inStock, materialById, powerFrom, powerNeed, rawIn, roomOn, stat, supplyById, thingById, worksFor } from '../../game/derived.js';
-import { builtOn, entryCost, fieldCost, isWhole, ownFields, ownIn, richness, townPower, worksOn } from '../../game/land.js';
+import { builtOn, entryCost, fieldCost, isWhole, ownFields, ownIn, richness, richnessWith, townPower, worksOn } from '../../game/land.js';
 import { fieldsInReach } from '../../game/reach.js';
 import { tr } from '../../lang.js';
 import { costMarkup, dealMarkup, gainMarkup, markCosts, powerMarkup, sitesMarkup } from '../amounts.js';
@@ -129,6 +129,8 @@ export function showMap(state, { map, stock, panel, lenses, zooms }, on, signal)
   let now = /** @type {Circuit | null} */ (null);
   /** What the panel and the stocks over the map were built for, and which fields the map was set to show. */
   let builtFor = '', stockFor = '', framed = '';
+  /** The explanation that is open on the page, as view.js names it; null while none is. */
+  let hint = /** @type {string | null} */ (null);
   /** What is said about the last sector tapped. */
   let said = '';
 
@@ -275,6 +277,12 @@ export function showMap(state, { map, stock, panel, lenses, zooms }, on, signal)
       setText(find(frees, 'span'), signedDecimal(power));
       for (const name of ['title', 'aria-label']) setAttr(frees, name, said);
     }
+    const richHelp = /** @type {HTMLElement | null} */ (panel.querySelector('[data-rich-help]'));
+    if (richHelp) {
+      const explained = hint === `rich-hint:${field}`;
+      richHelp.hidden = !explained;
+      setAttr(find(panel, '[data-action="rich-hint"]'), 'aria-expanded', String(explained));
+    }
     const resists = panel.querySelector('[data-resists]');
     if (resists) setText(resists, tenths(now.resisted.get(field) ?? 0));
     for (const added of /** @type {NodeListOf<HTMLElement>} */ (panel.querySelectorAll('[data-adds]'))) {
@@ -376,9 +384,10 @@ export function showMap(state, { map, stock, panel, lenses, zooms }, on, signal)
 
   return {
     restock,
-    /** @param {Circuit | null} circuit  what is going on on the land; null while there is none */
-    update(circuit) {
+    /** @param {Circuit | null} circuit  what is going on on the land; null while there is none @param {string | null} explained  the explanation that is open on the page, if one is */
+    update(circuit, explained) {
       now = circuit;
+      hint = explained;
       redraw();
     },
     /** Shows what the fields yield, or their power in place of that, or beside either what room there is; or leaves that out again. @param {import('./signs.js').Lens | 'room'} to */
@@ -459,6 +468,16 @@ function townMarkup(state, id) {
   return there + button + (why ? `<p class="land-why">${tr(why)}</p>` : '');
 }
 
+/** How much more mines and pumps bring up on a field, and why: as a tooltip, or on a touch screen in a bubble a tap on the ? opens. @param {string} id */
+function richMarkup(id) {
+  const steps = Object.entries(peopleNames).filter(([people]) => richnessWith(Number(people)) > 0)
+    .map(([people, name]) => `${tr(name)} +${percent(richnessWith(Number(people)))}`).join(', ');
+  const why = [tr(text.fieldRichWhy), tr(text.fieldRichSteps, { steps }), tr(text.fieldRichBut)];
+  return `<p class="land-rich"><span title="${why.join('\n')}">${tr(text.fieldRich, { share: percent(richness(id)) })}</span>
+    <button type="button" class="hint-button" data-action="rich-hint" data-id="${id}" aria-label="${tr(text.fieldRichAsk)}" aria-expanded="false">?</button>
+    <span class="hint-bubble" role="tooltip" data-rich-help hidden>${why.map(line => `<span>${line}</span>`).join('')}</span></p>`;
+}
+
 /** What is known of a field, what stands there and what can be done, each in a part of its own. @param {import('../../game/state.js').GameState} state @param {string} id */
 function fieldMarkup(state, id) {
   const { name, terrain, people, yields } = fieldById(id);
@@ -467,7 +486,7 @@ function fieldMarkup(state, id) {
   const about = `<h3 class="land-name">${tr(name)}</h3>
     <p>${tr(terrainNames[terrain])}, ${tr(peopleNames[people])}</p>
     <p>${ground}</p>
-    ${people > 0 && yields.some(found => mineable.some(raw => raw.id === found)) ? `<p>${tr(text.fieldRich, { share: percent(richness(id)) })}</p>` : ''}`;
+    ${people > 0 && yields.some(found => mineable.some(raw => raw.id === found)) ? richMarkup(id) : ''}`;
   const parts = (/** @type {string[]} */ ...all) => `<div class="land-parts">${all.map(part => `<div>${part}</div>`).join('')}</div>`;
   if (!ownFields(state).includes(id)) {
     const price = costMarkup(fieldCost(state, id)) + addedMarkup(addedByTaking(id));

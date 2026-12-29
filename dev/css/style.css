@@ -439,6 +439,16 @@ button, label, input { touch-action: manipulation; }
 .land-panel p { margin: 0 0 6px; }
 .land-name { margin: 0; font-size: 16px; font-weight: 700; color: var(--ink); }
 .land-yield { display: inline-block; margin-right: 4px; color: var(--ink); white-space: nowrap; }
+.land-rich { position: relative; }
+.land-rich > [title] { cursor: help; text-decoration: underline dotted; text-underline-offset: 3px; }
+.land-rich .hint-button { margin-block: -3px; vertical-align: middle; }
+.land-rich .hint-bubble { max-width: 100%; }
+.land-rich .hint-bubble > span { display: block; }
+.land-rich .hint-bubble > span + span { margin-top: 6px; }
+@media (hover: none) {
+  .land-rich > [title] { text-decoration: none; }
+  .land-rich .hint-button { display: inline-grid; }
+}
 .land-yield .icon { width: 17px; height: 17px; margin: 0 3px 0 0; }
 .land-panel .land-buy { display: block; width: 100%; margin-top: 5px; padding: 6px 10px; white-space: normal; }
 /* The one to mine by hand stands above whatever comes next. */
