@@ -4,7 +4,7 @@ import { tuning } from '../data/tuning.js';
 import { machines, machinesSold, RUNNING } from '../data/machines.js';
 import { fullyBought, requisitions, stagesBought } from '../data/requisitions.js';
 import { fieldById } from '../data/fields.js';
-import { improvements } from '../data/improvements.js';
+import { improvements, rawFor } from '../data/improvements.js';
 import { supplies, VINYL } from '../data/supplies.js';
 import { materials } from '../data/materials.js';
 import { packageResearch, patternResearch } from '../data/research.js';
@@ -308,7 +308,7 @@ export function suppliesInUse(state) {
     ...materialsListed(state).filter(material => isMakeable(state, material)).map(material => recipeOf(state, material).uses),
   ];
   const burnt = isIndependent(state) ? works.flatMap(({ burns, research }) => (burns && isFoundOut(state, research) ? [burns] : [])) : [];
-  const paid = isIndependent(state) ? improvements.flatMap(improvement => (improvement.paidIn && hasLandFor(state, improvement) ? [improvement.paidIn] : [])) : [];
+  const paid = isIndependent(state) ? improvements.flatMap(improvement => (hasLandFor(state, improvement) ? rawFor(improvement) : [])) : [];
   const used = new Set([VINYL, ...recipes.flatMap(uses => Object.keys(uses)), ...burnt, ...paid]);
   const raw = supplies.filter(supply => !madeOnLand(state).includes(supply));
   return withLeftovers(state, raw.filter(supply => used.has(supply.id)), raw);
@@ -411,6 +411,9 @@ export function thingById(id) {
 
 /** How much of a raw supply or a material there is. @param {GameState} state @param {string} id */
 export const inStock = (state, id) => state[thingById(id).stock][id] ?? 0;
+
+/** Whether there is enough of raw supplies and materials alike, by id. @param {GameState} state @param {Record<string, number>} amounts */
+export const hasAll = (state, amounts) => Object.entries(amounts).every(([id, n]) => inStock(state, id) >= n);
 
 /** What one purchase of a material costs: its whole batch. @param {Material} material */
 export function materialBatchPrice(material) {

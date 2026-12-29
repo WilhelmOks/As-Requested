@@ -357,7 +357,8 @@ button, label, input { touch-action: manipulation; }
 .cost.is-lacking { color: var(--alarm); }
 .buy .icon { color: inherit; }
 /* As nothing but a price it is no part of a line of text, whose room for letters that reach below it would push it up. */
-.buy > .costs { display: flex; }
+/* One below the other, as beside each other they would leave too little room for the words. */
+.buy > .costs { display: flex; flex-direction: column; }
 /* A button with amounts on it has what it does on the first line, and below that what it takes or gives, with how much
    it adds to the resistance last, all in the middle. */
 .deal-name { display: block; margin-top: -1.5px; } /* letters leave more room above them than numbers do below */
@@ -1182,7 +1183,6 @@ button, label, input { touch-action: manipulation; }
 
 /* What there is of the things the AI pays in, each above what it pays for in it. */
 .improving > .row-title { margin-bottom: 8px; }
-.improving > .req-list + .row-title { margin-top: 14px; }
 
 /* Opens the view of what has been done in a card; it stands back from the buttons that spend. */
 .done-open {

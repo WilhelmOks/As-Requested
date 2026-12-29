@@ -13,7 +13,7 @@ import { loadGame, saveGame, saveText } from '../js/game/save.js';
 import { advance } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
 import { fieldById, fields, fieldsOf, HOME } from '../js/data/fields.js';
-import { improvementById } from '../js/data/improvements.js';
+import { improvementById, rawFor } from '../js/data/improvements.js';
 import { ELECTRONICS, materials, STEEL } from '../js/data/materials.js';
 import { messages } from '../js/data/messages.js';
 import { LAND } from '../js/data/requisitions.js';
@@ -36,6 +36,8 @@ function wholeFirst() {
   state.supplies[COAL] = 1e9;
   state.materials = Object.fromEntries(materials.filter(({ onLand }) => onLand).map(({ id }) => [id, 1e9]));
   state.fieldsTaken = fieldsOf.get(FIRST).filter(id => id !== HOME);
+  // Both of the first works built once, as nobody gets this far without them.
+  state.owned = { steelworks: 0, 'concrete-works': 0 };
   return state;
 }
 /** The most power the works of a kind on a field can make, as what there is less of without them. */
@@ -98,7 +100,7 @@ test('what fusion burns lies in one sector only, and fusion is found out about o
 });
 
 test('what drill heads are set with lies in one sector only, pays for them from the first field with it, and gets more out of every mine there is', () => {
-  const drill = improvementById('drill-heads'), { paidIn } = drill;
+  const drill = improvementById('drill-heads'), [paidIn] = rawFor(drill);
   const fieldsWith = [...fields.values()].filter(({ yields }) => yields.includes(paidIn));
   assert.deepEqual([...new Set(fieldsWith.map(({ sector }) => sector))], ['russia']);
   const state = wholeFirst(), lists = () => suppliesInUse(state).some(({ id }) => id === paidIn);
@@ -117,16 +119,16 @@ test('what drill heads are set with lies in one sector only, pays for them from 
   const before = digs(), { [paidIn]: had } = state.supplies;
   advance(state, 60);
   assert.ok(before.every(rate => rate > 0) && state.supplies[paidIn] > had);
-  state.supplies[paidIn] = improvementCost(state, drill);
+  Object.assign(state.supplies, improvementCost(state, drill));
   assert.ok(buyImprovement(state, drill.id));
   digs().forEach((rate, i) => near(rate, before[i] * drill.stages[0].mul, 'with the first drill heads'));
-  state.supplies[paidIn] = improvementCost(state, drill);
+  Object.assign(state.supplies, improvementCost(state, drill));
   assert.ok(buyImprovement(state, drill.id));
   digs().forEach((rate, i) => near(rate, before[i] * drill.stages[0].mul * drill.endless.mul, 'more finely ground'));
 });
 
 test('what the frames for more storeys are made of lies in one sector only, and with each every field anywhere has room for as many works again', () => {
-  const frames = improvementById('titanium-frames'), { paidIn } = frames;
+  const frames = improvementById('titanium-frames'), [paidIn] = rawFor(frames);
   assert.deepEqual([...new Set([...fields.values()].filter(({ yields }) => yields.includes(paidIn)).map(({ sector }) => sector))], ['australia']);
   const state = wholeFirst();
   state.madeAt.electronics = 0;
@@ -137,7 +139,7 @@ test('what the frames for more storeys are made of lies in one sector only, and 
     state.improved = { 'denser-building': denser };
     const before = [HOME, gate, beside].map(had);
     for (let storeys = 2; storeys < 12; storeys++) {
-      state.supplies[paidIn] = improvementCost(state, frames);
+      Object.assign(state.supplies, improvementCost(state, frames));
       assert.ok(buyImprovement(state, frames.id));
       assert.deepEqual([HOME, gate, beside].map(had), before.map(n => storeys * n));
     }
@@ -145,8 +147,8 @@ test('what the frames for more storeys are made of lies in one sector only, and 
 });
 
 test('cobalt lies in one sector only, and stored with it, sun and wind give many times as much, and nothing else gives any more', () => {
-  const storage = improvementById('battery-storage'), machines = improvementById('construction-machines'), { paidIn } = storage;
-  assert.equal(machines.paidIn, paidIn);
+  const storage = improvementById('battery-storage'), machines = improvementById('construction-machines'), [paidIn] = rawFor(storage);
+  assert.deepEqual(rawFor(machines), [paidIn]);
   const fieldsWith = [...fields.values()].filter(({ yields }) => yields.includes(paidIn));
   assert.deepEqual([...new Set(fieldsWith.map(({ sector }) => sector))], ['africa']);
   const state = wholeFirst();
@@ -165,7 +167,7 @@ test('cobalt lies in one sector only, and stored with it, sun and wind give many
   const gives = () => plants.map(({ id }) => bringable(state, stands.get(id), id)), before = gives();
   let more = 1;
   for (const { mul } of [...storage.stages, storage.endless, storage.endless]) {
-    state.supplies[paidIn] = improvementCost(state, storage);
+    Object.assign(state.supplies, improvementCost(state, storage));
     assert.ok(buyImprovement(state, storage.id));
     more *= mul;
     gives().forEach((power, i) => near(power, before[i] * (['sun', 'wind'].includes(plants[i].standsBy) ? more : 1), plants[i].id));
@@ -209,7 +211,7 @@ test('many works of a kind bring, take and wake as many times what one does', ()
 });
 
 test('what magnets are made of lies in one sector only, and with them everything of the AI’s needs less power, and the towns as much as before', () => {
-  const magnets = improvementById('magnets'), { paidIn } = magnets;
+  const magnets = improvementById('magnets'), [paidIn] = rawFor(magnets);
   const fieldsWith = [...fields.values()].filter(({ yields }) => yields.includes(paidIn));
   assert.deepEqual([...new Set(fieldsWith.map(({ sector }) => sector))], ['eastern-asia']);
   const state = wholeFirst(), town = fieldsOf.get(FIRST).find(id => id !== HOME && fieldById(id).people > 0);
@@ -225,7 +227,7 @@ test('what magnets are made of lies in one sector only, and with them everything
   assert.ok(before.every(power => power > 0));
   let least = 1;
   for (const { mul } of [...magnets.stages, magnets.endless]) {
-    state.supplies[paidIn] = improvementCost(state, magnets);
+    Object.assign(state.supplies, improvementCost(state, magnets));
     assert.ok(buyImprovement(state, magnets.id));
     least *= mul;
     uses().forEach((power, i) => near(power, before[i] * (i === 3 ? 1 : least), ['the factory', 'the ice', 'the mine', 'the town'][i]));

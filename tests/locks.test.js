@@ -5,12 +5,12 @@ import { createState } from '../js/game/state.js';
 import { advance } from '../js/game/sim.js';
 import { isForLand, openRequisitions, shopNeeds, visibleMachines } from '../js/game/derived.js';
 import { hasCome, waitingCards } from '../js/game/cards.js';
-import { openImprovements } from '../js/game/improvements.js';
+import { improvementCost, openImprovements } from '../js/game/improvements.js';
 import { nextLocks } from '../js/game/locks.js';
 import { neededAmount } from '../js/game/unlocks.js';
 import { counts, fieldWith } from '../js/data/counts.js';
 import { fields, fieldsOf, HOME } from '../js/data/fields.js';
-import { improvements } from '../js/data/improvements.js';
+import { improvements, rawFor } from '../js/data/improvements.js';
 import { machines as allMachines, machinesSold as machines } from '../js/data/machines.js';
 import { ELECTRONICS } from '../js/data/materials.js';
 import { packageSets } from '../js/data/packages.js';
@@ -185,14 +185,20 @@ function onLand() {
   return state;
 }
 
-test('once the money is gone, research and the upgrades each show that they come back with the first electronics', () => {
-  const state = onLand(), both = ['research', 'requisitions'];
-  const told = () => nextLocks(state).filter(({ card }) => both.includes(card)).map(({ card, count, have, goal }) => [card, count.id, have, goal]);
-  assert.deepEqual(told(), both.map(card => [card, 'electronics-made', 0, 1]));
-  for (const card of both) assert.equal(hasCome(state, card), false, `${card} shows more than its lock`);
+test('once the money is gone, the upgrades come back with what they are made of and research with the first electronics, and each shows so', () => {
+  const state = onLand(), told = (/** @type {string} */ wanted) => nextLocks(state).filter(({ card }) => card === wanted).map(({ count, have }) => [count.id, have]);
+  const takesElectronics = (/** @type {typeof improvements[number]} */ improvement) => Object.hasOwn(improvementCost(state, improvement), ELECTRONICS);
+  assert.deepEqual(told('research'), [['electronics-made', 0]]);
+  assert.deepEqual(told('requisitions'), [['basic-works', 0], ['electronics-made', 0]]);
+  for (const card of ['research', 'requisitions']) assert.equal(hasCome(state, card), false, `${card} shows more than its locks`);
+  gather(state, 'basic-works', Infinity);
+  const open = openImprovements(state);
+  assert.ok(open.length > 0 && open.every(improvement => improvement.card === 'requisitions' && !takesElectronics(improvement)), open.map(({ id }) => id).join());
+  assert.deepEqual([told('research'), told('requisitions')], [[['electronics-made', 0]], [['electronics-made', 0]]]);
   gather(state, 'electronics-made', 1);
-  assert.deepEqual(told(), [], 'something from abroad is given away');
-  for (const card of both) assert.ok(hasCome(state, card), card);
+  const come = openImprovements(state).filter(improvement => !open.includes(improvement));
+  assert.ok(come.every(takesElectronics) && new Set(come.map(({ card }) => card)).size === 2, come.map(({ id }) => id).join());
+  assert.deepEqual([told('research'), told('requisitions')], [[], []], 'something from abroad is given away');
 });
 
 test('on the land the machines show what the rest of them wait for, and each is there to be built once that is reached', () => {
@@ -221,7 +227,7 @@ test('with the way abroad, every improvement that takes land there is told of by
   const waiting = improvements.filter(improvement => !openImprovements(state).includes(improvement));
   assert.ok(new Set(waiting.map(({ card }) => card)).size > 1, 'too little waits for land to tell');
   assert.deepEqual(new Set(nextLocks(state).map(({ card, count }) => `${card} ${count.id}`)),
-    new Set(waiting.map(({ card, yields, paidIn }) => `${card} ${fieldWith(yields ?? paidIn)}`)));
+    new Set(waiting.map(improvement => `${improvement.card} ${fieldWith(improvement.yields ?? rawFor(improvement)[0])}`)));
   for (let locks = nextLocks(state); locks.length > 0; locks = nextLocks(state)) {
     const [{ card, count }] = locks, before = openImprovements(state);
     gather(state, count.id, 1);

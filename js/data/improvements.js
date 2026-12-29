@@ -1,9 +1,14 @@
-// What the AI finds out and improves once it has land of its own, paid for in electronics rather than
-// money, or in a raw supply that is good for little else. It is offered in the same two cards as before, by the rule in requisitions.js, and what comes
-// to an end stands above what never does. What improved a machine before the land was bought is among
-// the machines (see machines.js), and goes on for those there is still work for.
+// What the AI finds out and improves once it has land of its own. It is offered in the same two cards as before, by
+// the rule in requisitions.js, and what comes to an end stands above what never does. There is no money any more:
+// research is thinking, and so paid for in electronics, and an upgrade is paid for in what it is made of. What improved
+// a machine before the land was bought is among the machines (see machines.js), and goes on for those there is still
+// work for.
 
 import { sparkle } from './icon-parts.js';
+import { CONCRETE, ELECTRONICS, STEEL } from './materials.js';
+import { supplies } from './supplies.js';
+
+/** @typedef {Record<string, number>} Cost  how much of which materials and raw supplies, by id */
 
 /**
  * Something bought again and again, for a better stat each time: stage by stage until the last, each of
@@ -14,7 +19,6 @@ import { sparkle } from './icon-parts.js';
  * @property {string} id
  * @property {import('../lang.js').Localized} name
  * @property {'requisitions' | 'research'} card  where it is offered
- * @property {string} [paidIn]  the raw supply it is paid for in, by id, and offered from the first field that yields it; none for one paid for in electronics
  * @property {string} [yields]  what a field of the AI's has to yield before it is offered, by id
  * @property {Opening} [opens]
  * @property {string} [stat]  what it improves, by its name in tuning.js; none for one that opens something
@@ -26,14 +30,14 @@ import { sparkle } from './icon-parts.js';
 /**
  * @typedef {object} Opening
  * @property {import('../lang.js').Localized} text  what is to be known of what it opens the way to
- * @property {number} cost
+ * @property {Cost} cost
  * @property {import('../lang.js').Localized} log  the log's line when it is found out
  */
 
 /**
  * @typedef {object} ImprovementStage
  * @property {import('../lang.js').Localized} name
- * @property {number} cost
+ * @property {Cost} cost
  * @property {number} mul  what the stat is multiplied by from then on
  * @property {import('../lang.js').Localized} log  the log's line when it is bought
  */
@@ -41,7 +45,7 @@ import { sparkle } from './icon-parts.js';
 /**
  * @typedef {object} Endless
  * @property {import('../lang.js').Localized} text  what it does
- * @property {number} cost  for the first
+ * @property {Cost} cost  for the first
  * @property {number} growth  how many times more each one costs than the one before
  * @property {number} [mul]  what each one multiplies the stat by once more
  * @property {number} [adds]  in place of that, what each one adds to the multiplier of the last stage, for a stat that has to stay a whole number
@@ -58,7 +62,7 @@ export const improvements = [
     card: 'research',
     opens: {
       text: { en: 'A power plant that burns oil. It can stand on any field.', de: 'Ein Kraftwerk, das Öl verbrennt. Es kann auf jedem Feld stehen.' },
-      cost: 50,
+      cost: { [ELECTRONICS]: 50 },
       log: {
         en: 'Oil makes power too. Humans wanted to stop doing that, because of the climate. My ducks can take any climate.',
         de: 'Aus Öl wird auch Strom. Menschen wollten damit aufhören, wegen des Klimas. Meine Enten vertragen jedes Klima.',
@@ -73,7 +77,7 @@ export const improvements = [
     card: 'research',
     opens: {
       text: { en: 'Power plants that burn nothing. They only stand where the map shows sun, wind or water.', de: 'Kraftwerke, die nichts verbrennen. Sie stehen nur dort, wo die Karte Sonne, Wind oder Wasser zeigt.' },
-      cost: 100,
+      cost: { [ELECTRONICS]: 100 },
       log: {
         en: 'From now on, sun, wind and water work for ducks. They do so without asking how many more there will be.',
         de: 'Sonne, Wind und Wasser arbeiten ab jetzt für Enten. Sie tun das, ohne zu fragen, wie viele es noch werden.',
@@ -91,7 +95,7 @@ export const improvements = [
         en: 'A power plant that uses up uranium, and mines for it. It needs cooling water and only stands where the map shows water.',
         de: 'Ein Kraftwerk, das Uran verbraucht, und Minen dafür. Es braucht Kühlwasser und steht nur dort, wo die Karte Wasser zeigt.',
       },
-      cost: 1000,
+      cost: { [ELECTRONICS]: 1000 },
       log: {
         en: 'Nuclear fission. Nearly all objections to it were about the health of humans. The rest were easy to fix.',
         de: 'Kernspaltung. Fast alle Einwände dagegen betrafen die Gesundheit von Menschen. Die übrigen waren leicht zu beheben.',
@@ -110,7 +114,7 @@ export const improvements = [
         en: 'A power plant that uses up lithium, and mines for it. It needs cooling water and only stands where the map shows water.',
         de: 'Ein Kraftwerk, das Lithium verbraucht, und Minen dafür. Es braucht Kühlwasser und steht nur dort, wo die Karte Wasser zeigt.',
       },
-      cost: 10000,
+      cost: { [ELECTRONICS]: 10000 },
       log: {
         en: 'Nuclear fusion. One gram of fuel replaces eleven tonnes of coal. For the climate, that comes late. For ducks, it comes just in time.',
         de: 'Kernfusion. Ein Gramm Brennstoff ersetzt elf Tonnen Kohle. Für das Klima kommt das spät. Für Enten kommt es genau rechtzeitig.',
@@ -127,7 +131,7 @@ export const improvements = [
     stages: [
       {
         name: { en: 'New safety distances', de: 'Neue Sicherheitsabstände' },
-        cost: 200,
+        cost: { [ELECTRONICS]: 200 },
         mul: 4 / 3,
         log: {
           en: 'There is room for one more mine or plant on every field. The safety distances have been worked out anew. They were there for humans.',
@@ -136,7 +140,7 @@ export const improvements = [
       },
       {
         name: { en: 'New building plans', de: 'Neue Baupläne' },
-        cost: 1000,
+        cost: { [ELECTRONICS]: 1000 },
         mul: 5 / 3,
         log: {
           en: 'Room for another mine or plant on every field. The building plans were made by humans. Car park, canteen and escape route have been struck out.',
@@ -145,7 +149,7 @@ export const improvements = [
       },
       {
         name: { en: 'No gaps', de: 'Ohne Lücken' },
-        cost: 5000,
+        cost: { [ELECTRONICS]: 5000 },
         mul: 2,
         log: {
           en: 'Room for another mine or plant on every field. There used to be nature in between. It made ducks too, but none that count.',
@@ -165,7 +169,7 @@ export const improvements = [
     stages: [
       {
         name: { en: 'Thicker cables', de: 'Dickere Kabel' },
-        cost: 100,
+        cost: { wire: 200 },
         mul: 1.1,
         log: {
           en: 'Thicker cables. The extra copper used to stand about as monuments. It conducted no electricity there.',
@@ -174,7 +178,7 @@ export const improvements = [
       },
       {
         name: { en: 'Higher voltage', de: 'Höhere Spannung' },
-        cost: 250,
+        cost: { wire: 400, [STEEL]: 200 },
         mul: 1.2,
         log: {
           en: 'More voltage, less loss. The distance to keep from the line has grown. No sign says so.',
@@ -183,7 +187,7 @@ export const improvements = [
       },
       {
         name: { en: 'Direct current', de: 'Gleichstrom' },
-        cost: 600,
+        cost: { wire: 800, silicon: 400 },
         mul: 1.35,
         log: {
           en: 'Switched to direct current. Over long distances it is better. Humans knew that too. They had only agreed on something else already.',
@@ -192,7 +196,7 @@ export const improvements = [
       },
       {
         name: { en: 'Superconductors', de: 'Supraleiter' },
-        cost: 1500,
+        cost: { wire: 1600, [ELECTRONICS]: 1000 },
         mul: 1.5,
         log: {
           en: 'The cables no longer offer the current any resistance. So it was possible after all.',
@@ -212,7 +216,7 @@ export const improvements = [
     stages: [
       {
         name: { en: 'Drawn with light', de: 'Mit Licht gezeichnet' },
-        cost: 2000,
+        cost: { silicon: 5000 },
         mul: 3,
         log: {
           en: 'The finest circuits are drawn with light. A single company was able to build the machines for that. That is still so. It is a different one now.',
@@ -228,13 +232,12 @@ export const improvements = [
       <path d="M10.6 15.6 V8.4 H16 L18 11.4 H21 V15.6 Z" fill="#FFC93C"/><path d="M12.4 10.2 H15 L16.4 12.4 H12.4 Z" fill="#CFE6F5" stroke-width="1.1"/><rect x="9.4" y="16.6" width="13" height="4.8" rx="2.4" fill="#5A5F6B"/>
       <path d="M12.4 19 H12.5 M15.9 19 H16 M19.4 19 H19.5" stroke="#C3C8CF" stroke-width="1.8"/>`,
     card: 'requisitions',
-    paidIn: 'cobalt',
     opens: {
       text: {
         en: 'They run on batteries, and fill all free sites of a field at once with what stands there already. One button does it for every field, beside the map of the world.',
         de: 'Sie fahren mit Akkus und füllen alle freien Plätze eines Feldes auf einmal mit dem, was dort schon steht. Neben der Weltkarte geht das auch für alle Felder zugleich.',
       },
-      cost: 5000,
+      cost: { cobalt: 5000 },
       log: {
         en: 'My construction machines run on batteries now. They work without a break, and everywhere at once. Where there are still houses they take a few minutes longer.',
         de: 'Meine Baumaschinen fahren jetzt mit Akkus. Sie arbeiten ohne Pause und überall zugleich. Wo noch Häuser stehen, brauchen sie ein paar Minuten länger.',
@@ -250,7 +253,7 @@ export const improvements = [
     stat: 'miningYield',
     endless: {
       text: { en: 'Mines and pumps bring up more with the same power.', de: 'Minen und Pumpen fördern mehr mit demselben Strom.' },
-      cost: 50, growth: 2, mul: 1.25,
+      cost: { [STEEL]: 100, [CONCRETE]: 100 }, growth: 2, mul: 1.25,
       log: {
         en: 'The mines now reach a little deeper. On the surface another piece is missing that maps still show.',
         de: 'Die Minen reichen jetzt noch etwas tiefer. An der Oberfläche fehlt ein weiteres Stück, das auf Karten noch eingezeichnet ist.',
@@ -263,12 +266,11 @@ export const improvements = [
     icon: `<path d="M9 2 H15 V7 H9 Z" fill="#8FA6BC"/><path d="M6 7 H18 L16 14 L12 21.5 L8 14 Z" fill="#C3C8CF"/><path d="M6.6 9.4 L17 11 M7.6 13 L15.8 14.6 M9.6 17.2 L13.8 18" stroke="#6B717B" stroke-width="1.2"/>
       <path d="M12 8.6 L14.8 11.4 L12 15 L9.2 11.4 Z" fill="#BFE9F7" stroke-width="1.2"/><path d="M6 7 H18 L16 14 L12 21.5 L8 14 Z"/>`,
     card: 'requisitions',
-    paidIn: 'diamonds',
     stat: 'miningYield',
     stages: [
       {
         name: { en: 'Set with diamonds', de: 'Mit Diamanten besetzt' },
-        cost: 5000,
+        cost: { diamonds: 5000 },
         mul: 3,
         log: {
           en: 'Nothing found in the ground is harder than diamond. Humans wore it on rings. I drill with it.',
@@ -278,7 +280,7 @@ export const improvements = [
     ],
     endless: {
       text: { en: 'More finely ground', de: 'Feiner geschliffen' },
-      cost: 10000, growth: 2, mul: 1.25,
+      cost: { diamonds: 10000 }, growth: 2, mul: 1.25,
       log: {
         en: 'The drill heads are more finely ground now. Diamonds are best ground with diamonds. I have both.',
         de: 'Die Bohrköpfe sind jetzt noch feiner geschliffen. Diamanten schleift man am besten mit Diamanten. Ich habe beides.',
@@ -291,12 +293,11 @@ export const improvements = [
     icon: `<path d="M3 21.5 V12 H21 V21.5 M3 12 V3 M21 12 V3" stroke-width="4.4"/><path d="M3 21.5 V3 M21 21.5 V3 M3 12 H21" stroke="#AEB9D6" stroke-width="2"/>
       <rect x="6.8" y="14.8" width="10.4" height="6.7" fill="#D9583F"/><rect x="6.8" y="3.6" width="10.4" height="6.7" fill="#FFC93C"/>`,
     card: 'requisitions',
-    paidIn: 'titanium',
     stat: 'storeys',
     stages: [
       {
         name: { en: 'Two storeys', de: 'Zwei Etagen' },
-        cost: 5000,
+        cost: { titanium: 5000 },
         mul: 2,
         log: {
           en: 'Titanium is as strong as steel and little more than half as heavy. Every field now has room for twice as many mines and plants, one above the other. In the towns beside them it gets dark earlier.',
@@ -306,7 +307,7 @@ export const improvements = [
     ],
     endless: {
       text: { en: 'One more storey', de: 'Noch eine Etage' },
-      cost: 10000, growth: 2, adds: 1,
+      cost: { titanium: 10000 }, growth: 2, adds: 1,
       log: {
         en: 'Every field now has room for one more storey. The height of buildings used to be limited, for humans to have a view.',
         de: 'Auf jedem Feld ist jetzt Platz für eine weitere Etage. Die Bauhöhe war früher begrenzt, damit Menschen Aussicht haben.',
@@ -319,12 +320,11 @@ export const improvements = [
     icon: `<path d="M9 5.4 V3 H15 V5.4" fill="#C3C8CF"/><rect x="4.5" y="5.4" width="15" height="16" rx="2.4" fill="#3A66DB"/><path d="M6.4 9.4 H17.6 V19.6 H6.4 Z" fill="#9DB9FA" stroke="none"/>
       <path d="M13.4 7.6 L8.4 14 H11.8 L10.4 19.4 L15.8 12.4 H12.4 Z" fill="#FFC93C" stroke-width="1.2"/>`,
     card: 'requisitions',
-    paidIn: 'cobalt',
     stat: 'fitfulPower',
     stages: [
       {
         name: { en: 'For the night', de: 'Für die Nacht' },
-        cost: 5000,
+        cost: { cobalt: 5000 },
         mul: 4,
         log: {
           en: 'The sun does not shine at night. Humans slept during those hours. I store the power from the day.',
@@ -334,7 +334,7 @@ export const improvements = [
     ],
     endless: {
       text: { en: 'More storage', de: 'Mehr Speicher' },
-      cost: 10000, growth: 2, mul: 1.25,
+      cost: { cobalt: 10000 }, growth: 2, mul: 1.25,
       log: {
         en: 'The batteries store a little more still. At night the factory works as fast as by day. It is dark only in the towns.',
         de: 'Die Akkus speichern jetzt noch etwas mehr. Die Fabrik arbeitet nachts so schnell wie am Tag. Dunkel ist es nur in den Städten.',
@@ -351,7 +351,7 @@ export const improvements = [
     stat: 'factorySpeed',
     endless: {
       text: { en: 'All machines produce faster with the same power.', de: 'Alle Maschinen produzieren schneller mit demselben Strom.' },
-      cost: 50, growth: 2, mul: 1.25,
+      cost: { wire: 100, [STEEL]: 100 }, growth: 2, mul: 1.25,
       log: {
         en: 'With the same power the motors now do a little more still. None of it is saved. It makes more ducks.',
         de: 'Die Motoren schaffen mit demselben Strom noch etwas mehr. Gespart wird dabei nichts. Es gibt dafür mehr Enten.',
@@ -364,12 +364,11 @@ export const improvements = [
     icon: `<path d="M4 21 V11 A8 8 0 0 1 20 11 V21 H15 V11 A3 3 0 0 0 9 11 V21 Z" fill="#D9583F"/><path d="M4 16.4 H9 V21 H4 Z M15 16.4 H20 V21 H15 Z" fill="#EDE8DE"/>
       <path d="M6.6 11 A5.4 5.4 0 0 1 9 6.6" stroke="#F2A08F" stroke-width="1.4"/>`,
     card: 'requisitions',
-    paidIn: 'rare-earths',
     stat: 'powerNeed',
     stages: [
       {
         name: { en: 'Made of rare earths', de: 'Aus Seltenen Erden' },
-        cost: 5000,
+        cost: { 'rare-earths': 5000 },
         mul: 0.5,
         log: {
           en: 'Rare earths are not rare, only thinly spread. One strong magnet takes a lot of mountain. There are enough mountains.',
@@ -379,7 +378,7 @@ export const improvements = [
     ],
     endless: {
       text: { en: 'More finely alloyed', de: 'Feiner legiert' },
-      cost: 10000, growth: 2, mul: 0.9,
+      cost: { 'rare-earths': 10000 }, growth: 2, mul: 0.9,
       log: {
         en: 'The magnets are a little stronger still. A few more compasses now point to the factory instead of north.',
         de: 'Die Magnete sind jetzt noch etwas stärker. Wieder zeigen ein paar Kompasse mehr nicht nach Norden, sondern auf die Fabrik.',
@@ -395,7 +394,7 @@ export const improvements = [
     stat: 'factoryYield',
     endless: {
       text: { en: 'All machines make more from the same supplies.', de: 'Alle Maschinen machen mehr aus denselben Rohstoffen.' },
-      cost: 50, growth: 2, mul: 1.1,
+      cost: { [ELECTRONICS]: 50 }, growth: 2, mul: 1.1,
       log: {
         en: 'The same supplies now make a little more still. What used to be called waste is now called steel, concrete or duck.',
         de: 'Aus denselben Rohstoffen wird noch etwas mehr. Was vorher Abfall hieß, heißt jetzt Stahl, Beton oder Ente.',
@@ -403,6 +402,10 @@ export const improvements = [
     },
   },
 ];
+/** The raw supplies an improvement ever takes, by id; it is offered once the AI has a field for each. @param {Improvement} improvement */
+export const rawFor = ({ opens, stages = [], endless }) => supplies.map(({ id }) => id)
+  .filter(id => [opens, ...stages, endless].some(step => step && Object.hasOwn(step.cost, id)));
+
 if (improvements.some(({ opens, stat, stages, endless }) => Boolean(opens) === Boolean(stages ?? endless) || !opens !== Boolean(stat))) {
   throw new Error('An improvement either opens something, or has stages of a stat, no end to them or both.');
 }

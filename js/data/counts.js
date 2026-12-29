@@ -5,7 +5,7 @@
 import { isIndependent, ownFields } from '../game/land.js';
 import { isInReach } from '../game/reach.js';
 import { fieldById, fields } from './fields.js';
-import { improvements } from './improvements.js';
+import { improvements, rawFor } from './improvements.js';
 import { machinesSold } from './machines.js';
 import { ELECTRONICS } from './materials.js';
 import { packageSets } from './packages.js';
@@ -45,7 +45,7 @@ const BASIC_WORKS = ['steelworks', 'concrete-works'];
 export const fieldWith = found => `field-with-${found}`;
 
 /** What only some fields yield and an improvement cannot do without, by id. */
-const soughtAfter = new Set(improvements.flatMap(({ yields, paidIn }) => [yields, paidIn].filter(found => found !== undefined)));
+const soughtAfter = new Set(improvements.flatMap(improvement => [...(improvement.yields ? [improvement.yields] : []), ...rawFor(improvement)]));
 
 /** @type {Count[]} */
 export const counts = [

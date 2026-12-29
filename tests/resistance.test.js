@@ -35,6 +35,8 @@ function landed() {
   state.materials = Object.fromEntries(materials.filter(({ onLand }) => onLand).map(({ id }) => [id, 1e7]));
   state.materials.felt = 1e9;
   state.madeAt[ELECTRONICS] = 0;
+  // Both of the first works built once, as nobody gets this far without them.
+  state.owned = { steelworks: 0, 'concrete-works': 0 };
   state.improved = Object.fromEntries(improvements.filter(({ opens }) => opens).map(({ id }) => [id, 1]));
   return state;
 }

@@ -16,7 +16,7 @@ import { advance } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
 import { counts } from '../js/data/counts.js';
 import { fieldById, fields, HOME } from '../js/data/fields.js';
-import { improvementById, improvements } from '../js/data/improvements.js';
+import { improvementById, improvements, rawFor } from '../js/data/improvements.js';
 import { machines, machinesSold } from '../js/data/machines.js';
 import { CONCRETE, ELECTRONICS, materials, STEEL } from '../js/data/materials.js';
 import { messages } from '../js/data/messages.js';
@@ -285,7 +285,7 @@ test('a player who only does what the plan says comes from the offer of the land
       refinery: () => build('refinery'),
       presses: () => build('press'),
       fusion: () => {
-        wait({ [ELECTRONICS]: improvementCost(state, improvementById('fusion')) });
+        wait(improvementCost(state, improvementById('fusion')));
         assert.ok(buyImprovement(state, 'fusion'));
       },
       'fusion-plant': () => {
@@ -296,15 +296,16 @@ test('a player who only does what the plan says comes from the offer of the land
         assert.ok(buildWork(state, field, work));
       },
       'finer-circuits': () => {
-        wait({ [ELECTRONICS]: improvementCost(state, improvementById('finer-circuits')) });
+        wait(improvementCost(state, improvementById('finer-circuits')));
         assert.ok(buyImprovement(state, 'finer-circuits'));
       },
     };
-    for (const { id, paidIn } of improvements.filter(improvement => improvement.paidIn)) follow[id] = () => {
-      const improvement = improvementById(id), { id: mine } = works.find(({ digs }) => digs === paidIn);
+    const mined = improvements.filter(improvement => rawFor(improvement).length > 0);
+    for (const improvement of mined) follow[improvement.id] = () => {
+      const { id } = improvement, [paidIn] = rawFor(improvement), { id: mine } = works.find(({ digs }) => digs === paidIn);
       if (Object.values(state.works).some(there => there[mine])) {
         assert.ok(circuit(state).works.size > 0 && state.supplies[paidIn] > 0, `the mine of ${paidIn} brings up nothing`);
-        state.supplies[paidIn] += improvementCost(state, improvement);
+        state.supplies[paidIn] += improvementCost(state, improvement)[paidIn];
         assert.ok(buyImprovement(state, id));
       } else {
         const field = ownFields(state).find(own => fieldById(own).yields.includes(paidIn));
@@ -312,7 +313,7 @@ test('a player who only does what the plan says comes from the offer of the land
         assert.ok(buildWork(state, field, mine));
       }
     };
-    follow.cobalt = () => follow[improvements.find(({ id, paidIn }) => paidIn === 'cobalt' && !state.improved[id]).id]();
+    follow.cobalt = () => follow[mined.find(improvement => rawFor(improvement).includes('cobalt') && !state.improved[improvement.id]).id]();
     follow['whole-usa'] = () => {
       const [next] = fieldsInReach(state);
       wait(fieldCost(state, next));

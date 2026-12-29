@@ -6,8 +6,8 @@ import './unresisted.js';
 import { buildMachine, buildWork, buyImprovement, buyRequisition, chooseMachineMode, dismantleMachines, fillField, makeMaterial, takeField } from '../js/game/actions.js';
 import { hasCome } from '../js/game/cards.js';
 import { circuit } from '../js/game/circuit.js';
-import { canMakeByHand, handBatch, hasInstead, level, machineById, materialById, materialsListed, onHand, openRequisitions, packageCost, patternCost, recipeOf, roomOn, runYield, stillImproves, visibleMachines, worksFor } from '../js/game/derived.js';
-import { hasLandFor, improvementCost, openImprovements, paymentFor } from '../js/game/improvements.js';
+import { canMakeByHand, handBatch, hasInstead, level, machineById, materialById, materialsListed, onHand, openRequisitions, packageCost, patternCost, recipeOf, roomOn, runYield, stillImproves, thingById, visibleMachines, worksFor } from '../js/game/derived.js';
+import { hasLandFor, improvementCost, openImprovements } from '../js/game/improvements.js';
 import { ownIn } from '../js/game/land.js';
 import { loadGame, saveGame } from '../js/game/save.js';
 import { advance } from '../js/game/sim.js';
@@ -162,15 +162,17 @@ test('what only machines make is made by no hand, and what the AI makes otherwis
   assert.notDeepEqual(Object.keys(recipeOf(createState(), materialById(GOLD)).uses), ['copper']);
 });
 
-test('research and the upgrades go with the money and come back with the first electronics, offering only what is paid for in it', () => {
+test('research and the upgrades go with the money, and nothing that is paid for in electronics comes back before there has been any', () => {
   const state = makingElectronics();
   state.funds = 1e12;
   state.patterns = ['crown'];
   state.cardsShown = ['research', 'requisitions'];
   const both = ['research', 'requisitions'];
-  for (const card of both) assert.equal(hasCome(state, card), false, `${card} right after the cut`);
-  assert.deepEqual([openRequisitions(state), openImprovements(state)], [[], []]);
-  for (const { id } of improvements) assert.equal(buyImprovement(state, id, true), false, id);
+  const paidInIt = improvements.filter(improvement => Object.hasOwn(improvementCost(state, improvement), ELECTRONICS));
+  assert.equal(hasCome(state, 'research'), false, 'there is research right after the cut');
+  assert.deepEqual([openRequisitions(state), openImprovements(state).filter(improvement => paidInIt.includes(improvement))], [[], []]);
+  assert.ok(paidInIt.length > 0);
+  for (const { id } of paidInIt) assert.equal(buyImprovement(state, id, true), false, id);
 
   let written = [];
   while (!written.includes('first-electronics')) {
@@ -258,28 +260,36 @@ const gains = {
   },
 };
 
-test('every improvement takes its price in what it is paid for in, gets more out of the land each time, and says so in the log', () => {
+test('every improvement takes all it is paid for in or none of it, gets more out of the land each time, and says so in the log', () => {
   assert.deepEqual(Object.keys(gains).sort(), improvements.map(({ id }) => id).sort());
+  const store = (state, amounts) => { for (const [id, n] of Object.entries(amounts)) state[thingById(id).stock][id] = n; };
+  const stored = (state, amounts) => Object.fromEntries(Object.keys(amounts).map(id => [id, state[thingById(id).stock][id]]));
   for (const improvement of improvements) {
-    const { id, opens, stages, endless } = improvement, { stock, id: paidIn } = paymentFor(improvement);
+    const { id, opens, stages, endless } = improvement;
     const improved = times => {
       const state = landed();
       state.madeAt[ELECTRONICS] = 0;
       if (!hasLandFor(state, improvement)) state.fieldsTaken = [...fields.keys()].filter(field => field !== HOME);
+      // Put back once it is paid for, as what it is for has to be built from the same.
+      const stocks = structuredClone({ materials: state.materials, supplies: state.supplies });
       for (let i = 0; i < times; i++) {
         const cost = improvementCost(state, improvement);
-        state[stock][paidIn] = cost - 1;
-        assert.equal(buyImprovement(state, id), false, `${id} for too little`);
-        state[stock][paidIn] = cost;
+        for (const lacking of Object.keys(cost)) {
+          const had = { ...cost, [lacking]: cost[lacking] - 1 };
+          store(state, had);
+          assert.equal(buyImprovement(state, id), false, `${id} for too little ${lacking}`);
+          assert.deepEqual(stored(state, cost), had, `${id} was paid for in part`);
+        }
+        store(state, cost);
         assert.ok(buyImprovement(state, id), `${id} number ${i + 1}`);
-        assert.equal(state[stock][paidIn], 0);
+        assert.ok(Object.values(stored(state, cost)).every(left => left === 0), id);
         const { id: line, params } = state.log[0];
         assert.equal(messages.find(message => message.id === line).text.en(params), (stages?.[i] ?? opens ?? endless).log.en);
       }
-      return state;
+      return Object.assign(state, stocks);
     };
     const times = opens ? 1 : (stages?.length ?? 0) + (endless ? 3 : 0);
-    let [before, cost] = [gains[id](improved(0)), 0];
+    let [before, cost] = [gains[id](improved(0)), {}];
     for (let n = 1; n <= times; n++) {
       const state = improved(n), gain = gains[id](state);
       assert.ok(gain > before * 1.05, `${id}: ${gain} after ${before} with number ${n}`);
@@ -287,13 +297,15 @@ test('every improvement takes its price in what it is paid for in, gets more out
     }
     for (let n = 0; n < times; n++) {
       const next = improvementCost(improved(n), improvement);
-      assert.ok(Number.isInteger(next) && next > cost, `${id} number ${n + 1} costs ${next}`);
+      const dearer = Object.entries(next).filter(([thing]) => cost[thing] !== undefined);
+      assert.ok(Object.values(next).every(amount => Number.isInteger(amount) && amount > 0), id);
+      assert.ok(n === 0 || dearer.length > 0 && dearer.every(([thing, amount]) => amount > cost[thing]), `${id} number ${n + 1} costs ${JSON.stringify(next)}`);
       cost = next;
     }
     if (!endless) {
       const state = improved(times);
       assert.equal(improvementCost(state, improvement), null);
-      state[stock][paidIn] = 1e9;
+      store(state, Object.fromEntries(Object.keys(cost).map(thing => [thing, 1e9])));
       assert.equal(buyImprovement(state, id), false, `${id} past its last stage`);
       assert.ok(!openImprovements(state).includes(improvement));
       assert.ok(hasCome(state, improvement.card), `${improvement.card} goes with the last of it`);

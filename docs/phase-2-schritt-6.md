@@ -139,8 +139,8 @@ Jede Besonderheit löst einen anderen Engpass. Die Zahlen sind nur Richtungen.
 **Ein neuer Rohstoff** ist für Upgrades da, die es sonst nirgends gibt: eines, beim Kobalt zwei. Die letzte
 Stufe ist endlos, damit sich die Minen auch danach noch lohnen. Titan ist zusätzlich Baustoff. Neue Maschinen oder Zwischenprodukte kommen nicht dazu.
 So ein Upgrade erscheint mit dem ersten Feld, auf dem der Rohstoff liegt, vorher steht dort ein Schloss (siehe
-[Schritt 4](phase-2-schritt-4.md#2-forschung-und-upgrades)). Es steht unter denen für Elektronik, mit dem
-Vorrat des Rohstoffs darüber.
+[Schritt 4](phase-2-schritt-4.md#2-forschung-und-upgrades)). Was es kostet, steht auf
+seinem Button.
 
 **So sind die Diamanten gebaut:** Sie liegen in Jakutien, Taimyr und Nordrussland, dort gibt es sie wirklich. Damit bezahlt
 man die Bohrköpfe. Die erste Stufe kostet 5.000 Diamanten und verdreifacht die Förderung aller Minen und Pumpen, auch
@@ -153,7 +153,7 @@ Stufe noch einmal 10 % und kostet das Doppelte der vorigen, ab 10.000.
 
 **So sind die Spezialmaschinen gebaut:** Es gibt sie auf den Feldern Benelux und Deutschland, dort werden die Maschinen
 und ihre Optiken wirklich gebaut. Sie sind kein Rohstoff, man gräbt sie nicht aus. Mit dem ersten der beiden Felder
-erscheint das Upgrade „Feinere Schaltkreise“. Es kostet einmalig 2.000 Elektronik, und die Elektronikfabriken machen
+erscheint das Upgrade „Feinere Schaltkreise“. Es kostet einmalig 5.000 Silizium, und die Elektronikfabriken machen
 danach dreimal so viel aus denselben Rohstoffen.
 
 **So ist das Abwracken gebaut:** Schiffsfriedhöfe gibt es auf den Feldern Karachi, Mumbai und Bengalen, dort werden Schiffe

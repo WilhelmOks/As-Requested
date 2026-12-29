@@ -2,7 +2,7 @@
 // js/data/improvements.js for what there is).
 
 import { fieldWith } from '../data/counts.js';
-import { improvementById, improvements } from '../data/improvements.js';
+import { improvementById, improvements, rawFor } from '../data/improvements.js';
 import { ELECTRONICS } from '../data/materials.js';
 import { isIndependent } from './land.js';
 import { reached } from './unlocks.js';
@@ -30,30 +30,42 @@ export function improvedBy(improvement, times) {
   return staged * (endless?.mul ?? 1) ** beyond + (endless?.adds ?? 0) * beyond;
 }
 
-/** What an improvement costs next; null once there is no more of it to buy. @param {GameState} state @param {Improvement} improvement */
-export function improvementCost(state, improvement) {
-  const times = timesImproved(state, improvement), { opens, stages, endless } = improvement;
+/** What an improvement costs that has been bought so often; null once there is no more of it to buy. @param {Improvement} improvement @param {number} times @returns {import('../data/improvements.js').Cost | null} */
+function costAfter(improvement, times) {
+  const { opens, stages, endless } = improvement;
   if (opens) return times === 0 ? opens.cost : null;
   const stage = stages?.[times];
   if (stage) return stage.cost;
-  return endless ? endless.cost * endless.growth ** endlessTimes(improvement, times) : null;
+  if (!endless) return null;
+  const dearer = endless.growth ** endlessTimes(improvement, times);
+  return Object.fromEntries(Object.entries(endless.cost).map(([id, n]) => [id, n * dearer]));
 }
 
-/** What an improvement is paid for in: which stock that is taken from, and its id there. @param {Improvement} improvement @returns {{ stock: 'supplies' | 'materials', id: string }} */
-export const paymentFor = ({ paidIn }) => (paidIn ? { stock: 'supplies', id: paidIn } : { stock: 'materials', id: ELECTRONICS });
+/** What an improvement costs next; null once there is no more of it to buy. @param {GameState} state @param {Improvement} improvement */
+export const improvementCost = (state, improvement) => costAfter(improvement, timesImproved(state, improvement));
+
+/** What everything in a card is paid for in, by id, where that is the same for all of it. @param {string} card */
+export function soleCurrency(card) {
+  const paid = new Set(improvements.filter(improvement => improvement.card === card)
+    .flatMap(({ opens, stages = [], endless }) => [opens, ...stages, endless].flatMap(step => Object.keys(step?.cost ?? {}))));
+  return paid.size === 1 ? [...paid][0] : undefined;
+}
+
+/** What it takes to make what an improvement is paid for in at first. @param {Improvement} improvement @returns {import('../data/counts.js').Needs} */
+const makingNeeds = improvement => ({ count: Object.hasOwn(costAfter(improvement, 0) ?? {}, ELECTRONICS) ? 'electronics-made' : 'basic-works' });
 
 /** The land it takes to find out about something or to pay for it. @param {Improvement} improvement @returns {import('../data/counts.js').Needs[]} */
-const landNeeds = ({ yields, paidIn }) => [yields, paidIn].flatMap(found => (found === undefined ? [] : [{ count: fieldWith(found) }]));
+const landNeeds = improvement => [...(improvement.yields ? [improvement.yields] : []), ...rawFor(improvement)].map(found => ({ count: fieldWith(found) }));
 
 /** Whether the AI has all of that land. @param {GameState} state @param {Improvement} improvement */
 export const hasLandFor = (state, improvement) => landNeeds(improvement).every(needs => reached(state, needs));
 
 /**
- * What an improvement waits for next before it is on offer; none for one that waits for nothing more. All of them
- * wait for the first electronics, which most of them are paid for in, and then for their land.
+ * What an improvement waits for next before it is on offer; none for one that waits for nothing more. It waits until
+ * what it is paid for in can be made, and then for its land.
  * @param {GameState} state @param {Improvement} improvement
  */
-export const nextNeeds = (state, improvement) => [{ count: 'electronics-made' }, ...landNeeds(improvement)].find(needs => !reached(state, needs));
+export const nextNeeds = (state, improvement) => [makingNeeds(improvement), ...landNeeds(improvement)].find(needs => !reached(state, needs));
 
 /** The improvements on offer: every one that waits for nothing more and has not come to its end. @param {GameState} state */
 export function openImprovements(state) {
