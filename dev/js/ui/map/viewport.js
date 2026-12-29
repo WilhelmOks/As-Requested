@@ -99,6 +99,22 @@ export class View {
     this.#glide = requestAnimationFrame(step);
   }
 
+  /** How many pixels one unit of the map takes with a part of it shown. @param {Box} box */
+  scaleOf(box) {
+    return this.#limit(this.#scaleFor(box));
+  }
+
+  /** How many it takes now, or will once the map has glided to where it was told to go. */
+  get scale() {
+    return this.scaleOf(this.#goal ?? this.#box);
+  }
+
+  /** The place in the middle of what is shown. @returns {Point} */
+  get middle() {
+    const [left, top, width, height] = this.#goal ?? this.#box;
+    return { x: left + width / 2, y: top + height / 2 };
+  }
+
   /** @param {PointerEvent} event */
   #press(event) {
     if (event.button !== 0) return;
@@ -168,7 +184,7 @@ export class View {
   /** A box as it can be shown: in the shape of the screen, inside the limits, and on the map. @param {Box} box @returns {Box} */
   #fit(box) {
     const { width, height } = this.svg.getBoundingClientRect();
-    const scale = this.#limit(this.#scaleFor(box));
+    const scale = this.scaleOf(box);
     const [left, top, wide, high] = this.whole;
     const [w, h] = [width / scale, height / scale];
     return [within(box[0] + box[2] / 2, w, left, wide), within(box[1] + box[3] / 2, h, top, high), w, h];

@@ -351,7 +351,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   }, listening.signal);
   const map = showMap(state, {
     map: /** @type {SVGSVGElement} */ (/** @type {unknown} */ (byId('map'))), stock: byId('land-stock'), panel: byId('land-panel'),
-    power: byId('map-power'), looks: /** @type {HTMLElement[]} */ ([...document.querySelectorAll('[data-action="map-part"]')]),
+    power: byId('map-power'), zooms: /** @type {HTMLButtonElement[]} */ ([...document.querySelectorAll('[data-action="map-zoom"]')]),
   }, {
     pressed() {
       // Nor does a press on the map come to a click.
@@ -490,8 +490,11 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       case 'map-power':
         map.switchPower();
         break;
-      case 'map-part':
-        map.lookAt(/** @type {string} */ (id));
+      case 'map-zoom':
+        map.zoom(/** @type {'in' | 'out'} */ (id));
+        break;
+      case 'map-sector':
+        map.goTo(/** @type {string} */ (id));
         break;
       case 'machine-mode':
         chooseMachineMode(state, /** @type {string} */ (id), /** @type {HTMLSelectElement} */ (target).value);

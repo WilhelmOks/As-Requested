@@ -29,6 +29,7 @@ import { models } from './models.js';
 import { border, canReadYields, defs, frame, land, pick, tile, veil } from './tiles.js';
 import { View } from './viewport.js';
 import { boxOf, drawNames, drawSectors, isOpen, nameScale, sectorAt } from './world.js';
+import { nextPart } from './zoom.js';
 
 /** @typedef {import('../../game/circuit.js').Circuit} Circuit */
 /** @typedef {import('../daylight.js').Look} Look */
@@ -56,6 +57,8 @@ const inStock = (state, id) => state[thingById(id).stock][id] ?? 0;
 // What the player looks at, kept while the page is built again for another language.
 /** The map shown: that of a sector, by its id, or that of the world. None before the first look. @type {string | null} */
 let shown = null;
+/** The sector looked at last, which the way in from the map of the world leads back to. @type {string | null} */
+let visited = null;
 /** The field picked in every sector that was looked at. @type {Map<string, string>} */
 const picks = new Map();
 /** Whether the map of a sector shows how much power each field makes or uses. */
@@ -66,9 +69,15 @@ let kept = 'near';
 /** @param {Point} p @param {Point} q */
 const apart = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
 
+/** The sector land was taken in last. @param {import('../../game/state.js').GameState} state */
+function lastTakenIn(state) {
+  const last = state.fieldsTaken[state.fieldsTaken.length - 1];
+  return last ? fieldById(last).sector : FIRST;
+}
+
 /** The map to begin with: that of the sector land was taken in last, or that of the world where nothing is left to take there. @param {import('../../game/state.js').GameState} state */
 function firstMap(state) {
-  const last = state.fieldsTaken[state.fieldsTaken.length - 1], sector = last ? fieldById(last).sector : FIRST;
+  const sector = lastTakenIn(state);
   return isWhole(state, sector) ? WORLD : sector;
 }
 
@@ -89,7 +98,7 @@ function fieldAt(sector, place, within) {
  * @property {HTMLElement} stock  what there is to build with
  * @property {HTMLElement} panel  what is known of the field picked, and what can be done there
  * @property {HTMLElement} power  the button that says whether the power of the fields is shown
- * @property {HTMLElement[]} looks  the buttons for the parts of the map there are to look at, and for that of the world, by their `data-id`
+ * @property {HTMLButtonElement[]} zooms  the buttons to go nearer and farther off, by their `data-id`
  */
 
 /**
@@ -99,7 +108,7 @@ function fieldAt(sector, place, within) {
  *   pressed: the player put a finger on the map; changed: another field, sector or look at the map was picked on it
  * @param {AbortSignal} signal
  */
-export function showMap(state, { map, stock, panel, power, looks }, on, signal) {
+export function showMap(state, { map, stock, panel, power, zooms }, on, signal) {
   const layers = Object.fromEntries(['models', 'land', 'fields', 'pick', 'works', 'signs'].map(name => [name, '']));
   map.innerHTML = defs + Object.keys(layers).map(name => `<g data-layer="${name}"></g>`).join('');
   /** Draws a layer of the map anew if it is not what is there already. @param {string} name @param {string} drawn */
@@ -146,14 +155,15 @@ export function showMap(state, { map, stock, panel, power, looks }, on, signal) 
     },
   }, signal);
 
-  /** Goes over to another map: to that of a sector where the AI's land is, and to that of the world as from the sector left. @param {string} to */
-  function turnTo(to) {
+  /** Goes over to another map: to a part of that of a sector, or to that of the world as from the sector left. @param {string} to @param {'near' | 'whole'} [part] */
+  function turnTo(to, part = 'near') {
     const from = at;
+    if (from !== WORLD) visited = from;
     at = shown = to;
-    kept = to === WORLD ? 'whole' : 'near';
+    kept = to === WORLD ? 'whole' : part;
     said = framed = '';
     wasWhole = to === WORLD || isWhole(state, to);
-    view.turnTo(wholeOf(to), nearestOf(to), to === WORLD ? boxOf(from) : partShown('near'));
+    view.turnTo(wholeOf(to), nearestOf(to), to === WORLD ? boxOf(from) : partShown(part));
   }
 
   /** Goes to the sector tapped, or says why there is no way there. @param {Point} place */
@@ -175,11 +185,29 @@ export function showMap(state, { map, stock, panel, power, looks }, on, signal) 
   function markButtons() {
     setAttr(power, 'aria-pressed', String(showsPower));
     power.hidden = at === WORLD;
-    for (const button of looks) {
-      const { id } = button.dataset;
-      setAttr(button, 'aria-pressed', String(id === kept));
-      button.hidden = id === WORLD ? at === WORLD || !sectors.some(sector => isWhole(state, sector.id)) : id === 'near' && at === WORLD;
-    }
+    for (const button of zooms) setDisabled(button, stepTo(/** @type {'in' | 'out'} */ (button.dataset.id)) === null);
+  }
+
+  /** Where a zoom button leads from what is shown: to another part of the map, or to another map; null where it goes no farther. @param {'in' | 'out'} way @returns {string | null} */
+  function stepTo(way) {
+    /** @type {('near' | 'whole')[]} */
+    const parts = at === WORLD ? ['whole'] : ['near', 'whole'];
+    const part = nextPart(Object.fromEntries(parts.map(name => [name, view.scaleOf(partShown(name))])), view.scale, way);
+    if (part) return part;
+    if (way === 'out') return at !== WORLD && sectors.some(({ id }) => isWhole(state, id)) ? WORLD : null;
+    return at === WORLD ? sectorMeant() : null;
+  }
+
+  /** The sector the way in from the map of the world leads to: the one in the middle where the map was moved there by hand, or else the one looked at last. */
+  function sectorMeant() {
+    const inMiddle = kept ? null : sectorAt(view.middle);
+    return inMiddle && isOpen(state, inMiddle) ? inMiddle : visited ?? lastTakenIn(state);
+  }
+
+  /** @param {'near' | 'whole'} part */
+  function lookAt(part) {
+    kept = part;
+    framed = '';
   }
 
   /** A part of the map shown. @param {'near' | 'whole'} part */
@@ -318,8 +346,8 @@ export function showMap(state, { map, stock, panel, power, looks }, on, signal) 
     if (!inSight || !now) return;
     // With the last field of a sector the look goes from there to the world.
     if (!wasWhole && isWhole(state, at)) turnTo(WORLD);
-    markButtons();
     lookThere();
+    markButtons();
     drawMap();
     drawPanel();
     restock();
@@ -351,11 +379,15 @@ export function showMap(state, { map, stock, panel, power, looks }, on, signal) 
     switchPower() {
       showsPower = !showsPower;
     },
-    /** @param {string} part  the `data-id` of one of the buttons to look at a part of the map, or at another map */
-    lookAt(part) {
-      if (part !== 'near' && part !== 'whole') return turnTo(part);
-      kept = part;
-      framed = '';
+    /** Goes one step nearer or farther off, from the map of the world down to the AI's land in a sector. @param {'in' | 'out'} way */
+    zoom(way) {
+      const to = stepTo(way);
+      if (to === 'near' || to === 'whole') lookAt(to);
+      else if (to) turnTo(to, 'whole');
+    },
+    /** @param {string} sector  its id */
+    goTo(sector) {
+      turnTo(sector);
     },
   };
 }
@@ -466,7 +498,7 @@ function whyMarkup(state, field, work) {
 function worldMarkup(state, open, fillings) {
   const begun = open.filter(id => ownIn(state, id).length > 0), nexts = open.filter(id => !begun.includes(id));
   /** @param {string} id @param {string} about */
-  const row = (id, about) => `<button type="button" class="land-sector${isWhole(state, id) ? ' is-whole' : ''}" data-action="map-part" data-id="${id}"><strong>${tr(sectorById(id).name)}</strong>${about}</button>`;
+  const row = (id, about) => `<button type="button" class="land-sector${isWhole(state, id) ? ' is-whole' : ''}" data-action="map-sector" data-id="${id}"><strong>${tr(sectorById(id).name)}</strong>${about}</button>`;
   return `<h3 class="land-name">${tr(text.worldTitle)}</h3>
     ${begun.map(id => row(id, `
       <span>${tr(text.sectorFields, { have: ownIn(state, id).length, all: (fieldsOf.get(id) ?? []).length })}</span><span data-power="${id}"></span>`)).join('')}
