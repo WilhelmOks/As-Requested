@@ -115,6 +115,18 @@ test('of the plants that use up a fuel, the one that gets the most out of it giv
   assert.deepEqual(used(), [COAL]);
 });
 
+test('living on fire alone uses up what mines bring, and living on the rest alone takes more plants', () => {
+  const [burning, living] = [plants.filter(({ burns }) => burns), plants.filter(({ burns }) => !burns)];
+  for (const { id, burns, gives } of burning) {
+    const { rate } = workById(mineOf(burns));
+    assert.ok(gives / heat[burns] > rate / 2, `one mine feeds many of the ${id}`);
+    for (const other of living) assert.ok(other.gives < gives, `${other.id} gives as much as the ${id}`);
+  }
+  // A mine must still dig up more coal than its own power takes, or the first factory never starts.
+  const mine = workById(mineOf(COAL));
+  assert.ok(mine.rate * heat[COAL] > 2 * mine.takes);
+});
+
 test('what only a plant has a use for is neither dug by hand nor listed before that plant is found out about', () => {
   for (const { digs, research } of works.filter(work => work.digs && work.research)) {
     const state = landed(), field = [...fields.values()].find(({ yields }) => yields.includes(digs)).id;

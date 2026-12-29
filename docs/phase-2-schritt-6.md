@@ -129,7 +129,7 @@ Jede Besonderheit löst einen anderen Engpass. Die Zahlen sind nur Richtungen.
 | Lateinamerika | Lithium, nur noch hier | Kernfusion |
 | Europa | Spezialmaschinen | dreimal so viel Elektronik aus denselben Rohstoffen |
 | Russland | Diamanten (neu) | Bohrköpfe: alle Minen fördern das Dreifache |
-| Afrika | Kobalt (neu) | Akkus: Baumaschinen füllen Felder auf Knopfdruck auf, Sonne und Wind bringen viermal so viel Strom |
+| Afrika | Kobalt (neu) | Akkus: Baumaschinen füllen Felder auf Knopfdruck auf, Sonne und Wind bringen dreimal so viel Strom |
 | Westasien | Helium (neu) | offen: „Leitungen ohne Obergrenze“ gibt es ohne Leitungen nicht mehr |
 | Südasien | Abwracken | Städte und Schiffe liefern Stahl und Beton, ohne Mine und Stahlwerk |
 | Ostasien | Seltene Erden (neu) | stärkere Magnete: alle Maschinen brauchen halb so viel Strom |
@@ -191,15 +191,15 @@ Kobaltfeld.
   zuerst übernommenen Feldern zuerst. Sie bauen immer eine ganze Etage oder den Rest einer angefangenen, damit das
   Verhältnis erhalten bleibt. Auf dem Knopf steht, was ein Klick jetzt kostet und wie viel Widerstand er weckt. Reicht es
   für keine Etage, ist er grau und zeigt, was die nächste kostet.
-- **Akkuspeicher**, zuerst 5.000 Kobalt. Solar- und Windparks bringen damit viermal so viel, also so viel wie ein
+- **Akkuspeicher**, zuerst 5.000 Kobalt. Solar- und Windparks bringen damit dreimal so viel, also mehr als ein
   Ölkraftwerk, ohne Brennstoff und ohne Widerstand. Danach bringt jede weitere Stufe 25 % mehr und kostet das Doppelte der
   vorigen, ab 10.000. Wasserkraftwerke gewinnen nichts, ein Stausee ist schon ein Speicher.
 
 **Was die Baumaschinen nicht tun:** Auf ein leeres Feld stellt man die ersten Anlagen selbst, sie sind das Muster.
 Abreißen muss man ebenfalls selbst.
 
-**Folge des Akkuspeichers:** Mit neun Stufen nach der ersten bringt ein Solarpark mehr als ein Fusionskraftwerk. Bis dahin
-sind gut 5 Millionen Kobalt ausgegeben.
+**Folge des Akkuspeichers:** Mit sieben Stufen nach der ersten bringt ein Solarpark mehr als ein Fusionskraftwerk. Bis dahin
+sind gut 1 Million Kobalt ausgegeben.
 
 **Verworfen:** Baumaschinen, die von selbst laufend bauen. Sie würden den Stahl verbauen, den man für den nächsten Sektor
 spart, und sofort wieder hinstellen, was man abreißt. Für das Kobalt danach: billigere Anlagen oder ein Akku je Anlage.

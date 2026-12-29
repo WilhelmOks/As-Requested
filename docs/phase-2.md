@@ -182,6 +182,9 @@ Wasser.
 **Entschieden:** Die Energien stehen nebeneinander, keine baut auf einer anderen auf. Sonne, Wind und
 Wasser zählen als eine. Der Spieler wägt ab, je nachdem, worauf er Wert legt und wovon er zu viel hat.
 
+**Entschieden:** Es braucht eine Mischung. Wer nur auf Erneuerbare setzt, dem fehlt Strom. Wer nur verbrennt, dem fehlen
+die Rohstoffe, die dabei verloren gehen. Die Werte dazu stehen in [Schritt 4](phase-2-schritt-4.md).
+
 **Vorschlag:** Jede hat einen eigenen Preis:
 
 | Energie | verbraucht | Stärke | Schwäche |
@@ -189,8 +192,8 @@ Wasser zählen als eine. Der Spieler wägt ab, je nachdem, worauf er Wert legt u
 | Feststoffe | erst Stoff, Karton und andere Reste, dann Kohle | sofort da, billig zu bauen | die Kohle fehlt beim Stahl |
 | Öl | Öl | viel Strom auf wenig Platz | das Öl fehlt bei den Enten |
 | Erneuerbare | nichts | weckt kaum Widerstand | wenig Strom pro Platz, nicht jedes Feld taugt |
-| Kernspaltung | wenig Uran | sehr viel Strom | teuer in Beton und Stahl, der Bau weckt viel Widerstand |
-| Fusion | sehr wenig Lithium | am meisten Strom | teuer zu erforschen, viel Elektronik |
+| Kernspaltung | Uran, je Strom viel weniger als Kohle | sehr viel Strom | teuer in Beton und Stahl, der Bau weckt viel Widerstand |
+| Fusion | Lithium, je Strom am wenigsten | am meisten Strom | teuer zu erforschen, viel Elektronik |
 
 Die Ironie der Fusion ließe sich auch spielen statt nur erzählen: Sie ist die einzige Anlage, deren
 Bau den Widerstand **senkt**. Die Menschen feiern.
