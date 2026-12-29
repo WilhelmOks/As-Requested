@@ -174,13 +174,13 @@ test('what is listed after the cut is what the AI can make by now and what that 
   const building = materials.filter(material => material.onLand === 'by-hand');
   // Vinyl, which was bought as a raw supply before, is one of the materials by now.
   const vinyl = supplyById(VINYL);
-  assert.deepEqual(materialsListed(state), [...building, vinyl]);
+  assert.deepEqual(materialsListed(state), [vinyl, ...building]);
   const takes = new Set([vinyl, ...building].flatMap(({ made }) => Object.keys(made.uses)));
   assert.deepEqual(new Set(suppliesInUse(state).map(supply => supply.id)), takes);
 
   const other = materials.find(material => !material.onLand && !material.fuel);
   state.materials[other.id] = 3;
-  assert.deepEqual(materialsListed(state), [...building, vinyl, other]);
+  assert.deepEqual(materialsListed(state), [vinyl, ...building, other]);
 
   // The machines that make what all else is built from are what the rest waits for.
   for (const id of ['steelworks', 'concrete-works']) {
@@ -189,9 +189,7 @@ test('what is listed after the cut is what the AI can make by now and what that 
     assert.ok(buildMachine(state, id));
   }
   const all = materials.filter(material => material.onLand);
-  const listed = materialsListed(state);
-  assert.deepEqual(listed.filter(material => material !== vinyl), [...all, other]);
-  assert.equal(listed[listed.indexOf(vinyl) - 1].id, CONCRETE, 'it does not stand where the machine that makes it does');
+  assert.deepEqual(materialsListed(state), [vinyl, ...all, other]);
   const own = new Set(all.flatMap(({ made, madeOnLand }) => Object.keys((madeOnLand ?? made).uses)));
   assert.deepEqual(new Set(suppliesInUse(state).map(supply => supply.id)), new Set([...Object.keys(vinyl.made.uses), ...own]));
 

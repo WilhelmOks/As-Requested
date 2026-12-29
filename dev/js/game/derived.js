@@ -270,14 +270,16 @@ export function isHandMade(state, material) {
 }
 
 /**
- * What the AI makes on its own land as far as it has got, in the order of the machines: what those it can build make,
- * and of what others take, only what those do. What it had to buy as a raw supply before is a material like any other there.
+ * What the AI makes on its own land as far as it has got: what the machines it can build make, in their order, and of what
+ * others take, only what those do. Above it all stands what it had to buy as a raw supply before, as the ducks are moulded from it.
  */
 export const madeOnLand = steady(state => {
+  const outputs = machines.filter(machine => isBuildable(state, machine)).map(({ output }) => output);
   /** @type {(Material | Supply)[]} */
-  const made = machines.filter(machine => isBuildable(state, machine)).flatMap(({ output }) => (
-    output?.job === 'make' ? materials.filter(({ onLand, family }) => onLand && family === output.family)
-      : output?.job === 'refine' ? supplies.filter(supply => supply.made) : []));
+  const made = [
+    ...(outputs.some(output => output?.job === 'refine') ? supplies.filter(supply => supply.made) : []),
+    ...outputs.flatMap(output => (output?.job === 'make' ? materials.filter(({ onLand, family }) => onLand && family === output.family) : [])),
+  ];
   const parts = made.flatMap(material => Object.keys(recipeOf(state, material).parts ?? {}));
   return made.filter(material => !('onLand' in material) || material.onLand !== 'as-needed' || parts.includes(material.id));
 });
