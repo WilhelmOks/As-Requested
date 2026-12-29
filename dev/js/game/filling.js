@@ -5,7 +5,8 @@
 import { addedByBuilding } from './resistance.js';
 import { frameUnder, hasFor, stat } from './derived.js';
 import { isFoundOut } from './improvements.js';
-import { builtOn, workOn } from './land.js';
+import { workCost, worksInAll } from './building.js';
+import { builtOn, sizeOn } from './land.js';
 import { materials } from '../data/materials.js';
 import { supplies } from '../data/supplies.js';
 
@@ -49,19 +50,22 @@ function sharedOut(there, places) {
 /**
  * All that is still to be built on a field, storey by storey: first the rest of the one begun, then the next
  * ones. Nothing where nothing stands, as the machines would not know what of.
- * @param {GameState} state @param {string} field @returns {Generator<Load>}
+ * @param {GameState} state @param {string} field
+ * @param {Record<string, number>} [inAll]  how many works there are of each kind, which decides what more of them take; every load that is gone on from is added to it
+ * @returns {Generator<Load>}
  */
-export function* loadsFor(state, field) {
+export function* loadsFor(state, field, inAll = worksInAll(state)) {
   const each = stat(state, 'worksPerField'), most = each * stat(state, 'storeys'), there = { ...state.works[field] };
   if (!canFill(state)) return;
   for (let n = builtOn(state, field); n > 0 && n < most;) {
     const places = each - n % each, works = sharedOut(there, places);
     /** @type {Load} */
     const load = { works, materials: {}, supplies: {} };
-    for (const [id, some] of Object.entries(works)) add(load.materials, workOn(field, id).cost, some);
+    for (const [id, some] of Object.entries(works)) add(load.materials, workCost(field, id, inAll, some));
     add(load.supplies, frameUnder(state, field, n + 1), places);
     yield load;
     add(there, works);
+    add(inAll, works, sizeOn(field));
     n += places;
   }
 }
@@ -70,18 +74,21 @@ export function* loadsFor(state, field) {
 export const hasForLoad = (state, { materials, supplies }) => hasFor(state.materials, materials) && hasFor(state.supplies, supplies);
 
 /** Whether there is enough to build at least one storey, or the rest of one, on any of some fields. @param {GameState} state @param {string[]} ids */
-export const canBegin = (state, ids) => ids.some(id => {
-  const { value } = loadsFor(state, id).next();
-  return value && hasForLoad(state, value);
-});
+export function canBegin(state, ids) {
+  const inAll = worksInAll(state);
+  return ids.some(id => {
+    const { value } = loadsFor(state, id, inAll).next();
+    return value && hasForLoad(state, value);
+  });
+}
 
 /**
  * All it takes to fill a field: the works, what they take of materials and raw supplies, and the resistance they
  * add as long as its town gets no power; null where there is nothing to fill.
- * @param {GameState} state @param {string} field
+ * @param {GameState} state @param {string} field @param {Record<string, number>} [inAll]  as `loadsFor` has it
  */
-export function fillingOf(state, field) {
-  const loads = [...loadsFor(state, field)];
+export function fillingOf(state, field, inAll) {
+  const loads = [...loadsFor(state, field, inAll)];
   if (loads.length === 0) return null;
   /** @type {Record<string, number>} */
   const works = {}, cost = {};
@@ -95,7 +102,7 @@ export function fillingOf(state, field) {
 
 /** The same for all of some fields together, with how much each adds to the resistance; null where there is nothing to fill on any. @param {GameState} state @param {string[]} ids */
 export function fillingsOf(state, ids) {
-  const all = ids.flatMap(id => fillingOf(state, id) ?? []);
+  const inAll = worksInAll(state), all = ids.flatMap(id => fillingOf(state, id, inAll) ?? []);
   if (all.length === 0) return null;
   /** @type {Record<string, number>} */
   const cost = {};

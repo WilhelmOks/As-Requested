@@ -52,8 +52,8 @@ export const OFF = { id: 'off', name: { en: 'Off', de: 'Aus' } };
  * @property {import('../lang.js').Localized} [textInstead]  what it does besides, as long as there is any of what
  *   goes into its material in place of a raw supply (`instead`, see materials.js)
  * @property {MachineCost} [cost]  what it costs from humans; none for one nobody sells
- * @property {Record<string, number>} [madeOf]  for one at a job, the materials it gives when it is
- *   dismantled, and that it takes to build one once there is nobody to buy it from; amounts by id
+ * @property {Record<string, number>} [madeOf]  for one at a job, the materials the first one takes once
+ *   there is nobody to buy it from, and gives when it is dismantled; amounts by id (see building.js for the next)
  * @property {number} [takes]  the power one needs at work once the AI has to make its own; none for
  *   one that has no work any more by then
  * @property {'machines' | 'research' | 'requisitions'} card

@@ -18,12 +18,13 @@ import {
   chooseMachineMode, choosePackage, cutTown, dismantleMachines, fillField, fillFields, joinTown, mineByHand, razeWork, setPrice, stepPrice, switchReorder, takeField,
 } from '../game/actions.js';
 import {
-  batchPrice, benchLacks, benchPackage, boughtRequisitions, canMakeByHand, dearestDuck, demand, dismantledAtOnce, duckNeeds, duckPrice, duckWorth, effectAt, effectCount, hasChoice, hasFlag, hasInstead, hasWork, isHandMade, isKnown, isMakeable, isRunning, leftToBurn, level, looksMatter,
+  batchPrice, benchLacks, benchPackage, boughtRequisitions, canMakeByHand, dearestDuck, demand, dismantledAtOnce, duckNeeds, duckPrice, duckWorth, effectAt, effectCount, hasChoice, hasFlag, hasFor, hasInstead, hasWork, isHandMade, isKnown, isMakeable, isRunning, leftToBurn, level, looksMatter,
   machineMode, openModes, powerFrom, packageCost, packagesHad, patternCost,
   machineById, machineCost, materialBatchPrice, materialById, materialsListed, needed, needOnHand, onHand, openRequisitions, optionNeeds, optionWorth, packageWorth,
   handBatch, hasPresses, nextStage, powerNeed, pressesIdle, rateOfOne, recipeOf, reorders, requisitionCost, requisitionEffects, resaleValue, shipBlocker, shopOpen, shopStock, stageAt,
   statLabel, steppedPrice, stillImproves, supplyById, suppliesInUse, unfoundPackages, unfoundPatterns, unsoldDucks, visibleMachines,
 } from '../game/derived.js';
+import { machineParts, partsBack } from '../game/building.js';
 import { circuit } from '../game/circuit.js';
 import { endlessTimes, improvedBy, improvementCost, madeImprovements, openImprovements, paymentFor, timesImproved } from '../game/improvements.js';
 import { isIndependent } from '../game/land.js';
@@ -303,7 +304,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
           <div class="row-actions">
             <button type="button" class="buy" data-action="buy-machine" data-id="${m.id}"></button>
             <button type="button" class="buy sell" data-action="sell-machine" data-id="${m.id}"></button>
-            <button type="button" class="buy" data-action="build-machine" data-id="${m.id}">${m.madeOf ? `<span>${tr(text.buildMachine)}</span>${costMarkup(m.madeOf)}` : ''}</button>
+            <button type="button" class="buy" data-action="build-machine" data-id="${m.id}"></button>
             <button type="button" class="buy sell" data-action="dismantle" data-id="${m.id}"></button>
           </div>
           ${footMarkup(m)}
@@ -1359,18 +1360,17 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
    */
   function drawOwnMachine(row, machine, owned) {
     for (const action of ['buy-machine', 'sell-machine']) /** @type {HTMLElement} */ (row.querySelector(`[data-action="${action}"]`)).hidden = true;
-    const parts = machine.madeOf;
-    if (!parts) throw new Error(`Machine "${machine.id}" does not say what it is made of.`);
     const [make, dismantle] = outOfHand(row);
-    const works = hasWork(state, machine);
-    make.hidden = !works;
-    markCosts(state, make);
-    setDisabled(make, Object.entries(parts).some(([id, n]) => onHand(state, materialById(id)) < n));
-    const n = dismantledAtOnce(state, machine), offer = `${works} ${n}`;
+    const works = hasWork(state, machine), parts = machineParts(state, machine), offer = `${works} ${owned}`;
+    // One more or fewer changes what the next takes and gives back.
     if (dismantle.dataset.offer !== offer) {
       dismantle.dataset.offer = offer;
-      dismantle.innerHTML = `<span>${tr(works ? text.dismantle : text.dismantleAll)}</span>${gainMarkup(Object.fromEntries(Object.entries(parts).map(([id, each]) => [id, n * each])))}`;
+      make.innerHTML = `<span>${tr(text.buildMachine)}</span>${costMarkup(parts)}`;
+      dismantle.innerHTML = `<span>${tr(works ? text.dismantle : text.dismantleAll)}</span>${gainMarkup(partsBack(state, machine, dismantledAtOnce(state, machine)))}`;
     }
+    make.hidden = !works;
+    markCosts(state, make);
+    setDisabled(make, !hasFor(state.materials, parts));
     setDisabled(dismantle, owned === 0);
     const foot = /** @type {HTMLElement} */ (row.querySelector('[data-foot]'));
     foot.hidden = !works || owned === 0;

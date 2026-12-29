@@ -71,8 +71,8 @@ Phase 2 eng wird:
 
 Eigene Verbesserungen für jede Maschine wären über ein Dutzend Einträge, die sich kaum unterscheiden.
 
-**Die Preise steigen je Stufe**, bei den endlosen jedes Mal auf das Doppelte. Dass Kosten nicht mit der Anzahl steigen, gilt
-weiter für Maschinen, Anlagen und Felder.
+**Die Preise steigen je Stufe**, bei den endlosen jedes Mal auf das Doppelte. Maschinen und Anlagen werden viel langsamer
+teurer (siehe [Kosten](phase-2.md#der-schnitt)).
 
 **Forschung:**
 

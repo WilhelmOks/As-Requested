@@ -75,15 +75,15 @@ const timesOver = (cost, times) => Object.fromEntries(Object.entries(cost).map((
 /** The works of every size asked for so far, so that the same ones are always the same object. @type {Map<string, import('../data/works.js').Work>} */
 const sized = new Map();
 
-/** Works as they are on a field, with all of their numbers as large as its sector has them. @param {string} field @param {string} id  of the works */
+/** Works as they are on a field, with all that one does as large as its sector has it. What it takes to build is worked out in building.js. @param {string} field @param {string} id  of the works */
 export function workOn(field, id) {
   const plain = workById(id), size = sizeOn(field);
   if (size === 1) return plain;
   const name = `${id}×${size}`, known = sized.get(name);
   if (known) return known;
-  const { cost, stirs, rate, computes, takes, gives } = plain;
+  const { stirs, rate, computes, takes, gives } = plain;
   const work = {
-    ...plain, cost: timesOver(cost, size), stirs: stirs * size,
+    ...plain, stirs: stirs * size,
     ...(rate !== undefined && { rate: rate * size }), ...(computes !== undefined && { computes: computes * size }), ...(takes !== undefined && { takes: takes * size }), ...(gives !== undefined && { gives: gives * size }),
   };
   sized.set(name, work);

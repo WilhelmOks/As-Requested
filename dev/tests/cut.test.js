@@ -2,11 +2,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { buildMachine, buildWork, buyImprovement, buyRequisition, dismantleMachines, joinTown, makeMaterial, mineByHand, shipDuck, takeField } from '../js/game/actions.js';
+import { machineParts, workCost, worksInAll } from '../js/game/building.js';
 import { hasCome, showCards } from '../js/game/cards.js';
 import { circuit } from '../js/game/circuit.js';
 import { canMakeByHand, dismantledAtOnce, hasWork, isMakeable, leftToBurn, level, materialById, materialsListed, onHand, openRequisitions, roomOn, suppliesInUse, supplyById, unsoldDucks } from '../js/game/derived.js';
 import { improvementCost } from '../js/game/improvements.js';
-import { fieldCost, ownFields, townsToJoin, workOn } from '../js/game/land.js';
+import { fieldCost, ownFields, townsToJoin } from '../js/game/land.js';
 import { nextLocks } from '../js/game/locks.js';
 import { nextStep } from '../js/game/plan.js';
 import { fieldsInReach, isAllTaken } from '../js/game/reach.js';
@@ -214,8 +215,9 @@ test('a player who only does what the plan says comes from the offer of the land
       if (lacking === undefined || makeMaterial(state, lacking)) return;
       for (const id of fields.keys()) mineByHand(state, id);
     };
-    const buildAt = (field, work) => buildWork(state, field, work) || gather(workById(work).cost);
-    const build = id => buildMachine(state, id) || gather(machines.find(machine => machine.id === id).madeOf);
+    const costOn = (field, work) => workCost(field, work, worksInAll(state)), costOf = id => machineParts(state, machines.find(machine => machine.id === id));
+    const buildAt = (field, work) => buildWork(state, field, work) || gather(costOn(field, work));
+    const build = id => buildMachine(state, id) || gather(costOf(id));
     const pump = works.find(work => work.digs === OIL).id;
     // The shortest way from one of some fields to another there is something about.
     const wayTo = (from, isThere, goesOver = () => true) => {
@@ -271,7 +273,7 @@ test('a player who only does what the plan says comes from the offer of the land
       },
       town: () => assert.ok(joinTown(state, townsToJoin(state)[0])),
       'data-centre': () => {
-        wait(machines.find(({ id }) => id === 'data-centre').madeOf);
+        wait(costOf('data-centre'));
         build('data-centre');
       },
       energy: () => {
@@ -287,7 +289,7 @@ test('a player who only does what the plan says comes from the offer of the land
         const { id, burns, standsBy } = workById('fusion-plant'), mine = works.find(work => work.digs === burns).id;
         const [work, needed] = Object.values(state.works).some(there => there[mine]) ? [id, standsBy] : [mine, burns];
         const field = ownFields(state).find(own => fieldById(own).sector !== FIRST && fieldById(own).yields.includes(needed));
-        wait(workOn(field, work).cost);
+        wait(costOn(field, work));
         assert.ok(buildWork(state, field, work));
       },
       'finer-circuits': () => {
@@ -303,7 +305,7 @@ test('a player who only does what the plan says comes from the offer of the land
         assert.ok(buyImprovement(state, id));
       } else {
         const field = ownFields(state).find(own => fieldById(own).yields.includes(paidIn));
-        wait(workOn(field, mine).cost);
+        wait(costOn(field, mine));
         assert.ok(buildWork(state, field, mine));
       }
     };
@@ -316,18 +318,18 @@ test('a player who only does what the plan says comes from the offer of the land
     follow['next-sector'] = follow['whole-sector'] = follow['whole-usa'];
     follow.cold = () => {
       const { id, standsBy } = works.find(({ computes }) => computes), field = ownFields(state).find(own => fieldById(own).yields.includes(standsBy));
-      wait(workOn(field, id).cost);
+      wait(costOn(field, id));
       assert.ok(buildWork(state, field, id));
       // It has its power before all mines and machines, which would stand still for want of any.
       while (circuit(state).power.rest < 1) {
         const free = ownFields(state).find(own => roomOn(state, own) > 0);
-        wait(workOn(free, 'coal-plant').cost);
+        wait(costOn(free, 'coal-plant'));
         assert.ok(buildWork(state, free, 'coal-plant'));
       }
     };
     follow['breaking-yard'] = () => {
       const { id, standsBy } = works.find(({ breaksInto }) => breaksInto), field = ownFields(state).find(own => fieldById(own).yields.includes(standsBy));
-      wait(workOn(field, id).cost);
+      wait(costOn(field, id));
       assert.ok(buildWork(state, field, id));
     };
     const steps = [];

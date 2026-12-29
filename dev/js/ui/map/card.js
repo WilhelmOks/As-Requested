@@ -14,6 +14,7 @@ import { generator, storeyFrame, workById } from '../../data/works.js';
 import { mineable, yieldById } from '../../data/yields.js';
 import { count, decimal, list, percent, signedDecimal, tenths } from '../../format.js';
 import { addedByBuilding, addedByTaking, fullResistance } from '../../game/resistance.js';
+import { workCost, worksInAll } from '../../game/building.js';
 import { isDark } from '../../game/circuit.js';
 import { canBegin, canFill, fillingOf, fillingsOf, MACHINES } from '../../game/filling.js';
 import { bringRate, frameUnder, inStock, materialById, powerFrom, powerNeed, rawIn, roomOn, stat, supplyById, thingById, worksFor } from '../../game/derived.js';
@@ -257,7 +258,7 @@ export function showMap(state, { map, stock, panel, power, zooms }, on, signal) 
     if (at === WORLD) return drawWorldPanel(now);
     const field = picked();
     const isOwn = ownFields(state).includes(field);
-    const key = [field, isOwn, fieldsInReach(state).includes(field), roomOn(state, field), state.townsOnNet.includes(field), state.townsRelying.includes(field), ...Object.entries(state.works[field] ?? {}).flat(), stat(state, 'worksPerField'), ...worksFor(state, field).map(({ id }) => id), stat(state, 'powerNeed'), canFill(state)].join();
+    const key = [field, isOwn, fieldsInReach(state).includes(field), roomOn(state, field), state.townsOnNet.includes(field), state.townsRelying.includes(field), ...Object.entries(state.works[field] ?? {}).flat(), stat(state, 'worksPerField'), ...worksFor(state, field).map(({ id }) => id), ...Object.values(worksInAll(state)), stat(state, 'powerNeed'), canFill(state)].join();
     if (key !== builtFor) {
       builtFor = key;
       panel.innerHTML = fieldMarkup(state, field);
@@ -453,7 +454,7 @@ function fieldMarkup(state, id) {
       ? `<button type="button" class="buy land-buy" data-action="take-field" data-id="${id}"><span>${tr(text.takeField)}</span>${price}</button>`
       : `<p>${tr(text.fieldFar)}</p><p class="land-price">${price}</p>`);
   }
-  const room = roomOn(state, id), next = builtOn(state, id) + 1, frame = frameUnder(state, id, next), isUp = Object.keys(frame).length > 0;
+  const room = roomOn(state, id), inAll = worksInAll(state), next = builtOn(state, id) + 1, frame = frameUnder(state, id, next), isUp = Object.keys(frame).length > 0;
   const known = about
     // Nobody resists where the land was bought.
     + (id === HOME ? '' : `<p class="land-resists">${iconSvg(resistanceIcon)}${tr(text.resistance)} <strong data-resists></strong></p>`)
@@ -471,7 +472,7 @@ function fieldMarkup(state, id) {
       </div>`;
     }).join('');
   return parts(known, there, `<h4 class="land-room">${tr(text.buildHere, { room })}</h4>${room > 0 ? `${isUp ? `<p class="land-why">${tr(text.groundFull)}</p>` : ''}${fillMarkup(state, id)}${worksFor(state, id).map(work =>
-      `<button type="button" class="buy land-buy" data-action="build-work" data-id="${work.id}" data-field="${id}"><span>${iconSvg(work.icon)}${tr(work.name)}</span>${costMarkup({ ...work.cost, ...frame })}${addedMarkup(addedByBuilding(state, id, { [work.id]: 1 }))}</button>${whyMarkup(state, id, work)}`).join('')}` : ''}`);
+      `<button type="button" class="buy land-buy" data-action="build-work" data-id="${work.id}" data-field="${id}"><span>${iconSvg(work.icon)}${tr(work.name)}</span>${costMarkup({ ...workCost(id, work.id, inAll), ...frame })}${addedMarkup(addedByBuilding(state, id, { [work.id]: 1 }))}</button>${whyMarkup(state, id, work)}`).join('')}` : ''}`);
 }
 
 /** The materials with these ids, by name. @param {string[]} ids */

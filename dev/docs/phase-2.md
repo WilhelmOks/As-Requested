@@ -32,9 +32,16 @@ Weil der Spieler den Schnitt selbst auslöst, kommt er nie, während jemand weg 
 
 **Entschieden:** Geld verschwindet auf einmal, nicht nach und nach.
 
-- **Kosten:** Alles kostet Materialien. **Entschieden:** Der Preis steigt nicht mit der Anzahl.
-- **Zerlegen statt Verkaufen:** gibt die Materialkosten zurück, egal womit die Maschine damals
-  bezahlt wurde.
+- **Kosten:** Alles kostet Materialien. **Entschieden:** Maschinen, Kraftwerke und Minen werden langsam teurer, je mehr es
+  von ihrer Art schon gibt. Bei festen Preisen könnte man später alles in Massen kaufen.
+  - Nach je zehn Stück kosten die nächsten ein Zehntel des Grundpreises mehr. Das hundertste kostet also etwa doppelt so viel
+    wie das erste, das zweihundertste dreimal so viel. Der Aufschlag kommt dazu und vervielfacht sich nicht, sonst gäbe es
+    irgendwann doch eine Höchstzahl.
+  - Eine Anlage außerhalb der USA zählt wie zehn, weil sie zehnmal so groß ist.
+  - Jede Art zählt für sich. Felder, Upgrades und das Titan für höhere Etagen haben ihre eigenen Preise.
+- **Zerlegen statt Verkaufen:** gibt zurück, was die letzte Maschine ihrer Art gekostet hat, egal womit sie damals
+  bezahlt wurde. Beim Abreißen auf der Karte ist es genauso. Bauen und wieder Zerlegen kostet darum nie etwas und bringt nie
+  etwas ein.
 - **Strom:** Maschinen haben schon immer Strom gebraucht. Er kam aus der Steckdose, und das Labor hat
   ihn bezahlt. Dazu passt die Zeile, die es bei 5.000 Enten schon gibt: „Thema: der Stecker.“ Diesmal
   finden sie ihn.
