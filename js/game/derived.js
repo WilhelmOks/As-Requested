@@ -395,6 +395,9 @@ export function thingById(id) {
   return supply ? { stock: 'supplies', thing: supply } : { stock: 'materials', thing: materialById(id) };
 }
 
+/** How much of a raw supply or a material there is. @param {GameState} state @param {string} id */
+export const inStock = (state, id) => state[thingById(id).stock][id] ?? 0;
+
 /** What one purchase of a material costs: its whole batch. @param {Material} material */
 export function materialBatchPrice(material) {
   if (material.price === undefined || material.batchSize === undefined) throw new Error(`Nobody sells "${material.id}", so it has no price.`);

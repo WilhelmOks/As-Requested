@@ -347,6 +347,15 @@ button, label, input { touch-action: manipulation; }
   overflow: hidden;
 }
 
+/* What something takes or gives, each thing as its picture and a number. */
+.costs { display: inline-flex; flex-wrap: wrap; gap: 2px 8px; font-weight: 700; }
+.cost { display: inline-flex; align-items: center; }
+.cost .icon { width: 17px; height: 17px; margin: 0 3px 0 0; }
+.cost.is-lacking { color: var(--alarm); }
+.buy .icon { color: inherit; }
+/* Beside a text the cost stands below what the button does, which leaves the text more room. */
+.row-actions .buy > .costs { display: flex; justify-content: center; }
+
 /* The map of the AI's land over what can be done on it, which is as high for every field and scrolls in
    itself, so that no field picked ever moves the page. The map gives way where the window is too low
    for both. */
@@ -424,14 +433,10 @@ button, label, input { touch-action: manipulation; }
 .land-yield .icon { width: 17px; height: 17px; margin: 0 3px 0 0; }
 .land-panel .buy { display: flex; width: 100%; white-space: normal; text-align: left; }
 .land-panel .land-dig { flex-direction: column; align-items: center; margin-bottom: 8px; text-align: center; }
-.land-dig small { font-size: 11.5px; font-weight: 600; opacity: .75; }
+.land-dig .costs { justify-content: center; }
 .land-panel .land-buy { flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 8px; margin-top: 5px; padding: 6px 10px; }
-.land-buy .icon { width: 18px; height: 18px; color: inherit; }
+.land-buy > span:first-child > .icon { width: 18px; height: 18px; }
 .land-room { margin: 10px 0 0; font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
-.land-costs { display: inline-flex; flex-wrap: wrap; gap: 2px 8px; font-weight: 700; }
-.land-cost { display: inline-flex; align-items: center; }
-.land-cost .icon { width: 17px; height: 17px; margin-right: 3px; }
-.land-cost.is-lacking { color: var(--alarm); }
 .land-added { display: inline-flex; align-items: center; margin-left: auto; font-weight: 700; color: var(--resistance-deep); }
 .land-added[hidden] { display: none; }
 /* On a button that can be pressed it stands on ink. */

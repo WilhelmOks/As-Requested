@@ -53,6 +53,7 @@ import { leave } from './leave.js';
 import { percentAt, stepOf } from './price-slider.js';
 import { spreadBoard } from './spread.js';
 import { stretchMeter } from './stretch.js';
+import { costMarkup, gainMarkup, markCosts } from './amounts.js';
 import { iconSvg } from './icon.js';
 import { install, installWay } from './install.js';
 import { languageButtons } from './language-picker.js';
@@ -302,7 +303,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
           <div class="row-actions">
             <button type="button" class="buy" data-action="buy-machine" data-id="${m.id}"></button>
             <button type="button" class="buy sell" data-action="sell-machine" data-id="${m.id}"></button>
-            <button type="button" class="buy" data-action="build-machine" data-id="${m.id}"></button>
+            <button type="button" class="buy" data-action="build-machine" data-id="${m.id}">${m.madeOf ? `<span>${tr(text.buildMachine)}</span>${costMarkup(m.madeOf)}` : ''}</button>
             <button type="button" class="buy sell" data-action="dismantle" data-id="${m.id}"></button>
           </div>
           ${footMarkup(m)}
@@ -963,7 +964,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       const option = id ? optionById(kind.id, id) : null;
       setText(value, option ? tr(option.name) : noneLabel(kind));
       setText(premium, option?.premium ? `+${wholeMoney(optionWorth(state, option))}` : '');
-      const costs = costMarkup(state, option, lacks);
+      const costs = needsMarkup(state, option, lacks);
       if (costs !== shown.costs[kind.id]) {
         shown.costs[kind.id] = costs;
         cost.innerHTML = costs;
@@ -1360,13 +1361,16 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     for (const action of ['buy-machine', 'sell-machine']) /** @type {HTMLElement} */ (row.querySelector(`[data-action="${action}"]`)).hidden = true;
     const parts = machine.madeOf;
     if (!parts) throw new Error(`Machine "${machine.id}" does not say what it is made of.`);
-    const worth = (/** @type {number} */ n) => list(Object.entries(parts).map(([id, each]) => tr(text.amount, { n: n * each, name: tr(materialById(id).name) })));
     const [make, dismantle] = outOfHand(row);
     const works = hasWork(state, machine);
     make.hidden = !works;
-    setText(make, tr(text.buildMachine, { cost: worth(1) }));
+    markCosts(state, make);
     setDisabled(make, Object.entries(parts).some(([id, n]) => onHand(state, materialById(id)) < n));
-    setText(dismantle, tr(works ? text.dismantle : text.dismantleAll, { parts: worth(dismantledAtOnce(state, machine)) }));
+    const n = dismantledAtOnce(state, machine), offer = `${works} ${n}`;
+    if (dismantle.dataset.offer !== offer) {
+      dismantle.dataset.offer = offer;
+      dismantle.innerHTML = `<span>${tr(works ? text.dismantle : text.dismantleAll)}</span>${gainMarkup(Object.fromEntries(Object.entries(parts).map(([id, each]) => [id, n * each])))}`;
+    }
     setDisabled(dismantle, owned === 0);
     const foot = /** @type {HTMLElement} */ (row.querySelector('[data-foot]'));
     foot.hidden = !works || owned === 0;
@@ -1470,7 +1474,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       find(`[data-set="${set.id}"]`).innerHTML = had.map(packageButton).join('');
     }
     const chosen = benchPackage(state);
-    const costs = costMarkup(state, chosen, lacks);
+    const costs = needsMarkup(state, chosen, lacks);
     if (costs !== shown.packageCosts) {
       shown.packageCosts = costs;
       find('[data-part="cost"]').innerHTML = costs;
@@ -1653,6 +1657,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       for (const improvement of offered) {
         const button = part.querySelector(`[data-id="${improvement.id}"]`);
         if (!(button instanceof HTMLButtonElement)) throw new Error(`Row for improvement "${improvement.id}" was not built.`);
+        markCosts(state, button);
         setDisabled(button, /** @type {{ have: number }} */ (purses.get(paymentFor(improvement).id)).have < /** @type {number} */ (improvementCost(state, improvement)));
       }
     }
@@ -1671,7 +1676,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
           <div class="req-text">${tr(stage ? stage.name : /** @type {{ text: import('../lang.js').Localized }} */ (opens ?? endless).text)}</div>
           ${effect && `<div class="req-effect">${each ? tr(text.perLevel, { effect }) : effect}</div>`}
         </div>
-        <button type="button" class="buy" data-action="buy-improvement" data-id="${id}">${tr(text.amount, { n: improvementCost(state, improvement), name: tr(purseFor(improvement).name) })}</button>
+        <button type="button" class="buy" data-action="buy-improvement" data-id="${id}">${costMarkup({ [purseFor(improvement).id]: /** @type {number} */ (improvementCost(state, improvement)) })}</button>
       </li>`;
   }
 
@@ -2089,7 +2094,7 @@ function soloLook(kind, option) {
  * @param {Parameters<typeof optionNeeds>[0] | null} option  null for none of its kind
  * @param {ReturnType<typeof benchLacks>} lacks  what the bench duck is held up by
  */
-function costMarkup(state, option, lacks) {
+function needsMarkup(state, option, lacks) {
   const needs = option ? optionNeeds(option) : [];
   return needs.map(need => needMarkup(need, lacks.has(needed(need)) ? needOnHand(state, need) : undefined)).join('');
 }
