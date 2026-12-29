@@ -2,9 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { buildMachine, buildWork, buyRequisition, dismantleMachines, razeWork } from '../js/game/actions.js';
-import { machineParts, partsBack, workCost, worksInAll } from '../js/game/building.js';
+import { machineParts, partsBack, workCost } from '../js/game/building.js';
 import { level, machineById, onHand, materialById } from '../js/game/derived.js';
-import { sizeOn } from '../js/game/land.js';
 import { createState } from '../js/game/state.js';
 import { fields, HOME } from '../js/data/fields.js';
 import { machines } from '../js/data/machines.js';
@@ -29,45 +28,54 @@ function empty() {
 const stock = state => structuredClone(state.materials);
 /** The kinds the AI builds, each as what one of them takes when there are so many. */
 const kinds = [
-  ...works.map(({ id }) => ({ id, takes: n => workCost(HOME, id, { [id]: n }) })),
+  ...works.map(({ id }) => ({ id, takes: n => workCost(empty(), id, 1, { [id]: n }) })),
   ...machines.filter(({ madeOf }) => madeOf).map(machine => ({ id: machine.id, takes: n => machineParts({ ...empty(), owned: { [machine.id]: n } }, machine) })),
 ];
 
-test('the more there are of a kind, the more the next takes of everything, but only slowly, and always in whole numbers', () => {
+test('the more there are of a kind, the more the next takes of everything, by the same factor each time, and always in whole numbers', () => {
   for (const { id, takes } of kinds) {
     const first = takes(0);
     for (const material of Object.keys(first)) {
-      const prices = [...Array(300).keys()].map(n => takes(n)[material]);
-      for (const [n, price] of prices.entries()) assert.ok(Number.isInteger(price) && (n === 0 || price >= prices[n - 1]), `${id}, ${n}: ${price} ${material}`);
-      assert.deepEqual([prices[100], prices[200]], [2 * first[material], 3 * first[material]], `${id}: ${material}`);
+      const prices = [...Array(61).keys()].map(n => takes(n)[material]);
+      for (const [n, price] of prices.entries()) assert.ok(Number.isInteger(price) && (n === 0 || price > prices[n - 1]), `${id}, ${n}: ${price} ${material}`);
+      for (const n of [10, 30]) assert.ok(Math.abs(prices[2 * n] / prices[n] / (prices[n] / prices[0]) - 1) < 0.02, `${id}: ${material} after ${n}`);
     }
   }
 });
 
 test('one kind makes no other dearer', () => {
   const state = empty(), press = machineById('press'), mill = machineById('steelworks');
-  const before = [machineParts(state, mill), workCost(HOME, PLANT, worksInAll(state))];
+  const before = [machineParts(state, mill), workCost(state, PLANT)];
   state.owned[press.id] = 500;
   state.works[HOME] = { 'mine-coal': 500 };
-  assert.deepEqual([machineParts(state, mill), workCost(HOME, PLANT, worksInAll(state))], before);
+  assert.deepEqual([machineParts(state, mill), workCost(state, PLANT)], before);
 });
 
 test('works make the next dearer by as much wherever they stand, and building one and tearing it down comes to nothing', () => {
   const far = [...fields.values()].find(({ sector }) => sector !== FIRST).id, near = [...fields.values()].find(({ id, sector }) => sector === FIRST && id !== HOME).id;
-  const size = sizeOn(far);
-  assert.ok(size > 1);
   const next = [HOME, near, far].map(id => {
     const state = empty(), before = stock(state);
     assert.ok(buildWork(state, id, PLANT));
-    const costs = [near, far].map(at => workCost(at, PLANT, worksInAll(state)));
+    const cost = workCost(state, PLANT);
     assert.ok(razeWork(state, id, PLANT));
     assert.deepEqual([stock(state), state.works], [before, {}]);
-    return costs;
+    return cost;
   });
+  assert.ok(next[0][STEEL] > workCost(empty(), PLANT)[STEEL]);
   assert.deepEqual([next[1], next[2]], [next[0], next[0]]);
-  // It is the same share more of what is as many times as large.
-  const [at, there] = [0, 100].map(n => [near, far].map(id => workCost(id, PLANT, { [PLANT]: n })[STEEL]));
-  assert.deepEqual([at[1] / at[0], there[1] / there[0]], [size, size]);
+});
+
+test('machines bought for money make none dearer that the AI builds itself, and give back only what the first would take', () => {
+  const state = createState(), press = machineById('press');
+  state.owned = { [press.id]: 40 };
+  assert.ok(buyRequisition(state, LAND, true));
+  state.materials[STEEL] = 1000;
+  const first = press.madeOf[STEEL];
+  assert.deepEqual([machineParts(state, press)[STEEL], partsBack(state, press, 40)[STEEL]], [first, 40 * first]);
+  assert.ok(buildMachine(state, press.id));
+  assert.ok(machineParts(state, press)[STEEL] > first);
+  assert.ok(dismantleMachines(state, press.id, 41));
+  assert.deepEqual([state.materials[STEEL], machineParts(state, press)[STEEL]], [1000 + 40 * first, first]);
 });
 
 test('machines give back what they took, one by one or all at once', () => {

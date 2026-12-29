@@ -6,7 +6,7 @@ import './unresisted.js';
 import { buildMachine, buildWork, buyRequisition, joinTown, takeField } from '../js/game/actions.js';
 import { circuit } from '../js/game/circuit.js';
 import { leftToBurn, powerFrom } from '../js/game/derived.js';
-import { townPower, workOn } from '../js/game/land.js';
+import { townPower } from '../js/game/land.js';
 import { shareOut } from '../js/game/power.js';
 import { createState } from '../js/game/state.js';
 import { fieldById, fieldsOf, HOME } from '../js/data/fields.js';
@@ -15,7 +15,7 @@ import { materials } from '../js/data/materials.js';
 import { LAND } from '../js/data/requisitions.js';
 import { FIRST, sectors } from '../js/data/sectors.js';
 import { COAL, supplies } from '../js/data/supplies.js';
-import { generator, heat, works } from '../js/data/works.js';
+import { generator, heat, workById, works } from '../js/data/works.js';
 import { powerRows } from '../js/ui/power-flow.js';
 
 const PLANT = 'coal-plant';
@@ -67,7 +67,7 @@ test('a plant in one sector runs what stands in another, either way round', () =
     state.supplies[COAL] = 1e9;
     for (let i = 0; i < 3; i++) assert.ok(buildWork(state, plantAt, PLANT));
     const now = circuit(state);
-    near(now.fields.get(mineAt).used, workOn(mineAt, digs).takes, 'what the mine uses');
+    near(now.fields.get(mineAt).used, workById(digs).takes, 'what the mine uses');
     assert.equal(now.power.rest, 1);
   }
 });

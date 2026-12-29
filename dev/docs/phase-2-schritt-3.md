@@ -116,22 +116,22 @@ dem [gemeinsamen Vorrat](phase-2.md#der-strom).
 
 ### Was ein Feld kostet
 
-Jedes Feld hat einen festen Preis, der auf der Karte steht. **Je weiter weg von Utah, desto teurer**,
-mit jedem Schritt das Zweieinhalbfache. Wo Menschen leben, kostet es mehr, bis zum Dreifachen.
+**Entschieden:** Jedes Feld macht das nächste teurer, egal wo es liegt. Das erste kostet 50 Stahl und 50 Beton, jedes
+weitere das 1,08-Fache. Wo Menschen leben, kostet es mehr, bis zum Dreifachen.
 
-| Schritte von Utah | Beispiele | Stahl und Beton, je |
-|---|---|---|
-| 1 | Mojave-Wüste, Arizona, Colorado | 50 bis 100 |
-| 2 | Wyoming, Kansas, Kalifornien | 125 bis 375 |
-| 3 | Missouri, Texas | 300 bis 800 |
-| 4 | Minnesota, Illinois | 1.200 bis 2.300 |
-| 5 | Louisiana, Ohio | 3.900 bis 4.900 |
-| 6 bis 8 | Georgia, New York, Maine | 9.800 bis 46.000 |
+| Felder nach Utah | Stahl und Beton für das nächste, je |
+|---|---|
+| 0 | 50 bis 150 |
+| 10 | 110 bis 320 |
+| 20 | 235 bis 700 |
+| 30 | 500 bis 1.500 |
+| 38, das letzte der USA | 950 bis 2.800 |
 
-Der Preis eines Feldes ändert sich nie, auch wenn man viele hat.
-Ohne diese Staffelung wäre die ganze Karte nach kurzer Zeit gekauft.
+Verworfen: feste Preise nach der Entfernung von Utah.
 
 ### Tempo
+
+Gemessen mit den früheren festen Preisen. Mit den steigenden dauert es länger, neu gerechnet wird erst beim Ausbalancieren.
 
 | | gedachter Spieler |
 |---|---|

@@ -220,7 +220,7 @@ const gains = {
   },
   'stronger-cables': state => {
     // More need than all the plants can meet.
-    for (let i = 0; i < 200; i++) buildMachine(state, 'silicon-works');
+    state.owned['silicon-works'] = 200;
     state.supplies.sand = state.supplies.coal = 1e6;
     advance(state, 1);
     return circuit(state).fields.get(HOME).used;

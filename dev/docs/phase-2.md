@@ -32,13 +32,15 @@ Weil der Spieler den Schnitt selbst auslöst, kommt er nie, während jemand weg 
 
 **Entschieden:** Geld verschwindet auf einmal, nicht nach und nach.
 
-- **Kosten:** Alles kostet Materialien. **Entschieden:** Maschinen, Kraftwerke und Minen werden langsam teurer, je mehr es
-  von ihrer Art schon gibt. Bei festen Preisen könnte man später alles in Massen kaufen.
-  - Jedes Stück macht das nächste um 1 % des Grundpreises teurer. Das hundertste kostet also etwa doppelt so viel wie das
-    erste, das zweihundertste dreimal so viel. Der Aufschlag kommt dazu und vervielfacht sich nicht, sonst gäbe es irgendwann
-    doch eine Höchstzahl. Gerundet wird auf ganze Zahlen.
-  - Jede Anlage zählt gleich, egal in welchem Sektor sie steht.
-  - Jede Art zählt für sich. Felder, Upgrades und das Titan für höhere Etagen haben ihre eigenen Preise.
+- **Kosten:** Alles kostet Materialien. **Entschieden:** Maschinen, Kraftwerke, Minen und Land werden mit jedem Kauf um
+  einen festen Faktor teurer, wie die Maschinen in Phase 1. Sonst könnte man später alles in Massen kaufen.
+  - Jede Maschine und jede Anlage kostet das 1,2-Fache der vorigen ihrer Art. Die zehnte kostet also gut das Fünffache der
+    ersten, die zwanzigste das Zweiunddreißigfache. Gerundet wird auf ganze Zahlen.
+  - Jede Art zählt für sich, und es ist egal, in welchem Sektor eine Anlage steht. Upgrades und das Titan für höhere Etagen
+    haben ihre eigenen Preise.
+  - Maschinen, die noch für Geld gekauft wurden, zählen nicht mit. Die erste selbst gebaute kostet den Grundpreis.
+  - Jedes Feld macht das nächste teurer, siehe [Was ein Feld kostet](phase-2-schritt-3.md#was-ein-feld-kostet).
+  - Verworfen: ein gleichmäßiger Aufschlag von 1 % des Grundpreises je Stück. Er stieg viel zu langsam.
 - **Zerlegen statt Verkaufen:** gibt zurück, was die letzte Maschine ihrer Art gekostet hat, egal womit sie damals
   bezahlt wurde. Beim Abreißen auf der Karte ist es genauso. Etwas bauen und gleich wieder zerlegen kostet darum nichts.
 - **Strom:** Maschinen haben schon immer Strom gebraucht. Er kam aus der Steckdose, und das Labor hat

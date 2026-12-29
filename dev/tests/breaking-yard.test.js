@@ -6,7 +6,6 @@ import './unresisted.js';
 import { buildWork, buyRequisition, takeField } from '../js/game/actions.js';
 import { circuit } from '../js/game/circuit.js';
 import { bringRate, onHand, materialById, roomOn, worksFor } from '../js/game/derived.js';
-import { workOn } from '../js/game/land.js';
 import { fieldsInReach } from '../js/game/reach.js';
 import { advance } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
@@ -52,7 +51,7 @@ test('with power, a yard gives what the AI builds with, although nothing is mine
   assert.deepEqual([stock(), circuit(state).works.get(field)], [idle, { [YARD]: 0 }], 'without any power');
   state.supplies[COAL] = coal;
   while (circuit(state).power.rest < 1) assert.ok(buildWork(state, field, PLANT));
-  const rate = bringRate(state, field, workOn(field, YARD)), before = stock();
+  const rate = bringRate(state, field, workById(YARD)), before = stock();
   near(circuit(state).works.get(field)[YARD], rate, 'what the field shows');
   advance(state, 10);
   stock().forEach((n, i) => near(n - before[i], rate * 10, breaksInto[i]));
@@ -61,13 +60,14 @@ test('with power, a yard gives what the AI builds with, although nothing is mine
 });
 
 test('what a yard gives would take many times its power to mine, and still more to make', () => {
-  const field = beaches[0].id, yard = workOn(field, YARD), mine = workOn(field, `mine-${COAL}`);
+  const field = beaches[0].id, yard = workById(YARD), mine = workById(`mine-${COAL}`);
   const raw = breaksInto.flatMap(id => Object.values(materialById(id).made.uses).map(n => n / materialById(id).made.makes)).reduce((sum, n) => sum + n, 0);
   assert.ok(raw * yard.rate / yard.takes >= 2 * mine.rate / mine.takes);
 });
 
 test('whatever makes mines better makes yards better, and so does a plant anywhere', () => {
   const { state, field } = withYard(), brings = () => circuit(state).works.get(field)[YARD];
+  while (circuit(state).power.rest === 1) assert.ok(buildWork(state, field, YARD));
   const alone = brings();
   while (roomOn(state, home) > 0) assert.ok(buildWork(state, home, PLANT));
   const powered = brings();

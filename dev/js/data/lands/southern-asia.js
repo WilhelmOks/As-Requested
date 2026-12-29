@@ -3,7 +3,6 @@
 /** @type {import('../fields.js').Land} */
 export const southernAsia = {
   home: 'vietnam',
-  size: 10,
   rows: [
     { from: -3, lands: [
       ['Northern Pakistan', 'Nordpakistan', 'mountains', 2, ['copper', 'water']],

@@ -3,7 +3,6 @@
 /** @type {import('../fields.js').Land} */
 export const africa = {
   home: 'senegal',
-  size: 10,
   rows: [
     { from: -2, lands: [
       ['Morocco', 'Marokko', 'desert', 2, ['cobalt', 'iron-ore', 'wind']],

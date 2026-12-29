@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createState } from '../js/game/state.js';
 import { advance } from '../js/game/sim.js';
 import { sellMachine, shipDuck } from '../js/game/actions.js';
+import { machineParts, workCost } from '../js/game/building.js';
 import { loadGame, saveGame, SAVE_FORMAT, SAVE_KEY, UNREADABLE_KEY } from '../js/game/save.js';
 import { hasBegun, level, machineById, machineMode, nextPackages, packageCost, packagesHad, shopStock } from '../js/game/derived.js';
 import { packageResearch } from '../js/data/research.js';
@@ -11,7 +12,9 @@ import { plainStyle } from '../js/game/style.js';
 import { styleKinds } from '../js/data/styles.js';
 import { packageSets } from '../js/data/packages.js';
 import { fieldById, HOME } from '../js/data/fields.js';
+import { LAND } from '../js/data/requisitions.js';
 import { landOf } from '../js/data/sectors.js';
+import { workById } from '../js/data/works.js';
 import { waitingCards } from '../js/game/cards.js';
 import { tuning } from '../js/data/tuning.js';
 
@@ -229,14 +232,28 @@ test('works listed one by one are all still there once they are counted by kind'
 });
 
 test('a save from when power needed cables loads with all they were made of given back, and nothing else changed', () => {
-  const { home, size } = landOf('canada'), [near] = fieldById(home).neighbours, [other] = fieldById(HOME).neighbours;
+  const { home } = landOf('canada'), [near] = fieldById(home).neighbours, [other] = fieldById(HOME).neighbours;
   const old = { ...createState(), materials: { ...createState().materials, steel: 5, wire: 7 }, works: { [home]: { 'coal-plant': 2 } }, cables: { [`${HOME}|${other}`]: 3, [[home, near].sort().join('|')]: 2 } };
   const storage = memoryStorage();
   storage.setItem(SAVE_KEY, JSON.stringify({ format: 12, state: old }));
   const { state, problem } = loadGame(storage);
   assert.equal(problem, null);
-  assert.deepEqual([state.materials.steel, state.materials.wire], [5 + 10 * (3 + 2 * size), 7 + 50 * (3 + 2 * size)]);
+  assert.deepEqual([state.materials.steel, state.materials.wire], [5 + 10 * (3 + 2 * 10), 7 + 50 * (3 + 2 * 10)]);
   assert.deepEqual([state.works, 'cables' in state], [old.works, false]);
+});
+
+test('a save from when all was larger beyond the first sector gets back what works there took more than now, and what stands makes nothing dearer', () => {
+  const { home } = landOf('canada'), { steel } = workById('coal-plant').cost;
+  const old = { ...createState(), requisitions: [LAND], owned: { press: 30 }, materials: { ...createState().materials, steel: 5 }, works: { [HOME]: { 'coal-plant': 3 }, [home]: { 'coal-plant': 2 } } };
+  delete old.uncounted;
+  const storage = memoryStorage();
+  storage.setItem(SAVE_KEY, JSON.stringify({ format: 13, state: old }));
+  const { state, problem } = loadGame(storage);
+  assert.equal(problem, null);
+  assert.equal(state.materials.steel, 5 + 2 * 9 * steel);
+  assert.deepEqual(state.works, old.works);
+  const press = machineById('press');
+  assert.deepEqual([workCost(state, 'coal-plant'), machineParts(state, press)], [workById('coal-plant').cost, press.madeOf]);
 });
 
 test('whoever has only the first few presses keeps them all, and is told nothing', () => {

@@ -40,11 +40,13 @@ USA sie nicht zeigt.
 - Ein neuer Sektor ist eine Investition. Nach einer Übernahme darf es nicht leicht sein, gleich den nächsten zu nehmen.
 - Dafür sorgt ein teurer Einstieg: Das erste Feld eines Sektors kostet viel Stahl, Beton und Elektronik, die übrigen sind
   danach viel billiger. Jeder weitere Sektor kostet ein Mehrfaches des vorigen, egal welcher es ist.
+- Kein Sektor ist etwas Besonderes, auch die USA nicht. Anlagen, Städte und Felder zählen überall gleich.
 - Das Seekabel ist gestrichen, mitsamt den Seewegen zwischen den Sektoren.
 
-**So ist es gebaut:** Der erste Einstieg kostet 100.000 Stahl, 100.000 Beton und 10.000 Elektronik, jeder weitere das
-Dreifache des vorigen. Es zählt, wie viele Sektoren schon begonnen sind, nicht wie viele fertig sind. Man darf also
-mehrere zugleich ausbauen, wenn man es sich leisten kann. Was ein begonnener Sektor kostet, ändert sich nicht mehr.
+**So ist es gebaut:** Der Einstieg kostet zehnmal so viel Stahl und Beton wie gerade ein menschenleeres Feld, dazu ein Zehntel
+davon an Elektronik. Weil [jedes Feld das nächste teurer macht](phase-2-schritt-3.md#was-ein-feld-kostet), steigt er von
+selbst: Der erste kostet 10.000 Stahl, 10.000 Beton und 1.000 Elektronik, jeder weitere rund das Vierfache des vorigen, wenn
+man die Sektoren nacheinander ausbaut. Man darf auch mehrere zugleich ausbauen, wenn man es sich leisten kann.
 
 Neben der Weltkarte stehen der Preis für den nächsten Einstieg und zu jedem Sektor, was er bringt.
 
@@ -64,11 +66,11 @@ sind das rund 150 Felder, knapp viermal die USA.
 
 - **Das Einstiegsfeld:** Ein Feld in jedem Sektor ist, was Utah in den USA ist. Damit beginnt der Sektor.
 - **Der Strom ist einer für alle Sektoren** und die Fabrik (siehe [Der Strom](phase-2.md#der-strom)).
-- **Die Anlagen sind zehnmal so groß** wie in den USA. Sie kosten, bringen, brauchen und wecken zehnmal so viel. Dasselbe
-  gilt für Städte. So bringt ein Sektor mit weniger Feldern trotzdem viel mehr als die USA.
+- **Die Anlagen sind dieselben** wie in den USA. Sie kosten, bringen, brauchen und wecken genauso viel. Dasselbe gilt für
+  Städte. Verworfen: alles zehnmal so groß wie in den USA.
 - **Alle Upgrades und Forschungen** wirken auch hier.
-- **Ein Feld kostet** neben dem Einstieg ein Zehntel von dessen Stahl und Beton, und mit jedem Schritt davon weg das
-  1,15-Fache. Wo viele Menschen leben, kostet es wie in den USA mehr.
+- **Ein Feld kostet** nach dem Einstieg etwa ein Zehntel von dessen Stahl und Beton, und jedes weitere wie in den USA das
+  1,08-Fache. Wo viele Menschen leben, kostet es mehr.
 - **Es gibt nur diese eine Fabrik.** Rohstoffe und Strom kommen ohne Transport dort an.
 
 **So ist es in Kanada und Grönland gebaut:** 16 Felder von je rund 1.000 km. Das Einstiegsfeld ist Saskatchewan, es liegt
@@ -154,8 +156,8 @@ erscheint das Upgrade „Feinere Schaltkreise“. Es kostet einmalig 2.000 Elekt
 danach dreimal so viel aus denselben Rohstoffen.
 
 **So ist das Abwracken gebaut:** Schiffsfriedhöfe gibt es auf den Feldern Karachi, Mumbai und Bengalen, dort werden Schiffe
-wirklich zerlegt. Nur dort kann eine „Abwrackwerft“ stehen, ohne Forschung davor. Eine kostet im Sektor 400 Stahl und 400
-Beton, braucht 40 Strom und weckt doppelt so viel Widerstand wie eine Mine. Sie bringt je 10 Stahl und Beton pro Sekunde,
+wirklich zerlegt. Nur dort kann eine „Abwrackwerft“ stehen, ohne Forschung davor. Die erste kostet 40 Stahl und 40
+Beton, braucht 4 Strom und weckt doppelt so viel Widerstand wie eine Mine. Sie bringt je 1 Stahl und Beton pro Sekunde,
 und weil alle drei Felder eine Millionenstadt haben, dort das Doppelte. Tiefere Minen und Bohrköpfe wirken auch auf sie. Ein Schiffsfriedhof wird nie
 leer. Die Städte bleiben auf der Karte stehen, wie sie sind.
 
@@ -163,8 +165,8 @@ leer. Die Städte bleiben auf der Karte stehen, wie sie sind.
 Vorkommen im Sand. Damit bezahlt man die Titanrahmen. Die erste Stufe kostet 5.000 Titan und bringt auf jedem Feld in jedem
 Sektor eine zweite Etage. Danach bringt jede weitere noch eine Etage und kostet das Doppelte der vorigen, ab 10.000.
 
-Titan ist außerdem Baustoff: Ist der Boden eines Feldes voll, kostet jede weitere Anlage dort zusätzlich 20 Titan, in den
-Sektoren nach den USA das Zehnfache wie alles andere. Beim Abreißen kommt es zurück. Wer die „Dichtere Bebauung“ erst nach dem
+Titan ist außerdem Baustoff: Ist der Boden eines Feldes voll, kostet jede weitere Anlage dort zusätzlich 20 Titan.
+Beim Abreißen kommt es zurück. Wer die „Dichtere Bebauung“ erst nach dem
 Aufstocken kauft, bekommt für die Anlagen, die dadurch auf den Boden passen, kein Titan zurück.
 
 **Damit beliebig viele Anlagen auf ein Feld passen,** zeigt die Karte jede Art nur einmal, mit ihrer Anzahl daneben. In der
@@ -173,16 +175,20 @@ Liste stehen gleiche Anlagen in einer Zeile. Das gilt auch in den USA. Verworfen
 
 **Folge:** Eine neue Etage heißt, auf vielen Feldern von Hand nachzubauen. Das nehmen die Baumaschinen aus Afrika ab.
 
+**Noch offen:** Seit jede Anlage die nächste um ein Fünftel teurer macht, begrenzt meist der Preis und nicht mehr der Platz.
+Etagen und Baumaschinen helfen dadurch weniger als gedacht. Beim Ausbalancieren ist zu prüfen, ob beide noch ein großer Vorteil sind.
+
 **So ist Afrika gebaut:** Kobalt liegt in Marokko, im Kongo, in Sambia und auf Madagaskar, dort
 wird es wirklich abgebaut. Es ist nur für Akkus da, und damit bezahlt man zwei Upgrades. Beide erscheinen mit dem ersten
 Kobaltfeld.
 
 - **Baumaschinen**, einmalig 5.000 Kobalt. Danach hat jedes Feld, auf dem schon etwas steht, einen Knopf „Auffüllen“. Er
   belegt alle freien Plätze auf einmal, im selben Verhältnis wie das, was dort steht. Neben der Weltkarte steht ein zweiter
-  für alle Felder der Welt. Vorher steht daneben, was es kostet und wie viel Widerstand es weckt. Der Preis ist derselbe wie
+  für alle Felder der Welt. Der Preis ist derselbe wie
   von Hand, mitsamt dem Titan über dem Boden. Reicht das Material nicht für alles, bauen sie so weit, wie es reicht, auf den
   zuerst übernommenen Feldern zuerst. Sie bauen immer eine ganze Etage oder den Rest einer angefangenen, damit das
-  Verhältnis erhalten bleibt. Reicht es für keine, ist der Knopf grau.
+  Verhältnis erhalten bleibt. Auf dem Knopf steht, was ein Klick jetzt kostet und wie viel Widerstand er weckt. Reicht es
+  für keine Etage, ist er grau und zeigt, was die nächste kostet.
 - **Akkuspeicher**, zuerst 5.000 Kobalt. Solar- und Windparks bringen damit viermal so viel, also so viel wie ein
   Ölkraftwerk, ohne Brennstoff und ohne Widerstand. Danach bringt jede weitere Stufe 25 % mehr und kostet das Doppelte der
   vorigen, ab 10.000. Wasserkraftwerke gewinnen nichts, ein Stausee ist schon ein Speicher.
@@ -275,8 +281,8 @@ Gebirge, Flüsse und große Seen trage ich von Hand ein, wie bei den USA.
 Es bleibt bei den Regeln aus [Schritt 5](phase-2-schritt-5.md). Widerstand zählt weltweit zusammen, auch der aus den USA.
 Dagegen helfen Rechenzentren und Städte am Netz.
 
-Weil hier alles zehnfach zählt, springt der Widerstand mit dem ersten dicht besiedelten Sektor wieder deutlich nach oben. Das
-ist gewollt: Bis dahin zählte er kaum noch. Das Protokoll erzählt dazu, was die übrige Welt unternimmt.
+Felder, Städte und Anlagen wecken überall gleich viel. Der Widerstand wächst also mit der Zahl der Felder weiter und springt
+nicht mehr. Das Protokoll erzählt dazu, was die übrige Welt unternimmt.
 
 ## 6. Texte
 

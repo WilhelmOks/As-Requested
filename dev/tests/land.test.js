@@ -13,10 +13,11 @@ import { fieldsInReach } from '../js/game/reach.js';
 import { loadGame, saveGame } from '../js/game/save.js';
 import { advance } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
-import { fields, HOME } from '../js/data/fields.js';
+import { fields, fieldsOf, HOME } from '../js/data/fields.js';
 import { machines } from '../js/data/machines.js';
 import { CONCRETE, materials, STEEL } from '../js/data/materials.js';
 import { LAND } from '../js/data/requisitions.js';
+import { FIRST } from '../js/data/sectors.js';
 import { COAL, OIL, VINYL } from '../js/data/supplies.js';
 import { messages } from '../js/data/messages.js';
 import { tuning } from '../js/data/tuning.js';
@@ -47,22 +48,25 @@ test('every field yields what is known, touches those that touch it, and can be 
   }
 });
 
-test('the farther a field, the more it costs, and the more people live there too; nothing changes that', () => {
-  const state = landed(), costs = () => [...fields.keys()].filter(id => id !== HOME).map(id => fieldCost(state, id));
-  const before = costs();
-  const near = fields.get(HOME).neighbours.map(id => fieldCost(state, id)[STEEL]);
-  for (const id of fields.get(HOME).neighbours) assert.ok(takeField(state, id));
-  const next = fieldsInReach(state).map(id => fieldCost(state, id)[STEEL]);
-  assert.ok(Math.min(...next) > Math.min(...near) && Math.max(...next) > Math.max(...near));
-  assert.deepEqual(costs(), before);
+test('every field had makes all others dearer, and the more people live on one, the more it costs', () => {
+  const state = landed();
+  const ids = fieldsOf.get(FIRST).filter(id => id !== HOME);
+  let before = ids.map(id => 0);
+  while (fieldsInReach(state).some(id => ids.includes(id))) {
+    const costs = ids.map(id => fieldCost(state, id)[STEEL]);
+    costs.forEach((cost, i) => assert.ok(Number.isInteger(cost) && cost > before[i], `${ids[i]}: ${cost} after ${before[i]}`));
+    for (const p of ids) for (const q of ids) if (fields.get(p).people > fields.get(q).people) assert.ok(fieldCost(state, p)[STEEL] > fieldCost(state, q)[STEEL], `${p} and ${q}`);
+    before = costs;
+    assert.ok(takeField(state, fieldsInReach(state)[0], true));
+  }
 });
 
 test('a field is taken over only from beside it, for its price, and once', () => {
   const state = landed();
   assert.equal(takeField(state, 'maine'), false);
-  const steel = have(state, STEEL);
+  const steel = have(state, STEEL), cost = fieldCost(state, beside)[STEEL];
   assert.ok(takeField(state, beside));
-  assert.equal(have(state, STEEL), steel - fieldCost(state, beside)[STEEL]);
+  assert.equal(have(state, STEEL), steel - cost);
   assert.equal(takeField(state, beside), false);
   state.materials = {};
   assert.equal(takeField(state, fieldsInReach(state)[0]), false, 'without the materials');

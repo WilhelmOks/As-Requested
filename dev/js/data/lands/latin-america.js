@@ -3,7 +3,6 @@
 /** @type {import('../fields.js').Land} */
 export const latinAmerica = {
   home: 'northern-mexico',
-  size: 10,
   rows: [
     { from: -3, lands: [
       ['Northern Mexico', 'Nordmexiko', 'desert', 2, ['copper', 'sun']],

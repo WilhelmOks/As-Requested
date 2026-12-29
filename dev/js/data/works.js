@@ -1,7 +1,6 @@
 // What the AI builds on the fields of its land: mines, pumps, power plants and data centres out in the
-// cold, as large as they are in the first sector (see js/game/land.js). What stands in its factory is
-// among the machines (see machines.js). All of it is built from materials, and gives every one of them
-// back when it is torn down.
+// cold. What stands in its factory is among the machines (see machines.js). All of it is built from
+// materials, and gives every one of them back when it is torn down.
 
 import { CONCRETE, ELECTRONICS, STEEL } from './materials.js';
 import { COAL, OIL } from './supplies.js';
@@ -153,7 +152,7 @@ export const generator = {
   gives: 4, burns: COAL,
 };
 
-/** How much more a field costs for each step up in how many people live there, as a share of what it does where hardly anybody does (see `price` in fields.js). */
+/** How much more a field costs for each step up in how many people live there, as a share of what it does where hardly anybody does (see `landPrice` in sectors.js). */
 export const crowdCosts = 0.5;
 
 /**

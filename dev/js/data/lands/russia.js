@@ -3,7 +3,6 @@
 /** @type {import('../fields.js').Land} */
 export const russia = {
   home: 'kamchatka',
-  size: 10,
   rows: [
     { from: 2, lands: [
       ['Chukotka', 'Tschukotka', 'tundra', 0, ['copper', 'wind']],

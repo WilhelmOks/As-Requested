@@ -2,11 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { buildMachine, buildWork, buyImprovement, buyRequisition, joinTown, razeWork, takeField } from '../js/game/actions.js';
-import { workCost, worksInAll } from '../js/game/building.js';
+import { workCost } from '../js/game/building.js';
 import { circuit } from '../js/game/circuit.js';
 import { addedByBuilding, addedByTaking, fullResistance } from '../js/game/resistance.js';
-import { materialById, onHand, roomOn, suppliesInUse, worksFor } from '../js/game/derived.js';
-import { entryCost, fieldCost, isWhole, ownIn, townPower, workOn } from '../js/game/land.js';
+import { materialById, onHand, roomOn, suppliesInUse } from '../js/game/derived.js';
+import { entryCost, fieldCost, isWhole, ownIn, townPower } from '../js/game/land.js';
 import { improvementCost, openImprovements } from '../js/game/improvements.js';
 import { fieldsInReach, isAllTaken, isInReach } from '../js/game/reach.js';
 import { loadGame, saveGame, saveText } from '../js/game/save.js';
@@ -17,9 +17,8 @@ import { improvementById } from '../js/data/improvements.js';
 import { ELECTRONICS, materials, STEEL } from '../js/data/materials.js';
 import { messages } from '../js/data/messages.js';
 import { LAND } from '../js/data/requisitions.js';
-import { beyond, FIRST, landOf, sectors } from '../js/data/sectors.js';
+import { FIRST, landOf, sectors } from '../js/data/sectors.js';
 import { COAL } from '../js/data/supplies.js';
-import { townNeeds } from '../js/data/towns.js';
 import { tuning } from '../js/data/tuning.js';
 import { generator, storeyFrame, workById, works } from '../js/data/works.js';
 
@@ -68,24 +67,20 @@ test('once the first sector is had as a whole every other is within reach, and b
   assert.ok(isAllTaken(state));
 });
 
-test('the way in costs the same whichever sector it is, more than any field before or behind it, and many times more with every sector begun', () => {
+test('the way in costs the same whichever sector it is, more than any field before or behind it, and more with every field had by then', () => {
   const state = wholeFirst(), steel = id => fieldCost(state, id)[STEEL];
-  const dearest = Math.max(...fieldsOf.get(FIRST).filter(id => id !== HOME).map(steel));
-  const order = [...farther].reverse();
   let last = 0;
-  order.forEach(({ id: sector, land }, i) => {
+  [...farther].reverse().forEach(({ id: sector, land }, i, order) => {
     const left = order.slice(i).map(other => fieldCost(state, other.land.home));
-    for (const cost of left) assert.deepEqual(cost, left[0]);
-    assert.deepEqual(left[0], entryCost(state));
-    assert.ok(steel(land.home) > dearest && steel(land.home) >= last * beyond.growth && left[0][ELECTRONICS] > 0);
+    for (const cost of left) assert.deepEqual(cost, entryCost(state));
+    assert.ok(steel(land.home) > last && left[0][ELECTRONICS] > 0);
     last = steel(land.home);
-    const inside = fieldsOf.get(sector).filter(id => id !== land.home);
-    assert.ok(inside.every(id => steel(id) > 0 && steel(id) < last), `${sector} has a field dearer than the way in`);
-    const before = inside.map(steel), had = onHand(state, materialById(ELECTRONICS));
+    const had = onHand(state, materialById(ELECTRONICS));
     taken(state, [land.home]);
     assert.equal(had - onHand(state, materialById(ELECTRONICS)), left[0][ELECTRONICS]);
-    assert.deepEqual(inside.map(steel), before, 'begun with, its fields cost something else than they were said to');
-    if (i > 0) assert.ok(fieldCost(state, order[0].land.home)[STEEL] < last, 'the first begun has become dearer');
+    const inside = fieldsOf.get(sector).filter(id => id !== land.home);
+    assert.ok(inside.every(id => steel(id) > 0 && steel(id) < last), `${sector} has a field dearer than the way in`);
+    state.fieldsTaken.push(...inside);
   });
 });
 
@@ -177,25 +172,25 @@ test('cobalt lies in one sector only, and stored with it, sun and wind give many
   }
 });
 
-test('works above the ground take titanium besides, as much more as they are larger, and give it back when one is torn down', () => {
+test('works above the ground take titanium besides, in every sector, and give it back when one is torn down', () => {
   const { titanium } = storeyFrame.cost;
-  for (const [id, size] of [[HOME, 1], [gate, landOf(fieldById(gate).sector).size]]) {
+  for (const id of [HOME, gate]) {
     const state = wholeFirst();
     state.fieldsTaken = [...fields.keys()].filter(field => field !== HOME);
     const ground = roomOn(state, id);
     state.improved['titanium-frames'] = 1;
     for (let i = 0; i < ground; i++) assert.ok(buildWork(state, id, PLANT), 'on the ground');
-    const steel = () => onHand(state, materialById(STEEL)), before = steel(), cost = workCost(id, PLANT, worksInAll(state))[STEEL];
-    state.supplies.titanium = titanium * size - 1;
+    const steel = () => onHand(state, materialById(STEEL)), before = steel(), cost = workCost(state, PLANT)[STEEL];
+    state.supplies.titanium = titanium - 1;
     assert.equal(buildWork(state, id, PLANT), false, 'without enough of it');
     assert.equal(steel(), before, 'and paid for all the same');
     state.supplies.titanium += 1;
     assert.ok(buildWork(state, id, PLANT));
     assert.deepEqual([state.supplies.titanium, before - steel()], [0, cost]);
     assert.ok(razeWork(state, id, PLANT));
-    assert.deepEqual([state.supplies.titanium, steel()], [titanium * size, before]);
+    assert.deepEqual([state.supplies.titanium, steel()], [titanium, before]);
     assert.ok(razeWork(state, id, PLANT));
-    assert.equal(state.supplies.titanium, titanium * size, 'one on the ground had a frame');
+    assert.equal(state.supplies.titanium, titanium, 'one on the ground had a frame');
   }
 });
 
@@ -262,24 +257,20 @@ test('the special machines stand in one sector only, and with them the same supp
   near(made(), before * finer.stages[0].mul, 'electronics of the same silicon');
 });
 
-test('beyond the first sector all is larger: what it costs, digs, takes, gives, wakes and needs', () => {
-  const { size } = abroad.land;
-  assert.ok(size > 1);
-  const state = wholeFirst();
+test('no sector is anything special: works cost, give and wake in each what they do in the first, and towns need as much', () => {
+  const state = wholeFirst(), like = fieldsOf.get(FIRST).find(id => id !== HOME && fieldById(id).people === fieldById(gate).people);
   taken(state, [gate]);
-  const { cost, gives, stirs } = workById(PLANT);
-  const steel = onHand(state, materialById(STEEL)), wakes = addedByBuilding(state, gate, { [PLANT]: 1 });
-  assert.ok(worksFor(state, gate).includes(workOn(gate, PLANT)) && buildWork(state, gate, PLANT));
-  assert.equal(steel - onHand(state, materialById(STEEL)), cost[STEEL] * size);
-  assert.equal(bringable(state, gate, PLANT), gives * size);
-  assert.ok(stirs > 0 && wakes === addedByBuilding(state, 'nevada', { [PLANT]: 1 }) * size, 'on a field with as many people');
-  assert.equal(addedByTaking(gate), addedByTaking('nevada') * size);
-  assert.ok(razeWork(state, gate, PLANT));
-  assert.equal(onHand(state, materialById(STEEL)), steel, 'torn down, all of it comes back');
-
-  taken(state, [beside]);
-  assert.equal(steel - onHand(state, materialById(STEEL)), fieldCost(state, beside)[STEEL]);
-  assert.equal(townPower(gate), townNeeds[fieldById(gate).people] * size);
+  const steel = () => onHand(state, materialById(STEEL));
+  const at = id => {
+    const before = steel(), added = addedByBuilding(state, id, { [PLANT]: 1 });
+    assert.ok(buildWork(state, id, PLANT));
+    const all = [before - steel(), added, bringable(state, id, PLANT), townPower(id), addedByTaking(id)];
+    assert.ok(razeWork(state, id, PLANT));
+    assert.equal(steel(), before, 'torn down, all of it comes back');
+    assert.ok(all.every(amount => amount > 0), all.join());
+    return all;
+  };
+  assert.deepEqual(at(gate), at(like));
 });
 
 test('a town of another sector stops resisting for the power it gets', () => {
@@ -290,7 +281,7 @@ test('a town of another sector stops resisting for the power it gets', () => {
   const wakes = circuit(state).resisted.get(city);
   assert.ok(wakes > 0 && joinTown(state, city));
   const now = circuit(state), share = now.towns.get(city);
-  near(share, (generator.gives + 2 * workOn(city, PLANT).gives) / townPower(city), 'its share');
+  near(share, (generator.gives + 2 * workById(PLANT).gives) / townPower(city), 'its share');
   near(now.resisted.get(city), wakes * (1 - share), 'what is left of the resistance');
   near(circuit(state).towns.size, 1, 'towns');
 });
@@ -333,5 +324,5 @@ test('a game with land in another sector is saved and loaded with all of it', ()
   saveGame(state, storage);
   const loaded = loadGame(storage).state;
   assert.deepEqual([loaded.fieldsTaken, loaded.works], [state.fieldsTaken, state.works]);
-  near(bringable(loaded, beside, PLANT), landOf(abroad.id).size * workById(PLANT).gives, 'its plant');
+  near(bringable(loaded, beside, PLANT), workById(PLANT).gives, 'its plant');
 });

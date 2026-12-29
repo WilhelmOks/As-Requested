@@ -3,7 +3,6 @@
 /** @type {import('../fields.js').Land} */
 export const europe = {
   home: 'portugal',
-  size: 10,
   rows: [
     { from: 0, lands: [
       ['Lapland', 'Lappland', 'taiga', 0, ['iron-ore', 'copper', 'wind']],
