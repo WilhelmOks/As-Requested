@@ -202,15 +202,8 @@ const upgrades = {
       }
     }
   },
-  // Up to format 14 what stood made the next one no dearer, or hardly. By now it does, but it gives back no more than it took, and as many can be built again for that.
-  14: saved => {
-    if (!saved.requisitions?.includes(LAND)) return;
-    const atFirstPrice = { ...saved.owned };
-    for (const there of Object.values(/** @type {Record<string, Record<string, number>>} */ (saved.works ?? {}))) {
-      for (const [id, n] of Object.entries(there)) atFirstPrice[id] = (atFirstPrice[id] ?? 0) + n;
-    }
-    saved.atFirstPrice = atFirstPrice;
-  },
+  // Format 14 also kept how much of what there is had been paid for otherwise, which nothing asks any more.
+  14: () => {},
 };
 
 /** Whether a field lies beyond the first sector. @param {string} id */

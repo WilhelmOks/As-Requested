@@ -65,18 +65,26 @@ test('works make the next dearer by as much wherever they stand, and building on
   assert.deepEqual([next[1], next[2]], [next[0], next[0]]);
 });
 
-test('machines bought for money make the next one as much dearer as any other, but give back only what the first would take, and can be built again for that', () => {
-  const state = createState(), press = machineById('press'), bought = 40, first = press.madeOf[STEEL];
-  state.owned = { [press.id]: bought };
+test('it makes no difference how the AI came by a machine: one brought along gives back what building it again takes', () => {
+  const state = createState(), press = machineById('press'), brought = 12;
+  state.owned = { [press.id]: brought };
   assert.ok(buyRequisition(state, LAND, true));
-  const built = structuredClone(state), next = machineParts(state, press)[STEEL];
-  built.atFirstPrice = {};
-  assert.ok(next === machineParts(built, press)[STEEL] && next > 1000 * first);
+  const built = empty();
+  for (let i = 0; i < brought; i++) assert.ok(buildMachine(built, press.id));
+  assert.deepEqual([machineParts(state, press), partsBack(state, press, brought)], [machineParts(built, press), partsBack(built, press, brought)]);
+  const next = machineParts(state, press);
   state.materials[STEEL] = 0;
-  assert.ok(dismantleMachines(state, press.id, bought));
-  assert.equal(state.materials[STEEL], bought * first);
-  for (let i = 0; i < bought; i++) assert.ok(buildMachine(state, press.id), `number ${i + 1} again`);
-  assert.deepEqual([state.materials[STEEL], machineParts(state, press)[STEEL]], [0, next]);
+  while (level(state, press.id) > 0) assert.ok(dismantleMachines(state, press.id, 1));
+  for (let i = 0; i < brought; i++) assert.ok(buildMachine(state, press.id), `number ${i + 1} again`);
+  assert.deepEqual([state.materials[STEEL], machineParts(state, press)], [0, next]);
+});
+
+test('machines there is no work for any more give only what each is made of, however many there are', () => {
+  const state = createState(), robot = machineById('stylist');
+  state.owned = { [robot.id]: 57 };
+  assert.ok(buyRequisition(state, LAND, true));
+  assert.equal(buildMachine(state, robot.id, true), false, 'they could be built again');
+  assert.deepEqual(partsBack(state, robot, 57), { [STEEL]: 57 * robot.madeOf[STEEL] });
 });
 
 test('machines give back what they took, one by one or all at once', () => {
