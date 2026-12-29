@@ -2,12 +2,17 @@
 // unlocked names one of these and an amount as its `needs`: that decides when it is there, and is
 // what the player is told to work towards until then (see js/game/locks.js).
 
+import { isIndependent, ownFields } from '../game/land.js';
+import { isInReach } from '../game/reach.js';
+import { fieldById, fields } from './fields.js';
+import { improvements } from './improvements.js';
 import { machinesSold } from './machines.js';
 import { ELECTRONICS } from './materials.js';
 import { packageSets } from './packages.js';
 import { requisitions, stagesBought } from './requisitions.js';
 import { patterns } from './styles.js';
 import { VINYL } from './supplies.js';
+import { yieldById } from './yields.js';
 
 /** @typedef {import('../game/state.js').GameState} GameState */
 
@@ -35,6 +40,12 @@ import { VINYL } from './supplies.js';
 const VALUE_UPGRADES = ['collector-value', 'unboxing'];
 /** The machines that make what all else on the AI's own land is built from. */
 const BASIC_WORKS = ['steelworks', 'concrete-works'];
+
+/** The id of whether the AI has a field that yields something. @param {string} found  what it yields, by id */
+export const fieldWith = found => `field-with-${found}`;
+
+/** What only some fields yield and an improvement cannot do without, by id. */
+const soughtAfter = new Set(improvements.flatMap(({ yields, paidIn }) => [yields, paidIn].filter(found => found !== undefined)));
 
 /** @type {Count[]} */
 export const counts = [
@@ -70,8 +81,17 @@ export const counts = [
   {
     // Whether the factory has ever made any, and not how much of it.
     id: 'electronics-made', name: { en: 'Electronics made', de: 'Elektronik hergestellt' }, all: 1,
-    of: s => (s.madeAt[ELECTRONICS] === undefined ? 0 : 1),
+    of: s => (s.madeAt[ELECTRONICS] === undefined ? 0 : 1), known: isIndependent,
   },
+  ...[...soughtAfter].map(found => {
+    // Whether there is one, and not how many. The player has met it once the AI could go to a sector that has any.
+    const { name } = yieldById(found), sectors = new Set([...fields.values()].filter(({ yields }) => yields.includes(found)).map(({ sector }) => sector));
+    return {
+      id: fieldWith(found), name: { en: `Own field: ${name.en}`, de: `Eigenes Feld: ${name.de}` }, all: 1,
+      of: (/** @type {GameState} */ s) => (ownFields(s).some(id => fieldById(id).yields.includes(found)) ? 1 : 0),
+      known: (/** @type {GameState} */ s) => [...sectors].some(sector => isInReach(s, sector)),
+    };
+  }),
   ...requisitions.map(req => (
     { id: req.id, name: req.name, of: (/** @type {GameState} */ s) => stagesBought(s, req), all: req.stages?.length ?? 1, resource: 'requisitions' })),
 ];

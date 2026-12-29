@@ -85,7 +85,12 @@ Faktor (siehe [Kosten](phase-2.md#der-schnitt)).
 | Dichtere Bebauung | 4, 5 und 6 statt 3 Anlagen je Feld, in drei Stufen | 200 bis 5.000 |
 
 Öl, Erneuerbare und Kernspaltung sind von Anfang an zu lesen. Die Kernfusion kommt erst mit dem ersten eigenen
-Lithiumfeld dazu, siehe [Schritt 6](phase-2-schritt-6.md). Keine setzt eine andere voraus. Ein Schloss gibt es hier nicht.
+Lithiumfeld dazu, siehe [Schritt 6](phase-2-schritt-6.md). Keine setzt eine andere voraus.
+
+**Schlösser wie in Phase 1.** Vor der ersten Elektronik zeigen Forschung und Upgrades je ein Schloss mit „Elektronik
+hergestellt 0 / 1“. Was ein bestimmtes Feld braucht, bekommt ein eigenes Schloss in seiner Kachel, etwa „Eigenes Feld:
+Lithium 0 / 1“. Es erscheint, sobald man einen Sektor mit so einem Feld betreten könnte, also mit der Weltkarte. Was
+dahinter steckt, sagt das Schloss nicht.
 
 ## 3. Die Energien
 

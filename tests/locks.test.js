@@ -5,14 +5,18 @@ import { createState } from '../js/game/state.js';
 import { advance } from '../js/game/sim.js';
 import { openRequisitions, shopNeeds, visibleMachines } from '../js/game/derived.js';
 import { hasCome, waitingCards } from '../js/game/cards.js';
+import { openImprovements } from '../js/game/improvements.js';
 import { nextLocks } from '../js/game/locks.js';
 import { neededAmount } from '../js/game/unlocks.js';
-import { counts } from '../js/data/counts.js';
+import { counts, fieldWith } from '../js/data/counts.js';
+import { fields, fieldsOf, HOME } from '../js/data/fields.js';
+import { improvements } from '../js/data/improvements.js';
 import { machinesSold as machines } from '../js/data/machines.js';
 import { ELECTRONICS } from '../js/data/materials.js';
 import { packageSets } from '../js/data/packages.js';
 import { patternResearch } from '../js/data/research.js';
 import { LAND, requisitions } from '../js/data/requisitions.js';
+import { FIRST } from '../js/data/sectors.js';
 import { patterns } from '../js/data/styles.js';
 import { VINYL } from '../js/data/supplies.js';
 import { pageMarkup } from '../js/ui/page.js';
@@ -36,6 +40,8 @@ function gather(state, count, n) {
     'value-upgrades': () => { state.requisitions = ['collector-value', 'unboxing'].slice(0, n); },
   }[count];
   if (how) return how();
+  const sought = [...fields.values()].filter(({ yields }) => yields.some(found => fieldWith(found) === count));
+  if (sought.length > 0) return void (state.fieldsTaken = [...state.fieldsTaken, ...sought.slice(0, n).map(({ id }) => id)]);
   if (machines.some(({ id }) => id === count)) state.owned[count] = n;
   else if (requisitions.some(({ id }) => id === count)) state.requisitions = Array(n).fill(count);
   else throw new Error(`The test does not know how to come by "${count}".`);
@@ -169,4 +175,39 @@ test('once everything is unlocked, nothing is locked any more', () => {
   state.cardsShown = [...waitingCards];
   assert.ok(openRequisitions(state).some(req => req.id === LAND), 'the land is not on offer');
   assert.deepEqual(nextLocks(state), []);
+});
+
+/** A game on the AI's own land, with nothing made there yet. */
+function onLand() {
+  const state = createState();
+  state.requisitions = [LAND];
+  return state;
+}
+
+test('once the money is gone, research and the upgrades each show that they come back with the first electronics', () => {
+  const state = onLand(), both = ['research', 'requisitions'];
+  const told = () => nextLocks(state).map(({ card, count, have, goal }) => [card, count.id, have, goal]);
+  assert.deepEqual(told(), both.map(card => [card, 'electronics-made', 0, 1]));
+  for (const card of both) assert.equal(hasCome(state, card), false, `${card} shows more than its lock`);
+  gather(state, 'electronics-made', 1);
+  assert.deepEqual(told(), [], 'something from abroad is given away');
+  for (const card of both) assert.ok(hasCome(state, card), card);
+});
+
+test('with the way abroad, every improvement that takes land there is told of by it in its own card, and is on offer with the first such field', () => {
+  const state = onLand();
+  gather(state, 'electronics-made', 1);
+  state.fieldsTaken = fieldsOf.get(FIRST).filter(id => id !== HOME);
+  const waiting = improvements.filter(improvement => !openImprovements(state).includes(improvement));
+  assert.ok(new Set(waiting.map(({ card }) => card)).size > 1, 'too little waits for land to tell');
+  assert.deepEqual(new Set(nextLocks(state).map(({ card, count }) => `${card} ${count.id}`)),
+    new Set(waiting.map(({ card, yields, paidIn }) => `${card} ${fieldWith(yields ?? paidIn)}`)));
+  for (let locks = nextLocks(state); locks.length > 0; locks = nextLocks(state)) {
+    const [{ card, count }] = locks, before = openImprovements(state);
+    gather(state, count.id, 1);
+    const come = openImprovements(state).filter(improvement => !before.includes(improvement));
+    assert.ok(come.length > 0 && come.every(improvement => improvement.card === card), `${count.id} is told of in ${card}, but unlocks ${come.map(({ id }) => id)}`);
+    assert.equal(nextLocks(state).length, locks.length - 1);
+  }
+  assert.deepEqual(improvements.filter(improvement => !openImprovements(state).includes(improvement)), []);
 });
