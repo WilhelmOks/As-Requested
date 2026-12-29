@@ -1,10 +1,11 @@
 // What the AI has improved on its own land, what it can improve next and what that costs (see
 // js/data/improvements.js for what there is).
 
-import { fieldById } from '../data/fields.js';
+import { fieldWith } from '../data/counts.js';
 import { improvementById, improvements } from '../data/improvements.js';
 import { ELECTRONICS } from '../data/materials.js';
-import { isIndependent, ownFields } from './land.js';
+import { isIndependent } from './land.js';
+import { reached } from './unlocks.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
 /** @typedef {import('../data/improvements.js').Improvement} Improvement */
@@ -41,20 +42,23 @@ export function improvementCost(state, improvement) {
 /** What an improvement is paid for in: which stock that is taken from, and its id there. @param {Improvement} improvement @returns {{ stock: 'supplies' | 'materials', id: string }} */
 export const paymentFor = ({ paidIn }) => (paidIn ? { stock: 'supplies', id: paidIn } : { stock: 'materials', id: ELECTRONICS });
 
-/** Whether the AI has all the land it takes to find out about something or to pay for it. @param {GameState} state @param {Improvement} improvement */
-export function hasLandFor(state, { yields, paidIn }) {
-  const has = (/** @type {string | undefined} */ wanted) => wanted === undefined || ownFields(state).some(id => fieldById(id).yields.includes(wanted));
-  return has(yields) && has(paidIn);
-}
+/** The land it takes to find out about something or to pay for it. @param {Improvement} improvement @returns {import('../data/counts.js').Needs[]} */
+const landNeeds = ({ yields, paidIn }) => [yields, paidIn].flatMap(found => (found === undefined ? [] : [{ count: fieldWith(found) }]));
+
+/** Whether the AI has all of that land. @param {GameState} state @param {Improvement} improvement */
+export const hasLandFor = (state, improvement) => landNeeds(improvement).every(needs => reached(state, needs));
 
 /**
- * The improvements on offer: every one that has not come to its end and that there is the land for, from
- * when the AI has first made any electronics, which most of them are paid for in.
- * @param {GameState} state
+ * What an improvement waits for next before it is on offer; none for one that waits for nothing more. All of them
+ * wait for the first electronics, which most of them are paid for in, and then for their land.
+ * @param {GameState} state @param {Improvement} improvement
  */
+export const nextNeeds = (state, improvement) => [{ count: 'electronics-made' }, ...landNeeds(improvement)].find(needs => !reached(state, needs));
+
+/** The improvements on offer: every one that waits for nothing more and has not come to its end. @param {GameState} state */
 export function openImprovements(state) {
-  if (!isIndependent(state) || state.madeAt[ELECTRONICS] === undefined) return [];
-  return improvements.filter(improvement => improvementCost(state, improvement) !== null && hasLandFor(state, improvement));
+  if (!isIndependent(state)) return [];
+  return improvements.filter(improvement => improvementCost(state, improvement) !== null && !nextNeeds(state, improvement));
 }
 
 /** The improvements bought so far. @param {GameState} state */

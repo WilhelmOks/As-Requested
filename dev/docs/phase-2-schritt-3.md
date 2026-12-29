@@ -73,8 +73,8 @@ Feststoffen Strom macht, verbrennt zuerst das, eine Sorte nach der anderen, und 
 welchem Feld es steht. 40 Teile ersetzen eine Kohle. Die Kachel sagt, wie lange der Rest noch reicht, und
 verschwindet mit dem letzten Teil. Danach brauchen alle Kraftwerke auf einen Schlag Kohle.
 
-**Forschung und Upgrades pausieren.** Beide Kacheln verschwinden und kommen mit der Elektronik in
-Schritt 4 zurück. Bis dahin ist die Karte das, was es freizuschalten gibt.
+**Forschung und Upgrades pausieren.** Beide Kacheln kommen mit der Elektronik in Schritt 4 zurück. Bis dahin zeigen
+sie nur ein Schloss mit „Elektronik hergestellt 0 / 1“, und die Karte ist das, was es freizuschalten gibt.
 
 ## 3. Der Kreislauf
 

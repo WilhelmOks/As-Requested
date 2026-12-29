@@ -138,7 +138,8 @@ Jede Besonderheit löst einen anderen Engpass. Die Zahlen sind nur Richtungen.
 
 **Ein neuer Rohstoff** ist für Upgrades da, die es sonst nirgends gibt: eines, beim Kobalt zwei. Die letzte
 Stufe ist endlos, damit sich die Minen auch danach noch lohnen. Titan ist zusätzlich Baustoff. Neue Maschinen oder Zwischenprodukte kommen nicht dazu.
-So ein Upgrade erscheint mit dem ersten Feld, auf dem der Rohstoff liegt. Es steht unter denen für Elektronik, mit dem
+So ein Upgrade erscheint mit dem ersten Feld, auf dem der Rohstoff liegt, vorher steht dort ein Schloss (siehe
+[Schritt 4](phase-2-schritt-4.md#2-forschung-und-upgrades)). Es steht unter denen für Elektronik, mit dem
 Vorrat des Rohstoffs darüber.
 
 **So sind die Diamanten gebaut:** Sie liegen in Jakutien, Taimyr und Nordrussland, dort gibt es sie wirklich. Damit bezahlt
@@ -235,7 +236,7 @@ der USA, Fusion die große Belohnung in Lateinamerika. Uran bleibt, denn nur in 
 nach der Fusion und wäre wertlos.
 
 **So ist das Lithium gebaut:** Es liegt nur in Bolivien und in der Atacama. Die Forschung „Kernfusion“ erscheint mit dem
-ersten der beiden Felder, vorher weiß der Spieler nichts von ihr. Auf den alten Lithiumfeldern liegt jetzt anderes, das
+ersten der beiden Felder, vorher steht dort nur ein Schloss mit „Eigenes Feld: Lithium“. Auf den alten Lithiumfeldern liegt jetzt anderes, das
 es dort wirklich gibt: Uran in Ost-Oregon, Öl in Arkansas, Sand in Carolina, Kupfer in Ontario, Eisenerz in Québec. Nevada
 behält nur die Sonne.
 
