@@ -42,10 +42,11 @@ Weil der Spieler den Schnitt selbst auslöst, kommt er nie, während jemand weg 
     dreizehnte 89 Stahl statt 10.
   - Jedes Feld macht das nächste teurer, siehe [Was ein Feld kostet](phase-2-schritt-3.md#was-ein-feld-kostet).
   - Verworfen: ein gleichmäßiger Aufschlag von 1 % des Grundpreises je Stück. Er stieg viel zu langsam.
-- **Zerlegen statt Verkaufen:** gibt zurück, was die zuletzt gebaute Maschine ihrer Art gekostet hat. Beim Abreißen auf der
-  Karte ist es genauso. Etwas bauen und gleich wieder zerlegen kostet darum nichts.
-  - Für Geld gekaufte Maschinen geben je 10 Stahl, denn mit Material wurden sie nie bezahlt. Mit dem gestiegenen Preis
-    brächten 57 Bastelroboter gleich am Anfang über eine Million Stahl.
+- **Zerlegen statt Verkaufen:** gibt immer genau so viel zurück, wie der Nachbau kostet. Beim Abreißen auf der Karte ist es
+  genauso. Man kann also umbauen, ohne etwas zu verlieren.
+  - Für Geld gekaufte Maschinen geben je 10 Stahl. Mit dem gestiegenen Preis brächten 57 Bastelroboter gleich am Anfang
+    über eine Million Stahl. Dafür kostet der Nachbau auch nur je 10 Stahl, bis so viele dastehen wie beim Schnitt. Erst
+    die nächste kostet den gestiegenen Preis.
 - **Strom:** Maschinen haben schon immer Strom gebraucht. Er kam aus der Steckdose, und das Labor hat
   ihn bezahlt. Dazu passt die Zeile, die es bei 5.000 Enten schon gibt: „Thema: der Stecker.“ Diesmal
   finden sie ihn.

@@ -202,7 +202,7 @@ const upgrades = {
       }
     }
   },
-  // Up to format 14 what stood made the next one no dearer, or hardly. By now it does, but it gives back no more than it took.
+  // Up to format 14 what stood made the next one no dearer, or hardly. By now it does, but it gives back no more than it took, and as many can be built again for that.
   14: saved => {
     if (!saved.requisitions?.includes(LAND)) return;
     const atFirstPrice = { ...saved.owned };

@@ -11,7 +11,8 @@ import { plainStyle } from './style.js';
 export function cutTies(state) {
   state.funds = 0;
   state.waveSurcharge = 0;
-  // They were paid for in money, so there is not as much material in them as the next one takes.
+  // They were paid for in money, so not as much material comes out of them as the next one takes, nor goes into
+  // as many built in their place.
   state.atFirstPrice = { ...state.owned };
   // Nobody is left to dress a duck up for.
   state.bench = plainStyle();
