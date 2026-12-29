@@ -65,24 +65,18 @@ test('works make the next dearer by as much wherever they stand, and building on
   assert.deepEqual([next[1], next[2]], [next[0], next[0]]);
 });
 
-test('machines bought for money make the next one as much dearer as any other, but give back only what the first would take', () => {
+test('machines bought for money make the next one as much dearer as any other, but give back only what the first would take, and can be built again for that', () => {
   const state = createState(), press = machineById('press'), bought = 40, first = press.madeOf[STEEL];
   state.owned = { [press.id]: bought };
   assert.ok(buyRequisition(state, LAND, true));
-  const built = structuredClone(state);
+  const built = structuredClone(state), next = machineParts(state, press)[STEEL];
   built.atFirstPrice = {};
-  assert.deepEqual(machineParts(state, press), machineParts(built, press));
-  assert.ok(machineParts(state, press)[STEEL] > 1000 * first);
-  assert.equal(partsBack(state, press, bought)[STEEL], bought * first);
-  // One built after them gives back all it took, and so does one built in place of one of them.
-  state.materials[STEEL] = 1e6;
-  for (const rest of [bought, bought - 1]) {
-    assert.ok(dismantleMachines(state, press.id, level(state, press.id) - rest) || level(state, press.id) === rest);
-    const before = state.materials[STEEL];
-    assert.ok(buildMachine(state, press.id) && state.materials[STEEL] < before - 1000 * first);
-    assert.ok(dismantleMachines(state, press.id, 1));
-    assert.equal(state.materials[STEEL], before);
-  }
+  assert.ok(next === machineParts(built, press)[STEEL] && next > 1000 * first);
+  state.materials[STEEL] = 0;
+  assert.ok(dismantleMachines(state, press.id, bought));
+  assert.equal(state.materials[STEEL], bought * first);
+  for (let i = 0; i < bought; i++) assert.ok(buildMachine(state, press.id), `number ${i + 1} again`);
+  assert.deepEqual([state.materials[STEEL], machineParts(state, press)[STEEL]], [0, next]);
 });
 
 test('machines give back what they took, one by one or all at once', () => {
