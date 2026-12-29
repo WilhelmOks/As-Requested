@@ -39,7 +39,7 @@ test('the more there are of a kind, the more the next takes of everything, but o
     for (const material of Object.keys(first)) {
       const prices = [...Array(300).keys()].map(n => takes(n)[material]);
       for (const [n, price] of prices.entries()) assert.ok(Number.isInteger(price) && (n === 0 || price >= prices[n - 1]), `${id}, ${n}: ${price} ${material}`);
-      assert.deepEqual([prices[9], prices[10] > prices[9], prices[100]], [first[material], true, 2 * first[material]], `${id}: ${material}`);
+      assert.deepEqual([prices[100], prices[200]], [2 * first[material], 3 * first[material]], `${id}: ${material}`);
     }
   }
 });
@@ -52,20 +52,22 @@ test('one kind makes no other dearer', () => {
   assert.deepEqual([machineParts(state, mill), workCost(HOME, PLANT, worksInAll(state))], before);
 });
 
-test('works that are larger count for as many as they are times as large, so it comes to nothing to build and tear down, in whatever order', () => {
-  const at = sector => [...fields.values()].filter(field => (field.sector === FIRST) === (sector === FIRST)).map(({ id }) => id);
-  const [far] = at('abroad'), near = at(FIRST).slice(0, 5), size = sizeOn(far);
+test('works make the next dearer by as much wherever they stand, and building one and tearing it down comes to nothing', () => {
+  const far = [...fields.values()].find(({ sector }) => sector !== FIRST).id, near = [...fields.values()].find(({ id, sector }) => sector === FIRST && id !== HOME).id;
+  const size = sizeOn(far);
   assert.ok(size > 1);
-  const state = empty(), before = stock(state);
-  // As dear as so many at home, one after the other.
-  const larger = workCost(far, PLANT, worksInAll(state));
-  assert.deepEqual(larger, workCost(HOME, PLANT, worksInAll(state), size));
-  assert.ok(buildWork(state, far, PLANT));
-  for (const id of near) for (let i = 0; i < 3; i++) assert.ok(buildWork(state, id, PLANT));
-  // The one built while it was cheap goes first, and brings no more in the end than it took.
-  assert.ok(razeWork(state, far, PLANT));
-  for (const id of near) for (let i = 0; i < 3; i++) assert.ok(razeWork(state, id, PLANT));
-  assert.deepEqual([stock(state), state.works], [before, {}]);
+  const next = [HOME, near, far].map(id => {
+    const state = empty(), before = stock(state);
+    assert.ok(buildWork(state, id, PLANT));
+    const costs = [near, far].map(at => workCost(at, PLANT, worksInAll(state)));
+    assert.ok(razeWork(state, id, PLANT));
+    assert.deepEqual([stock(state), state.works], [before, {}]);
+    return costs;
+  });
+  assert.deepEqual([next[1], next[2]], [next[0], next[0]]);
+  // It is the same share more of what is as many times as large.
+  const [at, there] = [0, 100].map(n => [near, far].map(id => workCost(id, PLANT, { [PLANT]: n })[STEEL]));
+  assert.deepEqual([at[1] / at[0], there[1] / there[0]], [size, size]);
 });
 
 test('machines give back what they took, one by one or all at once', () => {

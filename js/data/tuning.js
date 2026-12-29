@@ -201,12 +201,11 @@ export const tuning = {
   awaySeconds: 300,
 
   /**
-   * How much dearer in materials what the AI builds itself gets the more of its kind there is: `every` so many,
-   * the next ones take `by` more, as a share of what the first ones did. That adds up evenly instead of multiplying,
-   * so that a great many never get out of reach, and still none are ever had for next to nothing. More of `by`
-   * holds back building in masses.
+   * How much more in materials what the AI builds itself takes for every one of its kind there is already, as a
+   * share of what the first one took. That adds up evenly instead of multiplying, so that a great many never get
+   * out of reach, and still none are ever had for next to nothing. More holds back building in masses.
    */
-  dearer: { every: 10, by: 0.1 },
+  dearer: 0.01,
 
   /**
    * Kinds of duck the shop's shelf has room to show; of those beyond it only the number is given.
