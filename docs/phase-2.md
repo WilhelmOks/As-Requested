@@ -134,7 +134,8 @@ neue Verwendung:
 | Wolle, Garn, Stoff, Filz, Band, Altpapier, Karton | verheizt, der erste eigene Strom |
 
 - **Neue Rohstoffe:** Eisenerz, Kohle, Öl, Uran, Lithium.
-- **Neue Materialien:** Stahl, Beton, Silizium, Elektronik. Vinyl entsteht aus Öl.
+- **Neue Materialien:** Stahl, Beton, Silizium, Elektronik. **Entschieden:** Vinyl entsteht aus Öl und steht darum ab dem
+  Schnitt bei den Materialien statt bei den Rohstoffen, an der Stelle der Raffinerie, also zwischen Beton und Silizium.
 - **Entschieden:** Neues Blattgold für die Elektronik macht die Metallwerkstatt aus Kupfer, weil es das
   Altmetall dafür nicht mehr gibt. Kupfererz enthält etwas Gold, eine der größten Kupferminen der Welt
   liegt in Utah und liefert es als Nebenprodukt. Übriges Blattgold aus Phase 1 wird zuerst verbraucht.

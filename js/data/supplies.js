@@ -2,7 +2,8 @@
 // materials are made from (see materials.js). Each is listed once something takes it (see
 // suppliesInUse). A new test starts with `start` of each; one press of its buy button adds
 // `batchSize` for the price its `priceStat` holds. Some nobody sells: they are mined (see fields.js).
-// Once nobody sells anything any more, the AI makes its vinyl itself.
+// Once nobody sells anything any more, the AI makes its vinyl itself, and it is listed with the
+// materials (see materialsListed).
 
 import { duckColour } from './icon-parts.js';
 

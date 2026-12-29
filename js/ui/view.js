@@ -18,11 +18,11 @@ import {
   chooseMachineMode, choosePackage, cutTown, dismantleMachines, fillField, fillFields, joinTown, mineByHand, razeWork, setPrice, stepPrice, switchReorder, takeField,
 } from '../game/actions.js';
 import {
-  batchPrice, benchLacks, benchPackage, boughtRequisitions, canMakeByHand, dearestDuck, demand, dismantledAtOnce, duckNeeds, duckPrice, duckWorth, effectAt, effectCount, hasChoice, hasFlag, hasFor, hasInstead, hasWork, isHandMade, isKnown, isMakeable, isRunning, leftToBurn, level, looksMatter,
+  batchPrice, benchLacks, benchPackage, boughtRequisitions, canMakeByHand, dearestDuck, demand, dismantledAtOnce, duckNeeds, duckPrice, duckWorth, effectAt, effectCount, hasChoice, hasFlag, hasFor, hasInstead, hasWork, inStock, isHandMade, isKnown, isMakeable, isRunning, leftToBurn, level, looksMatter,
   machineMode, openModes, powerFrom, packageCost, packagesHad, patternCost,
   machineById, machineCost, materialBatchPrice, materialById, materialsListed, needed, needOnHand, onHand, openRequisitions, optionNeeds, optionWorth, packageWorth,
   handBatch, hasPresses, nextStage, powerNeed, pressesIdle, rateOfOne, recipeOf, reorders, requisitionCost, requisitionEffects, resaleValue, shipBlocker, shopOpen, shopStock, stageAt,
-  statLabel, steppedPrice, stillImproves, supplyById, suppliesInUse, unfoundPackages, unfoundPatterns, unsoldDucks, visibleMachines,
+  statLabel, steppedPrice, stillImproves, supplyById, suppliesInUse, thingById, unfoundPackages, unfoundPatterns, unsoldDucks, visibleMachines,
 } from '../game/derived.js';
 import { machineParts, partsBack } from '../game/building.js';
 import { circuit } from '../game/circuit.js';
@@ -1512,8 +1512,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     for (const material of offered) {
       const row = el.materials.querySelector(`[data-material="${material.id}"]`);
       if (!row) throw new Error(`Row for material "${material.id}" was not built.`);
-      setText(/** @type {Element} */ (row.querySelector('[data-amount]')), count(onHand(state, material)));
-      setText(/** @type {Element} */ (row.querySelector('[data-rate]')), netRate(land?.materials[material.id]));
+      setText(/** @type {Element} */ (row.querySelector('[data-amount]')), count(inStock(state, material.id)));
+      setText(/** @type {Element} */ (row.querySelector('[data-rate]')), netRate(land?.[thingById(material.id).stock][material.id]));
       const [buy, make] = /** @type {HTMLButtonElement[]} */ ([...row.querySelectorAll('button')]);
       buy.hidden = !sold;
       if (sold) {
@@ -1536,7 +1536,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     }
   }
 
-  /** What a material takes, and how much of it there is: for as many as are made by hand at a time, or for one run of its machine. @param {import('../data/materials.js').Material} material */
+  /** What a material takes, and how much of it there is: for as many as are made by hand at a time, or for one run of its machine. @param {import('../data/materials.js').Material | import('../data/supplies.js').Supply} material */
   function takenFor(material) {
     const { uses, parts = {} } = isHandMade(state, material) ? handBatch(material) : recipeOf(state, material);
     return [
