@@ -72,7 +72,7 @@ test('on the way between two maps their land lies on each other all along, and o
     };
     crossing.begin(id);
     wayThere.forEach(check);
-    assert.deepEqual([crossing.map, crossing.sector, crossing.isUnderWay, crossing.seen], [id, id, false, { sector: 1, world: 0, edges: 1 }]);
+    assert.deepEqual([crossing.map, crossing.sector, crossing.isUnderWay, crossing.seen], [id, id, false, { sector: 1, world: 0 }]);
     crossing.begin(WORLD);
     wayThere.forEach(check);
     assert.deepEqual([crossing.map, crossing.sector, crossing.isUnderWay, crossing.ofWorld], [WORLD, null, false, [1, 0, 0, 1, 0, 0]]);

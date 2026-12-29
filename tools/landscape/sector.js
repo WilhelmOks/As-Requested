@@ -22,6 +22,7 @@ import { kindsAt, lakes, ranges, rivers, UNIT } from './earth.js';
  * @property {number} slim  how wide its mountains are next to how the map of the world has them, which makes much of narrow ones
  * @property {typeof rivers} moreRivers  what the earth has none of on the map of the world, as it would be too small there
  * @property {typeof lakes} moreLakes  the same, in the measure of the map of the world as those are
+ * @property {string[]} [without]  the sectors whose land is left out, where the edge of the picture would only cut a piece off it
  * @property {Pick<Ground, 'warmth' | 'dryness' | 'needles' | 'frost'>} weather
  */
 
@@ -38,7 +39,7 @@ const BLEND = 17;
 const IN_SIGHT = 150;
 
 /** @param {Sight} sight @returns {{ ground: Ground, gridsOf: (land: Piece[]) => Pick<Ground, 'shore' | 'abroad'>, project: import('./coasts.js').Projection }} */
-export function seen({ sector, wide, above, aboveAt, slim, moreRivers, moreLakes, weather }) {
+export function seen({ sector, wide, above, aboveAt, slim, moreRivers, moreLakes, without = [], weather }) {
   const extent = extents[sector], [left, top, width, height] = extent;
   const middle = above[1] * RADIANS;
   /** One for the place it is seen from, and less than nothing for the half of the earth beyond. @param {number} lon @param {number} lat */
@@ -85,7 +86,8 @@ export function seen({ sector, wide, above, aboveAt, slim, moreRivers, moreLakes
 
     /** What of it comes from the coasts: how far the sea is, and whose land it is. */
     gridsOf(land) {
-      const inSight = land.filter(({ rings }) => rings[0].every(([lon, lat]) => facing(lon, lat) > Math.cos(IN_SIGHT * RADIANS))), ours = bySector(inSight).get(sector) ?? [];
+      const sorted = bySector(land), leftOut = new Set(without.flatMap(id => sorted.get(id) ?? [])), ours = sorted.get(sector) ?? [];
+      const inSight = land.filter(piece => !leftOut.has(piece) && piece.rings[0].every(([lon, lat]) => facing(lon, lat) > Math.cos(IN_SIGHT * RADIANS)));
       const onto = (/** @type {Piece[]} */ pieces) => outlinesOf(pieces).map(ring => ring.flatMap(([lon, lat], i) => {
         // A border along a parallel is one long edge in the file, and bends here.
         const [nextLon, nextLat] = ring[(i + 1) % ring.length], steps = Math.max(1, Math.ceil(Math.hypot(nextLon - lon, nextLat - lat)));

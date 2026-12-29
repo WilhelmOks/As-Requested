@@ -35,8 +35,11 @@ Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balanci
 **Vorschlag:** Was welchem Sektor passiert ist, zeigt die Karte wie in den USA: Ein goldener Rand heißt, er gehört ganz
 der Fabrik. Abgedunkelt ist, was sich in dieser Version noch nicht übernehmen lässt.
 
-Alaska und Hawaii gehören als Land zu den USA. Auf der Weltkarte sind sie also von Anfang an golden, obwohl die Karte der
-USA sie nicht zeigt.
+Golden umrandet ist nur, was auch auf der Karte eines Sektors liegt. Alaska und Hawaii zeigt die Karte der USA nicht, also
+gehören sie auf der Weltkarte zu niemandem. Puerto Rico gehört zu Lateinamerika.
+
+Am Rand geht das Bild jedes Sektors weich ins Meer über. Lateinamerika zeigt weder Afrika noch Europa, weil davon nur ein
+abgeschnittenes Stück ins Bild käme.
 
 ### Welcher Sektor als Nächstes?
 
@@ -272,7 +275,8 @@ Entwurf nach der wirklichen Lage, grob nach echten Vorkommen gewählt. Verteilt 
 ## 4. Das Bild
 
 **Die Weltkarte** zeichnet dasselbe Werkzeug wie die Karte der USA: räumlich, für Tag und Nacht, mit Gebirgen, Flüssen
-und Städten. Ein Entwurf liegt als Bild vor. Beide Bilder zusammen sind 0,8 MB groß.
+und Städten. Ein Entwurf liegt als Bild vor. Beide Bilder zusammen sind 0,8 MB groß. Die Antarktis hat unten eine
+erfundene Küste. Auf einer flachen Karte ist der Südpol eine gerade Linie, und an der sah sie wie abgeschnitten aus.
 
 **Jeder Sektor** braucht ein eigenes Bild für Tag und Nacht, denn die Weltkarte wäre vergrößert zu grob. Für alle zehn
 sind das schätzungsweise 10 MB. Geladen wird immer nur der Sektor, den man öffnet.

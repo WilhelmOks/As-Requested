@@ -1,6 +1,7 @@
 // The land, and the fields as plates lying over it, which only mark where one ends and the next begins.
 
 import { fieldById } from '../../data/fields.js';
+import { build } from '../../data/version.js';
 import { CORNER, extents, FIELD, middle } from './measure.js';
 
 /** The gap between two tiles. */
@@ -29,8 +30,8 @@ const TILE = 1 - GAP / FIELD;
 export const defs = `<defs><radialGradient id="map-light"><stop class="light" offset="0"/><stop class="light-end" offset="1"/></radialGradient>
   <linearGradient id="map-side"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".34"/><stop offset=".3" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#1A1030" stop-opacity=".34"/></linearGradient></defs>`;
 
-/** The land without any fields, made by tools/landscape.mjs. @param {string} map @param {import('../daylight.js').Look} look */
-const landUrl = (map, look) => new URL(`../../../pictures/map/${map}-${look}.webp`, import.meta.url).href;
+/** The land without any fields, made by tools/landscape.mjs. It goes by its build, as an old picture a browser has kept would not fit the new measure of a map. @param {string} map @param {import('../daylight.js').Look} look */
+const landUrl = (map, look) => new URL(`../../../pictures/map/${map}-${look}.webp?v=${build}`, import.meta.url).href;
 
 /** @param {string} map  the id of a sector, or that of the world @param {import('../daylight.js').Look} look */
 export function land(map, look) {
@@ -50,18 +51,23 @@ export function fetchLand(map, look) {
   return picture;
 }
 
-/** How far in from its edges the picture of a sector fades out while it lies over that of the world. */
+/** How far in from its edges the picture of a sector goes over into what is round it, so that no screen shows where it ends. */
 const SOFT = 120;
-/** What lets the picture of a sector fade out towards its edges: across it, and over that down it. Its `data-lift`, once that is seen, lifts it again. @param {string} map */
+/** A picture's rim, thickest at its very edge: across it, and over that down it. @param {string} map @param {string} name  what its colours go by @param {string} paint  the colour, for a stop */
+function rim(map, name, paint) {
+  const [x, y, width, height] = extents[map];
+  return [['across', 'x2="1" y2="0"', width], ['down', 'x2="0" y2="1"', height]].map(([way, ends, long]) => {
+    const stops = [[0, 1], [SOFT / Number(long), 0], [1 - SOFT / Number(long), 0], [1, 1]].map(([at, strength]) => `<stop offset="${at.toFixed(3)}" ${paint} stop-opacity="${strength}"/>`).join('');
+    return `<linearGradient id="${name}-${way}" ${ends}>${stops}</linearGradient><rect x="${x}" y="${y}" width="${width}" height="${height}" fill="url(#${name}-${way})"/>`;
+  }).join('');
+}
+/** What lets the picture of a sector go over into that of the world while it lies over it. @param {string} map */
 export function softEdge(map) {
   const [x, y, width, height] = extents[map], all = `x="${x}" y="${y}" width="${width}" height="${height}"`;
-  /** @param {string} id @param {string} way @param {number} long @param {(isIn: boolean) => string} paint */
-  const fade = (id, way, long, paint) => `<linearGradient id="${id}" ${way}>${[[0, false], [SOFT / long, true], [1 - SOFT / long, true], [1, false]]
-    .map(([offset, isIn]) => `<stop offset="${Number(offset).toFixed(3)}" ${paint(Boolean(isIn))}/>`).join('')}</linearGradient>`;
-  return fade('map-soft-across', 'x2="1" y2="0"', width, isIn => `stop-color="${isIn ? '#fff' : '#000'}"`)
-    + fade('map-soft-down', 'x2="0" y2="1"', height, isIn => `stop-color="#000" stop-opacity="${isIn ? 0 : 1}"`)
-    + `<mask id="map-soft" maskUnits="userSpaceOnUse" ${all}><rect ${all} fill="url(#map-soft-across)"/><rect ${all} fill="url(#map-soft-down)"/><rect ${all} fill="#fff" opacity="0" data-lift/></mask>`;
+  return `<mask id="map-soft" maskUnits="userSpaceOnUse" ${all}><rect ${all} fill="#fff"/>${rim(map, 'map-soft', 'stop-color="#000"')}</mask>`;
 }
+/** What lets it go over into the open sea just as much, which costs less than a mask while the map is moved. @param {string} map */
+export const seaRim = map => rim(map, 'map-sea', 'class="sea"');
 
 /** @param {{ x: number, y: number }} at  in widths of a field @param {string} drawn */
 const put = (at, drawn) => `<g transform="translate(${(at.x * FIELD).toFixed(1)} ${(at.y * FIELD).toFixed(1)})">${drawn}</g>`;

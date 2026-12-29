@@ -12,7 +12,7 @@ export const CORNER = FIELD / Math.sqrt(3);
 export const WORLD = 'world';
 /** The part of every map there is a picture of the land for: left, top, width and height. @type {Record<string, [number, number, number, number]>} */
 export const extents = {
-  [WORLD]: [-1060, -556, 2120, 1072], usa: [-640, -300, 1240, 1040], canada: [-500, -310, 1100, 980], 'latin-america': [-600, -300, 1100, 1200],
+  [WORLD]: [-1060, -616, 2120, 1216], usa: [-640, -300, 1240, 1040], canada: [-500, -310, 1100, 980], 'latin-america': [-600, -300, 1100, 1200],
   russia: [-600, -300, 1150, 880], 'eastern-asia': [-550, -300, 1100, 880],
   europe: [-680, -250, 1240, 1000], 'southern-asia': [-610, -270, 1140, 1060], australia: [-560, -270, 1080, 1000], africa: [-560, -270, 1050, 1010],
 };
