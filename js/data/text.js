@@ -69,12 +69,6 @@ export const text = {
     de: (/** @type {{ n: number }} */ { n }) => (n === 0 ? 'Keine Enten im Laden' : `${count(n)} ${n === 1 ? 'Ente wartet' : 'Enten warten'} im Laden auf Käufer`),
   },
   noBuyersYet: { en: 'no buyers yet', de: 'noch ohne Käufer' },
-  noBuyersLeft: { en: 'no buyers any more', de: 'keine Käufer mehr' },
-  inStorage: {
-    en: (/** @type {{ n: number }} */ { n }) => (n === 0 ? 'No ducks in storage' : `${count(n)} ${n === 1 ? 'duck' : 'ducks'} in storage`),
-    de: (/** @type {{ n: number }} */ { n }) => (n === 0 ? 'Keine Enten auf Lager' : `${count(n)} ${n === 1 ? 'Ente' : 'Enten'} auf Lager`),
-  },
-  vinylFromOil: { en: 'vinyl is made from oil', de: 'Vinyl wird aus Öl gemacht' },
   buyMore: { en: 'buy more under Supplies', de: 'Nachschub gibt es unter Rohstoffe' },
   outOfStock: { en: 'Out of stock', de: 'Nicht vorrätig' },
   restock: {
@@ -189,8 +183,8 @@ export const text = {
   },
 
   // The AI's own land
-  mapTitle: { en: 'Map', de: 'Karte' },
-  mapOf: { en: (/** @type {{ name: string }} */ { name }) => `Map: ${name}`, de: (/** @type {{ name: string }} */ { name }) => `Karte: ${name}` },
+  mapTitle: { en: 'World', de: 'Welt' },
+  mapOf: { en: (/** @type {{ name: string }} */ { name }) => `World: ${name}`, de: (/** @type {{ name: string }} */ { name }) => `Welt: ${name}` },
   sectorAsk: { en: 'What is special about this sector?', de: 'Was ist an diesem Sektor besonders?' },
   /** Of the one the AI begins in, which has nothing that the others have not. */
   sectorFirst: { en: 'The factory stands here. Whatever there is here, there is in other sectors too.', de: 'Hier steht die Fabrik. Alles, was es hier gibt, gibt es auch in anderen Sektoren.' },
@@ -540,7 +534,6 @@ export const text = {
   tabStorage: { en: 'Storage', de: 'Lager' },
   tabFactory: { en: 'Factory', de: 'Fabrik' },
   tabOffice: { en: 'Office', de: 'Büro' },
-  tabMap: { en: 'Map', de: 'Karte' },
   tabWaves: { en: 'Waves', de: 'Wellen' },
   close: { en: 'Close', de: 'Schließen' },
   language: { en: 'Language', de: 'Sprache' },

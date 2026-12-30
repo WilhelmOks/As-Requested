@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { buildMachine, buildWork, buyImprovement, buyRequisition, dismantleMachines, joinTown, makeMaterial, mineByHand, shipDuck, takeField } from '../js/game/actions.js';
+import { buildMachine, buildWork, buyImprovement, buyRequisition, dismantleMachines, joinTown, makeMaterial, mineByHand, takeField } from '../js/game/actions.js';
 import { machineParts, partsBack, workCost } from '../js/game/building.js';
 import { hasCome, showCards } from '../js/game/cards.js';
 import { circuit } from '../js/game/circuit.js';
@@ -107,21 +107,17 @@ test('once the land is bought, nothing is earned or bought any more, and nothing
   assert.equal(state.ducksMade, ducksMade, 'ducks are still made though the vinyl has run out');
   assert.equal(unsoldDucks(state), waiting, 'the ducks left are gone');
   for (const id of Object.keys(before)) assert.ok(state.supplies[id] <= before[id], `there is more ${id}`);
-  for (const card of ['shop', 'till', 'research', 'requisitions', 'waves']) assert.ok(!hasCome(state, card), `${card} is still there`);
+  for (const card of ['bench', 'shop', 'till', 'research', 'requisitions', 'waves']) assert.ok(!hasCome(state, card), `${card} is still there`);
   assert.ok(hasCome(state, 'map') && hasCome(state, 'machines') && hasCome(state, 'supplies') && hasCome(state, 'materials'));
   assert.ok(nextLocks(state).every(({ count }) => ['basic-works', 'electronics-made'].includes(count.id)), 'something still waits for what there is no more of');
   assert.deepEqual(showCards(state), []);
 });
 
-test('ducks are still made by hand, as long as there is vinyl', () => {
+test('nobody gives vinyl away any more once it has run out', () => {
   const state = independent();
-  const { ducksMade } = state;
-  assert.ok(shipDuck(state));
-  assert.equal(state.ducksMade, ducksMade + 1);
   state.supplies[VINYL] = 0;
-  assert.equal(shipDuck(state), false);
   advance(state, 60);
-  assert.equal(state.supplies[VINYL], 0, 'somebody still gives vinyl away');
+  assert.equal(state.supplies[VINYL], 0);
 });
 
 test('the scrap metal there is becomes as much steel', () => {

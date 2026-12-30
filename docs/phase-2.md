@@ -60,7 +60,7 @@ Weil der Spieler den Schnitt selbst auslöst, kommt er nie, während jemand weg 
 ### Keine Sackgasse
 
 **Entschieden:** Niemand darf ohne Rohstoffe festsitzen. **Vorschlag:** eine einzige Regel sorgt
-dafür. Von Hand geht alles auch ohne Strom, so wie heute an der Werkbank:
+dafür. Rohstoffe und Baustoffe gibt es auch von Hand und ohne Strom:
 
 - Auf jedem eigenen Feld lassen sich Rohstoffe per Klick abbauen. Das kostet nichts.
 - Stahl und Beton lassen sich von Hand herstellen, wie heute schon Garn oder Glas.

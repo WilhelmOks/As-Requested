@@ -35,7 +35,7 @@ Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balanci
 - Ein Sektor öffnet sich immer ganz herausgezoomt.
 - Ganz herausgezoomt liegt nichts über den Feldern: Oben bleibt Platz für die Vorräte, unten für die Knöpfe. Näher dran
   lässt sich jeder Rand der Karte bis unter die Vorräte und über die Knöpfe ziehen. Das gilt in jedem Sektor.
-- In einem Sektor steht sein Name in der Überschrift der Kachel: „Karte: Nordamerika“.
+- In einem Sektor steht sein Name in der Überschrift der Kachel: „Welt: Nordamerika“.
 - Oben rechts auf der Karte eines Sektors ist ein (i)-Knopf. Er zeigt, was an diesem Sektor besonders ist, mit denselben Sätzen
   wie neben der Weltkarte. Bei Nordamerika steht dort, dass die Fabrik hier steht und es alles hier auch anderswo gibt.
 
