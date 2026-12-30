@@ -286,8 +286,8 @@ test('mines and pumps bring up more the more people live there', () => {
     assert.ok(buildWork(state, field, mineOf('coal')) && buildWork(state, field, plantOf('coal')));
     return circuit(state).dug / circuit(state).speed;
   };
-  const [empty, city] = [dug('patagonia'), dug('illinois')];
-  assert.ok(fields.get('patagonia').people === 0 && fields.get('illinois').people === 4);
+  const [empty, city] = [dug('tierra-del-fuego'), dug('illinois')];
+  assert.ok(fields.get('tierra-del-fuego').people === 0 && fields.get('illinois').people === 4);
   assert.ok(near(empty, workById(mineOf('coal')).rate) && near(city, empty * (1 + richness('illinois'))) && city > empty);
 });
 

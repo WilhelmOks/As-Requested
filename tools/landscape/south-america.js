@@ -4,12 +4,12 @@ import { smooth } from './noise.js';
 import { seen } from './sector.js';
 
 /** How far down the map the equator lies. */
-const EQUATOR = 44;
+const EQUATOR = 46;
 
 export const { ground, gridsOf, project } = seen({
   sector: 'south-america',
-  wide: 1.4,
-  above: [-68, -15], aboveAt: [-.166, 2 * Math.sqrt(3) / 2 - .109],
+  wide: 1.2,
+  above: [-60, -15], aboveAt: [.375, .98 + Math.sqrt(3) / 2],
   slim: .62,
   moreRivers: [
     { from: 1.6, to: 3.6, along: [[-70, 1.6], [-67, 1], [-64, -.4], [-61.4, -1.8], [-60, -3.1]] },
@@ -32,9 +32,9 @@ export const { ground, gridsOf, project } = seen({
   ],
   without: ['africa', 'antarctica', 'australia'],
   weather: {
-    warmth: (_, y) => (1 - smooth(Math.abs(y - EQUATOR), 200, 390)) * 4,
+    warmth: (_, y) => (1 - smooth(Math.abs(y - EQUATOR), 233, 455)) * 4,
     dryness: () => .72,
     needles: () => .04,
-    frost: (_, y) => smooth(y, 387, 587) * .22,
+    frost: (_, y) => smooth(y, 446, 680) * .22,
   },
 });

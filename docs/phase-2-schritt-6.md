@@ -79,7 +79,7 @@ Verworfen: Nachbarschaft und Seewege als Bedingung. Damit war die Reihenfolge fa
 **Entschieden:** Jeder Sektor ist in Sechsecke aufgeteilt und hat seine eigene Karte. Keiner hat viel mehr Felder als die
 übrigen.
 
-Dafür sind die Felder je nach Sektor verschieden groß. Es sind 14 in Südamerika bis 26 in Asien, zusammen 156. Verworfen
+Dafür sind die Felder je nach Sektor verschieden groß. Es sind 15 in Australien bis 26 in Asien, zusammen 161. Verworfen
 sind Felder von überall etwa 500 km, davon wären es rund 600.
 
 - **Das Einstiegsfeld:** Ein Feld in jedem Sektor ist, was Utah in Nordamerika ist. Damit beginnt der Sektor.
@@ -95,7 +95,7 @@ sind Felder von überall etwa 500 km, davon wären es rund 600.
 Utah, das sechs Nachbarn hat. Fünf Felder haben eine Millionenstadt: Kalifornien, Illinois, New York, Québec und
 Südmexiko. Der ganze Norden ist fast menschenleer.
 
-**So ist es in Südamerika gebaut:** 14 Felder von je rund 1.400 km. Das Einstiegsfeld ist Kolumbien, wo der Landweg aus
+**So ist es in Südamerika gebaut:** 19 Felder von je rund 1.200 km. Das Einstiegsfeld ist Kolumbien, wo der Landweg aus
 Mittelamerika ankommt. Neu ist das Gelände „Regenwald“.
 
 **So ist es in Russland gebaut:** 17 Felder von je rund 1.300 km. Das Einstiegsfeld ist Kamtschatka, gegenüber von Alaska.
