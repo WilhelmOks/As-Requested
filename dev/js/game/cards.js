@@ -1,8 +1,8 @@
 // Which of the page's cards have come to the player. One that waits for something comes once its
 // time has come, and stays from then on, so nothing the player has met goes away again; one that
 // lists things is there whenever it has any; and the others are there from the start. Only once does
-// the player lose any: when the AI becomes independent, those that deal in money go, and of them only
-// those with something to pay for in electronics come back.
+// the player lose any: when the AI becomes independent, the workbench and those that deal in money go,
+// and of them only those with something to pay for in electronics come back.
 // A card that has not come can still show what is locked in it (see locks.js), but nothing else.
 
 import { patternResearch } from '../data/research.js';
@@ -47,10 +47,10 @@ const listing = {
   map: isIndependent,
 };
 
-/** The cards that are about money: gone once there is none any more. */
-const dealInMoney = ['shop', 'till', 'waves'];
+/** The cards that are gone once there is no money any more: those about it, and the workbench, as nobody is left to make a duck for by hand. */
+const goneWithMoney = ['bench', 'shop', 'till', 'waves'];
 
-/** The cards that go with the money too, but come back with the first that is offered in them for electronics. */
+/** The cards that go with it too, but come back with the first that is offered in them for electronics. */
 const comeBack = ['research', 'requisitions'];
 
 /**
@@ -59,7 +59,7 @@ const comeBack = ['research', 'requisitions'];
  */
 export function hasCome(state, card) {
   if (isIndependent(state)) {
-    if (dealInMoney.includes(card)) return false;
+    if (goneWithMoney.includes(card)) return false;
     if (comeBack.includes(card)) return [...openImprovements(state), ...madeImprovements(state)].some(improvement => improvement.card === card);
   }
   if (Object.hasOwn(firstShown, card)) return state.cardsShown.includes(card);

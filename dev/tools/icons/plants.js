@@ -6,7 +6,6 @@ import {
   above, around, BACK, ball, blend, box, broken, corners, drum, egg, hoop, layered, limb, line, melted, moved, noise, outline, plate, RIGHT, ring, rod,
   sized, slab, smooth, turned, union, UP, within, without,
 } from './shapes.js';
-import { bolt } from './signs.js';
 import {
   between, BLUE, BOLT, CONCRETE, covers, DARK, glowing, GREEN, IRON, matte, metal, painted, plastic, radiation, RED, SMOKE, STEAM, STEEL, stripe, WHITE,
   YELLOW,
@@ -275,19 +274,37 @@ export const yields = {
     };
   },
 
-  /** A river, winding through a piece of land, and that there is power to be had from it. */
+  /** A river that runs down over an edge, as it is its fall that power is made from. */
   water: () => {
-    const middle = (/** @type {number} */ y) => 11 * sin(y / 13 + .6);
+    /** How it runs seen from the side, back to front, and how high. */
+    const bed = [[46, 40], [14, 39], [6, 35], [2, 26], [-1, 13], [-6, 7], [-14, 5], [-46, 4]];
+    const middle = (/** @type {number} */ y) => 9 * sin(y / 15 + .4), half = (/** @type {number} */ y) => 19 - y * .1;
     /** @type {Shape} */
-    const land = (x, y, z) => max(z - 9 + 5.6 * smooth(-abs(x - middle(y)), -20, -15), hypot(x, y) - 40, -z) * .7 - 1;
-    /** @type {Shape} */
-    const river = (x, y, z) => max(z - 6.8 - .5 * sin(y / 3 + sin(x / 4)), hypot(x, y) - 40.6, abs(x - middle(y)) - 19, 1 - z) * .7;
+    const river = (x, y, z) => {
+      let d = Infinity;
+      for (let i = 1; i < bed.length; i++) {
+        const [[a, b], [p, q]] = [bed[i - 1], bed[i]], [ey, ez] = [p - a, q - b], t = max(0, min(1, ((y - a) * ey + (z - b) * ez) / (ey * ey + ez * ez)));
+        d = min(d, hypot(y - a - ey * t, z - b - ez * t));
+      }
+      return max(d - 5, abs(x - middle(y)) - half(y), abs(y) - 46) * .72 - .6;
+    };
+    const foam = [-18, -11, -4, 3, 10, 16].map((x, i) => ball([x + middle(-9), -9 - i % 2 * 4, 10], 5.6));
     return {
-      turn: 20, rise: 44, step: .8,
+      turn: 26, step: .8,
       parts: [
-        { shape: land, stuff: { ...matte('#79B54C', '#D2EDA0', '#38653C'), tint: ([, , z]) => [['#B98A55', smooth(-z, -8.4, -7.2)]] } },
-        { shape: river, stuff: { ...plastic('#2E9BE6', '#C4EEFF', '#173F8C'), soft: .15, tint: ([x, y], n) => [['#BDEBFF', n[2] > .5 ? .8 * stripe(between(x - middle(y) + 2, 10), .9) * smooth(sin(y / 5 + x), -.2, .3) : 0]] }, joint: .4 },
-        bolt([22, -36, 34], 2.9),
+        {
+          shape: river,
+          stuff: {
+            ...plastic('#2E9BE6', '#C4EEFF', '#173F8C'), soft: .15,
+            tint: ([x, y, z], n) => {
+              // Only its surface has streaks and white edges, not where it is cut off.
+              if (n[1] > .8 || abs(n[0]) > .8 || y < -45) return [];
+              const off = x - middle(y), falls = smooth(z, 10, 15) * smooth(-z, -40, -34);
+              return [['#EDFAFF', (.85 * falls + .15) * smooth(sin(off * .75 + 1), .1, .7)], ['#F2FBFF', smooth(abs(off) - half(y) + 2.4 + sin(y / 2.4 + z / 2), -.4, .5)]];
+            },
+          },
+        },
+        { shape: broken(union(...foam), 4, 2), stuff: { ...STEAM, ramp: ramp('#EAF6FF', '#FFFFFF', '#86B4E0'), soft: .3 }, joint: 1 },
       ],
     };
   },

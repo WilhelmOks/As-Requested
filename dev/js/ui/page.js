@@ -330,7 +330,7 @@ export const pageMarkup = `
       <button type="button" class="tab" data-action="tab" data-id="column-shop" aria-controls="column-shop">${markedName('tabShop')}</button>
       <button type="button" class="tab" data-action="tab" data-id="column-waves" aria-controls="column-waves">${markedName('tabWaves')}</button>
       <button type="button" class="tab" data-action="tab" data-id="column-power" aria-controls="column-power">${markedName('power')}</button>
-      <button type="button" class="tab" data-action="tab" data-id="column-map" aria-controls="column-map">${markedName('tabMap')}</button>
+      <button type="button" class="tab" data-action="tab" data-id="column-map" aria-controls="column-map">${markedName('mapTitle')}</button>
       <button type="button" class="tab" data-action="tab" data-id="column-storage" aria-controls="column-storage">${markedName('tabStorage')}</button>
       <button type="button" class="tab" data-action="tab" data-id="column-factory" aria-controls="column-factory">${markedName('tabFactory')}</button>
       <button type="button" class="tab" data-action="tab" data-id="column-office" aria-controls="column-office">${markedName('tabOffice')}</button>

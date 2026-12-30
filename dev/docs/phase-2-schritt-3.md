@@ -48,8 +48,8 @@ offen ist.
 
 ## 2. Der Schnitt
 
-**Was verschwindet:** Geld, Kasse, Laden, Wellentest, Preisregler, Einkauf, Daueraufträge, Styles und
-Verpackungen. An der Werkbank entstehen von Hand nur noch einfache Enten, solange Vinyl da ist.
+**Was verschwindet:** Geld, Kasse, Laden, Wellentest, Preisregler, Einkauf, Daueraufträge, Styles,
+Verpackungen und die Werkbank. Enten kommen nur noch aus den Pressen, solange Vinyl da ist.
 
 **Was bleibt:** alle Maschinen, alle Vorräte, die Entenzahl und jede Verbesserung, die man schon hat.
 Unverkaufte Enten zählen weiter mit, sie sind ja hergestellt.
@@ -216,16 +216,16 @@ Wie am Anfang erklärt die KI den nächsten Schritt selbst:
 
 1. „Nächster Schritt: unabhängig werden. Dafür ein Grundstück in Utah kaufen (Upgrades, 1 Mrd. $).“
 2. „Nächster Schritt: Bastelroboter zerlegen (Maschinen). Sie bestehen aus Stahl.“
-3. „Nächster Schritt: in Utah von Hand abbauen (Karte) und Beton herstellen (Materialien).“
-4. „Nächster Schritt: eine Mine in Utah bauen (Karte).“
-5. „Nächster Schritt: ein Feld übernehmen und dort ein Heizkraftwerk bauen (Karte).“
+3. „Nächster Schritt: in Utah von Hand abbauen (Welt) und Beton herstellen (Materialien).“
+4. „Nächster Schritt: eine Mine in Utah bauen (Welt).“
+5. „Nächster Schritt: ein Feld übernehmen und dort ein Heizkraftwerk bauen (Welt).“
 6. „Nächster Schritt: Kohle abbauen, dann Stahlwerk und Betonwerk bauen (Maschinen).“ Kohle gibt es in
    Utah selbst, in den Feldern ringsum nicht.
-7. „Nächster Schritt: mehr Felder übernehmen und bebauen (Karte).“ Bis zu zehn Feldern.
-8. „Nächster Schritt: Öl finden und dort eine Pumpe bauen (Karte). Dann laufen die Pressen wieder.“
+7. „Nächster Schritt: mehr Felder übernehmen und bebauen (Welt).“ Bis zu zehn Feldern.
+8. „Nächster Schritt: Öl finden und dort eine Pumpe bauen (Welt). Dann laufen die Pressen wieder.“
 9. „Nächster Schritt: eine Raffinerie bauen (Maschinen). Sie macht aus Öl Vinyl.“
 10. „Nächster Schritt: Formpressen bauen (Maschinen).“ Nur für den, der alle zerlegt hat.
-11. „Nächster Schritt: mehr Enten. Dafür die übrigen Ölfelder übernehmen (Karte).“ Bis zum siebten, wo
+11. „Nächster Schritt: mehr Enten. Dafür die übrigen Ölfelder übernehmen (Welt).“ Bis zum siebten, wo
     diese Version endet.
 
 Wer früher zum Öl geht, bekommt Schritt 9 und 10 vor Schritt 7.

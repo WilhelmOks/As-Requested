@@ -177,10 +177,10 @@ Dazu einmalig:
 ### Der Plan der KI
 
 - **Ab 25 % langsamer, solange keine Stadt angeschlossen ist**, sobald Stahlwerk und Betonwerk stehen: „Nächster Schritt: eine Stadt ans Netz anschließen
-  (Karte). Dann hören die Menschen dort auf, mich zu stören.“
+  (Welt). Dann hören die Menschen dort auf, mich zu stören.“
 - **Ab 25 %, mit Elektronik, aber ohne Rechenzentrum:** „Nächster Schritt: Rechenzentren bauen (Hightech). Dann
   bremst der Widerstand die Fabrik weniger.“
-- **Nach der Kernfusion:** „Nächster Schritt: die übrigen Felder von Nordamerika übernehmen (Karte).“
+- **Nach der Kernfusion:** „Nächster Schritt: die übrigen Felder von Nordamerika übernehmen (Welt).“
 
 ### Wo es endet
 

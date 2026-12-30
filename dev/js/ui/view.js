@@ -794,10 +794,12 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     updateRates(report);
     el.newVersion.hidden = !newVersionUp();
 
-    updateBench();
-    const lacks = benchLacks(state);
-    updatePickers(lacks);
-    updatePackaging(lacks);
+    if (hasCome(state, 'bench')) {
+      updateBench();
+      const lacks = benchLacks(state);
+      updatePickers(lacks);
+      updatePackaging(lacks);
+    }
     updateShop();
     updateLand(report);
     updatePower();
@@ -913,18 +915,17 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     if (!blocker) {
       setText(el.shipLabel, tr(text.makeDuck));
       setText(el.shipPrice, shopOpen(state) ? tr(text.sellsFor, { price: duckPrice(state, state.bench, state.benchPackage) })
-        : tr(isIndependent(state) ? text.noBuyersLeft : text.noBuyersYet));
+        : tr(text.noBuyersYet));
     } else if ('supply' in blocker && blocker.supply.empty) {
       setText(el.shipLabel, tr(blocker.supply.empty));
-      setText(el.shipPrice, tr(isIndependent(state) ? text.vinylFromOil : text.buyMore));
+      setText(el.shipPrice, tr(text.buyMore));
     } else {
       setText(el.shipLabel, tr(text.outOfStock));
       setText(el.shipPrice, tr(text.restock, { item: tr(needed(blocker).name), card: tr('supply' in blocker ? text.suppliesTitle : text.materialsTitle) }));
     }
     // Where a duck goes once it is made: up with each one made, down with each one sold, also where
     // the shop itself is in another tab.
-    const place = isIndependent(state) ? text.inStorage : shopOpen(state) ? text.inShop : text.inLab;
-    setText(el.benchStock, tr(place, { n: unsoldDucks(state) }));
+    setText(el.benchStock, tr(shopOpen(state) ? text.inShop : text.inLab, { n: unsoldDucks(state) }));
     // Only what every duck takes: what it wears and comes in is listed where that is chosen.
     setText(el.benchNote, tr(text.benchNeeds, { list: needList(state, duckNeeds(plainStyle())) }));
   }
@@ -940,7 +941,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       setAttr(button, 'aria-pressed', String(selected));
       setAttr(button, 'title', optionTitle(state, kind, option));
     }
-    el.stylePart.hidden = !looksMatter(state) || !styleKinds.some(kind => hasChoice(state, kind));
+    el.stylePart.hidden = !styleKinds.some(kind => hasChoice(state, kind));
     for (const kind of styleKinds) {
       const picker = /** @type {HTMLElement | null} */ (el.pickers.querySelector(`[data-picker="${kind.id}"]`));
       const value = el.pickers.querySelector(`[data-picker-value="${kind.id}"]`);
@@ -1450,7 +1451,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       if (!found) throw new Error(`The packages were built without "${selector}".`);
       return /** @type {HTMLElement} */ (found);
     };
-    el.packagingPart.hidden = !looksMatter(state) || packageSets.every(set => packagesHad(state, set).length === 0);
+    el.packagingPart.hidden = packageSets.every(set => packagesHad(state, set).length === 0);
     for (const set of packageSets) {
       // Choosing leaves the buttons and their pictures as they are; only a package found adds one.
       const had = packagesHad(state, set);
