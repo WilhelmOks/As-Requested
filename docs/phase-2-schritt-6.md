@@ -227,8 +227,8 @@ daran, das erste Kobalt ist also einen Schritt entfernt. Zum Kongo sind es vier.
 
 | Feld | gibt es dort |
 |---|---|
-| Marokko | Kobalt, Eisenerz, Wind |
-| Algerien | Öl, Eisenerz, Sonne |
+| Marokko | Kobalt, Eisen, Wind |
+| Algerien | Öl, Eisen, Sonne |
 | Libyen | Öl, Sand, Sonne |
 | Ägypten (Millionenstadt) | Kalk, Sonne, Wasser |
 | Senegal | Kalk, Sonne, Wind |
@@ -236,18 +236,18 @@ daran, das erste Kobalt ist also einen Schritt entfernt. Zum Kongo sind es vier.
 | Niger | Uran, Kohle, Sonne |
 | Sudan | Kupfer, Sonne, Wasser |
 | Eritrea | Kupfer, Sonne, Wind |
-| Guinea | Eisenerz, Wasser |
+| Guinea | Eisen, Wasser |
 | Nigeria (Millionenstadt) | Öl, Kohle, Kalk |
 | Zentralafrika | Uran, Wasser |
 | Südsudan | Öl, Wasser |
 | Horn von Afrika | Sonne, Wind |
-| Gabun | Öl, Eisenerz, Wasser |
+| Gabun | Öl, Eisen, Wasser |
 | Kongo | Kobalt, Kupfer, Wasser |
 | Tansania | Kohle, Uran, Wind |
-| Angola | Eisenerz, Uran, Wasser |
+| Angola | Eisen, Uran, Wasser |
 | Sambia | Kobalt, Kupfer, Wasser |
 | Madagaskar | Kobalt, Sand, Wasser |
-| Südafrika (Millionenstadt) | Kohle, Eisenerz, Uran |
+| Südafrika (Millionenstadt) | Kohle, Eisen, Uran |
 
 **Lithium** gibt es deshalb in Nordamerika nicht. Kernkraft ist dort der Höhepunkt, Fusion die große Belohnung in
 Südamerika. Uran bleibt, denn nur in einem späteren Sektor käme es womöglich erst
@@ -269,13 +269,13 @@ Entwurf nach der wirklichen Lage, grob nach echten Vorkommen gewählt. Verteilt 
 
 | Sektor | Menschen | gibt es dort |
 |---|---|---|
-| Südamerika | dicht besiedelt | Kupfer, Eisenerz, Wasser |
+| Südamerika | dicht besiedelt | Kupfer, Eisen, Wasser |
 | Europa | voller Millionenstädte | Kohle, Kalk, Wind |
 | Russland | dünn besiedelt | Kohle, Öl, Uran |
-| Afrika | dicht besiedelt | Kupfer, Uran, Eisenerz, Sonne |
+| Afrika | dicht besiedelt | Kupfer, Uran, Eisen, Sonne |
 | Asien | voller Millionenstädte | Kohle, Öl, Kupfer, Wasser |
-| Australien | dünn besiedelt | Eisenerz, Uran, Sonne |
-| Antarktis | menschenleer | Kohle, Eisenerz, Wind |
+| Australien | dünn besiedelt | Eisen, Uran, Sonne |
+| Antarktis | menschenleer | Kohle, Eisen, Wind |
 
 ## 4. Das Bild
 

@@ -150,7 +150,7 @@ export const machines = [
     id: 'steelworks',
     name: { en: 'Steelworks', de: 'Stahlwerk' },
     icon: pictured('steelworks'),
-    text: { en: 'Smelts iron ore with coal into steel.', de: 'Schmilzt Eisenerz mit Kohle zu Stahl.' },
+    text: { en: 'Smelts iron with coal into steel.', de: 'Schmilzt Eisen mit Kohle zu Stahl.' },
     madeOf: { [STEEL]: 30 },
     takes: 1,
     card: 'machines',

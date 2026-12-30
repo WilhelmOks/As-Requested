@@ -12,7 +12,7 @@ export const northAmerica = {
       ['Alaska', 'Alaska', 'mountains', 1, ['coal', 'oil']],
       ['Beaufort Coast', 'Beaufortküste', 'tundra', 0, ['oil']],
       ['Victoria Island', 'Victoria-Insel', 'tundra', 0, ['wind']],
-      ['Baffin Island', 'Baffininsel', 'tundra', 0, ['iron-ore']],
+      ['Baffin Island', 'Baffininsel', 'tundra', 0, ['iron']],
       ['South Greenland', 'Südgrönland', 'ice', 0, ['uranium', 'water']],
     ] },
     { from: -2, lands: [
@@ -25,12 +25,12 @@ export const northAmerica = {
       ['British Columbia', 'British Columbia', 'mountains', 2, ['coal', 'water']],
       ['Saskatchewan', 'Saskatchewan', 'farmland', 1, ['uranium', 'wind']],
       ['Ontario', 'Ontario', 'taiga', 1, ['limestone', 'water']],
-      ['Quebec', 'Québec', 'forest', 4, ['iron-ore', 'water']],
+      ['Quebec', 'Québec', 'forest', 4, ['iron', 'water']],
     ] },
     { from: -2, lands: [
       ['California', 'Kalifornien', 'plains', 4, ['limestone', 'sun']],
-      ['Utah', 'Utah', 'desert', 1, ['iron-ore', 'coal', 'limestone', 'sand']],
-      ['Illinois', 'Illinois', 'farmland', 4, ['iron-ore', 'coal', 'sand']],
+      ['Utah', 'Utah', 'desert', 1, ['iron', 'coal', 'limestone', 'sand']],
+      ['Illinois', 'Illinois', 'farmland', 4, ['iron', 'coal', 'sand']],
       ['New York', 'New York', 'forest', 4, ['coal', 'limestone']],
     ] },
     { from: -2, lands: [

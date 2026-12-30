@@ -27,7 +27,7 @@ function supplied(id, digging) {
 
 /** @type {Yield[]} */
 export const yields = [
-  supplied('iron-ore', { by: 'pit', colour: '#A4553A' }),
+  supplied('iron', { by: 'pit', colour: '#A4553A' }),
   supplied('coal', { by: 'pit', colour: '#3A3D46' }),
   supplied('limestone', { by: 'pit', colour: '#E6E2D6' }),
   supplied('sand', { by: 'pit', colour: '#EBCB84' }),

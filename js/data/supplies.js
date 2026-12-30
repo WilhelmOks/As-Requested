@@ -72,8 +72,8 @@ export const supplies = [
     icon: pictured(SCRAP),
   },
   {
-    id: 'iron-ore', name: { en: 'Iron ore', de: 'Eisenerz' }, start: 0,
-    icon: pictured('iron-ore'),
+    id: 'iron', name: { en: 'Iron', de: 'Eisen' }, start: 0,
+    icon: pictured('iron'),
   },
   {
     id: COAL, name: { en: 'Coal', de: 'Kohle' }, start: 0,

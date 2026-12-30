@@ -1,8 +1,8 @@
 // The materials, as they come out of the machines.
 
-import { dot, length, unit } from '../../js/vec3.js';
+import { add, dot, length, scale, unit } from '../../js/vec3.js';
 import { ramp } from './draw.js';
-import { along, box, broken, drum, layered, limb, melted, mirrored, noise, plate, RIGHT, ring, rod, smooth, turned, union, UP, without } from './shapes.js';
+import { along, box, broken, drum, layered, line, melted, mirrored, noise, plate, RIGHT, ring, rod, smooth, turned, union, UP, without } from './shapes.js';
 import { between, CARD, DARK, GOLD, matte, metal, painted, STEEL, stripe } from './stuffs.js';
 
 /** @typedef {import('../../js/vec3.js').Vec3} Vec3 */
@@ -33,11 +33,20 @@ function wound(c, r) {
   };
 }
 
+/** Points on a smooth way from the second of some points to the last but one. @param {Vec3[]} by */
+const curved = by => by.slice(1, -2).flatMap((p, i) => along(9, t => /** @type {Vec3} */ (p.map((at, k) => {
+  const a = by[i][k], b = by[i + 2][k], c = by[i + 3][k];
+  return .5 * (2 * at + (b - a) * t + (2 * a - 5 * at + 4 * b - c) * t * t + (3 * at - a - 3 * b + c) * t ** 3);
+}))));
+
 /** @type {Record<string, () => Icon>} */
 export const materials = {
   yarn: () => {
-    const end = along(26, t => /** @type {Vec3} */ ([4 + 42 * t, -26 - 7 * sin(t * PI * 1.7), 4.4 + (1 - t) ** 3 * 8]));
-    return { step: .4, parts: [{ shape: wound([-3, 4, 36], 33), stuff: RED_WOOL }, { shape: union(...end.slice(1).map((q, i) => limb(end[i], q, 4.4))), stuff: RED_WOOL, joint: 2 }] };
+    const c = /** @type {Vec3} */ ([-3, 4, 37]), r = 33;
+    // Its loose end comes over the ball from behind, runs down its front and off along the ground.
+    const over = /** @type {Vec3[]} */ ([[-.98, -.29, .1], [-.53, -.52, .69], [.17, -.65, .74], [.7, -.6, .36], [.88, -.44, -.21]]).map(way => add(c, scale(unit(way), r + 3.6)));
+    const end = curved([...over, [27, -26, 6.4], [41, -20, 5.2], [50, -3, 5.2], [57, 6, 5.2]]);
+    return { step: .5, parts: [{ shape: wound(c, r), stuff: RED_WOOL }, { shape: line(end, 5.2), stuff: RED_WOOL, joint: .5 }] };
   },
 
   /** A bolt of cloth, its end lying unrolled. */
@@ -97,16 +106,18 @@ export const materials = {
   },
 
   /** Sheets of corrugated card. */
+  /** Corrugated, its ribs bare, and one end rolled up. */
   card: () => {
-    const wave = (/** @type {number} */ v) => 2 * sin(v * .95);
-    const sheet = (/** @type {number} */ foot) => /** @type {Shape} */ ((x, y, z) => {
-      const mid = z - foot - 5.4, body = max(abs(x) - 36, abs(y) - 27), liner = abs(abs(mid) - 4.2) - .9;
-      return max(body, min(liner, max((abs(mid - wave(x)) - .7) * .5, abs(mid) - 4.6))) - .35;
-    });
-    return {
-      step: .8,
-      parts: [0, 12, 24, 36].map((foot, i) => ({ shape: turned(sheet(foot), UP, [0, 5, -4, 2][i]), stuff: /** @type {Stuff} */ ({ ...CARD, tint: (p, n) => [...(CARD.tint?.(p, n) ?? []), ['#A9733F', abs(n[2]) < .5 ? .3 : 0]] }) })),
+    const ribs = (/** @type {number} */ v) => abs(sin(v));
+    /** @type {Shape} */
+    const sheet = (x, y, z) => max(abs(x - 6) - 32, abs(y) - 34, max(z - 2.6 - 2.6 * ribs(x * .38), -z) * .7) - .4;
+    /** @type {Shape} */
+    const roll = (x, y, z) => {
+      const u = x + 26, v = z - 18, bump = 2 * ribs(atan2(v, u) * 9);
+      return max(abs(y) - 34, abs(hypot(u, v) - 15.6 + bump * .5) - 2.4 - bump * .5) * .7 - .3;
     };
+    const stuff = /** @type {Stuff} */ ({ ...CARD, tint: (p, n) => [...(CARD.tint?.(p, n) ?? []), ['#85552E', p[2] < 6 && p[0] > -14 && abs(n[1]) < .7 ? .75 * smooth(-ribs(p[0] * .38), -.6, -.05) : 0]] });
+    return { turn: 38, rise: 40, step: .8, parts: [{ shape: union(sheet, roll), stuff }] };
   },
 
   glass: () => {

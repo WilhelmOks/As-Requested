@@ -78,7 +78,7 @@ test('it computes with the power of any plant there is, and not at all without',
 });
 
 test('it has its power before the mines beside it, and less of that is less computing power', () => {
-  const state = begun(), field = reach(state, 'wind', 'iron-ore'), { computes, takes } = workById(CENTRE), { gives } = workById('wind-park');
+  const state = begun(), field = reach(state, 'wind', 'iron'), { computes, takes } = workById(CENTRE), { gives } = workById('wind-park');
   const mine = worksFor(state, field).find(({ digs }) => digs).id;
   assert.ok(buildWork(state, field, 'wind-park') && buildWork(state, field, mine));
   near(circuit(state).power.rest, 1, 'the mine alone');

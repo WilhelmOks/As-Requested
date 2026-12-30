@@ -4,10 +4,10 @@ import { dot, scale, sub, unit } from '../../js/vec3.js';
 import { mix } from '../../js/ui/solid.js';
 import { ramp } from './draw.js';
 import {
-  above, along, BACK, ball, blend, box, broken, corners, drum, egg, hoop, layered, limb, melted, moved, noise, outline, RIGHT, ring, rod, slab, smooth, stone,
+  above, along, BACK, ball, box, broken, corners, drum, egg, hoop, layered, limb, melted, moved, noise, outline, RIGHT, ring, rod, slab, smooth, stone,
   turned, union, UP, within, without,
 } from './shapes.js';
-import { between, COPPER, matte, metal, plastic, rock, STEEL, stripe } from './stuffs.js';
+import { between, matte, metal, plastic, rock, STEEL, stripe } from './stuffs.js';
 
 /** @typedef {import('../../js/vec3.js').Vec3} Vec3 */
 /** @typedef {import('./draw.js').Icon} Icon */
@@ -51,28 +51,25 @@ export const supplies = {
     };
   },
 
+  /** The sheep it comes from, as wool by itself looks like anything that is white and round. */
   'raw-wool': () => {
-    const tufts = along(30, t => {
-      const up = 1 - t * 1.55, a = t * 30 * 2.39996, out = sqrt(max(0, 1 - up * up));
-      return /** @type {Vec3} */ ([out * cos(a) * 34, out * sin(a) * 27, 26 + up * 24]);
+    const curls = along(46, t => {
+      const up = 1 - 2 * t, a = t * 46 * 2.39996, out = sqrt(max(0, 1 - up * up));
+      return /** @type {Vec3} */ ([out * cos(a) * 25 - 5, out * sin(a) * 18, 41 + up * 18]);
     });
-    // Every tuft is curled up like a snail.
-    /** @type {Shape} */
-    const curls = (x, y, z) => {
-      let d = Infinity, at = tufts[0];
-      for (const tuft of tufts) {
-        const far = hypot(x - tuft[0], y - tuft[1], z - tuft[2]) - 11;
-        if (far < d) { d = far; at = tuft; }
-      }
-      const [u, v, w] = [x - at[0], y - at[1], z - at[2]], spin = Math.atan2(w + v * .4, u);
-      return d - 1.5 * sin(hypot(u, w + v * .4) * 1.15 + spin);
-    };
+    const skin = matte('#4A4250', '#9C90A6', '#1E1826'), eyes = (/** @type {Vec3} */ [x, y, z], /** @type {number} */ r) => union(ball([x, -y, z], r), ball([x, y, z], r));
     return {
-      step: .6,
-      parts: [{
-        shape: within(1, melted(5, egg([0, 0, 26], [31, 25, 21]), curls), above(0)),
-        stuff: { ...matte('#E6DAC4', '#FFFCF3', '#8D7687'), soft: .12, rough: [1.6, .2] },
-      }],
+      turn: 30, rise: 22, step: .8,
+      parts: [
+        {
+          shape: melted(2.4, egg([-5, 0, 41], [25, 18, 18]), ...curls.map(at => ball(at, 6.2)), ball([24, 0, 63], 7), ball([20, -5, 60], 6), ball([20, 6, 60], 6)),
+          stuff: { ...matte('#EADFCB', '#FFFDF6', '#93808C'), soft: .16, rough: [2, .18] },
+        },
+        { shape: melted(3, egg([31, 0, 52], [9.5, 8, 12]), egg([35, 0, 44], [7, 6.2, 7]), ...[-1, 1].map(side => limb([26, side * 7, 56], [23, side * 15, 53], 3, 2.6))), stuff: skin, joint: .4 },
+        { shape: union(...[-1, 1].flatMap(side => [rod([10, side * 9, 6], [9, side * 8, 30], 3.8), rod([-20, side * 9, 6], [-19, side * 8, 30], 3.8)])), stuff: skin, joint: .4 },
+        { shape: eyes([36.4, 5.6, 54], 3.1), stuff: matte('#FFFFFF', '#FFFFFF', '#C8C4DC'), joint: .2 },
+        { shape: eyes([38.4, 6.9, 54.3], 1.7), stuff: matte('#1B1622'), joint: .1 },
+      ],
     };
   },
 
@@ -80,6 +77,10 @@ export const supplies = {
   paper: () => {
     const sheets = Array.from({ length: 7 }, (_, i) => turned(box([noise(i, 3, 1) * 5 - 2.5, noise(i, 8, 2) * 5 - 2.5, 4 + i * 7], [36, 26, 3.3], 1.6), UP, noise(i, 1, 5) * 9 - 4.5));
     const print = ['#6E6A72', '#9A948F'];
+    // It lies on whatever sheet stands out farthest, so that none can come through it.
+    const pile = melted(16, ...sheets);
+    /** @type {Shape} */
+    const string = (x, y, z) => max(pile(x, y, z) - 1.4, min(abs(x), abs(y)) - 3) - .3;
     return {
       parts: [
         {
@@ -94,7 +95,7 @@ export const supplies = {
             },
           },
         },
-        { shape: union(box([0, 0, 25], [3, 27.5, 27], 1), box([0, 0, 25], [37.5, 3, 27], 1)), stuff: matte('#B4783F', '#E5BC87', '#5E3328') },
+        { shape: string, stuff: matte('#B4783F', '#E5BC87', '#5E3328'), joint: .2 },
         { shape: melted(1, ...[1, -1].flatMap(side => [ring([side * 6, 0, 56], [.3 * side, 1, .2], 5, 1.6), limb([0, 0, 53], [side * 9, -9, 52.5], 1.6)])), stuff: matte('#B4783F', '#E5BC87', '#5E3328') },
       ],
     };
@@ -120,21 +121,13 @@ export const supplies = {
     return { step: .8, parts: [lying(stone([-7, 4, 19], 42, 5, { round: 2, cuts: 17 }), 8, 4), lying(stone([28, -14, 9], 20, 51, { round: 2, cuts: 15 }), 8, 3)].map(shape => ({ shape, stuff })) };
   },
 
-  /** Three bars, one on the others. */
+  /** A lump with bare copper all over it, green where the air got at it. */
   copper: () => {
-    const bar = (/** @type {Vec3} */ [a, b, c]) => /** @type {Shape} */ ((x, y, z) => {
-      const up = z - c, side = (abs(x - a) + .3 * up - 33) * .95, front = (abs(y - b) + .3 * up - 16) * .95;
-      const body = -blend(-side, blend(-front, -max(-up, up - 21), 2.4), 2.4), hollow = max((abs(x - a) - 21) * .95, (abs(y - b) - 4.6) * .95, 18.4 - up);
-      return -blend(-body, hollow, 1.2);
-    });
     const stuff = /** @type {Stuff} */ ({
-      ...COPPER,
-      tint: ([x, y, z], n) => {
-        const t = x * .85 + y * .5 + z * .7, foot = z % 21.4;
-        return n[2] > .8 ? [['#FFF1E2', .55 * stripe((t - 6) / 4, 1)]] : [['#F2A877', .8 * (smooth(8 - abs(t + 14), 0, 5) + .7 * smooth(5 - abs(t - 17), 0, 3))], ['#8E431F', .5 * smooth(16 - foot, 0, 16)]];
-      },
+      ...metal('#CF7238', '#F9C79B', '#62250F'), metal: .3, gloss: .25, rough: [5, .4],
+      tint: ([x, y, z]) => [['#35A893', .95 * smooth(layered(x / 15 + 2, y / 15, z / 13), .55, .62)], ['#7A3A22', .6 * smooth(-layered(x / 8, y / 8, z / 8 + 4), -.4, -.32)]],
     });
-    return { turn: 26, parts: [bar([0, 18, 0]), bar([0, -18, 0]), bar([0, 0, 21.4])].map(shape => ({ shape, stuff })) };
+    return { step: .85, parts: [{ shape: lying(melted(1.5, stone([-4, 0, 26], 34, 11, { squash: .85 }), stone([22, -14, 13], 17, 5)), 9, 3), stuff }] };
   },
 
   /** What is left of machines: a nut, a bolt and a piece of pipe. */
@@ -152,7 +145,7 @@ export const supplies = {
     };
   },
 
-  'iron-ore': () => {
+  iron: () => {
     const stuff = /** @type {Stuff} */ ({
       ramp: ramp('#A9523A', '#E39A78', '#3F1A26'), rough: [6, .55],
       tint: ([x, y, z]) => {

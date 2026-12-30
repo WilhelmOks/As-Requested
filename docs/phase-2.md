@@ -64,7 +64,7 @@ dafür. Von Hand geht alles auch ohne Strom, so wie heute an der Werkbank:
 
 - Auf jedem eigenen Feld lassen sich Rohstoffe per Klick abbauen. Das kostet nichts.
 - Stahl und Beton lassen sich von Hand herstellen, wie heute schon Garn oder Glas.
-- Das erste Feld liefert alles, was die erste Mine und das erste Kraftwerk brauchen: Erz, Kohle,
+- Das erste Feld liefert alles, was die erste Mine und das erste Kraftwerk brauchen: Eisen, Kohle,
   Kalk und Sand.
 
 Wer viel zu zerlegen hat, startet schneller. Wer nichts hat, startet trotzdem.
@@ -73,7 +73,7 @@ Wer viel zu zerlegen hat, startet schneller. Wer nichts hat, startet trotzdem.
 
 **Entschieden:** Zuerst geht es um den Aufbau der Produktion, nicht um Öl für mehr Enten.
 
-Minen liefern Erz, Kohle, Kalk und Sand. Daraus werden Stahl und Beton. Daraus werden mehr Minen,
+Minen liefern Eisen, Kohle, Kalk und Sand. Daraus werden Stahl und Beton. Daraus werden mehr Minen,
 Kraftwerke und Maschinen. Das Ganze wächst immer schneller, und irgendwann holt sich der Spieler Öl,
 macht daraus Vinyl und lässt die Pressen wieder laufen. Wann, entscheidet er: Wer früh auf Enten
 setzt, wächst langsamer.
@@ -131,7 +131,7 @@ neue Verwendung:
 | Sand, Kalk | zu Beton, Sand auch zu Silizium |
 | Wolle, Garn, Stoff, Filz, Band, Altpapier, Karton | verheizt, der erste eigene Strom |
 
-- **Neue Rohstoffe:** Eisenerz, Kohle, Öl, Uran, Lithium.
+- **Neue Rohstoffe:** Eisen, Kohle, Öl, Uran, Lithium.
 - **Neue Materialien:** Stahl, Beton, Silizium, Elektronik. **Entschieden:** Vinyl entsteht aus Öl und steht darum ab dem
   Schnitt bei den Materialien statt bei den Rohstoffen, und zwar ganz oben, denn daraus sind die Enten.
 - **Entschieden:** Neues Blattgold für die Elektronik macht die Metallwerkstatt aus Kupfer, weil es das

@@ -48,7 +48,7 @@ function farAlong() {
   state.requisitions = ['workshop', 'packaging', 'wave-test', 'collector-value', 'unboxing'];
   for (const machine of sold) state.owned[machine.id] = 4;
   for (const supply of supplies) state.supplies[supply.id] = supply.start === undefined ? 0 : 500;
-  for (const id of ['iron-ore', 'coal']) state.supplies[id] = 0;
+  for (const id of ['iron', 'coal']) state.supplies[id] = 0;
   state.stockPlain = 300;
   advance(state, 1);
   state.funds = land.cost;
@@ -256,7 +256,7 @@ test('a player who only does what the plan says comes from the offer of the land
       },
       dismantle: () => dismantleMachines(state, 'stylist', 1),
       concrete: () => gather({ [CONCRETE]: 1 }),
-      mine: () => buildAt(HOME, 'mine-iron-ore'),
+      mine: () => buildAt(HOME, 'mine-iron'),
       plant: () => {
         // Copper lies on a field farther off; whoever has no wire left digs it up there.
         const copper = fieldById(HOME).neighbours.find(id => fieldById(id).yields.includes('copper'));

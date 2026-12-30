@@ -130,7 +130,7 @@ test('whatever burns takes what is left over first, one kind after another to th
   const state = landed();
   // More need than the generator can meet, on the fields of the plants as well as at the factory.
   for (const id of [beside, 'illinois']) assert.ok(takeField(state, id) && buildWork(state, id, PLANT));
-  for (const [field, raw] of [[HOME, 'iron-ore'], [HOME, 'iron-ore'], [HOME, 'limestone'], ['illinois', 'sand'], ['illinois', 'sand']]) assert.ok(buildWork(state, field, mineOf(raw)));
+  for (const [field, raw] of [[HOME, 'iron'], [HOME, 'iron'], [HOME, 'limestone'], ['illinois', 'sand'], ['illinois', 'sand']]) assert.ok(buildWork(state, field, mineOf(raw)));
   const left = [['supplies', 'raw-wool', 40], ['materials', 'yarn', 300], ['materials', 'card', 200]];
   for (const [stock, id, n] of left) state[stock][id] = n;
   state.supplies.coal = 1000;
@@ -265,11 +265,11 @@ test('plants take coal before the steelworks do, so that a shortage slows down t
   const state = landed();
   // Enough coal for the power, but not for the steelworks as well.
   for (const id of [beside, 'illinois', 'arizona']) assert.ok(takeField(state, id) && buildWork(state, id, PLANT));
-  for (const raw of ['coal', 'iron-ore', 'iron-ore']) assert.ok(buildWork(state, HOME, mineOf(raw)));
+  for (const raw of ['coal', 'iron', 'iron']) assert.ok(buildWork(state, HOME, mineOf(raw)));
   while (buildWork(state, 'illinois', mineOf('sand')));
   for (let i = 0; i < 6; i++) assert.ok(buildMachine(state, 'steelworks'));
   state.supplies.coal = 5;
-  state.supplies['iron-ore'] = 1e5;
+  state.supplies['iron'] = 1e5;
   advance(state, 600);
   const now = circuit(state);
   assert.ok(now.power.rest >= .99, `${now.power.rest} of the power needed`);
@@ -291,17 +291,17 @@ test('the same time brings the same, in short steps or long ones, and exactly wh
   const build = () => {
     const state = landed();
     assert.ok(takeField(state, beside) && buildWork(state, beside, PLANT));
-    for (const raw of ['coal', 'iron-ore']) assert.ok(buildWork(state, HOME, mineOf(raw)));
+    for (const raw of ['coal', 'iron']) assert.ok(buildWork(state, HOME, mineOf(raw)));
     assert.ok(buildMachine(state, 'steelworks'));
     state.supplies.coal = 100;
-    state.supplies['iron-ore'] = 100;
+    state.supplies['iron'] = 100;
     return state;
   };
   const rates = circuit(build());
   const short = build(), long = build();
   for (let i = 0; i < 1000; i++) advance(short, .02);
   advance(long, 20);
-  for (const id of ['coal', 'iron-ore']) {
+  for (const id of ['coal', 'iron']) {
     assert.ok(Math.abs(short.supplies[id] - long.supplies[id]) < 1e-6, id);
     assert.ok(Math.abs(long.supplies[id] - 100 - 20 * rates.supplies[id]) < 1e-6, id);
   }

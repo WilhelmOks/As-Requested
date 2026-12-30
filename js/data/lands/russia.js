@@ -8,7 +8,7 @@ export const russia = {
       ['Chukotka', 'Tschukotka', 'tundra', 0, ['copper', 'wind']],
     ] },
     { from: -3, lands: [
-      ['Moscow', 'Moskau', 'forest', 4, ['iron-ore', 'limestone']],
+      ['Moscow', 'Moskau', 'forest', 4, ['iron', 'limestone']],
       ['Northern Russia', 'Nordrussland', 'taiga', 2, ['diamonds', 'oil', 'water']],
       ['Yamal', 'Jamal', 'tundra', 0, ['oil', 'wind']],
       ['Taymyr', 'Taimyr', 'tundra', 0, ['diamonds', 'copper']],
@@ -18,14 +18,14 @@ export const russia = {
     { from: -3, lands: [
       ['Southern Russia', 'Südrussland', 'farmland', 3, ['coal', 'oil', 'wind']],
       ['Volga', 'Wolga', 'farmland', 3, ['oil', 'limestone', 'water']],
-      ['Western Siberia', 'Westsibirien', 'taiga', 2, ['oil', 'iron-ore', 'water']],
+      ['Western Siberia', 'Westsibirien', 'taiga', 2, ['oil', 'iron', 'water']],
       ['Evenkia', 'Ewenkien', 'taiga', 0, ['coal', 'water']],
       ['Yakutia', 'Jakutien', 'taiga', 1, ['diamonds', 'uranium', 'water']],
       ['Okhotsk', 'Ochotsk', 'taiga', 0, ['coal', 'water']],
     ] },
     { from: -1, lands: [
-      ['Altai', 'Altai', 'farmland', 3, ['coal', 'iron-ore']],
-      ['Baikal', 'Baikal', 'mountains', 2, ['iron-ore', 'water']],
+      ['Altai', 'Altai', 'farmland', 3, ['coal', 'iron']],
+      ['Baikal', 'Baikal', 'mountains', 2, ['iron', 'water']],
       ['Amur', 'Amur', 'forest', 1, ['uranium', 'copper']],
       ['Primorye', 'Primorje', 'forest', 2, ['oil', 'water']],
     ] },

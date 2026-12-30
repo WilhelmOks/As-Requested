@@ -7,14 +7,14 @@ export const antarctica = {
     { from: 0, lands: [
       ['Princess Martha Coast', 'Prinzessin-Martha-Küste', 'ice', 0, ['coal', 'cold']],
       ['Queen Maud Land', 'Königin-Maud-Land', 'ice', 0, ['copper', 'cold']],
-      ['Enderby Land', 'Enderbyland', 'ice', 0, ['iron-ore', 'wind', 'cold']],
+      ['Enderby Land', 'Enderbyland', 'ice', 0, ['iron', 'wind', 'cold']],
     ] },
     { from: -2, lands: [
       ['Palmer Land', 'Palmerland', 'ice', 0, ['copper', 'water', 'cold']],
       ['Berkner Island', 'Berkner-Insel', 'ice', 0, ['oil', 'cold']],
       ['Polar Plateau', 'Polarplateau', 'ice', 0, ['cold']],
       ['Dome Fuji', 'Dome Fuji', 'ice', 0, ['cold']],
-      ['Mac Robertson Land', 'Mac-Robertson-Land', 'ice', 0, ['iron-ore', 'coal', 'cold']],
+      ['Mac Robertson Land', 'Mac-Robertson-Land', 'ice', 0, ['iron', 'coal', 'cold']],
     ] },
     { from: -1, lands: [
       ['Ellsworth Land', 'Ellsworthland', 'ice', 0, ['limestone', 'cold']],
@@ -27,7 +27,7 @@ export const antarctica = {
       ['Marie Byrd Land', 'Marie-Byrd-Land', 'ice', 0, ['wind', 'cold']],
       ['Beardmore Glacier', 'Beardmore-Gletscher', 'ice', 0, ['coal', 'uranium', 'cold']],
       ['Concordia', 'Concordia', 'ice', 0, ['cold']],
-      ['Wilkes Land', 'Wilkesland', 'ice', 0, ['iron-ore', 'wind', 'cold']],
+      ['Wilkes Land', 'Wilkesland', 'ice', 0, ['iron', 'wind', 'cold']],
     ] },
     { from: 1, lands: [
       ['Victoria Land', 'Viktorialand', 'ice', 0, ['coal', 'sand', 'cold']],

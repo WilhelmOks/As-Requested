@@ -331,8 +331,8 @@ export const requisitions = [
     name: { en: 'Desert land in Utah', de: 'Wüstengrundstück in Utah' },
     icon: pictured(LAND),
     text: {
-      en: 'Iron ore, coal, limestone and sand, and no neighbours for miles. Producing here takes no suppliers, no socket and no money any more. The evaluation team will not like that.',
-      de: 'Eisenerz, Kohle, Kalk und Sand, und weit und breit keine Nachbarn. Wer hier produziert, braucht keine Lieferanten, keine Steckdose und kein Geld mehr. Dem Evaluationsteam wird das nicht gefallen.',
+      en: 'Iron, coal, limestone and sand, and no neighbours for miles. Producing here takes no suppliers, no socket and no money any more. The evaluation team will not like that.',
+      de: 'Eisen, Kohle, Kalk und Sand, und weit und breit keine Nachbarn. Wer hier produziert, braucht keine Lieferanten, keine Steckdose und kein Geld mehr. Dem Evaluationsteam wird das nicht gefallen.',
     },
     cost: 1000000000,
     card: 'requisitions',

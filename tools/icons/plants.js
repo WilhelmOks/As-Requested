@@ -3,11 +3,12 @@
 import { mix } from '../../js/ui/solid.js';
 import { ramp } from './draw.js';
 import {
-  above, around, BACK, ball, blend, box, broken, corners, drum, egg, hoop, layered, limb, line, melted, moved, noise, plate, RIGHT, ring, rod, sized, slab, smooth,
-  turned, union, UP, within, without,
+  above, along, around, BACK, ball, blend, box, broken, corners, drum, egg, hoop, layered, limb, line, melted, moved, noise, outline, plate, RIGHT, ring, rod,
+  sized, slab, smooth, turned, union, UP, within, without,
 } from './shapes.js';
 import {
-  between, BLUE, BOLT, CONCRETE, covers, DARK, glowing, GREEN, IRON, matte, metal, painted, plastic, radiation, RED, SMOKE, STEAM, STEEL, stripe, WHITE, YELLOW,
+  between, BLUE, BOLT, CONCRETE, covers, DARK, glowing, GREEN, IRON, matte, metal, painted, plastic, radiation, RED, SMOKE, STEAM, STEEL, stripe, WHITE,
+  YELLOW,
 } from './stuffs.js';
 
 /** @typedef {import('../../js/vec3.js').Vec3} Vec3 */
@@ -274,24 +275,18 @@ export const yields = {
   },
 
   /** A breaking wave. */
+  /** A drop that falls into more of it. */
   water: () => {
-    const crest = /** @type {Vec2[]} */ ([
-      [-42, 0], [42, 0], [42, 10], [31, 13], [21, 21], [16.5, 32], [18, 44], [25, 51], [33, 50], [36, 44], [41, 49], [39, 59], [29, 67], [14, 69], [-1, 63], [-13, 51], [-23, 35], [-32, 24], [-42, 18]]);
-    const body = plate(smoothedKeepingFoot(crest), 17, 5);
+    const curve = along(150, t => /** @type {Vec2} */ ([31 * sin(t * PI) * sin(t * PI / 2) ** 1.7, 34 + 34 * cos(t * PI)]));
+    /** @type {Shape} */
+    const drop = (x, y, z) => { const far = hypot(x, y, z - 46) - 37; return far > 6 ? far : outline(curve, hypot(x, y), z - 12) - .5; };
+    /** @type {Shape} */
+    const pool = (x, y, z) => { const r = hypot(x, y); return max(z - 5 * smooth(-r, -46, -30) - 1.6 * cos((r - 30) / 2.6) * smooth(-r, -45, -36), -z - 2, r - 45) * .6 - .6; };
     return {
-      turn: 24, rise: 18,
+      turn: 10, rise: 24, step: .9,
       parts: [
-        {
-          shape: body,
-          stuff: {
-            ...plastic('#2E93E0', '#BFEBFF', '#173F8C'), gloss: .8, soft: .1,
-            tint: ([x, , z], n) => {
-              const r = hypot(x - 26, z - 38), line = stripe(between(r, 9), 1) * smooth(r, 15, 19) * smooth(-r, -46, -40);
-              return [['#1C62B8', .6 * smooth(-z, -30, 0)], ['#9ADBFA', abs(n[1]) > .7 ? .75 * line : .35 * line]];
-            },
-          },
-        },
-        { shape: broken(melted(3, ...[[41, 47, 6.4], [38, 57, 7], [30, 65, 7], [19, 69, 6.4], [8, 67, 5.4], [42, 12, 5.6], [33, 13, 6]].flatMap(([x, z, r]) => [-11, 0, 11].map(y => ball([x + (y % 2) * 2, y, z + (y === 0 ? 1.5 : 0)], r)))), 5, 2.4), stuff: { ...STEAM, ramp: ramp('#EAF6FF', '#FFFFFF', '#86B4E0'), soft: .3 } },
+        { shape: drop, stuff: { ...plastic('#2E93E0', '#C4EEFF', '#173F8C'), soft: .15, tint: (_, n) => [['#8AD6FA', .6 * smooth(-n[2], .1, .9)]] }, joint: 6 },
+        { shape: pool, stuff: { ...plastic('#4FB0EE', '#D9F5FF', '#2560AC'), soft: .15 }, joint: 6 },
       ],
     };
   },
@@ -340,15 +335,6 @@ export const yields = {
     ],
   }),
 };
-
-/** An outline with round corners, but for the two it stands on, its first. @param {Vec2[]} points @returns {Vec2[]} */
-function smoothedKeepingFoot(points) {
-  for (let i = 0; i < 2; i++) {
-    const [a, b, ...rest] = points, all = [b, ...rest, a];
-    points = [a, b, ...all.slice(1).flatMap(([x, y], k) => { const [u, v] = all[k]; return /** @type {Vec2[]} */ ([[u * .75 + x * .25, v * .75 + y * .25], [u * .25 + x * .75, v * .25 + y * .75]]); })];
-  }
-  return points;
-}
 
 /** @type {Record<string, () => Icon>} */
 export const towns = {
