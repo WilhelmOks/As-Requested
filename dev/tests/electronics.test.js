@@ -56,6 +56,19 @@ function makingElectronics() {
   return state;
 }
 
+test('a machine that makes one thing beside another does every run due to the last fraction, whatever part of its time each takes', () => {
+  const state = makingElectronics(), gold = have(state, GOLD);
+  let both = 0;
+  for (let part = 0; part <= 100; part++) {
+    state.materials[GOLD] = gold + part / 100 * tuning.stats.electronicsRate.base * tuning.partsSeconds;
+    const { machines: running, made } = circuit(state), { runs, most, short } = running.metalworks;
+    assert.equal(short, null);
+    assert.equal(runs, most);
+    if (made[GOLD] > 0 && made.wire > 0) both++;
+  }
+  assert.ok(both > 50, `it made both only ${both} times`);
+});
+
 test('silicon works and electronics factory are on offer once both of the first works have been built, and stay when those are taken apart', () => {
   const state = landed();
   state.owned = {};

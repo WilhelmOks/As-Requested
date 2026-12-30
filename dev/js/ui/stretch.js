@@ -12,8 +12,6 @@ export function stretchMeter(seconds) {
   /** @type {{ seconds: number, part: number, whole: number }[]} */
   const steps = [];
   let covered = 0;
-  let parts = 0;
-  let wholes = 0;
 
   return {
     /**
@@ -24,18 +22,23 @@ export function stretchMeter(seconds) {
     record(stepSeconds, part, whole) {
       steps.push({ seconds: stepSeconds, part, whole });
       covered += stepSeconds;
-      parts += part;
-      wholes += whole;
       // The oldest step goes once the others still cover the stretch without it.
       while (steps.length > 1 && covered - steps[0].seconds >= seconds) {
-        const oldest = /** @type {{ seconds: number, part: number, whole: number }} */ (steps.shift());
-        covered -= oldest.seconds;
-        parts -= oldest.part;
-        wholes -= oldest.whole;
+        covered -= steps[0].seconds;
+        steps.shift();
       }
     },
-    /** The parts over the wholes across the stretch; null while there is no whole to measure against. */
+    /**
+     * The parts over the wholes across the stretch; null while there is no whole to measure against. Added up
+     * anew each time: what a sum kept all along gains and loses with steps come and gone leaves a trace of
+     * fractions behind, and where every part is the whole the answer has to be exactly one.
+     */
     ratio() {
+      let parts = 0, wholes = 0;
+      for (const { part, whole } of steps) {
+        parts += part;
+        wholes += whole;
+      }
       return wholes > 0 ? parts / wholes : null;
     },
   };
