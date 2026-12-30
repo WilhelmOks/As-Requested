@@ -4,7 +4,7 @@
 // a machine before the land was bought is among the machines (see machines.js), and goes on for those there is still
 // work for.
 
-import { sparkle } from './icon-parts.js';
+import { pictured } from './icons.js';
 import { CONCRETE, ELECTRONICS, STEEL } from './materials.js';
 import { supplies } from './supplies.js';
 
@@ -24,7 +24,7 @@ import { supplies } from './supplies.js';
  * @property {string} [stat]  what it improves, by its name in tuning.js; none for one that opens something
  * @property {ImprovementStage[]} [stages]
  * @property {Endless} [endless]
- * @property {string} icon  its picture beside its name (see js/ui/icon.js)
+ * @property {string} icon  its picture beside its name (see icons.js)
  */
 
 /**
@@ -57,8 +57,7 @@ export const improvements = [
   {
     id: 'oil-power',
     name: { en: 'Power from oil', de: 'Strom aus Öl' },
-    icon: `<path d="M9.5 2.5 Q17 11 17 15 A7.5 7.5 0 0 1 2 15 Q2 11 9.5 2.5 Z" fill="#4A4D55"/><path d="M5.2 14.6 Q5.2 18 8.2 19" stroke="#8B90A0" stroke-width="1.4"/>
-      <path d="M18.4 7 L12.6 14.4 H16.6 L14.8 21 L21.8 12.6 H17.6 Z" fill="#FFC93C" stroke-width="1.3"/>`,
+    icon: pictured('oil-power'),
     card: 'research',
     opens: {
       text: { en: 'A power plant that burns oil. It can stand on any field.', de: 'Ein Kraftwerk, das Öl verbrennt. Es kann auf jedem Feld stehen.' },
@@ -72,8 +71,7 @@ export const improvements = [
   {
     id: 'renewables',
     name: { en: 'Renewable energy', de: 'Erneuerbare Energien' },
-    icon: `<path d="M3.5 20.5 Q1 6 20.5 3 Q22 20 8 18.4 Q9.5 12.5 15 8.6" fill="#7DBB5E"/><path d="M3.5 20.5 Q1 6 20.5 3 Q22 20 8 18.4"/>
-      <path d="M3.5 21.5 Q7 13 15 8.6" stroke-width="1.4"/>`,
+    icon: pictured('renewables'),
     card: 'research',
     opens: {
       text: { en: 'Power plants that burn nothing. They only stand where the map shows sun, wind or water.', de: 'Kraftwerke, die nichts verbrennen. Sie stehen nur dort, wo die Karte Sonne, Wind oder Wasser zeigt.' },
@@ -87,8 +85,7 @@ export const improvements = [
   {
     id: 'fission',
     name: { en: 'Nuclear fission', de: 'Kernspaltung' },
-    icon: `<circle cx="12" cy="12" r="10" fill="#FFC93C"/><circle cx="12" cy="12" r="1.4" fill="#2B2B33" stroke="none"/>
-      ${['M13.3 14.25 L15.8 18.6 A7.6 7.6 0 0 1 8.2 18.6 L10.7 14.25 Z', 'M9.4 12 H4.4 A7.6 7.6 0 0 1 8.2 5.4 L10.7 9.75 Z', 'M13.3 9.75 L15.8 5.4 A7.6 7.6 0 0 1 19.6 12 H14.6 Z'].map(d => `<path d="${d}" fill="#2B2B33" stroke="none"/>`).join('')}`,
+    icon: pictured('fission'),
     card: 'research',
     opens: {
       text: {
@@ -105,8 +102,7 @@ export const improvements = [
   {
     id: 'fusion',
     name: { en: 'Nuclear fusion', de: 'Kernfusion' },
-    icon: `<circle cx="7.6" cy="13" r="5.6" fill="#E8674A"/><circle cx="16.4" cy="13" r="5.6" fill="#5DA0EE"/>
-      <path d="M12 3 L13.8 10.6 L20 12.8 L13.8 15 L12 22 L10.2 15 L4 12.8 L10.2 10.6 Z" fill="#FFC93C" stroke-width="1.3"/>`,
+    icon: pictured('fusion'),
     card: 'research',
     yields: 'lithium',
     opens: {
@@ -124,8 +120,7 @@ export const improvements = [
   {
     id: 'denser-building',
     name: { en: 'Denser building', de: 'Dichtere Bebauung' },
-    icon: `<path d="M12 2 L21 7 V17 L12 22 L3 17 V7 Z" fill="#B5C99A"/><rect x="6" y="8" width="4.4" height="4.6" fill="#D9583F"/>
-      <rect x="13.4" y="7" width="4.4" height="5.6" fill="#EDE8DE"/><rect x="7.4" y="14" width="4" height="4" fill="#8FA6BC"/><rect x="13.2" y="14.4" width="4" height="3.4" fill="#FFC93C"/>`,
+    icon: pictured('denser-building'),
     card: 'research',
     stat: 'worksPerField',
     stages: [
@@ -161,9 +156,7 @@ export const improvements = [
   {
     id: 'stronger-cables',
     name: { en: 'Stronger cables', de: 'Stärkere Kabel' },
-    icon: `<path d="M2 17.5 Q8 17.5 10.5 12.5" stroke-width="8.5"/><path d="M2 17.5 Q8 17.5 10.5 12.5" stroke="#4A4D55" stroke-width="6"/>
-      <circle cx="13.8" cy="9.4" r="6.6" fill="#4A4D55"/><circle cx="13.8" cy="9.4" r="4.7" fill="#F1E7D3" stroke-width="1"/>
-      ${[[12.2, 8.1], [15.5, 8.1], [13.8, 11.2]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.35" fill="#D98C4E" stroke-width=".9"/>`).join('')}`,
+    icon: pictured('stronger-cables'),
     card: 'requisitions',
     stat: 'powerYield',
     stages: [
@@ -208,8 +201,7 @@ export const improvements = [
   {
     id: 'finer-circuits',
     name: { en: 'Finer circuits', de: 'Feinere Schaltkreise' },
-    icon: `<path d="M3 13 H21 V21.5 H3 Z" fill="#3F9E6B"/><path d="M8 14.8 H16 V19.6 H8 Z" fill="#33363F" stroke-width="1"/><path d="M4.2 15.6 H8 M4.2 18.8 H8 M16 15.6 H19.8 M16 18.8 H19.8" stroke="#F2C14E" stroke-width="1.3"/>
-      <path d="M5.8 4 H18.2 L12 17 Z" fill="#D8C8FA" stroke-width="1.3"/><path d="M4 4.2 Q12 -.2 20 4.2 Q12 8.6 4 4.2 Z" fill="#8FA6BC"/>`,
+    icon: pictured('finer-circuits'),
     card: 'requisitions',
     yields: 'special-machines',
     stat: 'electronicsYield',
@@ -228,9 +220,7 @@ export const improvements = [
   {
     id: 'construction-machines',
     name: { en: 'Construction machines', de: 'Baumaschinen' },
-    icon: `<path d="M13 9.5 L8.4 3.6 L3.8 10.6" stroke-width="5"/><path d="M13 9.5 L8.4 3.6 L3.8 10.6" stroke="#FFC93C" stroke-width="2.4"/><path d="M1.6 11 H7 L6.2 15.4 Q3.4 16.6 1.6 14.2 Z" fill="#8FA6BC"/>
-      <path d="M10.6 15.6 V8.4 H16 L18 11.4 H21 V15.6 Z" fill="#FFC93C"/><path d="M12.4 10.2 H15 L16.4 12.4 H12.4 Z" fill="#CFE6F5" stroke-width="1.1"/><rect x="9.4" y="16.6" width="13" height="4.8" rx="2.4" fill="#5A5F6B"/>
-      <path d="M12.4 19 H12.5 M15.9 19 H16 M19.4 19 H19.5" stroke="#C3C8CF" stroke-width="1.8"/>`,
+    icon: pictured('construction-machines'),
     card: 'requisitions',
     opens: {
       text: {
@@ -247,8 +237,7 @@ export const improvements = [
   {
     id: 'deeper-mines',
     name: { en: 'Deeper mines', de: 'Tiefere Minen' },
-    icon: `<path d="M2 6 H9 V21 H2 Z M15 6 H22 V21 H15 Z" fill="#C08552"/><path d="M2 6 H9 V9.5 H2 Z M15 6 H22 V9.5 H15 Z" fill="#8FBF6B"/>
-      <path d="M2 14.5 H9 M15 14.5 H22" stroke="#8C5A35" stroke-width="1.2"/><path d="M12 2.5 V17"/><path d="M9.8 14.8 L12 18.4 L14.2 14.8 Z" fill="#FFC93C"/>`,
+    icon: pictured('deeper-mines'),
     card: 'requisitions',
     stat: 'miningYield',
     endless: {
@@ -263,8 +252,7 @@ export const improvements = [
   {
     id: 'drill-heads',
     name: { en: 'Drill heads', de: 'Bohrköpfe' },
-    icon: `<path d="M9 2 H15 V7 H9 Z" fill="#8FA6BC"/><path d="M6 7 H18 L16 14 L12 21.5 L8 14 Z" fill="#C3C8CF"/><path d="M6.6 9.4 L17 11 M7.6 13 L15.8 14.6 M9.6 17.2 L13.8 18" stroke="#6B717B" stroke-width="1.2"/>
-      <path d="M12 8.6 L14.8 11.4 L12 15 L9.2 11.4 Z" fill="#BFE9F7" stroke-width="1.2"/><path d="M6 7 H18 L16 14 L12 21.5 L8 14 Z"/>`,
+    icon: pictured('drill-heads'),
     card: 'requisitions',
     stat: 'miningYield',
     stages: [
@@ -290,8 +278,7 @@ export const improvements = [
   {
     id: 'titanium-frames',
     name: { en: 'Titanium frames', de: 'Titanrahmen' },
-    icon: `<path d="M3 21.5 V12 H21 V21.5 M3 12 V3 M21 12 V3" stroke-width="4.4"/><path d="M3 21.5 V3 M21 21.5 V3 M3 12 H21" stroke="#AEB9D6" stroke-width="2"/>
-      <rect x="6.8" y="14.8" width="10.4" height="6.7" fill="#D9583F"/><rect x="6.8" y="3.6" width="10.4" height="6.7" fill="#FFC93C"/>`,
+    icon: pictured('titanium-frames'),
     card: 'requisitions',
     stat: 'storeys',
     stages: [
@@ -317,8 +304,7 @@ export const improvements = [
   {
     id: 'battery-storage',
     name: { en: 'Battery storage', de: 'Akkuspeicher' },
-    icon: `<path d="M9 5.4 V3 H15 V5.4" fill="#C3C8CF"/><rect x="4.5" y="5.4" width="15" height="16" rx="2.4" fill="#3A66DB"/><path d="M6.4 9.4 H17.6 V19.6 H6.4 Z" fill="#9DB9FA" stroke="none"/>
-      <path d="M13.4 7.6 L8.4 14 H11.8 L10.4 19.4 L15.8 12.4 H12.4 Z" fill="#FFC93C" stroke-width="1.2"/>`,
+    icon: pictured('battery-storage'),
     card: 'requisitions',
     stat: 'fitfulPower',
     stages: [
@@ -344,9 +330,7 @@ export const improvements = [
   {
     id: 'better-motors',
     name: { en: 'Better motors', de: 'Bessere Motoren' },
-    icon: `<path d="M5 18.5 V21 M14 18.5 V21"/><rect x="2.5" y="7" width="14" height="11.5" rx="2.4" fill="#5DA0EE"/>
-      <path d="M5.5 7 V18.5 M8.5 7 V18.5" stroke="#2F6CB3" stroke-width="1.1"/><rect x="16.5" y="11.2" width="5" height="3" rx=".6" fill="#AEB4BD"/>
-      <path d="M13.6 8.6 L10.2 13.2 H12.8 L11.8 17 L15.4 12.2 H12.8 Z" fill="#FFC93C" stroke-width="1"/><rect x="6.5" y="4" width="6" height="3" rx=".8" fill="#AEB4BD"/>`,
+    icon: pictured('better-motors'),
     card: 'requisitions',
     stat: 'factorySpeed',
     endless: {
@@ -361,8 +345,7 @@ export const improvements = [
   {
     id: 'magnets',
     name: { en: 'Magnets', de: 'Magnete' },
-    icon: `<path d="M4 21 V11 A8 8 0 0 1 20 11 V21 H15 V11 A3 3 0 0 0 9 11 V21 Z" fill="#D9583F"/><path d="M4 16.4 H9 V21 H4 Z M15 16.4 H20 V21 H15 Z" fill="#EDE8DE"/>
-      <path d="M6.6 11 A5.4 5.4 0 0 1 9 6.6" stroke="#F2A08F" stroke-width="1.4"/>`,
+    icon: pictured('magnets'),
     card: 'requisitions',
     stat: 'powerNeed',
     stages: [
@@ -388,8 +371,7 @@ export const improvements = [
   {
     id: 'less-waste',
     name: { en: 'Less waste', de: 'Weniger Abfall' },
-    icon: `<path d="M5.5 8 H18.5 L17.2 21 H6.8 Z" fill="#8FA6BC"/><path d="M9.5 11 L10 18 M14.5 11 L14 18" stroke="#5D7396" stroke-width="1.2"/>
-      <path d="M4 8 H20 M9.5 8 V5.2 H14.5 V8"/>${sparkle(19.6, 4)}`,
+    icon: pictured('less-waste'),
     card: 'requisitions',
     stat: 'factoryYield',
     endless: {

@@ -6,7 +6,7 @@ const read = (/** @type {string} */ path) => readFileSync(new URL(`../${path}`, 
 const manifest = JSON.parse(read('manifest.webmanifest').toString('utf8'));
 const page = read('index.html').toString('utf8');
 
-test('every icon the manifest lists is there, at the size it says; tools/icons.mjs draws them', () => {
+test('every icon the manifest lists is there, at the size it says; tools/app-icons.mjs draws them', () => {
   assert.ok(manifest.icons.length > 0);
   for (const icon of manifest.icons) {
     const png = read(icon.src);

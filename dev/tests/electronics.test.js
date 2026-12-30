@@ -348,7 +348,7 @@ test('the look at the resources shows all that every field yields, and by each h
   /** What is shown on the field, or on all others: the icon of each and the number by it, if there is one. */
   const shown = (/** @type {boolean} */ isThere) => drawYields(state, sector, new Set([id])).split('class="field-yields"').slice(1)
     .filter((_, i) => (rich[i].id === id) === isThere)
-    .flatMap(drawn => [...drawn.matchAll(/class="yield"[^>]*>([^]*?)<\/g>(?:<text[^>]*>([^<]*)<\/text>)?<\/g>/g)].map(([, icon, n]) => [icon, n]));
+    .flatMap(drawn => [...drawn.matchAll(/scale\([^)]*\)">([^]*?)<\/g>(?:<text[^>]*>([^<]*)<\/text>)?<\/g>/g)].map(([, icon, n]) => [icon, n]));
   const icon = (/** @type {string} */ found) => yieldById(found).icon;
   assert.deepEqual(shown(true), yields.map(found => [icon(found), undefined]));
   assert.deepEqual(shown(false), rich.filter(field => field.id !== id).flatMap(field => field.yields.map(found => [icon(found), undefined])));
