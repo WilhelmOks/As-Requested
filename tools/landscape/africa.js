@@ -8,6 +8,7 @@ export const { ground, gridsOf, project } = seen({
   wide: 1.5,
   above: [20, 2], aboveAt: [.167, 3 * Math.sqrt(3) / 2 - .541],
   slim: .62,
+  without: ['latin-america'],
   moreRivers: [
     { from: 1.4, to: 2.8, along: [[-10.6, 11], [-11, 14], [-14, 16.4], [-16.4, 16.2]] },
     { from: 1.3, to: 2.6, along: [[-6.8, 32.4], [-7.6, 32.8], [-8.4, 33.3]] },
