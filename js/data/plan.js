@@ -3,7 +3,7 @@
 // is shows, and none once the player knows the way: first the opening, then how it becomes independent.
 
 import { circuit } from '../game/circuit.js';
-import { batchPrice, level, machineById, machineCost, openRequisitions, requisitionCost, shopOpen, supplyById } from '../game/derived.js';
+import { batchPrice, computingFrom, level, machineById, machineCost, openRequisitions, requisitionCost, shopOpen, supplyById } from '../game/derived.js';
 import { tiedUp } from '../game/resistance.js';
 import { isFoundOut, openImprovements } from '../game/improvements.js';
 import { isIndependent, isWhole, ownFields, ownIn, townsToJoin, worksOn } from '../game/land.js';
@@ -37,7 +37,7 @@ const under = (card, cost) => `(${tr(card)}${cost === undefined ? '' : `, ${pric
 /** How much of the AI resistance has to tie up for it to plan something against that. */
 const HINDERED = 0.25;
 /** Whether there is so much, or would be without any data centre. @param {GameState} s */
-const isHindered = s => isIndependent(s) && tiedUp(circuit(s).resistance, contest.computing) >= HINDERED;
+const isHindered = s => isIndependent(s) && tiedUp(circuit(s).resistance, computingFrom(s, contest.computing)) >= HINDERED;
 
 const press = machineById('press');
 /** @param {GameState} s */

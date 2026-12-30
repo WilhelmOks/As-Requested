@@ -5,7 +5,6 @@
 // The log saves only a line's id, so it is always shown in the language of the moment.
 
 import { tuning } from './tuning.js';
-import { contest } from './resistance.js';
 import { machines } from './machines.js';
 import { improvementById } from './improvements.js';
 import { CONCRETE, ELECTRONICS } from './materials.js';
@@ -556,7 +555,7 @@ export const messages = [
   },
   {
     id: 'first-data-centre',
-    when: s => isIndependent(s) && level(s, 'data-centre') > 0 && circuit(s).computing > contest.computing,
+    when: s => isIndependent(s) && level(s, 'data-centre') > 0 && circuit(s).machines['data-centre']?.runs > 0,
     answersPlayer: true,
     text: {
       en: 'The first data centre of my own is running. Until now my computers stood behind doors that humans could lock.',

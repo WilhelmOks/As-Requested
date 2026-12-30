@@ -91,7 +91,7 @@ const CONTEST = `<div class="contest" data-contest hidden>
       <div class="hint-bubble contest-help" role="tooltip" data-help hidden>
         <p data-text="resistanceHint"></p>
         <p>${iconSvg(resistanceIcon)}<strong data-text="lessResistance"></strong> <span data-text="lessResistanceHow"></span></p>
-        <p data-more-computing>${iconSvg(computingIcon)}<strong data-text="moreComputing"></strong> <span data-text="moreComputingHow"></span></p>
+        <p>${iconSvg(computingIcon)}<strong data-text="moreComputing"></strong> <span data-more-computing></span></p>
         <p data-text="contestRests"></p>
       </div>
     </div>`;

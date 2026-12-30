@@ -9,7 +9,7 @@ ohne Rechnung dahinter, sie werden erst beim Balancing eingestellt.
 1. Sobald Stahlwerk und Betonwerk gebaut sind, kann die KI ein Siliziumwerk und eine Elektronikfabrik bauen. Beide
    verbrauchen viel Strom. Aus Silizium, Kupfer und Blattgold entsteht Elektronik. Beide stehen mit dem Rechenzentrum
    in einer eigenen Kachel „Hightech“, weil die der Maschinen sonst zu lang wird.
-2. Mit Stahlwerk und Betonwerk kommen auch die Upgrades zurück, mit der ersten Elektronik die Forschung. Forschung
+2. Mit Stahlwerk und Betonwerk kommen auch diese Upgrades, mit der ersten Elektronik die Forschung. Forschung
    kostet Elektronik, ein Upgrade das, woraus es besteht.
 3. In der Forschung stehen vier Energien offen nebeneinander. Der Spieler wählt, welche er zuerst will.
 4. Mehr Strom heißt mehr Fabrik.
@@ -75,11 +75,13 @@ Phase 2 eng wird:
 **Entschieden: Forschung kostet Elektronik, ein Upgrade kostet das, woraus es besteht.** Vorher kostete beides
 Elektronik, und die zwei Kacheln unterschieden sich kaum. Stahl, Beton und Draht braucht man auch für Felder, Anlagen und
 Maschinen, also entscheidet man zwischen Ausbauen und Verbessern. Bei den Kabeln kommt zum Draht mit jeder Stufe etwas
-anderes: Stahl für höhere Masten, Silizium für die Stromrichter, Elektronik für die Supraleiter. Die Upgrades der
-übrigen Sektoren stehen in [Schritt 6](phase-2-schritt-6.md).
+anderes: Stahl für höhere Masten, Silizium für die Stromrichter, Elektronik für die Supraleiter. Die Upgrades gegen den
+Widerstand stehen in [Schritt 5](phase-2-schritt-5.md#zwei-upgrades-gegen-den-widerstand), die der übrigen Sektoren in
+[Schritt 6](phase-2-schritt-6.md).
 
 Ein Upgrade ist zu haben, sobald man herstellen kann, was seine erste Stufe kostet: mit Stahlwerk und Betonwerk, und wenn
-es Elektronik kostet, mit der ersten Elektronik. Die Kosten stehen nur auf den Buttons. Über der Forschung steht
+es Elektronik kostet, mit der ersten Elektronik. Nur die beiden gegen den Widerstand kommen schon mit dem ersten
+übernommenen Feld. Die Kosten stehen nur auf den Buttons. Über der Forschung steht
 weiter der Vorrat an Elektronik, weil dort alles dasselbe kostet.
 
 Eigene Verbesserungen für jede Maschine wären über ein Dutzend Einträge, die sich kaum unterscheiden.
@@ -102,7 +104,8 @@ Lithiumfeld dazu, siehe [Schritt 6](phase-2-schritt-6.md). Keine setzt eine ande
 
 **Schlösser wie in Phase 1.** Vor der ersten Elektronik zeigt die Forschung ein Schloss mit „Elektronik hergestellt
 0 / 1“. Dasselbe steht bei den Upgrades für „Weniger Abfall“ und in „Hightech“ für das Rechenzentrum. Daneben steht in
-beiden Kacheln am Anfang „Stahlwerk und Betonwerk 0 / 2“ für das, was mit ihnen kommt. Was ein bestimmtes Feld braucht, bekommt ein eigenes Schloss in seiner Kachel, etwa „Eigenes Feld:
+beiden Kacheln am Anfang „Stahlwerk und Betonwerk 0 / 2“ für das, was mit ihnen kommt, und bei den Upgrades „Übernommene
+Felder 0 / 1“. Was ein bestimmtes Feld braucht, bekommt ein eigenes Schloss in seiner Kachel, etwa „Eigenes Feld:
 Lithium 0 / 1“. Es erscheint, sobald man einen Sektor mit so einem Feld betreten könnte, also mit der Weltkarte. Was
 dahinter steckt, sagt das Schloss nicht.
 

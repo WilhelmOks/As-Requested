@@ -73,7 +73,7 @@ Feststoffen Strom macht, verbrennt zuerst das, eine Sorte nach der anderen, und 
 welchem Feld es steht. 25 Teile ersetzen eine Kohle. Die Kachel sagt, wie lange der Rest noch reicht, und
 verschwindet mit dem letzten Teil. Danach brauchen alle Kraftwerke auf einen Schlag Kohle.
 
-**Forschung und Upgrades pausieren.** Die Upgrades kommen mit Stahlwerk und Betonwerk zurück, die Forschung mit der
+**Forschung und Upgrades pausieren.** Die Upgrades kommen mit dem ersten übernommenen Feld zurück, die Forschung mit der
 Elektronik (siehe [Schritt 4](phase-2-schritt-4.md#2-forschung-und-upgrades)). Bis dahin zeigen beide Kacheln nur
 Schlösser, und die Karte ist das, was es freizuschalten gibt.
 

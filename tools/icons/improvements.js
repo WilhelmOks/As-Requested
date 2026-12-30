@@ -3,7 +3,7 @@
 import { mix } from '../../js/ui/solid.js';
 import { ramp } from './draw.js';
 import {
-  above, along, BACK, ball, box, broken, corners, drum, hoop, lathed, layered, limb, melted, moved, noise, plate, rod, slab, smooth, stone, turned, union, UP, within,
+  above, along, BACK, ball, box, broken, corners, drum, hoop, lathed, layered, limb, line, melted, moved, noise, plate, rod, slab, smooth, stone, turned, union, UP, within,
   without,
 } from './shapes.js';
 import { bolt, sparkle, star } from './signs.js';
@@ -92,6 +92,38 @@ export const improvements = {
         { shape: union(box([20, -6, 18], [11, 10, 11], 1), rod([24, -2, 20], [24, -2, 52], 4, 3)), stuff: RED },
         { shape: melted(1, drum([-6, -18, 7], 10.4, 15), ball([-6, -18, 18], 10.2)), stuff: { ...YELLOW, metal: .2 } },
         { shape: union(drum([-27, -7, 7], 6.6, 24), drum([12, -26, 7], 6, 13)), stuff: STEEL },
+      ],
+    };
+  },
+
+  /** Ear defenders. */
+  'noise-protection': () => {
+    /** @type {Shape} */
+    const band = (x, y, z) => { const up = z - 44, off = abs((up > 0 ? hypot(x, up) : abs(x)) - 33) - 1.6; return max(hypot(max(off, 0), max(abs(y) - 5, 0)) - 1.4, 26 - z); };
+    /** The same on both sides. @param {number} from @param {number} to @param {number} r @param {number} s @param {number} round */
+    const both = (from, to, r, s, round) => union(...[-1, 1].map(side => rod([side * from, 0, 26], [side * to, 0, 26], r, s, round)));
+    return {
+      turn: 28, rise: 14,
+      parts: [
+        { shape: band, stuff: { ...DARK, ramp: ramp('#3B4157', '#A7B1D2', '#161827') } },
+        { shape: both(25, 41, 19, 15.5, 5), stuff: { ...YELLOW, gloss: .5 } },
+        { shape: both(17, 26, 17, 17.6, 3.6), stuff: RUBBER }, { shape: both(40, 42.4, 8, 8, 1), stuff: DARK },
+      ],
+    };
+  },
+
+  /** A refrigerator on a wire, with something to compute. */
+  'foreign-computers': () => {
+    const from = [22, 6, 16], over = [42, 8, 12], under = [46, -34, -4], to = [0, -34, 2.8];
+    const wire = along(16, t => /** @type {Vec3} */ (from.map((a, i) => a * (1 - t) ** 3 + 3 * over[i] * t * (1 - t) ** 2 + 3 * under[i] * t * t * (1 - t) + to[i] * t ** 3)));
+    return {
+      turn: 28, rise: 16,
+      parts: [
+        { shape: box([0, 0, 47], [22, 19, 43], 5), stuff: { ...painted('#4FB9A8', '#CFF6E6', '#1B4F5E'), gloss: .5, tint: ([, y, z]) => [['#1B4F5E', y < 6 ? .9 * stripe(z - 60, 1.1) : 0]] } },
+        { shape: union(...[-14, 14].map(x => box([x, 0, 2], [4, 14, 3], 1)), box([5, -19, 40], [12.5, 1.4, 12], 1)), stuff: DARK },
+        { shape: union(limb([-15, -21.5, 66], [-15, -21.5, 79], 2), limb([-15, -21.5, 36], [-15, -21.5, 54], 2)), stuff: STEEL },
+        { shape: box([5, -20.6, 40], [10, .6, 9.4], .4), joint: 0, stuff: { ramp: ramp('#2F9BFF'), glow: (_, [x, , z]) => mix('#2F9BFF', '#FFFFFF', stripe(z - 40 - 4.4 * sin((x - 5) * .62), 1.5)) } },
+        { shape: line(wire, 2.6), stuff: COPPER },
       ],
     };
   },

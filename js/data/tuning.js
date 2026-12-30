@@ -63,6 +63,10 @@ export const tuning = {
     electronicsYield: { base: 1, label: { en: 'electronics yield', de: 'Elektronikausbeute' } },
     /** The computing power of one data centre. */
     dataCentrePower: { base: 10, isCount: true, label: { en: 'computing power per data centre', de: 'Rechenleistung je Rechenzentrum' } },
+    /** The computing power the AI has, wherever it computes, as a multiple of what it otherwise would. */
+    computingYield: { base: 1, label: { en: 'computing power', de: 'Rechenleistung' } },
+    /** The resistance every field wakes with the same on it, as a multiple of what it otherwise would. */
+    resistanceWoken: { base: 1, label: { en: 'resistance', de: 'Widerstand' } },
     /** What each mine and pump brings up with the same power, as a multiple of what it otherwise would. */
     miningYield: { base: 1, label: { en: 'mining output', de: 'Förderung' } },
     /** How fast every machine that makes something on the AI's own land runs with the same power, as a multiple of its own speed. */

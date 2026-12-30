@@ -35,6 +35,7 @@ function gather(state, count, n) {
     patterns: () => { state.patterns = patterns.slice(0, n).map(({ id }) => id); },
     packages: () => { state.packagesFound = packageSets.flatMap(({ packages: [, ...found] }) => found).slice(0, n).map(({ id }) => id); },
     'workshop-machines': () => { state.owned.stylist = n; },
+    'fields-taken': () => { state.fieldsTaken = fieldsOf.get(FIRST).filter(id => id !== HOME).slice(0, n); },
     'basic-works': () => { for (const id of ['steelworks', 'concrete-works'].slice(0, n)) state.owned[id] = 1; },
     // Kept as when it was, so any time at all says there was some.
     'electronics-made': () => { if (n > 0) state.madeAt[ELECTRONICS] = n; },
@@ -185,15 +186,19 @@ function onLand() {
   return state;
 }
 
-test('once the money is gone, the upgrades come back with what they are made of and research with the first electronics, and each shows so', () => {
+test('once the money is gone, the upgrades come back with the first field and what they are made of and research with the first electronics, and each shows so', () => {
   const state = onLand(), told = (/** @type {string} */ wanted) => nextLocks(state).filter(({ card }) => card === wanted).map(({ count, have }) => [count.id, have]);
   const takesElectronics = (/** @type {typeof improvements[number]} */ improvement) => Object.hasOwn(improvementCost(state, improvement), ELECTRONICS);
   assert.deepEqual(told('research'), [['electronics-made', 0]]);
-  assert.deepEqual(told('requisitions'), [['basic-works', 0], ['electronics-made', 0]]);
+  assert.deepEqual(told('requisitions'), [['fields-taken', 0], ['basic-works', 0], ['electronics-made', 0]]);
   for (const card of ['research', 'requisitions']) assert.equal(hasCome(state, card), false, `${card} shows more than its locks`);
+  gather(state, 'fields-taken', 1);
+  assert.deepEqual([hasCome(state, 'requisitions'), told('requisitions')], [true, [['basic-works', 0], ['electronics-made', 0]]]);
+  const atOnce = openImprovements(state);
+  assert.ok(atOnce.length > 0 && atOnce.every(({ needs }) => needs?.count === 'fields-taken'), atOnce.map(({ id }) => id).join());
   gather(state, 'basic-works', Infinity);
   const open = openImprovements(state);
-  assert.ok(open.length > 0 && open.every(improvement => improvement.card === 'requisitions' && !takesElectronics(improvement)), open.map(({ id }) => id).join());
+  assert.ok(open.length > atOnce.length && open.every(improvement => improvement.card === 'requisitions' && !takesElectronics(improvement)), open.map(({ id }) => id).join());
   assert.deepEqual([told('research'), told('requisitions')], [[['electronics-made', 0]], [['electronics-made', 0]]]);
   gather(state, 'electronics-made', 1);
   const come = openImprovements(state).filter(improvement => !open.includes(improvement));

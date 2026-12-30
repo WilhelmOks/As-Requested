@@ -109,7 +109,7 @@ test('once the land is bought, nothing is earned or bought any more, and nothing
   for (const id of Object.keys(before)) assert.ok(state.supplies[id] <= before[id], `there is more ${id}`);
   for (const card of ['bench', 'shop', 'till', 'research', 'requisitions', 'waves']) assert.ok(!hasCome(state, card), `${card} is still there`);
   assert.ok(hasCome(state, 'map') && hasCome(state, 'machines') && hasCome(state, 'supplies') && hasCome(state, 'materials'));
-  assert.ok(nextLocks(state).every(({ count }) => ['basic-works', 'electronics-made'].includes(count.id)), 'something still waits for what there is no more of');
+  assert.ok(nextLocks(state).every(({ count }) => ['fields-taken', 'basic-works', 'electronics-made'].includes(count.id)), 'something still waits for what there is no more of');
   assert.deepEqual(showCards(state), []);
 });
 

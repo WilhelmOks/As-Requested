@@ -216,7 +216,7 @@ test('many works of a kind bring, take and wake as many times what one does', ()
     Object.assign(state.supplies, { coal: 1e9 });
     state.works = { [gate]: { 'mine-coal': n, [PLANT]: n } };
     const { works: brings, power, speed } = circuit(state);
-    return [brings.get(gate)['mine-coal'] / speed, power.most - generator.gives, power.needs / speed, addedByBuilding(state, gate, { [PLANT]: 1 }), fullResistance(state, gate) - addedByTaking(gate)];
+    return [brings.get(gate)['mine-coal'] / speed, power.most - generator.gives, power.needs / speed, addedByBuilding(state, gate, { [PLANT]: 1 }), fullResistance(state, gate) - addedByTaking(state, gate)];
   };
   const one = stand(1), many = stand(12);
   assert.ok(one.every(amount => amount > 0), one.join());
@@ -291,7 +291,7 @@ test('no sector is anything special: works cost, give and wake in each what they
   const at = id => {
     const before = steel(), added = addedByBuilding(state, id, { [PLANT]: 1 });
     assert.ok(buildWork(state, id, PLANT));
-    const all = [before - steel(), added, bringable(state, id, PLANT), townPower(id), addedByTaking(id)];
+    const all = [before - steel(), added, bringable(state, id, PLANT), townPower(id), addedByTaking(state, id)];
     assert.ok(razeWork(state, id, PLANT));
     assert.equal(steel(), before, 'torn down, all of it comes back');
     assert.ok(all.every(amount => amount > 0), all.join());

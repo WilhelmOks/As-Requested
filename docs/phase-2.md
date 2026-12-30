@@ -229,8 +229,8 @@ Anschließen.
 
 ### Tooltip
 
-Er sagt, was der Widerstand kostet und was dagegen hilft: Städte mit Strom versorgen und, sobald man sie kennt,
-Rechenzentren bauen. Der Wortlaut steht bei den [Texten](../js/data/text.js).
+Er sagt, was der Widerstand kostet und was dagegen hilft: Städte mit Strom versorgen, Lärmschutz, fremde Rechner und,
+sobald man sie kennt, Rechenzentren. Der Wortlaut steht bei den [Texten](../js/data/text.js).
 
 ## Reihenfolge der Umsetzung
 

@@ -200,9 +200,13 @@ export const text = {
     de: 'Die Menschen auf deinen Feldern leisten Widerstand. Ihnen auszuweichen kostet Rechenleistung, und die fehlt den Maschinen und Minen.',
   },
   lessResistance: { en: 'Less resistance:', de: 'Weniger Widerstand:' },
-  lessResistanceHow: { en: 'supply cities with power.', de: 'Städte mit Strom versorgen.' },
+  lessResistanceHow: { en: 'supply cities with power, put up noise protection.', de: 'Städte mit Strom versorgen, Lärmschutz anbringen.' },
   moreComputing: { en: 'More computing power:', de: 'Mehr Rechenleistung:' },
-  moreComputingHow: { en: 'build data centres.', de: 'Rechenzentren bauen.' },
+  /** Of the data centres only once they are known. */
+  moreComputingHow: {
+    en: (/** @type {{ knowsCentres: boolean }} */ { knowsCentres }) => `borrow computers${knowsCentres ? ', build data centres' : ''}.`,
+    de: (/** @type {{ knowsCentres: boolean }} */ { knowsCentres }) => `fremde Rechner anschließen${knowsCentres ? ', Rechenzentren bauen' : ''}.`,
+  },
   contestRests: { en: 'Both change only through what you do, never by themselves.', de: 'Beides ändert sich nur durch das, was du tust, nie von allein.' },
   /** What resistance comes to: these words, and after them by how much, which is all a phone has room for. */
   slowedDown: { en: 'This makes machines and mines run', de: 'Dadurch laufen Maschinen und Minen' },

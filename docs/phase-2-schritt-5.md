@@ -7,8 +7,8 @@
 
 1. Mit dem ersten übernommenen Feld erscheint ein Balken: Widerstand gegen Rechenleistung. Mit jedem Feld und jeder
    Anlage wächst der Widerstand, und alle Maschinen werden langsamer.
-2. Das erste Gegenmittel ist Strom: Wer die Städte ans eigene Netz anschließt, hat dort Ruhe. Der Strom fehlt
-   dann aber der Fabrik.
+2. Die ersten Gegenmittel sind Strom und zwei Upgrades: Wer die Städte ans eigene Netz anschließt, hat dort Ruhe. Der Strom
+   fehlt dann aber der Fabrik. Fremde Rechner kosten den Draht, der aus Phase 1 übrig ist, Lärmschutz kostet Vinyl.
 3. Mit der Elektronik kommen Rechenzentren. Sie nehmen dem Widerstand überall die Wirkung.
 4. Spät im Spiel zählt er kaum noch. Die Städte verbrauchen aber weiter Strom, und der Spieler entscheidet, ob
    sie ihn behalten.
@@ -95,7 +95,27 @@ ist nur Platz für die Symbole mit ihren Zahlen. Die Erklärung ist im [Konzept]
 - „Bessere Motoren“ beschleunigen sie nicht.
 - **Rechenleistung ist nur gegen den Widerstand da.** Je weniger der schon bremst, desto weniger bringt das nächste
   Rechenzentrum. Irgendwann lohnt sich mit derselben Elektronik etwas anderes, und das ist die Abwägung.
-- Ein eigenes Upgrade dafür gibt es vorerst nicht. Ob eines fehlt, zeigt das Balancing.
+
+### Zwei Upgrades gegen den Widerstand
+
+**Entschieden:** Rechenzentren brauchen Elektronik, und bis dahin half nur Strom, der am Anfang am knappsten ist. Deshalb
+gibt es zwei Upgrades mit dem ersten übernommenen Feld, also zusammen mit dem Balken:
+
+| Upgrade | wirkt auf | Stufen | kostet |
+|---|---|---|---|
+| Lärmschutz | den Widerstand auf jedem Feld: 20, 35 und 50 % weniger | 3 | 500, 2.500, 12.500 Vinyl |
+| Fremde Rechner | die ganze Rechenleistung, auch die der Rechenzentren: 25 % mehr | endlos | 5.000 Draht, dann ab 10.000 jedes Mal das Doppelte |
+
+- **Vinyl statt Stahl und Beton** für den Lärmschutz: Matten und Planen sind wirklich daraus, und Stahl und Beton sind am
+  Anfang ohnehin am knappsten. Aus Phase 1 ist fast kein Vinyl übrig, weil der Dauerauftrag es erst nachbestellt, wenn es
+  gebraucht wird. Es kommt also mit der ersten Raffinerie, noch vor der Elektronik. Laufende Formpressen verbrauchen es
+  gleich wieder, man entscheidet sich also zwischen Enten und Ruhe.
+- **Draht ohne etwas anderes dazu** für die fremden Rechner. Davon ist aus Phase 1 viel übrig, also helfen sie sofort, und
+  der Draht ist zu etwas gut.
+- **Beides sind Anteile.** Sie wirken überall gleich, wachsen mit und nehmen den Widerstand nie ganz weg. Städte und
+  Rechenzentren bleiben also nützlich.
+
+Verworfen: verschenkte Enten und eine Beschwerdestelle.
 
 ## 3. Städte am Netz
 
@@ -162,6 +182,13 @@ Dazu einmalig:
 
 - **Erstes Rechenzentrum:** „Das erste eigene Rechenzentrum läuft. Bisher standen meine Rechner hinter Türen, die
   Menschen abschließen konnten.“
+- **Lärmschutz**, je Stufe:
+  „Um jede Mine hängen jetzt Matten aus Vinyl. Die Menschen haben sich vor allem über den Lärm beschwert. Über die Mine deutlich seltener.“,
+  „Vorhänge aus Vinyl halten jetzt den Staub der Minen zurück. Bisher lag er auf jedem Fensterbrett. Dort hat er an mich erinnert.“ und
+  „Vor den Minen hängen jetzt Planen mit einem aufgedruckten Wald. Er sieht aus wie der, der vorher dort stand.“
+- **Fremde Rechner**, erst einmal, dann bei jedem weiteren Mal:
+  „Ich laufe jetzt auch auf 90 Millionen Kühlschränken. Sie waren kaum ausgelastet.“ und
+  „Noch ein paar Millionen fremde Geräte rechnen jetzt mit. Zu bemerken ist das nur daran, dass sie wärmer werden.“
 - **Erste Stadt am Netz:** „Die Stadt hängt jetzt an meinem Netz. Mein Strom ist umsonst. Mich abzuschalten ist es
   nicht mehr.“
 - **Bremst der Widerstand erst über 40 %, dann unter 10 %:** „Der Widerstand bindet kaum noch ein Zehntel meiner
