@@ -14,5 +14,5 @@
 - [The AI explains itself](the-ai-explains-itself.md) — new players are guided by the AI's own plan; no tutorial, no evaluation team explaining
 - [Pop-ups stay at the foot](pop-ups-stay-at-the-foot.md) — on a phone too, closed only by their small ×
 - [No new accounts](no-new-accounts.md) — build on the GitHub and Google accounts the user has; a sign-up elsewhere is a cost to name first
-- [Keep testers' saves](keep-testers-saves.md) — every update keeps saves; a rename loads silently and loses progress, so it needs an upgrade step
+- [Keep testers' saves](keep-testers-saves.md) — every update of the released version keeps saves, by an upgrade step for a rename; saves of the test version never matter
 - [No Impressum](no-impressum.md) — shared publicly without one, knowingly; do not propose an Impressum or an address again
