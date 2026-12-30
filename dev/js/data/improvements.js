@@ -131,8 +131,8 @@ export const improvements = [
     needs: { count: 'fields-taken', n: FIRST_SECTOR },
     opens: {
       text: {
-        en: 'A card that shows what is lacking the most and what there is too much of. It proposes where in the world to build or tear something down for that. Every time takes computing time.',
-        de: 'Eine Kachel, die zeigt, was am meisten fehlt und was zu viel ist. Sie schlägt vor, wo auf der Welt dafür am besten gebaut oder abgerissen wird. Das kostet jedes Mal Rechenzeit.',
+        en: 'Shows what is lacking the most and what there is too much of, and proposes where in the world best to build or tear something down for that.',
+        de: 'Zeigt, was am meisten fehlt und was zu viel ist, und schlägt vor, wo auf der Welt dafür am besten gebaut oder abgerissen wird.',
       },
       cost: { [ELECTRONICS]: 2000 },
       log: {
