@@ -154,7 +154,7 @@ test('the look at the power shows what every field of a sector makes more than i
 test('however far off the map is and however many works there are, what a field yields is shown within that field', () => {
   const state = structuredClone(wholeFirst);
   for (const { id, sector } of fields.values()) if (sector === FIRST) state.works[id] = Object.fromEntries(works.map(work => [work.id, 1234]));
-  const drawn = drawYields(state, FIRST, new Set()).split('style="--most:').slice(1);
+  const drawn = drawYields(state, FIRST).split('style="--most:').slice(1);
   assert.ok(drawn.length > 0);
   for (const one of drawn) {
     const most = Number.parseFloat(one), signs = [...one.matchAll(/translate\((-?[\d.]+) (-?[\d.]+)\)"><rect width="([\d.]+)" height="([\d.]+)"/g)].map(([, ...n]) => n.map(Number));
@@ -187,7 +187,7 @@ function seen(/** @type {any} */ state, /** @type {'yields' | 'power' | null} */
     on.get(at(x, y)).push({ end: true, cut: 0, left: -wide / 2 * ends, right: wide / 2 * ends, top: middleAt - high / 2 * ends, bottom: middleAt + high / 2 * ends });
   }
   if (lens === 'yields') {
-    for (const one of drawYields(state, FIRST, new Set()).split('<g class="is-far" transform="translate(').slice(1)) {
+    for (const one of drawYields(state, FIRST).split(/<g transform="translate\((?=[^"]*"><g class="field-yields")/).slice(1)) {
       const [, x, y, most] = one.match(/^(\S+) (\S+)\)"><g class="field-yields" style="--most:([\d.]+)"/), id = at(x, y), larger = Math.min(centre, Number(most));
       if (id) for (const [, left, top, wide, high, round] of one.matchAll(/translate\((-?[\d.]+) (-?[\d.]+)\)"><rect width="([\d.]+)" height="([\d.]+)" rx="([\d.]+)"/g)) {
         const down = Number(y) - middle(id).y;

@@ -23,10 +23,6 @@ export const text = {
   },
   nextStep: { en: 'Next step:', de: 'Nächster Schritt:' },
   tallyLabel: { en: 'ducks produced', de: 'Enten produziert' },
-  tallyRate: {
-    en: (/** @type {{ n: number }} */ { n }) => ` · ${signedDecimal(n)}/s`,
-    de: (/** @type {{ n: number }} */ { n }) => ` · ${signedDecimal(n)}/s`,
-  },
 
   // Briefing, before a new test begins
   briefingWhat: {

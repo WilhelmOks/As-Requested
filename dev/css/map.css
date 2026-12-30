@@ -120,7 +120,6 @@
 .map :is(.field-yields, .power-sign) { transform: scale(min(var(--centre-scale, 1), var(--most))); }
 .map .yield-sign rect { fill: #F6F1E4; stroke: #1E2025; stroke-width: 1.1; }
 .map .yield-sign text { fill: #1E2025; font-size: 15px; text-anchor: start; }
-.map .is-far .field-yields { opacity: .6; }
 /* What gives power is in the colour of light, what takes it in that of the cold. */
 .map .power-plate { fill: #FFFFFF; fill-opacity: .3; }
 .map .field-power.is-made .power-plate { fill: #FFC93C; fill-opacity: .6; }
