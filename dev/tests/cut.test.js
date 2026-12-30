@@ -292,6 +292,10 @@ test('a player who only does what the plan says comes from the offer of the land
         wait(costOn(work));
         assert.ok(buildWork(state, field, work));
       },
+      'planned-economy': () => {
+        wait(improvementCost(state, improvementById('planned-economy')));
+        assert.ok(buyImprovement(state, 'planned-economy'));
+      },
       'finer-circuits': () => {
         wait(improvementCost(state, improvementById('finer-circuits')));
         assert.ok(buyImprovement(state, 'finer-circuits'));
@@ -347,7 +351,7 @@ test('a player who only does what the plan says comes from the offer of the land
     assert.ok(!nextStep(state), 'there is something left to plan with everything done');
     assert.deepEqual(steps, [
       'land', ...(leaves ? ['dismantle'] : []), 'concrete', 'mine', 'plant', 'cycle', 'electronics', 'energy', 'expand', 'town', 'expand',
-      'data-centre', 'oil', 'refinery', ...(leaves ? [] : ['presses']), 'whole-first',
+      'data-centre', 'oil', 'refinery', ...(leaves ? [] : ['presses']), 'whole-first', 'planned-economy',
       'next-sector', 'whole-sector', 'fusion', 'fusion-plant', 'whole-sector',
       'next-sector', 'whole-sector', 'finer-circuits', 'whole-sector',
       'next-sector', 'whole-sector', 'drill-heads', 'whole-sector',

@@ -80,6 +80,7 @@ export const fields = {
   townsOnNet: ['land'],
   works: ['land', 'works'],
   improved: ['improvements'],
+  computingTime: [],
   firedMessages: ['messages'],
   cardsShown: ['cards'],
   explainedAt: [],

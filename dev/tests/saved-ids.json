@@ -12,6 +12,7 @@
     "benchPackage",
     "buyerProgress",
     "cardsShown",
+    "computingTime",
     "ducksMade",
     "ducksSold",
     "explainedAt",
@@ -45,7 +46,6 @@
   "improvements": [
     "battery-storage/1",
     "better-motors",
-    "construction-machines",
     "deeper-mines",
     "denser-building/1",
     "denser-building/2",
@@ -61,6 +61,7 @@
     "noise-protection/2",
     "noise-protection/3",
     "oil-power",
+    "planned-economy",
     "renewables",
     "stronger-cables/1",
     "stronger-cables/2",

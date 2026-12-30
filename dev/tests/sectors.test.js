@@ -147,15 +147,14 @@ test('what the frames for more storeys are made of lies in one sector only, and 
 });
 
 test('cobalt lies in one sector only, and stored with it, sun and wind give many times as much, and nothing else gives any more', () => {
-  const storage = improvementById('battery-storage'), machines = improvementById('construction-machines'), [paidIn] = rawFor(storage);
-  assert.deepEqual(rawFor(machines), [paidIn]);
+  const storage = improvementById('battery-storage'), [paidIn] = rawFor(storage);
   const fieldsWith = [...fields.values()].filter(({ yields }) => yields.includes(paidIn));
   assert.deepEqual([...new Set(fieldsWith.map(({ sector }) => sector))], ['africa']);
   const state = wholeFirst();
   state.madeAt.electronics = 0;
-  assert.ok(![storage, machines].some(improvement => openImprovements(state).includes(improvement)), 'offered before there is any cobalt');
+  assert.ok(!openImprovements(state).includes(storage), 'offered before there is any cobalt');
   state.fieldsTaken = [...fields.keys()].filter(id => id !== HOME);
-  assert.ok([storage, machines].every(improvement => openImprovements(state).includes(improvement)));
+  assert.ok(openImprovements(state).includes(storage));
   // Each kind of plant on a field of its own.
   const stands = new Map(), plants = works.filter(({ gives }) => gives);
   for (const { id, standsBy, research } of plants) {

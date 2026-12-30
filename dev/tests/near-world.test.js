@@ -35,7 +35,7 @@ test('everything is under way in it: every town has its power, the factory makes
 
 test('nothing is known or in stock in it that only another sector has', () => {
   const state = loadedNearWorld();
-  for (const id of ['fusion', 'finer-circuits', 'drill-heads', 'magnets', 'titanium-frames', 'construction-machines', 'battery-storage']) assert.equal(state.improved[id], undefined, id);
+  for (const id of ['fusion', 'finer-circuits', 'drill-heads', 'magnets', 'titanium-frames', 'planned-economy', 'battery-storage']) assert.equal(state.improved[id], undefined, id);
   for (const id of ['lithium', 'diamonds', 'rare-earths', 'titanium', 'cobalt']) assert.equal(state.supplies[id], 0, id);
   assert.ok(state.improved.fission > 0 && state.supplies.uranium > 0);
 });

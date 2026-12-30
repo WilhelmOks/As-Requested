@@ -6,6 +6,7 @@ import { fieldById } from '../data/fields.js';
 import { fullyBought, LAND, requisitionById } from '../data/requisitions.js';
 import { improvementById } from '../data/improvements.js';
 import { OFF } from '../data/machines.js';
+import { planning } from '../data/planning.js';
 import { workById } from '../data/works.js';
 import { packageById } from './packages.js';
 import { kindById, optionById, isPlain } from './style.js';
@@ -16,12 +17,12 @@ import {
 } from './derived.js';
 import { machineParts, partsBack, workBack, workCost } from './building.js';
 import { cutTies } from './cut.js';
-import { loadsToBuild } from './filling.js';
 import { improvementCost, openImprovements } from './improvements.js';
 import { builtOn, fieldCost, isIndependent, ownFields, townsToJoin } from './land.js';
 import { addLog, logOnce } from './log.js';
 import { book } from './ledger.js';
 import { produceDuck } from './produce.js';
+import { canPlan } from './planning.js';
 import { fieldsInReach } from './reach.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
@@ -360,26 +361,6 @@ export function buildWork(state, fieldId, workId, free = false) {
   return true;
 }
 
-/**
- * Has construction machines fill the free places on some fields, storey by storey as long as there is enough for one.
- * @param {GameState} state @param {string[]} ids  of the fields, the one to be filled first before the others @param {boolean} free  use no materials
- */
-function fill(state, ids, free) {
-  const loads = loadsToBuild(state, ids, free);
-  for (const { field, works, materials, supplies } of loads) {
-    use(state.materials, materials, free);
-    use(state.supplies, supplies, free);
-    for (const [id, n] of Object.entries(works)) state.works[field][id] += n;
-  }
-  return loads.length > 0;
-}
-
-/** Has them fill one field. @param {GameState} state @param {string} fieldId @param {boolean} [free]  use no materials */
-export const fillField = (state, fieldId, free = false) => fill(state, [fieldId], free);
-
-/** Has them fill all fields, the one the AI has had the longest first. @param {GameState} state @param {boolean} [free]  use no materials */
-export const fillFields = (state, free = false) => fill(state, ownFields(state), free);
-
 /** How many people a field has that has a city of millions on it. @type {import('../data/fields.js').People} */
 const CITY = 4;
 
@@ -397,6 +378,17 @@ export function razeWork(state, fieldId, workId) {
   if (there[work.id] === 0) delete there[work.id];
   if (builtOn(state, fieldId) === 0) delete state.works[fieldId];
   return true;
+}
+
+/**
+ * Has the planning build works on a field or tear them down there, which takes computing time besides what it otherwise takes.
+ * @param {GameState} state @param {'build' | 'raze'} does @param {string} fieldId @param {string} workId @param {boolean} [free]  take neither materials nor time
+ */
+export function carryOut(state, does, fieldId, workId, free = false) {
+  if (!canPlan(state) || (!free && state.computingTime < planning.price)) return false;
+  const isDone = does === 'build' ? buildWork(state, fieldId, workId, free) : razeWork(state, fieldId, workId);
+  if (isDone && !free) state.computingTime -= planning.price;
+  return isDone;
 }
 
 /**

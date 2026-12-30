@@ -8,7 +8,7 @@ import {
 } from './shapes.js';
 import { bolt, sparkle, star } from './signs.js';
 import {
-  between, BLUE, BOLT, COPPER, covers, DARK, glowing, GOLD, GREEN, IRON, matte, metal, painted, plastic, RED, RUBBER, STEEL, stripe, WHITE, YELLOW,
+  between, BLUE, BOLT, COPPER, covers, DARK, glowing, GOLD, GREEN, IRON, matte, metal, painted, plastic, RED, RUBBER, STEEL, stripe, WHITE, WOOD, YELLOW,
 } from './stuffs.js';
 import { supplies } from './supplies.js';
 
@@ -161,22 +161,22 @@ export const improvements = {
     };
   },
 
-  /** A digger. */
-  'construction-machines': () => {
-    /** @type {Shape} */
-    const track = (x, y, z) => { const across = abs(abs(y) - 15) - 6, d = hypot(max(abs(x + 8) - 20, 0), z - 9) - 9 - .7 * smooth(abs(between(x + z, 6)), .6, 1.6); return hypot(max(d + 1, 0), max(across + 1, 0)) + min(max(d, across) + 1, 0) - 1; };
-    /** @type {Shape} */
-    const bucket = plate([[36, 28], [50, 30], [55, 18], [46, 7], [34, 9], [38, 14], [44, 18], [43, 24]], 10, 1);
+  /** A list on a board, ticked off but for the last thing on it. */
+  'planned-economy': () => {
+    /** @type {Vec3[]} */
+    const tick = [[-21, -7, 0], [-16.5, -7, -5], [-8.5, -7, 6]];
+    const rows = [68, 47, 26];
     return {
-      turn: 26, rise: 22,
+      turn: 24, rise: 14,
       parts: [
-        { shape: track, stuff: RUBBER },
-        { shape: union(...[-28, -15, -1, 12].map(x => rod([x, -22.4, 9], [x, 22.4, 9], 4.6))), stuff: STEEL, joint: 0 },
-        { shape: union(box([-14, 0, 29], [24, 18, 8], 3), box([-29, 0, 36], [9, 17, 8], 3)), stuff: YELLOW },
-        { shape: box([-6, -7, 47], [12, 10.4, 13], 2.4), stuff: { ...YELLOW, tint: ([x, y, z], n) => [['#2D3F63', abs(n[2]) < .5 && z > 42 && z < 56 && (abs(n[1]) > .7 ? abs(x + 6) < 8.6 : abs(y + 7) < 7) ? .95 : 0]] } },
-        { shape: union(plate([[2, 34], [10, 32], [31, 71], [28, 79], [21, 77]], 4.4, 1, 6), plate([[23, 77], [30, 80], [47, 33], [41, 29]], 3.6, 1, 6)), stuff: YELLOW },
-        { shape: union(limb([13, 0, 34], [24, 0, 57], 2.2), limb([19, 6, 81], [34, 6, 72], 2)), stuff: STEEL },
-        { shape: moved(bucket, [0, 6, 0]), stuff: IRON },
+        { shape: box([0, 0, 47], [34, 3, 47], 2.4), stuff: WOOD },
+        {
+          shape: box([0, -4.4, 44], [28.6, 1.4, 41], .8), joint: 0,
+          stuff: { ...WHITE, tint: ([x, , z]) => [['#7C86A6', max(...rows.map(row => smooth(2.6 - abs(z - row), -.4, .4))) * smooth(9.5 - abs(x - 12.5), -.4, .4)]] },
+        },
+        { shape: union(...rows.slice(0, 2).map(row => line(tick.map(([x, y, z]) => /** @type {Vec3} */ ([x, y, z + row])), 2.7))), stuff: GREEN, joint: 0 },
+        { shape: without(box([-15, -6, rows[2]], [6.4, 1, 6.4], .6), box([-15, -7, rows[2]], [3, 4, 3], .4)), stuff: RED, joint: 0 },
+        { shape: union(box([0, -5, 88], [15, 3.4, 6], 1.6), rod([0, -5, 94], [0, -2, 94], 7, 7, 1)), stuff: STEEL, joint: 0 },
       ],
     };
   },

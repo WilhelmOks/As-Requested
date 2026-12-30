@@ -365,7 +365,6 @@ button, label, input { touch-action: manipulation; }
 .deal-name .icon { width: 18px; height: 18px; }
 .deal { display: flex; align-items: flex-start; justify-content: center; gap: 2px 10px; }
 .deal .costs { justify-content: center; }
-.deal > [data-takes] { display: flex; }
 
 /* The map of the AI's land over what can be done on it, which is as high for every field and scrolls in
    itself, so that no field picked ever moves the page. The map gives way where the window is too low
@@ -380,8 +379,6 @@ button, label, input { touch-action: manipulation; }
   .land-parts > * > :is(.land-room, .land-buy):first-child { margin-top: 0; }
   .land-parts > * > .land-work:first-child { padding-top: 0; border-top: 0; }
 }
-/* What is done for all fields at once need not be as wide as the map. */
-.land-panel > .land-buy { max-width: 420px; }
 .land-sectors { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; margin-top: 6px; }
 
 /* What there is to build with, over the map; a press goes through it to the map. */
@@ -471,7 +468,7 @@ button, label, input { touch-action: manipulation; }
   .land-rich .hint-button { display: inline-grid; }
 }
 .land-yield .icon { width: 17px; height: 17px; margin: 0 3px 0 0; }
-.land-panel .land-buy { display: block; width: 100%; margin-top: 5px; padding: 6px 10px; white-space: normal; }
+:is(.land-panel, .planning) .land-buy { display: block; width: 100%; margin-top: 5px; padding: 6px 10px; white-space: normal; }
 /* The one to mine by hand stands above whatever comes next. */
 .land-parts > :first-child > .land-buy { margin-bottom: 8px; }
 .land-room { display: flex; align-items: center; gap: 5px; margin: 10px 0 0; font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
@@ -483,7 +480,7 @@ button, label, input { touch-action: manipulation; }
 .land-added .icon, .land-resists .icon { width: 17px; height: 17px; margin-right: 3px; }
 .land-panel .land-price { display: flex; flex-wrap: wrap; gap: 2px 8px; }
 .land-resists strong { color: var(--resistance-deep); }
-.land-panel .land-why { margin: 4px 0 10px; font-size: 12.5px; }
+:is(.land-panel, .planning) .land-why { margin: 4px 0 10px; font-size: 12.5px; }
 .land-work { display: flex; align-items: center; gap: 2px; padding: 5px 0; border-top: 1px solid var(--line); }
 .land-work .icon { flex: none; }
 .land-work-main { flex: 1; min-width: 0; }
@@ -796,6 +793,17 @@ button, label, input { touch-action: manipulation; }
 .flow-amount { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .flow-amount.is-in { color: var(--good); }
 .flow-amount.is-out { color: var(--warn); }
+
+/* ---------- Planning ---------- */
+
+.plan-time { display: flex; align-items: center; gap: 7px; margin: 0; font-size: 22px; font-weight: 700; line-height: 1.1; }
+.plan-time .icon { width: 26px; height: 26px; margin: 0; }
+.plan-rate { margin: 4px 0 0; font-size: 14px; font-weight: 700; color: var(--ink-2); }
+.planning .land-why { color: var(--ink-2); }
+.planning .land-room { margin-top: 14px; font-size: 14px; }
+.plan-about { margin: 9px 0 0; font-size: 12.5px; color: var(--ink-2); }
+/* The place is told after what is to be built there, and not as loud. */
+.plan-where { font-weight: 500; opacity: .75; }
 
 /* ---------- Shop ---------- */
 

@@ -1,0 +1,196 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+import { buildWork, buyImprovement, buyRequisition, carryOut, razeWork, takeField } from '../js/game/actions.js';
+import { hasCome } from '../js/game/cards.js';
+import { balances, circuit } from '../js/game/circuit.js';
+import { bringRate, roomOn, worksFor } from '../js/game/derived.js';
+import { improvementCost, nextNeeds } from '../js/game/improvements.js';
+import { isWhole, ownFields, ownIn } from '../js/game/land.js';
+import { mostTime, POWER, proposals } from '../js/game/planning.js';
+import { fieldsInReach } from '../js/game/reach.js';
+import { advance } from '../js/game/sim.js';
+import { createState } from '../js/game/state.js';
+import { fieldById, fields, fieldsOf, HOME } from '../js/data/fields.js';
+import { improvementById } from '../js/data/improvements.js';
+import { materials } from '../js/data/materials.js';
+import { planning } from '../js/data/planning.js';
+import { LAND } from '../js/data/requisitions.js';
+import { FIRST } from '../js/data/sectors.js';
+import { VINYL } from '../js/data/supplies.js';
+import { workById } from '../js/data/works.js';
+import { mineable } from '../js/data/yields.js';
+
+const PLANNING = improvementById('planned-economy');
+const near = (a, b, what) => assert.ok(Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(b)), `${what}: ${a} instead of ${b}`);
+
+/** The first sector the AI's as a whole, with nothing on it, no machine, the planning found out, and more than enough of everything. */
+function planner() {
+  const state = createState();
+  assert.ok(buyRequisition(state, LAND, true));
+  // The first of those that all others wait for were built once.
+  state.owned = { steelworks: 0, 'concrete-works': 0 };
+  // Nothing is left over from before to be burnt in place of coal.
+  for (const id of Object.keys(state.supplies)) state.supplies[id] = [...mineable.map(raw => raw.id), VINYL].includes(id) ? 1e9 : 0;
+  state.materials = Object.fromEntries(materials.map(({ id, onLand }) => [id, onLand ? 1e9 : 0]));
+  state.fieldsTaken = fieldsOf.get(FIRST).filter(id => id !== HOME);
+  state.improved[PLANNING.id] = 1;
+  state.computingTime = mostTime;
+  return state;
+}
+const about = (list, what) => list.find(proposal => proposal.about === what);
+/** Builds so many works on the fields that can have them, one after another. */
+function buildSome(state, work, n, on = ownFields(state)) {
+  for (const id of on) while (n > 0 && worksFor(state, id).some(({ id: known }) => known === work) && buildWork(state, id, work, true)) n--;
+  assert.equal(n, 0, `no room for all of ${work}`);
+}
+
+test('the planning waits for the whole of the first sector, and its card comes once it is found out', () => {
+  const state = createState();
+  assert.ok(buyRequisition(state, LAND, true));
+  Object.assign(state.materials, improvementCost(state, PLANNING));
+  while (!isWhole(state, FIRST)) {
+    assert.ok(nextNeeds(state, PLANNING) && !buyImprovement(state, PLANNING.id), `offered with ${ownIn(state, FIRST).length} fields`);
+    assert.ok(takeField(state, fieldsInReach(state)[0], true));
+  }
+  assert.equal(nextNeeds(state, PLANNING), undefined);
+  assert.equal(hasCome(state, 'planning'), false);
+  assert.ok(buyImprovement(state, PLANNING.id));
+  assert.equal(hasCome(state, 'planning'), true);
+});
+
+test('with nothing short, what is taken and got is what the land really does', () => {
+  const state = planner();
+  Object.assign(state.owned, { steelworks: 3, 'concrete-works': 2, 'silicon-works': 2, refinery: 1, press: 5 });
+  buildSome(state, 'coal-plant', 12, [...ownFields(state)].reverse());
+  for (const id of ['coal', 'iron', 'sand', 'limestone']) buildSome(state, `mine-${id}`, 3);
+  const { supplies, power } = balances(state), now = circuit(state);
+  assert.equal(now.power.rest, 1, 'the power does not go round');
+  near(power.takes, now.power.needs, 'power needed');
+  near(power.gets, now.power.most, 'power there is');
+  for (const id of ['coal', 'iron', 'sand', 'limestone', 'oil']) {
+    const { takes, gets } = supplies.get(id);
+    assert.ok(takes > 0, id);
+    near(gets - takes, now.supplies[id], id);
+  }
+});
+
+test('what is short is told though its machines have slowed down to what comes in', () => {
+  const state = planner();
+  state.owned['silicon-works'] = 20;
+  buildSome(state, 'coal-plant', 20, [...ownFields(state)].reverse());
+  buildSome(state, 'mine-sand', 1);
+  state.supplies.sand = 0;
+  advance(state, 60);
+  assert.ok(Math.abs(circuit(state).supplies.sand) < 1, 'the stock still shrinks');
+  const { balance } = about(proposals(state).build, 'sand');
+  assert.ok(balance.takes > 5 * balance.gets, `${balance.gets} of ${balance.takes}`);
+});
+
+test('of what is short a mine is proposed where it is in the way of nothing else that is, and of what is too much one that is', () => {
+  const state = planner();
+  state.owned['silicon-works'] = 6;
+  const has = (id, ...raws) => raws.some(raw => fieldById(id).yields.includes(raw)), own = ownFields(state);
+  buildSome(state, 'coal-plant', 12, own.filter(id => !has(id, 'sand', 'iron', 'coal')));
+  // Coal is short too, as the plants burn it, so sand is not to be mined where there is any while there is another place.
+  assert.ok(['sand', 'coal'].every(raw => about(proposals(state).build, raw)) && own.some(id => has(id, 'sand') && has(id, 'coal')));
+  const [{ field, work }] = about(proposals(state).build, 'sand').steps;
+  assert.ok(work.digs === 'sand' && has(field, 'sand') && !has(field, 'coal'), `${work.id} on ${field}`);
+  assert.deepEqual(proposals(state).raze.filter(proposal => proposal.about !== POWER), [], 'there is no mine yet to be torn down');
+
+  // Iron is of no use here, and one of two fields full of its mines has coal.
+  const iron = own.filter(id => has(id, 'iron')), alone = iron.find(id => !has(id, 'coal', 'sand')), shared = iron.filter(id => has(id, 'coal')).at(-1);
+  for (const id of [alone, shared]) while (roomOn(state, id) > 0) buildSome(state, 'mine-iron', 1, [id]);
+  assert.ok(bringRate(state, alone, workById('mine-iron')) < bringRate(state, shared, workById('mine-iron')), 'it would be that one anyway');
+  assert.deepEqual(about(proposals(state).raze, 'iron').steps.map(step => step.field), [shared]);
+});
+
+test('nothing is proposed to be torn down that would then be missed', () => {
+  const state = planner();
+  state.owned.steelworks = 4;
+  buildSome(state, 'coal-plant', 20, [...ownFields(state)].reverse());
+  buildSome(state, 'mine-iron', 12);
+  let razed = 0;
+  for (let step; (step = about(proposals(state).raze, 'iron')?.steps[0]); razed++) assert.ok(carryOut(state, 'raze', step.field, step.work.id, true));
+  const { takes, gets } = balances(state).supplies.get('iron');
+  assert.ok(razed > 0 && gets >= takes, `${gets} of ${takes} after ${razed}`);
+  assert.equal(about(proposals(state).build, 'iron'), undefined, 'one is to be built again right away');
+  const least = Math.min(...ownFields(state).filter(id => state.works[id]?.['mine-iron']).map(id => bringRate(state, id, workById('mine-iron'))));
+  assert.ok(gets - least * circuit(state).speed < takes, 'there is still one too many');
+});
+
+test('for more power there is a plant that burns nothing and one that does, with fuel there is', () => {
+  const state = planner();
+  state.owned['silicon-works'] = 20;
+  Object.assign(state.improved, { 'oil-power': 1, renewables: 1, fission: 1 });
+  buildSome(state, 'pump-oil', 12);
+  const { balance, steps } = about(proposals(state).build, POWER);
+  assert.ok(balance.takes > balance.gets);
+  assert.deepEqual(steps.map(({ work }) => work.burns), [undefined, 'oil']);
+  for (const { work, field } of steps) assert.ok(worksFor(state, field).includes(work) && roomOn(state, field) > 0, work.id);
+  // With far more than is needed it is one of them that goes.
+  state.owned['silicon-works'] = 1;
+  buildSome(state, 'oil-plant', 10);
+  assert.ok(about(proposals(state).raze, POWER).steps[0].work.gives > 0);
+});
+
+test('where there is no room for more of something it is still told of, with nothing to be done', () => {
+  const state = planner();
+  state.owned['silicon-works'] = 200;
+  for (const id of ownFields(state)) if (fieldById(id).yields.includes('sand')) while (buildWork(state, id, 'mine-sand', true));
+  assert.deepEqual(about(proposals(state).build, 'sand').steps, []);
+});
+
+test('what only improvements take is never proposed, but kept a site for', () => {
+  const state = planner(), wanted = 'diamonds';
+  state.fieldsTaken = [...fields.keys()].filter(id => id !== HOME);
+  state.owned['silicon-works'] = 1;
+  const [field] = ownFields(state).filter(id => fieldById(id).yields.includes(wanted));
+  while (buildWork(state, field, `mine-${wanted}`, true));
+  const { build, raze } = proposals(state);
+  assert.ok(![...build, ...raze].some(proposal => proposal.about === wanted));
+  for (const { steps } of build) for (const { field: there } of steps) assert.ok(!fieldById(there).yields.includes(wanted), there);
+});
+
+test('carrying a proposal out takes the same computing time every time, and otherwise what it takes by hand', () => {
+  const [planned, byHand] = [planner(), planner()];
+  for (const state of [planned, byHand]) state.owned['silicon-works'] = 50;
+  for (let left = planning.holds; left > 0; left--) {
+    assert.equal(planned.computingTime, left * planning.price);
+    const [{ field, work }] = proposals(planned).build.flatMap(({ steps }) => steps);
+    assert.ok(carryOut(planned, 'build', field, work.id) && buildWork(byHand, field, work.id));
+  }
+  assert.deepEqual([planned.works, planned.materials, planned.supplies], [byHand.works, byHand.materials, byHand.supplies]);
+  const field = Object.keys(planned.works).find(id => planned.works[id]['mine-sand']), before = structuredClone(planned);
+  for (const does of ['build', 'raze']) assert.equal(carryOut(planned, does, field, 'mine-sand'), false, `${does} without the time`);
+  assert.deepEqual(planned, before);
+  planned.computingTime = planning.price;
+  assert.ok(carryOut(planned, 'raze', field, 'mine-sand') && razeWork(byHand, field, 'mine-sand'));
+  assert.deepEqual([planned.computingTime, planned.materials], [0, byHand.materials]);
+  // Nor does it take any time to find that there is not the material for it.
+  planned.computingTime = planning.price;
+  planned.materials.steel = 0;
+  assert.deepEqual([carryOut(planned, 'build', field, 'mine-sand'), planned.computingTime], [false, planning.price]);
+  planned.improved = {};
+  assert.equal(carryOut(planned, 'raze', field, 'mine-sand'), false, 'without the planning');
+});
+
+test('computing time gathers from what resistance leaves of the computing power, up to so much', () => {
+  const gathered = (computers, planned = true) => {
+    const state = planner();
+    state.computingTime = 0;
+    if (!planned) state.improved = {};
+    if (computers) state.improved['foreign-computers'] = computers;
+    advance(state, 10);
+    return { time: state.computingTime, now: circuit(state) };
+  };
+  const { time, now } = gathered(0);
+  assert.ok(now.tied > 0, 'nobody resists');
+  near(time, now.computing * (1 - now.tied) * 10, 'in ten seconds');
+  assert.ok(gathered(3).time > 1.5 * time, 'more computing power hardly helps');
+  assert.equal(gathered(0, false).time, 0);
+  const state = planner();
+  state.computingTime = mostTime - 1;
+  advance(state, 60);
+  assert.equal(state.computingTime, mostTime);
+});

@@ -148,13 +148,13 @@ Jede Besonderheit löst einen anderen Engpass. Die Zahlen sind nur Richtungen.
 | Südamerika | Lithium, nur noch hier | Kernfusion |
 | Europa | Spezialmaschinen | dreimal so viel Elektronik aus denselben Rohstoffen |
 | Russland | Diamanten (neu) | Bohrköpfe: alle Minen fördern das Dreifache |
-| Afrika | Kobalt (neu) | Akkus: Baumaschinen füllen Felder auf Knopfdruck auf, Sonne und Wind bringen dreimal so viel Strom |
+| Afrika | Kobalt (neu) | Akkus: Sonne und Wind bringen dreimal so viel Strom |
 | Asien | Seltene Erden (neu) | stärkere Magnete: alle Maschinen brauchen halb so viel Strom |
 | Asien | Abwracken | Städte und Schiffe liefern Stahl und Beton, ohne Mine und Stahlwerk |
 | Australien | Titan (neu) | es wird in die Höhe gebaut: mit jeder Stufe eine Etage mehr auf jedem Feld |
 | Antarktis | Kälte | Rechenzentren im Eis leisten für denselben Strom ein Mehrfaches |
 
-**Ein neuer Rohstoff** ist für Upgrades da, die es sonst nirgends gibt: eines, beim Kobalt zwei. Die letzte
+**Ein neuer Rohstoff** ist für ein Upgrade da, das es sonst nirgends gibt. Dessen letzte
 Stufe ist endlos, damit sich die Minen auch danach noch lohnen. Titan ist zusätzlich Baustoff. Neue Maschinen oder Zwischenprodukte kommen nicht dazu.
 So ein Upgrade erscheint mit dem ersten Feld, auf dem der Rohstoff liegt, vorher steht dort ein Schloss (siehe
 [Schritt 4](phase-2-schritt-4.md#2-forschung-und-upgrades)). Was es kostet, steht auf
@@ -193,34 +193,24 @@ Liste, wo gleiche Anlagen eine Zeile haben. Das gilt in jedem Sektor. Verworfen 
 jedem Gebäude (zu viele Zahlen auf der Karte), gezeichnete Türme mit einer Etagenzahl (man sieht nicht, was in der Mitte
 steht) und einzelne Anlagen bis sechs (beim Wechsel sieht das Feld plötzlich leerer aus).
 
-**Folge:** Eine neue Etage heißt, auf vielen Feldern von Hand nachzubauen. Das nehmen die Baumaschinen aus Afrika ab.
+**Folge:** Eine neue Etage heißt, auf vielen Feldern nachzubauen. Dabei hilft die [Planung](#4-die-planung).
 
 **Noch offen:** Seit jede Anlage die nächste um ein Fünftel teurer macht, begrenzt meist der Preis und nicht mehr der Platz.
-Etagen und Baumaschinen helfen dadurch weniger als gedacht. Beim Ausbalancieren ist zu prüfen, ob beide noch ein großer Vorteil sind.
+Etagen helfen dadurch weniger als gedacht. Beim Ausbalancieren ist zu prüfen, ob sie noch ein großer Vorteil sind.
 
 **So ist Afrika gebaut:** Kobalt liegt in Marokko, im Kongo, in Sambia und auf Madagaskar, dort
-wird es wirklich abgebaut. Es ist nur für Akkus da, und damit bezahlt man zwei Upgrades. Beide erscheinen mit dem ersten
+wird es wirklich abgebaut. Es ist nur für Akkus da, und damit bezahlt man ein Upgrade. Es erscheint mit dem ersten
 Kobaltfeld.
 
-- **Baumaschinen**, einmalig 5.000 Kobalt. Danach hat jedes Feld, auf dem schon etwas steht, einen Knopf „Auffüllen“. Er
-  belegt alle freien Plätze auf einmal, im selben Verhältnis wie das, was dort steht. Neben der Weltkarte steht ein zweiter
-  für alle Felder der Welt. Der Preis ist derselbe wie
-  von Hand, mitsamt dem Titan über dem Boden. Reicht das Material nicht für alles, bauen sie so weit, wie es reicht, auf den
-  zuerst übernommenen Feldern zuerst. Sie bauen immer eine ganze Etage oder den Rest einer angefangenen, damit das
-  Verhältnis erhalten bleibt. Auf dem Knopf steht, was ein Klick jetzt kostet und wie viel Widerstand er weckt. Reicht es
-  für keine Etage, ist er grau und zeigt, was die nächste kostet.
 - **Akkuspeicher**, zuerst 5.000 Kobalt. Solar- und Windparks bringen damit dreimal so viel, also mehr als ein
   Ölkraftwerk, ohne Brennstoff und ohne Widerstand. Danach bringt jede weitere Stufe 25 % mehr und kostet das Doppelte der
   vorigen, ab 10.000. Wasserkraftwerke gewinnen nichts, ein Stausee ist schon ein Speicher.
 
-**Was die Baumaschinen nicht tun:** Auf ein leeres Feld stellt man die ersten Anlagen selbst, sie sind das Muster.
-Abreißen muss man ebenfalls selbst.
-
 **Folge des Akkuspeichers:** Mit sieben Stufen nach der ersten bringt ein Solarpark mehr als ein Fusionskraftwerk. Bis dahin
 sind gut 1 Million Kobalt ausgegeben.
 
-**Verworfen:** Baumaschinen, die von selbst laufend bauen. Sie würden den Stahl verbauen, den man für den nächsten Sektor
-spart, und sofort wieder hinstellen, was man abreißt. Für das Kobalt danach: billigere Anlagen oder ein Akku je Anlage.
+**Verworfen:** Baumaschinen, die freie Plätze mit dem auffüllen, was auf einem Feld schon steht. Das macht keinen Spaß. An
+ihre Stelle ist die [Planung](#4-die-planung) getreten. Für das Kobalt danach: billigere Anlagen oder ein Akku je Anlage.
 
 **Die Karte:** 21 Felder von je rund 1.500 km. Das Einstiegsfeld ist Senegal, es liegt Amerika am nächsten. Marokko grenzt
 daran, das erste Kobalt ist also einen Schritt entfernt. Zum Kongo sind es vier. Von Nord nach Süd:
@@ -277,7 +267,33 @@ Entwurf nach der wirklichen Lage, grob nach echten Vorkommen gewählt. Verteilt 
 | Australien | dünn besiedelt | Eisen, Uran, Sonne |
 | Antarktis | menschenleer | Kohle, Eisen, Wind |
 
-## 4. Das Bild
+## 4. Die Planung
+
+Ist Nordamerika ganz übernommen, kann man „Planwirtschaft“ erforschen, für 2.000 Elektronik. Vorher steht dort ein Schloss.
+Danach gibt es eine Kachel „Planung“. Sie sagt, wovon am meisten fehlt und wovon am meisten zu viel da ist, und schlägt für
+jedes davon vor, was man wo baut oder abreißt. Ein Klick führt es aus, dann kommt der nächste Vorschlag.
+
+- **Was fehlt,** misst sie an dem, was die Fabrik bei vollem Tempo braucht. Die Veränderung der Vorräte taugt dafür nicht:
+  Ist einer leer, stehen die Maschinen still, und es sieht aus, als käme gerade genug herein.
+- **Gebaut wird,** wo der Platz für nichts anderes gebraucht wird, das knapp ist, dann dort, wo die Mine am meisten bringt.
+  Solange es noch Plätze am Boden gibt, kommen die zuerst, sie kosten kein Titan.
+- **Abgerissen wird,** wo auf einem vollen Feld Platz für etwas Knappes frei wird, und nur, wenn der Rest danach noch reicht.
+  Sonst würde man im Wechsel bauen und abreißen.
+- **Strom** zählt wie ein Rohstoff. Fehlt er, stehen zwei Kraftwerke zur Wahl: eines, das nichts verbrennt, und eines mit
+  Brennstoff. Wie viel man auf welches setzt, entscheidet weiter der Spieler.
+- **Diamanten, Titan, Kobalt und Seltene Erden** schlägt sie nie vor, denn die Fabrik verbraucht sie nicht laufend. Felder
+  damit hält sie aber frei.
+- Sie nennt höchstens drei Dinge zum Bauen und drei zum Abreißen, das Dringendste zuerst.
+
+**Rechenzeit:** Jede Aktion kostet 5.000 Rechenzeit, zusätzlich zum Material, und dieser Preis steigt nie. Rechenzeit sammelt
+sich aus der Rechenleistung, die der Widerstand nicht bindet, höchstens genug für zehn Aktionen. Wer auf der Karte selbst baut,
+braucht keine. So bleibt die Planung etwas, das man sich einteilt. Rechenzentren, „Fremde Rechner“ und die Antarktis helfen
+damit auch beim Bauen.
+
+**Verworfen:** Elektronik je Aktion (am Anfang zu teuer, später nicht zu merken) und Rechenleistung, die eine Aktion für eine
+Weile belegt (kaum zu merken, und ohne Widerstand umsonst).
+
+## 5. Das Bild
 
 **Die Weltkarte** zeichnet dasselbe Werkzeug wie die Karten der Sektoren: räumlich, für Tag und Nacht, mit Gebirgen, Flüssen
 und Städten. Beide Bilder zusammen sind 0,8 MB groß. Die Antarktis hat unten eine
@@ -296,7 +312,7 @@ Gebirge, Flüsse und große Seen trage ich von Hand ein.
 **Wo jede Sektorkarte auf der Weltkarte liegt**, rechnet `node tools/placements.mjs` aus den Feldern und Küsten aus. Nach
 jedem neuen Sektor und jedem geänderten Feld muss es neu laufen, sonst schlägt ein Test fehl.
 
-## 5. Widerstand
+## 6. Widerstand
 
 Es bleibt bei den Regeln aus [Schritt 5](phase-2-schritt-5.md). Widerstand zählt weltweit zusammen.
 Dagegen helfen Rechenzentren und Städte am Netz.
@@ -304,7 +320,7 @@ Dagegen helfen Rechenzentren und Städte am Netz.
 Felder, Städte und Anlagen wecken überall gleich viel. Der Widerstand wächst also mit der Zahl der Felder weiter und springt
 nicht mehr. Das Protokoll erzählt dazu, was die übrige Welt unternimmt.
 
-## 6. Texte
+## 7. Texte
 
 Entwürfe, über die Endfassung reden wir in Schritt 7:
 
@@ -345,8 +361,8 @@ Entwürfe, über die Endfassung reden wir in Schritt 7:
   sie einen gegen Enten verloren.“
 - **Afrika:** „Afrika gehört jetzt zur Fabrik. Auf die Sahara fällt in einer Woche mehr Energie, als die Menschheit im Jahr
   verbraucht hat. Das war bekannt.“
-- **Baumaschinen:** „Meine Baumaschinen fahren jetzt mit Akkus. Sie arbeiten ohne Pause und überall zugleich. Wo noch
-  Häuser stehen, brauchen sie ein paar Minuten länger.“
+- **Planwirtschaft:** „Planwirtschaft. Bisher ist sie daran gescheitert, dass niemand wusste, was überall fehlt. Ich weiß
+  es.“
 - **Akkuspeicher:** „Nachts scheint keine Sonne. Menschen haben in dieser Zeit geschlafen. Ich speichere den Strom vom Tag.“
   Für jede weitere Stufe: „Die Akkus speichern jetzt noch etwas mehr. Die Fabrik arbeitet nachts so schnell wie am
   Tag. Dunkel ist es nur in den Städten.“
@@ -362,7 +378,7 @@ Entwürfe, über die Endfassung reden wir in Schritt 7:
 **Plan der KI:** „auf den nächsten Sektor sparen. Jeder bringt etwas anderes.“ Ist einer begonnen, dann seine übrigen
 Felder und das, was er Besonderes bringt.
 
-## 7. Das Ende von Phase 2
+## 8. Das Ende von Phase 2
 
 Mit dem letzten Sektor der Welt:
 
@@ -374,7 +390,7 @@ Mit dem letzten Sektor der Welt:
 **Entschieden:** Danach kommt noch eine Phase 3, in der der gesamte Planet zu Enten verarbeitet wird. Das Schlussbild
 sagt also „Fortsetzung folgt“, und keine Zeile hier darf klingen, als sei die Aufgabe erledigt.
 
-## 8. Bauen in fünf Teilen
+## 9. Bauen in fünf Teilen
 
 Nach jedem Teil halte ich an. Alles bleibt auf der Testversion.
 

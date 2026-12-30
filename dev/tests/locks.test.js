@@ -189,7 +189,7 @@ function onLand() {
 test('once the money is gone, the upgrades come back with the first field and what they are made of and research with the first electronics, and each shows so', () => {
   const state = onLand(), told = (/** @type {string} */ wanted) => nextLocks(state).filter(({ card }) => card === wanted).map(({ count, have }) => [count.id, have]);
   const takesElectronics = (/** @type {typeof improvements[number]} */ improvement) => Object.hasOwn(improvementCost(state, improvement), ELECTRONICS);
-  assert.deepEqual(told('research'), [['electronics-made', 0]]);
+  assert.deepEqual(told('research'), [['fields-taken', 0], ['electronics-made', 0]]);
   assert.deepEqual(told('requisitions'), [['fields-taken', 0], ['basic-works', 0], ['electronics-made', 0]]);
   for (const card of ['research', 'requisitions']) assert.equal(hasCome(state, card), false, `${card} shows more than its locks`);
   gather(state, 'fields-taken', 1);
@@ -199,11 +199,14 @@ test('once the money is gone, the upgrades come back with the first field and wh
   gather(state, 'basic-works', Infinity);
   const open = openImprovements(state);
   assert.ok(open.length > atOnce.length && open.every(improvement => improvement.card === 'requisitions' && !takesElectronics(improvement)), open.map(({ id }) => id).join());
-  assert.deepEqual([told('research'), told('requisitions')], [[['electronics-made', 0]], [['electronics-made', 0]]]);
+  assert.deepEqual([told('research'), told('requisitions')], [[['fields-taken', 1], ['electronics-made', 0]], [['electronics-made', 0]]]);
   gather(state, 'electronics-made', 1);
   const come = openImprovements(state).filter(improvement => !open.includes(improvement));
   assert.ok(come.every(takesElectronics) && new Set(come.map(({ card }) => card)).size === 2, come.map(({ id }) => id).join());
-  assert.deepEqual([told('research'), told('requisitions')], [[], []], 'something from abroad is given away');
+  assert.deepEqual([told('research'), told('requisitions')], [[['fields-taken', 1]], []], 'something from abroad is given away');
+  // The planning is for more than one sector, and waits for the whole of the first.
+  gather(state, 'fields-taken', nextLocks(state)[0].goal);
+  assert.ok(!told('research').some(([id]) => id === 'fields-taken') && openImprovements(state).some(({ id }) => id === 'planned-economy'));
 });
 
 test('on the land the machines show what the rest of them wait for, and each is there to be built once that is reached', () => {
