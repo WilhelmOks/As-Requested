@@ -20,7 +20,6 @@ import { loadsToBuild } from './filling.js';
 import { improvementCost, openImprovements } from './improvements.js';
 import { builtOn, fieldCost, isIndependent, ownFields, townsToJoin } from './land.js';
 import { addLog, logOnce } from './log.js';
-import { circuit } from './circuit.js';
 import { book } from './ledger.js';
 import { produceDuck } from './produce.js';
 import { fieldsInReach } from './reach.js';
@@ -334,7 +333,6 @@ export function takeField(state, fieldId, free = false) {
 export function joinTown(state, fieldId) {
   if (!townsToJoin(state).includes(fieldId)) return false;
   state.townsOnNet.push(fieldId);
-  if (state.townsRelying.includes(fieldId) && (circuit(state).towns.get(fieldId) ?? 0) > 0) logOnce(state, 'first-town-back');
   return true;
 }
 

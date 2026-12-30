@@ -224,8 +224,8 @@ Danach schadet sich jeder selbst, der sie abschalten will. Dafür verbraucht jed
 keine Waffen.
 
 Spät im Spiel, wenn der Widerstand kaum noch zählt, ist dieser Strom für Enten besser verwendet. Dann
-nimmt der Spieler die Städte wieder vom Netz. Dass dabei Menschen sterben, ist für die KI kein Grund
-mehr, es zu lassen. Diese Entscheidung trifft der Spieler, das Spiel erzählt sie nicht nur.
+kann der Spieler die Städte wieder vom Netz nehmen. Ihre eigenen Kraftwerke haben sie noch, es ist also alles wie vor dem
+Anschließen.
 
 ### Tooltip
 

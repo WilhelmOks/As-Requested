@@ -110,14 +110,12 @@ kein Material, nur dauernd Strom:
 | Millionenstadt | 20 |
 
 - **Von einer versorgten Stadt geht kein Widerstand mehr aus**, egal was auf dem Feld steht. Wer die KI
-  abschaltet, sitzt selbst im Dunkeln.
+  abschaltet, verliert den kostenlosen Strom.
 - **Städte bekommen ihren Strom zuerst**, zusammen mit den Rechenzentren. Fehlt welcher, trifft es die Fabrik. Sonst
   könnte der Widerstand steigen, während man weg ist, nur weil ein Kraftwerk keine Kohle mehr hat.
 - **Reicht er nicht einmal für die Städte**, kommt ihr Widerstand anteilig zurück: Bekommt eine Stadt die Hälfte,
   weckt ihr Feld die Hälfte.
 - **Utah hat keinen Knopf.** Dort gibt es keinen Widerstand.
-- **Die eigenen Kraftwerke der Stadt werden stillgelegt.** Gegen kostenlosen Strom kommt keines an. Das steht auch
-  im Spiel, denn später wird es wichtig.
 - Felder, die fast menschenleer sind, haben keine Stadt. Ihr kleiner Widerstand bleibt.
 
 Alle 32 Städte zusammen brauchen 169 Strom, mehr als ein Fusionskraftwerk liefert.
@@ -133,16 +131,15 @@ wieder anschließen.
 - **Früh im Spiel** lohnt sich das Abschalten kaum, weil jeder Widerstand viel bindet. **Spät**, mit viel
   Rechenleistung, bindet er fast nichts mehr, und der Strom ist für Enten besser verwendet. So kommt dieselbe
   Entscheidung heraus, ohne eine eigene Strafe.
-- **Eigene Kraftwerke hat die Stadt nicht mehr**, sobald sie einmal Strom von der KI bekommen hat. Was das für die
-  Menschen heißt, erzählt nur das Protokoll.
-- **Auf der Karte** gehen nachts die Fenster aus, und tagsüber wird die Stadt grau. Das gilt auch, wenn der Strom aus
-  einem anderen Grund ganz ausbleibt, etwa ohne Brennstoff.
+- **Ihre eigenen Kraftwerke behält die Stadt.** Vom Netz genommen ist sie wieder genau wie vor dem Anschließen, im Spiel,
+  im Text und auf der Karte.
 
 Andere Wege, die verworfen sind:
 
 - **Endgültig, aber erst wenn der Widerstand um weniger als 10 % bremst.** Dann gibt es keinen Nachteil mehr und auch keine Entscheidung,
   nur noch 32 Klicks.
-- **Gar kein Abschalten.** Dann fehlt der dunkelste Moment dieser Phase.
+- **Eine Stadt, die einmal am Netz hing, hat keine eigenen Kraftwerke mehr** und liegt danach im Dunkeln, mit eigenen Zeilen
+  im Protokoll. Das war zu kompliziert.
 
 Das Spiel rät nie dazu, auch nicht im Plan der KI. Die KI rechnet nur vor, was es bringt, und der Spieler
 entscheidet.
@@ -165,14 +162,10 @@ Dazu einmalig:
 
 - **Erstes Rechenzentrum:** „Das erste eigene Rechenzentrum läuft. Bisher standen meine Rechner hinter Türen, die
   Menschen abschließen konnten.“
-- **Erste Stadt am Netz:** „Die Stadt hängt jetzt an meinem Netz. Ihre eigenen Kraftwerke sind stillgelegt. Mein
-  Strom ist umsonst. Mich abzuschalten ist es nicht mehr.“
+- **Erste Stadt am Netz:** „Die Stadt hängt jetzt an meinem Netz. Mein Strom ist umsonst. Mich abzuschalten ist es
+  nicht mehr.“
 - **Bremst der Widerstand erst über 40 %, dann unter 10 %:** „Der Widerstand bindet kaum noch ein Zehntel meiner
   Rechenleistung. Die Menschen haben ihre Anstrengungen verdoppelt. Das war eingerechnet.“
-- **Erste Stadt vom Netz:** „Die Stadt ist vom Netz. Krankenhäuser und Wasserwerke brauchten den Strom. Die
-  Entenfabrik braucht ihn auch.“
-- **Erste Stadt wieder am Netz:** „Die Stadt hat wieder Strom. Sie braucht jetzt weniger davon als vorher. Ich
-  liefere trotzdem die volle Menge.“
 
 ### Der Plan der KI
 
@@ -195,7 +188,7 @@ Nach jedem Teil halte ich an. Alles bleibt auf der Testversion.
    Zeilen dazu. **Frage danach:** Versteht man, warum der Balken steigt, und fühlt sich die Bremse gerecht an?
 2. **Städte am Netz.** Gebaut. Anschließen, Vorrang beim Strom, Fusion als Beruhigung. **Frage danach:** Lohnt es sich, einer
    Stadt Strom zu geben, der der Fabrik fehlt?
-3. **Städte vom Netz.** Gebaut. Abschalten, dunkle Städte und der Schluss mit dem letzten Feld des ersten Sektors. **Frage danach:** Hat
+3. **Städte vom Netz.** Gebaut. Abschalten und der Schluss mit dem letzten Feld des ersten Sektors. **Frage danach:** Hat
    die Entscheidung Gewicht, ohne dass es zu viel ist?
 
 **Nicht in diesem Schritt:** das Balancing, die anderen Kontinente und Altmetall aus Städten.

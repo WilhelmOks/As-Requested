@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { buildMachine, buildWork, buyImprovement, buyRequisition, chooseMachineMode, cutTown, joinTown, razeWork, takeField } from '../js/game/actions.js';
-import { circuit, isDark } from '../js/game/circuit.js';
+import { circuit } from '../js/game/circuit.js';
 import { addedByBuilding, addedByTaking, tiedUp } from '../js/game/resistance.js';
 import { leftToBurn, materialById, onHand, visibleMachines, worksFor } from '../js/game/derived.js';
 import { richness, townPower, townsToJoin } from '../js/game/land.js';
@@ -224,52 +224,25 @@ test('a town taken off the net frees its power and resists exactly as before, an
   for (let i = 0; i < 3; i++) {
     assert.ok(joinTown(state, town));
     advance(state, 1);
-    assert.deepEqual([on(state, town), isDark(state, circuit(state), town)], [0, false]);
+    assert.equal(on(state, town), 0);
     assert.ok(cutTown(state, town));
     const after = circuit(state);
     assert.deepEqual([after.resistance, after.tied], [before.resistance, before.tied]);
     assert.ok(near(after.fields.get(HOME).used, before.fields.get(HOME).used) && !after.towns.has(town));
-    assert.ok(isDark(state, after, town));
   }
 });
 
-test('a town is dark only once it has relied on the AI, and then wherever its power fails to come', () => {
-  const state = powered(), dark = () => isDark(state, circuit(state), 'new-york');
-  const burnt = { supplies: { ...state.supplies }, materials: { ...state.materials } };
-  assert.ok(takeField(state, 'new-york') && !dark());
-  // Without any power it keeps its own plants, on the net or off it.
-  withoutFuel(state);
-  assert.ok(joinTown(state, 'new-york'));
-  advance(state, 1);
-  assert.ok(!dark() && cutTown(state, 'new-york'));
-  advance(state, 1);
-  assert.ok(!dark() && !said(state, 'first-town-off'));
-
-  Object.assign(state, structuredClone(burnt));
-  assert.ok(joinTown(state, 'new-york'));
-  advance(state, 1);
-  assert.ok(!dark());
-  withoutFuel(state);
-  assert.ok(dark());
-  Object.assign(state, structuredClone(burnt));
-  assert.ok(!dark() && cutTown(state, 'new-york') && dark());
-});
-
-test('the log tells of the first town taken off the net and of the first put on again, and the plan advises neither', () => {
+test('once a town has been on the net, the plan does not advise it again to whoever takes it off', () => {
   const state = powered();
   for (const id of ['steelworks', 'concrete-works', 'refinery', 'press']) assert.ok(buildMachine(state, id));
   assert.ok(buildWork(state, HOME, mineOf('coal')));
   const [town] = townsToJoin(state);
   assert.ok(joinTown(state, town));
   advance(state, 10);
-  assert.ok(!said(state, 'first-town-off') && !said(state, 'first-town-back'));
   const planned = nextStep(state)?.id;
   assert.ok(cutTown(state, town));
   advance(state, 1);
-  assert.ok(said(state, 'first-town-off') && !said(state, 'first-town-back'));
   assert.equal(nextStep(state)?.id, planned);
-  assert.ok(joinTown(state, town));
-  assert.ok(said(state, 'first-town-back'));
 });
 
 test('data centres come with the first electronics and not before', () => {
@@ -341,12 +314,10 @@ test('a game from before there was any resistance has it as soon as it is loaded
 
   // From one that knew no towns on the net yet, none is on it; what is on it stays there.
   const older = JSON.parse(saved);
-  for (const field of ['townsOnNet', 'townsRelying']) {
-    assert.ok(field in older.state);
-    delete older.state[field];
-  }
+  assert.ok('townsOnNet' in older.state);
+  delete older.state.townsOnNet;
   const without = loadGame({ getItem: () => JSON.stringify(older), setItem() {}, removeItem() {} }).state;
-  assert.deepEqual([without.townsOnNet, without.townsRelying], [[], []]);
+  assert.deepEqual(without.townsOnNet, []);
   assert.ok(joinTown(state, 'saskatchewan'));
   saveGame(state, { getItem: () => null, setItem: (_, text) => { saved = text; }, removeItem() {} }, 0);
   assert.deepEqual(loadGame({ getItem: () => saved, setItem() {}, removeItem() {} }).state.townsOnNet, ['saskatchewan']);
