@@ -3,7 +3,7 @@
 import { mix } from '../../js/ui/solid.js';
 import { ramp } from './draw.js';
 import {
-  above, along, around, BACK, ball, blend, box, broken, corners, drum, egg, hoop, layered, limb, line, melted, moved, noise, outline, plate, RIGHT, ring, rod,
+  above, around, BACK, ball, blend, box, broken, corners, drum, egg, hoop, layered, limb, line, melted, moved, noise, outline, plate, RIGHT, ring, rod,
   sized, slab, smooth, turned, union, UP, within, without,
 } from './shapes.js';
 import {
@@ -275,18 +275,18 @@ export const yields = {
   },
 
   /** A breaking wave. */
-  /** A drop that falls into more of it. */
+  /** A river, winding through a piece of land. */
   water: () => {
-    const curve = along(150, t => /** @type {Vec2} */ ([31 * sin(t * PI) * sin(t * PI / 2) ** 1.7, 34 + 34 * cos(t * PI)]));
+    const middle = (/** @type {number} */ y) => 11 * sin(y / 13 + .6);
     /** @type {Shape} */
-    const drop = (x, y, z) => { const far = hypot(x, y, z - 46) - 37; return far > 6 ? far : outline(curve, hypot(x, y), z - 12) - .5; };
+    const land = (x, y, z) => max(z - 9 + 5.6 * smooth(-abs(x - middle(y)), -20, -15), hypot(x, y) - 40, -z) * .7 - 1;
     /** @type {Shape} */
-    const pool = (x, y, z) => { const r = hypot(x, y); return max(z - 5 * smooth(-r, -46, -30) - 1.6 * cos((r - 30) / 2.6) * smooth(-r, -45, -36), -z - 2, r - 45) * .6 - .6; };
+    const river = (x, y, z) => max(z - 6.8 - .5 * sin(y / 3 + sin(x / 4)), hypot(x, y) - 40.6, abs(x - middle(y)) - 19, 1 - z) * .7;
     return {
-      turn: 10, rise: 24, step: .9,
+      turn: 20, rise: 44, step: .8,
       parts: [
-        { shape: drop, stuff: { ...plastic('#2E93E0', '#C4EEFF', '#173F8C'), soft: .15, tint: (_, n) => [['#8AD6FA', .6 * smooth(-n[2], .1, .9)]] }, joint: 6 },
-        { shape: pool, stuff: { ...plastic('#4FB0EE', '#D9F5FF', '#2560AC'), soft: .15 }, joint: 6 },
+        { shape: land, stuff: { ...matte('#79B54C', '#D2EDA0', '#38653C'), tint: ([, , z]) => [['#B98A55', smooth(-z, -8.4, -7.2)]] } },
+        { shape: river, stuff: { ...plastic('#2E9BE6', '#C4EEFF', '#173F8C'), soft: .15, tint: ([x, y], n) => [['#BDEBFF', n[2] > .5 ? .8 * stripe(between(x - middle(y) + 2, 10), .9) * smooth(sin(y / 5 + x), -.2, .3) : 0]] }, joint: .4 },
       ],
     };
   },

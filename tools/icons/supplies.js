@@ -4,10 +4,10 @@ import { dot, scale, sub, unit } from '../../js/vec3.js';
 import { mix } from '../../js/ui/solid.js';
 import { ramp } from './draw.js';
 import {
-  above, along, BACK, ball, box, broken, corners, drum, egg, hoop, layered, limb, melted, moved, noise, outline, RIGHT, ring, rod, slab, smooth, stone,
-  turned, union, UP, within, without,
+  above, along, BACK, ball, blend, box, broken, corners, drum, egg, hoop, layered, limb, melted, moved, noise, outline, RIGHT, ring, rod, slab, smooth,
+  stone, turned, union, UP, within, without,
 } from './shapes.js';
-import { between, matte, metal, plastic, rock, STEEL, stripe } from './stuffs.js';
+import { between, COPPER, matte, metal, plastic, rock, STEEL, stripe } from './stuffs.js';
 
 /** @typedef {import('../../js/vec3.js').Vec3} Vec3 */
 /** @typedef {import('./draw.js').Icon} Icon */
@@ -19,6 +19,24 @@ const { abs, cos, hypot, max, min, PI, sin, sqrt } = Math;
 
 /** Something broken out of the ground, lying flat on it. @param {Shape} shape @param {number} size @param {number} much */
 const lying = (shape, size, much) => within(1, broken(shape, size, much), above(0));
+
+/** Three cast bars, one on the others. @param {Stuff} stuff @param {string} gleam  where the light runs over them @param {string} foot  down where they stand @returns {Icon} */
+function bars(stuff, gleam, foot) {
+  const bar = (/** @type {Vec3} */ [a, b, c]) => /** @type {Shape} */ ((x, y, z) => {
+    const up = z - c, side = (abs(x - a) + .3 * up - 33) * .95, front = (abs(y - b) + .3 * up - 16) * .95;
+    const body = -blend(-side, blend(-front, -max(-up, up - 21), 2.4), 2.4), hollow = max((abs(x - a) - 21) * .95, (abs(y - b) - 4.6) * .95, 18.4 - up);
+    return -blend(-body, hollow, 1.2);
+  });
+  /** @type {Stuff} */
+  const cast = {
+    ...stuff,
+    tint: ([x, y, z], n) => {
+      const t = x * .85 + y * .5 + z * .7;
+      return n[2] > .8 ? [['#FFF6EE', .5 * stripe((t - 6) / 4, 1)]] : [[gleam, .8 * (smooth(8 - abs(t + 14), 0, 5) + .7 * smooth(5 - abs(t - 17), 0, 3))], [foot, .5 * smooth(16 - z % 21.4, 0, 16)]];
+    },
+  };
+  return { turn: 26, parts: [bar([0, 18, 0]), bar([0, -18, 0]), bar([0, 0, 21.4])].map(shape => ({ shape, stuff: cast })) };
+}
 
 /** @type {Record<string, () => Icon>} */
 export const supplies = {
@@ -51,24 +69,22 @@ export const supplies = {
     };
   },
 
-  /** The sheep it comes from, as wool by itself looks like anything that is white and round. */
+  /** A bale of it, pressed together between two straps. */
   'raw-wool': () => {
-    const curls = along(46, t => {
-      const up = 1 - 2 * t, a = t * 46 * 2.39996, out = sqrt(max(0, 1 - up * up));
-      return /** @type {Vec3} */ ([out * cos(a) * 25 - 5, out * sin(a) * 18, 41 + up * 18]);
-    });
-    const skin = matte('#4A4250', '#9C90A6', '#1E1826'), eyes = (/** @type {Vec3} */ [x, y, z], /** @type {number} */ r) => union(ball([x, -y, z], r), ball([x, y, z], r));
+    /** @type {Shape} */
+    const wool = (x, y, z) => {
+      const d = box([0, 0, 25], [29, 36, 24], 12)(x, y, z);
+      if (d > 7) return d - 3;
+      const strap = smooth(7 - abs(abs(y) - 13), 0, 7);
+      return (d + 4 * strap - 5 * (layered(x / 13, y / 13, z / 13, 2) - .5) - 4.5 * (noise(x / 5.5, y / 5.5, z / 5.5) - .5)) * .7;
+    };
+    /** @type {Shape} */
+    const straps = (x, y, z) => max(box([0, 0, 25], [27.4, 60, 22.4], 9)(x, y, z), abs(abs(y) - 13) - 2.8) - .4;
     return {
-      turn: 30, rise: 22, step: .8,
+      turn: 34, step: .8,
       parts: [
-        {
-          shape: melted(2.4, egg([-5, 0, 41], [25, 18, 18]), ...curls.map(at => ball(at, 6.2)), ball([24, 0, 63], 7), ball([20, -5, 60], 6), ball([20, 6, 60], 6)),
-          stuff: { ...matte('#EADFCB', '#FFFDF6', '#93808C'), soft: .16, rough: [2, .18] },
-        },
-        { shape: melted(3, egg([31, 0, 52], [9.5, 8, 12]), egg([35, 0, 44], [7, 6.2, 7]), ...[-1, 1].map(side => limb([26, side * 7, 56], [23, side * 15, 53], 3, 2.6))), stuff: skin, joint: .4 },
-        { shape: union(...[-1, 1].flatMap(side => [rod([10, side * 9, 6], [9, side * 8, 30], 3.8), rod([-20, side * 9, 6], [-19, side * 8, 30], 3.8)])), stuff: skin, joint: .4 },
-        { shape: eyes([36.4, 5.6, 54], 3.1), stuff: matte('#FFFFFF', '#FFFFFF', '#C8C4DC'), joint: .2 },
-        { shape: eyes([38.4, 6.9, 54.3], 1.7), stuff: matte('#1B1622'), joint: .1 },
+        { shape: within(1, wool, above(0)), stuff: { ...matte('#EBDFC9', '#FFFDF6', '#93808C'), soft: .2, rough: [1.8, .3] } },
+        { shape: straps, stuff: matte('#3F6FB5', '#A9C8F2', '#1E2F63'), joint: .3 },
       ],
     };
   },
@@ -121,14 +137,7 @@ export const supplies = {
     return { step: .8, parts: [lying(stone([-7, 4, 19], 42, 5, { round: 2, cuts: 17 }), 8, 4), lying(stone([28, -14, 9], 20, 51, { round: 2, cuts: 15 }), 8, 3)].map(shape => ({ shape, stuff })) };
   },
 
-  /** A lump with bare copper all over it, green where the air got at it. */
-  copper: () => {
-    const stuff = /** @type {Stuff} */ ({
-      ...metal('#CF7238', '#F9C79B', '#62250F'), metal: .3, gloss: .25, rough: [5, .4],
-      tint: ([x, y, z]) => [['#35A893', .95 * smooth(layered(x / 15 + 2, y / 15, z / 13), .55, .62)], ['#7A3A22', .6 * smooth(-layered(x / 8, y / 8, z / 8 + 4), -.4, -.32)]],
-    });
-    return { step: .85, parts: [{ shape: lying(melted(1.5, stone([-4, 0, 26], 34, 11, { squash: .85 }), stone([22, -14, 13], 17, 5)), 9, 3), stuff }] };
-  },
+  copper: () => bars(COPPER, '#F2A877', '#8E431F'),
 
   /** What is left of machines: a nut, a bolt and a piece of pipe. */
   metal: () => {
@@ -145,16 +154,7 @@ export const supplies = {
     };
   },
 
-  iron: () => {
-    const stuff = /** @type {Stuff} */ ({
-      ramp: ramp('#A9523A', '#E39A78', '#3F1A26'), rough: [6, .55],
-      tint: ([x, y, z]) => {
-        const v = layered(x / 26 + 3, y / 26, z / 9 + x / 40);
-        return [['#D98A4E', .75 * smooth(v, .55, .66)], ['#6A3230', .6 * smooth(v, .44, .34)]];
-      },
-    });
-    return { step: .8, parts: [lying(stone([-5, 5, 19], 45, 12, { squash: .98, cuts: 20 }), 7, 3.4), lying(stone([30, -18, 10], 22, 33, { squash: .95 }), 7, 3.4)].map(shape => ({ shape, stuff })) };
-  },
+  iron: () => bars({ ...metal('#667089', '#D3DBEC', '#1E2233'), metal: .7, gloss: .25 }, '#B4BFD6', '#2C3147'),
 
   coal: () => {
     const stuff = /** @type {Stuff} */ ({

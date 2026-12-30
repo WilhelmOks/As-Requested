@@ -2,7 +2,9 @@
 
 import { add, dot, length, scale, unit } from '../../js/vec3.js';
 import { ramp } from './draw.js';
-import { along, box, broken, drum, layered, line, melted, mirrored, noise, plate, RIGHT, ring, rod, smooth, turned, union, UP, without } from './shapes.js';
+import {
+  along, box, broken, drum, layered, line, melted, mirrored, moved, noise, plate, RIGHT, ring, rod, smooth, turned, union, UP, without,
+} from './shapes.js';
 import { between, CARD, DARK, GOLD, matte, metal, painted, STEEL, stripe } from './stuffs.js';
 
 /** @typedef {import('../../js/vec3.js').Vec3} Vec3 */
@@ -106,18 +108,15 @@ export const materials = {
   },
 
   /** Sheets of corrugated card. */
-  /** Corrugated, its ribs bare, and one end rolled up. */
+  /** Loose sheets, corrugated between two smooth faces. */
   card: () => {
-    const ribs = (/** @type {number} */ v) => abs(sin(v));
     /** @type {Shape} */
-    const sheet = (x, y, z) => max(abs(x - 6) - 32, abs(y) - 34, max(z - 2.6 - 2.6 * ribs(x * .38), -z) * .7) - .4;
-    /** @type {Shape} */
-    const roll = (x, y, z) => {
-      const u = x + 26, v = z - 18, bump = 2 * ribs(atan2(v, u) * 9);
-      return max(abs(y) - 34, abs(hypot(u, v) - 15.6 + bump * .5) - 2.4 - bump * .5) * .7 - .3;
+    const sheet = (x, y, z) => {
+      const body = max(abs(x) - 36, abs(y) - 28), face = abs(abs(z) - 3.8) - .8, wave = (abs(z - 2.6 * sin(x * .62)) - .8) * .5;
+      return max(body, min(face, max(wave, abs(z) - 4.3))) - .35;
     };
-    const stuff = /** @type {Stuff} */ ({ ...CARD, tint: (p, n) => [...(CARD.tint?.(p, n) ?? []), ['#85552E', p[2] < 6 && p[0] > -14 && abs(n[1]) < .7 ? .75 * smooth(-ribs(p[0] * .38), -.6, -.05) : 0]] });
-    return { turn: 38, rise: 40, step: .8, parts: [{ shape: union(sheet, roll), stuff }] };
+    const laid = /** @type {[at: Vec3, deg: number][]} */ ([[[0, 8, 4.6], 34], [[2, 0, 14.4], 8], [[-2, -8, 24.2], -16]]);
+    return { rise: 40, step: .75, parts: laid.map(([at, deg]) => ({ shape: turned(moved(sheet, at), UP, deg), stuff: CARD })) };
   },
 
   glass: () => {
