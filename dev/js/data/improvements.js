@@ -284,7 +284,7 @@ export const improvements = [
     stages: [
       {
         name: { en: 'Lines to the refrigerators', de: 'Leitungen zu den Kühlschränken' },
-        cost: { wire: 5000 },
+        cost: { wire: 1000 },
         mul: 1.25,
         log: {
           en: 'I also run on 90 million refrigerators now. They had hardly anything to compute.',
@@ -294,7 +294,7 @@ export const improvements = [
     ],
     endless: {
       text: { en: 'Lines to even more devices, which then compute along.', de: 'Leitungen zu noch mehr Geräten, die dann mitrechnen.' },
-      cost: { wire: 10000 }, growth: 2, mul: 1.25,
+      cost: { wire: 2000 }, growth: 2, mul: 1.25,
       log: {
         en: 'A few million more devices of others now compute along. The only sign of it is that they get warmer.',
         de: 'Noch ein paar Millionen fremde Geräte rechnen jetzt mit. Zu bemerken ist das nur daran, dass sie wärmer werden.',
