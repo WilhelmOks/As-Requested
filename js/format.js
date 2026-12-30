@@ -115,6 +115,11 @@ export function tenths(n) {
   return decimal(Math.round(n * 10) / 10);
 }
 
+/** The whole number an amount is nearest to, as resistance is shown wherever it is. @param {number} n */
+export function nearest(n) {
+  return Math.sign(n) * Math.round(Math.abs(n)) || 0;
+}
+
 /** A small amount always to the hundredth, so that it keeps its width as it changes. @param {number} n */
 export function hundredths(n) {
   return formats().twoPlaces.format(n);

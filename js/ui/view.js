@@ -35,7 +35,7 @@ import { isPlain, kindById, optionById, optionsOf, plainStyle } from '../game/st
 import { hasCome } from '../game/cards.js';
 import { nextLocks } from '../game/locks.js';
 import { nextStep } from '../game/plan.js';
-import { change, clock, count, fullCount, list, percent, priceTag, rateSign, roughMoney, signedDecimal, signedRate, tenths, wholeMoney } from '../format.js';
+import { change, clock, count, fullCount, list, nearest, percent, priceTag, rateSign, roughMoney, signedDecimal, signedRate, wholeMoney } from '../format.js';
 import { tr } from '../lang.js';
 import { DEV_PASSPHRASE, devMode, devModeSwitchShown, findDevMode, pressedFree } from '../dev.js';
 import { duckSvg } from './duck-art.js';
@@ -1041,7 +1041,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       const all = (/** @type {string} */ selector) => /** @type {NodeListOf<HTMLElement>} */ (bar.querySelectorAll(selector));
       setAttr(bar, 'title', said);
       for (const fill of all('[data-fill]')) fill.style.width = `${(tied * 100).toFixed(1)}%`;
-      for (const sum of all('[data-resistance]')) setText(sum, tenths(resistance));
+      for (const sum of all('[data-resistance]')) setText(sum, count(nearest(resistance)));
       for (const sum of all('[data-computing]')) setText(sum, count(computing));
       // It never ties up all of the AI, and so is never said to.
       for (const slower of all('[data-slower]')) setText(slower, tr(text.slowedBy, { share: percent(Math.min(tied, .99)) }));

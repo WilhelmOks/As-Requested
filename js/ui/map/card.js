@@ -10,7 +10,7 @@ import { text } from '../../data/text.js';
 import { townIcon } from '../../data/towns.js';
 import { generator, workById } from '../../data/works.js';
 import { mineable, yieldById } from '../../data/yields.js';
-import { count, decimal, list, percent, signedDecimal, tenths } from '../../format.js';
+import { count, decimal, list, nearest, percent, signedDecimal } from '../../format.js';
 import { addedByBuilding, addedByTaking, fullResistance } from '../../game/resistance.js';
 import { takenOnLand, workCost, worksInAll } from '../../game/building.js';
 import { canFill, fillingNow, placesToFill } from '../../game/filling.js';
@@ -366,7 +366,7 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
       setAttr(find(panel, '[data-action="rich-hint"]'), 'aria-expanded', String(explained));
     }
     const resists = panel.querySelector('[data-resists]');
-    if (resists) setText(resists, tenths(now.resisted.get(field) ?? 0));
+    if (resists) setText(resists, count(nearest(now.resisted.get(field) ?? 0)));
     for (const added of /** @type {NodeListOf<HTMLElement>} */ (panel.querySelectorAll('[data-adds]'))) {
       // Whatever is built beside a town that has its power, nobody there minds; and without it, all that is there counts again.
       const { adds, isBack } = added.dataset, kept = townGets ?? 0;
@@ -525,7 +525,7 @@ function showCost(place, amounts) {
 
 /** Fills in how much something adds to the resistance, and shows it where it adds any. @param {HTMLElement} added @param {number} exact */
 function showAdded(added, exact) {
-  const n = Math.round(exact * 10) / 10;
+  const n = nearest(exact);
   added.hidden = n === 0;
   setText(find(added, 'span'), signedDecimal(n));
   setAttr(added, 'title', tr(text.resistanceAdded, { n }));
