@@ -8,11 +8,11 @@ function stage(height = 400) {
   const width = 800;
   /** @type {Map<string, (event: object) => void>} */
   const heard = new Map();
-  let box = '', clock = 0, next = 0;
+  let box = '', clock = 0, next = 0, resized = () => {};
   /** @type {Map<number, (now: number) => void>} */
   const frames = new Map();
   Object.assign(globalThis, {
-    ResizeObserver: class { observe() {} disconnect() {} },
+    ResizeObserver: class { constructor(/** @type {() => void} */ hear) { resized = hear; } observe() {} disconnect() {} },
     matchMedia: () => ({ matches: false }),
     requestAnimationFrame: (/** @type {(now: number) => void} */ show) => (frames.set(++next, show), next),
     cancelAnimationFrame: (/** @type {number} */ id) => frames.delete(id),
@@ -37,6 +37,8 @@ function stage(height = 400) {
         for (const show of now) show(clock);
       }
     },
+    /** Tells the view that something it keeps an eye on has another size now. */
+    resize: () => resized(),
     isMoving: () => frames.size > 0,
     box: () => box.split(' ').map(Number),
   };
@@ -100,6 +102,30 @@ test('two fingers that led to another map do not move that until they are put do
   page.tell('pointerdown', { pointerId: 4, clientX: 410 });
   page.tell('pointermove', { pointerId: 4, clientX: 450 });
   assert.ok(page.box()[2] < NEAR[2]);
+});
+
+test('what comes to lie over the map with the one it goes over to makes no leap at the end of the way there', () => {
+  const height = 500, page = stage(height), button = { bottom: 0 }, ground = { whole: FAR, nearest: 20 };
+  const top = /** @type {Element} */ (/** @type {unknown} */ ({ getBoundingClientRect: () => ({ top: 0, bottom: button.bottom, left: 0, right: 30, height: button.bottom }) }));
+  const view = new View(page.svg, ground, { top: [top], foot: [], corner: [] }, { tapped() {}, moved() {}, zoomed() {}, wished: () => false }, new AbortController().signal);
+  page.resize();
+  view.show(FAR);
+  for (const [whole, bottom] of /** @type {[Box, number][]} */ ([[NEAR, 120], [FAR, 0]])) {
+    ground.whole = whole;
+    view.cross(whole, () => {});
+    button.bottom = bottom;
+    page.resize();
+    const boxes = [page.box()];
+    while (page.isMoving()) {
+      page.pass(10);
+      boxes.push(page.box());
+    }
+    /** How far the ends of the map come on the screen with every step, in pixels. */
+    const steps = boxes.slice(1).map((box, i) => Math.max(...[0, 1].map(side => Math.abs(box[side] - boxes[i][side]) / box[2] * 800)));
+    assert.ok(boxes.length > 20 && Math.max(...steps) > 5, 'it did not go there bit by bit');
+    assert.ok(/** @type {number} */ (steps.at(-1)) < 1, `the last step is one of ${steps.at(-1)} pixels`);
+    assert.ok((whole[1] - page.box()[1]) / page.box()[3] * height > bottom - .01, 'the button lies over the map');
+  }
 });
 
 test('asked to go elsewhere while on its way to another map, the view is on that first', () => {

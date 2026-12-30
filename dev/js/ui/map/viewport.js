@@ -125,7 +125,7 @@ export class View {
    */
   cross(box, turn) {
     this.rest();
-    const from = this.#shown, to = this.#fit(box);
+    const from = this.#shown;
     this.#goal = box;
     this.#held.clear();
     this.#tap = null;
@@ -138,9 +138,11 @@ export class View {
     if (!from || isStill()) return arrive();
     this.#arrive = arrive;
     const middleOf = (/** @type {Box} */ [left, top, wide, high]) => [left + wide / 2, top + high / 2];
-    const start = middleOf(from), end = middleOf(to);
+    const start = middleOf(from);
     this.#run(CROSS, part => {
       if (part === 1) return arrive();
+      // Where it ends is found anew every time: what lies over the map changes with the map it is of, only once it has set out.
+      const to = this.#fit(box), end = middleOf(to);
       const eased = part * part * (3 - 2 * part), wide = from[2] * (to[2] / from[2]) ** eased, high = wide * to[3] / to[2];
       // As if it only came nearer to one place, or went farther off from it.
       const along = to[2] === from[2] ? eased : (wide - from[2]) / (to[2] - from[2]);
