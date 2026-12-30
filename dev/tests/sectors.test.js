@@ -223,10 +223,22 @@ test('many works of a kind bring, take and wake as many times what one does', ()
   one.forEach((amount, i) => near(many[i], i === 3 ? amount : 12 * amount, `number ${i + 1}`));
 });
 
+test('what every sector is said to have and no other is to be found there, and nowhere else', () => {
+  for (const { id, brings } of farther) {
+    assert.ok(Object.keys(brings).length > 0, id);
+    for (const found of Object.keys(brings)) {
+      assert.deepEqual([...new Set([...fields.values()].filter(({ yields }) => yields.includes(found)).map(({ sector }) => sector))], [id], found);
+    }
+  }
+  // Nor may there be anything that no sector is said to have.
+  const said = new Set(farther.flatMap(({ brings }) => Object.keys(brings))), at = Map.groupBy([...fields.values()].flatMap(({ yields, sector }) => yields.map(found => ({ found, sector }))), ({ found }) => found);
+  for (const [found, there] of at) if (new Set(there.map(({ sector }) => sector)).size === 1) assert.ok(said.has(found), `${found} is only to be had in ${there[0].sector}, and nobody says so`);
+});
+
 test('what magnets are made of lies in one sector only, and with them everything of the AI’s needs less power, and the towns as much as before', () => {
   const magnets = improvementById('magnets'), [paidIn] = rawFor(magnets);
   const fieldsWith = [...fields.values()].filter(({ yields }) => yields.includes(paidIn));
-  assert.deepEqual([...new Set(fieldsWith.map(({ sector }) => sector))], ['eastern-asia']);
+  assert.deepEqual([...new Set(fieldsWith.map(({ sector }) => sector))], ['asia']);
   const state = wholeFirst(), town = fieldsOf.get(FIRST).find(id => id !== HOME && fieldById(id).people > 0);
   state.madeAt.electronics = 0;
   state.fieldsTaken = [...fields.keys()].filter(id => id !== HOME);

@@ -124,7 +124,7 @@ const PADLOCK = `<path d="M7.5 10.5 V7.5 A4.5 4.5 0 0 1 16.5 7.5 V10.5" stroke-w
   <circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/><path d="M12 15.5 V18.2" stroke-width="1.8"/>`;
 
 /** The buttons that open an explanation in a bubble, which a tap anywhere else closes. */
-const hintActions = ['reorder-hint', 'status-hint', 'waves-hint', 'resistance-hint', 'rich-hint'];
+const hintActions = ['reorder-hint', 'status-hint', 'waves-hint', 'resistance-hint', 'rich-hint', 'sector-hint'];
 
 /**
  * Builds the page for the state, in the current language. Choosing another language closes this
@@ -337,6 +337,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   }, listening.signal);
   const map = showMap(state, {
     map: /** @type {SVGSVGElement} */ (/** @type {unknown} */ (byId('map'))), title: /** @type {HTMLElement} */ (document.querySelector('#map-title [data-text="mapTitle"]')), stock: byId('land-stock'), panel: byId('land-panel'),
+    ask: byId('land-ask'), told: byId('land-told'),
     lenses: /** @type {HTMLButtonElement[]} */ ([...document.querySelectorAll('[data-action="map-lens"]')]),
     zooms: /** @type {HTMLButtonElement[]} */ ([...document.querySelectorAll('[data-action="map-zoom"]')]),
   }, {
@@ -420,7 +421,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       case 'status-hint':
       case 'waves-hint':
       case 'resistance-hint':
-      case 'rich-hint': {
+      case 'rich-hint':
+      case 'sector-hint': {
         const key = `${action}:${id}`;
         hintFor = hintFor === key ? null : key;
         break;

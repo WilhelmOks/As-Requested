@@ -5,11 +5,12 @@ import { isPlain, plainStyle } from './style.js';
 import { messages } from '../data/messages.js';
 import { styleKinds } from '../data/styles.js';
 import { materials } from '../data/materials.js';
-import { fieldById } from '../data/fields.js';
+import { fieldById, fieldsOf } from '../data/fields.js';
 import { improvements } from '../data/improvements.js';
 import { LAND } from '../data/requisitions.js';
 import { FIRST } from '../data/sectors.js';
 import { workById } from '../data/works.js';
+import { razeWork } from './actions.js';
 import { packages } from './packages.js';
 import { putOnShelf } from './shelf.js';
 import { addLog } from './log.js';
@@ -21,7 +22,7 @@ export const BEFORE_LAND_KEY = `${SAVE_KEY}/before-land`;
 /** Where a save that could not be read is kept, so a bug never costs anyone their progress. */
 export const UNREADABLE_KEY = `${SAVE_KEY}/unreadable`;
 /** Raised when the saved shape changes in a way old saves cannot simply be read as; each older format gets an upgrade below. */
-export const SAVE_FORMAT = 15;
+export const SAVE_FORMAT = 16;
 
 /** How many coats one paint tin of format 1 put on ducks. */
 const COATS_PER_TIN = 5;
@@ -56,6 +57,13 @@ const OLD_PRESS_COST = { money: 20, growth: 1.15 };
 const CABLE_COST = { steel: 10, wire: 50 };
 /** How many times as large as in the first sector everything was in the others up to format 13. */
 const ONCE_LARGER = 10;
+
+/** The fields of format 15 there are no more since Asia is one sector and has larger ones, by the field each of them lies in now. @type {Record<string, string>} */
+const FIELDS_JOINED = {
+  'northern-pakistan': 'northern-india', karachi: 'northern-india', mumbai: 'northern-india', nepal: 'bengal', assam: 'bengal', 'central-india': 'southern-india', thailand: 'myanmar', laos: 'vietnam',
+  malaysia: 'sumatra', 'northern-borneo': 'borneo', sulawesi: 'borneo',
+  'western-mongolia': 'mongolia', 'inner-mongolia': 'mongolia', kashgar: 'tarim', tibet: 'tarim', 'eastern-tibet': 'sichuan', yunnan: 'sichuan', shanghai: 'north-china',
+};
 
 /** The packages of format 6 that were bought one by one, in order, under the id of their set. */
 const BOUGHT_PACKAGES = {
@@ -204,10 +212,24 @@ const upgrades = {
   },
   // Format 14 also kept how much of what there is had been paid for otherwise, which nothing asks any more.
   14: () => {},
+  // Format 15 had Asia in two sectors with smaller fields. The land stays the AI's as the fields it lies in now. What was
+  // built where there is no such field any more, or no longer what it needs, is torn down and gives back what it took.
+  15: saved => {
+    for (const [field, there] of Object.entries(/** @type {Record<string, Record<string, number>>} */ (saved.works ?? {}))) {
+      for (const [id, n] of Object.entries(there)) {
+        const { digs, standsBy } = workById(id), needs = digs ?? standsBy;
+        if (!Object.hasOwn(FIELDS_JOINED, field) && (needs === undefined || fieldById(field).yields.includes(needs))) continue;
+        for (let i = 0; i < n; i++) razeWork(/** @type {import('./state.js').GameState} */ (saved), field, id);
+      }
+    }
+    const now = (/** @type {string} */ field) => FIELDS_JOINED[field] ?? field;
+    for (const fields of ['fieldsTaken', 'townsOnNet', 'townsRelying']) if (saved[fields]) saved[fields] = [...new Set(saved[fields].map(now))];
+    for (const { params } of saved.log ?? []) if (params?.field) params.field = now(params.field);
+  },
 };
 
 /** Whether a field lies beyond the first sector. @param {string} id */
-const isAbroad = id => fieldById(id).sector !== FIRST;
+const isAbroad = id => !fieldsOf.get(FIRST)?.includes(id);
 
 /**
  * What a number of one machine cost, bought one after another.

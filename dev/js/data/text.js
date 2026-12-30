@@ -195,6 +195,9 @@ export const text = {
   // The AI's own land
   mapTitle: { en: 'Map', de: 'Karte' },
   mapOf: { en: (/** @type {{ name: string }} */ { name }) => `Map: ${name}`, de: (/** @type {{ name: string }} */ { name }) => `Karte: ${name}` },
+  sectorAsk: { en: 'What is special about this sector?', de: 'Was ist an diesem Sektor besonders?' },
+  /** Of the one the AI begins in, which has nothing that the others have not. */
+  sectorFirst: { en: 'The factory stands here. Whatever there is here, there is in other sectors too.', de: 'Hier steht die Fabrik. Alles, was es hier gibt, gibt es auch in anderen Sektoren.' },
   mine: { en: 'Mine by hand', de: 'Von Hand abbauen' },
   dismantle: { en: 'Dismantle', de: 'Zerlegen' },
   dismantleAll: { en: 'Dismantle all', de: 'Alle zerlegen' },

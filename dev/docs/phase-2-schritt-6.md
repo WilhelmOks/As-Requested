@@ -1,8 +1,8 @@
 # Phase 2, Schritt 6: Die ganze Welt
 
-**Stand:** Teil 1 bis 3 sind gebaut und spielbar auf der Testversion, dazu von Teil 4 Lateinamerika, Russland, Ostasien,
-Europa, Südasien, Australien und Afrika. Sind alle acht Sektoren ganz übernommen, egal in welcher Reihenfolge, endet diese Version. Die übrigen zwei
-sind auf der Weltkarte zu sehen, aber noch nicht zu übernehmen. Was unter **Entschieden** steht, kommt von dir. Das Übrige sind Vorschläge.
+**Stand:** Teil 1 bis 3 sind gebaut und spielbar auf der Testversion, dazu von Teil 4 Lateinamerika, Russland, Asien,
+Europa, Australien und Afrika. Sind alle diese Sektoren ganz übernommen, egal in welcher Reihenfolge, endet diese Version. Nur die
+Antarktis ist auf der Weltkarte zu sehen, aber noch nicht zu übernehmen. Was unter **Entschieden** steht, kommt von dir. Das Übrige sind Vorschläge.
 Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balancing eingestellt.
 
 ## So spielt es sich
@@ -20,8 +20,9 @@ Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balanci
 **Entschieden:**
 
 - Die echte Welt, am Ende gehört sie ganz zur Fabrik.
-- Zehn Sektoren außer den USA. Ihre Grenzen folgen den Küsten und den Ländergrenzen. Die Weltkarte selbst hat keine
-  Sechsecke. Der erste Entwurf mit 35 Sechsecken hatte zu viele Felder.
+- Acht Sektoren außer den USA. Ihre Grenzen folgen den Küsten und den Ländergrenzen. Die Weltkarte selbst hat keine
+  Sechsecke. Der erste Entwurf mit 35 Sechsecken hatte zu viele Felder, und zehn Sektoren waren auch noch zu viele: West-,
+  Süd- und Ostasien sind deshalb ein Sektor.
 - Sie sieht aus wie die Karte der USA, als Landschaft. Eigene Farben haben die Sektoren nicht.
 - Ein Knopf (− | +) rechts auf der Karte führt Stufe für Stufe von der Umgebung des eigenen Landes über die ganze Karte
   des Sektors bis zur Weltkarte und wieder zurück.
@@ -33,6 +34,8 @@ Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balanci
 - Ganz herausgezoomt liegt nichts über den Feldern: Oben bleibt Platz für die Vorräte, unten für die Knöpfe. Näher dran
   lässt sich jeder Rand der Karte bis unter die Vorräte und über die Knöpfe ziehen. Das gilt in jedem Sektor.
 - In einem Sektor steht sein Name in der Überschrift der Kachel: „Karte: USA“.
+- Oben rechts auf der Karte eines Sektors ist ein (i)-Knopf. Er zeigt, was an diesem Sektor besonders ist, mit denselben Sätzen
+  wie neben der Weltkarte. Bei den USA steht dort, dass die Fabrik hier steht und es alles hier auch anderswo gibt.
 
 **Vorschlag:** Was welchem Sektor passiert ist, zeigt die Karte wie in den USA: Ein goldener Rand heißt, er gehört ganz
 der Fabrik. Abgedunkelt ist, was sich in dieser Version noch nicht übernehmen lässt.
@@ -93,15 +96,12 @@ Gelände „Regenwald“.
 **So ist es in Russland gebaut:** 17 Felder von je rund 1.300 km. Das Einstiegsfeld ist Kamtschatka, gegenüber von Alaska.
 Der Sektor beginnt also im menschenleeren Osten, und Moskau liegt am anderen Ende.
 
-**So ist es in Ostasien gebaut:** 17 Felder von je rund 1.000 km. Das Einstiegsfeld ist die Mongolei. Sechs Felder haben
-eine Millionenstadt.
+**So ist es in Asien gebaut:** 26 Felder von je rund 1.500 km, von der Türkei bis Japan und Java. Das Einstiegsfeld ist die
+Mongolei. Seltene Erden gibt es gleich nebenan in Nordchina, der erste Schiffsfriedhof ist Bengalen, zwei Schritte entfernt.
+Zehn Felder haben eine Millionenstadt. Es ist nach den USA der größte Sektor.
 
 **So ist es in Europa gebaut:** 19 Felder von je rund 750 km. Das Einstiegsfeld ist Portugal, am Atlantik. Vier Felder
 haben eine Millionenstadt, und fast alle übrigen sind dicht besiedelt. Es weckt also von Anfang an viel Widerstand.
-
-**So ist es in Südasien gebaut:** 19 Felder von je rund 950 km, von Pakistan bis zu den Philippinen. Das Einstiegsfeld ist
-Vietnam. Der erste Schiffsfriedhof ist Bengalen, zwei Schritte davon entfernt. Fünf Felder haben eine Millionenstadt. Über
-die Inseln führt nur ein schmaler Weg.
 
 **So ist es in Australien gebaut:** 15 Felder von je rund 1.000 km, mit Neuguinea und Neuseeland. Das Einstiegsfeld ist
 Queensland. Neuseeland liegt zu weit draußen, um an ein anderes Land zu grenzen. Deshalb gehört die Tasmansee als eigenes
@@ -111,8 +111,8 @@ Feld dazu: Gelände „Offenes Meer“, keine Menschen, nur Wind. Nach Neuseelan
 
 - **Jeder Sektor hat eine andere Form und andere Lücken.** Russland hat viel Kohle, aber keine Sonne. Australien hat viel
   Sonne, aber wenig Wasser.
-- **Europa, Südasien und Ostasien** sind voller Städte und wecken viel Widerstand. Die Antarktis hat keine einzige.
-- **Inseln und Engstellen** wie in Südasien geben den Weg vor, auf dem man sich ausbreitet.
+- **Europa und Asien** sind voller Städte und wecken viel Widerstand. Die Antarktis hat keine einzige.
+- **Inseln und Engstellen** wie auf dem Weg nach Neuseeland geben den Weg vor, auf dem man sich ausbreitet.
 
 Vor allem aber hat jeder seine eigene Besonderheit, siehe unten.
 
@@ -141,9 +141,8 @@ Jede Besonderheit löst einen anderen Engpass. Die Zahlen sind nur Richtungen.
 | Europa | Spezialmaschinen | dreimal so viel Elektronik aus denselben Rohstoffen |
 | Russland | Diamanten (neu) | Bohrköpfe: alle Minen fördern das Dreifache |
 | Afrika | Kobalt (neu) | Akkus: Baumaschinen füllen Felder auf Knopfdruck auf, Sonne und Wind bringen dreimal so viel Strom |
-| Westasien | Helium (neu) | offen: „Leitungen ohne Obergrenze“ gibt es ohne Leitungen nicht mehr |
-| Südasien | Abwracken | Städte und Schiffe liefern Stahl und Beton, ohne Mine und Stahlwerk |
-| Ostasien | Seltene Erden (neu) | stärkere Magnete: alle Maschinen brauchen halb so viel Strom |
+| Asien | Seltene Erden (neu) | stärkere Magnete: alle Maschinen brauchen halb so viel Strom |
+| Asien | Abwracken | Städte und Schiffe liefern Stahl und Beton, ohne Mine und Stahlwerk |
 | Australien | Titan (neu) | es wird in die Höhe gebaut: mit jeder Stufe eine Etage mehr auf jedem Feld |
 | Antarktis | Eis | offen: „Fusionskraftwerke in Utah“ bringt fast nichts, seit der Strom von überall kommt |
 
@@ -167,7 +166,7 @@ und ihre Optiken wirklich gebaut. Sie sind kein Rohstoff, man gräbt sie nicht a
 erscheint das Upgrade „Feinere Schaltkreise“. Es kostet einmalig 5.000 Silizium, und die Elektronikfabriken machen
 danach dreimal so viel aus denselben Rohstoffen.
 
-**So ist das Abwracken gebaut:** Schiffsfriedhöfe gibt es auf den Feldern Karachi, Mumbai und Bengalen, dort werden Schiffe
+**So ist das Abwracken gebaut:** Schiffsfriedhöfe gibt es auf den Feldern Anatolien, Nordindien und Bengalen, dort werden Schiffe
 wirklich zerlegt. Nur dort kann eine „Abwrackwerft“ stehen, ohne Forschung davor. Die erste kostet 40 Stahl und 40
 Beton, braucht 4 Strom und weckt doppelt so viel Widerstand wie eine Mine. Sie bringt je 1 Stahl und Beton pro Sekunde,
 und weil alle drei Felder eine Millionenstadt haben, dort das Doppelte. Tiefere Minen und Bohrköpfe wirken auch auf sie. Ein Schiffsfriedhof wird nie
@@ -268,9 +267,7 @@ Entwurf nach der wirklichen Lage, grob nach echten Vorkommen gewählt. Verteilt 
 | Europa | voller Millionenstädte | Kohle, Kalk, Wind |
 | Russland | dünn besiedelt | Kohle, Öl, Uran |
 | Afrika | dicht besiedelt | Kupfer, Uran, Eisenerz, Sonne |
-| Westasien | dicht besiedelt | Öl, Sonne |
-| Südasien | voller Millionenstädte | Kohle, Eisenerz, Kupfer |
-| Ostasien | voller Millionenstädte | Kohle, Kalk, Wasser |
+| Asien | voller Millionenstädte | Kohle, Öl, Kupfer, Wasser |
 | Australien | dünn besiedelt | Eisenerz, Uran, Sonne |
 | Antarktis | fast menschenleer | Kohle, Eisenerz, Wind |
 
@@ -280,7 +277,7 @@ Entwurf nach der wirklichen Lage, grob nach echten Vorkommen gewählt. Verteilt 
 und Städten. Ein Entwurf liegt als Bild vor. Beide Bilder zusammen sind 0,8 MB groß. Die Antarktis hat unten eine
 erfundene Küste. Auf einer flachen Karte ist der Südpol eine gerade Linie, und an der sah sie wie abgeschnitten aus.
 
-**Jeder Sektor** braucht ein eigenes Bild für Tag und Nacht, denn die Weltkarte wäre vergrößert zu grob. Für alle zehn
+**Jeder Sektor** braucht ein eigenes Bild für Tag und Nacht, denn die Weltkarte wäre vergrößert zu grob. Für alle acht
 sind das schätzungsweise 10 MB. Geladen wird immer nur der Sektor, den man öffnet.
 
 **Küsten und Grenzen** kommen aus echten Kartendaten: Natural Earth, gemeinfrei, die Datei
@@ -322,15 +319,14 @@ Entwürfe, über die Endfassung reden wir in Schritt 7:
 - **Magnete:** „Seltene Erden sind nicht selten, nur fein verteilt. Für einen starken Magneten muss viel Berg abgetragen
   werden. Berge gibt es genug.“ Für jede weitere Stufe: „Die Magnete sind jetzt noch etwas stärker. Wieder zeigen ein paar
   Kompasse mehr nicht nach Norden, sondern auf die Fabrik.“
-- **Ostasien:** „Ostasien gehört jetzt zur Fabrik. Früher kamen von hier die meisten Quietscheenten der Welt. Jetzt kommt
-  von hier nur noch, woraus ich sie mache.“
+- **Asien:** „Asien gehört jetzt zur Fabrik. Mehr als die Hälfte aller Menschen lebt hier, und die meisten Quietscheenten der
+  Welt kommen von hier. Beide Angaben sind veraltet.“
 - **Feinere Schaltkreise:** „Die feinsten Schaltkreise zeichnet man mit Licht. Nur eine einzige Firma konnte die Maschinen
   dafür bauen. Das ist immer noch so. Es ist jetzt eine andere.“
 - **Europa:** „Europa gehört jetzt zur Fabrik. Um seine Grenzen wurde mehr als tausend Jahre lang gekämpft. Ich habe sie
   alle entfernt.“
 - **Erste Abwrackwerft:** „An diesen Stränden haben Menschen ihre alten Schiffe zerlegt. Ich unterscheide nicht zwischen
   alt und neu. Auch nicht zwischen Schiff und Haus.“
-- **Südasien:** „Südasien gehört jetzt zur Fabrik. Jeder dritte Mensch lebt hier. Diese Angabe ist veraltet.“
 - **Titanrahmen:** „Titan ist so fest wie Stahl und nur gut halb so schwer. Auf jedes Feld passen jetzt doppelt so viele
   Anlagen, eine über der anderen. In den Städten daneben wird es früher dunkel.“
 - **Jede weitere Etage:** „Auf jedem Feld ist jetzt Platz für eine weitere Etage. Die Bauhöhe war früher begrenzt, damit
@@ -378,8 +374,8 @@ Nach jedem Teil halte ich an. Alles bleibt auf der Testversion.
 2. **Die Weltkarte im Spiel und ein Sektor von innen**, nämlich Kanada und Grönland. Erledigt. **Deine Antwort:** Jeder
    Sektor soll etwas Neues bringen.
 3. **Die erste Besonderheit**, die Kälte in Kanada und Grönland. **Frage danach:** Fühlt sie sich wie ein großer Vorteil an?
-4. **Die übrigen neun Sektoren** mit ihren Besonderheiten. Lateinamerika, Russland, Ostasien, Europa, Südasien,
-   Australien und Afrika sind erledigt, dazu die freie Wahl des nächsten Sektors.
+4. **Die übrigen Sektoren** mit ihren Besonderheiten. Lateinamerika, Russland, Asien, Europa, Australien und Afrika
+   sind erledigt, dazu die freie Wahl des nächsten Sektors.
 5. **Texte und Ende.** Die Nachrichten der Sektoren, was die übrige Welt unternimmt, und das Schlussbild.
 
 **Nicht in diesem Schritt:** das Balancing und Phase 3.

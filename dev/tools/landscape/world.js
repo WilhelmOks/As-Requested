@@ -83,8 +83,8 @@ export const gridsOf = land => ({ shore: shoreGrid(coastsOf(land).filter(ring =>
 
 /** Where the name of each sector stands. @type {Record<string, Spot>} */
 const names = {
-  usa: [-99, 38], canada: [-104, 58], 'latin-america': [-57, -12], europe: [17, 50], russia: [98, 62], africa: [20, 6], 'western-asia': [55, 33],
-  'southern-asia': [88, 19], 'eastern-asia': [108, 34], australia: [134, -25], antarctica: [62, -80],
+  usa: [-99, 38], canada: [-104, 58], 'latin-america': [-57, -12], europe: [17, 50], russia: [98, 62], africa: [20, 6], asia: [84, 35],
+  australia: [134, -25], antarctica: [62, -80],
 };
 /** How far an outline and a border may stray from the real ones, and which islands are too small to be marked, in units and square units. */
 const STRAYS = 1.2, UNMARKED = 25;

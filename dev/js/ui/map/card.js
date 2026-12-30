@@ -83,6 +83,8 @@ function fieldAt(sector, place, within) {
  * @property {SVGSVGElement} map
  * @property {HTMLElement} title  the name of the card, which says what sector is shown
  * @property {HTMLElement} stock  what there is to build with
+ * @property {HTMLElement} ask  the button to read what is special about the sector shown
+ * @property {HTMLElement} told  where that is to be read
  * @property {HTMLElement} panel  what is known of the field picked, and what can be done there
  * @property {HTMLButtonElement[]} lenses  the buttons that say what is shown of the fields, by their `data-id`
  * @property {HTMLButtonElement[]} zooms  the buttons to go nearer and farther off, by their `data-id`
@@ -95,7 +97,7 @@ function fieldAt(sector, place, within) {
  *   pressed: the player put a finger on the map; changed: another field, sector or look at the map was picked on it
  * @param {AbortSignal} signal
  */
-export function showMap(state, { map, title, stock, panel, lenses, zooms }, on, signal) {
+export function showMap(state, { map, title, stock, ask, told, panel, lenses, zooms }, on, signal) {
   // The map of a sector lies over that of the world, while the one turns into the other.
   const ofWorld = ['earth', 'cities', 'sectors', 'names'], ofSector = ['land', 'rim', 'towns', 'fields', 'pick', 'works', 'signs'];
   /** @type {Record<string, string>} */
@@ -133,7 +135,7 @@ export function showMap(state, { map, title, stock, panel, lenses, zooms }, on, 
   const crossing = new Crossing(at);
   /** Whether the picture of the sector's land is still to arrive, in place of which that of the world stays. */
   let isWaiting = false;
-  const view = new View(map, crossing, { top: [stock], foot: lenses, corner: zooms }, {
+  const view = new View(map, crossing, { top: [stock, ask], foot: lenses, corner: zooms }, {
     tapped(place) {
       if (at === WORLD) return tapSector(place);
       const field = fieldAt(at, crossing.onSector(place), MEANT);
@@ -404,6 +406,15 @@ export function showMap(state, { map, title, stock, panel, lenses, zooms }, on, 
     }
   }
 
+  /** What is special about the sector shown, for as long as the player reads it. */
+  function tellOfSector() {
+    const isRead = at !== WORLD && hint === 'sector-hint:map';
+    ask.hidden = at === WORLD;
+    told.hidden = !isRead;
+    setAttr(ask, 'aria-expanded', String(isRead));
+    if (isRead) setMarkup(told, `<strong>${tr(sectorById(at).name)}</strong>${at === FIRST ? `<span>${tr(text.sectorFirst)}</span>` : specialsMarkup(at)}`);
+  }
+
   /** Marks what there is too little of, and greys out the buttons that need it. */
   function checkCosts() {
     const fill = /** @type {HTMLElement | null} */ (panel.querySelector('.land-fill')), id = fill?.dataset.id;
@@ -448,6 +459,7 @@ export function showMap(state, { map, title, stock, panel, lenses, zooms }, on, 
     markButtons();
     drawMap();
     drawPanel();
+    tellOfSector();
     restock();
   }
 
@@ -610,6 +622,9 @@ function whyMarkup(state, field, work) {
   return why && `<p class="land-why">${why}</p>`;
 }
 
+/** What there is in a sector and in no other, and what that is good for. @param {string} id  of any but the first */
+const specialsMarkup = id => Object.entries(sectorById(id).brings ?? {}).map(([found, says]) => `<span class="land-special">${iconSvg(yieldById(found).icon)}<span>${tr(says)}</span></span>`).join('');
+
 /** @param {import('../../game/state.js').GameState} state @param {string[]} open  the sectors there is a map to go to of */
 function worldMarkup(state, open) {
   const toFill = placesToFill(state, ownFields(state));
@@ -625,7 +640,6 @@ function worldMarkup(state, open) {
     ${nexts.length > 0 ? `<h4 class="land-room">${tr(text.nextSector)}</h4>
     <p class="land-price">${costMarkup(entryCost(state))}</p>
     <p class="land-why">${tr(text.nextSectorHow)}</p>` : ''}
-    <div class="land-sectors">${nexts.map(id => row(id, `
-      <span>${tr(/** @type {import('../../lang.js').Localized} */ (sectorById(id).brings))}</span>`)).join('')}</div>
+    <div class="land-sectors">${nexts.map(id => row(id, specialsMarkup(id))).join('')}</div>
     <p class="land-how" data-note></p>`;
 }
