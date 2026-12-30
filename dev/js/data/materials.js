@@ -67,7 +67,7 @@ export const materials = [
     // Copper ore has a trace of gold in it, and nobody brings scrap metal any more.
     madeOnLand: { uses: { copper: 5 }, makes: 1 }, onLand: 'as-needed',
     icon: pictured('gold-leaf') },
-  { id: STEEL, family: 'steel', name: { en: 'Steel', de: 'Stahl' }, batchSize: 5, made: { uses: { 'iron-ore': 2, coal: 1 }, makes: 1 }, onLand: 'by-hand',
+  { id: STEEL, family: 'steel', name: { en: 'Steel', de: 'Stahl' }, batchSize: 5, made: { uses: { 'iron': 2, coal: 1 }, makes: 1 }, onLand: 'by-hand',
     icon: pictured(STEEL) },
   { id: CONCRETE, family: 'concrete', name: { en: 'Concrete', de: 'Beton' }, batchSize: 5, onLand: 'by-hand',
     // Glass is sand that has only been melted, and there is no other use for what is left of it.

@@ -13,12 +13,12 @@ export const australia = {
       ['Cape York', 'Kap York', 'jungle', 0, ['sand', 'wind']],
     ] },
     { from: -2, lands: [
-      ['Kimberley', 'Kimberley', 'desert', 0, ['iron-ore', 'oil', 'sun']],
+      ['Kimberley', 'Kimberley', 'desert', 0, ['iron', 'oil', 'sun']],
       ['Northern Territory', 'Nordterritorium', 'desert', 0, ['copper', 'sun']],
       ['Queensland', 'Queensland', 'farmland', 1, ['coal', 'copper', 'sun']],
     ] },
     { from: -3, lands: [
-      ['Pilbara', 'Pilbara', 'desert', 0, ['iron-ore', 'sun']],
+      ['Pilbara', 'Pilbara', 'desert', 0, ['iron', 'sun']],
       ['Great Victoria Desert', 'Große Victoria-Wüste', 'desert', 0, ['limestone', 'sun']],
       ['South Australia', 'Südaustralien', 'desert', 1, ['uranium', 'copper', 'sun']],
       ['New South Wales', 'New South Wales', 'farmland', 3, ['coal', 'limestone', 'sun']],

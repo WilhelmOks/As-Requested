@@ -8,7 +8,7 @@ import {
 } from './shapes.js';
 import { bolt, sparkle, star } from './signs.js';
 import {
-  between, BLUE, BOLT, COPPER, covers, DARK, glowing, GOLD, GREEN, IRON, matte, metal, painted, plastic, radiation, RED, RUBBER, STEEL, stripe, WHITE, YELLOW,
+  between, BLUE, BOLT, COPPER, covers, DARK, glowing, GOLD, GREEN, IRON, matte, metal, painted, plastic, RED, RUBBER, STEEL, stripe, WHITE, YELLOW,
 } from './stuffs.js';
 import { supplies } from './supplies.js';
 
@@ -56,14 +56,14 @@ export const improvements = {
   fission: () => ({
     turn: 18, rise: 12,
     parts: [
-      { shape: rod([0, -5, 40], [0, 5, 40], 38, 38, 2.6), stuff: { ...DARK, tint: ([x, , z], n) => (n[1] < -.7 ? radiation(x, z - 40, 40).filter(([colour]) => colour === '#FFC928') : []) } },
-      { shape: union(rod([0, -8, 40], [0, 0, 40], 6.8, 6.8, 1.4), ...[90, 210, 330].map(deg => {
+      { shape: rod([0, -5, 40], [0, 5, 40], 38, 38, 2.6), stuff: { ...YELLOW, ramp: ramp('#FFC928', '#FFEFA0', '#A85F10') } },
+      { shape: union(rod([0, -8, 40], [0, 0, 40], 6.2, 6.2, 1.4), ...[90, 210, 330].map(deg => {
         const t = deg * PI / 180;
         /** @type {Shape} */
-        const blade = (x, y, z) => { const r = hypot(x, z - 40), off = abs(((atan2(z - 40, x) - t + 5 * PI) % (2 * PI)) - PI); return max((off - PI / 6) * r, 11.5 - r, r - 31.5, abs(y + 5) - 3) - .3; };
+        const blade = (x, y, z) => { const r = hypot(x, z - 40), off = abs(((atan2(z - 40, x) - t + 5 * PI) % (2 * PI)) - PI); return max((off - PI / 6) * r, 10.5 - r, r - 26, abs(y + 5) - 3) - .3; };
         return blade;
       })), stuff: DARK },
-      { shape: hoop([0, -4, 40], BACK, 36.6, 2.4, 3.4, 1.4), stuff: DARK },
+      { shape: hoop([0, 0, 40], BACK, 38.6, 1.6, 5.4, 1.2), stuff: DARK },
     ],
   }),
 

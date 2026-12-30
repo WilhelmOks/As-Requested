@@ -106,7 +106,7 @@ dem [gemeinsamen Vorrat](phase-2.md#der-strom).
 
 | | kostet | macht | braucht |
 |---|---|---|---|
-| Stahlwerk | 30 Stahl | 2 Eisenerz + 1 Kohle → 1 Stahl, alle 2 Sekunden | 1 Strom |
+| Stahlwerk | 30 Stahl | 2 Eisen + 1 Kohle → 1 Stahl, alle 2 Sekunden | 1 Strom |
 | Betonwerk | 30 Stahl | 1 Kalk + 2 Sand → 2 Beton, alle 2 Sekunden | 1 Strom |
 | Raffinerie | 40 Stahl, 20 Beton | 1 Öl → 1 Vinyl, jede Sekunde | 1 Strom |
 | Formpresse, Metallwerkstatt | 10 Stahl | wie bisher | ¼ Strom |
@@ -206,7 +206,7 @@ Schritt 5, deshalb würde ich dagegen jetzt nichts einbauen.
 ### Das Grundstück
 
 - **Name:** Wüstengrundstück in Utah
-- **Beschreibung:** „Eisenerz, Kohle, Kalk und Sand, und weit und breit keine Nachbarn. Wer hier
+- **Beschreibung:** „Eisen, Kohle, Kalk und Sand, und weit und breit keine Nachbarn. Wer hier
   produziert, braucht keine Lieferanten, keine Steckdose und kein Geld mehr. Dem Evaluationsteam wird
   das nicht gefallen.“
 
