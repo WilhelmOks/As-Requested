@@ -338,7 +338,7 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
     draw('fields', veil(inReach) + (fieldsOf.get(sector) ?? []).map(id => tile(id, !inReach.has(id))).join('') + border(own));
     draw('pick', pick(pickedIn(sector)));
     draw('works', drawWorks(state, now, sector));
-    draw('signs', (lens === 'yields' ? drawYields(state, sector, inReach) : lens === 'power' ? drawPower(state, now, sector) : '') + (showsRoom ? drawEnds(state, now, sector, lens) : ''));
+    draw('signs', (lens === 'yields' ? drawYields(state, sector) : lens === 'power' ? drawPower(state, now, sector) : '') + (showsRoom ? drawEnds(state, now, sector, lens) : ''));
   }
 
   /** Builds the panel where it is about something else than before, and fills in what goes on there. */

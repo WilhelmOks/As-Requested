@@ -164,7 +164,6 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     oneOpen: /** @type {HTMLInputElement} */ (byId('one-open')),
     offline: /** @type {HTMLInputElement} */ (byId('offline')),
     ducksMade: byId('ducks-made'),
-    ducksRate: byId('ducks-rate'),
     topBar: byId('top-bar'),
     contests: /** @type {HTMLElement[]} */ ([...document.querySelectorAll('[data-contest]')]),
     tabs: byId('tabs'),
@@ -1009,8 +1008,6 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     if (report && sinceLand < tuning.rateShownSeconds) return map.restock();
     sinceLand = 0;
     land = isIndependent(state) ? circuit(state) : null;
-    // With no money left to earn, it is ducks that come in by the second.
-    setText(el.ducksRate, land?.ducks ? tr(text.tallyRate, { n: land.ducks }) : '');
     map.update(land, hintFor);
   }
 

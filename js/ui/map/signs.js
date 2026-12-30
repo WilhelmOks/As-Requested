@@ -84,14 +84,14 @@ function powerSign(now, id) {
 
 /**
  * All that every field of a sector yields.
- * @param {GameState} state @param {string} sector @param {Set<string>} inReach  the fields the AI has or can take, as the others step back
+ * @param {GameState} state @param {string} sector
  */
-export function drawYields(state, sector, inReach) {
+export function drawYields(state, sector) {
   return (fieldsOf.get(sector) ?? []).map(id => {
     const signs = yieldSigns(state, id);
     if (!signs) return '';
     const { x, y } = middle(id), margin = (YIELD_HIGH - YIELD_ICON) / 2;
-    return `<g class="${inReach.has(id) ? '' : 'is-far'}" transform="translate(${x} ${y + CENTRE})"><g class="field-yields" style="--most:${signs.most.toFixed(2)}">${signs.rows.map(({ row, wide: all }, r) => {
+    return `<g transform="translate(${x} ${y + CENTRE})"><g class="field-yields" style="--most:${signs.most.toFixed(2)}">${signs.rows.map(({ row, wide: all }, r) => {
       const top = r * (YIELD_HIGH + YIELD_GAP) - signs.high / 2;
       let left = -all / 2;
       return row.map(({ icon, text, wide }) => {
