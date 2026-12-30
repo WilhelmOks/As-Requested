@@ -33,8 +33,9 @@
   --resistance: #9A6BEA;
   --resistance-deep: #5B3E96;
   --resistance-light: #CDB4F9;
-  /* Power as the map shows it, made and used up, in shades that can be read on a light ground. */
+  /* Power as the map shows it, made and used up, in shades that can be read on a light ground, and the light one on ink. */
   --power-made: #8A6100;
+  --power-made-light: #FFD96B;
   --power-used: #2459B5;
   --radius: 18px;
   --shadow: 0 1px 2px rgba(30, 32, 37, .06), 0 10px 28px rgba(30, 32, 37, .07);
@@ -492,6 +493,9 @@ button, label, input { touch-action: manipulation; }
 .land-work-now .cost { vertical-align: bottom; font-weight: 700; }
 .power-made { color: var(--power-made); }
 .power-used { color: var(--power-used); }
+.buy:not([aria-disabled="true"]) .power-made { color: var(--power-made-light); }
+.deal-name .cost { margin-left: 4px; vertical-align: bottom; }
+.deal-name .cost .icon { width: 17px; height: 17px; }
 .power-lacking { font-weight: 700; color: var(--alarm); }
 .land-work-now .cost .icon { width: 15px; height: 15px; margin-right: 2px; }
 .land-raze {
