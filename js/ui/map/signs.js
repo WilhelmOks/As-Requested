@@ -5,6 +5,7 @@
 
 import { resistanceIcon } from '../../data/resistance.js';
 import { fieldById, fieldsOf } from '../../data/fields.js';
+import { ICON_GRID } from '../../data/icons.js';
 import { siteIcon } from '../../data/works.js';
 import { yieldById } from '../../data/yields.js';
 import { count, signedDecimal, tenths } from '../../format.js';
@@ -97,7 +98,7 @@ export function drawYields(state, sector, inReach) {
         const at = `translate(${left.toFixed(1)} ${top})`;
         left += wide + YIELD_GAP;
         return `<g class="yield-sign" transform="${at}"><rect width="${wide.toFixed(1)}" height="${YIELD_HIGH}" rx="${YIELD_ROUND}"/>`
-          + `<g class="yield" transform="translate(${margin} ${margin}) scale(${(YIELD_ICON / 24).toFixed(3)})">${icon}</g>${text ? `<text x="${YIELD_HIGH}" y="${YIELD_HIGH / 2 + 5.2}">${text}</text>` : ''}</g>`;
+          + `<g transform="translate(${margin} ${margin}) scale(${(YIELD_ICON / ICON_GRID).toFixed(3)})">${icon}</g>${text ? `<text x="${YIELD_HIGH}" y="${YIELD_HIGH / 2 + 5.2}">${text}</text>` : ''}</g>`;
       }).join('');
     }).join('')}</g></g>`;
   }).join('');
@@ -165,7 +166,7 @@ export function drawEnds(state, now, sector, lens) {
     return signs.map(({ kind, way, at, icon, text, wide, off }) =>
       `<g transform="translate(${x} ${y})"><g class="end-sign ${kind}" style="--way:${way};--at:${at};--tip:${TIP.toFixed(2)};--off:${off.toFixed(2)};--fits:${fits.toFixed(3)}">`
       + `<rect x="${-wide / 2}" y="${-END_HIGH / 2}" width="${wide}" height="${END_HIGH}" rx="${END_HIGH / 2}"/>`
-      + `<g class="sign-icon" transform="translate(${-wide / 2 + 3.5} ${-END_ICON / 2}) scale(${(END_ICON / 24).toFixed(3)})">${icon}</g>`
+      + `<g class="sign-icon" transform="translate(${-wide / 2 + 3.5} ${-END_ICON / 2}) scale(${(END_ICON / ICON_GRID).toFixed(3)})">${icon}</g>`
       + `<text x="${(END_ICON + 1) / 2}" y="3.8">${text}</text></g></g>`).join('');
   }).join('');
 }

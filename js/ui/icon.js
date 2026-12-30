@@ -1,13 +1,10 @@
-// The little picture beside a thing's name. Each def holds its own drawing (its `icon`): shapes on
-// a square grid of ICON_GRID units a side. The page's style outlines them in ink and leaves them
-// unfilled unless a shape says otherwise, so a drawing only names the colours it adds.
+// Puts the little picture that stands beside a thing's name on the page (see data/icons.js).
 
-/** How many units a side the grid every icon is drawn on has. */
-export const ICON_GRID = 24;
+import { ICON_GRID } from '../data/icons.js';
 
 /**
  * An icon, ready to stand before a name.
- * @param {string} drawing  the shapes, as SVG markup on the icon grid
+ * @param {string} drawing  what is on it, as SVG on the icon grid
  */
 export function iconSvg(drawing) {
   if (!drawing) throw new Error('An icon was asked for a thing that has no drawing.');

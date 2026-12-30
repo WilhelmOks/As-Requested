@@ -70,6 +70,8 @@ Uses Node's built-in test runner on the game logic and the duck drawing, neither
 - `relay/` — the small script that files the game's feedback reports as GitHub issues. It runs as a
   Google Apps Script web app, not in the game; `relay/README.md` says how to set it up.
 - `manifest.webmanifest` and `icons/` — what lets the game be installed as an app. The icons are drawn
-  from the duck by `node tools/icons.mjs`, at the sizes the manifest lists; run it again when either changes.
-- `pictures/` — what the notice of what is new shows, put together from the game's own drawings.
+  from the duck by `node tools/app-icons.mjs`, at the sizes the manifest lists; run it again when either changes.
+- `pictures/` — what the notice of what is new shows, put together from the game's own drawings, and in
+  `pictures/icons/` the little pictures beside the names of things. Those are drawn from the models in `tools/icons/`
+  by `node tools/icons.mjs`; run it again when a model or the duck changes. It needs Python with Pillow.
 - `agent-memory/` — decisions recorded for future AI-assisted sessions.

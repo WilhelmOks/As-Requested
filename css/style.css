@@ -1004,8 +1004,8 @@ button, label, input { touch-action: manipulation; }
 .row-main { flex: 1; min-width: 0; }
 .row-title { font-weight: 700; }
 
-/* A thing's little picture before its name (see js/ui/icon.js): its shapes are outlined in ink
-   and left unfilled unless a shape names a colour of its own. */
+/* A thing's little picture before its name (see js/data/icons.js). What is drawn as shapes instead is
+   outlined in ink, and left unfilled unless a shape names a colour of its own. */
 .icon {
   width: 20px;
   height: 20px;
@@ -1017,6 +1017,11 @@ button, label, input { touch-action: manipulation; }
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+/* On ink a picture has a thin white rim, or what is dark in it would be lost, and so has a yellow one on yellow.
+   Its width is a whole pixel, as Firefox leaves out a part of one. */
+:is(.contest-side, .buy:not([aria-disabled="true"], .sell), .land-lens[aria-pressed="true"]) .icon:has(> image) {
+  filter: drop-shadow(1px 0 #fff) drop-shadow(-1px 0 #fff) drop-shadow(0 1px #fff) drop-shadow(0 -1px #fff);
 }
 .row-level { margin-left: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
 /* How fast that grows or shrinks by itself, on the AI's own land. */
