@@ -390,5 +390,23 @@ export const signs = {
     };
   },
 
+  /** A stopwatch, with some of its time gone. */
+  'computing-time': () => {
+    const at = 41, gone = (/** @type {number} */ x, /** @type {number} */ z) => smooth(2 * PI * .34 - ((atan2(x, z - at) + 2 * PI) % (2 * PI)), -.02, .02);
+    return {
+      turn: 22, rise: 14,
+      parts: [
+        { shape: rod([0, -9, at], [0, 9, at], 36, 36, 4), stuff: { ...STEEL, metal: .55 } },
+        {
+          shape: rod([0, -10.4, at], [0, -8, at], 29, 29, .5), joint: 0,
+          stuff: { ...WHITE, tint: ([x, , z]) => [['#2F7DE0', smooth(26 - hypot(x, z - at), -.4, .4) * gone(x, z)], ['#4A5068', smooth(abs(hypot(x, z - at) - 25) - 3, .4, -.4) * smooth(abs(between(atan2(x, z - at), PI / 2)) * 25 - 1.7, .4, -.4)]] },
+        },
+        { shape: union(limb([0, -12, at], [23 * sin(2 * PI * .34), -12, at + 23 * cos(2 * PI * .34)], 2.4), limb([0, -12, at], [0, -12, at + 23], 2.4), ball([0, -12, at], 4.6)), stuff: DARK, joint: 0 },
+        { shape: union(rod([0, 0, at + 34], [0, 0, at + 44], 5, 5, 1), rod([0, 0, at + 43], [0, 0, at + 52], 10, 10, 2)), stuff: STEEL },
+        { shape: rod([26, 0, at + 26], [32, 0, at + 32], 5, 5, 1.4), stuff: RED },
+      ],
+    };
+  },
+
   power: () => ({ turn: 20, rise: 12, parts: [{ shape: plate(BOLT.map(([x, y]) => [x * 4, y * 4 + 42]), 6.4, 2.6), stuff: { ...plastic('#FFB31A', '#FFDC6B', '#C25E08'), gloss: .5 } }] }),
 };

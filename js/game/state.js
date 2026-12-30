@@ -54,6 +54,7 @@ import { plainStyle } from './style.js';
  * @property {string[]} townsOnNet  ids of the fields among those whose town is on the AI's net
  * @property {Record<string, Record<string, number>>} works  field id → works id → how many of those stand there, the kinds in the order the first of each was built
  * @property {Record<string, number>} improved  improvement id → how often the AI has bought it on its own land
+ * @property {number} computingTime  what has gathered to carry out what the planning proposes (see planning.js)
  * @property {string[]} firedMessages
  * @property {string[]} cardsShown  cards that wait for something before they first show, once shown, by name
  * @property {number | null} explainedAt  how many ducks were made when the AI's plan had nothing left to explain; null before
@@ -93,6 +94,7 @@ export function createState() {
     townsOnNet: [],
     works: {},
     improved: {},
+    computingTime: 0,
     firedMessages: [],
     cardsShown: [],
     explainedAt: null,

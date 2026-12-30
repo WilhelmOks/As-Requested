@@ -9,6 +9,7 @@ import { patternResearch } from '../data/research.js';
 import { boughtRequisitions, hasFlag, leftToBurn, materialsListed, openRequisitions, shopNeeds, visibleMachines } from './derived.js';
 import { madeImprovements, openImprovements } from './improvements.js';
 import { isIndependent } from './land.js';
+import { canPlan } from './planning.js';
 import { reached } from './unlocks.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
@@ -44,6 +45,7 @@ const listing = {
   waves: s => hasFlag(s, 'waves'),
   // What power is there comes in place of the money.
   power: isIndependent,
+  planning: canPlan,
   map: isIndependent,
 };
 

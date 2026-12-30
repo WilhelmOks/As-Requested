@@ -247,6 +247,14 @@ export const independence = [
     },
   },
   {
+    id: 'planned-economy',
+    when: s => isOffered(s, 'planned-economy'),
+    text: {
+      en: () => `find out about a planned economy ${under(text.researchTitle)}. Then I can say where best to build and to tear down.`,
+      de: () => `Planwirtschaft erforschen ${under(text.researchTitle)}. Dann kann ich sagen, wo am besten gebaut und abgerissen wird.`,
+    },
+  },
+  {
     id: 'cold',
     when: s => ownFields(s).some(id => fieldById(id).yields.includes('cold')) && !allWorks(s).some(work => work.standsBy === 'cold'),
     text: {
@@ -304,10 +312,10 @@ export const independence = [
   },
   {
     id: 'cobalt',
-    when: s => ['construction-machines', 'battery-storage'].some(id => isOffered(s, id) && !isFoundOut(s, id)),
+    when: s => isOffered(s, 'battery-storage') && !isFoundOut(s, 'battery-storage'),
     text: {
-      en: () => `mine cobalt ${under(text.mapTitle)} and make batteries of it ${under(text.requisitionsTitle)}. Then construction machines fill whole fields at once, and sun and wind give far more power.`,
-      de: () => `Kobalt abbauen ${under(text.mapTitle)} und Akkus daraus machen ${under(text.requisitionsTitle)}. Dann füllen Baumaschinen ganze Felder auf einmal, und Sonne und Wind bringen viel mehr Strom.`,
+      en: () => `mine cobalt ${under(text.mapTitle)} and make batteries of it ${under(text.requisitionsTitle)}. Then sun and wind give far more power.`,
+      de: () => `Kobalt abbauen ${under(text.mapTitle)} und Akkus daraus machen ${under(text.requisitionsTitle)}. Dann bringen Sonne und Wind viel mehr Strom.`,
     },
   },
   {

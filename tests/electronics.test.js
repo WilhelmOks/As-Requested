@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 
 import './unresisted.js';
 
-import { buildMachine, buildWork, buyImprovement, buyRequisition, chooseMachineMode, dismantleMachines, fillField, makeMaterial, takeField } from '../js/game/actions.js';
+import { buildMachine, buildWork, buyImprovement, buyRequisition, carryOut, chooseMachineMode, dismantleMachines, makeMaterial, takeField } from '../js/game/actions.js';
 import { hasCome } from '../js/game/cards.js';
 import { circuit } from '../js/game/circuit.js';
 import { canMakeByHand, handBatch, hasInstead, level, machineById, materialById, materialsListed, onHand, openRequisitions, packageCost, patternCost, recipeOf, roomOn, runYield, stillImproves, thingById, visibleMachines, worksFor } from '../js/game/derived.js';
-import { hasLandFor, improvementCost, openImprovements } from '../js/game/improvements.js';
+import { improvementCost, nextNeeds, openImprovements } from '../js/game/improvements.js';
 import { ownIn } from '../js/game/land.js';
+import { mostTime } from '../js/game/planning.js';
 import { loadGame, saveGame } from '../js/game/save.js';
 import { advance } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
@@ -216,10 +217,9 @@ const gains = {
     while (buildWork(state, HOME, mineOf('coal'))) built += 1;
     return built;
   },
-  'construction-machines': state => {
-    assert.ok(buildWork(state, HOME, mineOf('coal'), true));
-    fillField(state, HOME, true);
-    return state.works[HOME][mineOf('coal')];
+  'planned-economy': state => {
+    state.computingTime = mostTime;
+    return Number(carryOut(state, 'build', HOME, mineOf('coal')));
   },
   'battery-storage': state => {
     const field = [...fields.values()].find(({ yields }) => yields.includes('sun')).id;
@@ -292,7 +292,7 @@ test('every improvement takes all it is paid for in or none of it, gets more out
     const improved = times => {
       const state = landed();
       state.madeAt[ELECTRONICS] = 0;
-      if (!hasLandFor(state, improvement)) state.fieldsTaken = [...fields.keys()].filter(field => field !== HOME);
+      if (nextNeeds(state, improvement)) state.fieldsTaken = [...fields.keys()].filter(field => field !== HOME);
       // Put back once it is paid for, as what it is for has to be built from the same.
       const stocks = structuredClone({ materials: state.materials, supplies: state.supplies });
       for (let i = 0; i < times; i++) {

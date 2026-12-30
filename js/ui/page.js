@@ -7,6 +7,7 @@
 // `data-text` names the text.js entry an element shows, `data-label` its accessible name.
 
 import { machines } from '../data/machines.js';
+import { timeIcon } from '../data/planning.js';
 import { resistanceIcon } from '../data/resistance.js';
 import { powerIcon, siteIcon } from '../data/works.js';
 import { yieldById } from '../data/yields.js';
@@ -38,7 +39,7 @@ const CHEVRON = `<svg class="chevron" viewBox="-6 -6 12 12" aria-hidden="true"><
  * @type {Record<string, string>}
  */
 export const cardTitles = {
-  shop: 'shopTitle', till: 'funds', power: 'power',
+  shop: 'shopTitle', till: 'funds', power: 'power', planning: 'planningTitle',
   map: 'mapTitle', supplies: 'suppliesTitle', materials: 'materialsTitle', fuel: 'fuelTitle',
   bench: 'benchTitle', machines: 'machinesTitle', hightech: 'hightechTitle',
   research: 'researchTitle', requisitions: 'requisitionsTitle', log: 'logTitle',
@@ -180,6 +181,14 @@ export const pageMarkup = `
           <summary data-text="powerFlow"></summary>
           <div class="flows-table" id="power-flows"></div>
         </details>
+      </section>
+
+      <section class="card planning" data-card="planning" aria-labelledby="planning-title">
+        ${head('planning')}
+        <p class="plan-time">${iconSvg(timeIcon)}<span id="planning-time"></span></p>
+        <p class="plan-rate" id="planning-rate"></p>
+        <p class="land-why" data-text="computingTimeHow"></p>
+        <div id="planning" data-quiet></div>
       </section>
     </div>
 

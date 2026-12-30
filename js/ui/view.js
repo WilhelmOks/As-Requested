@@ -15,7 +15,7 @@ import { build, release } from '../data/version.js';
 import { machines, OFF } from '../data/machines.js';
 import {
   buildMachine, buildWork, buyImprovement, buyMachine, buyMaterial, buyRequisition, buySupply, makeMaterial, pickStyle, researchPackage, researchPattern, sellMachine, shipDuck,
-  chooseMachineMode, choosePackage, cutTown, dismantleMachines, fillField, fillFields, joinTown, mineByHand, razeWork, setPrice, stepPrice, switchReorder, takeField,
+  carryOut, chooseMachineMode, choosePackage, cutTown, dismantleMachines, joinTown, mineByHand, razeWork, setPrice, stepPrice, switchReorder, takeField,
 } from '../game/actions.js';
 import {
   batchPrice, benchLacks, benchPackage, boughtRequisitions, canMakeByHand, dearestDuck, demand, dismantledAtOnce, duckNeeds, duckPrice, duckWorth, effectAt, effectCount, hasAll, hasChoice, hasFlag, hasFor, hasInstead, hasWork, inStock, isHandMade, isKnown, isMakeable, isRunning, leftToBurn, level, looksMatter,
@@ -28,6 +28,7 @@ import { machineParts, partsBack } from '../game/building.js';
 import { circuit } from '../game/circuit.js';
 import { endlessTimes, improvedBy, improvementCost, madeImprovements, openImprovements, soleCurrency, timesImproved } from '../game/improvements.js';
 import { isIndependent } from '../game/land.js';
+import { canPlan } from '../game/planning.js';
 import { isAllTaken } from '../game/reach.js';
 import { packageById, packages } from '../game/packages.js';
 import { kindsOnShow } from '../game/shelf.js';
@@ -51,6 +52,7 @@ import { takeBooked } from '../game/ledger.js';
 import { followCards } from './card-bar.js';
 import { fitToWidth } from './fit.js';
 import { leave } from './leave.js';
+import { showPlanning } from './planning.js';
 import { percentAt, stepOf } from './price-slider.js';
 import { spreadBoard } from './spread.js';
 import { stretchMeter } from './stretch.js';
@@ -349,6 +351,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     },
     changed: () => update(null),
   }, listening.signal);
+  const plans = showPlanning(state, { time: byId('planning-time'), rate: byId('planning-rate'), list: byId('planning') });
   // Reporting the error in the error line opens the form as a bug, the error written in already.
   window.addEventListener(REPORT_ERROR, event => {
     const error = /** @type {CustomEvent<string>} */ (event).detail;
@@ -467,11 +470,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       case 'build-work':
         buildWork(state, /** @type {string} */ (target.dataset.field), /** @type {string} */ (id), free);
         break;
-      case 'fill-field':
-        fillField(state, /** @type {string} */ (id), free);
-        break;
-      case 'fill-fields':
-        fillFields(state, free);
+      case 'carry-out':
+        carryOut(state, /** @type {'build' | 'raze'} */ (target.dataset.does), /** @type {string} */ (target.dataset.field), /** @type {string} */ (id), free);
         break;
       case 'raze-work':
         razeWork(state, /** @type {string} */ (target.dataset.field), /** @type {string} */ (id));
@@ -803,6 +803,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     updateShop();
     updateLand(report);
     updatePower();
+    if (land && canPlan(state)) plans.update(land);
     updateContest();
     updateSupplies();
     updateMachines();

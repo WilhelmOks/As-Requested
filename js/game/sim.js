@@ -13,6 +13,7 @@ import {
 } from './derived.js';
 import { showCards } from './cards.js';
 import { notePlanExplained } from './plan.js';
+import { gatherTime } from './planning.js';
 import { isPlain, plainStyle } from './style.js';
 import { steady, whileTimeRuns } from './steady.js';
 import { dressDuck, produceDuck } from './produce.js';
@@ -101,6 +102,7 @@ export function tick(state, dt) {
   // stays at least until the shelf has been shown with it.
   const { sold, revenue } = serveBuyers(state, dt);
   fade(state, dt);
+  gatherTime(state, dt);
   const runs = isIndependent(state) ? runLand(state, dt) : runMachines(state, dt);
   // The team answers what the log has just noticed, so its lines come after.
   const logged = [...checkMessages(state), ...helpWhenStuck(state), ...openShop(state)];

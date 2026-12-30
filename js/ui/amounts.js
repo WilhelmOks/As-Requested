@@ -1,11 +1,14 @@
 // Amounts of raw supplies, materials and the like as they stand on buttons: each as its picture and a number, as
 // there is no room for its name. That is its tooltip, and what a screen reader says.
 
+import { timeIcon } from '../data/planning.js';
+import { resistanceIcon } from '../data/resistance.js';
 import { text } from '../data/text.js';
 import { powerIcon, siteIcon } from '../data/works.js';
-import { count } from '../format.js';
-import { inStock, thingById } from '../game/derived.js';
+import { count, decimal, nearest, signedDecimal } from '../format.js';
+import { inStock, powerFrom, thingById } from '../game/derived.js';
 import { tr } from '../lang.js';
+import { setAttr, setText } from './dom.js';
 import { iconSvg } from './icon.js';
 
 /** @typedef {Record<string, number>} Amounts  by id */
@@ -26,6 +29,36 @@ function costs(amounts, marks, written) {
 
 /** Power that something takes or gives. @param {string} said  that in words @param {string} written @param {string} [marks]  attributes to find it by */
 export const powerMarkup = (said, written, marks = '') => oneMarkup(powerIcon, said, written, marks);
+
+/** The power plants make now, and the most they could where that reads as more: nobody needs the rest. @param {number} have @param {number} most */
+export const powerMade = (have, most) => `<span class="power-made">${powerMarkup(tr(text.makesPower, { have, most }), signedDecimal(have))}</span>`
+  + (decimal(have) === decimal(most) ? '' : ` · ${tr(text.powerMost, { most })}`);
+
+/** The power one more plant can make, after its name; nothing for works that make none. @param {import('../game/state.js').GameState} state @param {import('../data/works.js').Work} work */
+export function givesMarkup(state, work) {
+  const gives = powerFrom(state, work);
+  return work.gives === undefined ? '' : ` ${powerMade(gives, gives)}`;
+}
+
+/** Computing time that something takes, which its asker marks where there is too little. @param {number} n */
+export const timeMarkup = n => oneMarkup(timeIcon, tr(text.computingTime, { n }), count(n), ' data-time');
+
+/**
+ * The resistance something wakes without power for the town there, before it is done; `showAdded` fills in what is left of it.
+ * @param {number} n @param {boolean} [isBack]  it is what that power holds back
+ */
+export function addedMarkup(n, isBack = false) {
+  return `<span class="land-added" data-adds="${n}"${isBack ? ' data-is-back' : ''} hidden>${iconSvg(resistanceIcon)}<span></span></span>`;
+}
+
+/** Fills in how much something adds to the resistance, and shows it where it adds any. @param {HTMLElement} added @param {number} exact */
+export function showAdded(added, exact) {
+  const n = nearest(exact), written = added.querySelector('span');
+  if (!written) throw new Error('What something adds to the resistance has no place to be written in.');
+  added.hidden = n === 0;
+  setText(written, signedDecimal(n));
+  setAttr(added, 'title', tr(text.resistanceAdded, { n }));
+}
 
 /** Sites there are to build on. @param {string} said  that in words @param {string} written */
 export const sitesMarkup = (said, written) => oneMarkup(siteIcon, said, written, '');

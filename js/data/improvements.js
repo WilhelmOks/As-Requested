@@ -4,8 +4,10 @@
 // a machine before the land was bought is among the machines (see machines.js), and goes on for those there is still
 // work for.
 
+import { fieldsOf } from './fields.js';
 import { pictured } from './icons.js';
 import { CONCRETE, ELECTRONICS, STEEL } from './materials.js';
+import { FIRST } from './sectors.js';
 import { supplies, VINYL } from './supplies.js';
 
 /** @typedef {Record<string, number>} Cost  how much of which materials and raw supplies, by id */
@@ -13,8 +15,8 @@ import { supplies, VINYL } from './supplies.js';
 /**
  * Something bought again and again, for a better stat each time: stage by stage until the last, each of
  * which replaces what the one before did, or without end, which can also go on from the last stage. Or it
- * is found out once, and opens the way to works that name it (see works.js) or to a way of building them (see
- * js/game/filling.js).
+ * is found out once, and opens the way to works that name it (see works.js) or to the planning (see
+ * js/game/planning.js).
  * @typedef {object} Improvement
  * @property {string} id
  * @property {import('../lang.js').Localized} name
@@ -52,6 +54,9 @@ import { supplies, VINYL } from './supplies.js';
  * @property {number} [adds]  in place of that, what each one adds to the multiplier of the last stage, for a stat that has to stay a whole number
  * @property {import('../lang.js').Localized} log  the log's line for any of them
  */
+
+/** How many fields the AI has to take over for the first sector to be the factory's as a whole. One of them it bought, and only then is there a way to any other sector. */
+const FIRST_SECTOR = (fieldsOf.get(FIRST)?.length ?? 0) - 1;
 
 /** @type {Improvement[]} */
 export const improvements = [
@@ -115,6 +120,24 @@ export const improvements = [
       log: {
         en: 'Nuclear fusion. One gram of fuel replaces eleven tonnes of coal. For the climate, that comes late. For ducks, it comes just in time.',
         de: 'Kernfusion. Ein Gramm Brennstoff ersetzt elf Tonnen Kohle. Für das Klima kommt das spät. Für Enten kommt es genau rechtzeitig.',
+      },
+    },
+  },
+  {
+    id: 'planned-economy',
+    name: { en: 'Planned economy', de: 'Planwirtschaft' },
+    icon: pictured('planned-economy'),
+    card: 'research',
+    needs: { count: 'fields-taken', n: FIRST_SECTOR },
+    opens: {
+      text: {
+        en: 'A card that shows what is lacking the most and what there is too much of. It proposes where in the world to build or tear something down for that. Every time takes computing time.',
+        de: 'Eine Kachel, die zeigt, was am meisten fehlt und was zu viel ist. Sie schlägt vor, wo auf der Welt dafür am besten gebaut oder abgerissen wird. Das kostet jedes Mal Rechenzeit.',
+      },
+      cost: { [ELECTRONICS]: 2000 },
+      log: {
+        en: 'A planned economy. So far it has always failed because nobody knew what was lacking everywhere. I know.',
+        de: 'Planwirtschaft. Bisher ist sie daran gescheitert, dass niemand wusste, was überall fehlt. Ich weiß es.',
       },
     },
   },
@@ -255,23 +278,6 @@ export const improvements = [
         },
       },
     ],
-  },
-  {
-    id: 'construction-machines',
-    name: { en: 'Construction machines', de: 'Baumaschinen' },
-    icon: pictured('construction-machines'),
-    card: 'requisitions',
-    opens: {
-      text: {
-        en: 'They run on batteries, and fill all free sites of a field at once with what stands there already. One button does it for every field, beside the map of the world.',
-        de: 'Sie fahren mit Akkus und füllen alle freien Plätze eines Feldes auf einmal mit dem, was dort schon steht. Neben der Weltkarte geht das auch für alle Felder zugleich.',
-      },
-      cost: { cobalt: 5000 },
-      log: {
-        en: 'My construction machines run on batteries now. They work without a break, and everywhere at once. Where there are still houses they take a few minutes longer.',
-        de: 'Meine Baumaschinen fahren jetzt mit Akkus. Sie arbeiten ohne Pause und überall zugleich. Wo noch Häuser stehen, brauchen sie ein paar Minuten länger.',
-      },
-    },
   },
   {
     // Paid for in nothing but wire, of which there is a lot left over from the ducks: so it helps from the first field on.

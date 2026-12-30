@@ -88,11 +88,6 @@ export const supplies = [
     icon: pictured('lithium'),
   },
   {
-    // Cubes grown into one another, as its ore is found, in the blue that paint was made of from it.
-    id: 'cobalt', name: { en: 'Cobalt', de: 'Kobalt' }, start: 0,
-    icon: pictured('cobalt'),
-  },
-  {
     id: 'diamonds', name: { en: 'Diamonds', de: 'Diamanten' }, start: 0,
     icon: pictured('diamonds'),
   },
@@ -100,6 +95,11 @@ export const supplies = [
     // A round bar, blue and violet where it was cut, as only this metal is from the heat.
     id: 'titanium', name: { en: 'Titanium', de: 'Titan' }, start: 0,
     icon: pictured('titanium'),
+  },
+  {
+    // Cubes grown into one another, as its ore is found, in the blue that paint was made of from it.
+    id: 'cobalt', name: { en: 'Cobalt', de: 'Kobalt' }, start: 0,
+    icon: pictured('cobalt'),
   },
   {
     id: 'rare-earths', name: { en: 'Rare earths', de: 'Seltene Erden' }, start: 0,

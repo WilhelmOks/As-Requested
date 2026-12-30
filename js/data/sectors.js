@@ -40,7 +40,7 @@ export const sectors = [
   },
   {
     id: 'africa', name: { en: 'Africa', de: 'Afrika' }, land: africa,
-    brings: { cobalt: { en: 'Cobalt: with batteries, construction machines fill whole fields at once, and sun and wind give far more power.', de: 'Kobalt: Mit Akkus füllen Baumaschinen ganze Felder auf einmal, und Sonne und Wind bringen viel mehr Strom.' } },
+    brings: { cobalt: { en: 'Cobalt: with batteries, sun and wind give far more power.', de: 'Kobalt: Mit Akkus bringen Sonne und Wind viel mehr Strom.' } },
   },
   {
     id: 'asia', name: { en: 'Asia', de: 'Asien' }, land: asia,

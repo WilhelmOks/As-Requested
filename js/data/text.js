@@ -370,21 +370,31 @@ export const text = {
     en: 'The ground is full. Every further one also takes titanium for its frame.',
     de: 'Der Boden ist voll. Jede weitere Anlage braucht auch Titan für ihren Rahmen.',
   },
-  fillField: { en: 'Fill up', de: 'Auffüllen' },
-  fillFieldHow: {
-    en: (/** @type {{ works: string }} */ { works }) => `The construction machines build ${works}.`,
-    de: (/** @type {{ works: string }} */ { works }) => `Die Baumaschinen bauen ${works}.`,
-  },
-  fillRoom: {
-    en: (/** @type {{ places: number, fields: number }} */ { places, fields }) => `${places === 1 ? 'One site' : `${count(places)} sites`} free on ${fields === 1 ? 'one field' : `${count(fields)} fields`}`,
-    de: (/** @type {{ places: number, fields: number }} */ { places, fields }) => `${places === 1 ? 'Ein Platz' : `${count(places)} Plätze`} frei auf ${fields === 1 ? 'einem Feld' : `${count(fields)} Feldern`}`,
-  },
-  fillFields: { en: 'Fill all fields', de: 'Alle Felder auffüllen' },
-  fillFieldsHow: {
-    en: 'Each gets more of what stands there. If the material does not last for all, the oldest fields come first.',
-    de: 'Jedes bekommt mehr von dem, was dort steht. Reicht das Material nicht für alle, kommen die ältesten Felder zuerst.',
-  },
   razeWork: { en: 'Tear down', de: 'Abreißen' },
+
+  // The planning
+  planningTitle: { en: 'Planning', de: 'Planung' },
+  computingTime: {
+    en: (/** @type {{ n: number }} */ { n }) => `${count(n)} computing time`,
+    de: (/** @type {{ n: number }} */ { n }) => `${count(n)} Rechenzeit`,
+  },
+  computingTimeRate: {
+    en: (/** @type {{ n: number, most: number }} */ { n, most }) => `${signedDecimal(Math.round(n))}/s, up to ${count(most)}`,
+    de: (/** @type {{ n: number, most: number }} */ { n, most }) => `${signedDecimal(Math.round(n))}/s, bis höchstens ${count(most)}`,
+  },
+  computingTimeHow: { en: 'It gathers from the computing power that resistance does not tie up.', de: 'Sie sammelt sich aus der Rechenleistung, die der Widerstand nicht bindet.' },
+  /** What the land would take of something if nothing ran short, and what there is of it. */
+  planBalance: {
+    en: (/** @type {{ name: string, gets: number, takes: number }} */ { name, gets, takes }) => `${name}: ${decimal(takes)}/s needed, ${decimal(gets)}/s mined`,
+    de: (/** @type {{ name: string, gets: number, takes: number }} */ { name, gets, takes }) => `${name}: ${decimal(takes)}/s gebraucht, ${decimal(gets)}/s gefördert`,
+  },
+  planPower: {
+    en: (/** @type {{ gets: number, takes: number }} */ { gets, takes }) => `Power: ${tenths(takes)} needed, ${tenths(gets)} there`,
+    de: (/** @type {{ gets: number, takes: number }} */ { gets, takes }) => `Strom: ${tenths(takes)} gebraucht, ${tenths(gets)} vorhanden`,
+  },
+  planNoRoom: { en: 'There is no free site for more of it.', de: 'Für mehr davon ist nirgends Platz frei.' },
+  planNoLack: { en: 'Nothing is lacking.', de: 'Es fehlt nichts.' },
+  planNoExcess: { en: 'Nothing is too much.', de: 'Nichts ist zu viel.' },
   razeOne: { en: 'Tear one down', de: 'Eine Anlage abreißen' },
 
   // Supplies and machines

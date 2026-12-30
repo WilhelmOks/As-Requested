@@ -236,6 +236,21 @@ const heats = [...new Set(works.flatMap(({ burns }) => (burns ? [heat[burns]] : 
 /** When a plant gives power, by what it burns: first what burns nothing, then what gets the most out of a piece. @param {string} [burns] */
 const turnOf = burns => (burns ? 1 + heats.indexOf(heat[burns]) : 0);
 
+/**
+ * Everything that makes power, with the most it can.
+ * @param {Layout['plants']} plants @param {Amounts} [fires]  how fast what burns each fuel can go on what there is of it; without, there is enough
+ */
+const sourcesOf = (plants, fires = {}) => [{ field: HOME, gives: generator.gives, burns: generator.burns, stretch: 1 }, ...plants].map(({ field, gives, burns, stretch }) => (
+  { field, gives: burns ? gives * (fires[burns] ?? 1) : gives, burns, stretch, turn: turnOf(burns) }));
+
+/** The heat taken out of each fuel for the power every source makes. @param {ReturnType<typeof sourcesOf>} sources @param {number[]} made */
+function heatFor(sources, made) {
+  /** @type {Amounts} */
+  const fires = {};
+  sources.forEach(({ burns, stretch }, i) => { if (burns) fires[burns] = (fires[burns] ?? 0) + made[i] / stretch; });
+  return fires;
+}
+
 /** What was worked out lately for the same layout, by the paces it was for. @type {Map<string, Circuit>} */
 const known = new Map();
 let knownFor = '';
@@ -259,8 +274,7 @@ export function circuit(state) {
 
 /** @param {Layout} layout @param {ReturnType<typeof pacesOf>} paces @returns {Circuit} */
 function workOut({ mines, plants, shifts, centres, computing: own, people }, paces) {
-  const sources = [{ field: HOME, gives: generator.gives, burns: generator.burns, stretch: 1 }, ...plants].map(({ field, gives, burns, stretch }) => (
-    { field, gives: burns ? gives * paces.fires[burns] : gives, burns, stretch, turn: turnOf(burns) }));
+  const sources = sourcesOf(plants, paces.fires);
   const most = sources.reduce((sum, { gives }) => sum + gives, 0);
 
   // The towns and what computes are served first. So the power they get does not hang on what the machines
@@ -279,9 +293,7 @@ function workOut({ mines, plants, shifts, centres, computing: own, people }, pac
   const later = [...mines.map(({ takes }) => takes * speed), ...inShifts].reduce((sum, one) => sum + one, 0);
   const { rest, made } = shareOut(sources, first, later);
   const [fromGenerator, ...fromPlants] = made;
-  /** The heat taken out of each fuel. @type {Amounts} */
-  const fires = {};
-  sources.forEach(({ burns, stretch }, i) => { if (burns) fires[burns] = (fires[burns] ?? 0) + made[i] / stretch; });
+  const fires = heatFor(sources, made);
 
   /** @type {Circuit} */
   const now = {
@@ -362,6 +374,49 @@ function workOut({ mines, plants, shifts, centres, computing: own, people }, pac
   // The parts of its time that a machine spends on one thing and another add up to all of it only but for a trace.
   for (const doing of Object.values(now.machines)) if (doing.short === null) doing.runs = doing.most;
   return now;
+}
+
+/**
+ * How much of something the land takes per second, and how much of it comes in; of power, how much there is at once.
+ * @typedef {{ takes: number, gets: number }} Balance
+ */
+
+/** How much of its machines' time a shift takes where it makes no more parts than are used. @param {Shift} shift @param {Shift[]} shifts @returns {number} */
+function shareAtFull(shift, shifts) {
+  if (shift.keeps !== undefined) return Math.min(1, shift.keeps / tuning.partsSeconds / (shift.runs * shift.makes));
+  const parts = shifts.filter(({ machine, keeps }) => machine === shift.machine && keeps !== undefined);
+  return Math.max(0, 1 - parts.reduce((sum, part) => sum + shareAtFull(part, shifts), 0));
+}
+
+/**
+ * How it all would balance if nothing ran short. What there is now says little about that: machines that lack something slow
+ * down until they take no more of it than comes in, so what is short the most looks as though there were just enough.
+ * @param {GameState} state
+ * @returns {{ supplies: Map<string, Balance>, power: Balance }}  the raw supplies by id
+ */
+export function balances(state) {
+  const { mines, plants, shifts, centres, people } = layoutOf(state), { speed } = circuit(state);
+  /** @type {Map<string, Balance>} */
+  const supplies = new Map();
+  const of = (/** @type {string} */ id) => {
+    const known = supplies.get(id) ?? { takes: 0, gets: 0 };
+    supplies.set(id, known);
+    return known;
+  };
+  const first = [...people, ...centres].reduce((sum, { takes }) => sum + takes, 0);
+  let later = 0;
+  for (const { raw, rate, takes } of mines) {
+    later += takes * speed;
+    if (raw) of(raw).gets += rate * speed;
+  }
+  for (const shift of shifts) {
+    const share = shareAtFull(shift, shifts) * speed;
+    later += shift.takes * share;
+    for (const { stock, id, n } of shift.uses) if (stock === 'supplies') of(id).takes += n * shift.runs * share;
+  }
+  const sources = sourcesOf(plants);
+  for (const [fuel, heated] of Object.entries(heatFor(sources, shareOut(sources, first, later).made))) of(fuel).takes += heated / heat[fuel];
+  return { supplies, power: { takes: first + later, gets: sources.reduce((sum, { gives }) => sum + gives, 0) } };
 }
 
 /**

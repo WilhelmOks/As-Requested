@@ -1,0 +1,143 @@
+// The planning: what the AI's land lacks the most and what it has the most too much of, and the best place on all of it to
+// build or tear something down for that. Carrying a proposal out takes computing time, which gathers from the computing
+// power resistance leaves free. What is mined for nothing but improvements is no part of it, as nothing says how much of
+// that is enough.
+
+import { fieldById } from '../data/fields.js';
+import { planning } from '../data/planning.js';
+import { heat, works } from '../data/works.js';
+import { yields } from '../data/yields.js';
+import { workCost } from './building.js';
+import { balances, circuit } from './circuit.js';
+import { bringRate, frameUnder, madeOnLand, powerFrom, recipeOf, roomOn } from './derived.js';
+import { isFoundOut } from './improvements.js';
+import { builtOn, ownFields, worksOn } from './land.js';
+import { whileTimeRuns } from './steady.js';
+
+/** @typedef {import('./state.js').GameState} GameState */
+/** @typedef {import('./circuit.js').Balance} Balance */
+/** @typedef {import('../data/works.js').Work} Work */
+
+/** Works of a kind to build on a field, or to tear down there. @typedef {{ work: Work, field: string }} Step */
+
+/**
+ * Something there is too little or too much of, and what to do about it.
+ * @typedef {object} Proposal
+ * @property {string} about  the raw supply, by id, or power
+ * @property {Balance} balance
+ * @property {Step[]} steps  one, or for more power one that burns nothing and one that does, so that how much to rely on either stays
+ *   the player's choice; none where there is no room for it on any field
+ */
+
+/** What a proposal is about if not a raw supply. */
+export const POWER = 'power';
+
+/** The improvement that has the AI plan. */
+const PLANNING = 'planned-economy';
+
+/** Whether the AI plans. @param {GameState} state */
+export const canPlan = state => isFoundOut(state, PLANNING);
+
+/** The computing power resistance leaves free, which is how much computing time gathers per second. @param {import('./circuit.js').Circuit} now */
+export const freeComputing = ({ computing, tied }) => computing * (1 - tied);
+
+/** The most computing time there can be. */
+export const mostTime = planning.price * planning.holds;
+
+/** Has computing time gather. @param {GameState} state @param {number} dt  seconds */
+export function gatherTime(state, dt) {
+  if (canPlan(state)) state.computingTime = Math.min(mostTime, state.computingTime + freeComputing(circuit(state)) * dt);
+}
+
+/** The share of what is taken of something that does not come in. @param {Balance} balance */
+const lackOf = ({ takes, gets }) => (takes > gets ? 1 - gets / takes : 0);
+
+/** How far two sums may be apart and still count as the same. */
+const TRACE = 1e-9;
+
+/**
+ * The step with the lowest marks, the first of which count the most; as a list, for there may be none.
+ * @param {(Step & { marks: number[] })[]} steps
+ * @returns {Step[]}
+ */
+function best(steps) {
+  const isBetter = (/** @type {number[]} */ marks, /** @type {number[]} */ than) => {
+    const i = marks.findIndex((mark, n) => Math.abs(mark - than[n]) > TRACE);
+    return i >= 0 && marks[i] < than[i];
+  };
+  return steps.slice(0, 1).map(first => steps.reduce((found, step) => (isBetter(step.marks, found.marks) ? step : found), first)).map(({ work, field }) => ({ work, field }));
+}
+
+/** What to build next and what to tear down, the most urgent first. @param {GameState} state @returns {{ build: Proposal[], raze: Proposal[] }} */
+export const proposals = state => whileTimeRuns(state, () => workOut(state));
+
+/** @param {GameState} state */
+function workOut(state) {
+  const { supplies, power } = balances(state), { speed } = circuit(state), own = ownFields(state);
+  const known = works.filter(({ research }) => isFoundOut(state, research));
+  const usedUp = new Set([...known.flatMap(({ burns }) => (burns ? [burns] : [])), ...madeOnLand(state).flatMap(made => Object.keys(recipeOf(state, made).uses))]);
+  const balanceOf = (/** @type {string} */ raw) => supplies.get(raw) ?? { takes: 0, gets: 0 };
+
+  /**
+   * What each yield is good for, and how much a site for it is wanted: as far as that is short, and as much as can be where it
+   * is only for improvements or is found nowhere else.
+   */
+  const uses = new Map(yields.map(({ id }) => {
+    const users = known.filter(({ digs, standsBy }) => digs === id || standsBy === id);
+    if (usedUp.has(id)) return [id, { about: id, wanted: users.length > 0 ? lackOf(balanceOf(id)) : 0 }];
+    if (users.some(({ gives }) => gives)) return [id, { about: POWER, wanted: lackOf(power) }];
+    return [id, { about: id, wanted: users.length > 0 ? 1 : 0 }];
+  }));
+  /** How much the sites of a field are wanted for something else. @param {string} field @param {string} about */
+  const rivals = (field, about) => fieldById(field).yields.reduce((sum, id) => {
+    const use = uses.get(id);
+    return sum + (use && use.about !== about ? use.wanted : 0);
+  }, 0);
+
+  const open = own.filter(id => roomOn(state, id) > 0);
+  /** What a site takes besides what is built on it. @param {string} field */
+  const frame = field => Object.values(frameUnder(state, builtOn(state, field) + 1)).reduce((sum, n) => sum + n, 0);
+  /** How short its fuel is with some more of a plant. @param {Work} work @param {number} more */
+  const fuelLack = ({ burns, gives = 0 }, more) => {
+    if (!burns) return 0;
+    const { takes, gets } = balanceOf(burns);
+    return lackOf({ takes: takes + more * gives / heat[burns], gets });
+  };
+  const standsOn = (/** @type {Work} */ { standsBy }, /** @type {string} */ field) => standsBy === undefined || fieldById(field).yields.includes(standsBy);
+  const pieces = (/** @type {Work} */ work) => Object.values(workCost(state, work.id)).reduce((sum, n) => sum + n, 0);
+
+  const mines = known.flatMap(work => (work.digs && usedUp.has(work.digs) ? [{ work, raw: work.digs, balance: balanceOf(work.digs) }] : []));
+  const plants = known.filter(({ gives }) => gives);
+
+  /** The best site for one of some plants: where it is in nobody's way and there is fuel for it, and then for the least material. @param {Work[]} kinds */
+  const plant = kinds => best(kinds.flatMap(work => open.filter(field => standsOn(work, field))
+    .map(field => ({ work, field, marks: [frame(field), rivals(field, POWER) + fuelLack(work, 1), pieces(work) / powerFrom(state, work)] }))));
+
+  /** @type {Proposal[]} */
+  const build = mines.filter(({ balance }) => lackOf(balance) > TRACE).map(({ work, raw, balance }) => ({
+    about: raw, balance,
+    steps: best(open.filter(field => fieldById(field).yields.includes(raw)).map(field => ({ work, field, marks: [frame(field), rivals(field, raw), -bringRate(state, field, work)] }))),
+  }));
+  if (lackOf(power) > TRACE) build.push({ about: POWER, balance: power, steps: [...plant(plants.filter(({ burns }) => !burns)), ...plant(plants.filter(({ burns }) => burns))] });
+
+  /** How much is won by a free site on a field: nothing where there is one already. @param {string} field @param {string} about */
+  const freed = (field, about) => (roomOn(state, field) > 0 ? 0 : rivals(field, about));
+  /** Whether there is still enough of something with so much less of it. @param {Balance} balance @param {number} less */
+  const isEnough = ({ takes, gets }, less) => gets - less > takes - TRACE;
+  /** @type {Proposal[]} */
+  const raze = mines.map(({ work, raw, balance }) => ({
+    about: raw, balance,
+    steps: best(own.filter(field => (state.works[field]?.[work.id] ?? 0) > 0 && isEnough(balance, bringRate(state, field, work) * speed))
+      .map(field => ({ work, field, marks: [-freed(field, raw), bringRate(state, field, work)] }))),
+  }));
+  raze.push({
+    about: POWER, balance: power,
+    steps: best(own.flatMap(field => worksOn(state, field).filter(({ work }) => work.gives && isEnough(power, powerFrom(state, work)))
+      .map(({ work }) => ({ work, field, marks: [-freed(field, POWER) - fuelLack(work, 0), powerFrom(state, work)] })))),
+  });
+
+  return {
+    build: build.sort((a, b) => a.balance.gets / a.balance.takes - b.balance.gets / b.balance.takes).slice(0, planning.offers),
+    raze: raze.filter(({ steps }) => steps.length > 0).sort((a, b) => a.balance.takes / a.balance.gets - b.balance.takes / b.balance.gets).slice(0, planning.offers),
+  };
+}
