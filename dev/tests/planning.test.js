@@ -6,7 +6,7 @@ import { hasCome } from '../js/game/cards.js';
 import { balances, circuit } from '../js/game/circuit.js';
 import { bringRate, roomOn, worksFor } from '../js/game/derived.js';
 import { improvementCost, nextNeeds } from '../js/game/improvements.js';
-import { isWhole, ownFields, ownIn } from '../js/game/land.js';
+import { ownFields, ownIn } from '../js/game/land.js';
 import { mostTime, POWER, proposals } from '../js/game/planning.js';
 import { fieldsInReach } from '../js/game/reach.js';
 import { advance } from '../js/game/sim.js';
@@ -45,12 +45,13 @@ function buildSome(state, work, n, on = ownFields(state)) {
   assert.equal(n, 0, `no room for all of ${work}`);
 }
 
-test('the planning waits for the whole of the first sector, and its card comes once it is found out', () => {
+test('the planning waits for two thirds of the first sector, and its card comes once it is found out', () => {
   const state = createState();
   assert.ok(buyRequisition(state, LAND, true));
   Object.assign(state.materials, improvementCost(state, PLANNING));
-  while (!isWhole(state, FIRST)) {
-    assert.ok(nextNeeds(state, PLANNING) && !buyImprovement(state, PLANNING.id), `offered with ${ownIn(state, FIRST).length} fields`);
+  const share = () => ownIn(state, FIRST).length / fieldsOf.get(FIRST).length;
+  while (share() < 2 / 3) {
+    assert.ok(nextNeeds(state, PLANNING) && !buyImprovement(state, PLANNING.id), `offered with ${share()} of it`);
     assert.ok(takeField(state, fieldsInReach(state)[0], true));
   }
   assert.equal(nextNeeds(state, PLANNING), undefined);

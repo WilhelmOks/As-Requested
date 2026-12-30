@@ -351,7 +351,7 @@ test('a player who only does what the plan says comes from the offer of the land
     assert.ok(!nextStep(state), 'there is something left to plan with everything done');
     assert.deepEqual(steps, [
       'land', ...(leaves ? ['dismantle'] : []), 'concrete', 'mine', 'plant', 'cycle', 'electronics', 'energy', 'expand', 'town', 'expand',
-      'data-centre', 'oil', 'refinery', ...(leaves ? [] : ['presses']), 'whole-first', 'planned-economy',
+      'data-centre', 'oil', 'refinery', ...(leaves ? [] : ['presses']), 'whole-first', 'planned-economy', 'whole-first',
       'next-sector', 'whole-sector', 'fusion', 'fusion-plant', 'whole-sector',
       'next-sector', 'whole-sector', 'finer-circuits', 'whole-sector',
       'next-sector', 'whole-sector', 'drill-heads', 'whole-sector',

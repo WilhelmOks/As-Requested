@@ -204,7 +204,8 @@ test('once the money is gone, the upgrades come back with the first field and wh
   const come = openImprovements(state).filter(improvement => !open.includes(improvement));
   assert.ok(come.every(takesElectronics) && new Set(come.map(({ card }) => card)).size === 2, come.map(({ id }) => id).join());
   assert.deepEqual([told('research'), told('requisitions')], [[['fields-taken', 1]], []], 'something from abroad is given away');
-  // The planning is for more than one sector, and waits for the whole of the first.
+  // The planning waits for a good part of the first sector, but not for all of it.
+  assert.ok(nextLocks(state)[0].goal < fieldsOf.get(FIRST).length - 1);
   gather(state, 'fields-taken', nextLocks(state)[0].goal);
   assert.ok(!told('research').some(([id]) => id === 'fields-taken') && openImprovements(state).some(({ id }) => id === 'planned-economy'));
 });

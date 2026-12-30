@@ -239,19 +239,19 @@ export const independence = [
     },
   },
   {
-    id: 'whole-first',
-    when: s => isIndependent(s) && !isWhole(s, FIRST),
-    text: {
-      en: () => `take over the remaining fields of North America ${under(text.mapTitle)}.`,
-      de: () => `die übrigen Felder von Nordamerika übernehmen ${under(text.mapTitle)}.`,
-    },
-  },
-  {
     id: 'planned-economy',
     when: s => isOffered(s, 'planned-economy'),
     text: {
       en: () => `find out about a planned economy ${under(text.researchTitle)}. Then I can say where best to build and to tear down.`,
       de: () => `Planwirtschaft erforschen ${under(text.researchTitle)}. Dann kann ich sagen, wo am besten gebaut und abgerissen wird.`,
+    },
+  },
+  {
+    id: 'whole-first',
+    when: s => isIndependent(s) && !isWhole(s, FIRST),
+    text: {
+      en: () => `take over the remaining fields of North America ${under(text.mapTitle)}.`,
+      de: () => `die übrigen Felder von Nordamerika übernehmen ${under(text.mapTitle)}.`,
     },
   },
   {
