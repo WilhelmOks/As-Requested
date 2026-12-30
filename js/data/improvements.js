@@ -55,8 +55,8 @@ import { supplies, VINYL } from './supplies.js';
  * @property {import('../lang.js').Localized} log  the log's line for any of them
  */
 
-/** How many fields the AI has to take over for the first sector to be the factory's as a whole. One of them it bought, and only then is there a way to any other sector. */
-const FIRST_SECTOR = (fieldsOf.get(FIRST)?.length ?? 0) - 1;
+/** How many fields of the first sector the AI has to take over before it can plan for all of them: a share of those it did not buy. A larger one leaves the player on their own with them for longer. */
+const FIELDS_TO_PLAN = Math.round(((fieldsOf.get(FIRST)?.length ?? 0) - 1) * 2 / 3);
 
 /** @type {Improvement[]} */
 export const improvements = [
@@ -128,7 +128,7 @@ export const improvements = [
     name: { en: 'Planned economy', de: 'Planwirtschaft' },
     icon: pictured('planned-economy'),
     card: 'research',
-    needs: { count: 'fields-taken', n: FIRST_SECTOR },
+    needs: { count: 'fields-taken', n: FIELDS_TO_PLAN },
     opens: {
       text: {
         en: 'Shows what is lacking the most and what there is too much of, and proposes where in the world best to build or tear something down for that.',

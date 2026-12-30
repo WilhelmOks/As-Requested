@@ -15,7 +15,6 @@ import { builtOn, ownIn, townPower } from './land.js';
 import { gameNearLand } from './near-land.js';
 import { fieldsInReach } from './reach.js';
 import { advance } from './sim.js';
-import { reached } from './unlocks.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
 
@@ -47,8 +46,7 @@ export function gameNearWorld() {
     const [next] = fieldsInReach(state);
     must(takeField(state, next, true), `take over "${next}"`);
   }
-  const isOpen = (/** @type {import('../data/improvements.js').Improvement} */ one) => hasLandFor(state, one) && (!one.needs || reached(state, one.needs));
-  state.improved = Object.fromEntries(improvements.filter(isOpen).map(({ id, stages, endless }) => [id, stages?.length ?? (endless ? endlessTimes : 1)]));
+  state.improved = Object.fromEntries(improvements.filter(one => hasLandFor(state, one)).map(({ id, stages, endless }) => [id, stages?.length ?? (endless ? endlessTimes : 1)]));
   for (const id of ownIn(state, FIRST)) {
     fill(state, id);
     if (id !== HOME && townPower(id) > 0) must(joinTown(state, id), `put the town on "${id}" on the net`);

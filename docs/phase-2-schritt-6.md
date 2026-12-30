@@ -269,7 +269,7 @@ Entwurf nach der wirklichen Lage, grob nach echten Vorkommen gewählt. Verteilt 
 
 ## 4. Die Planung
 
-Ist Nordamerika ganz übernommen, kann man „Planwirtschaft“ erforschen, für 2.000 Elektronik. Vorher steht dort ein Schloss.
+Sind zwei Drittel von Nordamerika übernommen, kann man „Planwirtschaft“ erforschen, für 2.000 Elektronik. Vorher steht dort ein Schloss.
 Danach gibt es eine Kachel „Planung“. Sie sagt, wovon am meisten fehlt und wovon am meisten zu viel da ist, und schlägt für
 jedes davon vor, was man wo baut oder abreißt. Ein Klick führt es aus, dann kommt der nächste Vorschlag.
 
