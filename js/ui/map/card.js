@@ -343,7 +343,7 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
     if (at === WORLD) return drawWorldPanel(now);
     const field = pickedIn(at);
     const isOwn = ownFields(state).includes(field);
-    const key = [field, isOwn, fieldsInReach(state).includes(field), roomOn(state, field), state.fieldsTaken.length, state.townsOnNet.includes(field), ...Object.entries(state.works[field] ?? {}).flat(), stat(state, 'worksPerField'), ...worksFor(state, field).map(({ id }) => id), ...Object.values(worksInAll(state)), stat(state, 'powerNeed'), stat(state, 'resistanceWoken'), stat(state, 'computingYield'), canFill(state)].join();
+    const key = [field, isOwn, fieldsInReach(state).includes(field), roomOn(state, field), state.fieldsTaken.length, state.townsOnNet.includes(field), ...Object.entries(state.works[field] ?? {}).flat(), stat(state, 'worksPerField'), ...worksFor(state, field).map(({ id }) => id), ...Object.values(worksInAll(state)), stat(state, 'powerNeed'), stat(state, 'powerYield'), stat(state, 'fitfulPower'), stat(state, 'resistanceWoken'), stat(state, 'computingYield'), canFill(state)].join();
     if (key !== builtFor) {
       builtFor = key;
       panel.innerHTML = fieldMarkup(state, field);
@@ -603,7 +603,13 @@ function fieldMarkup(state, id) {
       </div>`;
     }).join('');
   return parts(known, there, `<h4 class="land-room">${tr(text.buildHere)} · ${sitesMarkup(tr(text.sitesFree, { room }), count(room))}</h4>${room > 0 ? `${isUp ? `<p class="land-why">${tr(text.groundFull)}</p>` : ''}${fillMarkup(state, id)}${worksFor(state, id).map(work =>
-      `<button type="button" class="buy land-buy" data-action="build-work" data-id="${work.id}" data-field="${id}">${dealMarkup(iconSvg(work.icon) + tr(work.name), costMarkup({ ...workCost(state, work.id, 1, inAll), ...frame }) + addedMarkup(addedByBuilding(state, id, { [work.id]: 1 })))}</button>${whyMarkup(state, id, work)}`).join('')}` : ''}`);
+      `<button type="button" class="buy land-buy" data-action="build-work" data-id="${work.id}" data-field="${id}">${dealMarkup(iconSvg(work.icon) + tr(work.name) + givesMarkup(state, work), costMarkup({ ...workCost(state, work.id, 1, inAll), ...frame }) + addedMarkup(addedByBuilding(state, id, { [work.id]: 1 })))}</button>${whyMarkup(state, id, work)}`).join('')}` : ''}`);
+}
+
+/** The power one more plant can make, after its name; nothing for works that make none. @param {import('../../game/state.js').GameState} state @param {import('../../data/works.js').Work} work */
+function givesMarkup(state, work) {
+  const gives = powerFrom(state, work);
+  return work.gives === undefined ? '' : ` ${powerMade(gives, gives)}`;
 }
 
 /** The materials with these ids, by name. @param {string[]} ids */
