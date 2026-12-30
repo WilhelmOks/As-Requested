@@ -378,7 +378,10 @@ function workOut({ mines, plants, shifts, centres, computing: own, people }, pac
 
 /**
  * How much of something the land takes per second, and how much of it comes in; of power, how much there is at once.
- * @typedef {{ takes: number, gets: number }} Balance
+ * @typedef {object} Balance
+ * @property {number} takes
+ * @property {number} lasting  what it will take once nothing is left over from before that is used up in its place
+ * @property {number} gets
  */
 
 /** How much of its machines' time a shift takes where it makes no more parts than are used. @param {Shift} shift @param {Shift[]} shifts @returns {number} */
@@ -395,13 +398,18 @@ function shareAtFull(shift, shifts) {
  * @returns {{ supplies: Map<string, Balance>, power: Balance }}  the raw supplies by id
  */
 export function balances(state) {
-  const { mines, plants, shifts, centres, people } = layoutOf(state), { speed } = circuit(state);
+  const layout = layoutOf(state), { mines, plants, shifts, centres, people } = layout, { speed } = circuit(state), paces = pacesOf(state, layout);
   /** @type {Map<string, Balance>} */
   const supplies = new Map();
   const of = (/** @type {string} */ id) => {
-    const known = supplies.get(id) ?? { takes: 0, gets: 0 };
+    const known = supplies.get(id) ?? { takes: 0, lasting: 0, gets: 0 };
     supplies.set(id, known);
     return known;
+  };
+  const take = (/** @type {string} */ id, /** @type {number} */ n, /** @type {boolean} */ isSpared) => {
+    const balance = of(id);
+    balance.lasting += n;
+    if (!isSpared) balance.takes += n;
   };
   const first = [...people, ...centres].reduce((sum, { takes }) => sum + takes, 0);
   let later = 0;
@@ -409,14 +417,14 @@ export function balances(state) {
     later += takes * speed;
     if (raw) of(raw).gets += rate * speed;
   }
-  for (const shift of shifts) {
-    const share = shareAtFull(shift, shifts) * speed;
+  shifts.forEach((shift, i) => {
+    const share = shareAtFull(shift, shifts) * speed, { swaps } = paces.shifts[i];
     later += shift.takes * share;
-    for (const { stock, id, n } of shift.uses) if (stock === 'supplies') of(id).takes += n * shift.runs * share;
-  }
+    for (const { stock, id, n, instead } of shift.uses) if (stock === 'supplies') take(id, n * shift.runs * share, instead !== undefined && swaps.includes(instead));
+  });
   const sources = sourcesOf(plants);
-  for (const [fuel, heated] of Object.entries(heatFor(sources, shareOut(sources, first, later).made))) of(fuel).takes += heated / heat[fuel];
-  return { supplies, power: { takes: first + later, gets: sources.reduce((sum, { gives }) => sum + gives, 0) } };
+  for (const [fuel, heated] of Object.entries(heatFor(sources, shareOut(sources, first, later).made))) take(fuel, heated / heat[fuel], fuel === COAL && paces.onLeftovers);
+  return { supplies, power: { takes: first + later, lasting: first + later, gets: sources.reduce((sum, { gives }) => sum + gives, 0) } };
 }
 
 /**

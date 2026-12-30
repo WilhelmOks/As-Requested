@@ -87,6 +87,28 @@ test('what is short is told though its machines have slowed down to what comes i
   assert.ok(balance.takes > 5 * balance.gets, `${balance.gets} of ${balance.takes}`);
 });
 
+test('nothing is short while something left over is used up in its place, nor are its mines too many', () => {
+  const state = planner(), leftOver = (/** @type {number} */ n) => { state.materials.glass = state.materials.yarn = n; };
+  Object.assign(state.owned, { 'concrete-works': 8, 'silicon-works': 1 });
+  buildSome(state, 'coal-plant', 20, [...ownFields(state)].reverse());
+  const of = (/** @type {string} */ id) => balances(state).supplies.get(id);
+  const told = (/** @type {'build' | 'raze'} */ does) => ['sand', 'coal'].filter(id => about(proposals(state)[does], id));
+  leftOver(1e6);
+  // More mines than it takes while there is something left over, but not enough for what it takes after that.
+  for (const id of ['sand', 'coal']) {
+    while (of(id).gets < (of(id).takes + of(id).lasting) / 2) buildSome(state, `mine-${id}`, 1);
+  }
+  const now = circuit(state);
+  for (const id of ['sand', 'coal']) {
+    const { takes, lasting, gets } = of(id), mines = Object.values(state.works).reduce((sum, there) => sum + (there[`mine-${id}`] ?? 0), 0);
+    near(gets - takes, now.supplies[id], id);
+    assert.ok(gets < lasting && gets - gets / mines > takes, `${id}: ${gets} from ${mines} mines, ${takes} taken, ${lasting} for good`);
+  }
+  assert.deepEqual([told('build'), told('raze')], [[], []]);
+  leftOver(0);
+  assert.deepEqual([told('build').sort(), told('raze')], [['coal', 'sand'], []]);
+});
+
 test('of what is short a mine is proposed where it is in the way of nothing else that is, and of what is too much one that is', () => {
   const state = planner();
   state.owned['silicon-works'] = 6;
