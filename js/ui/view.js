@@ -21,7 +21,7 @@ import {
   batchPrice, benchLacks, benchPackage, boughtRequisitions, canMakeByHand, dearestDuck, demand, dismantledAtOnce, duckNeeds, duckPrice, duckWorth, effectAt, effectCount, hasAll, hasChoice, hasFlag, hasFor, hasInstead, hasWork, inStock, isHandMade, isKnown, isMakeable, isRunning, leftToBurn, level, looksMatter,
   machineMode, openModes, powerFrom, packageCost, packagesHad, patternCost,
   machineById, machineCost, materialBatchPrice, materialById, materialsListed, needed, needOnHand, onHand, openRequisitions, optionNeeds, optionWorth, packageWorth,
-  handBatch, hasPresses, nextStage, powerNeed, pressesIdle, rateOfOne, recipeOf, reorders, requisitionCost, requisitionEffects, resaleValue, shipBlocker, shopOpen, shopStock, stageAt,
+  handBatch, hasPresses, nextStage, powerOfOne, pressesIdle, rateOfOne, recipeOf, reorders, requisitionCost, requisitionEffects, resaleValue, shipBlocker, shopOpen, shopStock, stageAt,
   statLabel, steppedPrice, stillImproves, supplyById, suppliesInUse, thingById, unfoundPackages, unfoundPatterns, unsoldDucks, visibleMachines,
 } from '../game/derived.js';
 import { machineParts, partsBack } from '../game/building.js';
@@ -1433,7 +1433,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       if (!owned) parts.push(tr(text.rateEach, { each, unit }));
       else if (!isRunning(state, machine)) parts.push(tr(text.rateOff, { each, unit }));
       else parts.push(tr(text.rateTotal, { total: each * owned, each, unit }));
-      if (machine.takes !== undefined && isIndependent(state)) parts.push(tr(text.takesPower, { power: powerNeed(state, machine.takes) * speed }));
+      if (machine.takes !== undefined && isIndependent(state)) parts.push(tr(text.takesPower, { power: powerOfOne(state, machine) * speed }));
     }
     if (machine.effect && where === 'offer') parts.push(tr(text.perLevel, { effect: effectLine(machine.effect) }));
     if (machine.effect && where === 'done') {

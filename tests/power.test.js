@@ -5,12 +5,13 @@ import './unresisted.js';
 
 import { buildMachine, buildWork, buyRequisition, joinTown, takeField } from '../js/game/actions.js';
 import { circuit } from '../js/game/circuit.js';
-import { leftToBurn, powerFrom } from '../js/game/derived.js';
+import { leftToBurn, powerFrom, stat } from '../js/game/derived.js';
 import { townPower } from '../js/game/land.js';
 import { shareOut } from '../js/game/power.js';
 import { createState } from '../js/game/state.js';
 import { fieldById, fieldsOf, HOME } from '../js/data/fields.js';
 import { improvementById, improvements } from '../js/data/improvements.js';
+import { machines } from '../js/data/machines.js';
 import { materials } from '../js/data/materials.js';
 import { LAND } from '../js/data/requisitions.js';
 import { FIRST, sectors } from '../js/data/sectors.js';
@@ -124,6 +125,21 @@ test('a plant without fuel says so in its row, and one that has nothing to do is
   const without = labels();
   assert.deepEqual(without.length, fine.length);
   assert.deepEqual(without.filter((label, i) => label !== fine[i]).length, 1);
+});
+
+test('machines that run faster need that much more power, and what computes or digs does not', () => {
+  const state = begun();
+  for (const { id, takes } of machines) if (takes) state.owned[id] = 1;
+  assert.ok(buildWork(state, HOME, mine, true) && buildWork(state, HOME, PLANT, true));
+  state.works[HOME][PLANT] = 100;
+  const before = circuit(state);
+  state.improved['faster-motors'] = 3;
+  const now = circuit(state), faster = stat(state, 'factorySpeed');
+  assert.ok(faster > 1);
+  assert.deepEqual(now.power.works, before.power.works);
+  for (const { id, takes, output } of machines) {
+    if (takes) near(now.power.machines[id], before.power.machines[id] * (output.job === 'compute' ? 1 : faster), id);
+  }
 });
 
 test('with less lost on the way every plant brings more power, and none burns any more for it', () => {

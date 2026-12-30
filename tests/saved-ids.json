@@ -45,12 +45,12 @@
   ],
   "improvements": [
     "battery-storage/1",
-    "better-motors",
     "deeper-mines",
     "denser-building/1",
     "denser-building/2",
     "denser-building/3",
     "drill-heads/1",
+    "faster-motors",
     "finer-circuits/1",
     "fission",
     "foreign-computers/1",

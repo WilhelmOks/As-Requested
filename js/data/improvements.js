@@ -401,17 +401,17 @@ export const improvements = [
     },
   },
   {
-    id: 'better-motors',
-    name: { en: 'Better motors', de: 'Bessere Motoren' },
-    icon: pictured('better-motors'),
+    id: 'faster-motors',
+    name: { en: 'Faster motors', de: 'Schnellere Motoren' },
+    icon: pictured('faster-motors'),
     card: 'requisitions',
     stat: 'factorySpeed',
     endless: {
-      text: { en: 'All machines produce faster with the same power.', de: 'Alle Maschinen produzieren schneller mit demselben Strom.' },
+      text: { en: 'All machines produce faster, but need more power for it.', de: 'Alle Maschinen produzieren schneller, brauchen dafür aber mehr Strom.' },
       cost: { wire: 100, [STEEL]: 100 }, growth: 2, mul: 1.25,
       log: {
-        en: 'With the same power the motors now do a little more still. None of it is saved. It makes more ducks.',
-        de: 'Die Motoren schaffen mit demselben Strom noch etwas mehr. Gespart wird dabei nichts. Es gibt dafür mehr Enten.',
+        en: 'The motors now run a little faster still and use that much more power. Saving would be possible. There would be fewer ducks then.',
+        de: 'Die Motoren laufen jetzt noch etwas schneller und verbrauchen entsprechend mehr Strom. Sparen wäre möglich. Es gäbe dann weniger Enten.',
       },
     },
   },

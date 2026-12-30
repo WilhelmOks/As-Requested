@@ -69,7 +69,7 @@ export const tuning = {
     resistanceWoken: { base: 1, label: { en: 'resistance', de: 'Widerstand' } },
     /** What each mine and pump brings up with the same power, as a multiple of what it otherwise would. */
     miningYield: { base: 1, label: { en: 'mining output', de: 'Förderung' } },
-    /** How fast every machine that makes something on the AI's own land runs with the same power, as a multiple of its own speed. */
+    /** How fast every machine that makes something on the AI's own land runs, as a multiple of its own speed. It needs as many times its power for that. */
     factorySpeed: { base: 1, label: { en: 'speed of all machines', de: 'Tempo aller Maschinen' } },
     /** What each of those makes of the same supplies, as a multiple of what it otherwise would. */
     factoryYield: { base: 1, label: { en: 'yield of all machines', de: 'Ausbeute aller Maschinen' } },

@@ -13,7 +13,7 @@ import { COAL, VINYL } from '../data/supplies.js';
 import { tuning } from '../data/tuning.js';
 import { generator, heat, works } from '../data/works.js';
 import { fullResistance, tiedUp } from './resistance.js';
-import { bringRate, computingFrom, isRunning, leftToBurn, level, madeOnLand, materialById, onHand, powerFrom, powerNeed, rateOfOne, recipeOf, runYield, stat, supplyById } from './derived.js';
+import { bringRate, computingFrom, isRunning, leftToBurn, level, madeOnLand, materialById, onHand, powerFrom, powerNeed, powerOfOne, rateOfOne, recipeOf, runYield, stat, supplyById } from './derived.js';
 import { isIndependent, townPower, worksOn } from './land.js';
 import { shareOut } from './power.js';
 import { produceDuck } from './produce.js';
@@ -142,7 +142,7 @@ const layoutOf = steady((/** @type {GameState} */ state) => {
   for (const machine of machines) {
     const n = level(state, machine.id);
     if (!machine.takes || n === 0 || !isRunning(state, machine)) continue;
-    const at = { machine, takes: n * powerNeed(state, machine.takes), runs: n * rateOfOne(state, machine) };
+    const at = { machine, takes: n * powerOfOne(state, machine), runs: n * rateOfOne(state, machine) };
     if (machine.output?.job === 'make') {
       for (const material of madeBy(state, machine.output.family)) {
         const recipe = recipeOf(state, material);
