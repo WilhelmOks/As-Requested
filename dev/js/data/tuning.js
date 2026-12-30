@@ -76,7 +76,7 @@ export const tuning = {
     /** What arrives of the power every plant makes from the same fuel, as a multiple of what otherwise would. */
     powerYield: { base: 1, label: { en: 'power from all plants', de: 'Strom aus allen Kraftwerken' } },
     /** How many works there is room for on a field, on every storey. */
-    worksPerField: { base: 3, isCount: true, label: { en: 'works per field', de: 'Anlagen je Feld' } },
+    worksPerField: { base: 3, isCount: true, label: { en: 'sites per field', de: 'Bauplätze je Feld' } },
     /** How many storeys of works can stand above each other on a field, the ground among them. */
     storeys: { base: 1, isCount: true, label: { en: 'storeys per field', de: 'Etagen je Feld' } },
     /** How many ducks a press moulds from the vinyl of one, in the time of one: above one, more of them, each from less. */

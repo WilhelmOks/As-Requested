@@ -95,7 +95,7 @@ Faktor (siehe [Kosten](phase-2.md#der-schnitt)).
 | Erneuerbare Energien | Solarpark, Windpark und Wasserkraftwerk auf einmal | 100 |
 | Kernspaltung | Kernkraftwerk und Uranminen | 1.000 |
 | Kernfusion | Fusionskraftwerk und Lithiumminen | 10.000 |
-| Dichtere Bebauung | 4, 5 und 6 statt 3 Anlagen je Feld, in drei Stufen | 200 bis 5.000 |
+| Dichtere Bebauung | 4, 5 und 6 statt 3 Bauplätze je Feld, in drei Stufen | 200 bis 5.000 |
 
 Öl, Erneuerbare und Kernspaltung sind von Anfang an zu lesen. Die Kernfusion kommt erst mit dem ersten eigenen
 Lithiumfeld dazu, siehe [Schritt 6](phase-2-schritt-6.md). Keine setzt eine andere voraus.
