@@ -3,12 +3,12 @@
 import { mix } from '../../js/ui/solid.js';
 import { ramp } from './draw.js';
 import {
-  above, around, BACK, ball, blend, box, broken, corners, drum, egg, hoop, layered, limb, line, melted, moved, noise, outline, plate, RIGHT, ring, rod,
-  sized, slab, smooth, turned, union, UP, within, without,
+  above, along, around, BACK, ball, blend, box, broken, corners, drum, egg, hoop, layered, limb, line, melted, moved, noise, outline, plate, RIGHT, ring,
+  rod, sized, slab, smooth, turned, union, UP, within, without,
 } from './shapes.js';
 import {
   between, BLUE, BOLT, CONCRETE, covers, DARK, glowing, GREEN, IRON, matte, metal, painted, plastic, radiation, RED, SMOKE, STEAM, STEEL, stripe, WHITE,
-  YELLOW,
+  WOOD, YELLOW,
 } from './stuffs.js';
 
 /** @typedef {import('../../js/vec3.js').Vec3} Vec3 */
@@ -274,38 +274,38 @@ export const yields = {
     };
   },
 
-  /** A river that runs down over an edge, as it is its fall that power is made from. */
+  /** A river that winds along, by itself and without its banks. */
   water: () => {
-    /** How it runs seen from the side, back to front, and how high. */
-    const bed = [[46, 40], [14, 39], [6, 35], [2, 26], [-1, 13], [-6, 7], [-14, 5], [-46, 4]];
-    const middle = (/** @type {number} */ y) => 9 * sin(y / 15 + .4), half = (/** @type {number} */ y) => 19 - y * .1;
-    /** @type {Shape} */
-    const river = (x, y, z) => {
-      let d = Infinity;
-      for (let i = 1; i < bed.length; i++) {
-        const [[a, b], [p, q]] = [bed[i - 1], bed[i]], [ey, ez] = [p - a, q - b], t = max(0, min(1, ((y - a) * ey + (z - b) * ez) / (ey * ey + ez * ez)));
-        d = min(d, hypot(y - a - ey * t, z - b - ez * t));
+    const bends = along(40, t => /** @type {[number, number]} */ ([21 * sin(t * 2.3 * PI + .1), 88 * (.5 - t)])), last = bends.length - 2;
+    /** Half as wide as it is there, broader towards the front. @param {number} t */
+    const half = t => 9 + 6 * t;
+    /** How far a place seen from above is from its middle, how far along it, and on which side. @param {number} x @param {number} y */
+    const near = (x, y) => {
+      let [d, t, side] = [Infinity, 0, 0];
+      for (let i = 0; i <= last; i++) {
+        const [[a, b], [p, q]] = [bends[i], bends[i + 1]], [ex, ey] = [p - a, q - b];
+        // Its ends are cut off straight, so that the first and the last piece go on beyond them.
+        const k = max(i > 0 ? 0 : -9, min(i < last ? 1 : 9, ((x - a) * ex + (y - b) * ey) / (ex * ex + ey * ey))), off = hypot(x - a - ex * k, y - b - ey * k);
+        if (off < d) [d, t, side] = [off, (i + k) / (last + 1), Math.sign((x - a) * ey - (y - b) * ex)];
       }
-      return max(d - 5, abs(x - middle(y)) - half(y), abs(y) - 46) * .72 - .6;
+      return { d, t, side };
     };
-    const foam = [-18, -11, -4, 3, 10, 16].map((x, i) => ball([x + middle(-9), -9 - i % 2 * 4, 10], 5.6));
     return {
-      turn: 26, step: .8,
-      parts: [
-        {
-          shape: river,
-          stuff: {
-            ...plastic('#2E9BE6', '#C4EEFF', '#173F8C'), soft: .15,
-            tint: ([x, y, z], n) => {
-              // Only its surface has streaks and white edges, not where it is cut off.
-              if (n[1] > .8 || abs(n[0]) > .8 || y < -45) return [];
-              const off = x - middle(y), falls = smooth(z, 10, 15) * smooth(-z, -40, -34);
-              return [['#EDFAFF', (.85 * falls + .15) * smooth(sin(off * .75 + 1), .1, .7)], ['#F2FBFF', smooth(abs(off) - half(y) + 2.4 + sin(y / 2.4 + z / 2), -.4, .5)]];
-            },
+      turn: 10, rise: 50, step: .8,
+      parts: [{
+        shape: (x, y, z) => { const { d, t } = near(x, y); return max(d - half(t), -t * 80, (t - 1) * 80, z - 7 - .6 * sin(y / 3 + sin(x / 4)), -z) * .72 - .8; },
+        stuff: {
+          ...plastic('#2E9BE6', '#C4EEFF', '#173F8C'), soft: .15,
+          tint: ([x, y], n) => {
+            if (n[2] < .5) return [];
+            const { d, t, side } = near(x, y), off = d * side;
+            return [
+              ['#BDEBFF', .85 * stripe(between(off + 2 * sin(t * 9), 9.5), .95) * smooth(sin(t * 36.4 + off * .9), -.1, .4)],
+              ['#F2FBFF', smooth(d - half(t) + 2.6 + 1.1 * sin(t * 55 + side), -.4, .5)],
+            ];
           },
         },
-        { shape: broken(union(...foam), 4, 2), stuff: { ...STEAM, ramp: ramp('#EAF6FF', '#FFFFFF', '#86B4E0'), soft: .3 }, joint: 1 },
-      ],
+      }],
     };
   },
 
@@ -378,5 +378,17 @@ export const towns = {
 
 /** @type {Record<string, () => Icon>} */
 export const signs = {
+  /** A flag held up against the AI. */
+  resistance: () => {
+    const wave = (/** @type {number} */ x) => 5 * sin((x + 20) / 9) * smooth(x, -22, -4);
+    return {
+      turn: 20, rise: 14, step: .75,
+      parts: [
+        { shape: union(rod([-25, 0, 12], [-25, 0, 88], 2.8), ball([-25, 0, 90], 4.4)), stuff: WOOD },
+        { shape: (x, y, z) => max(abs(y - wave(x)) - 1.6, abs(z - 60 - 2.5 * sin(x / 10)) - 21, abs(x - 8) - 31) * .72 - .7, stuff: { ...plastic('#8E63DB', '#DCC6FF', '#42247F'), gloss: .15 } },
+      ],
+    };
+  },
+
   power: () => ({ turn: 20, rise: 12, parts: [{ shape: plate(BOLT.map(([x, y]) => [x * 4, y * 4 + 42]), 6.4, 2.6), stuff: { ...plastic('#FFB31A', '#FFDC6B', '#C25E08'), gloss: .5 } }] }),
 };

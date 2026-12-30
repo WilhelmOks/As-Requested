@@ -131,3 +131,8 @@
 
 .map .sign-icon { color: #1E2025; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .map .is-room .sign-icon { color: #FFFFFF; }
+/* The white rim that pictures have on ink. It is measured on the grid of the icon, which is drawn much smaller here,
+   and has to come out as a whole pixel at the least, as Firefox lets a part of one fade. */
+.map .is-resistance .sign-icon {
+  filter: drop-shadow(2.2px 0 #fff) drop-shadow(-2.2px 0 #fff) drop-shadow(0 2.2px #fff) drop-shadow(0 -2.2px #fff);
+}

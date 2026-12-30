@@ -2,6 +2,8 @@
 // resistance, evading that ties up computing power, and all mines and machines go slower by the share of
 // it tied up. How they come together is worked out in js/game/resistance.js.
 
+import { pictured } from './icons.js';
+
 /**
  * What each side starts from: the AI's computing power, and the people it has against it.
  * @type {{ computing: number, field: number, byPeople: Record<import('./fields.js').People, number> }}
@@ -18,6 +20,5 @@ export const contest = {
   byPeople: { 0: 1, 1: 2, 2: 3, 3: 5, 4: 8 },
 };
 
-/** The picture of resistance: a sign held up in protest. */
-export const resistanceIcon = `<path d="M12 13 V22" stroke-width="2.4"/><path d="M3 5.2 L20.4 2.6 L21.6 11.4 L4.2 14 Z" fill="#B995F5"/>
-  <path d="M8.2 8.9 L10.6 8.5 M13.4 8.1 L17 7.6" stroke-width="1.8"/>`;
+/** The picture of resistance: a flag held up against the AI. */
+export const resistanceIcon = pictured('resistance');
