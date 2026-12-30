@@ -50,3 +50,21 @@ test('runs done against runs due: every run done reads as all of them, steps wit
   for (let second = 0; second < 10; second++) meter.record(1, 0, 0);
   assert.equal(meter.ratio(), null, 'no run due in the whole stretch, yet a ratio');
 });
+
+test('runs in fractions read as all of them again once a shortage is past, and as none once nothing has been done', () => {
+  const meter = stretchMeter(10);
+  const play = (/** @type {number} */ steps, /** @type {number} */ share) => {
+    for (let step = 0; step < steps; step++) {
+      const due = 0.1 + (step % 7) * 0.013;
+      meter.record(0.1, due * share, due);
+    }
+  };
+  for (const share of [0.3, 0.77]) {
+    play(150, share);
+    assert.ok(/** @type {number} */ (meter.ratio()) < 1);
+    play(150, 1);
+    assert.equal(meter.ratio(), 1);
+    play(150, 0);
+    assert.equal(meter.ratio(), 0);
+  }
+});

@@ -358,6 +358,8 @@ function workOut({ mines, plants, shifts, centres, people }, paces) {
     doing.runs += runs;
     if (!isFull) doing.short ??= supplied < power ? lacks : 'power';
   });
+  // The parts of its time that a machine spends on one thing and another add up to all of it only but for a trace.
+  for (const doing of Object.values(now.machines)) if (doing.short === null) doing.runs = doing.most;
   return now;
 }
 
