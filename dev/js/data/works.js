@@ -72,21 +72,21 @@ export const works = [
     name: { en: 'Solar park', de: 'Solarpark' },
     icon: `<path d="M8 16.5 V21 M16 16.5 V21 M5.5 21 H18.5"/><path d="M5.5 5 H18.5 L22 17 H2 Z" fill="#4F7FD9"/>
       <path d="M12 5 V17 M8.6 5 L6.8 17 M15.4 5 L17.2 17 M4.4 8.8 H19.6 M3.2 12.8 H20.8" stroke="#D6E4FF" stroke-width="1.1"/><path d="M5.5 5 H18.5 L22 17 H2 Z"/>`,
-    cost: { wire: 50, [STEEL]: 20, silicon: 60 }, gives: 6, isFitful: true, standsBy: 'sun', stirs: 0, research: 'renewables',
+    cost: { wire: 50, [STEEL]: 20, silicon: 60 }, gives: 5, isFitful: true, standsBy: 'sun', stirs: 0, research: 'renewables',
   },
   {
     id: 'wind-park',
     name: { en: 'Wind park', de: 'Windpark' },
     icon: `<path d="M11.2 10 H12.8 L13.8 21.5 H10.2 Z" fill="#EDE8DE"/><path d="M12 9 L10.6 1.8 Q13.6 2.6 12.9 8 Z M12 9 L19 11.2 Q17 13.8 12.6 10.6 Z M12 9 L6.4 13.8 Q4.8 10.8 10.4 8.6 Z" fill="#FFFFFF"/>
       <circle cx="12" cy="9.2" r="1.7" fill="#FFC93C"/>`,
-    cost: { wire: 50, [STEEL]: 80, [CONCRETE]: 20 }, gives: 6, isFitful: true, standsBy: 'wind', stirs: 0, research: 'renewables',
+    cost: { wire: 50, [STEEL]: 80, [CONCRETE]: 20 }, gives: 5, isFitful: true, standsBy: 'wind', stirs: 0, research: 'renewables',
   },
   {
     id: 'hydro-plant',
     name: { en: 'Hydroelectric plant', de: 'Wasserkraftwerk' },
     icon: `<path d="M2 6.5 H9 V21 H2 Z" fill="#5DB4EE"/><path d="M8 4 H12.5 L17 21 H8 Z" fill="#C3C8CF"/><path d="M14.5 21 Q16 17.6 18.2 19.2 Q20 17.2 22 19.4 V21 Z" fill="#5DB4EE"/>
       <path d="M19 5 L15.4 9.4 H18 L16.8 13.4 L20.8 8.4 H18.2 Z" fill="#FFC93C" stroke-width="1.1"/>`,
-    cost: { wire: 50, [STEEL]: 20, [CONCRETE]: 150 }, gives: 6, standsBy: 'water', stirs: 0, research: 'renewables',
+    cost: { wire: 50, [STEEL]: 20, [CONCRETE]: 150 }, gives: 5, standsBy: 'water', stirs: 0, research: 'renewables',
   },
   {
     // It stands by water to be cooled, as the one after it does.

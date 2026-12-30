@@ -2,7 +2,7 @@
 // the way the ducks are (see js/ui/raymarch.js) and seen from above at a slant. What it is drawn from is
 // its ground: one of the sectors, or the world. A picture can be made in pieces, which fit together.
 
-import { FIELD, LIGHT, RISE, unit } from '../../js/ui/map/measure.js';
+import { LIGHT, RISE, unit } from '../../js/ui/map/measure.js';
 import { hash, layered, noise, ridged, smooth } from './noise.js';
 
 /** @typedef {[number, number, number]} Colour  red, green and blue, up to 255 */
@@ -28,11 +28,10 @@ import { hash, layered, noise, ridged, smooth } from './noise.js';
  * What a picture is drawn from, all of it in the measure of its map.
  * @typedef {object} Ground
  * @property {[number, number, number, number]} extent  the part there is a picture of: left, top, width and height
- * @property {{ x: number, y: number, kind: Kind, isAbroad?: boolean }[]} places  what the land is like round some places, and whether it is that of others
+ * @property {{ x: number, y: number, kind: Kind }[]} places  what the land is like round some places
  * @property {(off: number, least: number) => number} weigh  how much a place counts for what it is like somewhere, by the square of how far it is and of how far the nearest is
- * @property {Grid | null} shore  how far it is to the sea, less than nothing in it; without one there is land round the places
- * @property {Grid | null} abroad  how much a place belongs to others; without one that goes by the places
- * @property {{ wide: number, along: Place[] }[]} [bays]  where the sea reaches into land that lies round the places
+ * @property {Grid | null} shore  how far it is to the sea, less than nothing in it; none until the coasts have been read
+ * @property {Grid | null} abroad  how much a place belongs to others; without one nothing does
  * @property {{ height: number, wide: number, along: Place[] }[]} ranges  height: next to the highest, which is one; wide: from the crest to the foot
  * @property {{ from: number, to: number, along: Place[] }[]} rivers  from the source to the mouth, with how wide they are there
  * @property {{ rounds: [number, number, number, number, number?][] }[]} lakes  each from rounds that flow together: east, south, half the width, half the height, and how far it is turned
@@ -69,10 +68,6 @@ const rgb = hex => [hex >> 16, hex >> 8 & 255, hex & 255];
 const STEP = 4;
 /** How far beyond the picture the coarse grid goes. */
 const ROOM = 80;
-/** How far the land round a place reaches. */
-const LAND_REACH = 55;
-/** How much land there has to be round a place for it to lie dry. */
-const SHORE = .47;
 
 /** @type {Kind[]} */
 const KINDS = ['mountains', 'desert', 'plains', 'farmland', 'forest', 'ice', 'jungle', 'tundra', 'taiga'];
@@ -110,30 +105,24 @@ function nearWay(along, wide, mark) {
   for (const [at, near] of best) mark(at, near);
 }
 
-/** The layers of the coarse grid: how much it is land, how much of each kind, how much abroad, and how much a range lies there. */
+/** The layers of the coarse grid: how much there is of each kind of land, how much abroad, and how much a range lies there. */
 function survey() {
   const size = GRID.wide * GRID.high;
   const layer = () => new Float32Array(size);
-  const out = { land: layer(), kinds: KINDS.map(layer), abroad: layer(), range: layer() };
+  const out = { kinds: KINDS.map(layer), abroad: layer(), range: layer() };
   const places = ground.places.map(place => ({ ...place, k: KINDS.indexOf(place.kind) })), offs = new Float64Array(places.length);
-  // As much as there is in the middle of endless land.
-  const full = Math.PI * LAND_REACH ** 2 / (FIELD * FIELD * Math.sqrt(3) / 2);
   for (let j = 0; j < GRID.high; j++) for (let i = 0; i < GRID.wide; i++) {
     const at = j * GRID.wide + i, x = GRID.x + i * STEP, y = GRID.y + j * STEP;
-    let land = 0, all = 0, foreign = 0, least = Infinity;
+    let all = 0, least = Infinity;
     for (let p = 0; p < places.length; p++) least = Math.min(least, offs[p] = (places[p].x - x) ** 2 + (places[p].y - y) ** 2);
     for (let p = 0; p < places.length; p++) {
-      if (!ground.shore) land += Math.exp(-offs[p] / LAND_REACH ** 2);
       const weight = ground.weigh(offs[p], least);
       out.kinds[places[p].k][at] += weight;
-      if (places[p].isAbroad) foreign += weight;
       all += weight;
     }
-    out.land[at] = land / full;
-    out.abroad[at] = ground.abroad ? valueAt(ground.abroad, x, y) : foreign / (all + 1e-12);
+    out.abroad[at] = ground.abroad ? valueAt(ground.abroad, x, y) : 0;
     for (const kind of out.kinds) kind[at] /= all + 1e-12;
   }
-  for (const bay of ground.bays ?? []) nearWay(bay.along, bay.wide * 2, (at, near) => { out.land[at] = Math.min(out.land[at], Math.max(SHORE - .16, out.land[at] - smooth(near, 0, 1) * 1.1)); });
   for (const range of ground.ranges) nearWay(range.along, range.wide * 1.5, (at, near) => { out.range[at] = Math.max(out.range[at], range.height * smooth(near, 0, .75)); });
   return out;
 }
@@ -251,9 +240,8 @@ const aside = (x, y, salt) => {
 
 /** How far it is to the sea, less than nothing in it. @param {number} x @param {number} y */
 function coastAt(x, y) {
-  if (ground.shore) return valueAt(ground.shore, x, y);
-  const { land } = surveyed ??= survey();
-  return (read(land, x + layered(x / 46, y / 46, 4, 21) * 34, y + layered(x / 46, y / 46, 4, 31) * 34) - SHORE) * 92;
+  if (!ground.shore) throw new Error('The land was to be drawn before its coasts had been read.');
+  return valueAt(ground.shore, x, y);
 }
 
 /** How mountainous a place is, up to one. @param {number} x @param {number} y */

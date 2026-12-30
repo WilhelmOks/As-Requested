@@ -5,7 +5,7 @@ import { buildWork } from '../js/game/actions.js';
 import { circuit } from '../js/game/circuit.js';
 import { roomOn, worksFor } from '../js/game/derived.js';
 import { ownIn } from '../js/game/land.js';
-import { fieldsInReach } from '../js/game/reach.js';
+import { fieldsInReach, isInReach } from '../js/game/reach.js';
 import { createState } from '../js/game/state.js';
 import { fieldById, fields, fieldsOf, HOME } from '../js/data/fields.js';
 import { FIRST, sectors } from '../js/data/sectors.js';
@@ -15,7 +15,7 @@ import { drawEnds, drawPower, drawYields, signScales } from '../js/ui/map/signs.
 import { Crossing, meetingAt, wholeOf } from '../js/ui/map/crossing.js';
 import { extents, FIELD, middle, WORLD } from '../js/ui/map/measure.js';
 import { placements } from '../js/ui/map/placements.js';
-import { drawNames, drawSectors, isOpen, sectorAt } from '../js/ui/map/world.js';
+import { drawNames, drawSectors, sectorAt } from '../js/ui/map/world.js';
 import { cities, names, outlines } from '../js/ui/map/world-shapes.js';
 import { isPast, nextPart } from '../js/ui/map/zoom.js';
 import { placements as placementsNow } from '../tools/landscape/placements.js';
@@ -108,11 +108,12 @@ test('every name lies on the map, and every city on a sector', () => {
 
 test('only what is had or can be had now is open, and what is had as a whole has a ring', () => {
   const none = having([]);
-  assert.deepEqual(sectors.filter(({ id }) => isOpen(none, id)).map(({ id }) => id), [FIRST]);
+  assert.deepEqual(sectors.filter(({ id }) => isInReach(none, id)).map(({ id }) => id), [FIRST]);
   assert.ok(!drawSectors(none).includes('ring'));
-  assert.deepEqual(sectors.filter(({ id }) => isOpen(wholeFirst, id)).map(({ id }) => id).sort(), [FIRST, ...nexts.map(({ id }) => id)].sort());
+  assert.deepEqual(sectors.filter(({ id }) => isInReach(wholeFirst, id)).map(({ id }) => id).sort(), [FIRST, ...nexts.map(({ id }) => id)].sort());
   assert.ok(drawSectors(wholeFirst).includes('class="ring"'));
-  assert.equal(drawNames(wholeFirst).match(/is-far/g).length, sectors.length - 1 - nexts.length);
+  assert.equal(drawNames(none).match(/is-far/g).length, nexts.length);
+  assert.ok(!drawNames(wholeFirst).includes('is-far'));
 });
 
 test('the map of a sector lies within its picture, and shows only what stands there', () => {

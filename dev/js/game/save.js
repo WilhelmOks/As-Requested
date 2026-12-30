@@ -5,10 +5,9 @@ import { isPlain, plainStyle } from './style.js';
 import { messages } from '../data/messages.js';
 import { styleKinds } from '../data/styles.js';
 import { materials } from '../data/materials.js';
-import { fieldById, fieldsOf } from '../data/fields.js';
+import { fields, HOME } from '../data/fields.js';
 import { improvements } from '../data/improvements.js';
 import { LAND } from '../data/requisitions.js';
-import { FIRST } from '../data/sectors.js';
 import { workById } from '../data/works.js';
 import { razeWork } from './actions.js';
 import { packages } from './packages.js';
@@ -22,7 +21,7 @@ export const BEFORE_LAND_KEY = `${SAVE_KEY}/before-land`;
 /** Where a save that could not be read is kept, so a bug never costs anyone their progress. */
 export const UNREADABLE_KEY = `${SAVE_KEY}/unreadable`;
 /** Raised when the saved shape changes in a way old saves cannot simply be read as; each older format gets an upgrade below. */
-export const SAVE_FORMAT = 16;
+export const SAVE_FORMAT = 17;
 
 /** How many coats one paint tin of format 1 put on ducks. */
 const COATS_PER_TIN = 5;
@@ -59,11 +58,23 @@ const CABLE_COST = { steel: 10, wire: 50 };
 const ONCE_LARGER = 10;
 
 /** The fields of format 15 there are no more since Asia is one sector and has larger ones, by the field each of them lies in now. @type {Record<string, string>} */
-const FIELDS_JOINED = {
+const ASIA_JOINED = {
   'northern-pakistan': 'northern-india', karachi: 'northern-india', mumbai: 'northern-india', nepal: 'bengal', assam: 'bengal', 'central-india': 'southern-india', thailand: 'myanmar', laos: 'vietnam',
   malaysia: 'sumatra', 'northern-borneo': 'borneo', sulawesi: 'borneo',
   'western-mongolia': 'mongolia', 'inner-mongolia': 'mongolia', kashgar: 'tarim', tibet: 'tarim', 'eastern-tibet': 'sichuan', yunnan: 'sichuan', shanghai: 'north-china',
 };
+
+/** All fields of the USA, the first sector up to format 16, by the field each lies in now that they are larger and that sector is all of North America. @type {Record<string, string>} */
+const USA_JOINED = {
+  washington: 'british-columbia', idaho: 'british-columbia', 'eastern-oregon': 'british-columbia', 'north-dakota': 'saskatchewan', maine: 'quebec',
+  oregon: 'california', nevada: 'california', california: 'california', montana: 'utah', yellowstone: 'utah', wyoming: 'utah', colorado: 'utah', utah: 'utah',
+  minnesota: 'illinois', wisconsin: 'illinois', nebraska: 'illinois', iowa: 'illinois', kansas: 'illinois', missouri: 'illinois', illinois: 'illinois',
+  michigan: 'new-york', pennsylvania: 'new-york', ohio: 'new-york', virginia: 'new-york', carolina: 'new-york', 'new-york': 'new-york',
+  'mojave-desert': 'arizona', arizona: 'arizona', 'sonoran-desert': 'arizona', 'new-mexico': 'texas', oklahoma: 'texas', 'el-paso': 'texas', texas: 'texas', 'east-texas': 'texas', 'south-texas': 'texas',
+  arkansas: 'louisiana', tennessee: 'louisiana', louisiana: 'louisiana', georgia: 'louisiana', florida: 'louisiana',
+};
+/** The same for the fields there are no more of what was the sector of Canada and Greenland. @type {Record<string, string>} */
+const CANADA_JOINED = { alberta: 'british-columbia', 'hudson-bay': 'ontario', labrador: 'nunavik', 'west-greenland': 'south-greenland' };
 
 /** The packages of format 6 that were bought one by one, in order, under the id of their set. */
 const BOUGHT_PACKAGES = {
@@ -212,24 +223,34 @@ const upgrades = {
   },
   // Format 14 also kept how much of what there is had been paid for otherwise, which nothing asks any more.
   14: () => {},
-  // Format 15 had Asia in two sectors with smaller fields. The land stays the AI's as the fields it lies in now. What was
-  // built where there is no such field any more, or no longer what it needs, is torn down and gives back what it took.
-  15: saved => {
-    for (const [field, there] of Object.entries(/** @type {Record<string, Record<string, number>>} */ (saved.works ?? {}))) {
-      for (const [id, n] of Object.entries(there)) {
-        const { digs, standsBy } = workById(id), needs = digs ?? standsBy;
-        if (!Object.hasOwn(FIELDS_JOINED, field) && (needs === undefined || fieldById(field).yields.includes(needs))) continue;
-        for (let i = 0; i < n; i++) razeWork(/** @type {import('./state.js').GameState} */ (saved), field, id);
-      }
-    }
-    const now = (/** @type {string} */ field) => FIELDS_JOINED[field] ?? field;
-    for (const fields of ['fieldsTaken', 'townsOnNet', 'townsRelying']) if (saved[fields]) saved[fields] = [...new Set(saved[fields].map(now))];
-    for (const { params } of saved.log ?? []) if (params?.field) params.field = now(params.field);
-  },
+  // Format 15 had Asia in two sectors with smaller fields.
+  15: saved => joinFields(saved, ASIA_JOINED),
+  // Format 16 had the USA and Canada as two sectors with smaller fields, and Mexico in a third.
+  16: saved => joinFields(saved, { ...USA_JOINED, ...CANADA_JOINED }),
 };
 
-/** Whether a field lies beyond the first sector. @param {string} id */
-const isAbroad = id => !fieldsOf.get(FIRST)?.includes(id);
+/** Whether a field lay beyond what was the first sector up to format 16. @param {string} id */
+const isAbroad = id => !Object.hasOwn(USA_JOINED, id);
+
+/**
+ * Has the land of a save stay the AI's as the fields it lies in now. What was built where there is no such field any
+ * more, or no longer what it needs, is torn down and gives back what it took.
+ * @param {Record<string, any>} saved @param {Record<string, string>} joined  fields by the one each of them lies in now
+ */
+function joinFields(saved, joined) {
+  const now = (/** @type {string} */ field) => joined[field] ?? field;
+  for (const [field, there] of Object.entries(/** @type {Record<string, Record<string, number>>} */ (saved.works ?? {}))) {
+    for (const [id, n] of Object.entries(there)) {
+      // One the catalog does not know either has been joined to another only later, which is seen to when it comes to that.
+      const { digs, standsBy } = workById(id), needs = digs ?? standsBy, yields = fields.get(field)?.yields;
+      if (now(field) === field && (needs === undefined || !yields || yields.includes(needs))) continue;
+      for (let i = 0; i < n; i++) razeWork(/** @type {import('./state.js').GameState} */ (saved), field, id);
+    }
+  }
+  // The first field was bought, and never one of those taken over.
+  for (const list of ['fieldsTaken', 'townsOnNet', 'townsRelying']) if (saved[list]) saved[list] = [...new Set(saved[list].map(now))].filter(field => field !== HOME);
+  for (const { params } of saved.log ?? []) if (params?.field) params.field = now(params.field);
+}
 
 /**
  * What a number of one machine cost, bought one after another.

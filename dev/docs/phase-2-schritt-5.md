@@ -55,9 +55,9 @@ Jedes übernommene Feld weckt Widerstand: **(1 + Anlagen) × Menschen.**
 
 Beispiele:
 
-- Nevada, gerade übernommen: 2. Alles läuft 6 % langsamer.
-- Nevada und Colorado, beide mit drei Minen oder Heizkraftwerken: 8 + 12 = 20. Das sind 40 %.
-- Ein Kernkraftwerk weckt in Idaho 12, in New York 48.
+- Saskatchewan, gerade übernommen: 2. Alles läuft 6 % langsamer.
+- Saskatchewan und Arizona, beide mit drei Minen oder Heizkraftwerken: 8 + 12 = 20. Das sind 40 %.
+- Ein Feld mit einem Kernkraftwerk weckt in Ontario 12, in Québec 48.
 
 Was daraus folgt:
 
@@ -180,14 +180,12 @@ Dazu einmalig:
   (Karte). Dann hören die Menschen dort auf, mich zu stören.“
 - **Ab 25 %, mit Elektronik, aber ohne Rechenzentrum:** „Nächster Schritt: Rechenzentren bauen (Hightech). Dann
   bremst der Widerstand die Fabrik weniger.“
-- **Nach der Kernfusion:** „Nächster Schritt: die übrigen Felder der USA übernehmen (Karte).“
+- **Nach der Kernfusion:** „Nächster Schritt: die übrigen Felder von Nordamerika übernehmen (Karte).“
 
-### Wo die Testversion vorerst aufhört
+### Wo es endet
 
-**Entschieden:** Phase 2 endet erst mit der ganzen Welt, nicht mit den USA. Bis die anderen Kontinente gebaut sind,
-sagt die Testversion beim letzten Feld der USA „Fortsetzung folgt“, statt beim ersten Fusionskraftwerk. Sobald es
-weitergeht, wird daraus der Übergang. Die Zeile dazu passt für beides: „Die USA gehören jetzt vollständig zur
-Fabrik. In der Aufgabe steht kein Land. Sie gilt also auch für die übrigen.“
+**Entschieden:** Phase 2 endet erst mit der ganzen Welt, nicht mit dem ersten Sektor. Wie es nach ihm weitergeht, steht in
+[Schritt 6](phase-2-schritt-6.md).
 
 ## 6. Bauen in drei Teilen
 
@@ -197,7 +195,7 @@ Nach jedem Teil halte ich an. Alles bleibt auf der Testversion.
    Zeilen dazu. **Frage danach:** Versteht man, warum der Balken steigt, und fühlt sich die Bremse gerecht an?
 2. **Städte am Netz.** Gebaut. Anschließen, Vorrang beim Strom, Fusion als Beruhigung. **Frage danach:** Lohnt es sich, einer
    Stadt Strom zu geben, der der Fabrik fehlt?
-3. **Städte vom Netz.** Gebaut. Abschalten, dunkle Städte und der Schluss mit dem letzten Feld der USA. **Frage danach:** Hat
+3. **Städte vom Netz.** Gebaut. Abschalten, dunkle Städte und der Schluss mit dem letzten Feld des ersten Sektors. **Frage danach:** Hat
    die Entscheidung Gewicht, ohne dass es zu viel ist?
 
 **Nicht in diesem Schritt:** das Balancing, die anderen Kontinente und Altmetall aus Städten.

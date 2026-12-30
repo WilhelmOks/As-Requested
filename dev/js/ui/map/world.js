@@ -30,9 +30,6 @@ const shapes = new Map(sectors.map(({ id }) => {
 }));
 const frontiers = borders.map(way).join('');
 
-/** Whether there is a map of a sector to go to: there is land in it, and the AI has or could take some. @param {GameState} state @param {string} id */
-export const isOpen = (state, id) => sectors.some(sector => sector.id === id && sector.land) && (isWhole(state, id) || isInReach(state, id));
-
 /** How much larger than drawn a name has to be to be read. @param {number} scale  how many pixels one unit of the map takes */
 export const nameScale = scale => Math.max(1, READABLE / (LETTERS * scale));
 
@@ -68,7 +65,7 @@ function ring(name, drawn, { gold, inside }) {
 
 /** What lies on the land: borders, a shade over all that cannot be taken yet, and a ring round what is the factory's as a whole. @param {GameState} state */
 export function drawSectors(state) {
-  const far = sectors.filter(({ id }) => !isOpen(state, id)).map(({ id }) => shapes.get(id)).join('');
+  const far = sectors.filter(({ id }) => !isInReach(state, id)).map(({ id }) => shapes.get(id)).join('');
   const whole = sectors.filter(({ id }) => isWhole(state, id)).map(({ id }) => shapes.get(id)).join('');
   return `<path class="veil" d="${far}"/><path class="frontier" d="${frontiers}"/>${whole ? ring('ring-back', whole, SHADE) + ring('ring', whole, RING) : ''}`;
 }
@@ -77,7 +74,7 @@ export function drawSectors(state) {
 export function drawNames(state) {
   return sectors.map(({ id, name }) => {
     const [x, y] = names[id], words = tr(name), wide = +(words.length * LETTER + PLATE * .8).toFixed(1);
-    const kind = isWhole(state, id) ? ' is-whole' : isOpen(state, id) ? '' : ' is-far';
+    const kind = isWhole(state, id) ? ' is-whole' : isInReach(state, id) ? '' : ' is-far';
     return `<g transform="translate(${x} ${y})"><g class="sector-name${kind}"><rect x="${-wide / 2}" y="${-PLATE / 2}" width="${wide}" height="${PLATE}" rx="${PLATE / 2}"/><text y="${(LETTERS * .35).toFixed(1)}">${words}</text></g></g>`;
   }).join('');
 }

@@ -223,15 +223,15 @@ test('presses bought while they were cheap become as many as that money buys now
 
 test('works listed one by one are all still there once they are counted by kind', () => {
   const storage = memoryStorage();
-  const works = { utah: ['mine-coal', 'coal-plant', 'mine-coal', 'mine-sand', 'mine-coal'], nevada: ['solar-park'] };
+  const works = { utah: ['mine-coal', 'coal-plant', 'mine-coal', 'mine-sand', 'mine-coal'], california: ['solar-park'] };
   storage.setItem(SAVE_KEY, JSON.stringify({ format: 11, state: { ...createState(), works } }));
   const loaded = loadGame(storage).state;
-  assert.deepEqual(loaded.works, { utah: { 'mine-coal': 3, 'coal-plant': 1, 'mine-sand': 1 }, nevada: { 'solar-park': 1 } });
+  assert.deepEqual(loaded.works, { utah: { 'mine-coal': 3, 'coal-plant': 1, 'mine-sand': 1 }, california: { 'solar-park': 1 } });
   assert.deepEqual(Object.keys(loaded.works.utah), ['mine-coal', 'coal-plant', 'mine-sand'], 'they changed places');
 });
 
 test('a save from when power needed cables loads with all they were made of given back, and nothing else changed', () => {
-  const { home } = landOf('canada'), [near] = fieldById(home).neighbours, [other] = fieldById(HOME).neighbours;
+  const { home } = landOf('europe'), [near] = fieldById(home).neighbours, other = 'nevada';
   const old = { ...createState(), materials: { ...createState().materials, steel: 5, wire: 7 }, works: { [home]: { 'coal-plant': 2 } }, cables: { [`${HOME}|${other}`]: 3, [[home, near].sort().join('|')]: 2 } };
   const storage = memoryStorage();
   storage.setItem(SAVE_KEY, JSON.stringify({ format: 12, state: old }));
@@ -242,7 +242,7 @@ test('a save from when power needed cables loads with all they were made of give
 });
 
 test('a save from when all was larger beyond the first sector gets back what works there took more than now', () => {
-  const { home } = landOf('canada'), { steel } = workById('coal-plant').cost;
+  const { home } = landOf('europe'), { steel } = workById('coal-plant').cost;
   const old = { ...createState(), requisitions: [LAND], materials: { ...createState().materials, steel: 5 }, works: { [HOME]: { 'coal-plant': 3 }, [home]: { 'coal-plant': 2 } } };
   const storage = memoryStorage();
   storage.setItem(SAVE_KEY, JSON.stringify({ format: 13, state: old }));
@@ -255,18 +255,39 @@ test('a save from when all was larger beyond the first sector gets back what wor
 test('land in what were two sectors of Asia is still the AI’s once they are one, and what can no longer stand there gives back what it took', () => {
   const works = { karachi: { 'breaking-yard': 1, 'coal-plant': 2 }, bengal: { 'breaking-yard': 1 }, vietnam: { 'mine-copper': 1, 'mine-coal': 1 }, [HOME]: { 'mine-coal': 2 } };
   const old = {
-    ...createState(), requisitions: [LAND], works, fieldsTaken: ['nevada', 'vietnam', 'karachi', 'mumbai', 'bengal', 'nepal'], townsOnNet: ['karachi', 'mumbai'], townsRelying: ['nepal'],
+    ...createState(), requisitions: [LAND], works, fieldsTaken: ['new-zealand', 'vietnam', 'karachi', 'mumbai', 'bengal', 'nepal'], townsOnNet: ['karachi', 'mumbai'], townsRelying: ['nepal'],
     log: [{ id: 'city-mine', at: 0, params: { field: 'karachi' } }],
   };
   const storage = memoryStorage();
   storage.setItem(SAVE_KEY, JSON.stringify({ format: 15, state: old }));
   const { state, problem } = loadGame(storage);
   assert.equal(problem, null);
-  assert.deepEqual([state.fieldsTaken, state.townsOnNet, state.townsRelying, state.log[0].params.field], [['nevada', 'vietnam', 'northern-india', 'bengal'], ['northern-india'], ['bengal'], 'northern-india']);
+  assert.deepEqual([state.fieldsTaken, state.townsOnNet, state.townsRelying, state.log[0].params.field], [['new-zealand', 'vietnam', 'northern-india', 'bengal'], ['northern-india'], ['bengal'], 'northern-india']);
   assert.deepEqual(state.works, { bengal: { 'breaking-yard': 1 }, vietnam: { 'mine-coal': 1 }, [HOME]: { 'mine-coal': 2 } });
   // The AI had no materials before, and building all of it again takes exactly what it has now.
   for (const [field, id] of [['bengal', 'breaking-yard'], ['northern-india', 'coal-plant'], ['northern-india', 'coal-plant'], ['northern-india', 'mine-copper']]) assert.ok(buildWork(state, field, id), id);
   assert.ok(['steel', 'concrete', 'wire'].every(id => state.materials[id] === 0));
+});
+
+test('land in what were the USA, Canada and Mexico is still the AI’s once they are one sector, and what can no longer stand there gives back what it took', () => {
+  const works = { nevada: { 'solar-park': 2, 'coal-plant': 1 }, california: { 'solar-park': 1 }, colorado: { 'mine-uranium': 1 }, 'west-greenland': { 'ice-centre': 1 }, 'baffin-island': { 'mine-iron-ore': 1, 'ice-centre': 1 }, colombia: { 'mine-coal': 1 }, [HOME]: { 'mine-coal': 2 } };
+  const old = {
+    ...createState(), requisitions: [LAND], works, fieldsTaken: ['colorado', 'nevada', 'california', 'idaho', 'washington', 'alberta', 'west-greenland', 'baffin-island', 'northern-mexico', 'colombia'],
+    townsOnNet: ['colorado', 'nevada', 'california', 'northern-mexico'], townsRelying: ['washington'], log: [{ id: 'city-mine', at: 0, params: { field: 'pennsylvania' } }],
+  };
+  const storage = memoryStorage();
+  storage.setItem(SAVE_KEY, JSON.stringify({ format: 16, state: old }));
+  const { state, problem } = loadGame(storage);
+  assert.equal(problem, null);
+  assert.deepEqual([state.fieldsTaken, state.townsOnNet, state.townsRelying], [['california', 'british-columbia', 'south-greenland', 'baffin-island', 'northern-mexico', 'colombia'], ['california', 'northern-mexico'], ['british-columbia']]);
+  assert.equal(state.log[0].params.field, 'new-york');
+  assert.deepEqual(state.works, { california: { 'solar-park': 1 }, 'baffin-island': { 'mine-iron-ore': 1 }, colombia: { 'mine-coal': 1 }, [HOME]: { 'mine-coal': 2 } });
+  // The AI had no materials before, and building all of it again, wherever that can be now, takes exactly what it has.
+  state.improved = { renewables: 1, fission: 1 };
+  state.fieldsTaken.push('palmer-land');
+  const again = [['california', 'solar-park'], ['california', 'solar-park'], ['british-columbia', 'coal-plant'], ['south-greenland', 'mine-uranium'], ['palmer-land', 'ice-centre'], ['palmer-land', 'ice-centre']];
+  for (const [field, id] of again) assert.ok(buildWork(state, field, id), id);
+  assert.ok(Object.values(state.materials).every(n => n === 0), JSON.stringify(state.materials));
 });
 
 test('whoever has only the first few presses keeps them all, and is told nothing', () => {

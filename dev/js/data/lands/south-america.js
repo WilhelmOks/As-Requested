@@ -1,16 +1,9 @@
-// Latin America in hexagons of about 1400 km, row by row from the north, after what is really there.
+// South America in hexagons of about 1400 km, row by row from the north, after what is really there.
 
 /** @type {import('../fields.js').Land} */
-export const latinAmerica = {
-  home: 'northern-mexico',
+export const southAmerica = {
+  home: 'colombia',
   rows: [
-    { from: -3, lands: [
-      ['Northern Mexico', 'Nordmexiko', 'desert', 2, ['copper', 'sun']],
-    ] },
-    { from: -3, lands: [
-      ['Southern Mexico', 'Südmexiko', 'mountains', 4, ['oil', 'limestone']],
-      ['Central America', 'Mittelamerika', 'jungle', 2, ['water']],
-    ] },
     { from: -1, lands: [
       ['Colombia', 'Kolumbien', 'mountains', 3, ['coal', 'water']],
       ['Venezuela', 'Venezuela', 'plains', 3, ['oil', 'iron-ore', 'water']],

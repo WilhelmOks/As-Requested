@@ -63,7 +63,7 @@ test('every field had makes all others dearer, and the more people live on one, 
 
 test('a field is taken over only from beside it, for its price, and once', () => {
   const state = landed();
-  assert.equal(takeField(state, 'maine'), false);
+  assert.equal(takeField(state, 'quebec'), false);
   const steel = have(state, STEEL), cost = fieldCost(state, beside)[STEEL];
   assert.ok(takeField(state, beside));
   assert.equal(have(state, STEEL), steel - cost);
@@ -106,7 +106,7 @@ test('a mine digs once it has power: from the generator or a plant, wherever the
   assert.ok(Math.abs(100 - state.materials.felt - 10 * takes / heat.leftover) < 1e-6, 'it burns as much as it gives power for');
 
   // On another field it gets the same.
-  const far = 'mojave-desert';
+  const far = 'illinois';
   state.materials.felt = 0;
   state.supplies.coal = 1000;
   assert.ok(razeWork(state, HOME, mineOf('sand')) && takeField(state, far) && buildWork(state, far, mineOf('sand')));
@@ -129,8 +129,8 @@ test('a mine digs once it has power: from the generator or a plant, wherever the
 test('whatever burns takes what is left over first, one kind after another to the last piece, and coal only then', () => {
   const state = landed();
   // More need than the generator can meet, on the fields of the plants as well as at the factory.
-  for (const id of [beside, 'mojave-desert']) assert.ok(takeField(state, id) && buildWork(state, id, PLANT));
-  for (const [field, raw] of [[HOME, 'iron-ore'], [HOME, 'iron-ore'], [HOME, 'limestone'], ['mojave-desert', 'sand'], ['mojave-desert', 'sand']]) assert.ok(buildWork(state, field, mineOf(raw)));
+  for (const id of [beside, 'illinois']) assert.ok(takeField(state, id) && buildWork(state, id, PLANT));
+  for (const [field, raw] of [[HOME, 'iron-ore'], [HOME, 'iron-ore'], [HOME, 'limestone'], ['illinois', 'sand'], ['illinois', 'sand']]) assert.ok(buildWork(state, field, mineOf(raw)));
   const left = [['supplies', 'raw-wool', 40], ['materials', 'yarn', 300], ['materials', 'card', 200]];
   for (const [stock, id, n] of left) state[stock][id] = n;
   state.supplies.coal = 1000;
@@ -264,9 +264,9 @@ test('a pump beside a plant brings up oil, and nothing else does but digging by 
 test('plants take coal before the steelworks do, so that a shortage slows down those alone and not all there is', () => {
   const state = landed();
   // Enough coal for the power, but not for the steelworks as well.
-  for (const id of [beside, 'mojave-desert', 'arizona']) assert.ok(takeField(state, id) && buildWork(state, id, PLANT));
+  for (const id of [beside, 'illinois', 'arizona']) assert.ok(takeField(state, id) && buildWork(state, id, PLANT));
   for (const raw of ['coal', 'iron-ore', 'iron-ore']) assert.ok(buildWork(state, HOME, mineOf(raw)));
-  while (buildWork(state, 'mojave-desert', mineOf('sand')));
+  while (buildWork(state, 'illinois', mineOf('sand')));
   for (let i = 0; i < 6; i++) assert.ok(buildMachine(state, 'steelworks'));
   state.supplies.coal = 5;
   state.supplies['iron-ore'] = 1e5;

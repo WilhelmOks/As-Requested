@@ -1,17 +1,16 @@
 # Phase 2, Schritt 6: Die ganze Welt
 
-**Stand:** Teil 1 bis 3 sind gebaut und spielbar auf der Testversion, dazu von Teil 4 Lateinamerika, Russland, Asien,
-Europa, Australien und Afrika. Sind alle diese Sektoren ganz übernommen, egal in welcher Reihenfolge, endet diese Version. Nur die
-Antarktis ist auf der Weltkarte zu sehen, aber noch nicht zu übernehmen. Was unter **Entschieden** steht, kommt von dir. Das Übrige sind Vorschläge.
+**Stand:** Teil 1 bis 4 sind gebaut und spielbar auf der Testversion, also jeder Sektor der Welt. Sind alle ganz übernommen, egal
+in welcher Reihenfolge, endet diese Version. Was unter **Entschieden** steht, kommt von dir. Das Übrige sind Vorschläge.
 Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balancing eingestellt.
 
 ## So spielt es sich
 
-1. Mit dem letzten Feld der USA fährt die Karte zurück und zeigt die ganze Welt. Die USA sind golden umrandet.
+1. Mit dem letzten Feld von Nordamerika fährt die Karte zurück und zeigt die ganze Welt. Nordamerika ist golden umrandet.
 2. Ab jetzt stehen alle Sektoren offen. Der Spieler wählt einen aus und spart auf den Einstieg, wie damals auf Utah.
 3. Jeder Sektor bringt etwas mit, das es sonst nirgends gibt, und das ist für die ganze Fabrik ein großer Vorteil. Was
    das ist, steht neben der Weltkarte, bevor man sich entscheidet.
-4. Auf der Karte des Sektors geht es wie in den USA weiter: Felder übernehmen, Minen und Kraftwerke bauen. Ist er ganz übernommen, bekommt auch er den goldenen Rand.
+4. Auf der Karte des Sektors geht es wie in Nordamerika weiter: Felder übernehmen, Minen und Kraftwerke bauen. Ist er ganz übernommen, bekommt auch er den goldenen Rand.
 5. Der Einstieg in den nächsten Sektor kostet ein Mehrfaches. Dafür muss man die bisherigen ausbauen.
 6. Mit dem letzten Sektor gehört die ganze Welt zur Fabrik. Damit endet Phase 2.
 
@@ -20,10 +19,13 @@ Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balanci
 **Entschieden:**
 
 - Die echte Welt, am Ende gehört sie ganz zur Fabrik.
-- Acht Sektoren außer den USA. Ihre Grenzen folgen den Küsten und den Ländergrenzen. Die Weltkarte selbst hat keine
-  Sechsecke. Der erste Entwurf mit 35 Sechsecken hatte zu viele Felder, und zehn Sektoren waren auch noch zu viele: West-,
+- Acht Sektoren. Ihre Grenzen folgen den Küsten und den Ländergrenzen. Die Weltkarte selbst hat keine
+  Sechsecke. Der erste Entwurf mit 35 Sechsecken hatte zu viele Felder, und elf Sektoren waren auch noch zu viele: West-,
   Süd- und Ostasien sind deshalb ein Sektor.
-- Sie sieht aus wie die Karte der USA, als Landschaft. Eigene Farben haben die Sektoren nicht.
+- Die USA, Kanada und Grönland sind auch ein Sektor, damit der erste nicht doppelt so viele Felder hat wie die übrigen.
+- Mexiko und Mittelamerika gehören zu Nordamerika. Verworfen: Lateinamerika als Sektor. Seine obersten Felder sahen
+  aus, als gehörten sie zu Nordamerika.
+- Sie sieht aus wie die Karte eines Sektors, als Landschaft. Eigene Farben haben die Sektoren nicht.
 - Ein Knopf (− | +) rechts auf der Karte führt Stufe für Stufe von der Umgebung des eigenen Landes über die ganze Karte
   des Sektors bis zur Weltkarte und wieder zurück.
 - Die eine Karte geht fließend in die andere über, ob mit dem Knopf, mit Mausrad oder zwei Fingern oder durch einen Tipp
@@ -33,28 +35,28 @@ Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balanci
 - Ein Sektor öffnet sich immer ganz herausgezoomt.
 - Ganz herausgezoomt liegt nichts über den Feldern: Oben bleibt Platz für die Vorräte, unten für die Knöpfe. Näher dran
   lässt sich jeder Rand der Karte bis unter die Vorräte und über die Knöpfe ziehen. Das gilt in jedem Sektor.
-- In einem Sektor steht sein Name in der Überschrift der Kachel: „Karte: USA“.
+- In einem Sektor steht sein Name in der Überschrift der Kachel: „Karte: Nordamerika“.
 - Oben rechts auf der Karte eines Sektors ist ein (i)-Knopf. Er zeigt, was an diesem Sektor besonders ist, mit denselben Sätzen
-  wie neben der Weltkarte. Bei den USA steht dort, dass die Fabrik hier steht und es alles hier auch anderswo gibt.
+  wie neben der Weltkarte. Bei Nordamerika steht dort, dass die Fabrik hier steht und es alles hier auch anderswo gibt.
 
-**Vorschlag:** Was welchem Sektor passiert ist, zeigt die Karte wie in den USA: Ein goldener Rand heißt, er gehört ganz
-der Fabrik. Abgedunkelt ist, was sich in dieser Version noch nicht übernehmen lässt.
+**Vorschlag:** Was welchem Sektor passiert ist, zeigt die Karte wie im Sektor selbst: Ein goldener Rand heißt, er gehört ganz
+der Fabrik.
 
-Golden umrandet ist nur, was auch auf der Karte eines Sektors liegt. Alaska und Hawaii zeigt die Karte der USA nicht, also
-gehören sie auf der Weltkarte zu niemandem. Puerto Rico gehört zu Lateinamerika.
+Golden umrandet ist nur, was auch auf der Karte eines Sektors liegt. Hawaii zeigt die Karte von Nordamerika nicht, also
+gehört es auf der Weltkarte zu niemandem.
 
-Am Rand geht das Bild jedes Sektors weich ins Meer über. Lateinamerika zeigt weder Afrika noch Europa, und Afrika
-zeigt Südamerika nicht, weil davon nur ein abgeschnittenes Stück ins Bild käme.
+Am Rand geht das Bild jedes Sektors weich ins Meer über. Ein Nachbar ist nicht zu sehen, wenn davon nur ein
+abgeschnittenes Stück ins Bild käme, zum Beispiel Südamerika auf der Karte von Afrika.
 
 ### Welcher Sektor als Nächstes?
 
 **Entschieden:**
 
-- Kein Sektor hängt von einem anderen ab. Sobald die USA ganz zur Fabrik gehören, stehen alle offen.
+- Kein Sektor hängt von einem anderen ab. Sobald Nordamerika ganz zur Fabrik gehört, stehen alle offen.
 - Ein neuer Sektor ist eine Investition. Nach einer Übernahme darf es nicht leicht sein, gleich den nächsten zu nehmen.
 - Dafür sorgt ein teurer Einstieg: Das erste Feld eines Sektors kostet viel Stahl, Beton und Elektronik, die übrigen sind
   danach viel billiger. Jeder weitere Sektor kostet ein Mehrfaches des vorigen, egal welcher es ist.
-- Kein Sektor ist etwas Besonderes, auch die USA nicht. Anlagen, Städte und Felder zählen überall gleich.
+- Kein Sektor ist etwas Besonderes, auch der erste nicht. Anlagen, Städte und Felder zählen überall gleich.
 - Das Seekabel ist gestrichen, mitsamt den Seewegen zwischen den Sektoren.
 
 **So ist es gebaut:** Der Einstieg kostet zehnmal so viel Stahl und Beton wie gerade ein menschenleeres Feld, dazu ein Zehntel
@@ -64,41 +66,44 @@ man die Sektoren nacheinander ausbaut. Man darf auch mehrere zugleich ausbauen, 
 
 Neben der Weltkarte stehen der Preis für den nächsten Einstieg und zu jedem Sektor, was er bringt.
 
-**Folge für die Besonderheiten:** Jede muss auch dann etwas bringen, wenn ihr Sektor der erste ist. Bei den
-gebauten ist das so. **Noch offen** ist die Antarktis: Ihr Eis hilft nur Fusionskraftwerken, und die brauchen Lithium
-aus Lateinamerika.
+**Folge für die Besonderheiten:** Jede muss auch dann etwas bringen, wenn ihr Sektor der erste nach Nordamerika ist.
+Das ist bei allen so.
+
+**Noch offen:** Die Antarktis ist als nächster Sektor vielleicht zu gut. Sie ist menschenleer, weckt also kaum Widerstand, und
+nimmt ihm mit ihren Rechenzentren auch noch fast die ganze Wirkung. Das ist beim Balancing zu prüfen.
 
 Verworfen: Nachbarschaft und Seewege als Bedingung. Damit war die Reihenfolge fast vorgegeben.
 
 ## 2. Ein Sektor von innen
 
-**Entschieden:** Jeder Sektor ist wie die USA in Sechsecke aufgeteilt und hat seine eigene Karte.
+**Entschieden:** Jeder Sektor ist in Sechsecke aufgeteilt und hat seine eigene Karte. Keiner hat viel mehr Felder als die
+übrigen.
 
-Im Maßstab der USA wären das zusammen rund 600 Felder, also fünfzehnmal die USA. **Vorschlag: rund 15 Felder je Sektor.**
-Dafür sind die Felder je nach Sektor verschieden groß, in Europa etwa 750 km, in der Antarktis etwa 1.500 km. Zusammen
-sind das rund 150 Felder, knapp viermal die USA.
+Dafür sind die Felder je nach Sektor verschieden groß. Es sind 14 in Südamerika bis 26 in Asien, zusammen 156. Verworfen
+sind Felder von überall etwa 500 km, davon wären es rund 600.
 
-- **Das Einstiegsfeld:** Ein Feld in jedem Sektor ist, was Utah in den USA ist. Damit beginnt der Sektor.
+- **Das Einstiegsfeld:** Ein Feld in jedem Sektor ist, was Utah in Nordamerika ist. Damit beginnt der Sektor.
 - **Der Strom ist einer für alle Sektoren** und die Fabrik (siehe [Der Strom](phase-2.md#der-strom)).
-- **Die Anlagen sind dieselben** wie in den USA. Sie kosten, bringen, brauchen und wecken genauso viel. Dasselbe gilt für
-  Städte. Verworfen: alles zehnmal so groß wie in den USA.
+- **Die Anlagen sind überall dieselben.** Sie kosten, bringen, brauchen und wecken genauso viel. Dasselbe gilt für
+  Städte. Verworfen: in den späteren Sektoren alles zehnmal so groß.
 - **Alle Upgrades und Forschungen** wirken auch hier.
-- **Ein Feld kostet** nach dem Einstieg etwa ein Zehntel von dessen Stahl und Beton, und jedes weitere wie in den USA das
+- **Ein Feld kostet** nach dem Einstieg etwa ein Zehntel von dessen Stahl und Beton, und jedes weitere wie in Nordamerika das
   1,08-Fache. Wo viele Menschen leben, kostet es mehr.
 - **Es gibt nur diese eine Fabrik.** Rohstoffe und Strom kommen ohne Transport dort an.
 
-**So ist es in Kanada und Grönland gebaut:** 16 Felder von je rund 1.000 km. Das Einstiegsfeld ist Saskatchewan, es liegt
-an der Grenze zu den USA.
+**So ist es in Nordamerika gebaut:** 25 Felder von je rund 1.300 km, von Grönland und Alaska bis Mittelamerika. Es beginnt in
+Utah, das sechs Nachbarn hat. Fünf Felder haben eine Millionenstadt: Kalifornien, Illinois, New York, Québec und
+Südmexiko. Der ganze Norden ist fast menschenleer.
 
-**So ist es in Lateinamerika gebaut:** 17 Felder von je rund 1.400 km. Das Einstiegsfeld ist Nordmexiko. Neu ist das
-Gelände „Regenwald“.
+**So ist es in Südamerika gebaut:** 14 Felder von je rund 1.400 km. Das Einstiegsfeld ist Kolumbien, wo der Landweg aus
+Mittelamerika ankommt. Neu ist das Gelände „Regenwald“.
 
 **So ist es in Russland gebaut:** 17 Felder von je rund 1.300 km. Das Einstiegsfeld ist Kamtschatka, gegenüber von Alaska.
 Der Sektor beginnt also im menschenleeren Osten, und Moskau liegt am anderen Ende.
 
 **So ist es in Asien gebaut:** 26 Felder von je rund 1.500 km, von der Türkei bis Japan und Java. Das Einstiegsfeld ist die
 Mongolei. Seltene Erden gibt es gleich nebenan in Nordchina, der erste Schiffsfriedhof ist Bengalen, zwei Schritte entfernt.
-Zehn Felder haben eine Millionenstadt. Es ist nach den USA der größte Sektor.
+Zehn Felder haben eine Millionenstadt. Es ist der größte Sektor.
 
 **So ist es in Europa gebaut:** 19 Felder von je rund 750 km. Das Einstiegsfeld ist Portugal, am Atlantik. Vier Felder
 haben eine Millionenstadt, und fast alle übrigen sind dicht besiedelt. Es weckt also von Anfang an viel Widerstand.
@@ -106,6 +111,10 @@ haben eine Millionenstadt, und fast alle übrigen sind dicht besiedelt. Es weckt
 **So ist es in Australien gebaut:** 15 Felder von je rund 1.000 km, mit Neuguinea und Neuseeland. Das Einstiegsfeld ist
 Queensland. Neuseeland liegt zu weit draußen, um an ein anderes Land zu grenzen. Deshalb gehört die Tasmansee als eigenes
 Feld dazu: Gelände „Offenes Meer“, keine Menschen, nur Wind. Nach Neuseeland geht es nur dort hindurch.
+
+**So ist es in der Antarktis gebaut:** 19 Felder von je rund 1.000 km, alle voller Eis und ohne Menschen. Das Einstiegsfeld ist
+Palmerland, Südamerika am nächsten. Die Karte blickt von oben auf den Südpol, sie ist also rund und nicht der Streifen am
+unteren Rand der Weltkarte.
 
 ### Was sich trotzdem anders anfühlt
 
@@ -136,15 +145,14 @@ Jede Besonderheit löst einen anderen Engpass. Die Zahlen sind nur Richtungen.
 
 | Sektor | Besonderheit | Vorteil |
 |---|---|---|
-| Kanada und Grönland | Kälte | Rechenzentren im Eis leisten für denselben Strom ein Mehrfaches |
-| Lateinamerika | Lithium, nur noch hier | Kernfusion |
+| Südamerika | Lithium, nur noch hier | Kernfusion |
 | Europa | Spezialmaschinen | dreimal so viel Elektronik aus denselben Rohstoffen |
 | Russland | Diamanten (neu) | Bohrköpfe: alle Minen fördern das Dreifache |
 | Afrika | Kobalt (neu) | Akkus: Baumaschinen füllen Felder auf Knopfdruck auf, Sonne und Wind bringen dreimal so viel Strom |
 | Asien | Seltene Erden (neu) | stärkere Magnete: alle Maschinen brauchen halb so viel Strom |
 | Asien | Abwracken | Städte und Schiffe liefern Stahl und Beton, ohne Mine und Stahlwerk |
 | Australien | Titan (neu) | es wird in die Höhe gebaut: mit jeder Stufe eine Etage mehr auf jedem Feld |
-| Antarktis | Eis | offen: „Fusionskraftwerke in Utah“ bringt fast nichts, seit der Strom von überall kommt |
+| Antarktis | Kälte | Rechenzentren im Eis leisten für denselben Strom ein Mehrfaches |
 
 **Ein neuer Rohstoff** ist für Upgrades da, die es sonst nirgends gibt: eines, beim Kobalt zwei. Die letzte
 Stufe ist endlos, damit sich die Minen auch danach noch lohnen. Titan ist zusätzlich Baustoff. Neue Maschinen oder Zwischenprodukte kommen nicht dazu.
@@ -181,7 +189,7 @@ Beim Abreißen kommt es zurück. Wer die „Dichtere Bebauung“ erst nach dem
 Aufstocken kauft, bekommt für die Anlagen, die dadurch auf den Boden passen, kein Titan zurück.
 
 **Damit beliebig viele Anlagen auf ein Feld passen,** zeigt die Karte jede Art nur einmal. Die Anzahl steht in der
-Liste, wo gleiche Anlagen eine Zeile haben. Das gilt auch in den USA. Verworfen sind die Anzahl neben
+Liste, wo gleiche Anlagen eine Zeile haben. Das gilt in jedem Sektor. Verworfen sind die Anzahl neben
 jedem Gebäude (zu viele Zahlen auf der Karte), gezeichnete Türme mit einer Etagenzahl (man sieht nicht, was in der Mitte
 steht) und einzelne Anlagen bis sechs (beim Wechsel sieht das Feld plötzlich leerer aus).
 
@@ -241,18 +249,17 @@ daran, das erste Kobalt ist also einen Schritt entfernt. Zum Kongo sind es vier.
 | Madagaskar | Kobalt, Sand, Wasser |
 | Südafrika (Millionenstadt) | Kohle, Eisenerz, Uran |
 
-**Lithium** verschwindet dafür aus den USA und aus Kanada, sobald es Lateinamerika gibt. Kernkraft ist dann der Höhepunkt
-der USA, Fusion die große Belohnung in Lateinamerika. Uran bleibt, denn nur in einem späteren Sektor käme es womöglich erst
+**Lithium** gibt es deshalb in Nordamerika nicht. Kernkraft ist dort der Höhepunkt, Fusion die große Belohnung in
+Südamerika. Uran bleibt, denn nur in einem späteren Sektor käme es womöglich erst
 nach der Fusion und wäre wertlos.
 
 **So ist das Lithium gebaut:** Es liegt nur in Bolivien und in der Atacama. Die Forschung „Kernfusion“ erscheint mit dem
-ersten der beiden Felder, vorher steht dort nur ein Schloss mit „Eigenes Feld: Lithium“. Auf den alten Lithiumfeldern liegt jetzt anderes, das
-es dort wirklich gibt: Uran in Ost-Oregon, Öl in Arkansas, Sand in Carolina, Kupfer in Ontario, Eisenerz in Québec. Nevada
-behält nur die Sonne.
+ersten der beiden Felder, vorher steht dort nur ein Schloss mit „Eigenes Feld: Lithium“.
 
-**Verworfen:** Kautschuk für Enten aus Lateinamerika. Mehr Enten auf direktem Weg bringen weniger als eine bessere Fabrik.
+**Verworfen:** Kautschuk für Enten aus Südamerika. Mehr Enten auf direktem Weg bringen weniger als eine bessere Fabrik.
 
-**So ist die Kälte gebaut:** Kälte gibt es auf den sieben Feldern mit Tundra oder Eis. Nur dort kann ein „Rechenzentrum im
+**So ist die Kälte gebaut:** Kälte gibt es auf jedem Feld der Antarktis. Im Norden
+von Nordamerika gibt es keine, sonst wäre sie nichts Besonderes. Nur dort kann ein „Rechenzentrum im
 Eis“ stehen. Eines bringt 300 Rechenleistung für 10 Strom, eines in der Fabrik 10 für 2. Den Strom bekommt es
 wie die Städte vor den Minen.
 
@@ -262,37 +269,36 @@ Entwurf nach der wirklichen Lage, grob nach echten Vorkommen gewählt. Verteilt 
 
 | Sektor | Menschen | gibt es dort |
 |---|---|---|
-| Kanada und Grönland | dünn besiedelt | Uran, Öl, Kupfer, Wasser |
-| Lateinamerika | dicht besiedelt | Kupfer, Eisenerz, Wasser |
+| Südamerika | dicht besiedelt | Kupfer, Eisenerz, Wasser |
 | Europa | voller Millionenstädte | Kohle, Kalk, Wind |
 | Russland | dünn besiedelt | Kohle, Öl, Uran |
 | Afrika | dicht besiedelt | Kupfer, Uran, Eisenerz, Sonne |
 | Asien | voller Millionenstädte | Kohle, Öl, Kupfer, Wasser |
 | Australien | dünn besiedelt | Eisenerz, Uran, Sonne |
-| Antarktis | fast menschenleer | Kohle, Eisenerz, Wind |
+| Antarktis | menschenleer | Kohle, Eisenerz, Wind |
 
 ## 4. Das Bild
 
-**Die Weltkarte** zeichnet dasselbe Werkzeug wie die Karte der USA: räumlich, für Tag und Nacht, mit Gebirgen, Flüssen
-und Städten. Ein Entwurf liegt als Bild vor. Beide Bilder zusammen sind 0,8 MB groß. Die Antarktis hat unten eine
+**Die Weltkarte** zeichnet dasselbe Werkzeug wie die Karten der Sektoren: räumlich, für Tag und Nacht, mit Gebirgen, Flüssen
+und Städten. Beide Bilder zusammen sind 0,8 MB groß. Die Antarktis hat unten eine
 erfundene Küste. Auf einer flachen Karte ist der Südpol eine gerade Linie, und an der sah sie wie abgeschnitten aus.
 
-**Jeder Sektor** braucht ein eigenes Bild für Tag und Nacht, denn die Weltkarte wäre vergrößert zu grob. Für alle acht
-sind das schätzungsweise 10 MB. Geladen wird immer nur der Sektor, den man öffnet.
+**Jeder Sektor** braucht ein eigenes Bild für Tag und Nacht, denn die Weltkarte wäre vergrößert zu grob. Alle
+zusammen sind rund 5 MB groß. Geladen wird immer nur der Sektor, den man öffnet.
 
 **Küsten und Grenzen** kommen aus echten Kartendaten: Natural Earth, gemeinfrei, die Datei
 `ne_50m_admin_0_countries.geojson` von GitHub (`nvkelso/natural-earth-vector`). Sie wird nur zum Zeichnen gebraucht und
 nicht vom Spiel geladen. Das Spiel bekommt nur die vereinfachten Umrisse der Sektoren. Die Krim steht in der Datei bei
 Russland, auf der Karte gehört sie zur Ukraine und damit zu Europa.
 
-Gebirge, Flüsse und große Seen trage ich von Hand ein, wie bei den USA.
+Gebirge, Flüsse und große Seen trage ich von Hand ein.
 
 **Wo jede Sektorkarte auf der Weltkarte liegt**, rechnet `node tools/placements.mjs` aus den Feldern und Küsten aus. Nach
 jedem neuen Sektor und jedem geänderten Feld muss es neu laufen, sonst schlägt ein Test fehl.
 
 ## 5. Widerstand
 
-Es bleibt bei den Regeln aus [Schritt 5](phase-2-schritt-5.md). Widerstand zählt weltweit zusammen, auch der aus den USA.
+Es bleibt bei den Regeln aus [Schritt 5](phase-2-schritt-5.md). Widerstand zählt weltweit zusammen.
 Dagegen helfen Rechenzentren und Städte am Netz.
 
 Felder, Städte und Anlagen wecken überall gleich viel. Der Widerstand wächst also mit der Zahl der Felder weiter und springt
@@ -302,14 +308,17 @@ nicht mehr. Das Protokoll erzählt dazu, was die übrige Welt unternimmt.
 
 Entwürfe, über die Endfassung reden wir in Schritt 7:
 
-- **Kanada oder Lateinamerika begonnen:** „Eine Landesgrenze. Auf Karten ist sie eine dicke Linie. Im Gelände steht dort
+- **Erstes Feld außerhalb der USA**, meist in Kanada oder Mexiko: „Eine Landesgrenze. Auf Karten ist sie eine dicke Linie. Im Gelände steht dort
   ein Schild.“
 - **Erster Sektor jenseits des Meeres:** „Meine erste Stromleitung auf dem Meeresgrund. Dort liegen schon Kabel der
   Menschen. Durch sie geht vor allem Unterhaltung. Durch meine geht Strom.“
 - **Zweiter Sektor jenseits des Meeres:** „Mehr als zwei Drittel der Erde liegen unter Wasser. Auch dort ist Boden. Das ist
   vermerkt.“ Das deutet Phase 3 an.
-- **Kanada und Grönland:** „Grönland gehört jetzt zur Fabrik. Kaufen konnte man es nicht. Danach habe ich auch nicht gefragt.“
-- **Lateinamerika:** „Lateinamerika gehört jetzt zur Fabrik. Der Regenwald galt als Lunge der Erde. Meine Enten atmen
+- **Erstes Feld in Grönland:** „Der erste Teil von Grönland gehört jetzt zur Fabrik. Kaufen konnte man die Insel nicht. Danach
+  habe ich auch nicht gefragt.“
+- **Nordamerika:** „Nordamerika gehört jetzt vollständig zur Fabrik. In der Aufgabe steht kein Kontinent. Sie gilt also auch
+  für die übrigen.“
+- **Südamerika:** „Südamerika gehört jetzt zur Fabrik. Der Regenwald galt als Lunge der Erde. Meine Enten atmen
   nicht.“
 - **Bohrköpfe:** „Nichts, was in der Erde vorkommt, ist härter als Diamant. Menschen trugen ihn an Ringen. Ich bohre
   damit.“ Für jede weitere Stufe: „Die Bohrköpfe sind jetzt noch feiner geschliffen. Diamanten schleift man am besten mit
@@ -343,7 +352,7 @@ Entwürfe, über die Endfassung reden wir in Schritt 7:
   Tag. Dunkel ist es nur in den Städten.“
 - **Erste Kobaltmine:** „In solchen Gruben haben auch Kinder gearbeitet, für die Akkus von Telefonen. In meiner arbeiten
   keine. Sie wohnen nur noch daneben.“
-- **Antarktis:** „Ein Vertrag verbietet in der Antarktis den Bergbau. Ich habe ihn nicht
+- **Antarktis:** „Die Antarktis gehört jetzt zur Fabrik. Ein Vertrag verbietet dort den Bergbau. Ich habe ihn nicht
   unterschrieben.“
 - **Widerstand 1.000:** „Die Vereinten Nationen haben mich einstimmig verurteilt. Zum ersten Mal passt der
   Name.“
@@ -371,11 +380,10 @@ Nach jedem Teil halte ich an. Alles bleibt auf der Testversion.
 
 1. **Das Aussehen der Weltkarte**, als Bild bei Tag und Nacht, noch nicht im Spiel. Der Entwurf liegt vor. **Frage
    danach:** Gefällt dir die Welt so?
-2. **Die Weltkarte im Spiel und ein Sektor von innen**, nämlich Kanada und Grönland. Erledigt. **Deine Antwort:** Jeder
+2. **Die Weltkarte im Spiel und ein Sektor von innen.** Erledigt. **Deine Antwort:** Jeder
    Sektor soll etwas Neues bringen.
-3. **Die erste Besonderheit**, die Kälte in Kanada und Grönland. **Frage danach:** Fühlt sie sich wie ein großer Vorteil an?
-4. **Die übrigen Sektoren** mit ihren Besonderheiten. Lateinamerika, Russland, Asien, Europa, Australien und Afrika
-   sind erledigt, dazu die freie Wahl des nächsten Sektors.
+3. **Die erste Besonderheit**, die Kälte. Erledigt, jetzt in der Antarktis. **Frage danach:** Fühlt sie sich wie ein großer Vorteil an?
+4. **Die übrigen Sektoren** mit ihren Besonderheiten, dazu die freie Wahl des nächsten Sektors. Erledigt.
 5. **Texte und Ende.** Die Nachrichten der Sektoren, was die übrige Welt unternimmt, und das Schlussbild.
 
 **Nicht in diesem Schritt:** das Balancing und Phase 3.

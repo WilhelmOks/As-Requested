@@ -113,8 +113,8 @@ test('every step reads as a whole sentence in every language, with its price and
   // With something there for every step that names what it is about.
   const state = createState();
   state.requisitions.push(LAND);
-  state.fieldsTaken = ['saskatchewan', 'alberta'];
-  state.works = { alberta: { 'mine-coal': 1 } };
+  state.fieldsTaken = ['venezuela', 'colombia'];
+  state.works = { colombia: { 'mine-coal': 1 } };
   try {
     for (const { id } of languages) {
       setLanguage(id);

@@ -85,12 +85,12 @@ test('the first field wakes none whatever stands there, and a fusion plant calms
   while (buildWork(state, HOME, mineOf('sand')));
   assert.equal(resistance(state), 0);
 
-  state.fieldsTaken = ['idaho', 'washington'];
-  const [calmed, other] = [on(state, 'idaho'), on(state, 'washington')];
-  assert.ok(buildWork(state, 'idaho', 'fusion-plant') && buildWork(state, 'idaho', 'nuclear-plant'));
-  assert.equal(on(state, 'idaho'), calmed, 'the two do not make up for each other');
-  assert.ok(razeWork(state, 'idaho', 'nuclear-plant'));
-  assert.deepEqual([on(state, 'idaho'), resistance(state)], [0, other]);
+  state.fieldsTaken = ['british-columbia', 'california'];
+  const [calmed, other] = [on(state, 'british-columbia'), on(state, 'california')];
+  assert.ok(buildWork(state, 'british-columbia', 'fusion-plant') && buildWork(state, 'british-columbia', 'nuclear-plant'));
+  assert.equal(on(state, 'british-columbia'), calmed, 'the two do not make up for each other');
+  assert.ok(razeWork(state, 'british-columbia', 'nuclear-plant'));
+  assert.deepEqual([on(state, 'british-columbia'), resistance(state)], [0, other]);
   // The map says so for each field that wakes any, and for no other.
   const signs = drawEnds(state, circuit(state), FIRST, null).match(/is-resistance[^]*?<\/text>/g).map(sign => sign.match(/>(\d+)<\/text>/)[1]);
   assert.deepEqual(signs, [String(other)]);
@@ -136,7 +136,7 @@ test('data centres bring down how much resistance slows, each a little less than
 
 test('data centres get their power before everything else, and compute less only where there is too little for them alone', () => {
   const state = landed();
-  assert.ok(takeField(state, 'nevada'));
+  assert.ok(takeField(state, 'saskatchewan'));
   // With nothing but the generator, which is enough for two of them.
   for (const id of ['data-centre', 'data-centre', 'steelworks', 'steelworks']) assert.ok(buildMachine(state, id));
   const full = circuit(state);
@@ -179,35 +179,35 @@ test('only a field taken over with a town on it has one to put on the net', () =
 
 test('a town goes back to resisting as far as it is short of power, for want of plants or of what they burn', () => {
   const state = powered();
-  assert.ok(takeField(state, 'california'));
-  const wakes = addedByTaking('california'), takes = townPower('california');
-  assert.equal(on(state, 'california'), wakes);
-  assert.ok(joinTown(state, 'california'));
-  assert.equal(on(state, 'california'), 0, 'the plants stand elsewhere');
+  assert.ok(takeField(state, 'new-york'));
+  const wakes = addedByTaking('new-york'), takes = townPower('new-york');
+  assert.equal(on(state, 'new-york'), wakes);
+  assert.ok(joinTown(state, 'new-york'));
+  assert.equal(on(state, 'new-york'), 0, 'the plants stand elsewhere');
 
   state.works = {};
-  assert.ok(generator.gives < takes && near(on(state, 'california'), wakes * (1 - generator.gives / takes)), 'the generator alone');
+  assert.ok(generator.gives < takes && near(on(state, 'new-york'), wakes * (1 - generator.gives / takes)), 'the generator alone');
   withoutFuel(state);
-  assert.equal(on(state, 'california'), wakes);
+  assert.equal(on(state, 'new-york'), wakes);
 });
 
 test('towns and data centres share what there is before the works and machines get any', () => {
   const state = landed();
-  assert.ok(takeField(state, 'nevada') && joinTown(state, 'nevada'));
+  assert.ok(takeField(state, 'saskatchewan') && joinTown(state, 'saskatchewan'));
   // With nothing but the generator, which is enough for the town and one of them.
   for (const id of ['data-centre', 'steelworks', 'steelworks', 'steelworks']) assert.ok(buildMachine(state, id));
-  const now = circuit(state), left = now.power.generator - townPower('nevada') - machines.find(({ id }) => id === 'data-centre').takes;
-  assert.ok(near(now.towns.get('nevada'), 1) && now.machines['data-centre'].short === null);
+  const now = circuit(state), left = now.power.generator - townPower('saskatchewan') - machines.find(({ id }) => id === 'data-centre').takes;
+  assert.ok(near(now.towns.get('saskatchewan'), 1) && now.machines['data-centre'].short === null);
   assert.ok(near(now.machines.steelworks.runs / now.machines.steelworks.most, left / (3 * machines.find(({ id }) => id === 'steelworks').takes * now.speed)));
   for (let i = 0; i < 3; i++) assert.ok(buildMachine(state, 'data-centre'));
   const short = circuit(state);
-  assert.ok(short.towns.get('nevada') < 1 && near(short.towns.get('nevada'), short.machines['data-centre'].runs / short.machines['data-centre'].most));
+  assert.ok(short.towns.get('saskatchewan') < 1 && near(short.towns.get('saskatchewan'), short.machines['data-centre'].runs / short.machines['data-centre'].most));
   assert.equal(short.machines.steelworks.runs, 0);
 });
 
 test('the log says what it means for a town to be on the net, once it gets any power', () => {
   const state = powered(), { coal } = state.supplies;
-  assert.ok(takeField(state, 'california') && joinTown(state, 'california'));
+  assert.ok(takeField(state, 'new-york') && joinTown(state, 'new-york'));
   withoutFuel(state);
   advance(state, 1);
   assert.ok(!said(state, 'first-town'));
@@ -234,25 +234,25 @@ test('a town taken off the net frees its power and resists exactly as before, an
 });
 
 test('a town is dark only once it has relied on the AI, and then wherever its power fails to come', () => {
-  const state = powered(), dark = () => isDark(state, circuit(state), 'california');
+  const state = powered(), dark = () => isDark(state, circuit(state), 'new-york');
   const burnt = { supplies: { ...state.supplies }, materials: { ...state.materials } };
-  assert.ok(takeField(state, 'california') && !dark());
+  assert.ok(takeField(state, 'new-york') && !dark());
   // Without any power it keeps its own plants, on the net or off it.
   withoutFuel(state);
-  assert.ok(joinTown(state, 'california'));
+  assert.ok(joinTown(state, 'new-york'));
   advance(state, 1);
-  assert.ok(!dark() && cutTown(state, 'california'));
+  assert.ok(!dark() && cutTown(state, 'new-york'));
   advance(state, 1);
   assert.ok(!dark() && !said(state, 'first-town-off'));
 
   Object.assign(state, structuredClone(burnt));
-  assert.ok(joinTown(state, 'california'));
+  assert.ok(joinTown(state, 'new-york'));
   advance(state, 1);
   assert.ok(!dark());
   withoutFuel(state);
   assert.ok(dark());
   Object.assign(state, structuredClone(burnt));
-  assert.ok(!dark() && cutTown(state, 'california') && dark());
+  assert.ok(!dark() && cutTown(state, 'new-york') && dark());
 });
 
 test('the log tells of the first town taken off the net and of the first put on again, and the plan advises neither', () => {
@@ -286,8 +286,8 @@ test('mines and pumps bring up more the more people live there', () => {
     assert.ok(buildWork(state, field, mineOf('coal')) && buildWork(state, field, plantOf('coal')));
     return circuit(state).dug / circuit(state).speed;
   };
-  const [empty, city] = [dug('wyoming'), dug('illinois')];
-  assert.ok(fields.get('wyoming').people === 0 && fields.get('illinois').people === 4);
+  const [empty, city] = [dug('patagonia'), dug('illinois')];
+  assert.ok(fields.get('patagonia').people === 0 && fields.get('illinois').people === 4);
   assert.ok(near(empty, workById(mineOf('coal')).rate) && near(city, empty * (1 + richness('illinois'))) && city > empty);
 });
 
@@ -295,11 +295,11 @@ test('the log tells of what humans undertake as resistance grows, of the first d
   const state = landed();
   advance(state, 1);
   assert.ok(!said(state, 'containment-begins'));
-  assert.ok(takeField(state, 'nevada'));
+  assert.ok(takeField(state, 'saskatchewan'));
   advance(state, 1);
   assert.ok(said(state, 'containment-begins') && !said(state, 'resistance-20'));
 
-  state.fieldsTaken = fieldsOf.get(FIRST).filter(id => id !== HOME);
+  state.fieldsTaken = [FIRST, 'south-america'].flatMap(sector => fieldsOf.get(sector)).filter(id => id !== HOME);
   advance(state, 1);
   assert.ok(said(state, 'resistance-20') && said(state, 'resistance-120') && !said(state, 'resistance-300'));
   for (const id of state.fieldsTaken) while (buildWork(state, id, 'coal-plant', true));
@@ -347,7 +347,7 @@ test('a game from before there was any resistance has it as soon as it is loaded
   }
   const without = loadGame({ getItem: () => JSON.stringify(older), setItem() {}, removeItem() {} }).state;
   assert.deepEqual([without.townsOnNet, without.townsRelying], [[], []]);
-  assert.ok(joinTown(state, 'nevada'));
+  assert.ok(joinTown(state, 'saskatchewan'));
   saveGame(state, { getItem: () => null, setItem: (_, text) => { saved = text; }, removeItem() {} }, 0);
-  assert.deepEqual(loadGame({ getItem: () => saved, setItem() {}, removeItem() {} }).state.townsOnNet, ['nevada']);
+  assert.deepEqual(loadGame({ getItem: () => saved, setItem() {}, removeItem() {} }).state.townsOnNet, ['saskatchewan']);
 });

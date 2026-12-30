@@ -1,17 +1,9 @@
 // Draws the land of a map by day and by night (see landscape/relief.js): that of a sector, or of the
 // world. Run it again whenever the fields, the towns, the geography or the relief change:
 //
-//   node tools/landscape.mjs usa
-//   node tools/landscape.mjs canada <countries.geojson>
-//   node tools/landscape.mjs latin-america <countries.geojson>
-//   node tools/landscape.mjs europe <countries.geojson>
-//   node tools/landscape.mjs russia <countries.geojson>
-//   node tools/landscape.mjs africa <countries.geojson>
-//   node tools/landscape.mjs asia <countries.geojson>
-//   node tools/landscape.mjs australia <countries.geojson>
-//   node tools/landscape.mjs world <countries.geojson>
+//   node tools/landscape.mjs <the id of a sector, or world> <countries.geojson>
 //
-// All but the first are drawn after the real coasts, from a file that is no part of this project (see
+// They are drawn after the real coasts, from a file that is no part of this project (see
 // landscape/coasts.js). With the world, the shapes on its map are written anew as well. The work is shared
 // out among the processor's cores. The pictures are packed as WebP by Python's Pillow, as Node cannot
 // write a format that keeps them small.
@@ -23,24 +15,24 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 import * as africa from './landscape/africa.js';
+import * as antarctica from './landscape/antarctica.js';
 import * as asia from './landscape/asia.js';
 import * as australia from './landscape/australia.js';
-import * as canada from './landscape/canada.js';
 import { readLand } from './landscape/coasts.js';
 import * as europe from './landscape/europe.js';
-import * as latinAmerica from './landscape/latin-america.js';
+import * as northAmerica from './landscape/north-america.js';
 import { mountainsAt, renderPiece, shoreOf, takeGround } from './landscape/relief.js';
 import * as russia from './landscape/russia.js';
-import * as usa from './landscape/usa.js';
+import * as southAmerica from './landscape/south-america.js';
 import * as world from './landscape/world.js';
 import { WORLD } from '../js/ui/map/measure.js';
 
 /** @typedef {import('./landscape/coasts.js').Piece} Piece */
 /** @typedef {import('./landscape/relief.js').Ground} Ground */
 
-/** The maps there are, with how many pixels a unit of each gets in its picture, and how much of a town's reach has to lie dry round its middle. @type {Record<string, { detail: number, dry: number, ground: Ground, gridsOf?: (land: Piece[]) => Pick<Ground, 'shore' | 'abroad'> }>} */
+/** The maps there are, with how many pixels a unit of each gets in its picture, and how much of a town's reach has to lie dry round its middle. @type {Record<string, { detail: number, dry: number, ground: Ground, gridsOf: (land: Piece[]) => Pick<Ground, 'shore' | 'abroad'> }>} */
 const maps = {
-  usa: { ...usa, detail: 3, dry: .4 }, canada: { ...canada, detail: 3, dry: .4 }, 'latin-america': { ...latinAmerica, detail: 3, dry: .4 }, russia: { ...russia, detail: 3, dry: .4 },
+  'north-america': { ...northAmerica, detail: 3, dry: .4 }, 'south-america': { ...southAmerica, detail: 3, dry: .4 }, antarctica: { ...antarctica, detail: 3, dry: .4 }, russia: { ...russia, detail: 3, dry: .4 },
   asia: { ...asia, detail: 3, dry: .19 }, europe: { ...europe, detail: 3, dry: .4 },
   australia: { ...australia, detail: 3, dry: .4 }, africa: { ...africa, detail: 3, dry: .4 },
   [WORLD]: { ...world, detail: 2, dry: .13 },
@@ -81,7 +73,7 @@ function shrunk(from, wide, high) {
 }
 
 async function draw() {
-  const land = gridsOf ? readLand(file) : [], grids = gridsOf ? gridsOf(land) : {};
+  const land = readLand(file), grids = gridsOf(land);
   takeGround({ ...ground, ...grids });
   checkTowns();
   if (name === WORLD) writeShapes(land);

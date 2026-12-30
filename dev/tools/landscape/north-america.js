@@ -1,13 +1,13 @@
-// How the land of Canada and Greenland is seen on its map (see sector.js).
+// How the land of North America is seen on its map (see sector.js).
 
 import { smooth } from './noise.js';
 import { seen } from './sector.js';
 
 export const { ground, gridsOf, project } = seen({
-  sector: 'canada',
-  wide: 1.05,
-  above: [-88, 63], aboveAt: [.25, 2.25 * Math.sqrt(3) / 2],
-  slim: 1,
+  sector: 'north-america',
+  wide: 1.3,
+  above: [-98, 45], aboveAt: [-.3125, .5625 + 3 * Math.sqrt(3) / 2],
+  slim: .8,
   moreRivers: [
     { from: 1.8, to: 3.4, along: [[-114, 51], [-108, 52.5], [-102, 53.5], [-97.6, 53.5], [-94, 56], [-92.6, 57]] },
     { from: 1.6, to: 3, along: [[-122, 55.8], [-117, 56.4], [-112, 58.6], [-111.6, 60.4], [-113, 61.4]] },
@@ -16,17 +16,19 @@ export const { ground, gridsOf, project } = seen({
     { from: 1.4, to: 2.8, along: [[-91, 51], [-87, 51.6], [-81.6, 52.3]] },
     { from: 1.4, to: 2.8, along: [[-71, 53.6], [-75, 53.8], [-79, 53.8]] },
     { from: 1.4, to: 3, along: [[-66, 53.4], [-62.6, 53.4], [-60, 53.4], [-57.6, 54.2]] },
-    { from: 1.4, to: 2.6, along: [[-107, 64.6], [-102, 65.6], [-96.4, 67]] },
     { from: 1.4, to: 2.6, along: [[-105, 63], [-99, 64], [-95.6, 64.2]] },
-    { from: 1.4, to: 2.6, along: [[-78.4, 47.8], [-76.6, 45.8], [-74, 45.4]] },
+    { from: 1.4, to: 2.6, along: [[-108, 25.4], [-106.4, 26], [-108, 26.6], [-109.3, 27.2]] },
+    { from: 1.3, to: 2.4, along: [[-91.4, 15.8], [-91, 17.2], [-92.4, 18.5]] },
   ],
   moreLakes: [
     [-73.6, 51, 2.6, 5, .5], [-68.6, 51.4, 3.4, 3.4], [-64.4, 54, 4.4, 2.6], [-88.4, 49.8, 3, 4], [-94.6, 49.2, 3.6, 2.6], [-101.6, 63, 3.6, 2.8], [-70.6, 66.5, 4, 2.6], [-107, 54.8, 3, 1.8], [-99.8, 52, 1.8, 5, .2],
+    [-112.6, 41.2, 2.6, 4, .3], [-103, 20.2, 2.8, 1.2],
   ],
+  without: ['south-america', 'russia', 'europe', 'africa', 'asia', 'australia'],
   weather: {
-    warmth: () => 0,
+    warmth: (_, y) => smooth(y, 380, 620) * 4,
     dryness: () => .72,
-    needles: () => .16,
-    frost: (_, y) => smooth(-y, -220, 0) * .22,
+    needles: () => .14,
+    frost: (_, y) => smooth(-y, -240, 40) * .22,
   },
 });
