@@ -156,6 +156,9 @@ test('however far off the map is and however many works there are, what a field 
   for (const { id, sector } of fields.values()) if (sector === FIRST) state.works[id] = Object.fromEntries(works.map(work => [work.id, 1234]));
   const drawn = drawYields(state, FIRST).split('style="--most:').slice(1);
   assert.ok(drawn.length > 0);
+  // Fields with one sign and with many show them equally large.
+  assert.equal(new Set(drawn.map(one => Number.parseFloat(one))).size, 1);
+  assert.ok(new Set(drawn.map(one => one.split('class="yield-sign"').length)).size > 1);
   for (const one of drawn) {
     const most = Number.parseFloat(one), signs = [...one.matchAll(/translate\((-?[\d.]+) (-?[\d.]+)\)"><rect width="([\d.]+)" height="([\d.]+)"/g)].map(([, ...n]) => n.map(Number));
     assert.ok(signs.length > 0);
