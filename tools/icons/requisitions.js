@@ -15,7 +15,7 @@ import { between, BLUE, CARD, covers, DARK, GOLD, GREEN, matte, painted, plastic
 /** @typedef {import('./shapes.js').Shape} Shape */
 /** @typedef {import('./shapes.js').Vec2} Vec2 */
 
-const { abs, cos, hypot, max, PI, sign, sin } = Math;
+const { abs, cos, hypot, max, PI, sin } = Math;
 
 /** A price tag with something on its front. @param {Stuff} stuff @param {(x: number, z: number) => number} sign  how much of it covers a place about the tag's middle @returns {Icon} */
 const tag = (stuff, sign) => {
