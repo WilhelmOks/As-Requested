@@ -189,7 +189,11 @@ export const pageMarkup = `
         <div class="wide-body land">
           <div class="land-view">
             <svg class="map" id="map" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="map-title"></svg>
-            <div class="land-stock" id="land-stock"></div>
+            <div class="land-top">
+              <div class="land-stock" id="land-stock"></div>
+              <button type="button" class="land-ask" id="land-ask" data-action="sector-hint" data-id="map" data-label="sectorAsk" aria-expanded="false">i</button>
+              <div class="hint-bubble land-told" role="tooltip" id="land-told" hidden></div>
+            </div>
             <div class="land-lenses">
               <button type="button" class="land-lens" data-action="map-lens" data-id="yields" aria-pressed="false">${iconSvg(yieldById('copper').icon)}<span data-text="yields"></span></button>
               <button type="button" class="land-lens" data-action="map-lens" data-id="power" aria-pressed="false">${iconSvg(powerIcon)}<span data-text="power"></span></button>

@@ -385,16 +385,35 @@ button, label, input { touch-action: manipulation; }
 .land-sectors { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; margin-top: 6px; }
 
 /* What there is to build with, over the map; a press goes through it to the map. */
-.land-stock {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  max-width: calc(100% - 16px);
-  pointer-events: none;
+.land-top { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; align-items: flex-start; gap: 6px; pointer-events: none; }
+.land-stock { flex: 1; display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+/* What is special about the sector is told below whatever stands in that row. */
+.land-ask {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .92);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
 }
+.land-ask[hidden] { display: none; }
+.land-ask:hover { background: #fff; }
+.land-ask[aria-expanded="true"] { background: var(--duck); }
+.land-top .land-told { left: auto; right: 0; }
+.land-told > strong { display: block; font-size: 14px; }
+.land-special { display: flex; gap: 6px; }
+.land-special .icon { flex: none; width: 18px; height: 18px; margin: 0; color: var(--ink); }
+.land-told .land-special { margin-top: 5px; }
 .land-stocked {
   padding: 3px 9px 3px 6px;
   border-radius: 999px;
@@ -505,6 +524,7 @@ button, label, input { touch-action: manipulation; }
   cursor: pointer;
 }
 .land-sector strong { font-size: 14px; color: var(--ink); }
+.land-sector .land-special { margin-top: 2px; }
 .land-sector:hover { background: var(--surface-2); }
 .land-sector.is-whole { background: var(--duck); }
 .land-sector.is-whole:hover { filter: brightness(1.04); }
@@ -1924,7 +1944,7 @@ button, label, input { touch-action: manipulation; }
   .wide-tab-open .is-wide > .land { display: flex; min-height: 0; }
   .wide-tab-open .land-view { flex: 58 1 0; aspect-ratio: auto; }
   .wide-tab-open .land-panel { flex: 42 1 0; height: auto; min-height: 0; border-top: var(--bar-line) solid var(--duck); }
-  .wide-tab-open .land-stock { top: calc(8px + env(safe-area-inset-top)); }
+  .wide-tab-open .land-top { top: calc(8px + env(safe-area-inset-top)); }
   /* What went wrong with saving stands between the picture and the tabs. */
   .wide-tab-open .footer { width: 100%; margin: 0; padding-block: 6px; background: var(--bg); }
 

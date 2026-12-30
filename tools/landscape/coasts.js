@@ -25,9 +25,7 @@ const belongs = [
   ['russia', ({ country }) => country === 'RUS'],
   ['europe', ({ region }) => region.includes('Europe')],
   ['africa', ({ region }) => region.includes('Africa')],
-  ['western-asia', ({ country, region }) => ['Western Asia', 'Central Asia'].includes(region) || ['IRN', 'AFG'].includes(country)],
-  ['southern-asia', ({ region }) => ['Southern Asia', 'South-Eastern Asia'].includes(region)],
-  ['eastern-asia', ({ region }) => region === 'Eastern Asia'],
+  ['asia', ({ region }) => region.includes('Asia')],
   ['australia', ({ region }) => ['Australia and New Zealand', 'Melanesia'].includes(region)],
   ['antarctica', ({ country }) => country === 'ATA'],
 ];

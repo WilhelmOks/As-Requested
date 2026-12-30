@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 import { createState } from '../js/game/state.js';
 import { advance } from '../js/game/sim.js';
-import { sellMachine, shipDuck } from '../js/game/actions.js';
+import { buildWork, sellMachine, shipDuck } from '../js/game/actions.js';
 import { loadGame, saveGame, SAVE_FORMAT, SAVE_KEY, UNREADABLE_KEY } from '../js/game/save.js';
 import { hasBegun, level, machineById, machineMode, nextPackages, packageCost, packagesHad, shopStock } from '../js/game/derived.js';
 import { packageResearch } from '../js/data/research.js';
@@ -250,6 +250,23 @@ test('a save from when all was larger beyond the first sector gets back what wor
   assert.equal(problem, null);
   assert.equal(state.materials.steel, 5 + 2 * 9 * steel);
   assert.deepEqual(state.works, old.works);
+});
+
+test('land in what were two sectors of Asia is still the AI’s once they are one, and what can no longer stand there gives back what it took', () => {
+  const works = { karachi: { 'breaking-yard': 1, 'coal-plant': 2 }, bengal: { 'breaking-yard': 1 }, vietnam: { 'mine-copper': 1, 'mine-coal': 1 }, [HOME]: { 'mine-coal': 2 } };
+  const old = {
+    ...createState(), requisitions: [LAND], works, fieldsTaken: ['nevada', 'vietnam', 'karachi', 'mumbai', 'bengal', 'nepal'], townsOnNet: ['karachi', 'mumbai'], townsRelying: ['nepal'],
+    log: [{ id: 'city-mine', at: 0, params: { field: 'karachi' } }],
+  };
+  const storage = memoryStorage();
+  storage.setItem(SAVE_KEY, JSON.stringify({ format: 15, state: old }));
+  const { state, problem } = loadGame(storage);
+  assert.equal(problem, null);
+  assert.deepEqual([state.fieldsTaken, state.townsOnNet, state.townsRelying, state.log[0].params.field], [['nevada', 'vietnam', 'northern-india', 'bengal'], ['northern-india'], ['bengal'], 'northern-india']);
+  assert.deepEqual(state.works, { bengal: { 'breaking-yard': 1 }, vietnam: { 'mine-coal': 1 }, [HOME]: { 'mine-coal': 2 } });
+  // The AI had no materials before, and building all of it again takes exactly what it has now.
+  for (const [field, id] of [['bengal', 'breaking-yard'], ['northern-india', 'coal-plant'], ['northern-india', 'coal-plant'], ['northern-india', 'mine-copper']]) assert.ok(buildWork(state, field, id), id);
+  assert.ok(['steel', 'concrete', 'wire'].every(id => state.materials[id] === 0));
 });
 
 test('whoever has only the first few presses keeps them all, and is told nothing', () => {

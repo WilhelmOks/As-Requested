@@ -3,13 +3,12 @@
 // world already, and nothing can be done with them yet.
 
 import { africa } from './lands/africa.js';
+import { asia } from './lands/asia.js';
 import { australia } from './lands/australia.js';
 import { canada } from './lands/canada.js';
-import { easternAsia } from './lands/eastern-asia.js';
 import { europe } from './lands/europe.js';
 import { latinAmerica } from './lands/latin-america.js';
 import { russia } from './lands/russia.js';
-import { southernAsia } from './lands/southern-asia.js';
 import { usa } from './lands/usa.js';
 import { CONCRETE, ELECTRONICS, STEEL } from './materials.js';
 
@@ -17,7 +16,7 @@ import { CONCRETE, ELECTRONICS, STEEL } from './materials.js';
  * @typedef {object} Sector
  * @property {string} id
  * @property {import('../lang.js').Localized} name
- * @property {import('../lang.js').Localized} [brings]  what is to be had there and nowhere else, for whoever has to choose
+ * @property {Record<string, import('../lang.js').Localized>} [brings]  what is to be had there and nowhere else, and what that is good for, by the id of the yield (see yields.js)
  * @property {boolean} [isByLand]  whether its power gets to the factory without crossing the sea
  * @property {import('./fields.js').Land} [land]
  */
@@ -30,36 +29,34 @@ export const sectors = [
   { id: FIRST, name: { en: 'USA', de: 'USA' }, land: usa },
   {
     id: 'canada', name: { en: 'Canada and Greenland', de: 'Kanada und Grönland' }, isByLand: true, land: canada,
-    brings: { en: 'Cold: data centres have many times the computing power there.', de: 'Kälte: Rechenzentren leisten dort ein Vielfaches.' },
+    brings: { cold: { en: 'Cold: data centres on the ice have many times the computing power.', de: 'Kälte: Rechenzentren im Eis leisten ein Vielfaches.' } },
   },
   {
     id: 'latin-america', name: { en: 'Latin America', de: 'Lateinamerika' }, isByLand: true, land: latinAmerica,
-    brings: { en: 'Lithium: what nuclear fusion runs on.', de: 'Lithium: der Brennstoff für die Kernfusion.' },
+    brings: { lithium: { en: 'Lithium: what nuclear fusion runs on.', de: 'Lithium: der Brennstoff für die Kernfusion.' } },
   },
   {
     id: 'europe', name: { en: 'Europe', de: 'Europa' }, land: europe,
-    brings: { en: 'Special machines: far more electronics from the same supplies.', de: 'Spezialmaschinen: viel mehr Elektronik aus denselben Rohstoffen.' },
+    brings: { 'special-machines': { en: 'Special machines: far more electronics from the same supplies.', de: 'Spezialmaschinen: viel mehr Elektronik aus denselben Rohstoffen.' } },
   },
   {
     id: 'russia', name: { en: 'Russia', de: 'Russland' }, land: russia,
-    brings: { en: 'Diamonds: with them all mines bring up many times as much.', de: 'Diamanten: Damit fördern alle Minen ein Vielfaches.' },
+    brings: { diamonds: { en: 'Diamonds: with them all mines bring up many times as much.', de: 'Diamanten: Damit fördern alle Minen ein Vielfaches.' } },
   },
   {
     id: 'africa', name: { en: 'Africa', de: 'Afrika' }, land: africa,
-    brings: { en: 'Cobalt: with batteries, construction machines fill whole fields at once, and sun and wind give far more power.', de: 'Kobalt: Mit Akkus füllen Baumaschinen ganze Felder auf einmal, und Sonne und Wind bringen viel mehr Strom.' },
-  },
-  { id: 'western-asia', name: { en: 'Western Asia', de: 'Westasien' } },
-  {
-    id: 'southern-asia', name: { en: 'Southern Asia', de: 'Südasien' }, land: southernAsia,
-    brings: { en: 'Ship graveyards: ships and houses become steel and concrete, without a mine or a steelworks.', de: 'Schiffsfriedhöfe: Schiffe und Häuser werden zu Stahl und Beton, ohne Mine und Stahlwerk.' },
+    brings: { cobalt: { en: 'Cobalt: with batteries, construction machines fill whole fields at once, and sun and wind give far more power.', de: 'Kobalt: Mit Akkus füllen Baumaschinen ganze Felder auf einmal, und Sonne und Wind bringen viel mehr Strom.' } },
   },
   {
-    id: 'eastern-asia', name: { en: 'Eastern Asia', de: 'Ostasien' }, land: easternAsia,
-    brings: { en: 'Rare earths: with them everything needs far less power.', de: 'Seltene Erden: Damit braucht alles viel weniger Strom.' },
+    id: 'asia', name: { en: 'Asia', de: 'Asien' }, land: asia,
+    brings: {
+      'rare-earths': { en: 'Rare earths: with them everything needs far less power.', de: 'Seltene Erden: Damit braucht alles viel weniger Strom.' },
+      'ship-graveyard': { en: 'Ship graveyards: ships and houses become steel and concrete, without a mine or a steelworks.', de: 'Schiffsfriedhöfe: Schiffe und Häuser werden zu Stahl und Beton, ohne Mine und Stahlwerk.' },
+    },
   },
   {
     id: 'australia', name: { en: 'Australia', de: 'Australien' }, land: australia,
-    brings: { en: 'Titanium: with it more and more works fit on every field, one above the other.', de: 'Titan: Damit passen auf jedes Feld immer mehr Anlagen übereinander.' },
+    brings: { titanium: { en: 'Titanium: with it more and more works fit on every field, one above the other.', de: 'Titan: Damit passen auf jedes Feld immer mehr Anlagen übereinander.' } },
   },
   { id: 'antarctica', name: { en: 'Antarctica', de: 'Antarktis' } },
 ];

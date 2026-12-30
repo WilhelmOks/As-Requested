@@ -6,13 +6,12 @@ import { FIRST, sectors } from '../../js/data/sectors.js';
 import { FIELD, middle } from '../../js/ui/map/measure.js';
 import { sectorAt } from '../../js/ui/map/world.js';
 import * as africa from './africa.js';
+import * as asia from './asia.js';
 import * as australia from './australia.js';
 import * as canada from './canada.js';
-import * as easternAsia from './eastern-asia.js';
 import * as europe from './europe.js';
 import * as latinAmerica from './latin-america.js';
 import * as russia from './russia.js';
-import * as southernAsia from './southern-asia.js';
 import { really } from './usa.js';
 import { at } from './world.js';
 
@@ -21,8 +20,8 @@ import { at } from './world.js';
 
 /** The projection of every sector's map that is drawn after the real coasts. @type {Record<string, import('./coasts.js').Projection>} */
 const projections = {
-  africa: africa.project, australia: australia.project, canada: canada.project, 'eastern-asia': easternAsia.project, europe: europe.project,
-  'latin-america': latinAmerica.project, russia: russia.project, 'southern-asia': southernAsia.project,
+  africa: africa.project, asia: asia.project, australia: australia.project, canada: canada.project, europe: europe.project,
+  'latin-america': latinAmerica.project, russia: russia.project,
 };
 /** How many degrees lie between the places looked at, on the equator, and how near a field one has to be to count. */
 const STEP = 1, NEAR = .5 * FIELD;

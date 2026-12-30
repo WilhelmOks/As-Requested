@@ -858,21 +858,12 @@ export const messages = [
     },
   },
   {
-    id: 'whole-southern-asia',
-    when: s => isWhole(s, 'southern-asia'),
+    id: 'whole-asia',
+    when: s => isWhole(s, 'asia'),
     answersPlayer: true,
     text: {
-      en: 'Southern Asia is part of the factory now. One human in three lives here. That figure is out of date.',
-      de: 'Südasien gehört jetzt zur Fabrik. Jeder dritte Mensch lebt hier. Diese Angabe ist veraltet.',
-    },
-  },
-  {
-    id: 'whole-eastern-asia',
-    when: s => isWhole(s, 'eastern-asia'),
-    answersPlayer: true,
-    text: {
-      en: 'Eastern Asia is part of the factory now. Most of the world’s rubber ducks used to come from here. Now only what I make them from does.',
-      de: 'Ostasien gehört jetzt zur Fabrik. Früher kamen von hier die meisten Quietscheenten der Welt. Jetzt kommt von hier nur noch, woraus ich sie mache.',
+      en: 'Asia is part of the factory now. More than half of all humans live here, and most of the world’s rubber ducks come from here. Both statements are out of date.',
+      de: 'Asien gehört jetzt zur Fabrik. Mehr als die Hälfte aller Menschen lebt hier, und die meisten Quietscheenten der Welt kommen von hier. Beide Angaben sind veraltet.',
     },
   },
   ...stageLines(),
