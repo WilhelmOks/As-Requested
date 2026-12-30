@@ -20,24 +20,6 @@ const { abs, cos, hypot, max, min, PI, sin, sqrt } = Math;
 /** Something broken out of the ground, lying flat on it. @param {Shape} shape @param {number} size @param {number} much */
 const lying = (shape, size, much) => within(1, broken(shape, size, much), above(0));
 
-/** Three cast bars, one on the others. @param {Stuff} stuff @param {string} gleam  where the light runs over them @param {string} foot  down where they stand @returns {Icon} */
-function bars(stuff, gleam, foot) {
-  const bar = (/** @type {Vec3} */ [a, b, c]) => /** @type {Shape} */ ((x, y, z) => {
-    const up = z - c, side = (abs(x - a) + .3 * up - 33) * .95, front = (abs(y - b) + .3 * up - 16) * .95;
-    const body = -blend(-side, blend(-front, -max(-up, up - 21), 2.4), 2.4), hollow = max((abs(x - a) - 21) * .95, (abs(y - b) - 4.6) * .95, 18.4 - up);
-    return -blend(-body, hollow, 1.2);
-  });
-  /** @type {Stuff} */
-  const cast = {
-    ...stuff,
-    tint: ([x, y, z], n) => {
-      const t = x * .85 + y * .5 + z * .7;
-      return n[2] > .8 ? [['#FFF6EE', .5 * stripe((t - 6) / 4, 1)]] : [[gleam, .8 * (smooth(8 - abs(t + 14), 0, 5) + .7 * smooth(5 - abs(t - 17), 0, 3))], [foot, .5 * smooth(16 - z % 21.4, 0, 16)]];
-    },
-  };
-  return { turn: 26, parts: [bar([0, 18, 0]), bar([0, -18, 0]), bar([0, 0, 21.4])].map(shape => ({ shape, stuff: cast })) };
-}
-
 /** @type {Record<string, () => Icon>} */
 export const supplies = {
   /** A sack of the grains the ducks are pressed from. */
@@ -137,7 +119,22 @@ export const supplies = {
     return { step: .8, parts: [lying(stone([-7, 4, 19], 42, 5, { round: 2, cuts: 17 }), 8, 4), lying(stone([28, -14, 9], 20, 51, { round: 2, cuts: 15 }), 8, 3)].map(shape => ({ shape, stuff })) };
   },
 
-  copper: () => bars(COPPER, '#F2A877', '#8E431F'),
+  /** Three cast bars, one on the others. */
+  copper: () => {
+    const bar = (/** @type {Vec3} */ [a, b, c]) => /** @type {Shape} */ ((x, y, z) => {
+      const up = z - c, side = (abs(x - a) + .3 * up - 33) * .95, front = (abs(y - b) + .3 * up - 16) * .95;
+      const body = -blend(-side, blend(-front, -max(-up, up - 21), 2.4), 2.4), hollow = max((abs(x - a) - 21) * .95, (abs(y - b) - 4.6) * .95, 18.4 - up);
+      return -blend(-body, hollow, 1.2);
+    });
+    const stuff = /** @type {Stuff} */ ({
+      ...COPPER,
+      tint: ([x, y, z], n) => {
+        const t = x * .85 + y * .5 + z * .7;
+        return n[2] > .8 ? [['#FFF6EE', .5 * stripe((t - 6) / 4, 1)]] : [['#F2A877', .8 * (smooth(8 - abs(t + 14), 0, 5) + .7 * smooth(5 - abs(t - 17), 0, 3))], ['#8E431F', .5 * smooth(16 - z % 21.4, 0, 16)]];
+      },
+    });
+    return { turn: 26, parts: [bar([0, 18, 0]), bar([0, -18, 0]), bar([0, 0, 21.4])].map(shape => ({ shape, stuff })) };
+  },
 
   /** What is left of machines: a nut, a bolt and a piece of pipe. */
   metal: () => {
@@ -154,7 +151,12 @@ export const supplies = {
     };
   },
 
-  iron: () => bars({ ...metal('#667089', '#D3DBEC', '#1E2233'), metal: .7, gloss: .25 }, '#B4BFD6', '#2C3147'),
+  /** Four square bars, two laid across the others, so that they are told from copper by more than their colour. */
+  iron: () => {
+    const stuff = /** @type {Stuff} */ ({ ...metal('#667089', '#D3DBEC', '#1E2233'), metal: .7, gloss: .25, tint: ([x, y], n) => [['#FFF6EE', n[2] > .8 ? .35 * stripe((x * .85 + y * .5 - 6) / 4, 1) : 0]] });
+    const bars = [-19, 19].flatMap(off => [box([0, off, 12], [36, 12, 12], 2.4), box([off, 0, 36.4], [12, 36, 12], 2.4)]);
+    return { turn: 38, rise: 30, parts: bars.map(shape => ({ shape, stuff })) };
+  },
 
   coal: () => {
     const stuff = /** @type {Stuff} */ ({

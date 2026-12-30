@@ -6,6 +6,7 @@ import {
   above, around, BACK, ball, blend, box, broken, corners, drum, egg, hoop, layered, limb, line, melted, moved, noise, outline, plate, RIGHT, ring, rod,
   sized, slab, smooth, turned, union, UP, within, without,
 } from './shapes.js';
+import { bolt } from './signs.js';
 import {
   between, BLUE, BOLT, CONCRETE, covers, DARK, glowing, GREEN, IRON, matte, metal, painted, plastic, radiation, RED, SMOKE, STEAM, STEEL, stripe, WHITE,
   YELLOW,
@@ -274,8 +275,7 @@ export const yields = {
     };
   },
 
-  /** A breaking wave. */
-  /** A river, winding through a piece of land. */
+  /** A river, winding through a piece of land, and that there is power to be had from it. */
   water: () => {
     const middle = (/** @type {number} */ y) => 11 * sin(y / 13 + .6);
     /** @type {Shape} */
@@ -287,6 +287,7 @@ export const yields = {
       parts: [
         { shape: land, stuff: { ...matte('#79B54C', '#D2EDA0', '#38653C'), tint: ([, , z]) => [['#B98A55', smooth(-z, -8.4, -7.2)]] } },
         { shape: river, stuff: { ...plastic('#2E9BE6', '#C4EEFF', '#173F8C'), soft: .15, tint: ([x, y], n) => [['#BDEBFF', n[2] > .5 ? .8 * stripe(between(x - middle(y) + 2, 10), .9) * smooth(sin(y / 5 + x), -.2, .3) : 0]] }, joint: .4 },
+        bolt([22, -36, 34], 2.9),
       ],
     };
   },
