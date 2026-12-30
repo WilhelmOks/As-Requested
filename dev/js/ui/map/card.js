@@ -559,7 +559,7 @@ function townMarkup(state, id) {
       </div>` : '';
   const button = isOn
     ? `<button type="button" class="buy land-buy" data-action="cut-town" data-id="${id}">${dealMarkup(tr(text.cutTown), powerMarkup('', '', ' data-frees') + addedMarkup(fullResistance(state, id), true))}</button>`
-    : `<button type="button" class="buy land-buy" data-action="join-town" data-id="${id}">${dealMarkup(tr(relies ? text.rejoinTown : text.joinTown), powerMarkup(tr(text.townTakes, { power }), decimal(power)) + addedMarkup(-fullResistance(state, id)))}</button>`;
+    : `<button type="button" class="buy land-buy" data-action="join-town" data-id="${id}">${dealMarkup(tr(relies ? text.rejoinTown : text.joinTown), powerMarkup(tr(text.townTakes, { power }), signedDecimal(-power)) + addedMarkup(-fullResistance(state, id)))}</button>`;
   const why = relies ? text.townRelies : isOn ? null : text.joinTownWhy;
   return there + button + (why ? `<p class="land-why">${tr(why)}</p>` : '');
 }
