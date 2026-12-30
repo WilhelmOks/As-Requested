@@ -13,7 +13,6 @@ import { mineable, yieldById } from '../../data/yields.js';
 import { count, decimal, list, percent, signedDecimal, tenths } from '../../format.js';
 import { addedByBuilding, addedByTaking, fullResistance } from '../../game/resistance.js';
 import { takenOnLand, workCost, worksInAll } from '../../game/building.js';
-import { isDark } from '../../game/circuit.js';
 import { canFill, fillingNow, placesToFill } from '../../game/filling.js';
 import { bringRate, frameUnder, inStock, materialById, powerFrom, powerNeed, rawIn, roomOn, stat, supplyById, thingById, worksFor } from '../../game/derived.js';
 import { builtOn, entryCost, fieldCost, isWhole, ownFields, ownIn, richness, richnessWith, townPower, worksOn } from '../../game/land.js';
@@ -331,9 +330,6 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
       draw('towns', drawTowns(sector));
       drawnFor.land = `${sector} ${look}`;
     }
-    for (const town of /** @type {NodeListOf<SVGElement>} */ (map.querySelectorAll('[data-layer="towns"] [data-town]'))) {
-      town.classList.toggle('is-dark', isDark(state, now, /** @type {string} */ (town.dataset.town)));
-    }
     const own = new Set(ownIn(state, sector)), inReach = new Set([...own, ...fieldsInReach(state).filter(id => fieldById(id).sector === sector)]);
     draw('fields', veil(inReach) + (fieldsOf.get(sector) ?? []).map(id => tile(id, !inReach.has(id))).join('') + border(own));
     draw('pick', pick(pickedIn(sector)));
@@ -347,7 +343,7 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
     if (at === WORLD) return drawWorldPanel(now);
     const field = pickedIn(at);
     const isOwn = ownFields(state).includes(field);
-    const key = [field, isOwn, fieldsInReach(state).includes(field), roomOn(state, field), state.fieldsTaken.length, state.townsOnNet.includes(field), state.townsRelying.includes(field), ...Object.entries(state.works[field] ?? {}).flat(), stat(state, 'worksPerField'), ...worksFor(state, field).map(({ id }) => id), ...Object.values(worksInAll(state)), stat(state, 'powerNeed'), canFill(state)].join();
+    const key = [field, isOwn, fieldsInReach(state).includes(field), roomOn(state, field), state.fieldsTaken.length, state.townsOnNet.includes(field), ...Object.entries(state.works[field] ?? {}).flat(), stat(state, 'worksPerField'), ...worksFor(state, field).map(({ id }) => id), ...Object.values(worksInAll(state)), stat(state, 'powerNeed'), canFill(state)].join();
     if (key !== builtFor) {
       builtFor = key;
       panel.innerHTML = fieldMarkup(state, field);
@@ -553,15 +549,14 @@ const fillMarkup = (state, id) => (placesToFill(state, [id]) ? `${fillButton(tex
 function townMarkup(state, id) {
   const power = townPower(id);
   if (power === 0) return '';
-  const isOn = state.townsOnNet.includes(id), relies = state.townsRelying.includes(id);
-  const there = isOn || relies ? `<div class="land-work">${iconSvg(townIcon)}
-        <span class="land-work-main"><strong>${tr(isOn ? text.townOnNet : text.townDark)}</strong>${isOn ? '<span class="land-work-now" data-gets></span>' : ''}</span>
+  const isOn = state.townsOnNet.includes(id);
+  const there = isOn ? `<div class="land-work">${iconSvg(townIcon)}
+        <span class="land-work-main"><strong>${tr(text.townOnNet)}</strong><span class="land-work-now" data-gets></span></span>
       </div>` : '';
   const button = isOn
     ? `<button type="button" class="buy land-buy" data-action="cut-town" data-id="${id}">${dealMarkup(tr(text.cutTown), powerMarkup('', '', ' data-frees') + addedMarkup(fullResistance(state, id), true))}</button>`
-    : `<button type="button" class="buy land-buy" data-action="join-town" data-id="${id}">${dealMarkup(tr(relies ? text.rejoinTown : text.joinTown), powerMarkup(tr(text.townTakes, { power }), signedDecimal(-power)) + addedMarkup(-fullResistance(state, id)))}</button>`;
-  const why = relies ? text.townRelies : isOn ? null : text.joinTownWhy;
-  return there + button + (why ? `<p class="land-why">${tr(why)}</p>` : '');
+    : `<button type="button" class="buy land-buy" data-action="join-town" data-id="${id}">${dealMarkup(tr(text.joinTown), powerMarkup(tr(text.townTakes, { power }), signedDecimal(-power)) + addedMarkup(-fullResistance(state, id)))}</button>`;
+  return there + button + (isOn ? '' : `<p class="land-why">${tr(text.joinTownWhy)}</p>`);
 }
 
 /** How much more mines and pumps bring up on a field, and why: as a tooltip, or on a touch screen in a bubble a tap on the ? opens. @param {string} id */

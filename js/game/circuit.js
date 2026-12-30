@@ -362,14 +362,6 @@ function workOut({ mines, plants, shifts, centres, people }, paces) {
 }
 
 /**
- * Whether the town on a field is without any power: it has no plants of its own any more, and gets none from the AI.
- * @param {GameState} state @param {Circuit} now @param {string} id
- */
-export function isDark(state, now, id) {
-  return state.townsRelying.includes(id) && !now.towns.get(id);
-}
-
-/**
  * Lets time pass on the land.
  * @param {GameState} state @param {number} dt  seconds
  * @returns {Record<string, import('./sim.js').MachineRuns>}  the runs of each machine that is switched on
@@ -382,7 +374,6 @@ export function runLand(state, dt) {
   for (const [id, rate] of Object.entries({ ...now.supplies, [VINYL]: now.made[VINYL] ?? 0 })) state.supplies[id] = Math.max(0, state.supplies[id] + rate * dt);
   for (const [id, rate] of Object.entries(now.materials)) state.materials[id] = Math.max(0, onHand(state, materialById(id)) + rate * dt);
   for (const [id, rate] of Object.entries(now.made)) if (rate > 0 && id !== VINYL) state.madeAt[id] = state.time;
-  for (const [id, share] of now.towns) if (share > 0 && !state.townsRelying.includes(id)) state.townsRelying.push(id);
   if (now.ducks > 0) pressDucks(state, now, dt);
   return Object.fromEntries(Object.entries(now.machines).map(([id, { runs, most, short }]) => [id, { due: most * dt, done: runs * dt, short }]));
 }

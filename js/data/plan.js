@@ -166,7 +166,7 @@ export const independence = [
   {
     // Until it knows what that does; whoever takes the last one off again meant to.
     id: 'town',
-    when: s => s.townsOnNet.length === 0 && s.townsRelying.length === 0 && townsToJoin(s).length > 0 && isHindered(s),
+    when: s => s.townsOnNet.length === 0 && !s.firedMessages.includes('first-town') && townsToJoin(s).length > 0 && isHindered(s),
     text: {
       en: () => `put a city on my grid ${under(text.mapTitle)}. Then the humans there stop getting in my way.`,
       de: () => `eine Stadt ans Netz anschließen ${under(text.mapTitle)}. Dann hören die Menschen dort auf, mich zu stören.`,

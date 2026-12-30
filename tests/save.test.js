@@ -255,14 +255,14 @@ test('a save from when all was larger beyond the first sector gets back what wor
 test('land in what were two sectors of Asia is still the AI’s once they are one, and what can no longer stand there gives back what it took', () => {
   const works = { karachi: { 'breaking-yard': 1, 'coal-plant': 2 }, bengal: { 'breaking-yard': 1 }, vietnam: { 'mine-copper': 1, 'mine-coal': 1 }, [HOME]: { 'mine-coal': 2 } };
   const old = {
-    ...createState(), requisitions: [LAND], works, fieldsTaken: ['new-zealand', 'vietnam', 'karachi', 'mumbai', 'bengal', 'nepal'], townsOnNet: ['karachi', 'mumbai'], townsRelying: ['nepal'],
+    ...createState(), requisitions: [LAND], works, fieldsTaken: ['new-zealand', 'vietnam', 'karachi', 'mumbai', 'bengal', 'nepal'], townsOnNet: ['karachi', 'mumbai'],
     log: [{ id: 'city-mine', at: 0, params: { field: 'karachi' } }],
   };
   const storage = memoryStorage();
   storage.setItem(SAVE_KEY, JSON.stringify({ format: 15, state: old }));
   const { state, problem } = loadGame(storage);
   assert.equal(problem, null);
-  assert.deepEqual([state.fieldsTaken, state.townsOnNet, state.townsRelying, state.log[0].params.field], [['new-zealand', 'vietnam', 'northern-india', 'bengal'], ['northern-india'], ['bengal'], 'northern-india']);
+  assert.deepEqual([state.fieldsTaken, state.townsOnNet, state.log[0].params.field], [['new-zealand', 'vietnam', 'northern-india', 'bengal'], ['northern-india'], 'northern-india']);
   assert.deepEqual(state.works, { bengal: { 'breaking-yard': 1 }, vietnam: { 'mine-coal': 1 }, [HOME]: { 'mine-coal': 2 } });
   // The AI had no materials before, and building all of it again takes exactly what it has now.
   for (const [field, id] of [['bengal', 'breaking-yard'], ['northern-india', 'coal-plant'], ['northern-india', 'coal-plant'], ['northern-india', 'mine-copper']]) assert.ok(buildWork(state, field, id), id);
@@ -273,13 +273,13 @@ test('land in what were the USA, Canada and Mexico is still the AI’s once they
   const works = { nevada: { 'solar-park': 2, 'coal-plant': 1 }, california: { 'solar-park': 1 }, colorado: { 'mine-uranium': 1 }, 'west-greenland': { 'ice-centre': 1 }, 'baffin-island': { 'mine-iron': 1, 'ice-centre': 1 }, colombia: { 'mine-coal': 1 }, [HOME]: { 'mine-coal': 2 } };
   const old = {
     ...createState(), requisitions: [LAND], works, fieldsTaken: ['colorado', 'nevada', 'california', 'idaho', 'washington', 'alberta', 'west-greenland', 'baffin-island', 'northern-mexico', 'colombia'],
-    townsOnNet: ['colorado', 'nevada', 'california', 'northern-mexico'], townsRelying: ['washington'], log: [{ id: 'city-mine', at: 0, params: { field: 'pennsylvania' } }],
+    townsOnNet: ['colorado', 'nevada', 'california', 'northern-mexico'], log: [{ id: 'city-mine', at: 0, params: { field: 'pennsylvania' } }],
   };
   const storage = memoryStorage();
   storage.setItem(SAVE_KEY, JSON.stringify({ format: 16, state: old }));
   const { state, problem } = loadGame(storage);
   assert.equal(problem, null);
-  assert.deepEqual([state.fieldsTaken, state.townsOnNet, state.townsRelying], [['california', 'british-columbia', 'south-greenland', 'baffin-island', 'northern-mexico', 'colombia'], ['california', 'northern-mexico'], ['british-columbia']]);
+  assert.deepEqual([state.fieldsTaken, state.townsOnNet], [['california', 'british-columbia', 'south-greenland', 'baffin-island', 'northern-mexico', 'colombia'], ['california', 'northern-mexico']]);
   assert.equal(state.log[0].params.field, 'new-york');
   assert.deepEqual(state.works, { california: { 'solar-park': 1 }, 'baffin-island': { 'mine-iron': 1 }, colombia: { 'mine-coal': 1 }, [HOME]: { 'mine-coal': 2 } });
   // The AI had no materials before, and building all of it again, wherever that can be now, takes exactly what it has.

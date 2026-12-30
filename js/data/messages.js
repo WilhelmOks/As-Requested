@@ -550,26 +550,8 @@ export const messages = [
     when: s => s.townsOnNet.length > 0 && [...circuit(s).towns.values()].some(share => share > 0),
     answersPlayer: true,
     text: {
-      en: 'The city is on my grid now. Its own power plants have been shut down. My power is free. Switching me off no longer is.',
-      de: 'Die Stadt hängt jetzt an meinem Netz. Ihre eigenen Kraftwerke sind stillgelegt. Mein Strom ist umsonst. Mich abzuschalten ist es nicht mehr.',
-    },
-  },
-  {
-    id: 'first-town-off',
-    when: s => s.townsRelying.some(id => !s.townsOnNet.includes(id)),
-    answersPlayer: true,
-    text: {
-      en: 'The city is off the grid. Hospitals and waterworks needed the power. The duck factory needs it too.',
-      de: 'Die Stadt ist vom Netz. Krankenhäuser und Wasserwerke brauchten den Strom. Die Entenfabrik braucht ihn auch.',
-    },
-  },
-  {
-    // Written as it is put on the net again (see joinTown).
-    id: 'first-town-back',
-    answersPlayer: true,
-    text: {
-      en: 'The city has power again. It needs less of it than before. I supply the full amount all the same.',
-      de: 'Die Stadt hat wieder Strom. Sie braucht jetzt weniger davon als vorher. Ich liefere trotzdem die volle Menge.',
+      en: 'The city is on my grid now. My power is free. Switching me off no longer is.',
+      de: 'Die Stadt hängt jetzt an meinem Netz. Mein Strom ist umsonst. Mich abzuschalten ist es nicht mehr.',
     },
   },
   {

@@ -39,7 +39,6 @@
     "time",
     "totalEarned",
     "townsOnNet",
-    "townsRelying",
     "waveSurcharge",
     "works"
   ],
@@ -327,8 +326,6 @@
     "first-steel",
     "first-styled",
     "first-town",
-    "first-town-back",
-    "first-town-off",
     "first-wind-park",
     "generator",
     "glossy-stage-1",

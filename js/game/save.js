@@ -248,7 +248,7 @@ function joinFields(saved, joined) {
     }
   }
   // The first field was bought, and never one of those taken over.
-  for (const list of ['fieldsTaken', 'townsOnNet', 'townsRelying']) if (saved[list]) saved[list] = [...new Set(saved[list].map(now))].filter(field => field !== HOME);
+  for (const list of ['fieldsTaken', 'townsOnNet']) if (saved[list]) saved[list] = [...new Set(saved[list].map(now))].filter(field => field !== HOME);
   for (const { params } of saved.log ?? []) if (params?.field) params.field = now(params.field);
 }
 

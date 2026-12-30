@@ -124,7 +124,7 @@ function drawTown({ id, x, y, reach, tall, towers, glows }) {
       east += wide + 1 + chance() * .8;
     }
   }
-  return `<g class="town" data-town="${id}"><ellipse class="lamplight" cx="${n(x)}" cy="${n(y)}" rx="${n(reach * 1.5 + glows)}" ry="${n(reach * 1.1 + glows * .9)}"/><path class="shade" d="${shadows}"/>${built}</g>`;
+  return `<g class="town"><ellipse class="lamplight" cx="${n(x)}" cy="${n(y)}" rx="${n(reach * 1.5 + glows)}" ry="${n(reach * 1.1 + glows * .9)}"/><path class="shade" d="${shadows}"/>${built}</g>`;
 }
 
 /** The towns on a map, from the back to the front. @param {string} map */
