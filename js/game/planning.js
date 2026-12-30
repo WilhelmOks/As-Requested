@@ -2,6 +2,10 @@
 // build or tear something down for that. Carrying a proposal out takes computing time, which gathers from the computing
 // power resistance leaves free. What is mined for nothing but improvements is no part of it, as nothing says how much of
 // that is enough.
+//
+// Something is short as far as what is taken of it now goes: nothing is told to be lacking while there is still something
+// left over from before in its place. But sites and works outlast that, so where to build and what can be done without goes
+// by what will be taken for good.
 
 import { fieldById } from '../data/fields.js';
 import { planning } from '../data/planning.js';
@@ -49,8 +53,8 @@ export function gatherTime(state, dt) {
   if (canPlan(state)) state.computingTime = Math.min(mostTime, state.computingTime + freeComputing(circuit(state)) * dt);
 }
 
-/** The share of what is taken of something that does not come in. @param {Balance} balance */
-const lackOf = ({ takes, gets }) => (takes > gets ? 1 - gets / takes : 0);
+/** The share of what is taken of something that does not come in. @param {number} takes @param {number} gets */
+const lackOf = (takes, gets) => (takes > gets ? 1 - gets / takes : 0);
 
 /** How far two sums may be apart and still count as the same. */
 const TRACE = 1e-9;
@@ -76,7 +80,8 @@ function workOut(state) {
   const { supplies, power } = balances(state), { speed } = circuit(state), own = ownFields(state);
   const known = works.filter(({ research }) => isFoundOut(state, research));
   const usedUp = new Set([...known.flatMap(({ burns }) => (burns ? [burns] : [])), ...madeOnLand(state).flatMap(made => Object.keys(recipeOf(state, made).uses))]);
-  const balanceOf = (/** @type {string} */ raw) => supplies.get(raw) ?? { takes: 0, gets: 0 };
+  const balanceOf = (/** @type {string} */ raw) => supplies.get(raw) ?? { takes: 0, lasting: 0, gets: 0 };
+  const lacksNow = (/** @type {Balance} */ { takes, gets }) => lackOf(takes, gets), lacksForGood = (/** @type {Balance} */ { lasting, gets }) => lackOf(lasting, gets);
 
   /**
    * What each yield is good for, and how much a site for it is wanted: as far as that is short, and as much as can be where it
@@ -84,8 +89,8 @@ function workOut(state) {
    */
   const uses = new Map(yields.map(({ id }) => {
     const users = known.filter(({ digs, standsBy }) => digs === id || standsBy === id);
-    if (usedUp.has(id)) return [id, { about: id, wanted: users.length > 0 ? lackOf(balanceOf(id)) : 0 }];
-    if (users.some(({ gives }) => gives)) return [id, { about: POWER, wanted: lackOf(power) }];
+    if (usedUp.has(id)) return [id, { about: id, wanted: users.length > 0 ? lacksForGood(balanceOf(id)) : 0 }];
+    if (users.some(({ gives }) => gives)) return [id, { about: POWER, wanted: lacksForGood(power) }];
     return [id, { about: id, wanted: users.length > 0 ? 1 : 0 }];
   }));
   /** How much the sites of a field are wanted for something else. @param {string} field @param {string} about */
@@ -100,8 +105,8 @@ function workOut(state) {
   /** How short its fuel is with some more of a plant. @param {Work} work @param {number} more */
   const fuelLack = ({ burns, gives = 0 }, more) => {
     if (!burns) return 0;
-    const { takes, gets } = balanceOf(burns);
-    return lackOf({ takes: takes + more * gives / heat[burns], gets });
+    const { lasting, gets } = balanceOf(burns);
+    return lackOf(lasting + more * gives / heat[burns], gets);
   };
   const standsOn = (/** @type {Work} */ { standsBy }, /** @type {string} */ field) => standsBy === undefined || fieldById(field).yields.includes(standsBy);
   const pieces = (/** @type {Work} */ work) => Object.values(workCost(state, work.id)).reduce((sum, n) => sum + n, 0);
@@ -114,16 +119,16 @@ function workOut(state) {
     .map(field => ({ work, field, marks: [frame(field), rivals(field, POWER) + fuelLack(work, 1), pieces(work) / powerFrom(state, work)] }))));
 
   /** @type {Proposal[]} */
-  const build = mines.filter(({ balance }) => lackOf(balance) > TRACE).map(({ work, raw, balance }) => ({
+  const build = mines.filter(({ balance }) => lacksNow(balance) > TRACE).map(({ work, raw, balance }) => ({
     about: raw, balance,
     steps: best(open.filter(field => fieldById(field).yields.includes(raw)).map(field => ({ work, field, marks: [frame(field), rivals(field, raw), -bringRate(state, field, work)] }))),
   }));
-  if (lackOf(power) > TRACE) build.push({ about: POWER, balance: power, steps: [...plant(plants.filter(({ burns }) => !burns)), ...plant(plants.filter(({ burns }) => burns))] });
+  if (lacksNow(power) > TRACE) build.push({ about: POWER, balance: power, steps: [...plant(plants.filter(({ burns }) => !burns)), ...plant(plants.filter(({ burns }) => burns))] });
 
   /** How much is won by a free site on a field: nothing where there is one already. @param {string} field @param {string} about */
   const freed = (field, about) => (roomOn(state, field) > 0 ? 0 : rivals(field, about));
   /** Whether there is still enough of something with so much less of it. @param {Balance} balance @param {number} less */
-  const isEnough = ({ takes, gets }, less) => gets - less > takes - TRACE;
+  const isEnough = ({ lasting, gets }, less) => gets - less > lasting - TRACE;
   /** @type {Proposal[]} */
   const raze = mines.map(({ work, raw, balance }) => ({
     about: raw, balance,
@@ -138,6 +143,6 @@ function workOut(state) {
 
   return {
     build: build.sort((a, b) => a.balance.gets / a.balance.takes - b.balance.gets / b.balance.takes).slice(0, planning.offers),
-    raze: raze.filter(({ steps }) => steps.length > 0).sort((a, b) => a.balance.takes / a.balance.gets - b.balance.takes / b.balance.gets).slice(0, planning.offers),
+    raze: raze.filter(({ steps }) => steps.length > 0).sort((a, b) => a.balance.lasting / a.balance.gets - b.balance.lasting / b.balance.gets).slice(0, planning.offers),
   };
 }

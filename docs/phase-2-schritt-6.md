@@ -275,6 +275,9 @@ jedes davon vor, was man wo baut oder abreißt. Ein Klick führt es aus, dann ko
 
 - **Was fehlt,** misst sie an dem, was die Fabrik bei vollem Tempo braucht. Die Veränderung der Vorräte taugt dafür nicht:
   Ist einer leer, stehen die Maschinen still, und es sieht aus, als käme gerade genug herein.
+- **Glas und Reste:** Solange die Betonwerke noch Glas nehmen, zählt der Sand nicht mit, den sie sonst bräuchten. Ebenso
+  die Kohle, solange die Heizkraftwerke Reste verbrennen. Für den Bauplatz und beim Abreißen zählt aber schon der Bedarf danach. Sonst würde man Minen
+  abreißen, die kurz darauf wieder fehlen.
 - **Gebaut wird,** wo der Platz für nichts anderes gebraucht wird, das knapp ist, dann dort, wo die Mine am meisten bringt.
   Solange es noch Plätze am Boden gibt, kommen die zuerst, sie kosten kein Titan.
 - **Abgerissen wird,** wo auf einem vollen Feld Platz für etwas Knappes frei wird, und nur, wenn der Rest danach noch reicht.
