@@ -236,7 +236,7 @@ export const improvements = {
     };
   },
 
-  'better-motors': () => {
+  'faster-motors': () => {
     /** @type {Shape} */
     const body = (x, y, z) => { const t = atan2(z - 34, y), r = hypot(y, z - 34); return max((r - 24.6 - 3.2 * smooth(cos(t * 26), -.1, .5)) * .7, abs(x + 2) - 22) - .8; };
     return {

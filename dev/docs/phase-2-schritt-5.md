@@ -92,7 +92,7 @@ ist nur Platz für die Symbole mit ihren Zahlen. Die Erklärung ist im [Konzept]
 - Es steht in der Fabrik, ohne Grenze, wie alle Maschinen. Begrenzt ist nur, was auf der Karte steht.
 - **Rechenzentren bekommen ihren Strom zuerst**, vor allen anderen Maschinen und Minen. Sonst würde der Widerstand
   mehr bremsen, sobald irgendwo der Strom knapp wird. Reicht er nicht einmal für sie, rechnen sie entsprechend weniger.
-- „Bessere Motoren“ beschleunigen sie nicht.
+- „Schnellere Motoren“ beschleunigen sie nicht, und sie brauchen dadurch auch nicht mehr Strom.
 - **Rechenleistung ist nur gegen den Widerstand da.** Je weniger der schon bremst, desto weniger bringt das nächste
   Rechenzentrum. Irgendwann lohnt sich mit derselben Elektronik etwas anderes, und das ist die Abwägung.
 

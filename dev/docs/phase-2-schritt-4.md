@@ -68,7 +68,7 @@ Phase 2 eng wird:
 | Upgrade | wirkt auf | Stufen | erste Stufe |
 |---|---|---|---|
 | Tiefere Minen | Minen und Pumpen fördern 25 % mehr | endlos | 100 Stahl, 100 Beton |
-| Bessere Motoren | alle Maschinen der Fabrik arbeiten 25 % schneller, mit demselben Strom | endlos | 100 Draht, 100 Stahl |
+| Schnellere Motoren | alle Maschinen der Fabrik arbeiten 25 % schneller und brauchen 25 % mehr Strom | endlos | 100 Draht, 100 Stahl |
 | Weniger Abfall | alle Maschinen der Fabrik machen 10 % mehr aus denselben Rohstoffen | endlos | 50 Elektronik |
 | Stärkere Kabel | alle Kraftwerke bringen 10, 20, 35 und mit Supraleitern 50 % mehr Strom aus demselben Brennstoff | 4 | 200 Draht |
 
@@ -113,13 +113,13 @@ dahinter steckt, sagt das Schloss nicht.
 
 | | kostet | liefert | verbraucht | steht |
 |---|---|---|---|---|
-| Heizkraftwerk (gibt es schon) | 50 Draht, 40 Stahl, 60 Beton | 8 | Brennmaterial, dann 0,8 Kohle je Sekunde | überall |
-| Ölkraftwerk | 100 Draht, 80 Stahl, 40 Beton | 12 | 2,4 Öl je Sekunde | überall |
-| Solarpark | 50 Draht, 20 Stahl, 60 Silizium | 5 | nichts | bei Sonne |
-| Windpark | 50 Draht, 80 Stahl, 20 Beton | 5 | nichts | bei Wind |
-| Wasserkraftwerk | 50 Draht, 20 Stahl, 150 Beton | 5 | nichts | am Wasser |
-| Kernkraftwerk | 200 Draht, 200 Stahl, 400 Beton, 50 Elektronik | 24 | 1 Uran je Sekunde | am Wasser |
-| Fusionskraftwerk | 500 Draht, 400 Stahl, 400 Beton, 500 Elektronik | 80 | 1 Lithium je Sekunde | am Wasser |
+| Heizkraftwerk (gibt es schon) | 50 Draht, 40 Stahl, 60 Beton | 6 | Brennmaterial, dann 0,6 Kohle je Sekunde | überall |
+| Ölkraftwerk | 100 Draht, 80 Stahl, 40 Beton | 8 | 1,6 Öl je Sekunde | überall |
+| Solarpark | 50 Draht, 20 Stahl, 60 Silizium | 3 | nichts | bei Sonne |
+| Windpark | 50 Draht, 80 Stahl, 20 Beton | 3 | nichts | bei Wind |
+| Wasserkraftwerk | 50 Draht, 20 Stahl, 150 Beton | 3 | nichts | am Wasser |
+| Kernkraftwerk | 200 Draht, 200 Stahl, 400 Beton, 50 Elektronik | 16 | 0,7 Uran je Sekunde | am Wasser |
+| Fusionskraftwerk | 500 Draht, 400 Stahl, 400 Beton, 500 Elektronik | 50 | 0,6 Lithium je Sekunde | am Wasser |
 
 **Entschieden: Es braucht beides.** Wer nur auf Sonne, Wind und Wasser setzt, dem fehlt Strom. Wer nur verbrennt, dem
 fehlen Rohstoffe, weil Kohle und Öl in den Kraftwerken landen statt in Stahl, Silizium und Vinyl. Die Werte in der Tabelle
@@ -131,15 +131,22 @@ mit genug Strom für alles:
 
 | Weg | Baumaterial, die Mischung = 1 | geht im Kraftwerk verloren |
 |---|---|---|
-| Mischung, gut ein Drittel erneuerbar | 1 | gut die Hälfte des Öls, ein Viertel der Kohle |
-| nur Erneuerbare | 3,4 | nichts |
-| nur Verbrennung | 1,0 | 75 % des Öls, 36 % der Kohle |
+| Mischung, gut ein Viertel erneuerbar | 1 | 85 % des Öls, 37 % der Kohle |
+| nur Erneuerbare | alle Plätze voll, und es reicht nur für zwei Drittel | nichts |
+| nur Verbrennung | 1,2 | mehr Öl, als gefördert wird, und 46 % der Kohle |
 
 **Offen für die Feinabstimmung:**
 
-- **Spät trägt das Ziel nicht mehr.** Mit Bohrköpfen, Magneten und Akkuspeicher kostet Strom auf jedem Weg fast nichts.
+- **Spät ist offen, ob das Ziel noch trägt.** Bohrköpfe, Magnete und Akkuspeicher machen Strom billig, schnellere Motoren
+  brauchen immer mehr davon.
 - **Kohle darf nicht viel weniger Heizwert haben.** Mit der Hälfte steht schon die erste kleine Fabrik still, sobald
   die Reste verbrannt sind, wenn man nur dem Plan folgt.
+
+**Entschieden: Strom soll knapp sein.** Vorher war er fast nie ein Problem. Die Kraftwerke liefern deshalb ein Viertel bis
+zwei Fünftel weniger, und schnellere Motoren brauchen entsprechend mehr Strom. Vorher wuchs die Fabrik mit jeder Stufe, ihr
+Verbrauch aber nicht. Im fertigen Spielstand braucht die Fabrik so anderthalbmal so viel Strom wie vorher, und genug
+Kraftwerke dafür kosten das Dreieinhalbfache. „Tiefere Minen“ und „Weniger Abfall“ bringen weiter mehr mit demselben
+Strom. Verworfen: mehr Strom für die Minen. Damit steht die erste kleine Fabrik still, sobald die Reste verbrannt sind.
 
 **Entschieden: Zu wenig Kohleminen machen ganz dunkel, nicht nur langsam.** Ohne Kohle kein Strom, ohne Strom keine
 Kohle. Heraus kommt man mit mehr Kohleminen und ein paar Klicks zum Graben von Hand. Verworfen: Minen für Brennstoff

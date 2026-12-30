@@ -248,7 +248,7 @@ const gains = {
     return state.supplies.coal;
   },
   'drill-heads': state => gains['deeper-mines'](state),
-  'better-motors': state => {
+  'faster-motors': state => {
     assert.ok(buildMachine(state, 'silicon-works'));
     state.supplies.sand = state.supplies.coal = 1000;
     advance(state, 10);

@@ -206,8 +206,8 @@ Kobaltfeld.
   Ölkraftwerk, ohne Brennstoff und ohne Widerstand. Danach bringt jede weitere Stufe 25 % mehr und kostet das Doppelte der
   vorigen, ab 10.000. Wasserkraftwerke gewinnen nichts, ein Stausee ist schon ein Speicher.
 
-**Folge des Akkuspeichers:** Mit sieben Stufen nach der ersten bringt ein Solarpark mehr als ein Fusionskraftwerk. Bis dahin
-sind gut 1 Million Kobalt ausgegeben.
+**Folge des Akkuspeichers:** Mit acht Stufen nach der ersten bringt ein Solarpark mehr als ein Fusionskraftwerk. Bis dahin
+sind gut 2,5 Millionen Kobalt ausgegeben.
 
 **Verworfen:** Baumaschinen, die freie Plätze mit dem auffüllen, was auf einem Feld schon steht. Das macht keinen Spaß. An
 ihre Stelle ist die [Planung](#4-die-planung) getreten. Für das Kobalt danach: billigere Anlagen oder ein Akku je Anlage.

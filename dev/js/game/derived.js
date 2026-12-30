@@ -166,6 +166,9 @@ export function dismantledAtOnce(state, machine) {
   return hasWork(state, machine) ? 1 : level(state, machine.id);
 }
 
+/** How many times its own speed a machine runs at by what is improved for all those at work on the AI's land; one that computes has none to run at. @param {GameState} state @param {import('../data/machines.js').Machine} machine */
+const sped = (state, { takes, output }) => (takes === undefined || output?.job === 'compute' ? 1 : stat(state, 'factorySpeed'));
+
 /**
  * Runs per second one of a machine at a job does while it runs, as far as resistance lets it. A press
  * moulds one duck a run, so getting more ducks out of the same vinyl has it do more runs in the same time.
@@ -175,7 +178,7 @@ export function dismantledAtOnce(state, machine) {
 export function rateOfOne(state, machine) {
   if (!machine.output) throw new Error(`Machine "${machine.id}" makes nothing, so it does no runs.`);
   if (machine.output.job === 'compute') return computingFrom(state, stat(state, machine.output.stat));
-  const rate = stat(state, machine.output.stat) * (machine.takes === undefined ? 1 : stat(state, 'factorySpeed'));
+  const rate = stat(state, machine.output.stat) * sped(state, machine);
   return machine.output.job === 'mould' ? rate * runYield(state, machine) : rate;
 }
 
@@ -184,6 +187,9 @@ export const computingFrom = (state, computes) => computes * stat(state, 'comput
 
 /** The power something of the AI's needs that takes so much of it. The towns are not the AI's, and need what they need. @param {GameState} state @param {number} takes */
 export const powerNeed = (state, takes) => takes * stat(state, 'powerNeed');
+
+/** The power one of a machine needs at full speed: the same for each run, so more the faster it runs. @param {GameState} state @param {import('../data/machines.js').Machine} machine */
+export const powerOfOne = (state, machine) => powerNeed(state, machine.takes ?? 0) * sped(state, machine);
 
 /**
  * Runs per second a machine does at its job while it is supplied: none while it is switched off, or

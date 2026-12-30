@@ -122,7 +122,7 @@ test('resistance slows down mines and machines alike, and what they need, but ne
   assert.deepEqual([held.power.rest, held.power.most], [1, free.power.most]);
 });
 
-test('data centres bring down how much resistance slows, each a little less than the one before, and better motors do nothing for them', () => {
+test('data centres bring down how much resistance slows, each a little less than the one before, and faster motors do nothing for them', () => {
   const state = powered();
   const found = [circuit(state).tied];
   for (let i = 0; i < 4; i++) {
@@ -133,7 +133,7 @@ test('data centres bring down how much resistance slows, each a little less than
   assert.ok(less.every((step, i) => step > 0 && (i === 0 || step < less[i - 1])), `${found}`);
 
   const { computing } = circuit(state);
-  assert.ok(buyImprovement(state, 'better-motors', true));
+  assert.ok(buyImprovement(state, 'faster-motors', true));
   assert.equal(circuit(state).computing, computing);
   chooseMachineMode(state, 'data-centre', OFF.id);
   assert.deepEqual([circuit(state).computing, circuit(state).tied], [contest.computing, found[0]]);
