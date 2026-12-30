@@ -8,7 +8,7 @@ import { fieldById, fieldsOf } from '../../data/fields.js';
 import { ICON_GRID } from '../../data/icons.js';
 import { siteIcon } from '../../data/works.js';
 import { yieldById } from '../../data/yields.js';
-import { count, signedDecimal, tenths } from '../../format.js';
+import { count, nearest, signedDecimal } from '../../format.js';
 import { roomOn, usersOn } from '../../game/derived.js';
 import { ownIn } from '../../game/land.js';
 import { CORNER, FIELD, middle } from './measure.js';
@@ -124,11 +124,11 @@ export function drawPower(state, now, sector) {
 
 /** What room there is on a field to build, and how much resistance it wakes, where there is any. @param {GameState} state @param {Circuit} now @param {string} id @returns {EndSign[]} */
 function endSigns(state, now, id) {
-  const room = roomOn(state, id), resists = tenth(now.resisted.get(id) ?? 0);
+  const room = roomOn(state, id), resists = nearest(now.resisted.get(id) ?? 0);
   /** @type {Pick<EndSign, 'kind' | 'way' | 'at' | 'icon' | 'text'>[]} */
   const signs = [];
   if (room > 0) signs.push({ kind: 'is-room', way: -1, at: SITES_AT, icon: siteIcon, text: count(room) });
-  if (resists > 0) signs.push({ kind: 'is-resistance', way: 1, at: RESISTS_AT, icon: resistanceIcon, text: tenths(resists) });
+  if (resists > 0) signs.push({ kind: 'is-resistance', way: 1, at: RESISTS_AT, icon: resistanceIcon, text: count(resists) });
   return signs.map(sign => {
     const wide = 9 + END_ICON + sign.text.length * END_DIGIT;
     // Towards its tips a field gets narrower, from its whole width half as far out as they are.

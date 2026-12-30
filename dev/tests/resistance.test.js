@@ -95,6 +95,10 @@ test('the first field wakes none whatever stands there, and a fusion plant calms
   // The map says so for each field that wakes any, and for no other.
   const signs = drawEnds(state, circuit(state), FIRST, null).match(/is-resistance[^]*?<\/text>/g).map(sign => sign.match(/>(\d+)<\/text>/)[1]);
   assert.deepEqual(signs, [String(other)]);
+  // In whole numbers, though noise protection leaves a share of it.
+  assert.ok(buyImprovement(state, 'noise-protection', true));
+  const left = on(state, 'california'), [, sign] = drawEnds(state, circuit(state), FIRST, null).match(/is-resistance[^]*?>([^<>]+)<\/text>/);
+  assert.ok(!Number.isInteger(left) && sign === String(Math.round(left)), `${sign} for ${left}`);
 });
 
 test('resistance slows down mines and machines alike, and what they need, but neither plants nor computing', () => {
