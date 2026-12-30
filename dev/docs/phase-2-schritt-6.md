@@ -43,8 +43,8 @@ der Fabrik. Abgedunkelt ist, was sich in dieser Version noch nicht übernehmen l
 Golden umrandet ist nur, was auch auf der Karte eines Sektors liegt. Alaska und Hawaii zeigt die Karte der USA nicht, also
 gehören sie auf der Weltkarte zu niemandem. Puerto Rico gehört zu Lateinamerika.
 
-Am Rand geht das Bild jedes Sektors weich ins Meer über. Lateinamerika zeigt weder Afrika noch Europa, weil davon nur ein
-abgeschnittenes Stück ins Bild käme.
+Am Rand geht das Bild jedes Sektors weich ins Meer über. Lateinamerika zeigt weder Afrika noch Europa, und Afrika
+zeigt Südamerika nicht, weil davon nur ein abgeschnittenes Stück ins Bild käme.
 
 ### Welcher Sektor als Nächstes?
 
