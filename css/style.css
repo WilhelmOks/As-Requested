@@ -788,8 +788,8 @@ button, label, input { touch-action: manipulation; }
 .row-main { flex: 1; min-width: 0; }
 .row-title { font-weight: 700; }
 
-/* A thing's little picture before its name (see js/ui/icon.js): its shapes are outlined in ink
-   and left unfilled unless a shape names a colour of its own. */
+/* A thing's little picture before its name (see js/data/icons.js). What is drawn as shapes instead is
+   outlined in ink, and left unfilled unless a shape names a colour of its own. */
 .icon {
   width: 20px;
   height: 20px;

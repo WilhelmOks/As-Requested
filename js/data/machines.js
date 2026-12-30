@@ -3,7 +3,7 @@
 // offered: with the machines, or, for one that improves rather than works, with research or the
 // upgrades, by the rule in requisitions.js.
 
-import { duckColour, duckShape } from './icon-parts.js';
+import { pictured } from './icons.js';
 
 /**
  * What the next level of a machine costs: `money` for the first, `growth` times more for each
@@ -57,58 +57,15 @@ export const OFF = { id: 'off', name: { en: 'Off', de: 'Aus' } };
  *   in order; past the last, the last is reached again and again
  * @property {import('../lang.js').Localized} [stageAgainLog]  with stages, the log's line each time
  *   the last is reached again
- * @property {string} icon  its picture beside its name (see js/ui/icon.js)
+ * @property {string} icon  its picture beside its name (see icons.js)
  */
-
-/**
- * A robot's head, with what it works at beside it.
- * @param {string} tool  the drawing of what it works at, over the head
- */
-function robot(tool) {
-  return `<path d="M12 6 V3.9"/><circle cx="12" cy="3" r="1.3" fill="#FF6B6B"/>
-    <rect x="3.5" y="9.5" width="2" height="4" rx=".8" fill="#AEB4BD"/><rect x="18.5" y="9.5" width="2" height="4" rx=".8" fill="#AEB4BD"/>
-    <rect x="5" y="6" width="14" height="11" rx="3" fill="#C9D3DE"/>
-    <circle cx="9.5" cy="10.8" r="1.4" fill="#2F93E6" stroke="none"/><circle cx="14.5" cy="10.8" r="1.4" fill="#2F93E6" stroke="none"/>
-    <path d="M10 14 H14"/>${tool}`;
-}
-
-/**
- * A dial with its needle far over and speed lines behind it, in the colour of what runs faster.
- * @param {string} colour
- */
-function faster(colour) {
-  return `<path d="M2.5 10 H5.5 M2 13.5 H4.5 M2.5 17 H5.5" stroke-width="1.3"/>
-    <circle cx="14" cy="13.5" r="7.5" fill="#FFFFFF"/>
-    <path d="M14 13.5 L8.4 8.5 A7.5 7.5 0 0 1 19.6 8.5 Z" fill="${colour}" stroke="none"/>
-    <circle cx="14" cy="13.5" r="7.5"/><path d="M14 13.5 L18.6 9.2"/>
-    <circle cx="14" cy="13.5" r="1" fill="#E8574F" stroke="none"/>`;
-}
-
-/**
- * A flask with a plus beside it, filled with the colour of what it gets more of.
- * @param {string} colour
- */
-function moreFrom(colour) {
-  return `<path d="M10.5 3 V9 L5 19 Q4.5 21 6.5 21 H17.5 Q19.5 21 19 19 L13.5 9 V3 Z" fill="#FFFFFF" stroke="none"/>
-    <path d="M7.75 14 H16.25 L19 19 Q19.5 21 17.5 21 H6.5 Q4.5 21 5 19 Z" fill="${colour}" stroke="none"/>
-    <path d="M9.5 3 H14.5 M10.5 3 V9 L5 19 Q4.5 21 6.5 21 H17.5 Q19.5 21 19 19 L13.5 9 V3"/>
-    <path d="M18 5 H22 M20 3 V7" stroke-width="1.6"/>`;
-}
-
-/** The colours of what the material machines make, for the icons of what improves them. */
-const FIBRE = '#E8737A';
-const GLASS = '#8FD3F0';
-const METAL = '#D98C4E';
 
 /** @type {Machine[]} */
 export const machines = [
   {
     id: 'press',
     name: { en: 'Moulding press', de: 'Formpresse' },
-    icon: `<rect x="3" y="18.5" width="18" height="3" rx="1" fill="#6B717B"/>
-      <rect x="4.5" y="6" width="2.5" height="12.5" fill="#AEB4BD"/><rect x="17" y="6" width="2.5" height="12.5" fill="#AEB4BD"/>
-      <rect x="3" y="2.5" width="18" height="3.5" rx="1" fill="#6B717B"/><rect x="8" y="6" width="8" height="2.6" fill="#9AA1AB"/>
-      ${duckShape(11.4, 15.6, 0.95)}`,
+    icon: pictured('press'),
     text: {
       en: 'Moulds plain ducks from vinyl, unattended.',
       de: 'Formt einfache Enten aus Vinyl, ganz ohne Aufsicht.',
@@ -123,8 +80,7 @@ export const machines = [
   {
     id: 'stylist',
     name: { en: 'Crafting robot', de: 'Bastelroboter' },
-    icon: robot(`<path d="M7.5 17.5 L12 19.6 L7.5 21.7 Z" fill="#9275F2"/><path d="M16.5 17.5 L12 19.6 L16.5 21.7 Z" fill="#9275F2"/>
-      <circle cx="12" cy="19.6" r="1.2" fill="#B9A0FF"/>`),
+    icon: pictured('stylist'),
     text: {
       en: 'Paints plain ducks and crafts them hats and accessories.',
       de: 'Bemalt einfache Enten und bastelt ihnen Hüte und Accessoires.',
@@ -142,9 +98,7 @@ export const machines = [
   {
     id: 'mill',
     name: { en: 'Spinning mill', de: 'Spinnerei' },
-    icon: `<path d="M11 10.5 V21 M5 21.2 H19"/><circle cx="11" cy="10.5" r="7" stroke-width="3.6"/><circle cx="11" cy="10.5" r="7" stroke="#C08552" stroke-width="1.8"/>
-      <path d="M11 4.5 V16.5 M5 10.5 H17 M6.8 6.3 L15.2 14.7 M15.2 6.3 L6.8 14.7" stroke-width="1"/>
-      <circle cx="11" cy="10.5" r="1.4" fill="#C08552"/><ellipse cx="19.5" cy="16.5" rx="2" ry="3" fill="#F6F1E4"/>`,
+    icon: pictured('mill'),
     text: { en: 'Spins, weaves and felts raw wool, the scarcest first.', de: 'Spinnt, webt und filzt Rohwolle, das Knappste zuerst.' },
     cost: { money: 60, growth: 1.2 },
     card: 'machines',
@@ -154,11 +108,7 @@ export const machines = [
   {
     id: 'glassworks',
     name: { en: 'Glass and paper works', de: 'Glas- und Papierwerk' },
-    icon: `<rect x="14.5" y="2.5" width="3.5" height="5" fill="#8C4A35"/>
-      <path d="M4 21 V11.5 Q4 5 12 5 Q20 5 20 11.5 V21 Z" fill="#B5654A"/>
-      <path d="M8.5 21 V15.5 Q8.5 11.8 12 11.8 Q15.5 11.8 15.5 15.5 V21 Z" fill="#2B1E1A"/>
-      <path d="M12 20.6 Q9.6 18.8 11 16.2 Q11.6 17.6 12.4 17.1 Q12 15 13.6 14 Q13.8 16.6 14.6 17.6 Q15 19.8 12 20.6 Z" fill="#FF9F1C" stroke="none"/>
-      <path d="M4 21 H20"/>`,
+    icon: pictured('glassworks'),
     text: { en: 'Melts glass and presses card, the scarcest first.', de: 'Schmilzt Glas und presst Karton, das Knappste zuerst.' },
     cost: { money: 40, growth: 1.2 },
     card: 'machines',
@@ -168,9 +118,7 @@ export const machines = [
   {
     id: 'metalworks',
     name: { en: 'Metal workshop', de: 'Metallwerkstatt' },
-    icon: `<path d="M3 9 H18 V12 H16 Q14 12.6 13.6 15 H15.5 V18.5 H8.5 V15 H10.4 Q10 12.6 7 12 Q4.5 11.6 3 9 Z" fill="#6B717B"/>
-      <path d="M8 10.5 H16.5" stroke="#9AA1AB" stroke-width="1"/><rect x="6" y="18.5" width="12" height="2.5" rx=".8" fill="#4A4D55"/>
-      <path d="M19.5 6.5 L21 5 M20.5 8.5 H22.3 M17.8 5 L18.2 3" stroke="#FF9F1C" stroke-width="1.3"/>`,
+    icon: pictured('metalworks'),
     text: { en: 'Draws wire and beats gold leaf, the scarcest first.', de: 'Zieht Draht und schlägt Blattgold, das Knappste zuerst.' },
     cost: { money: 300, growth: 1.2 },
     card: 'machines',
@@ -180,9 +128,7 @@ export const machines = [
   {
     id: 'marketing',
     name: { en: 'Advertising', de: 'Werbung' },
-    icon: `<path d="M8.5 14 L9.5 18.5 H11.8 L11 14.5" fill="#AEB4BD"/>
-      <path d="M4 9.5 H8.5 L17 5 V19 L8.5 14.5 H4 Q3 14.5 3 13.5 V10.5 Q3 9.5 4 9.5 Z" fill="#FF6B6B"/>
-      <path d="M17 5 V19" stroke-width="2.2"/><path d="M19.6 9.5 Q21 12 19.6 14.5 M21 7.2 Q23.2 12 21 16.8" stroke-width="1.3"/>`,
+    icon: pictured('marketing'),
     cost: { money: 35, growth: 2.05 },
     card: 'requisitions',
     needs: { count: 'ducks-sold', n: 25 },
@@ -295,9 +241,7 @@ export const machines = [
   {
     id: 'curing',
     name: { en: 'Faster presses', de: 'Schnellere Pressen' },
-    icon: `<path d="M2.5 11 H5 M2 14 H4.5 M2.5 17 H5" stroke-width="1.3"/>
-      <rect x="11.5" y="2.5" width="3" height="2.5" rx=".6" fill="#AEB4BD"/><path d="M13 5 V6.5 M18.6 7.6 L19.8 6.4"/>
-      <circle cx="13" cy="14" r="7.3" fill="#FFFFFF"/><path d="M13 14 L15.8 10.8"/><circle cx="13" cy="14" r=".9" fill="#E8574F" stroke="none"/>`,
+    icon: pictured('curing'),
     cost: { money: 140, growth: 5 },
     card: 'requisitions',
     needs: { count: 'press', n: 2 },
@@ -361,7 +305,7 @@ export const machines = [
   {
     id: 'moulding-methods',
     name: { en: 'Moulding methods', de: 'Pressverfahren' },
-    icon: moreFrom(duckColour('yellow')),
+    icon: pictured('moulding-methods'),
     cost: { money: 210, growth: 5 },
     card: 'research',
     needs: { count: 'press', n: 2 },
@@ -397,7 +341,7 @@ export const machines = [
   {
     id: 'faster-spinning',
     name: { en: 'Faster spindles', de: 'Schnellere Spindeln' },
-    icon: faster(FIBRE),
+    icon: pictured('faster-spinning'),
     cost: { money: 190, growth: 3.3 },
     card: 'requisitions',
     needs: { count: 'mill', n: 1 },
@@ -433,7 +377,7 @@ export const machines = [
   {
     id: 'hotter-furnaces',
     name: { en: 'Hotter furnaces', de: 'Heißere Öfen' },
-    icon: faster(GLASS),
+    icon: pictured('hotter-furnaces'),
     cost: { money: 260, growth: 2.8 },
     card: 'requisitions',
     needs: { count: 'glassworks', n: 1 },
@@ -469,7 +413,7 @@ export const machines = [
   {
     id: 'heavier-hammers',
     name: { en: 'Heavier hammers', de: 'Stärkere Hämmer' },
-    icon: faster(METAL),
+    icon: pictured('heavier-hammers'),
     cost: { money: 650, growth: 3.6 },
     card: 'requisitions',
     needs: { count: 'metalworks', n: 1 },
@@ -505,7 +449,7 @@ export const machines = [
   {
     id: 'spinning-methods',
     name: { en: 'Spinning methods', de: 'Spinnverfahren' },
-    icon: moreFrom(FIBRE),
+    icon: pictured('spinning-methods'),
     cost: { money: 300, growth: 2.7 },
     card: 'research',
     needs: { count: 'mill', n: 1 },
@@ -541,7 +485,7 @@ export const machines = [
   {
     id: 'recycling-methods',
     name: { en: 'Recycling methods', de: 'Recyclingverfahren' },
-    icon: moreFrom(GLASS),
+    icon: pictured('recycling-methods'),
     cost: { money: 330, growth: 3.2 },
     card: 'research',
     needs: { count: 'glassworks', n: 1 },
@@ -584,7 +528,7 @@ export const machines = [
   {
     id: 'metallurgy',
     name: { en: 'Metallurgy', de: 'Metallurgie' },
-    icon: moreFrom(METAL),
+    icon: pictured('metallurgy'),
     cost: { money: 950, growth: 3 },
     card: 'research',
     needs: { count: 'metalworks', n: 1 },

@@ -1,57 +1,82 @@
-// Draws the app icons the manifest lists: the plain duck on the manifest's theme colour, each at
-// the size the manifest gives it. Run it again whenever the duck or the manifest's icons change:
+// Draws the icons of all there is to have, buy and build from their models (see icons/), as a square
+// picture each. Run it again whenever a model or the duck changes:
 //
-//   node tools/icons.mjs
+//   node tools/icons.mjs [<id> ...]
 //
-// Sizes, files and colour are read from the manifest, so the icons cannot disagree with it.
+// Without an id it draws them all, sharing the work out among the processor's cores. The pictures are packed
+// as WebP by Python's Pillow, as Node cannot write a format that keeps them small.
 
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { deflateSync } from 'node:zlib';
-import { plainDuckPicture } from '../js/ui/duck-art.js';
-import { encodePng } from '../js/ui/png.js';
+import { isMainThread, parentPort, Worker } from 'node:worker_threads';
+import { draw } from './icons/draw.js';
+import { improvements } from './icons/improvements.js';
+import { machines } from './icons/machines.js';
+import { materials } from './icons/materials.js';
+import { signs, towns, works, yields } from './icons/plants.js';
+import { requisitions } from './icons/requisitions.js';
+import { supplies } from './icons/supplies.js';
 
-/**
- * How much of an icon's side the duck takes. Small enough that a launcher cutting the icon to a
- * circle keeps the whole duck; larger fills more of the icon.
- */
-const DUCK_SHARE = 0.6;
+/** How many pixels a side a picture has, enough for the largest one is shown at on a sharp screen. */
+const SIDE = 128;
+/** How many of them are left free all round. */
+const FREE = 5;
+/** How many times finer it is drawn first, so that edges come out smooth. */
+const FINER = 2;
+/** How much is kept of a picture when it is packed, up to a hundred. */
+const QUALITY = 90;
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const manifest = JSON.parse(readFileSync(resolve(root, 'manifest.webmanifest'), 'utf8'));
-const theme = /^#([0-9a-f]{6})$/i.exec(manifest.theme_color ?? '');
-if (!theme) throw new Error(`The manifest's theme_color must be #rrggbb, not "${manifest.theme_color}".`);
-const background = [0, 2, 4].map(i => parseInt(theme[1].slice(i, i + 2), 16));
+const groups = [supplies, materials, machines, works, yields, towns, signs, requisitions, improvements], models = Object.assign({}, ...groups);
+if (Object.keys(models).length < groups.reduce((sum, group) => sum + Object.keys(group).length, 0)) throw new Error('Two icons have the same id, so that one would take the place of the other.');
 
-// One tracing at a known fineness says how large the duck comes out for each step of it.
-const probe = plainDuckPicture(1);
-const probeSide = Math.max(probe.width, probe.height);
+if (isMainThread) await drawAll();
+else parentPort?.on('message', id => parentPort?.postMessage({ id, ...draw(models[id](), SIDE * FINER) }));
 
-/** @type {Map<string, number>} file → side, each file drawn once however many purposes list it */
-const files = new Map();
-for (const icon of manifest.icons ?? []) {
-  const side = Number(/^(\d+)x\1$/.exec(icon.sizes ?? '')?.[1]);
-  if (!side) throw new Error(`Icon "${icon.src}" needs one square size such as 192x192, not "${icon.sizes}".`);
-  if (files.has(icon.src) && files.get(icon.src) !== side) throw new Error(`Icon "${icon.src}" is listed at two sizes.`);
-  files.set(icon.src, side);
+async function drawAll() {
+  const asked = process.argv.slice(2), unknown = asked.filter(id => !models[id]);
+  if (unknown.length > 0) throw new Error(`There is no icon called ${unknown.join(' or ')}.`);
+  const ids = asked.length > 0 ? asked : Object.keys(models), left = [...ids];
+  /** @type {{ id: string, width: number, height: number, rgba: Uint8ClampedArray }[]} */
+  const drawn = [];
+  await Promise.all(Array.from({ length: Math.min(ids.length, Math.max(1, Math.floor(availableParallelism() / 2))) }, () => new Promise((done, fail) => {
+    const worker = new Worker(fileURLToPath(import.meta.url));
+    const next = () => {
+      const id = left.pop();
+      if (id) return worker.postMessage(id);
+      worker.terminate();
+      done(undefined);
+    };
+    worker.on('error', fail);
+    worker.on('message', icon => {
+      drawn.push(icon);
+      next();
+    });
+    next();
+  })));
+  await pack(drawn, resolve(dirname(fileURLToPath(import.meta.url)), '../pictures/icons'));
+  console.log(`${drawn.length} icons drawn.`);
 }
-if (files.size === 0) throw new Error('The manifest lists no icons to draw.');
 
-for (const [src, side] of files) {
-  const duck = plainDuckPicture(side * DUCK_SHARE / probeSide);
-  const rgba = new Uint8Array(side * side * 4);
-  for (let at = 0; at < side * side; at++) rgba.set([...background, 255], at * 4);
-  const left = Math.round((side - duck.width) / 2), top = Math.round((side - duck.height) / 2);
-  for (let y = 0; y < duck.height; y++) {
-    for (let x = 0; x < duck.width; x++) {
-      const from = (y * duck.width + x) * 4, to = ((top + y) * side + left + x) * 4;
-      const a = duck.rgba[from + 3] / 255;
-      for (let k = 0; k < 3; k++) rgba[to + k] = Math.round(duck.rgba[from + k] * a + rgba[to + k] * (1 - a));
-    }
-  }
-  const path = resolve(root, src);
-  mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, encodePng(rgba, side, side, data => new Uint8Array(deflateSync(data, { level: 9 }))));
-  console.log(`${src}: ${side}×${side}, duck ${duck.width}×${duck.height}`);
+/** Fits every icon into its square and writes it. @param {{ id: string, width: number, height: number, rgba: Uint8ClampedArray }[]} icons @param {string} folder */
+function pack(icons, folder) {
+  mkdirSync(folder, { recursive: true });
+  const packer = spawn('python', ['-I', '-c', `import sys
+from PIL import Image
+for line in sys.argv[2:]:
+    name, wide, high = line.split()
+    icon = Image.frombytes('RGBA', (int(wide), int(high)), sys.stdin.buffer.read(int(wide) * int(high) * 4)).convert('RGBa')
+    icon = icon.crop(icon.getbbox())
+    size = [max(1, round(side * ${SIDE - 2 * FREE} / max(icon.size))) for side in icon.size]
+    square = Image.new('RGBa', (${SIDE}, ${SIDE}))
+    square.paste(icon.resize(size, Image.LANCZOS), tuple((${SIDE} - side) // 2 for side in size))
+    square.convert('RGBA').save(f'{sys.argv[1]}/{name}.webp', quality=${QUALITY}, method=6)`, folder, ...icons.map(({ id, width, height }) => `${id} ${width} ${height}`)], { stdio: ['pipe', 'inherit', 'inherit'] });
+  for (const { rgba } of icons) packer.stdin.write(rgba);
+  packer.stdin.end();
+  return new Promise((done, fail) => {
+    packer.on('error', fail);
+    packer.on('exit', code => (code === 0 ? done(undefined) : fail(new Error('The icons could not be packed; Python with Pillow is needed for it.'))));
+  });
 }
