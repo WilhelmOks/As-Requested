@@ -34,8 +34,8 @@ const USUAL = /** @type {[number, number]} */ ([0, -12]);
 const beside = {
   'british-columbia': [-12, -28], saskatchewan: [-4, -4], ontario: [0, -4], quebec: [-12, -36], california: [12, -8], utah: [8, -24], arizona: [12, -16],
   'northern-mexico': [12, -20], 'southern-mexico': [-28, 16], 'central-america': [0, -32],
-  colombia: [20, -8], venezuela: [-12, -28], peru: [-22, -20], amazon: [0, -28],
-  bolivia: [34, -26], bahia: [-10, -14], atacama: [20, -14], 'gran-chaco': [12, -14], 'sao-paulo': [-12, -32],
+  colombia: [20, -8], venezuela: [4, -12], ecuador: [12, -16], amazon: [0, -28], 'northeast-brazil': [-20, 12], peru: [4, -16],
+  bolivia: [34, -26], 'mato-grosso': [-8, -12], bahia: [8, -8], atacama: [20, -14], 'gran-chaco': [-8, -12], 'sao-paulo': [-12, -32], pampas: [-8, -12], uruguay: [-8, -16],
   moscow: [18, -17], 'northern-russia': [-28, -4], 'southern-russia': [26, -20], volga: [-26, -20], 'western-siberia': [28, -14], yakutia: [-14, -22],
   baikal: [-8, -40], amur: [2, -28], primorye: [-22, -12],
   anatolia: [6, -2], 'caspian-coast': [-12, -14], mongolia: [8, -12], japan: [-8, 12], mesopotamia: [12, -14], tarim: [-4, -18], 'north-china': [12, -16], korea: [-12, -24],
