@@ -57,7 +57,7 @@ const tenth = amount => Math.round(amount * 10) / 10;
 /** How many times larger than made the signs are drawn, those at the ends of a field and the one in its middle. @param {number} scale  how many pixels one unit of the map takes */
 export const signScales = scale => ({ ends: Math.max(1, ENDS_FROM / scale), centre: Math.max(1, CENTRE_FROM / scale) });
 
-/** The signs of all that a field yields, in rows, and by each how many works use it, if any do; null where it yields nothing. @param {GameState} state @param {string} id */
+/** The signs of all that a field yields, in rows, and by each how many works use it, if any do; how high they are together, and how much larger they may be drawn at the most; null where it yields nothing. @param {GameState} state @param {string} id */
 function yieldSigns(state, id) {
   const signs = fieldById(id).yields.map(found => {
     const n = usersOn(state, id, found), text = n > 0 ? count(n) : '';
@@ -66,12 +66,17 @@ function yieldSigns(state, id) {
   if (signs.length === 0) return null;
   const rows = Array.from({ length: Math.ceil(signs.length / YIELD_ROW) }, (_, i) => signs.slice(i * YIELD_ROW, (i + 1) * YIELD_ROW))
     .map(row => ({ row, wide: row.reduce((sum, { wide }) => sum + wide + YIELD_GAP, -YIELD_GAP) }));
-  const high = rows.length * (YIELD_HIGH + YIELD_GAP) - YIELD_GAP;
-  // One alone gets no larger than two side by side, for the signs of all fields to look alike.
-  const widest = Math.max(YIELD_ROW * (YIELD_HIGH + YIELD_GAP) - YIELD_GAP, ...rows.map(({ wide }) => wide));
-  // Nor may the corners stick out where the field narrows towards its tips, and being round they reach less far.
+  const high = rows.length * (YIELD_HIGH + YIELD_GAP) - YIELD_GAP, widest = Math.max(...rows.map(({ wide }) => wide));
+  // The corners may not stick out where the field narrows towards its tips, and being round they reach less far.
   const cut = YIELD_ROUND * (1 - Math.SQRT1_2), steep = FIELD / CORNER;
   return { rows, high, most: Math.min(FIELD * WIDEST / widest, steep * (CORNER + CENTRE) / (widest / 2 - cut + steep * (high / 2 - cut))) };
+}
+
+/** The signs of what the fields of a sector yield, by field: everywhere as large as fits where there is the least room for them, for none to look as if it mattered more. @param {GameState} state @param {string} sector */
+function allYieldSigns(state, sector) {
+  const found = (fieldsOf.get(sector) ?? []).flatMap(id => { const signs = yieldSigns(state, id); return signs ? [{ id, signs }] : []; });
+  const most = Math.min(...found.map(({ signs }) => signs.most));
+  return new Map(found.map(({ id, signs }) => [id, { ...signs, most }]));
 }
 
 /** The sign of how much more power a field makes than it uses, or the other way round; null where there is neither. @param {Circuit} now @param {string} id */
@@ -87,9 +92,7 @@ function powerSign(now, id) {
  * @param {GameState} state @param {string} sector
  */
 export function drawYields(state, sector) {
-  return (fieldsOf.get(sector) ?? []).map(id => {
-    const signs = yieldSigns(state, id);
-    if (!signs) return '';
+  return [...allYieldSigns(state, sector)].map(([id, signs]) => {
     const { x, y } = middle(id), margin = (YIELD_HIGH - YIELD_ICON) / 2;
     return `<g transform="translate(${x} ${y + CENTRE})"><g class="field-yields" style="--most:${signs.most.toFixed(2)}">${signs.rows.map(({ row, wide: all }, r) => {
       const top = r * (YIELD_HIGH + YIELD_GAP) - signs.high / 2;
@@ -159,10 +162,11 @@ function meetsAt(room, each, { high, most }) {
  * @param {GameState} state @param {Circuit} now @param {string} sector @param {Lens | null} lens
  */
 export function drawEnds(state, now, sector, lens) {
+  const yielded = lens === 'yields' ? allYieldSigns(state, sector) : null;
   return ownIn(state, sector).map(id => {
     const signs = endSigns(state, now, id);
     if (signs.length === 0) return '';
-    const { x, y } = middle(id), fits = fitUpTo(signs, lens === 'yields' ? yieldSigns(state, id) : lens === 'power' ? powerSign(now, id) : null);
+    const { x, y } = middle(id), fits = fitUpTo(signs, yielded?.get(id) ?? (lens === 'power' ? powerSign(now, id) : null));
     return signs.map(({ kind, way, at, icon, text, wide, off }) =>
       `<g transform="translate(${x} ${y})"><g class="end-sign ${kind}" style="--way:${way};--at:${at};--tip:${TIP.toFixed(2)};--off:${off.toFixed(2)};--fits:${fits.toFixed(3)}">`
       + `<rect x="${-wide / 2}" y="${-END_HIGH / 2}" width="${wide}" height="${END_HIGH}" rx="${END_HIGH / 2}"/>`
