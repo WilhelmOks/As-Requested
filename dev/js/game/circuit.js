@@ -13,7 +13,7 @@ import { COAL, VINYL } from '../data/supplies.js';
 import { tuning } from '../data/tuning.js';
 import { generator, heat, works } from '../data/works.js';
 import { fullResistance, tiedUp } from './resistance.js';
-import { bringRate, isRunning, leftToBurn, level, madeOnLand, materialById, onHand, powerFrom, powerNeed, rateOfOne, recipeOf, runYield, stat, supplyById } from './derived.js';
+import { bringRate, computingFrom, isRunning, leftToBurn, level, madeOnLand, materialById, onHand, powerFrom, powerNeed, rateOfOne, recipeOf, runYield, stat, supplyById } from './derived.js';
 import { isIndependent, townPower, worksOn } from './land.js';
 import { shareOut } from './power.js';
 import { produceDuck } from './produce.js';
@@ -53,6 +53,7 @@ import { plainStyle } from './style.js';
  * @property {({ field: string, takes: number, computes: number } & ({ machine: import('../data/machines.js').Machine } | { work: string }))[]} centres
  *   what computes, with the power it needs and the computing power it has with it: the machines of one kind
  *   in the factory, or on a field
+ * @property {number} computing  the computing power the AI has without any of those
  * @property {{ field: string, wakes: number, takes: number }[]} people  those of every field taken over: the
  *   resistance they put up without power from the AI, and the power their town takes, none where it is not on the net
  * @property {string} key  the same for two that are alike
@@ -124,7 +125,7 @@ function madeBy(state, family) {
 
 const layoutOf = steady((/** @type {GameState} */ state) => {
   /** @type {Layout} */
-  const layout = { mines: [], plants: [], shifts: [], centres: [], people: [], key: '' };
+  const layout = { mines: [], plants: [], shifts: [], centres: [], computing: computingFrom(state, contest.computing), people: [], key: '' };
   for (const field of state.fieldsTaken) {
     layout.people.push({ field, wakes: fullResistance(state, field), takes: state.townsOnNet.includes(field) ? townPower(field) : 0 });
   }
@@ -135,7 +136,7 @@ const layoutOf = steady((/** @type {GameState} */ state) => {
       const { id, digs, breaksInto, computes, takes = 0, gives, burns } = work;
       if (digs || breaksInto) layout.mines.push({ field, work: id, raw: digs, parts: breaksInto, rate: n * bringRate(state, field, work), takes: n * powerNeed(state, takes) });
       if (gives) layout.plants.push({ field, work: id, gives: n * powerFrom(state, work), burns, stretch });
-      if (computes) layout.centres.push({ field, work: id, takes: n * powerNeed(state, takes), computes: n * computes });
+      if (computes) layout.centres.push({ field, work: id, takes: n * powerNeed(state, takes), computes: n * computingFrom(state, computes) });
     }
   }
   for (const machine of machines) {
@@ -257,7 +258,7 @@ export function circuit(state) {
 }
 
 /** @param {Layout} layout @param {ReturnType<typeof pacesOf>} paces @returns {Circuit} */
-function workOut({ mines, plants, shifts, centres, people }, paces) {
+function workOut({ mines, plants, shifts, centres, computing: own, people }, paces) {
   const sources = [{ field: HOME, gives: generator.gives, burns: generator.burns, stretch: 1 }, ...plants].map(({ field, gives, burns, stretch }) => (
     { field, gives: burns ? gives * paces.fires[burns] : gives, burns, stretch, turn: turnOf(burns) }));
   const most = sources.reduce((sum, { gives }) => sum + gives, 0);
@@ -270,7 +271,7 @@ function workOut({ mines, plants, shifts, centres, people }, paces) {
   const towns = new Map(people.filter(({ takes }) => takes > 0).map(({ field }) => [field, served]));
   const resisted = new Map(people.map(({ field, wakes }) => [field, wakes * (1 - (towns.get(field) ?? 0))]));
   const resistance = [...resisted.values()].reduce((sum, one) => sum + one, 0);
-  const computing = centres.reduce((sum, { computes }) => sum + computes * served, contest.computing);
+  const computing = centres.reduce((sum, { computes }) => sum + computes * served, own);
   const tied = tiedUp(resistance, computing), speed = 1 - tied;
 
   /** What each shift needs of power, as fast as it can go on what there is. */

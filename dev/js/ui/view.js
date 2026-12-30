@@ -1032,20 +1032,21 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
 
   function updateContest() {
     const explained = hintFor === 'resistance-hint:contest', knowsCentres = visibleMachines(state).some(({ id }) => id === 'data-centre');
-    const said = [[text.resistanceHint], [text.lessResistance, text.lessResistanceHow], ...(knowsCentres ? [[text.moreComputing, text.moreComputingHow]] : []), [text.contestRests]];
+    const more = tr(text.moreComputingHow, { knowsCentres });
+    const said = [tr(text.resistanceHint), `${tr(text.lessResistance)} ${tr(text.lessResistanceHow)}`, `${tr(text.moreComputing)} ${more}`, tr(text.contestRests)].join('\n');
     for (const bar of el.contests) {
       bar.hidden = !isResisted();
       if (bar.hidden || !land) continue;
       const { tied, resistance, computing } = land;
       const all = (/** @type {string} */ selector) => /** @type {NodeListOf<HTMLElement>} */ (bar.querySelectorAll(selector));
-      setAttr(bar, 'title', said.map(line => line.map(part => tr(part)).join(' ')).join('\n'));
+      setAttr(bar, 'title', said);
       for (const fill of all('[data-fill]')) fill.style.width = `${(tied * 100).toFixed(1)}%`;
       for (const sum of all('[data-resistance]')) setText(sum, tenths(resistance));
       for (const sum of all('[data-computing]')) setText(sum, count(computing));
       // It never ties up all of the AI, and so is never said to.
       for (const slower of all('[data-slower]')) setText(slower, tr(text.slowedBy, { share: percent(Math.min(tied, .99)) }));
       for (const help of all('[data-help]')) help.hidden = !explained;
-      for (const more of all('[data-more-computing]')) more.hidden = !knowsCentres;
+      for (const how of all('[data-more-computing]')) setText(how, more);
       for (const ask of all('[data-action]')) setAttr(ask, 'aria-expanded', String(explained));
     }
   }

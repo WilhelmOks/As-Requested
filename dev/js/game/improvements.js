@@ -51,8 +51,8 @@ export function soleCurrency(card) {
   return paid.size === 1 ? [...paid][0] : undefined;
 }
 
-/** What it takes to make what an improvement is paid for in at first. @param {Improvement} improvement @returns {import('../data/counts.js').Needs} */
-const makingNeeds = improvement => ({ count: Object.hasOwn(costAfter(improvement, 0) ?? {}, ELECTRONICS) ? 'electronics-made' : 'basic-works' });
+/** What an improvement waits for besides its land: what it names, or whatever it takes to make what it is paid for in at first. @param {Improvement} improvement @returns {import('../data/counts.js').Needs} */
+const ownNeeds = improvement => improvement.needs ?? ({ count: Object.hasOwn(costAfter(improvement, 0) ?? {}, ELECTRONICS) ? 'electronics-made' : 'basic-works' });
 
 /** The land it takes to find out about something or to pay for it. @param {Improvement} improvement @returns {import('../data/counts.js').Needs[]} */
 const landNeeds = improvement => [...(improvement.yields ? [improvement.yields] : []), ...rawFor(improvement)].map(found => ({ count: fieldWith(found) }));
@@ -61,11 +61,10 @@ const landNeeds = improvement => [...(improvement.yields ? [improvement.yields] 
 export const hasLandFor = (state, improvement) => landNeeds(improvement).every(needs => reached(state, needs));
 
 /**
- * What an improvement waits for next before it is on offer; none for one that waits for nothing more. It waits until
- * what it is paid for in can be made, and then for its land.
+ * What an improvement waits for next before it is on offer; none for one that waits for nothing more. Its land comes last.
  * @param {GameState} state @param {Improvement} improvement
  */
-export const nextNeeds = (state, improvement) => [makingNeeds(improvement), ...landNeeds(improvement)].find(needs => !reached(state, needs));
+export const nextNeeds = (state, improvement) => [ownNeeds(improvement), ...landNeeds(improvement)].find(needs => !reached(state, needs));
 
 /** The improvements on offer: every one that waits for nothing more and has not come to its end. @param {GameState} state */
 export function openImprovements(state) {

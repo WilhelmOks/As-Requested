@@ -73,6 +73,7 @@ export const counts = [
     id: 'value-upgrades', name: { en: 'Value upgrades', de: 'Wertsteigerungen' }, all: VALUE_UPGRADES.length, untold: true,
     of: s => VALUE_UPGRADES.filter(id => s.requisitions.includes(id)).length,
   },
+  { id: 'fields-taken', name: { en: 'Fields taken over', de: 'Übernommene Felder' }, of: s => s.fieldsTaken.length, known: isIndependent },
   {
     // Ever built, so that what waits for them stays though they are taken apart.
     id: 'basic-works', name: { en: 'Steelworks and concrete works', de: 'Stahlwerk und Betonwerk' }, all: BASIC_WORKS.length,

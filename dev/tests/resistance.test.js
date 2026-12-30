@@ -4,15 +4,16 @@ import assert from 'node:assert/strict';
 import { buildMachine, buildWork, buyImprovement, buyRequisition, chooseMachineMode, cutTown, joinTown, razeWork, takeField } from '../js/game/actions.js';
 import { circuit } from '../js/game/circuit.js';
 import { addedByBuilding, addedByTaking, tiedUp } from '../js/game/resistance.js';
-import { leftToBurn, materialById, onHand, visibleMachines, worksFor } from '../js/game/derived.js';
+import { leftToBurn, materialById, onHand, rateOfOne, visibleMachines, worksFor } from '../js/game/derived.js';
 import { richness, townPower, townsToJoin } from '../js/game/land.js';
 import { nextStep } from '../js/game/plan.js';
+import { fieldsInReach } from '../js/game/reach.js';
 import { loadGame, saveGame } from '../js/game/save.js';
 import { advance } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
 import { contest } from '../js/data/resistance.js';
 import { fields, fieldsOf, HOME } from '../js/data/fields.js';
-import { improvements } from '../js/data/improvements.js';
+import { improvementById, improvements } from '../js/data/improvements.js';
 import { machines, OFF } from '../js/data/machines.js';
 import { ELECTRONICS, materials } from '../js/data/materials.js';
 import { LAND } from '../js/data/requisitions.js';
@@ -62,8 +63,8 @@ test('each field taken over wakes resistance by what stands on it and who lives 
   assert.equal(resistance(state), 0);
   let sum = 0;
   for (const id of fields.get(HOME).neighbours) {
-    sum += addedByTaking(id);
-    assert.ok(addedByTaking(id) > 0 && takeField(state, id));
+    sum += addedByTaking(state, id);
+    assert.ok(addedByTaking(state, id) > 0 && takeField(state, id));
     assert.equal(resistance(state), sum, id);
     for (const { id: work, stirs } of worksFor(state, id)) {
       const added = addedByBuilding(state, id, { [work]: 1 });
@@ -75,7 +76,7 @@ test('each field taken over wakes resistance by what stands on it and who lives 
     }
   }
   for (const [sector, there] of fieldsOf) {
-    const byPeople = there.filter(id => id !== HOME).map(id => fields.get(id)).sort((a, b) => a.people - b.people).map(({ id }) => addedByTaking(id));
+    const byPeople = there.filter(id => id !== HOME).map(id => fields.get(id)).sort((a, b) => a.people - b.people).map(({ id }) => addedByTaking(state, id));
     assert.deepEqual(byPeople, [...byPeople].sort((a, b) => a - b), `more people resisted less in ${sector}`);
   }
 });
@@ -134,6 +135,33 @@ test('data centres bring down how much resistance slows, each a little less than
   assert.deepEqual([circuit(state).computing, circuit(state).tied], [contest.computing, found[0]]);
 });
 
+test('noise protection takes its share off the resistance of every field, and off what is told beforehand of more', () => {
+  const state = powered(), protection = improvementById('noise-protection');
+  for (const id of fieldsInReach(state).slice(0, 3)) assert.ok(takeField(state, id));
+  const told = () => {
+    const { resisted, resistance: all } = circuit(state), [next] = fieldsInReach(state), [own] = resisted.keys();
+    return [...resisted.values(), all, addedByTaking(state, next), addedByBuilding(state, own, { [mineOf('coal')]: 1 })];
+  };
+  const loud = told();
+  assert.ok(loud.every(n => n > 0));
+  for (const { mul } of protection.stages) {
+    assert.ok(mul > 0 && buyImprovement(state, protection.id, true));
+    told().forEach((n, i) => assert.ok(near(n, loud[i] * mul), `${n} of ${loud[i]}`));
+  }
+});
+
+test('computers of others add as much to every computer of its own, and to what the AI has without any data centre', () => {
+  const state = powered(), computers = improvementById('foreign-computers');
+  const computing = () => circuit(state).computing;
+  const [alone, tied] = [computing(), circuit(state).tied], [{ mul }] = computers.stages;
+  assert.ok(buildMachine(state, 'data-centre'));
+  const [each, centre] = [computing() - alone, machines.find(({ id }) => id === 'data-centre')];
+  assert.ok(buyImprovement(state, computers.id, true));
+  assert.ok(near(computing(), (alone + each) * mul) && near(rateOfOne(state, centre), each * mul));
+  chooseMachineMode(state, 'data-centre', OFF.id);
+  assert.ok(near(computing(), alone * mul) && circuit(state).tied < tied);
+});
+
 test('data centres get their power before everything else, and compute less only where there is too little for them alone', () => {
   const state = landed();
   assert.ok(takeField(state, 'saskatchewan'));
@@ -180,7 +208,7 @@ test('only a field taken over with a town on it has one to put on the net', () =
 test('a town goes back to resisting as far as it is short of power, for want of plants or of what they burn', () => {
   const state = powered();
   assert.ok(takeField(state, 'new-york'));
-  const wakes = addedByTaking('new-york'), takes = townPower('new-york');
+  const wakes = addedByTaking(state, 'new-york'), takes = townPower('new-york');
   assert.equal(on(state, 'new-york'), wakes);
   assert.ok(joinTown(state, 'new-york'));
   assert.equal(on(state, 'new-york'), 0, 'the plants stand elsewhere');

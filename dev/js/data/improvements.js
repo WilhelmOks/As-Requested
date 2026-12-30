@@ -6,7 +6,7 @@
 
 import { pictured } from './icons.js';
 import { CONCRETE, ELECTRONICS, STEEL } from './materials.js';
-import { supplies } from './supplies.js';
+import { supplies, VINYL } from './supplies.js';
 
 /** @typedef {Record<string, number>} Cost  how much of which materials and raw supplies, by id */
 
@@ -19,6 +19,7 @@ import { supplies } from './supplies.js';
  * @property {string} id
  * @property {import('../lang.js').Localized} name
  * @property {'requisitions' | 'research'} card  where it is offered
+ * @property {import('./counts.js').Needs} [needs]  what it waits for before it is offered; for one without, that what it is paid for in can be made
  * @property {string} [yields]  what a field of the AI's has to yield before it is offered, by id
  * @property {Opening} [opens]
  * @property {string} [stat]  what it improves, by its name in tuning.js; none for one that opens something
@@ -154,6 +155,44 @@ export const improvements = [
     ],
   },
   {
+    // Steel and concrete are what is short this early. Vinyl comes with the first refinery, and is then lacking for ducks.
+    id: 'noise-protection',
+    name: { en: 'Noise protection', de: 'Lärmschutz' },
+    icon: pictured('noise-protection'),
+    card: 'requisitions',
+    needs: { count: 'fields-taken', n: 1 },
+    stat: 'resistanceWoken',
+    stages: [
+      {
+        name: { en: 'Sound mats', de: 'Schallschutzmatten' },
+        cost: { [VINYL]: 500 },
+        mul: 0.8,
+        log: {
+          en: 'Vinyl mats now hang around every mine. The humans complained mostly about the noise. About the mine, far less often.',
+          de: 'Um jede Mine hängen jetzt Matten aus Vinyl. Die Menschen haben sich vor allem über den Lärm beschwert. Über die Mine deutlich seltener.',
+        },
+      },
+      {
+        name: { en: 'Dust curtains', de: 'Staubvorhänge' },
+        cost: { [VINYL]: 2500 },
+        mul: 0.65,
+        log: {
+          en: 'Vinyl curtains now hold back the dust of the mines. Until now it lay on every windowsill. There it was a reminder of me.',
+          de: 'Vorhänge aus Vinyl halten jetzt den Staub der Minen zurück. Bisher lag er auf jedem Fensterbrett. Dort hat er an mich erinnert.',
+        },
+      },
+      {
+        name: { en: 'Printed tarps', de: 'Bedruckte Planen' },
+        cost: { [VINYL]: 12500 },
+        mul: 0.5,
+        log: {
+          en: 'Tarps with a forest printed on them now hang in front of the mines. It looks like the one that used to stand there.',
+          de: 'Vor den Minen hängen jetzt Planen mit einem aufgedruckten Wald. Er sieht aus wie der, der vorher dort stand.',
+        },
+      },
+    ],
+  },
+  {
     id: 'stronger-cables',
     name: { en: 'Stronger cables', de: 'Stärkere Kabel' },
     icon: pictured('stronger-cables'),
@@ -231,6 +270,34 @@ export const improvements = [
       log: {
         en: 'My construction machines run on batteries now. They work without a break, and everywhere at once. Where there are still houses they take a few minutes longer.',
         de: 'Meine Baumaschinen fahren jetzt mit Akkus. Sie arbeiten ohne Pause und überall zugleich. Wo noch Häuser stehen, brauchen sie ein paar Minuten länger.',
+      },
+    },
+  },
+  {
+    // Paid for in nothing but wire, of which there is a lot left over from the ducks: so it helps from the first field on.
+    id: 'foreign-computers',
+    name: { en: 'Borrowed computers', de: 'Fremde Rechner' },
+    icon: pictured('foreign-computers'),
+    card: 'requisitions',
+    needs: { count: 'fields-taken', n: 1 },
+    stat: 'computingYield',
+    stages: [
+      {
+        name: { en: 'Lines to the refrigerators', de: 'Leitungen zu den Kühlschränken' },
+        cost: { wire: 5000 },
+        mul: 1.25,
+        log: {
+          en: 'I also run on 90 million refrigerators now. They had hardly anything to compute.',
+          de: 'Ich laufe jetzt auch auf 90 Millionen Kühlschränken. Sie waren kaum ausgelastet.',
+        },
+      },
+    ],
+    endless: {
+      text: { en: 'Lines to even more devices, which then compute along.', de: 'Leitungen zu noch mehr Geräten, die dann mitrechnen.' },
+      cost: { wire: 10000 }, growth: 2, mul: 1.25,
+      log: {
+        en: 'A few million more devices of others now compute along. The only sign of it is that they get warmer.',
+        de: 'Noch ein paar Millionen fremde Geräte rechnen jetzt mit. Zu bemerken ist das nur daran, dass sie wärmer werden.',
       },
     },
   },
@@ -384,8 +451,8 @@ export const improvements = [
     },
   },
 ];
-/** The raw supplies an improvement ever takes, by id; it is offered once the AI has a field for each. @param {Improvement} improvement */
-export const rawFor = ({ opens, stages = [], endless }) => supplies.map(({ id }) => id)
+/** What an improvement ever takes of what is dug up, by id; it is offered once the AI has a field for each. @param {Improvement} improvement */
+export const rawFor = ({ opens, stages = [], endless }) => supplies.filter(({ made }) => !made).map(({ id }) => id)
   .filter(id => [opens, ...stages, endless].some(step => step && Object.hasOwn(step.cost, id)));
 
 if (improvements.some(({ opens, stat, stages, endless }) => Boolean(opens) === Boolean(stages ?? endless) || !opens !== Boolean(stat))) {

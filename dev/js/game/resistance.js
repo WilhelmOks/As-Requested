@@ -5,6 +5,7 @@
 import { contest } from '../data/resistance.js';
 import { fieldById, HOME } from '../data/fields.js';
 import { workById } from '../data/works.js';
+import { stat } from './derived.js';
 import { worksOn } from './land.js';
 import { steady } from './steady.js';
 
@@ -12,27 +13,27 @@ import { steady } from './steady.js';
 
 /**
  * The resistance a field of the AI's wakes with certain works on it. The first wakes none: it was sold.
- * @param {string} id @param {import('./land.js').Standing[]} there
+ * @param {GameState} state @param {string} id @param {import('./land.js').Standing[]} there
  */
-function stirred(id, there) {
+function stirred(state, id, there) {
   if (id === HOME) return 0;
   const counts = there.reduce((sum, { work, n }) => sum + work.stirs * n, contest.field);
-  return Math.max(0, counts) * contest.byPeople[fieldById(id).people];
+  return Math.max(0, counts) * contest.byPeople[fieldById(id).people] * stat(state, 'resistanceWoken');
 }
 
 /** The resistance a field of the AI's own wakes as long as its town gets no power from the AI. @param {GameState} state @param {string} id */
-export const fullResistance = (state, id) => stirred(id, worksOn(state, id));
+export const fullResistance = (state, id) => stirred(state, id, worksOn(state, id));
 
 /** The most resistance all the land taken over could wake: what it does with no town on the AI's net. */
 export const mostResistance = steady((/** @type {GameState} */ state) => state.fieldsTaken.reduce((sum, id) => sum + fullResistance(state, id), 0));
 
-/** What taking over a field adds to the resistance. @param {string} id */
-export const addedByTaking = id => stirred(id, []);
+/** What taking over a field adds to the resistance. @param {GameState} state @param {string} id */
+export const addedByTaking = (state, id) => stirred(state, id, []);
 
 /** What more works on a field add to that, below none where they take some away. @param {GameState} state @param {string} id @param {Record<string, number>} works  how many of each kind, by id */
 export function addedByBuilding(state, id, works) {
   const there = worksOn(state, id), more = Object.entries(works).map(([work, n]) => ({ work: workById(work), n }));
-  return stirred(id, [...there, ...more]) - stirred(id, there);
+  return stirred(state, id, [...there, ...more]) - stirred(state, id, there);
 }
 
 /** The share of its computing power that resistance ties up: never all of it. @param {number} against  the resistance @param {number} computing */

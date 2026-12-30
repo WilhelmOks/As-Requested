@@ -18,6 +18,7 @@ import { machines, OFF } from '../js/data/machines.js';
 import { CONCRETE, ELECTRONICS, materials } from '../js/data/materials.js';
 import { messages } from '../js/data/messages.js';
 import { LAND } from '../js/data/requisitions.js';
+import { contest } from '../js/data/resistance.js';
 import { tuning } from '../js/data/tuning.js';
 import { works } from '../js/data/works.js';
 import { sectors } from '../js/data/sectors.js';
@@ -258,6 +259,15 @@ const gains = {
     state.supplies.sand = state.supplies.coal = 1000;
     return 1 / circuit(state).power.needs;
   },
+  'noise-protection': state => {
+    // Nobody resists in these tests, but here they have to.
+    const nobody = { ...contest.byPeople };
+    for (const people of Object.keys(contest.byPeople)) contest.byPeople[people] = 1;
+    const { resistance } = circuit(state);
+    Object.assign(contest.byPeople, nobody);
+    return 1 / resistance;
+  },
+  'foreign-computers': state => circuit(state).computing,
   'finer-circuits': state => {
     assert.ok(buildWork(state, HOME, 'coal-plant', true) && buildMachine(state, 'electronics-factory'));
     Object.assign(state.materials, { silicon: 1e6, 'gold-leaf': 1e6, [ELECTRONICS]: 0 });

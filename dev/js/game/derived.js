@@ -174,10 +174,13 @@ export function dismantledAtOnce(state, machine) {
  */
 export function rateOfOne(state, machine) {
   if (!machine.output) throw new Error(`Machine "${machine.id}" makes nothing, so it does no runs.`);
-  const isSpedUp = machine.takes !== undefined && machine.output.job !== 'compute';
-  const rate = stat(state, machine.output.stat) * (isSpedUp ? stat(state, 'factorySpeed') : 1);
+  if (machine.output.job === 'compute') return computingFrom(state, stat(state, machine.output.stat));
+  const rate = stat(state, machine.output.stat) * (machine.takes === undefined ? 1 : stat(state, 'factorySpeed'));
   return machine.output.job === 'mould' ? rate * runYield(state, machine) : rate;
 }
+
+/** The computing power the AI gets out of what has so much of it by itself. @param {GameState} state @param {number} computes */
+export const computingFrom = (state, computes) => computes * stat(state, 'computingYield');
 
 /** The power something of the AI's needs that takes so much of it. The towns are not the AI's, and need what they need. @param {GameState} state @param {number} takes */
 export const powerNeed = (state, takes) => takes * stat(state, 'powerNeed');

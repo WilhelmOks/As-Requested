@@ -14,7 +14,7 @@ import { count, decimal, list, percent, signedDecimal, tenths } from '../../form
 import { addedByBuilding, addedByTaking, fullResistance } from '../../game/resistance.js';
 import { takenOnLand, workCost, worksInAll } from '../../game/building.js';
 import { canFill, fillingNow, placesToFill } from '../../game/filling.js';
-import { bringRate, frameUnder, inStock, materialById, powerFrom, powerNeed, rawIn, roomOn, stat, supplyById, thingById, worksFor } from '../../game/derived.js';
+import { bringRate, computingFrom, frameUnder, inStock, materialById, powerFrom, powerNeed, rawIn, roomOn, stat, supplyById, thingById, worksFor } from '../../game/derived.js';
 import { builtOn, entryCost, fieldCost, isWhole, ownFields, ownIn, richness, richnessWith, townPower, worksOn } from '../../game/land.js';
 import { fieldsInReach, isInReach } from '../../game/reach.js';
 import { tr } from '../../lang.js';
@@ -343,7 +343,7 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
     if (at === WORLD) return drawWorldPanel(now);
     const field = pickedIn(at);
     const isOwn = ownFields(state).includes(field);
-    const key = [field, isOwn, fieldsInReach(state).includes(field), roomOn(state, field), state.fieldsTaken.length, state.townsOnNet.includes(field), ...Object.entries(state.works[field] ?? {}).flat(), stat(state, 'worksPerField'), ...worksFor(state, field).map(({ id }) => id), ...Object.values(worksInAll(state)), stat(state, 'powerNeed'), canFill(state)].join();
+    const key = [field, isOwn, fieldsInReach(state).includes(field), roomOn(state, field), state.fieldsTaken.length, state.townsOnNet.includes(field), ...Object.entries(state.works[field] ?? {}).flat(), stat(state, 'worksPerField'), ...worksFor(state, field).map(({ id }) => id), ...Object.values(worksInAll(state)), stat(state, 'powerNeed'), stat(state, 'resistanceWoken'), stat(state, 'computingYield'), canFill(state)].join();
     if (key !== builtFor) {
       builtFor = key;
       panel.innerHTML = fieldMarkup(state, field);
@@ -376,7 +376,7 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
     for (const { work, n } of worksOn(state, field)) {
       const amount = brings[work.id] ?? 0, { gives, computes, burns } = work, takes = n * powerNeed(state, work.takes ?? 0);
       setMarkup(find(panel, `[data-work="${work.id}"]`), gives !== undefined ? madeOf(amount, { gives: n * powerFrom(state, work), burns })
-        : computes !== undefined ? powerUsed(takes * amount / (n * computes), takes) : powerUsed(takes * speed * share, takes * speed));
+        : computes !== undefined ? powerUsed(takes * amount / (n * computingFrom(state, computes)), takes) : powerUsed(takes * speed * share, takes * speed));
       if (gives === undefined) setText(find(panel, `[data-brings="${work.id}"]`), computes !== undefined ? tr(text.computesNow, { n: amount })
         : work.breaksInto ? tr(text.breaksNow, { n: amount, names: materialNames(work.breaksInto) }) : tr(text.perSecond, { n: amount }));
     }
@@ -580,7 +580,7 @@ function fieldMarkup(state, id) {
     ${people > 0 && yields.some(found => mineable.some(raw => raw.id === found)) ? richMarkup(id) : ''}`;
   const parts = (/** @type {string[]} */ ...all) => `<div class="land-parts">${all.map(part => `<div>${part}</div>`).join('')}</div>`;
   if (!ownFields(state).includes(id)) {
-    const price = costMarkup(fieldCost(state, id)) + addedMarkup(addedByTaking(id));
+    const price = costMarkup(fieldCost(state, id)) + addedMarkup(addedByTaking(state, id));
     return parts(about, fieldsInReach(state).includes(id)
       ? `<button type="button" class="buy land-buy" data-action="take-field" data-id="${id}">${dealMarkup(tr(text.takeField), price)}</button>`
       : `<p>${tr(text.fieldFar)}</p><p class="land-price">${price}</p>`);
@@ -612,7 +612,7 @@ const materialNames = ids => list(ids.map(id => tr(materialById(id).name)));
 /** What works are good for that cannot stand just anywhere; nothing for all others. @param {import('../../game/state.js').GameState} state @param {string} field @param {import('../../data/works.js').Work} work */
 function whyMarkup(state, field, work) {
   const { computes, breaksInto, takes = 0 } = work;
-  const why = computes !== undefined ? tr(text.computesHow, { n: computes, power: powerNeed(state, takes), inFactory: stat(state, 'dataCentrePower') })
+  const why = computes !== undefined ? tr(text.computesHow, { n: computingFrom(state, computes), power: powerNeed(state, takes), inFactory: computingFrom(state, stat(state, 'dataCentrePower')) })
     : breaksInto ? tr(text.breaksHow, { n: bringRate(state, field, work), names: materialNames(breaksInto) }) : '';
   return why && `<p class="land-why">${why}</p>`;
 }
