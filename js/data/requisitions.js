@@ -7,19 +7,10 @@
 // raw supplies, materials and machines, each in their own order. These come to an end, so they stand
 // above what never does, the machines offered there with stages of their own (see machines.js).
 
-import { duckColour, duckShape, sparkle } from './icon-parts.js';
+import { pictured } from './icons.js';
 import { patterns } from './styles.js';
 import { text } from './text.js';
 import { count } from '../format.js';
-
-/**
- * A delivery truck, its load in the colour of what it brings.
- * @param {string} load  the drawing of its load, over the box
- */
-function truck(load) {
-  return `<path d="M14.5 9.5 H18.5 L21.5 13 V16.5 H14.5 Z" fill="#5DB8FF"/><path d="M16 11 H18 L19.6 13 H16 Z" fill="#FFFFFF" stroke-width="1"/>
-    ${load}<circle cx="7" cy="17.5" r="2.1" fill="#4A4D55"/><circle cx="17.5" cy="17.5" r="2.1" fill="#4A4D55"/>`;
-}
 
 /**
  * @typedef {object} Requisition
@@ -32,7 +23,7 @@ function truck(load) {
  * @property {{ stat: string, mul: number }[]} [effects]  one with stages gives each its own in place of them
  * @property {string} [flag]
  * @property {RequisitionStage[]} [stages]  bought one after another, in order, until the last
- * @property {string} icon  its picture beside its name (see js/ui/icon.js)
+ * @property {string} icon  its picture beside its name (see icons.js)
  */
 
 /**
@@ -67,8 +58,7 @@ export const requisitions = [
   {
     id: 'glossy',
     name: { en: 'Refinement', de: 'Veredelung' },
-    icon: `<path d="M12 3 C12 3 5.5 10.5 5.5 14.5 C5.5 18.3 8.4 21 12 21 C15.6 21 18.5 18.3 18.5 14.5 C18.5 10.5 12 3 12 3 Z" fill="#FFD23F"/>
-      <path d="M9 15.5 Q9 12.5 11 10.5" stroke="#FFFFFF" stroke-width="1.6"/>${sparkle(19, 5)}`,
+    icon: pictured('glossy'),
     card: 'research',
     needs: { count: 'ducks-made', n: 60 },
     stages: [
@@ -122,9 +112,7 @@ export const requisitions = [
   {
     id: 'price-psychology',
     name: { en: 'Price psychology', de: 'Preispsychologie' },
-    icon: `<path d="M12 2.5 V6"/><path d="M12 5 L18.5 9.5 V20 Q18.5 21 17.5 21 H6.5 Q5.5 21 5.5 20 V9.5 Z" fill="#B79CED"/>
-      <circle cx="12" cy="8.8" r="1.3" fill="#FFFFFF"/><path d="M8.5 13.6 H15.5" stroke-width="1.8"/>
-      <path d="M7.8 15.2 L16.2 12" stroke="#E04848" stroke-width="1.6"/><path d="M9.8 17.8 H14.2" stroke-width="1.8"/>`,
+    icon: pictured('price-psychology'),
     card: 'research',
     // What improves the duck itself comes first; this makes the same duck cost more, and all that is
     // on it, so that it goes on mattering when a plain duck is worth next to nothing beside its style.
@@ -180,8 +168,7 @@ export const requisitions = [
   {
     id: 'wave-test',
     name: text.wavesTitle,
-    icon: `${duckShape(11.6, 10.2, 1.35)}<path d="M1.5 16.5 Q4.5 11.6 8.5 13.4 Q12.5 15.2 16 13.4 Q19.5 11.6 22.5 14 V20 Q22.5 21.5 21 21.5 H3 Q1.5 21.5 1.5 20 Z" fill="#5DB8FF"/>
-      <path d="M4 18.2 Q6 16.4 8 18.2 T12 18.2 T16 18.2 T20 18.2" stroke="#FFFFFF" stroke-width="1.4"/>`,
+    icon: pictured('wave-test'),
     text: {
       en: 'Ride a test duck over high waves, live on camera. After each good landing, buyers pay more for every duck for a while.',
       de: 'Reite mit einer Testente vor laufender Kamera über hohe Wellen. Nach jeder guten Landung zahlen Käufer eine Weile mehr für jede Ente.',
@@ -194,8 +181,7 @@ export const requisitions = [
   {
     id: 'collector-value',
     name: { en: 'Collector’s value', de: 'Sammlerwert' },
-    icon: `<rect x="4.5" y="13.6" width="15" height="2.6" rx=".6" fill="#F2C14E"/><path d="M6.5 16.2 H17.5 V21.5 H6.5 Z" fill="#F7DA85"/>
-      ${duckShape(11.3, 10.6, 1.25)}${sparkle(4.6, 4.6)}`,
+    icon: pictured('collector-value'),
     text: {
       en: 'Styled ducks become collector’s items: every colour, hat and accessory adds more to the price.',
       de: 'Gestylte Enten werden zu Sammlerstücken: Jede Farbe, jeder Hut und jedes Accessoire bringt mehr ein.',
@@ -208,9 +194,7 @@ export const requisitions = [
   {
     id: 'unboxing',
     name: { en: 'Unboxing', de: 'Unboxing' },
-    icon: `<path d="M4 13 H20 V21.5 H4 Z" fill="#DDB47C"/>
-      <path d="M4 13 L1.5 9.8 H9 L12 13 Z M20 13 L22.5 9.8 H15 L12 13 Z" fill="#F0CB98"/>
-      <rect x="7.5" y="1.8" width="9" height="6.4" rx="1.6" fill="#E8574F"/><path d="M11 3.5 V6.5 L13.6 5 Z" fill="#FFFFFF" stroke="none"/>`,
+    icon: pictured('unboxing'),
     text: {
       en: 'Unpacking becomes an event: every package raises the price by more.',
       de: 'Das Auspacken wird zum Erlebnis: Jede Verpackung erhöht den Preis stärker.',
@@ -223,9 +207,7 @@ export const requisitions = [
   {
     id: 'supplier',
     name: { en: 'Supplier discount', de: 'Lieferantenrabatt' },
-    icon: `<path d="M12.5 3.5 H20.5 V11.5 L11.5 20.5 Q11 21 10.5 20.5 L3.5 13.5 Q3 13 3.5 12.5 Z" fill="#62D9A6"/>
-      <circle cx="17" cy="7" r="1.3" fill="#FFFFFF"/><circle cx="9.6" cy="11.4" r="1"/><circle cx="13.4" cy="15.2" r="1"/>
-      <path d="M14 10.8 L9 15.8"/>`,
+    icon: pictured('supplier'),
     card: 'requisitions',
     needs: { count: 'ducks-made', n: 150 },
     stages: [
@@ -279,8 +261,7 @@ export const requisitions = [
   {
     id: 'standing-order',
     name: { en: 'Standing vinyl order', de: 'Vinyl-Dauerauftrag' },
-    icon: truck(`<rect x="2.5" y="6" width="12" height="10.5" rx="1" fill="#E9DFC7"/>
-      ${[[5.6, 12.8], [9.2, 12.8], [12.6, 12.8], [7.4, 9.6], [11, 9.6]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.5" fill="${duckColour('yellow')}"/>`).join('')}`),
+    icon: pictured('standing-order'),
     text: {
       en: 'Vinyl is reordered automatically whenever it runs short, for the presses or for a duck made by hand.',
       de: 'Vinyl wird automatisch nachbestellt, sobald es ausgeht, ob den Pressen oder beim Herstellen von Hand.',
@@ -293,8 +274,7 @@ export const requisitions = [
   {
     id: 'supply-order',
     name: { en: 'Standing supply order', de: 'Rohstoff-Dauerauftrag' },
-    icon: truck(`<rect x="2.5" y="6" width="12" height="10.5" rx="1" fill="#C99A5E"/>
-      <path d="M6.5 6 V16.5 M10.5 6 V16.5" stroke="#8F6634" stroke-width="1"/>`),
+    icon: pictured('supply-order'),
     text: {
       en: 'Raw supplies are reordered automatically whenever they run short for paint or for a material, by a machine or by hand.',
       de: 'Rohstoffe werden automatisch nachbestellt, sobald sie für Farbe oder ein Material ausgehen, ob einer Maschine oder beim Arbeiten von Hand.',
@@ -307,9 +287,7 @@ export const requisitions = [
   {
     id: 'workshop',
     name: { en: 'In-house workshop', de: 'Eigene Werkstatt' },
-    icon: `<path d="M9 10 V7.5 Q9 6.3 10.2 6.3 H13.8 Q15 6.3 15 7.5 V10" stroke-width="1.8"/>
-      <rect x="3" y="10" width="18" height="10" rx="1.5" fill="#E8574F"/><path d="M3 13.5 H21"/>
-      <rect x="10.5" y="12.2" width="3" height="2.8" rx=".5" fill="#F2C14E"/>`,
+    icon: pictured('workshop'),
     text: {
       en: 'Materials can be made here from raw supplies, for less than buying them.',
       de: 'Materialien lassen sich hier aus Rohstoffen herstellen, günstiger als gekauft.',
@@ -322,10 +300,7 @@ export const requisitions = [
   {
     id: 'market-research',
     name: { en: 'Market research', de: 'Marktforschung' },
-    icon: `<path d="M2.5 20.5 H13"/>
-      <rect x="3.5" y="14" width="2.8" height="6.5" fill="#5DB8FF"/><rect x="7.5" y="10" width="2.8" height="10.5" fill="#62D9A6"/>
-      <rect x="11.5" y="12.5" width="2.8" height="8" fill="#FF6B6B"/>
-      <path d="M19.4 12.4 L22 15" stroke-width="2.6"/><circle cx="16.5" cy="9.3" r="4.3" fill="#EAF5FF"/>`,
+    icon: pictured('market-research'),
     text: {
       en: 'Crafting robots learn what sells: they can be set to the most lucrative things rather than just any.',
       de: 'Bastelroboter lernen, was sich verkauft: Sie lassen sich auf das Lukrativste einstellen, statt irgendwas zu nehmen.',
@@ -338,9 +313,7 @@ export const requisitions = [
   {
     id: 'packaging',
     name: { en: 'Packaging department', de: 'Verpackungsabteilung' },
-    icon: `<path d="M3 8 L12 3.5 L21 8 L12 12.5 Z" fill="#F0CB98"/><path d="M3 8 L12 12.5 V21.5 L3 17 Z" fill="#DDB47C"/>
-      <path d="M21 8 L12 12.5 V21.5 L21 17 Z" fill="#C39558"/>
-      <path d="M7.5 5.8 L16.5 10.2 V14 L13.9 15.3 V11.5 L5 7 Z" fill="#E8574F" stroke-width="1"/>`,
+    icon: pictured('packaging'),
     text: {
       en: 'Ducks can be packed, at the workbench and by the crafting robots. A package adds a share of the whole duck’s price.',
       de: 'Enten lassen sich verpacken, an der Werkbank und von den Bastelrobotern. Eine Verpackung erhöht den Preis der ganzen Ente.',
