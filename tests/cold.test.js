@@ -29,14 +29,14 @@ function begun() {
   state.supplies = Object.fromEntries(supplies.map(({ id }) => [id, 1e9]));
   state.materials = Object.fromEntries(materials.filter(({ onLand }) => onLand).map(({ id }) => [id, 1e9]));
   state.improved = Object.fromEntries(improvements.filter(({ opens }) => opens).map(({ id }) => [id, 1]));
-  state.fieldsTaken = [...fieldsOf.get(FIRST).filter(id => id !== HOME), landOf('canada').home];
+  state.fieldsTaken = [...fieldsOf.get(FIRST).filter(id => id !== HOME), landOf('antarctica').home];
   state.madeAt.electronics = state.time;
   return state;
 }
 
-/** Takes fields until one that is cold, and yields something else besides, is the AI's. @param {ReturnType<typeof begun>} state @param {string} besides */
-function reach(state, besides) {
-  const isIt = id => fieldById(id).yields.includes('cold') && fieldById(id).yields.includes(besides);
+/** Takes fields until one that is cold, and yields something else besides, is the AI's. @param {ReturnType<typeof begun>} state @param {string[]} besides */
+function reach(state, ...besides) {
+  const isIt = id => ['cold', ...besides].every(found => fieldById(id).yields.includes(found));
   while (!state.fieldsTaken.some(isIt)) assert.ok(takeField(state, fieldsInReach(state)[0]));
   return state.fieldsTaken.find(isIt);
 }
@@ -78,7 +78,7 @@ test('it computes with the power of any plant there is, and not at all without',
 });
 
 test('it has its power before the mines beside it, and less of that is less computing power', () => {
-  const state = begun(), field = reach(state, 'wind'), { computes, takes } = workById(CENTRE), { gives } = workById('wind-park');
+  const state = begun(), field = reach(state, 'wind', 'iron-ore'), { computes, takes } = workById(CENTRE), { gives } = workById('wind-park');
   const mine = worksFor(state, field).find(({ digs }) => digs).id;
   assert.ok(buildWork(state, field, 'wind-park') && buildWork(state, field, mine));
   near(circuit(state).power.rest, 1, 'the mine alone');

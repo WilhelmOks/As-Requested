@@ -88,12 +88,12 @@ test('the way in costs the same whichever sector it is, more than any field befo
 
 test('what fusion burns lies in one sector only, and fusion is found out about once the AI has a field with it', () => {
   const lithium = [...fields.values()].filter(({ yields }) => yields.includes('lithium'));
-  assert.deepEqual([...new Set(lithium.map(({ sector }) => sector))], ['latin-america']);
+  assert.deepEqual([...new Set(lithium.map(({ sector }) => sector))], ['south-america']);
   const state = wholeFirst();
   state.madeAt.electronics = 0;
   const isOffered = () => openImprovements(state).some(({ id }) => id === 'fusion');
   const rest = lithium.map(({ id }) => id);
-  while (!fieldsInReach(state).some(id => rest.includes(id))) taken(state, [fieldsInReach(state).find(id => fieldById(id).sector === 'latin-america')]);
+  while (!fieldsInReach(state).some(id => rest.includes(id))) taken(state, [fieldsInReach(state).find(id => fieldById(id).sector === 'south-america')]);
   assert.ok(!isOffered() && !buyImprovement(state, 'fusion'));
   taken(state, [fieldsInReach(state).find(id => rest.includes(id))]);
   assert.ok(isOffered() && buyImprovement(state, 'fusion') && !isOffered());

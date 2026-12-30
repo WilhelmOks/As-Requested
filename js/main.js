@@ -293,7 +293,7 @@ function goBack() {
   location.reload();
 }
 
-/** The ready-made games: moments before the land can be paid for, and before the last field of the USA is taken. @type {Record<string, () => import('./game/state.js').GameState>} */
+/** The ready-made games: moments before the land can be paid for, and before the last field of the first sector is taken. @type {Record<string, () => import('./game/state.js').GameState>} */
 const readyMade = { land: gameNearLand, world: gameNearWorld };
 
 /** Puts a ready-made game in place of this one. @param {string} where */

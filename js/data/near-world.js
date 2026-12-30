@@ -9,7 +9,7 @@ export const nearWorld = {
   /** How often each improvement that never ends has been bought. */
   endlessTimes: 4,
   /** @type {Record<string, number>} */
-  owned: { mill: 0, glassworks: 0, stylist: 0, marketing: 0, press: 45, metalworks: 30, steelworks: 35, 'concrete-works': 35, refinery: 20, 'silicon-works': 20, 'electronics-factory': 25, 'data-centre': 20 },
+  owned: { mill: 0, glassworks: 0, stylist: 0, marketing: 0, press: 27, metalworks: 18, steelworks: 21, 'concrete-works': 21, refinery: 12, 'silicon-works': 12, 'electronics-factory': 15, 'data-centre': 12 },
   /** What stands on every field, as far as it can: one that digs for each raw supply there, and up to so many works in all the first of these there is something for. */
   worksOnEach: 3,
   plants: ['nuclear-plant', 'solar-park', 'wind-park', 'oil-plant'],

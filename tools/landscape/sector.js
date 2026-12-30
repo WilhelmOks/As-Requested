@@ -88,9 +88,10 @@ export function seen({ sector, wide, above, aboveAt, slim, moreRivers, moreLakes
     gridsOf(land) {
       const sorted = bySector(land), leftOut = new Set(without.flatMap(id => sorted.get(id) ?? [])), ours = sorted.get(sector) ?? [];
       const inSight = land.filter(piece => !leftOut.has(piece) && piece.rings[0].every(([lon, lat]) => facing(lon, lat) > Math.cos(IN_SIGHT * RADIANS)));
-      const onto = (/** @type {Piece[]} */ pieces) => outlinesOf(pieces).map(ring => ring.flatMap(([lon, lat], i) => {
+      // The way along the pole that closes the coast of the Antarctic (see coasts.js) is no way at all here, where that is one place in the middle of it.
+      const onto = (/** @type {Piece[]} */ pieces) => outlinesOf(pieces).map(ring => ring.filter(([, lat]) => lat > -89.9)).map(ring => ring.flatMap(([lon, lat], i) => {
         // A border along a parallel is one long edge in the file, and bends here.
-        const [nextLon, nextLat] = ring[(i + 1) % ring.length], steps = Math.max(1, Math.ceil(Math.hypot(nextLon - lon, nextLat - lat)));
+        const [end, nextLat] = ring[(i + 1) % ring.length], nextLon = end - 360 * Math.round((end - lon) / 360), steps = Math.max(1, Math.ceil(Math.hypot(nextLon - lon, nextLat - lat)));
         return Array.from({ length: steps }, (_, k) => project(lon + (nextLon - lon) * k / steps, lat + (nextLat - lat) * k / steps));
       }));
       const shore = shoreGrid(onto(inSight), extent);

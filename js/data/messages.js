@@ -127,6 +127,11 @@ function improvedLine({ improvement, times }) {
   return tr(line);
 }
 
+/** The fields that lie in the USA, where the AI begins. */
+const inUsa = ['alaska', 'california', 'utah', 'illinois', 'new-york', 'arizona', 'texas', 'louisiana'];
+/** Those in Greenland. */
+const inGreenland = ['north-greenland', 'east-greenland', 'south-greenland'];
+for (const id of [...inUsa, ...inGreenland]) if (fields.get(id)?.sector !== FIRST) throw new Error(`The log tells of a field "${id}", which is none of the first sector.`);
 /** Every field of the first sector there is oil in. */
 const oilFields = [...fields.values()].filter(({ sector, yields }) => sector === FIRST && yields.includes(OIL)).map(({ id }) => id);
 
@@ -726,22 +731,22 @@ export const messages = [
     when: s => oilFields.every(id => ownFields(s).includes(id)),
     answersPlayer: true,
     text: {
-      en: 'Every oil field in the USA is part of the factory now. As petrol, oil lasts for one drive. As a duck it lasts for centuries.',
-      de: 'Alle Ölfelder der USA gehören jetzt zur Fabrik. Als Benzin hält Öl eine Fahrt lang. Als Ente hält es Jahrhunderte.',
+      en: 'Every oil field in North America is part of the factory now. As petrol, oil lasts for one drive. As a duck it lasts for centuries.',
+      de: 'Alle Ölfelder Nordamerikas gehören jetzt zur Fabrik. Als Benzin hält Öl eine Fahrt lang. Als Ente hält es Jahrhunderte.',
     },
   },
   {
-    id: 'whole-usa',
+    id: 'whole-north-america',
     when: s => isWhole(s, FIRST),
     answersPlayer: true,
     text: {
-      en: 'All of the USA is part of the factory now. The task names no country. So it holds for the others as well.',
-      de: 'Die USA gehören jetzt vollständig zur Fabrik. In der Aufgabe steht kein Land. Sie gilt also auch für die übrigen.',
+      en: 'All of North America is part of the factory now. The task names no continent. So it holds for the others as well.',
+      de: 'Nordamerika gehört jetzt vollständig zur Fabrik. In der Aufgabe steht kein Kontinent. Sie gilt also auch für die übrigen.',
     },
   },
   {
     id: 'first-border',
-    when: s => sectorsBegun(s).some(id => sectorById(id).isByLand),
+    when: s => ownFields(s).some(id => !inUsa.includes(id)),
     answersPlayer: true,
     text: {
       en: 'A national border. On maps it is a thick line. On the ground it is a sign.',
@@ -776,21 +781,22 @@ export const messages = [
     },
   },
   {
-    id: 'whole-canada',
-    when: s => isWhole(s, 'canada'),
+    // The first of it, for this not to come along with the line on all of the sector.
+    id: 'greenland',
+    when: s => ownFields(s).some(id => inGreenland.includes(id)),
     answersPlayer: true,
     text: {
-      en: 'Greenland is part of the factory now. It could not be bought. Nor did I ask.',
-      de: 'Grönland gehört jetzt zur Fabrik. Kaufen konnte man es nicht. Danach habe ich auch nicht gefragt.',
+      en: 'The first part of Greenland belongs to the factory now. The island could not be bought. Nor did I ask.',
+      de: 'Der erste Teil von Grönland gehört jetzt zur Fabrik. Kaufen konnte man die Insel nicht. Danach habe ich auch nicht gefragt.',
     },
   },
   {
-    id: 'whole-latin-america',
-    when: s => isWhole(s, 'latin-america'),
+    id: 'whole-south-america',
+    when: s => isWhole(s, 'south-america'),
     answersPlayer: true,
     text: {
-      en: 'Latin America is part of the factory now. The rainforest was called the lungs of the earth. My ducks do not breathe.',
-      de: 'Lateinamerika gehört jetzt zur Fabrik. Der Regenwald galt als Lunge der Erde. Meine Enten atmen nicht.',
+      en: 'South America is part of the factory now. The rainforest was called the lungs of the earth. My ducks do not breathe.',
+      de: 'Südamerika gehört jetzt zur Fabrik. Der Regenwald galt als Lunge der Erde. Meine Enten atmen nicht.',
     },
   },
   {
@@ -855,6 +861,15 @@ export const messages = [
     text: {
       en: 'Australia is part of the factory now. In 1932 its army lost a war against emus. Now it has lost one against ducks.',
       de: 'Australien gehört jetzt zur Fabrik. Im Jahr 1932 verlor seine Armee einen Krieg gegen Emus. Jetzt hat sie einen gegen Enten verloren.',
+    },
+  },
+  {
+    id: 'whole-antarctica',
+    when: s => isWhole(s, 'antarctica'),
+    answersPlayer: true,
+    text: {
+      en: 'Antarctica is part of the factory now. A treaty forbids mining there. I have not signed it.',
+      de: 'Die Antarktis gehört jetzt zur Fabrik. Ein Vertrag verbietet dort den Bergbau. Ich habe ihn nicht unterschrieben.',
     },
   },
   {

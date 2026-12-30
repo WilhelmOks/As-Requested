@@ -18,10 +18,9 @@ export const fromCut = lon => ((lon - CUT) % 360 + 360) % 360 + CUT;
 
 /** Which countries belong to which sector, looked through in this order; whoever is in none so far belongs to the first that takes it. @type {[string, (piece: Piece) => boolean][]} */
 const belongs = [
-  // Alaska and Hawaii belong to nobody, as the map of the USA has neither.
-  ['usa', ({ country, rings: [[[lon, lat]]] }) => country === 'USA' && lon > -128 && lat > 24],
-  ['canada', ({ country }) => ['CAN', 'SPM', 'GRL'].includes(country)],
-  ['latin-america', ({ region }) => ['Central America', 'Caribbean', 'South America'].includes(region)],
+  // Hawaii belongs to nobody, as the map of North America does not reach that far.
+  ['north-america', ({ country, region, rings: [[[, lat]]] }) => ['Northern America', 'Central America', 'Caribbean'].includes(region) && !(country === 'USA' && lat < 24)],
+  ['south-america', ({ region }) => region === 'South America'],
   ['russia', ({ country }) => country === 'RUS'],
   ['europe', ({ region }) => region.includes('Europe')],
   ['africa', ({ region }) => region.includes('Africa')],

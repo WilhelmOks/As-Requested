@@ -2,33 +2,32 @@
 // its own way, so that no two lie on each other quite; this finds what comes nearest over the fields.
 
 import { fieldById, fieldsOf } from '../../js/data/fields.js';
-import { FIRST, sectors } from '../../js/data/sectors.js';
+import { sectors } from '../../js/data/sectors.js';
 import { FIELD, middle } from '../../js/ui/map/measure.js';
 import { sectorAt } from '../../js/ui/map/world.js';
 import * as africa from './africa.js';
+import * as antarctica from './antarctica.js';
 import * as asia from './asia.js';
 import * as australia from './australia.js';
-import * as canada from './canada.js';
 import * as europe from './europe.js';
-import * as latinAmerica from './latin-america.js';
+import * as northAmerica from './north-america.js';
 import * as russia from './russia.js';
-import { really } from './usa.js';
+import * as southAmerica from './south-america.js';
 import { at } from './world.js';
 
 /** @typedef {import('./coasts.js').Point} Point */
 /** @typedef {import('../../js/ui/map/placements.js').Placement} Placement */
 
-/** The projection of every sector's map that is drawn after the real coasts. @type {Record<string, import('./coasts.js').Projection>} */
+/** The projection of every sector's map. @type {Record<string, import('./coasts.js').Projection>} */
 const projections = {
-  africa: africa.project, asia: asia.project, australia: australia.project, canada: canada.project, europe: europe.project,
-  'latin-america': latinAmerica.project, russia: russia.project,
+  africa: africa.project, antarctica: antarctica.project, asia: asia.project, australia: australia.project, europe: europe.project,
+  'north-america': northAmerica.project, russia: russia.project, 'south-america': southAmerica.project,
 };
 /** How many degrees lie between the places looked at, on the equator, and how near a field one has to be to count. */
 const STEP = 1, NEAR = .5 * FIELD;
 
 /** Places on the map of a sector, and where each is on that of the world. @param {string} sector @returns {[Point, Point][]} */
 function pairsOf(sector) {
-  if (sector === FIRST) return Object.entries(really).map(([id, spot]) => [[middle(id).x, middle(id).y], at(spot)]);
   const project = projections[sector], fields = (fieldsOf.get(sector) ?? []).filter(id => fieldById(id).terrain !== 'sea').map(middle);
   if (!project) throw new Error(`Nothing says how the map of "${sector}" is seen.`);
   /** @type {[Point, Point][]} */
@@ -56,12 +55,22 @@ function nearest(rows, sums) {
 /** @param {number} value @param {number} digits */
 const rounded = (value, digits) => Number(value.toFixed(digits));
 
-/** How every sector there is a map of lies on that of the world. @returns {Record<string, Placement>} */
+/**
+ * Whether one of the poles lies in a sector. Seen from above, its land lies round that; on the map of the world it is
+ * a strip along the edge, and no bending takes the one onto the other. @param {string} sector
+ */
+const isRoundPole = sector => [-90, 90].some(lat => {
+  const [x, y] = projections[sector](0, lat);
+  return (fieldsOf.get(sector) ?? []).map(middle).some(field => Math.hypot(field.x - x, field.y - y) <= NEAR);
+});
+
+/** How every sector lies on the map of the world. One round a pole keeps its own shape there. @returns {Record<string, Placement>} */
 export function placements() {
-  return Object.fromEntries(sectors.filter(({ land }) => land).map(({ id }) => {
+  return Object.fromEntries(sectors.map(({ id }) => {
     const pairs = pairsOf(id), rows = pairs.map(([[x, y]]) => [x, y, 1]);
     const [a, c, e] = nearest(rows, pairs.map(([, [x]]) => x)), [b, d, f] = nearest(rows, pairs.map(([, [, y]]) => y));
     const [size, left, top] = nearest(pairs.flatMap(([[x, y]]) => [[x, 1, 0], [y, 0, 1]]), pairs.flatMap(([, on]) => on));
-    return [id, { bent: [a, b, c, d, e, f].map((value, i) => rounded(value, i < 4 ? 5 : 2)), even: [rounded(size, 5), rounded(left, 2), rounded(top, 2)] }];
+    const bent = isRoundPole(id) ? [size, 0, 0, size, left, top] : [a, b, c, d, e, f];
+    return [id, { bent: bent.map((value, i) => rounded(value, i < 4 ? 5 : 2)), even: [rounded(size, 5), rounded(left, 2), rounded(top, 2)] }];
   }));
 }

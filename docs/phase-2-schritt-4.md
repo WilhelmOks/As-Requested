@@ -112,9 +112,9 @@ dahinter steckt, sagt das Schloss nicht.
 |---|---|---|---|---|
 | Heizkraftwerk (gibt es schon) | 50 Draht, 40 Stahl, 60 Beton | 8 | Brennmaterial, dann 0,8 Kohle je Sekunde | überall |
 | Ölkraftwerk | 100 Draht, 80 Stahl, 40 Beton | 12 | 2,4 Öl je Sekunde | überall |
-| Solarpark | 50 Draht, 20 Stahl, 60 Silizium | 6 | nichts | bei Sonne |
-| Windpark | 50 Draht, 80 Stahl, 20 Beton | 6 | nichts | bei Wind |
-| Wasserkraftwerk | 50 Draht, 20 Stahl, 150 Beton | 6 | nichts | am Wasser |
+| Solarpark | 50 Draht, 20 Stahl, 60 Silizium | 5 | nichts | bei Sonne |
+| Windpark | 50 Draht, 80 Stahl, 20 Beton | 5 | nichts | bei Wind |
+| Wasserkraftwerk | 50 Draht, 20 Stahl, 150 Beton | 5 | nichts | am Wasser |
 | Kernkraftwerk | 200 Draht, 200 Stahl, 400 Beton, 50 Elektronik | 24 | 1 Uran je Sekunde | am Wasser |
 | Fusionskraftwerk | 500 Draht, 400 Stahl, 400 Beton, 500 Elektronik | 80 | 1 Lithium je Sekunde | am Wasser |
 
@@ -123,14 +123,14 @@ fehlen Rohstoffe, weil Kohle und Öl in den Kraftwerken landen statt in Stahl, S
 sind der Ausgangspunkt dafür, die Feinabstimmung kommt beim Balancing. Vorher kostete Brennstoff fast nichts:
 Ein Kernkraftwerk brauchte ein Zwanzigstel einer Mine, und Erneuerbare lohnten sich kaum.
 
-So stehen die Wege da, gerechnet im [fertigen Spielstand](../js/data/near-world.js) kurz vor dem Ende der USA, ohne Brennmaterial,
+So stehen die Wege da, gerechnet im [fertigen Spielstand](../js/data/near-world.js) kurz vor dem letzten Feld von Nordamerika, ohne Brennmaterial,
 mit genug Strom für alles:
 
 | Weg | Baumaterial, die Mischung = 1 | geht im Kraftwerk verloren |
 |---|---|---|
-| Mischung, knapp die Hälfte erneuerbar | 1 | gut die Hälfte des Öls, ein Fünftel der Kohle |
-| nur Erneuerbare | 4,3 | nichts |
-| nur Verbrennung | 1,1 | 86 % des Öls, 30 % der Kohle |
+| Mischung, gut ein Drittel erneuerbar | 1 | gut die Hälfte des Öls, ein Viertel der Kohle |
+| nur Erneuerbare | 3,4 | nichts |
+| nur Verbrennung | 1,0 | 75 % des Öls, 36 % der Kohle |
 
 **Offen für die Feinabstimmung:**
 
@@ -155,13 +155,13 @@ Verbrennen an den Rohstoffen zehrt, die Leistung der Erneuerbaren, wie weit man 
   baut, wovon man zu viel hat.
 - **Nachts liefert der Solarpark genauso viel.** Ein Speicher gehört dazu. Die Karte richtet sich nach der
   Uhr des Geräts, und wer nur abends spielt, hätte sonst nie Sonnenstrom.
-- **Uran** liegt schon in Colorado, gleich neben Utah. **Lithium** gibt es seit
-  Schritt 6 nur in Lateinamerika.
+- **Uran** liegt schon in Saskatchewan, gleich neben Utah. **Lithium** gibt es seit
+  Schritt 6 nur in Südamerika.
 
 ### Kühlwasser
 
 **Entschieden:** Kern- und Fusionskraftwerke brauchen Kühlwasser und stehen deshalb nur auf Feldern mit
-Wasser: Idaho, Washington, Oregon, Tennessee und New York.
+Wasser. In Nordamerika sind das vor allem Kanada und Südgrönland.
 
 Ohne diese Regel stünden sie am besten in Utah, wo nichts Widerstand weckt.
 

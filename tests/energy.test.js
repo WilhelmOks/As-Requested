@@ -89,7 +89,7 @@ test('each kind of plant runs the factory on its own, and only what burns someth
 test('what burns nothing gives first, even from far away, and saves the coal', () => {
   const state = landed();
   const sunny = besideWith('sun');
-  assert.ok(buildWork(state, sunny, 'solar-park') && buildWork(state, 'colorado', 'coal-plant'));
+  assert.ok(buildWork(state, sunny, 'solar-park') && buildWork(state, 'illinois', 'coal-plant'));
   state.supplies[COAL] = 1e4;
   const { gives } = workById('solar-park');
   needing(state, gives);
@@ -104,7 +104,7 @@ test('of the plants that use up a fuel, the one that gets the most out of it giv
   const state = landed(), [first, second] = ['fusion-plant', 'nuclear-plant'].map(workById);
   assert.ok(heat[first.burns] > heat[second.burns] && heat[second.burns] > heat[COAL]);
   // The nearer a plant is, the later its turn.
-  assert.ok(buildWork(state, 'colorado', 'coal-plant') && buildWork(state, 'idaho', second.id) && buildWork(state, 'washington', first.id));
+  assert.ok(buildWork(state, 'illinois', 'coal-plant') && buildWork(state, 'british-columbia', second.id) && buildWork(state, 'quebec', first.id));
   for (const id of fuels) state.supplies[id] = 1e4;
   const used = () => fuels.filter(id => circuit(state).supplies[id] < 0);
   needing(state, 5);
@@ -157,14 +157,14 @@ test('an oil plant burns oil and none of what is left over, goes before the refi
   state.materials.felt = 0;
 
   // A pump that brings less than plant and refineries together would take.
-  assert.ok(buildWork(state, 'kansas', mineOf(OIL)));
+  assert.ok(buildWork(state, 'louisiana', mineOf(OIL)));
   for (let i = 0; i < 2; i++) assert.ok(buildMachine(state, 'refinery', true));
   advance(state, 3000);
   const now = circuit(state);
   assert.ok(now.power.rest === 1 && now.machines.refinery.short === 'supplies', 'the refineries leave the plant too little');
   assert.ok(now.machines.refinery.runs > 0);
 
-  assert.ok(razeWork(state, 'kansas', mineOf(OIL)));
+  assert.ok(razeWork(state, 'louisiana', mineOf(OIL)));
   state.supplies[OIL] = 0;
   assert.deepEqual(circuit(state).lacksFuel.sort(), [COAL, OIL].sort());
 });
@@ -191,7 +191,7 @@ test('the plan sends the AI to find out about another kind of plant once it has 
   assert.ok(buyRequisition(state, LAND, true));
   Object.assign(state.madeAt, { concrete: 0, [ELECTRONICS]: 0 });
   Object.assign(state.owned, { steelworks: 1, 'concrete-works': 1 });
-  assert.ok(takeField(state, 'nevada', true) && buildWork(state, HOME, mineOf('coal'), true) && buildWork(state, 'nevada', 'coal-plant', true));
+  assert.ok(takeField(state, 'saskatchewan', true) && buildWork(state, HOME, mineOf('coal'), true) && buildWork(state, 'saskatchewan', 'coal-plant', true));
   assert.equal(nextStep(state).id, 'energy');
   assert.ok(buyImprovement(state, 'renewables', true));
   assert.notEqual(nextStep(state).id, 'energy');

@@ -1,15 +1,14 @@
 // The sectors the world is divided into, along coasts and borders. Each has a map of its own in hexagons.
-// Once the first is the factory's as a whole, the player is free to choose which to go on with (see js/game/reach.js). Those without any land here are on the map of the
-// world already, and nothing can be done with them yet.
+// Once the first is the factory's as a whole, the player is free to choose which to go on with (see js/game/reach.js).
 
 import { africa } from './lands/africa.js';
+import { antarctica } from './lands/antarctica.js';
 import { asia } from './lands/asia.js';
 import { australia } from './lands/australia.js';
-import { canada } from './lands/canada.js';
 import { europe } from './lands/europe.js';
-import { latinAmerica } from './lands/latin-america.js';
+import { northAmerica } from './lands/north-america.js';
 import { russia } from './lands/russia.js';
-import { usa } from './lands/usa.js';
+import { southAmerica } from './lands/south-america.js';
 import { CONCRETE, ELECTRONICS, STEEL } from './materials.js';
 
 /**
@@ -18,21 +17,17 @@ import { CONCRETE, ELECTRONICS, STEEL } from './materials.js';
  * @property {import('../lang.js').Localized} name
  * @property {Record<string, import('../lang.js').Localized>} [brings]  what is to be had there and nowhere else, and what that is good for, by the id of the yield (see yields.js)
  * @property {boolean} [isByLand]  whether its power gets to the factory without crossing the sea
- * @property {import('./fields.js').Land} [land]
+ * @property {import('./fields.js').Land} land
  */
 
 /** The sector the AI begins in, and where its factory stands. */
-export const FIRST = 'usa';
+export const FIRST = 'north-america';
 
 /** @type {Sector[]} */
 export const sectors = [
-  { id: FIRST, name: { en: 'USA', de: 'USA' }, land: usa },
+  { id: FIRST, name: { en: 'North America', de: 'Nordamerika' }, land: northAmerica },
   {
-    id: 'canada', name: { en: 'Canada and Greenland', de: 'Kanada und Grönland' }, isByLand: true, land: canada,
-    brings: { cold: { en: 'Cold: data centres on the ice have many times the computing power.', de: 'Kälte: Rechenzentren im Eis leisten ein Vielfaches.' } },
-  },
-  {
-    id: 'latin-america', name: { en: 'Latin America', de: 'Lateinamerika' }, isByLand: true, land: latinAmerica,
+    id: 'south-america', name: { en: 'South America', de: 'Südamerika' }, isByLand: true, land: southAmerica,
     brings: { lithium: { en: 'Lithium: what nuclear fusion runs on.', de: 'Lithium: der Brennstoff für die Kernfusion.' } },
   },
   {
@@ -58,9 +53,12 @@ export const sectors = [
     id: 'australia', name: { en: 'Australia', de: 'Australien' }, land: australia,
     brings: { titanium: { en: 'Titanium: with it more and more works fit on every field, one above the other.', de: 'Titan: Damit passen auf jedes Feld immer mehr Anlagen übereinander.' } },
   },
-  { id: 'antarctica', name: { en: 'Antarctica', de: 'Antarktis' } },
+  {
+    id: 'antarctica', name: { en: 'Antarctica', de: 'Antarktis' }, land: antarctica,
+    brings: { cold: { en: 'Cold: data centres on the ice have many times the computing power.', de: 'Kälte: Rechenzentren im Eis leisten ein Vielfaches.' } },
+  },
 ];
-for (const { id, land, brings } of sectors) if (land && id !== FIRST && !brings) throw new Error(`Nobody could tell what sector "${id}" is good for.`);
+for (const { id, brings } of sectors) if (id !== FIRST && !brings) throw new Error(`Nobody could tell what sector "${id}" is good for.`);
 
 /**
  * What land costs. Every field the AI has makes the next one dearer, wherever that lies. The way into a sector
@@ -82,9 +80,5 @@ export function sectorById(id) {
   return sector;
 }
 
-/** The land of a sector that has any here. @param {string} id */
-export function landOf(id) {
-  const { land } = sectorById(id);
-  if (!land) throw new Error(`There is no land in sector "${id}" yet.`);
-  return land;
-}
+/** The land of a sector. @param {string} id */
+export const landOf = id => sectorById(id).land;

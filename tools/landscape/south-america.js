@@ -1,15 +1,15 @@
-// How the land of Latin America is seen on its map (see sector.js).
+// How the land of South America is seen on its map (see sector.js).
 
 import { smooth } from './noise.js';
 import { seen } from './sector.js';
 
 /** How far down the map the equator lies. */
-const EQUATOR = 217;
+const EQUATOR = 44;
 
 export const { ground, gridsOf, project } = seen({
-  sector: 'latin-america',
+  sector: 'south-america',
   wide: 1.4,
-  above: [-68, -15], aboveAt: [-.166, 4 * Math.sqrt(3) / 2 - .109],
+  above: [-68, -15], aboveAt: [-.166, 2 * Math.sqrt(3) / 2 - .109],
   slim: .62,
   moreRivers: [
     { from: 1.6, to: 3.6, along: [[-70, 1.6], [-67, 1], [-64, -.4], [-61.4, -1.8], [-60, -3.1]] },
@@ -25,19 +25,16 @@ export const { ground, gridsOf, project } = seen({
     { from: 1.3, to: 2.6, along: [[-70, -36.4], [-67, -38.4], [-64.4, -39.8], [-62.3, -39.9]] },
     { from: 1.3, to: 2.6, along: [[-71, -40.2], [-68, -39.2], [-65.4, -40.4], [-63, -41]] },
     { from: 1.3, to: 2.4, along: [[-71.6, -50], [-69.8, -50.2], [-68.6, -50]] },
-    { from: 1.3, to: 2.4, along: [[-91.4, 15.8], [-91, 17.2], [-92.4, 18.5]] },
-    { from: 1.3, to: 2.4, along: [[-101.4, 18.6], [-100.4, 18.2], [-102, 18]] },
-    { from: 1.3, to: 2.4, along: [[-106.4, 26], [-108, 26.6], [-109.3, 27.2]] },
     { from: 1.3, to: 2.6, along: [[-60.4, 2.6], [-58.6, 4.4], [-58.5, 6.6]] },
   ],
   moreLakes: [
-    [-71.5, 9.8, 3.4, 4.6], [-62.7, -30.7, 3.4, 2.2], [-71.6, -46.5, 3.6, 1.6], [-72.4, -50.2, 3.4, 1.4, .3], [-67.2, -18.7, 2, 3], [-42.2, -9.7, 4.4, 1.6, .5], [-54.3, -24.8, 1.3, 3.8], [-103, 20.2, 2.8, 1.2], [-49.6, -4.6, 1.6, 3.6],
+    [-71.5, 9.8, 3.4, 4.6], [-62.7, -30.7, 3.4, 2.2], [-71.6, -46.5, 3.6, 1.6], [-72.4, -50.2, 3.4, 1.4, .3], [-67.2, -18.7, 2, 3], [-42.2, -9.7, 4.4, 1.6, .5], [-54.3, -24.8, 1.3, 3.8], [-49.6, -4.6, 1.6, 3.6],
   ],
-  without: ['africa', 'europe', 'asia'],
+  without: ['africa', 'antarctica', 'australia'],
   weather: {
     warmth: (_, y) => (1 - smooth(Math.abs(y - EQUATOR), 200, 390)) * 4,
     dryness: () => .72,
     needles: () => .04,
-    frost: (_, y) => smooth(y, 560, 760) * .22,
+    frost: (_, y) => smooth(y, 387, 587) * .22,
   },
 });

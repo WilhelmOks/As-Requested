@@ -32,12 +32,9 @@ export const onWorld = {
 const USUAL = /** @type {[number, number]} */ ([0, -12]);
 /** Where one stands that would otherwise be in a river or on a mountain. @type {Record<string, [number, number]>} */
 const beside = {
-  washington: [10, -18], idaho: [-24, -2], minnesota: [-22, -6], maine: [-18, -28], oregon: [-18, -12],
-  nebraska: [6, -16], michigan: [10, -5], pennsylvania: [-22, -5], 'new-york': [20, -22], colorado: [24, -28],
-  missouri: [-2, -4], ohio: [-4, -8], virginia: [-6, -5], california: [2, -8], 'new-mexico': [24, -8],
-  oklahoma: [0, -4], 'el-paso': [-24, -12], texas: [2, -30], louisiana: [-20, -28],
-  'british-columbia': [2, -30], alberta: [11, -14], saskatchewan: [14, -24],
-  'southern-mexico': [-12, -30], 'central-america': [-33, -16], colombia: [18, -3], venezuela: [-12, -28], peru: [-22, -20], amazon: [0, -25],
+  'british-columbia': [-12, -28], saskatchewan: [-4, -4], ontario: [0, -4], quebec: [-12, -36], california: [12, -8], utah: [8, -24], arizona: [12, -16],
+  'northern-mexico': [12, -20], 'southern-mexico': [-28, 16], 'central-america': [0, -32],
+  colombia: [20, -8], venezuela: [-12, -28], peru: [-22, -20], amazon: [0, -28],
   bolivia: [34, -26], bahia: [-10, -14], atacama: [20, -14], 'gran-chaco': [12, -14], 'sao-paulo': [-12, -32],
   moscow: [18, -17], 'northern-russia': [-28, -4], 'southern-russia': [26, -20], volga: [-26, -20], 'western-siberia': [28, -14], yakutia: [-14, -22],
   baikal: [-8, -40], amur: [2, -28], primorye: [-22, -12],

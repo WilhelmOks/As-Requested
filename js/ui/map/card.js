@@ -17,7 +17,7 @@ import { isDark } from '../../game/circuit.js';
 import { canFill, fillingNow, placesToFill } from '../../game/filling.js';
 import { bringRate, frameUnder, inStock, materialById, powerFrom, powerNeed, rawIn, roomOn, stat, supplyById, thingById, worksFor } from '../../game/derived.js';
 import { builtOn, entryCost, fieldCost, isWhole, ownFields, ownIn, richness, richnessWith, townPower, worksOn } from '../../game/land.js';
-import { fieldsInReach } from '../../game/reach.js';
+import { fieldsInReach, isInReach } from '../../game/reach.js';
 import { tr } from '../../lang.js';
 import { costMarkup, dealMarkup, gainMarkup, markCosts, powerMarkup, sitesMarkup } from '../amounts.js';
 import { setAttr, setDisabled, setMarkup, setText } from '../dom.js';
@@ -31,7 +31,7 @@ import { drawEnds, drawPower, drawYields, signScales } from './signs.js';
 import { border, defs, fetchLand, frame, land, pick, seaRim, softEdge, tile, veil } from './tiles.js';
 import { drawTowns } from './towns.js';
 import { View } from './viewport.js';
-import { drawNames, drawSectors, isOpen, nameScale, sectorAt } from './world.js';
+import { drawNames, drawSectors, nameScale, sectorAt } from './world.js';
 import { isPast, nextPart } from './zoom.js';
 
 /** @typedef {import('../../game/circuit.js').Circuit} Circuit */
@@ -226,7 +226,7 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
     } else {
       // Out at sea the nearest land is meant.
       const near = to > from ? sectorAt(place, Infinity) : null;
-      if (!near || !isOpen(state, near)) return false;
+      if (!near || !isInReach(state, near)) return false;
       fetchLand(near, look);
       if (!isPast(from, to, view.scaleOf(meetingAt(near)))) return false;
       crossTo(near);
@@ -239,7 +239,7 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
   function tapSector(place) {
     const id = sectorAt(place);
     if (!id) return;
-    if (isOpen(state, id)) {
+    if (isInReach(state, id)) {
       crossTo(id);
       on.changed();
     } else say(tr(text.sectorLater, { name: tr(sectorById(id).name) }));
@@ -278,7 +278,7 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
   function sectorMeant() {
     const isAllSeen = nextPart({ whole: view.scaleOf(wholeOf(WORLD)) }, view.scale, 'out') === null;
     const inMiddle = isAllSeen ? null : sectorAt(view.middle);
-    return inMiddle && isOpen(state, inMiddle) ? inMiddle : visited ?? lastTakenIn(state);
+    return inMiddle && isInReach(state, inMiddle) ? inMiddle : visited ?? lastTakenIn(state);
   }
 
   /** @param {'near' | 'whole'} part */
@@ -388,7 +388,7 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
 
   /** The panel of the map of the world: how to go on, and the sectors there is a map of to go to. @param {Circuit} circuit */
   function drawWorldPanel({ fields }) {
-    const open = sectors.map(({ id }) => id).filter(id => isOpen(state, id)), own = ownFields(state);
+    const open = sectors.map(({ id }) => id).filter(id => isInReach(state, id)), own = ownFields(state);
     const key = [WORLD, ...open.map(id => ownIn(state, id).length), canFill(state), stat(state, 'worksPerField') * stat(state, 'storeys'), own.reduce((sum, id) => sum + builtOn(state, id), 0)].join();
     if (key !== builtFor) {
       // Filled fields leave the player where they were in the list, and a new sector does not.

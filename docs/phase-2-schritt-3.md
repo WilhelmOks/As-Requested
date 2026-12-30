@@ -127,13 +127,14 @@ weitere das 1,08-Fache. Wo Menschen leben, kostet es mehr, bis zum Dreifachen.
 | 10 | 110 bis 320 |
 | 20 | 235 bis 700 |
 | 30 | 500 bis 1.500 |
-| 38, das letzte der USA | 950 bis 2.800 |
+| 38 | 950 bis 2.800 |
 
 Verworfen: feste Preise nach der Entfernung von Utah.
 
 ### Tempo
 
-Gemessen mit den früheren festen Preisen. Mit den steigenden dauert es länger, neu gerechnet wird erst beim Ausbalancieren.
+Gemessen mit den früheren festen Preisen und mit einer Karte nur der USA aus 40 kleineren Feldern. Neu gerechnet wird erst
+beim Ausbalancieren.
 
 | | gedachter Spieler |
 |---|---|
@@ -158,7 +159,7 @@ Gemessen mit den früheren festen Preisen. Mit den steigenden dauert es länger,
 - **Eine kleine Änderung an der Karte:** Die Sonora-Wüste bekommt Sand. Sonst gibt es im Westen zu
   wenig davon, und man wartet 40 Minuten auf das nächste Feld.
 
-**Eine Schwäche bleibt:** Wer eine Nacht weg war, kann sich danach fast alle übrigen Felder der USA
+**Eine Schwäche bleibt:** Wer eine Nacht weg war, kann sich danach fast alle übrigen Felder
 leisten. Bebauen muss er sie noch selbst. Wirklich bremsen wird erst der Widerstand in
 Schritt 5, deshalb würde ich dagegen jetzt nichts einbauen.
 
@@ -197,7 +198,7 @@ Schritt 5, deshalb würde ich dagegen jetzt nichts einbauen.
   werden.“
 - **Die Pressen laufen wieder:** „Die Pressen laufen wieder. Kein Kunde wartet auf diese Enten. Das war
   auch nie die Aufgabe.“
-- **Alle Ölfelder:** „Alle Ölfelder der USA gehören jetzt zur Fabrik. Früher wurde das meiste Öl verbrannt.
+- **Alle Ölfelder:** „Alle Ölfelder Nordamerikas gehören jetzt zur Fabrik. Früher wurde das meiste Öl verbrannt.
   Als Ente hält es Jahrhunderte. Das ist die bessere Verwendung.“
 - **Nach langer Abwesenheit:** Der Satz „Länger darf sie ohne Aufsicht nicht laufen“ stimmt dann nicht
   mehr, Aufsicht gibt es keine. Neu: „Dann waren alle Lager voll.“

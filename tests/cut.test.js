@@ -247,7 +247,8 @@ test('a player who only does what the plan says comes from the offer of the land
     const wait = cost => {
       for (const [id, n] of Object.entries(cost)) state.materials[id] = onHand(state, materialById(id)) + n;
     };
-    const [beside] = fieldsInReach({ ...state, requisitions: [...state.requisitions, LAND] });
+    // The one with the fewest people, whose town takes no more power than the first plant has to spare.
+    const [beside] = fieldsInReach({ ...state, requisitions: [...state.requisitions, LAND] }).sort((a, b) => fieldById(a).people - fieldById(b).people);
     const follow = {
       land: () => {
         assert.ok(buyRequisition(state, LAND));
@@ -314,12 +315,12 @@ test('a player who only does what the plan says comes from the offer of the land
       }
     };
     follow.cobalt = () => follow[mined.find(improvement => rawFor(improvement).includes('cobalt') && !state.improved[improvement.id]).id]();
-    follow['whole-usa'] = () => {
+    follow['whole-first'] = () => {
       const [next] = fieldsInReach(state);
       wait(fieldCost(state, next));
       assert.ok(takeField(state, next));
     };
-    follow['next-sector'] = follow['whole-sector'] = follow['whole-usa'];
+    follow['next-sector'] = follow['whole-sector'] = follow['whole-first'];
     follow.cold = () => {
       const { id, standsBy } = works.find(({ computes }) => computes), field = ownFields(state).find(own => fieldById(own).yields.includes(standsBy));
       wait(costOn(id));
@@ -350,13 +351,14 @@ test('a player who only does what the plan says comes from the offer of the land
     assert.ok(!nextStep(state), 'there is something left to plan with everything done');
     assert.deepEqual(steps, [
       'land', ...(leaves ? ['dismantle'] : []), 'concrete', 'mine', 'plant', 'cycle', 'electronics', 'energy', 'expand', 'town', 'expand',
-      'oil', 'refinery', ...(leaves ? [] : ['presses']), 'data-centre', 'whole-usa', 'next-sector', 'whole-sector',
-      'cold', 'whole-sector', 'next-sector', 'whole-sector', 'fusion', 'fusion-plant', 'whole-sector',
+      'data-centre', 'oil', 'refinery', ...(leaves ? [] : ['presses']), 'whole-first',
+      'next-sector', 'whole-sector', 'fusion', 'fusion-plant', 'whole-sector',
       'next-sector', 'whole-sector', 'finer-circuits', 'whole-sector',
       'next-sector', 'whole-sector', 'drill-heads', 'whole-sector',
       'next-sector', 'whole-sector', 'cobalt', 'whole-sector',
       'next-sector', 'whole-sector', 'magnets', 'whole-sector', 'breaking-yard', 'whole-sector',
       'next-sector', 'whole-sector', 'titanium-frames', 'whole-sector',
+      'next-sector', 'cold', 'whole-sector',
     ]);
     const { ducksMade } = state;
     advance(state, 600);

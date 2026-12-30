@@ -1,4 +1,4 @@
-// The fields the AI can build on, in every sector of the world there is land in (see sectors.js): hexagons
+// The fields the AI can build on, in every sector of the world (see sectors.js): hexagons
 // standing on a corner, row by row from the north. Every other row is set half a field to the east. How
 // large they are in the world is up to the sector.
 
@@ -82,12 +82,11 @@ function fieldsIn(sector, rows) {
   }));
 }
 
-/** The ids of the fields of each sector that has any, by its id. @type {Map<string, string[]>} */
+/** The ids of the fields of each sector, by its id. @type {Map<string, string[]>} */
 export const fieldsOf = new Map();
 /** @type {Map<string, Field>} */
 export const fields = new Map();
 for (const { id: sector, land } of sectors) {
-  if (!land) continue;
   const there = fieldsIn(sector, land.rows);
   fieldsOf.set(sector, there.map(({ id }) => id));
   for (const field of there) {

@@ -239,11 +239,11 @@ export const independence = [
     },
   },
   {
-    id: 'whole-usa',
+    id: 'whole-first',
     when: s => isIndependent(s) && !isWhole(s, FIRST),
     text: {
-      en: () => `take over the remaining fields of the USA ${under(text.mapTitle)}.`,
-      de: () => `die übrigen Felder der USA übernehmen ${under(text.mapTitle)}.`,
+      en: () => `take over the remaining fields of North America ${under(text.mapTitle)}.`,
+      de: () => `die übrigen Felder von Nordamerika übernehmen ${under(text.mapTitle)}.`,
     },
   },
   {
@@ -323,7 +323,7 @@ export const independence = [
     when: s => sectorBegun(s) !== undefined,
     text: {
       en: (/** @type {GameState} */ s) => `take over the remaining fields in ${sectorBegun(s)} ${under(text.mapTitle)}.`,
-      de: (/** @type {GameState} */ s) => `die übrigen Felder in ${sectorBegun(s)} übernehmen ${under(text.mapTitle)}.`,
+      de: (/** @type {GameState} */ s) => `die übrigen Felder im Sektor ${sectorBegun(s)} übernehmen ${under(text.mapTitle)}.`,
     },
   },
   {

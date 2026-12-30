@@ -48,8 +48,8 @@ export const text = {
   // Report, once the player has come to the end of what this version has
   reportTitle: { en: 'To be continued', de: 'Fortsetzung folgt' },
   reportEarly: {
-    en: 'This is an early version of the game, and this is as far as it goes. What comes next is still being built: the rest of the world. Your progress is kept, so you can carry on from here then.',
-    de: 'Dies ist eine frühe Version des Spiels, und hier endet sie. Wie es weitergeht, ist noch im Bau: der Rest der Welt. Dein Fortschritt bleibt erhalten, du kannst dann also hier weitermachen.',
+    en: 'This is an early version of the game, and this is as far as it goes. What comes next is still being built. Your progress is kept, so you can carry on from here then.',
+    de: 'Dies ist eine frühe Version des Spiels, und hier endet sie. Wie es weitergeht, ist noch im Bau. Dein Fortschritt bleibt erhalten, du kannst dann also hier weitermachen.',
   },
   reportDucks: { en: 'Ducks produced', de: 'Enten produziert' },
   reportTime: { en: 'Test time', de: 'Testdauer' },
@@ -289,12 +289,12 @@ export const text = {
   zoomOut: { en: 'Zoom out', de: 'Weiter weg' },
   worldTitle: { en: 'World map', de: 'Weltkarte' },
   worldHow: {
-    en: 'Whatever has a golden edge is part of the factory as a whole. Tap a sector to go to its map. Those with a grey name cannot be taken over yet.',
-    de: 'Was einen goldenen Rand hat, gehört vollständig zur Fabrik. Tippe einen Sektor an, um zu seiner Karte zu kommen. Die mit grauem Namen lassen sich noch nicht übernehmen.',
+    en: 'Whatever has a golden edge is part of the factory as a whole. Tap a sector to go to its map. Those with a grey name cannot be taken over until all of North America is had.',
+    de: 'Was einen goldenen Rand hat, gehört vollständig zur Fabrik. Tippe einen Sektor an, um zu seiner Karte zu kommen. Die mit grauem Namen lassen sich erst übernehmen, wenn ganz Nordamerika zur Fabrik gehört.',
   },
   sectorLater: {
-    en: (/** @type {{ name: string }} */ { name }) => `${name}: not to be taken over in this version yet.`,
-    de: (/** @type {{ name: string }} */ { name }) => `${name}: in dieser Version noch nicht zu übernehmen.`,
+    en: (/** @type {{ name: string }} */ { name }) => `${name}: not to be taken over until all of North America is part of the factory.`,
+    de: (/** @type {{ name: string }} */ { name }) => `${name}: erst zu übernehmen, wenn ganz Nordamerika zur Fabrik gehört.`,
   },
   nextSector: { en: 'The way into the next sector', de: 'Einstieg in den nächsten Sektor' },
   nextSectorHow: {
@@ -607,8 +607,8 @@ export const text = {
   },
   skipToWorld: { en: 'Just before the world', de: 'Kurz vor der Welt' },
   skipToWorldWarning: {
-    en: 'Load a game in which only one field of the USA is left to take over? Your current progress is lost.',
-    de: 'Einen Spielstand laden, in dem nur noch ein Feld der USA zu übernehmen ist? Dein jetziger Fortschritt geht verloren.',
+    en: 'Load a game in which only one field of North America is left to take over? Your current progress is lost.',
+    de: 'Einen Spielstand laden, in dem nur noch ein Feld von Nordamerika zu übernehmen ist? Dein jetziger Fortschritt geht verloren.',
   },
   feedbackTitle: { en: 'Feedback', de: 'Rückmeldung' },
   feedbackIntro: {

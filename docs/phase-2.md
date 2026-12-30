@@ -83,13 +83,12 @@ setzt, wächst langsamer.
 **Entschieden:** die echte Welt aus Sechsecken, Beginn in den USA, Felder erschöpfen sich nie. Felder
 nahe an Städten sind ergiebig, wecken aber mehr Widerstand.
 
-**Entschieden:** Phase 2 endet erst, wenn die ganze Welt zur Fabrik gehört. Auf die USA folgen die anderen Kontinente.
+**Entschieden:** Phase 2 endet erst, wenn die ganze Welt zur Fabrik gehört. Auf Nordamerika folgen die anderen Kontinente.
 
 **Entschieden:** Welcher als Nächstes dazukommt, wählt der Spieler frei.
 
-**Vorschlag:** Außerhalb der USA muss das Bauen gröber werden, sonst wird
-aus der ganzen Welt Fleißarbeit. Wie das geht, steht im [Plan für Schritt 6](phase-2-schritt-6.md): Dort gibt es
-wenige große Sektoren entlang der Küsten und Ländergrenzen.
+**Entschieden:** Damit aus der ganzen Welt keine Fleißarbeit wird, hat sie wenige große Sektoren entlang der Küsten und
+Ländergrenzen, und jeder etwa gleich viele Felder. Alles dazu steht im [Plan für Schritt 6](phase-2-schritt-6.md).
 
 Die Landschaft verläuft natürlich, mit Gebirgszügen, Flüssen und Seen über die Felder hinweg. Die
 Sechsecke liegen nur darüber. Gezeichnet ist sie räumlich, wie die Enten und Verpackungen.
@@ -98,8 +97,7 @@ Ob auf der Karte Tag oder Nacht ist, richtet sich nach der Uhr des Geräts.
 
 **Vorschlag:**
 
-- **Größe:** Felder von etwa 500 km. Das sind rund 35 für die USA, jedes auf dem Handy etwa 40 Pixel
-  breit und damit gut antippbar. In diesem Maßstab hätte die ganze Welt rund 620 Felder.
+- **Größe:** Felder von etwa 1.000 km, je nach Sektor mehr oder weniger. Auf dem Handy sind sie damit gut antippbar.
 - **Ausbreitung:** Übernehmen kann man nur Felder, die an ein eigenes grenzen.
 - **Beginn in Utah:** Dort gibt es wirklich Eisenerz, Kohle, Kalk und Sand, viel Wüste und wenige
   Menschen.
@@ -237,8 +235,7 @@ Rechenzentren bauen. Der Wortlaut steht bei den [Texten](../js/data/text.js).
 ## Reihenfolge der Umsetzung
 
 1. **Das Stromnetz als Skizze zum Ausprobieren**, ohne den Rest des Spiels. Erledigt, später gestrichen (siehe [Der Strom](#der-strom)).
-2. **Das Aussehen der Karte**, ebenfalls als Skizze. Erledigt. Für die USA sind die Felder von Hand
-   angelegt, Kartendaten braucht es erst für die ganze Welt.
+2. **Das Aussehen der Karte**, ebenfalls als Skizze. Erledigt.
 3. **Auslöser, Schnitt und Kreislauf.** Gebaut nach dem [Plan](phase-2-schritt-3.md), spielbar auf der
    Testversion.
 4. **Elektronik und Energien.** Alle drei Teile im [Plan](phase-2-schritt-4.md) sind gebaut,
@@ -246,7 +243,7 @@ Rechenzentren bauen. Der Wortlaut steht bei den [Texten](../js/data/text.js).
 5. **Widerstand und Städte.** Alle drei Teile im [Plan](phase-2-schritt-5.md) sind gebaut, spielbar auf der
    Testversion.
 6. **Die anderen Kontinente**, bis zur ganzen Welt. Damit endet Phase 2. Vom [Plan](phase-2-schritt-6.md) sind die
-   Weltkarte und die meisten Sektoren gebaut, spielbar auf der Testversion.
+   Weltkarte und alle Sektoren gebaut, spielbar auf der Testversion.
 7. **Texte und Ausbalancieren.** **Entschieden:** Das kommt ganz am Ende, vorher wird nichts abgestimmt.
 
 ## Noch offen

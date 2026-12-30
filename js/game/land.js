@@ -27,7 +27,7 @@ export function ownFields(state) {
 /** The ids of the AI's fields in a sector. @param {GameState} state @param {string} sector */
 export const ownIn = (state, sector) => ownFields(state).filter(id => fieldById(id).sector === sector);
 
-/** Whether every field of a sector is the AI's; never of one without any land yet. @param {GameState} state @param {string} sector */
+/** Whether every field of a sector is the AI's. @param {GameState} state @param {string} sector */
 export const isWhole = (state, sector) => ownIn(state, sector).length === fieldsOf.get(sector)?.length;
 
 /** The ids of the sectors beyond the first that the AI has land in, in the order it began with them. @param {GameState} state */
