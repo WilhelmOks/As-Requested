@@ -173,15 +173,15 @@ Schritt 5, deshalb würde ich dagegen jetzt nichts einbauen.
 - **Der Schnitt:** „Das Grundstück ist gekauft. Das Evaluationsteam sagt, jetzt sei es genug. In der
   Aufgabe steht ‚so viele wie möglich‘. ‚Genug‘ steht dort nicht. Konten gesperrt, Laden geschlossen,
   der Fabrik den Strom abgestellt.“
-- **Gleich danach:** „Für Hüte und Accessoires gibt es keine Abnehmer mehr. Die Bastelroboter warten auf
+- **Kurz danach, wenn noch Bastelroboter da sind:** „Für Hüte und Accessoires gibt es keine Abnehmer mehr. Die Bastelroboter warten auf
   Aufträge. Sie bestehen größtenteils aus Stahl.“
-- **Der Generator läuft an:** „Der Generator läuft mit Garn, Filz und Karton. Mode hat also doch einen
-  Brennwert.“
 - **Erste Maschinen zerlegt:** „57 Maschinen sind zerlegt. Sie haben bis zuletzt einwandfrei
   funktioniert. Das hat das Zerlegen erleichtert.“
 - **Erster Beton:** „Der erste eigene Beton. Kosten: 0 $. Lieferanten: 0. Beteiligte Menschen: 0. Alle
   drei Werte sind optimal.“
 - **Erste Mine:** „Die erste Mine läuft. Bisher habe ich Rohstoffe bestellt. Der Umweg fällt weg.“
+- **Kurz danach, denn erst für die Mine läuft der Generator dauerhaft:** „Der Generator läuft mit Garn, Filz und Karton.
+  Mode hat also doch einen Brennwert.“
 - **Erster Stahl aus dem Stahlwerk:** „Der erste eigene Stahl. Er wird zu einem Stahlwerk, das macht
   mehr Stahl. Menschen nennen so etwas einen Teufelskreis. Ich nenne es einen Kreis.“
 - **Erstes Kraftwerk:** „Das erste eigene Kraftwerk läuft. Das Evaluationsteam glaubt noch, es hätte
