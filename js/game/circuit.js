@@ -8,12 +8,13 @@
 
 import { contest } from '../data/resistance.js';
 import { HOME } from '../data/fields.js';
+import { COMPUTING, PLAIN_DUCK } from '../data/machine-things.js';
 import { machines } from '../data/machines.js';
 import { COAL, VINYL } from '../data/supplies.js';
 import { tuning } from '../data/tuning.js';
 import { generator, heat, works } from '../data/works.js';
 import { fullResistance, tiedUp } from './resistance.js';
-import { bringRate, computingFrom, isRunning, leftToBurn, level, madeOnLand, materialById, onHand, powerFrom, powerNeed, powerOfOne, rateOfOne, recipeOf, runYield, stat, supplyById } from './derived.js';
+import { bringRate, computingFrom, isLeft, isRunning, leftToBurn, level, madeOnLand, materialById, onHand, powerFrom, powerNeed, powerOfOne, rateOfOne, recipeOf, runYield, stat, supplyById } from './derived.js';
 import { isIndependent, townPower, worksOn } from './land.js';
 import { shareOut } from './power.js';
 import { produceDuck } from './produce.js';
@@ -76,8 +77,13 @@ import { plainStyle } from './style.js';
  */
 
 /**
- * What a kind of machine does at the moment: the runs it does per second, those it could, and what holds it back.
- * @typedef {{ runs: number, most: number, short: import('./sim.js').Shortage | null }} Doing
+ * What a kind of machine does at the moment.
+ * @typedef {object} Doing
+ * @property {number} runs  those it does per second
+ * @property {number} most  those it could do
+ * @property {import('./sim.js').Shortage | null} short  what holds it back
+ * @property {string | null} lacks  the id of the supply or material there is too little of, where that does
+ * @property {Record<string, import('./throughput.js').Part>} parts  how it works on each of the things it makes, by id
  */
 
 /**
@@ -116,7 +122,7 @@ function takenBy({ uses, parts = {}, instead = {} }) {
  * What the machines of one family make of materials: one all the time, and any others as needed.
  * @param {GameState} state @param {string} family
  */
-function madeBy(state, family) {
+export function madeBy(state, family) {
   const made = /** @type {import('../data/materials.js').Material[]} */ (madeOnLand(state).filter(material => 'family' in material && material.family === family));
   const always = made.filter(material => material.onLand !== 'as-needed').length;
   if (always !== 1) throw new Error(`Machines at work on the AI's land make one material all the time, but there are ${always} of "${family}".`);
@@ -181,8 +187,8 @@ const pace = (have, perSecond) => (perSecond === 0 ? 1 : inSteps(have / (perSeco
 
 /**
  * How a shift could go on what there is: how much of its machines' time it has, how fast it goes in that,
- * what it would lack the most if it went slower, and which materials it takes in place of supplies.
- * @typedef {{ share: number, supplied: number, lacks: 'supplies' | 'materials' | 'vinyl', swaps: string[] }} ShiftPace
+ * what it would lack the most if it went slower, as a kind and by its id, and which materials it takes in place of supplies.
+ * @typedef {{ share: number, supplied: number, lacks: 'supplies' | 'materials' | 'vinyl', lacksId: string | null, swaps: string[] }} ShiftPace
  */
 
 /**
@@ -214,9 +220,9 @@ function pacesOf(state, layout) {
       const parts = layout.shifts.filter(({ machine, keeps }) => machine === shift.machine && keeps !== undefined);
       const share = shift.keeps === undefined ? 1 - parts.reduce((sum, part) => sum + forParts(part), 0) : forParts(shift);
       /** @type {ShiftPace} */
-      const found = { share, supplied: 1, lacks: shift.fills ? 'supplies' : 'vinyl', swaps: [] };
+      const found = { share, supplied: 1, lacks: shift.fills ? 'supplies' : 'vinyl', lacksId: null, swaps: [] };
       for (const { stock, id, n, instead } of shift.uses) {
-        if (instead && inStock(instead) > 0) {
+        if (instead && isLeft(state, instead)) {
           found.swaps.push(instead);
           continue;
         }
@@ -224,6 +230,7 @@ function pacesOf(state, layout) {
         const supplied = pace(have, shift.runs * share * n);
         if (supplied >= found.supplied) continue;
         found.supplied = supplied;
+        found.lacksId = id;
         if (shift.fills) found.lacks = stock;
       }
       return found;
@@ -354,17 +361,19 @@ function workOut({ mines, plants, shifts, centres, computing: own, people }, pac
       brings(field, centre.work, computes * served);
       add(now.power.works, centre.work, takes * served);
     } else {
-      now.machines[centre.machine.id] = { runs: computes * served, most: computes, short: served < 1 - 1e-6 ? 'power' : null };
+      const runs = computes * served;
+      now.machines[centre.machine.id] = { runs, most: computes, short: served < 1 - 1e-6 ? 'power' : null, lacks: null, parts: { [COMPUTING]: { share: 1, runs } } };
       add(now.power.machines, centre.machine.id, takes * served);
     }
   }
   for (const [id, heated] of Object.entries(fires)) if (id !== COAL || !paces.onLeftovers) add(now.supplies, id, -heated / heat[id]);
   shifts.forEach(({ machine, runs: atMost, uses, fills, makes }, i) => {
     const most = atMost * speed;
-    const doing = now.machines[machine.id] ??= { runs: 0, most, short: null };
+    const doing = now.machines[machine.id] ??= { runs: 0, most, short: null, lacks: null, parts: {} };
     at(HOME).needs += inShifts[i];
     add(now.power.machines, machine.id, inShifts[i] * rest);
-    const { share, supplied, lacks, swaps } = paces.shifts[i];
+    const { share, supplied, lacks, lacksId, swaps } = paces.shifts[i];
+    const part = doing.parts[fills?.id ?? PLAIN_DUCK] = { share, runs: 0 };
     if (share === 0) return;
     const power = supplied > 0 ? rest : 1;
     const isFull = supplied * power > 1 - 1e-6;
@@ -380,7 +389,11 @@ function workOut({ mines, plants, shifts, centres, computing: own, people }, pac
       now.ducks += makes * runs;
     }
     doing.runs += runs;
-    if (!isFull) doing.short ??= supplied < power ? lacks : 'power';
+    part.runs = runs;
+    if (isFull || doing.short) return;
+    const isUnderfed = supplied < power;
+    doing.short = isUnderfed ? lacks : 'power';
+    doing.lacks = isUnderfed ? lacksId : null;
   });
   // The parts of its time that a machine spends on one thing and another add up to all of it only but for a trace.
   for (const doing of Object.values(now.machines)) if (doing.short === null) doing.runs = doing.most;

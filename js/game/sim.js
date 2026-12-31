@@ -8,7 +8,7 @@ import { VINYL } from '../data/supplies.js';
 import { buySupply, reorderNeeds, runMaterial } from './actions.js';
 import { runLand } from './circuit.js';
 import {
-  demand, duckPrice, isStuck, machineMode, machineRate, nextMaterial, reorders, runYield,
+  demand, duckPrice, isStuck, machineMode, machineRate, needed, nextMaterial, reorders, runYield,
   shopOpen, supplyById, toPackIn, toWear, wearNeeds,
 } from './derived.js';
 import { showCards } from './cards.js';
@@ -20,6 +20,7 @@ import { dressDuck, produceDuck } from './produce.js';
 import { takeFromShelf } from './shelf.js';
 import { isIndependent } from './land.js';
 import { addLog, logOnce } from './log.js';
+import { addAmounts } from './throughput.js';
 import { book } from './ledger.js';
 import { fade, paidOnTop } from './waves/surcharge.js';
 
@@ -43,6 +44,8 @@ import { fade, paidOnTop } from './waves/surcharge.js';
  * @property {number} due
  * @property {number} done
  * @property {Shortage | null} short  null when every run due was done
+ * @property {Record<string, number>} [came]  what the runs done came to, by id, where the machine alone does not say: of one
+ *   that makes materials, the runs that made each, and of one that dresses ducks, what they took besides the ducks
  */
 
 /**
@@ -79,6 +82,7 @@ function runSteps(state, seconds, goOn) {
       sum.due += runs.due;
       sum.done += runs.done;
       if (runs.short) sum.short = runs.short;
+      if (runs.came) addAmounts(sum.came ??= {}, runs.came);
     }
     total.sold += report.sold;
     total.revenue += report.revenue;
@@ -127,10 +131,10 @@ function helpWhenStuck(state) {
 /**
  * What each job does with the runs due, in the order the jobs run each step, so that what one
  * puts in a stock the next can use in the same step. A run with nothing to work on is simply
- * lost. Each says how many of the runs it did, and what it ran short of when it could not do them
- * all. What only the AI's own land has work for is not among them (see circuit.js).
+ * lost. Each says how many of the runs it did, what it ran short of when it could not do them
+ * all, and what they came to where that is not always the same. What only the AI's own land has work for is not among them (see circuit.js).
  * @type {Record<Exclude<import('../data/machines.js').MachineOutput['job'], 'refine' | 'compute'>,
- *   (state: GameState, machine: import('../data/machines.js').Machine, due: number) => { done: number, short: Shortage | null }>}
+ *   (state: GameState, machine: import('../data/machines.js').Machine, due: number) => Omit<MachineRuns, 'due'>>}
  */
 const jobs = {
   mould(state, machine, due) {
@@ -146,25 +150,29 @@ const jobs = {
     return { done: due, short: null };
   },
   make(state, machine, due) {
+    const came = {};
     for (let done = 0; done < due; done++) {
       const material = nextMaterial(state, machine);
-      if (!material) return { done, short: 'supplies' };
+      if (!material) return { done, short: 'supplies', came };
       if (!runMaterial(state, machine, material.id)) throw new Error(`Machine "${machine.id}" chose "${material.id}" but could not make it.`);
+      addAmounts(came, { [material.id]: 1 });
     }
-    return { done: due, short: null };
+    return { done: due, short: null, came };
   },
   dress(state, machine, due) {
+    const came = {};
     for (let done = 0; done < due; done++) {
-      if (state.stockPlain === 0) return { done, short: 'ducks' };
+      if (state.stockPlain === 0) return { done, short: 'ducks', came };
       const { id: mode } = machineMode(state, machine);
       const { style, packedIn } = dressByMachine(state, mode);
       if (isPlain(style) && !packedIn) {
-        return { done, short: mode === 'bench' && isPlain(state.bench) && state.benchPackage === null ? 'choice' : 'materials' };
+        return { done, short: mode === 'bench' && isPlain(state.bench) && state.benchPackage === null ? 'choice' : 'materials', came };
       }
       reorderNeeds(state, wearNeeds(style), 'a duck being dressed');
       dressDuck(state, style, packedIn);
+      for (const need of wearNeeds(style, packedIn)) addAmounts(came, { [needed(need).id]: need.n });
     }
-    return { done: due, short: null };
+    return { done: due, short: null, came };
   },
 };
 

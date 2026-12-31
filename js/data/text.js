@@ -219,11 +219,7 @@ export const text = {
     de: (/** @type {{ n: number }} */ { n }) => `Widerstand ${signedDecimal(n)}`,
   },
   computing: { en: 'Computing power', de: 'Rechenleistung' },
-  noWork: { en: 'has no work any more', de: 'hat keine Arbeit mehr' },
-  takesPower: {
-    en: (/** @type {{ power: number }} */ { power }) => `takes ${decimal(power)} power each`,
-    de: (/** @type {{ power: number }} */ { power }) => `braucht je ${decimal(power)} Strom`,
-  },
+  noWork: { en: 'Has no work any more', de: 'Hat keine Arbeit mehr' },
   perSecond: {
     en: (/** @type {{ n: number }} */ { n }) => `${signedDecimal(n)}/s`,
     de: (/** @type {{ n: number }} */ { n }) => `${signedDecimal(n)}/s`,
@@ -404,10 +400,8 @@ export const text = {
     en: (/** @type {{ have: string, goal: string }} */ { have, goal }) => `${have} / ${goal}`,
     de: (/** @type {{ have: string, goal: string }} */ { have, goal }) => `${have} / ${goal}`,
   },
-  sellFor: {
-    en: (/** @type {{ price: number }} */ { price }) => `Sell · ${priceTag(price)}`,
-    de: (/** @type {{ price: number }} */ { price }) => `Verkaufen · ${priceTag(price)}`,
-  },
+  buy: { en: 'Buy', de: 'Kaufen' },
+  sell: { en: 'Sell', de: 'Verkaufen' },
   researchedSoFar: { en: 'Researched so far', de: 'Bisher erforscht' },
   requisitionedSoFar: { en: 'Upgrades so far', de: 'Bisherige Upgrades' },
   machineMode: { en: 'Mode', de: 'Betrieb' },
@@ -436,26 +430,15 @@ export const text = {
     en: 'Buys more by itself when it runs out.',
     de: 'Kauft von selbst nach, wenn er ausgeht.',
   },
-  buyFor: {
-    en: (/** @type {{ price: number }} */ { price }) => `Buy · ${priceTag(price)}`,
-    de: (/** @type {{ price: number }} */ { price }) => `Kaufen · ${priceTag(price)}`,
+  machineAsk: { en: 'What does this machine do?', de: 'Was macht diese Maschine?' },
+  takesLately: {
+    en: (/** @type {{ names: string }} */ { names }) => `Takes at the moment: ${names}.`,
+    de: (/** @type {{ names: string }} */ { names }) => `Nimmt zurzeit: ${names}.`,
   },
-  // The units a machine's rate is counted in.
-  ducksPerSecond: { en: 'ducks/s', de: 'Enten/s' },
-  runsPerSecond: { en: 'runs/s', de: 'Durchgänge/s' },
-  computingEach: { en: 'computing power', de: 'Rechenleistung' },
-  rateTotal: {
-    en: (/** @type {{ total: number, each: number, unit: string }} */ { total, each, unit }) => `${decimal(total)} ${unit} (${decimal(each)} each)`,
-    de: (/** @type {{ total: number, each: number, unit: string }} */ { total, each, unit }) => `${decimal(total)} ${unit} (je ${decimal(each)})`,
-  },
-  rateEach: {
-    en: (/** @type {{ each: number, unit: string }} */ { each, unit }) => `${decimal(each)} ${unit} each`,
-    de: (/** @type {{ each: number, unit: string }} */ { each, unit }) => `je ${decimal(each)} ${unit}`,
-  },
-  rateOff: {
-    en: (/** @type {{ each: number, unit: string }} */ { each, unit }) => `off (${decimal(each)} ${unit} each)`,
-    de: (/** @type {{ each: number, unit: string }} */ { each, unit }) => `aus (je ${decimal(each)} ${unit})`,
-  },
+  // What the figures of a machine's row are of, and what they are per.
+  perMachine: { en: 'each', de: 'je' },
+  allMachines: { en: 'all', de: 'alle' },
+  aSecond: { en: '/s', de: '/s' },
   stageEndless: {
     en: (/** @type {{ stage: string, times: number }} */ { stage, times }) => `${stage} (endless ${count(times)})`,
     de: (/** @type {{ stage: string, times: number }} */ { stage, times }) => `${stage} (endlos ${count(times)})`,

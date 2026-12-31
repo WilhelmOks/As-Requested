@@ -115,6 +115,12 @@ export function tenths(n) {
   return decimal(Math.round(n * 10) / 10);
 }
 
+/** An amount with fewer places the larger it is, so that one figure takes up about as much room as another. @param {number} n */
+export function brief(n) {
+  const places = Math.abs(n) >= 100 ? 1 : Math.abs(n) >= 10 ? 10 : 100;
+  return decimal(Math.round(n * places) / places);
+}
+
 /** The whole number an amount is nearest to, as resistance is shown wherever it is. @param {number} n */
 export function nearest(n) {
   return Math.sign(n) * Math.round(Math.abs(n)) || 0;
