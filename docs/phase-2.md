@@ -254,6 +254,10 @@ sobald man sie kennt, Rechenzentren. Der Wortlaut steht bei den [Texten](../js/d
 - **Vorgemerkt:** die Regel, dass Städte und Rechenzentren ihren Strom zuerst bekommen, vielleicht später noch einmal
   überdenken. Sie verhindert, dass knapper Strom den Widerstand steigen lässt, siehe
   [Plan für Schritt 5](phase-2-schritt-5.md).
+- **Vorgemerkt:** weitere Betriebsarten für Maschinen neben An und Aus, vielleicht erst nach einer Forschung. Bei der
+  Metallwerkstatt „Nur Blattgold“: Sie zieht dann keinen Draht mehr und schlägt nur so viel Blattgold, wie gebraucht
+  wird. Bei allen Maschinen, die Strom brauchen, „Sparbetrieb“ und „Volllast“: langsamer mit deutlich weniger Strom je
+  Stück, oder schneller mit deutlich mehr.
 
 **Entschieden, aber noch umzusetzen:** Bei 100 Millionen Enten heißt es heute, die Menschen seien aus
 dem All nicht mehr zu sehen. In Phase 2 wehren sie sich dann aber noch. Die Zeile kommt also später.
