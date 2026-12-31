@@ -42,6 +42,8 @@ Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balanci
   ein Feld hat. Ob er ganz übernommen ist, zeigt nur die Zahl der Felder.
 - Auch das Namensschild auf der Karte ist ab dem ersten Feld gelb.
 - Erklärende Sätze stehen dort keine, nur was der Einstieg in den nächsten Sektor kostet.
+- Was ein Sektor Besonderes hat, steht mit seinem Nutzen nur da, solange man dort noch kein Feld hat. Danach steht dort der
+  Name, und den Nutzen erklärt der (i)-Knopf auf der Karte des Sektors.
 
 **Vorschlag:** Was welchem Sektor passiert ist, zeigt die Karte wie im Sektor selbst: Ein goldener Rand heißt, er gehört ganz
 der Fabrik.
