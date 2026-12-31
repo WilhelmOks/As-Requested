@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { placeWide, planColumns } from '../js/ui/spread.js';
+import { placeWide, planColumns, roomFor } from '../js/ui/spread.js';
 
 // Cards are their own heights here, so a plan reads as the heights it stacks.
 const plan = (/** @type {number[]} */ cards, limit, columns, gap = 0) =>
@@ -91,4 +91,10 @@ test('no card is lost or moved out of order, whatever the screen', () => {
       assert.ok(plan.length <= columns, `${plan.length} columns where ${columns} fit`);
     }
   }
+});
+
+test('a card is given all the room that fits, and none where there is none', () => {
+  for (const fitting of [0, 1, 7, 99, 100]) assert.equal(roomFor(100.8, more => more <= fitting), fitting);
+  assert.equal(roomFor(100.8, () => true), 100);
+  assert.equal(roomFor(-20, () => true), 0);
 });

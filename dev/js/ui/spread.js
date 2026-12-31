@@ -4,7 +4,9 @@
 // need more columns than fit side by side, or taller ones. Each column is as tall as the window lets it be before the page would scroll;
 // where the cards do not fit that way, the columns are made just tall enough to hold them all.
 // A wide card, marked `is-wide`, lies over two columns at the top, and the cards poured down those
-// begin under it. Where only one column fits, the page's own columns stand as they are.
+// begin under it. One marked `takes-room` is made as much taller as the window has room for below
+// it, and cards that would lie there go to other columns, as long as the page does not get longer
+// for it. Where only one column fits, the page's own columns stand as they are.
 
 /**
  * Finds the wide cards their places, one after another: each over two columns, as far up as there
@@ -104,22 +106,41 @@ export function planColumns(groups, heightOf, { limit, columns, gap, starts = []
 }
 
 /**
+ * The most whole pixels a card can be made taller by, given what fits. Whatever fits does so with less as well.
+ * @param {number} most  no more than that, and none where it is below that
+ * @param {(more: number) => boolean} fits
+ */
+export function roomFor(most, fits) {
+  let [least, over] = [0, Math.max(0, Math.floor(most)) + 1];
+  while (over - least > 1) {
+    const more = Math.floor((least + over) / 2);
+    if (fits(more)) least = more;
+    else over = more;
+  }
+  return least;
+}
+
+/**
  * Lays the board's cards out in planned columns whenever the window is wide enough for two
  * columns of at least the board's `--column-min-width`, sharing the board's width between as
  * many as fit, and keeps doing so as the window or any card changes size, until `signal` aborts.
  * The cards are placed, never moved in the page, so nothing in them starts over. With the window
  * they are in their places at once; with a card they glide there.
  * @param {HTMLElement} board
- * @param {{ glide: import('./glide.js').Glide, changed: () => void, signal: AbortSignal }} parts
- *   what has the cards change size and place, and what to call once they have been laid out for a
+ * @param {{ above: HTMLElement, glide: import('./glide.js').Glide, changed: () => void, signal: AbortSignal }} parts
+ *   what stands above the board, what has the cards change size and place, and what to call once they have been laid out for a
  *   card that changed, or have come to where they were going
  */
-export function spreadBoard(board, { glide, changed, signal }) {
+export function spreadBoard(board, { above, glide, changed, signal }) {
   const groups = /** @type {HTMLElement[][]} */ ([...board.querySelectorAll(':scope > .column')].map(group => [...group.children]));
   if (groups.length === 0) throw new Error('The board has no columns to spread.');
   const cards = groups.flat();
   const root = document.documentElement;
   const isWide = (/** @type {HTMLElement} */ card) => card.classList.contains('is-wide');
+  /** Whether a card is to take the room there is. Folded it needs none, and keeps what it had for when it is opened. @param {HTMLElement} card */
+  const takesRoom = card => card.classList.contains('takes-room') && !card.classList.contains('is-folded');
+  /** How much taller the card that takes room has been made. */
+  let taken = 0;
   /** Where the cards were last put, and how wide. */
   let laid = '';
 
@@ -128,7 +149,11 @@ export function spreadBoard(board, { glide, changed, signal }) {
     board.classList.remove('is-spread');
     board.style.height = '';
     root.style.removeProperty('--page-width');
-    for (const card of cards) card.style.left = card.style.top = card.style.width = '';
+    for (const card of cards) {
+      card.style.left = card.style.top = card.style.width = '';
+      card.style.removeProperty('--room-taken');
+    }
+    taken = 0;
     laid = '';
   }
 
@@ -161,25 +186,52 @@ export function spreadBoard(board, { glide, changed, signal }) {
     const heightOf = (/** @type {HTMLElement} */ card) => glide.heightOf(card);
     const shown = groups.map(group => group.filter(card => heightOf(card) > 0));
     const wide = shown.flat().filter(isWide);
-    const { places, starts } = placeWide(wide.map(heightOf), { columns, gap: rowGap });
-    const plan = planColumns(shown.map(group => group.filter(card => !isWide(card))), heightOf, { limit, columns, gap: rowGap, starts });
+    const others = shown.map(group => group.filter(card => !isWide(card)));
+    const roomy = wide.find(takesRoom);
 
-    let tallest = 0;
-    /** @type {{ card: HTMLElement, left: number, top: number }[]} */
-    const spots = [];
-    /** Notes where a card goes, and says how far down it reaches. @param {HTMLElement} card @param {number} column @param {number} top */
-    const put = (card, column, top) => {
-      spots.push({ card, left: parseFloat(style.paddingLeft) + column * (width + gap), top });
-      const foot = top + heightOf(card);
-      tallest = Math.max(tallest, foot);
-      return foot;
+    /**
+     * Where every card goes, how far down the lowest of them reaches, and how many columns that takes.
+     * @param {number} more  how much taller than it has to be the card that takes room is
+     * @param {number} limit  how tall a column may be, as long as they all fit so
+     */
+    const arrange = (more, limit) => {
+      const tallOf = (/** @type {HTMLElement} */ card) => (card === roomy ? heightOf(card) - taken + more : heightOf(card));
+      const { places, starts } = placeWide(wide.map(tallOf), { columns, gap: rowGap });
+      const plan = planColumns(others, heightOf, { limit, columns, gap: rowGap, starts });
+      let tallest = 0;
+      /** @type {{ card: HTMLElement, left: number, top: number }[]} */
+      const spots = [];
+      /** Notes where a card goes, and says how far down it reaches. @param {HTMLElement} card @param {number} column @param {number} top */
+      const put = (card, column, top) => {
+        spots.push({ card, left: parseFloat(style.paddingLeft) + column * (width + gap), top });
+        const foot = top + tallOf(card);
+        tallest = Math.max(tallest, foot);
+        return foot;
+      };
+      wide.forEach((card, i) => put(card, places[i].column, places[i].top));
+      plan.forEach((column, c) => {
+        let top = starts[c];
+        for (const card of column) top = put(card, c, top) + rowGap;
+      });
+      return { spots, tallest, used: Math.max(plan.length, ...places.map(({ column }) => column + 2)) };
     };
-    wide.forEach((card, i) => put(card, places[i].column, places[i].top));
-    plan.forEach((column, c) => {
-      let top = starts[c];
-      for (const card of column) top = put(card, c, top) + rowGap;
-    });
-    const used = Math.max(plan.length, ...places.map(({ column }) => column + 2));
+    let arranged = arrange(0, limit);
+    if (roomy) {
+      // The card itself ends in sight, above the page's margin, and the page ends no lower than it would without.
+      const inSight = limit - parseFloat(style.marginBottom), foot = Math.max(inSight, arranged.tallest);
+      const { top } = /** @type {{ top: number }} */ (arranged.spots.find(({ card }) => card === roomy));
+      const room = roomFor(inSight - top - (heightOf(roomy) - taken), more => arrange(more, foot).tallest <= foot);
+      // Measured anew it may come out a hair different, which must not have the card change size for ever.
+      const isNew = Math.abs(room - taken) > 1;
+      arranged = arrange(isNew ? room : taken, foot);
+      if (isNew) {
+        taken = room;
+        roomy.style.setProperty('--room-taken', `${taken}px`);
+        if (jumps) glide.jump(roomy);
+        else glide.resize(roomy);
+      }
+    }
+    const { spots, tallest, used } = arranged;
     const pageWidth = used * width + (used - 1) * gap + padding;
     const place = () => {
       widen();
@@ -220,9 +272,13 @@ export function spreadBoard(board, { glide, changed, signal }) {
     glide.changed();
   });
   for (const card of cards) for (const part of card.children) observer.observe(part);
+  // The taller it is, the less of the window is left for the cards.
+  const overhead = new ResizeObserver(() => glide.changed());
+  overhead.observe(above);
   window.addEventListener('resize', () => layout(true), { signal });
   signal.addEventListener('abort', () => {
     observer.disconnect();
+    overhead.disconnect();
     cancelAnimationFrame(pending);
     glide.stop();
     unspread();

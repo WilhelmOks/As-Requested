@@ -193,7 +193,7 @@ export const pageMarkup = `
     </div>
 
     <div class="column" id="column-map">
-      <section class="card is-wide" data-card="map" aria-labelledby="map-title">
+      <section class="card is-wide takes-room" data-card="map" aria-labelledby="map-title">
         ${head('map')}
         <div class="wide-body land">
           <div class="land-view">
