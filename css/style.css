@@ -1071,6 +1071,8 @@ button, label, input { touch-action: manipulation; }
 .fuel-lasts { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--ink); }
 
 .row-actions { flex: none; display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+/* However much a machine takes, its buttons leave at least as much room for what is said of it; the amounts go on below. */
+.row-actions:has(> .buy > .deal) { max-width: 50%; }
 /* Two lines on each of two buttons would else be higher than all that is said of most machines. */
 .row-actions .buy:has(> .deal) { padding-block: 4px; }
 
