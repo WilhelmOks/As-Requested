@@ -784,7 +784,7 @@ button, label, input { touch-action: manipulation; }
 
 /* ---------- Making a duck ---------- */
 
-/* What the whole page is about stands out further than any other button. */
+/* What the whole page is about stands out as far as any button does. */
 .ship {
   --lip: 4px;
   width: 100%;
