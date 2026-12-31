@@ -46,7 +46,7 @@ export class Glide {
   resize(card) {
     // One that is closing still shows what it is about to hide, and is on its way already.
     if (card.classList.contains('is-closing')) return;
-    const to = this.#natural(card);
+    const to = this.natural(card);
     if (!differ(to, this.heightOf(card))) return;
     const from = this.#from(card);
     this.#stop(card);
@@ -113,7 +113,7 @@ export class Glide {
   }
 
   /** How tall what is in a card makes it, whatever it is on its way there. @param {HTMLElement} card */
-  #natural(card) {
+  natural(card) {
     const effect = this.#sizing.get(card)?.effect;
     if (!(effect instanceof KeyframeEffect)) return heightInSight(card);
     effect.target = null;
