@@ -864,8 +864,8 @@ button, label, input { touch-action: manipulation; }
 .flow-depth-1 { padding-left: 12px; }
 .flow-depth-2 { padding-left: 24px; }
 .flow-amount { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.flow-amount.is-in { color: var(--good); }
-.flow-amount.is-out { color: var(--warn); }
+:is(.flow-amount, .row-rate).is-in { color: var(--good); }
+:is(.flow-amount, .row-rate).is-out { color: var(--warn); }
 
 /* ---------- Planning ---------- */
 

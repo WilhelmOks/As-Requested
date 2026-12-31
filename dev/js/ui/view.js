@@ -1063,9 +1063,12 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     }
   }
 
-  /** How fast the stock of something grows or shrinks on the AI's own land, after its amount. @param {number | undefined} perSecond */
-  function netRate(perSecond) {
-    return perSecond ? tr(text.perSecond, { n: perSecond }) : '';
+  /** Says how fast the stock of something grows or shrinks on the AI's own land, after its amount. @param {Element} row @param {number | undefined} perSecond */
+  function showNetRate(row, perSecond) {
+    const rate = /** @type {Element} */ (row.querySelector('[data-rate]')), sign = rateSign(perSecond ?? 0);
+    setText(rate, perSecond ? tr(text.perSecond, { n: perSecond }) : '');
+    rate.classList.toggle('is-in', sign > 0);
+    rate.classList.toggle('is-out', sign < 0);
   }
 
   function updateShop() {
@@ -1264,7 +1267,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       const ordered = sold && supply.orderFlag !== undefined && hasFlag(state, supply.orderFlag);
       row.classList.toggle('is-warning', idle);
       setText(/** @type {Element} */ (row.querySelector('[data-amount]')), count(state.supplies[supply.id]));
-      setText(/** @type {Element} */ (row.querySelector('[data-rate]')), netRate(land?.supplies[supply.id]));
+      showNetRate(row, land?.supplies[supply.id]);
       // The foot is there while its note can show, so the warning coming and going never moves the
       // page: for vinyl while there are presses to stand idle. A bought standing order adds its switch.
       const foot = /** @type {HTMLElement} */ (row.querySelector('[data-foot]'));
@@ -1512,7 +1515,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       const row = el.materials.querySelector(`[data-material="${material.id}"]`);
       if (!row) throw new Error(`Row for material "${material.id}" was not built.`);
       setText(/** @type {Element} */ (row.querySelector('[data-amount]')), count(inStock(state, material.id)));
-      setText(/** @type {Element} */ (row.querySelector('[data-rate]')), netRate(land?.[thingById(material.id).stock][material.id]));
+      showNetRate(row, land?.[thingById(material.id).stock][material.id]);
       const [buy, make] = /** @type {HTMLButtonElement[]} */ ([...row.querySelectorAll('button')]);
       buy.hidden = !sold;
       if (sold) {
@@ -1562,7 +1565,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       const row = el.fuel.querySelector(`[data-fuel="${thing.id}"]`);
       if (!row) throw new Error(`Row for "${thing.id}" to burn was not built.`);
       setText(/** @type {Element} */ (row.querySelector('[data-amount]')), count(have));
-      setText(/** @type {Element} */ (row.querySelector('[data-rate]')), i === 0 ? netRate(-burnt) : '');
+      showNetRate(row, i === 0 ? -burnt : 0);
     });
     setText(el.fuelLasts, burnt > 0 ? tr(text.fuelLasts, { seconds: left.reduce((sum, { have }) => sum + have, 0) / burnt }) : tr(text.fuelUnused));
   }
@@ -1645,7 +1648,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       }
       if (purse) {
         setText(/** @type {Element} */ (part.querySelector('[data-amount]')), count(inStock(state, purse.thing.id)));
-        setText(/** @type {Element} */ (part.querySelector('[data-rate]')), netRate(land?.[purse.stock][purse.thing.id]));
+        showNetRate(part, land?.[purse.stock][purse.thing.id]);
       }
       for (const improvement of offered) {
         const button = part.querySelector(`[data-id="${improvement.id}"]`), cost = improvementCost(state, improvement) ?? {};
