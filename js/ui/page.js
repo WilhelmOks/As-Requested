@@ -81,7 +81,8 @@ const LOCKS = '<ul class="lock-list list-after" data-locks hidden></ul>';
 const computingIcon = machines.find(({ id }) => id === 'data-centre')?.icon ?? '';
 /**
  * Resistance against computing power, as a bar the two of them share, and what comes of it: in the masthead
- * and, on a phone, in the bar at the top of the screen, which has no room for the words.
+ * and, on a phone, in the bar at the top of the screen, which has no room for the words and has what comes of it
+ * told with the explanation instead.
  */
 const CONTEST = `<div class="contest" data-contest hidden>
       <button type="button" class="hint-button" data-action="resistance-hint" data-id="contest" data-label="resistanceAsk" aria-expanded="false">?</button>
@@ -91,6 +92,7 @@ const CONTEST = `<div class="contest" data-contest hidden>
       <span class="contest-effect"><span class="contest-words" data-text="slowedDown"></span> <strong data-slower></strong></span>
       <div class="hint-bubble contest-help" role="tooltip" data-help hidden>
         <p data-text="resistanceHint"></p>
+        <p class="contest-now"><span data-text="slowedDown"></span> <strong data-slower></strong>.</p>
         <p>${iconSvg(resistanceIcon)}<strong data-text="lessResistance"></strong> <span data-text="lessResistanceHow"></span></p>
         <p>${iconSvg(computingIcon)}<strong data-text="moreComputing"></strong> <span data-more-computing></span></p>
         <p data-text="contestRests"></p>
@@ -132,6 +134,7 @@ export const pageMarkup = `
     <span class="top-bar-rate" id="bar-rate"></span>
     <span class="top-bar-funds" id="bar-funds"></span>
     ${CONTEST}
+    <span class="bar-power" id="bar-power" role="img" hidden>${iconSvg(powerIcon)}<strong id="bar-power-left"></strong></span>
   </div>
 
   <main class="board" id="board">

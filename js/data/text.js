@@ -208,7 +208,7 @@ export const text = {
     de: (/** @type {{ knowsCentres: boolean }} */ { knowsCentres }) => `fremde Rechner anschließen${knowsCentres ? ', Rechenzentren bauen' : ''}.`,
   },
   contestRests: { en: 'Both change only through what you do, never by themselves.', de: 'Beides ändert sich nur durch das, was du tust, nie von allein.' },
-  /** What resistance comes to: these words, and after them by how much, which is all a phone has room for. */
+  /** What resistance comes to: these words, and after them by how much. */
   slowedDown: { en: 'This makes machines and mines run', de: 'Dadurch laufen Maschinen und Minen' },
   slowedBy: {
     en: (/** @type {{ share: string }} */ { share }) => `${share} slower`,
