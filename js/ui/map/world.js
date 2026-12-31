@@ -1,12 +1,11 @@
-// The map of the world, on which the sectors lie as coasts and borders have them: which of them are the
-// factory's as a whole, which it can take land in, and what they are called. It has no fields; a tap on a
-// sector leads to the map of that (see card.js).
+// The map of the world, on which the sectors lie as coasts and borders have them: which of them the factory
+// has land in, which it can take land in, and what they are called. It has no fields; a tap on a sector leads
+// to the map of that (see card.js).
 
 import { sectors } from '../../data/sectors.js';
-import { isWhole, ownIn } from '../../game/land.js';
+import { ownIn } from '../../game/land.js';
 import { isInReach } from '../../game/reach.js';
 import { tr } from '../../lang.js';
-import { extents, WORLD } from './measure.js';
 import { borders, names, outlines } from './world-shapes.js';
 
 /** @typedef {import('../../game/state.js').GameState} GameState */
@@ -18,8 +17,6 @@ const MEANT = 18;
 const LETTERS = 21, LETTER = 11.6, PLATE = 34;
 /** How large the letters have to be on the screen to be read, in pixels. */
 const READABLE = 12;
-/** How wide the ring round a whole sector is, and the shade it lies on: how far each reaches to either side, and how much of that is left out inside. */
-const RING = { gold: 19.5, inside: 12 }, SHADE = { gold: 23, inside: 9 };
 
 /** @param {number[]} along  east, south, east, south... */
 const way = along => `M${along.join(' ')}`;
@@ -56,18 +53,10 @@ export function sectorAt(place, within = MEANT) {
   return near;
 }
 
-/** A ring of even width round some shapes, which leaves out all that lies within them. @param {string} name @param {string} drawn @param {{ gold: number, inside: number }} wide */
-function ring(name, drawn, { gold, inside }) {
-  const [x, y, width, height] = extents[WORLD], all = `x="${x}" y="${y}" width="${width}" height="${height}"`;
-  return `<mask id="map-${name}" maskUnits="userSpaceOnUse" ${all}><rect ${all} fill="#fff"/><path d="${drawn}" fill="#000" stroke="#000" stroke-width="${inside}" stroke-linejoin="round"/></mask>`
-    + `<g mask="url(#map-${name})"><path class="${name}" stroke-width="${gold}" d="${drawn}"/></g>`;
-}
-
-/** What lies on the land: borders, a shade over all that cannot be taken yet, and a ring round what is the factory's as a whole. @param {GameState} state */
+/** What lies on the land: borders, and a shade over all that cannot be taken yet. @param {GameState} state */
 export function drawSectors(state) {
   const far = sectors.filter(({ id }) => !isInReach(state, id)).map(({ id }) => shapes.get(id)).join('');
-  const whole = sectors.filter(({ id }) => isWhole(state, id)).map(({ id }) => shapes.get(id)).join('');
-  return `<path class="veil" d="${far}"/><path class="frontier" d="${frontiers}"/>${whole ? ring('ring-back', whole, SHADE) + ring('ring', whole, RING) : ''}`;
+  return `<path class="veil" d="${far}"/><path class="frontier" d="${frontiers}"/>`;
 }
 
 /** The name of every sector, in yellow where the AI has land. @param {GameState} state */

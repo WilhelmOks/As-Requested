@@ -77,8 +77,6 @@
 /* ---------- Sectors, on the map of the world ---------- */
 
 .map .frontier { fill: none; stroke: var(--plate); stroke-width: 2; stroke-opacity: .85; stroke-linejoin: round; }
-.map .ring, .map .ring-back { fill: none; stroke: #FFC93C; stroke-linejoin: round; }
-.map .ring-back { stroke: #1E2025; stroke-opacity: .5; }
 /* Drawn larger the farther off the map is, as the signs on the fields are. */
 .map .sector-name { transform: scale(var(--name-scale, 1)); }
 .map .sector-name rect { fill: #F6F1E4; stroke: #1E2025; stroke-width: 1.6; }
