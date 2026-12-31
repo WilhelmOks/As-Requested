@@ -37,6 +37,8 @@ import { noPackageSign, packageImage } from './package-art.js';
 import { pageMarkup } from './page.js';
 import { flowRows, netOf } from './flows.js';
 import { cadenceMeter } from './cadence.js';
+import { setAttr, setDisabled, setText, settle } from './dom.js';
+import { Glide } from './glide.js';
 import { chooseOneOpen, foldOrOpen, foldOrOpenPart } from './folding.js';
 import { toastChoiceFrom, toastChoices, toastSeconds, toastStayFrom, toastStays } from './toasts.js';
 import { takeBooked } from '../game/ledger.js';
@@ -229,6 +231,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     return { name: /** @type {string} */ (card.dataset.card), card, button };
   });
   const cardNames = cards.map(c => c.name);
+  const glide = new Glide();
   /** The list of what is still locked in a card, by the card's name, for the cards that can have such. */
   const lockLists = new Map(cards.flatMap(({ name, card }) => {
     const list = /** @type {HTMLElement | null} */ (card.querySelector('[data-locks]'));
@@ -543,15 +546,24 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   function drawFolding() {
     for (const { name, card, button } of cards) {
       const folded = folding.folded.includes(name);
-      card.classList.toggle('is-folded', folded);
-      button.setAttribute('aria-expanded', String(!folded));
+      fold(card, button, folded, () => glide.fold(card, folded));
     }
     for (const part of foldingParts) {
       const folded = folding.foldedParts.includes(/** @type {string} */ (part.dataset.fold));
-      part.classList.toggle('is-folded', folded);
-      part.querySelector('.fold')?.setAttribute('aria-expanded', String(!folded));
+      fold(part, part.querySelector('.fold'), folded, () => part.classList.toggle('is-folded', folded));
     }
     el.oneOpen.checked = folding.oneOpen;
+  }
+
+  /**
+   * Folds a card or a part of one, or opens it, unless it is so already.
+   * @param {HTMLElement} box @param {Element | null} button @param {boolean} folded @param {() => void} turn  what does it
+   */
+  function fold(box, button, folded, turn) {
+    button?.setAttribute('aria-expanded', String(!folded));
+    if (folded === box.classList.contains('is-folded')) return;
+    turn();
+    if (!folded) settle(box);
   }
 
   /** Opens the report the evaluation team gives once nothing is left to unlock. */
@@ -1474,6 +1486,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     if (left !== id) for (const { name, card } of cards) if (card.parentElement?.id === left) newCards.delete(name);
     currentTab = id;
     drawTabs();
+    if (left !== id) settle(byId(id));
     markNew();
     // The new tab's bar of cards and the room below its last card come first, so the place it
     // was left at can be scrolled back to.
@@ -1512,10 +1525,10 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   // Where the plan was over before the page was built, there is nothing to be seen going.
   el.plan.hidden = nextStep(state) === null;
   update(null);
-  spreadBoard(byId('board'), listening.signal);
   fitToWidth(el.ducksMade, listening.signal);
   for (const line of document.querySelectorAll('.picker-cost-line')) fitToWidth(/** @type {HTMLElement} */ (line), listening.signal);
   const cardBar = followCards({ bar: byId('card-bar'), board: byId('board'), topBar: byId('money-bar'), signal: listening.signal });
+  spreadBoard(byId('board'), { glide, changed: cardBar.refresh, signal: listening.signal });
   return { update, saved, close, openSettings, openNews, toast, catchingUp };
 }
 
@@ -1794,24 +1807,4 @@ function byId(id) {
   const found = document.getElementById(id);
   if (!found) throw new Error(`The page has no element #${id}.`);
   return found;
-}
-
-/** @param {Element} node @param {string} value */
-function setText(node, value) {
-  if (node.textContent !== value) node.textContent = value;
-}
-
-/** @param {Element} node @param {string} name @param {string} value */
-function setAttr(node, name, value) {
-  if (node.getAttribute(name) !== value) node.setAttribute(name, value);
-}
-
-/**
- * Greys a button out, or back in. It is marked rather than disabled, so that it still hears a
- * click: the click handler is where a greyed-out button is turned away, or in developer mode
- * pressed anyway.
- * @param {HTMLButtonElement} button @param {boolean} greyed
- */
-function setDisabled(button, greyed) {
-  setAttr(button, 'aria-disabled', String(greyed));
 }
