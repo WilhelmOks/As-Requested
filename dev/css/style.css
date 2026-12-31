@@ -301,6 +301,9 @@ button, label, input { touch-action: manipulation; }
   padding: 14px;
 }
 
+/* Growing or shrinking to what is in it, which must not stand out of it meanwhile. */
+.card.is-sizing { overflow: clip; }
+
 .card-head {
   display: flex;
   justify-content: space-between;
@@ -571,8 +574,9 @@ button, label, input { touch-action: manipulation; }
   transition: transform .15s ease;
 }
 
-.card.is-folded > .card-head { margin-bottom: 0; }
-.card.is-folded > :not(.card-head) { display: none; }
+/* One that is closing shows what is in it until it has closed over it. */
+.card.is-folded:not(.is-closing) > .card-head { margin-bottom: 0; }
+.card.is-folded:not(.is-closing) > :not(.card-head) { display: none; }
 .card.is-folded .chevron { transform: rotate(-90deg); }
 
 /* A part of a card folds the same way, under a smaller heading, with a line above every one but the

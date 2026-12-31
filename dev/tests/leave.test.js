@@ -14,8 +14,8 @@ function lineOnPage() {
 beforeEach(() => {
   lessMotion = false;
   mock.timers.enable({ apis: ['setTimeout'] });
+  globalThis.matchMedia = () => ({ matches: lessMotion });
   globalThis.window = {
-    matchMedia: () => ({ matches: lessMotion }),
     getComputedStyle: () => ({ height: '20px', marginTop: '8px' }),
     setTimeout: (...args) => setTimeout(...args),
   };
@@ -23,6 +23,7 @@ beforeEach(() => {
 afterEach(() => {
   mock.timers.reset();
   delete globalThis.window;
+  delete globalThis.matchMedia;
 });
 
 test('a line let go is in sight while it fades and hidden after, however often the page asks meanwhile', () => {

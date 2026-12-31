@@ -23,12 +23,15 @@ export function setAttr(node, name, value) {
 
 /**
  * Has all in an element that has just come back into sight stand as it did before: a browser starts
- * every animation there over again, as though the things had only now arrived.
+ * every animation the stylesheet gives there over again, as though the things had only now arrived.
  * @param {Element} shown
  */
 export function settle(shown) {
-  for (const animation of shown.getAnimations({ subtree: true })) animation.finish();
+  for (const animation of shown.getAnimations({ subtree: true })) if ('animationName' in animation) animation.finish();
 }
+
+/** Whether nothing on the page is to move by itself. */
+export const isStill = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
  * Greys a button out, or back in. It is marked rather than disabled, so that it still hears a

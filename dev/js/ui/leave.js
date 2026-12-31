@@ -3,6 +3,8 @@
 // that the line is gone in the end whatever became of the animation, or of the stylesheet, which a
 // browser may still have from an older version.
 
+import { isStill } from './dom.js';
+
 /** How long a line takes to go. Longer is easier to notice, and keeps the page moving for longer. */
 export const LEAVE_MS = 1400;
 
@@ -15,7 +17,7 @@ const leaving = new WeakSet();
 /** Lets a line go, unless it is gone or going already; it ends up hidden. @param {HTMLElement} line */
 export function leave(line) {
   if (line.hidden || leaving.has(line)) return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (isStill()) {
     line.hidden = true;
     return;
   }
