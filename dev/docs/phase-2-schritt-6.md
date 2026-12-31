@@ -6,11 +6,11 @@ Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balanci
 
 ## So spielt es sich
 
-1. Mit dem letzten Feld von Nordamerika fährt die Karte zurück und zeigt die ganze Welt. Nordamerika ist golden umrandet.
+1. Mit dem letzten Feld von Nordamerika fährt die Karte zurück und zeigt die ganze Welt.
 2. Ab jetzt stehen alle Sektoren offen. Der Spieler wählt einen aus und spart auf den Einstieg, wie damals auf Utah.
 3. Jeder Sektor bringt etwas mit, das es sonst nirgends gibt, und das ist für die ganze Fabrik ein großer Vorteil. Was
    das ist, steht unter der Weltkarte. Wofür es gut ist, erklärt die Karte des Sektors, und die öffnet sich auch vor dem Einstieg.
-4. Auf der Karte des Sektors geht es wie in Nordamerika weiter: Felder übernehmen, Minen und Kraftwerke bauen. Ist er ganz übernommen, bekommt auch er den goldenen Rand.
+4. Auf der Karte des Sektors geht es wie in Nordamerika weiter: Felder übernehmen, Minen und Kraftwerke bauen.
 5. Der Einstieg in den nächsten Sektor kostet ein Mehrfaches. Dafür muss man die bisherigen ausbauen.
 6. Mit dem letzten Sektor gehört die ganze Welt zur Fabrik. Damit endet Phase 2.
 
@@ -45,11 +45,8 @@ Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balanci
 - Erklärende Sätze stehen dort keine, nur was der Einstieg in den nächsten Sektor kostet.
 - Von dem, was ein Sektor Besonderes hat, steht dort nur der Name. Den Nutzen erklärt der (i)-Knopf auf der Karte des Sektors.
 
-**Vorschlag:** Was welchem Sektor passiert ist, zeigt die Karte wie im Sektor selbst: Ein goldener Rand heißt, er gehört ganz
-der Fabrik.
-
-Golden umrandet ist nur, was auch auf der Karte eines Sektors liegt. Hawaii zeigt die Karte von Nordamerika nicht, also
-gehört es auf der Weltkarte zu niemandem.
+Zu einem Sektor gehört auf der Weltkarte nur, was auch auf seiner eigenen Karte liegt. Hawaii zeigt die Karte von
+Nordamerika nicht, also gehört es auf der Weltkarte zu niemandem.
 
 Am Rand geht das Bild jedes Sektors weich ins Meer über. Ein Nachbar ist nicht zu sehen, wenn davon nur ein
 abgeschnittenes Stück ins Bild käme, zum Beispiel Südamerika auf der Karte von Afrika.

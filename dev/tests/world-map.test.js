@@ -16,7 +16,7 @@ import { drawEnds, drawPower, drawYields, signScales } from '../js/ui/map/signs.
 import { Crossing, meetingAt, wholeOf } from '../js/ui/map/crossing.js';
 import { extents, FIELD, middle, WORLD } from '../js/ui/map/measure.js';
 import { placements } from '../js/ui/map/placements.js';
-import { drawNames, drawSectors, sectorAt } from '../js/ui/map/world.js';
+import { drawNames, sectorAt } from '../js/ui/map/world.js';
 import { cities, names, outlines } from '../js/ui/map/world-shapes.js';
 import { isPast, nextPart } from '../js/ui/map/zoom.js';
 import { placements as placementsNow } from '../tools/landscape/placements.js';
@@ -107,21 +107,18 @@ test('every name lies on the map, and every city on a sector', () => {
   assert.deepEqual(Object.keys(outlines).sort(), sectors.map(({ id }) => id).sort());
 });
 
-test('only what is had or can be had now is open, and what is had as a whole has a ring', () => {
+test('only what is had or can be had now is open', () => {
   const none = having([]);
   assert.deepEqual(sectors.filter(({ id }) => isInReach(none, id)).map(({ id }) => id), [FIRST]);
-  assert.ok(!drawSectors(none).includes('ring'));
   assert.deepEqual(sectors.filter(({ id }) => isInReach(wholeFirst, id)).map(({ id }) => id).sort(), [FIRST, ...nexts.map(({ id }) => id)].sort());
-  assert.ok(drawSectors(wholeFirst).includes('class="ring"'));
   assert.equal(drawNames(none).match(/is-far/g).length, nexts.length);
   assert.ok(!drawNames(wholeFirst).includes('is-far'));
 });
 
-test('the name of a sector is yellow from the first field there on, and the ring waits for the last', () => {
+test('the name of a sector is yellow from the first field there on', () => {
   const begun = structuredClone(wholeFirst), yellow = (/** @type {any} */ state) => drawNames(state).match(/is-begun/g).length;
   begun.fieldsTaken.push(next.land.home);
   assert.deepEqual([yellow(wholeFirst), yellow(begun)], [1, 2]);
-  assert.equal(drawSectors(begun), drawSectors(wholeFirst));
 });
 
 test('the map of a sector lies within its picture, and shows only what stands there', () => {
