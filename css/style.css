@@ -375,10 +375,26 @@ button, label, input { touch-action: manipulation; }
 .land { display: flex; flex-direction: column; aspect-ratio: auto; max-height: 90vh; background: var(--surface-2); }
 .land-view { position: relative; flex: 0 1 auto; aspect-ratio: 16 / 9; min-width: 0; min-height: 0; overflow: hidden; }
 .land-view > .map { position: absolute; inset: 0; }
-.land-panel { flex: none; height: 270px; padding: 12px 14px; overflow-y: auto; overscroll-behavior: contain; container-type: inline-size; font-size: 13px; color: var(--ink-2); }
-/* The parts stand side by side where there is room, so that nothing that comes to stand on a field moves what can be built. */
+.land-panel { --panel-pad: 12px; flex: none; height: 270px; padding: var(--panel-pad) 14px; overflow-y: auto; overscroll-behavior: contain; container-type: inline-size; font-size: 13px; color: var(--ink-2); }
+/* The parts stand side by side where there is room, so that nothing that comes to stand on a field moves what can be built.
+   Each then scrolls by itself over the whole height of the panel, its bar in the space between it and the next. */
 @container (min-width: 560px) {
-  .land-parts { display: grid; grid-template-columns: 4fr 4fr 5fr; gap: 0 20px; }
+  .land-parts {
+    --bar-room: 12px;
+    --outline-room: 5px;
+    display: grid;
+    grid-template: minmax(0, 1fr) / 4fr 4fr 5fr;
+    gap: 3px;
+    height: calc(100% + 2 * var(--panel-pad));
+    margin: calc(-1 * var(--panel-pad)) calc(-1 * var(--bar-room)) calc(-1 * var(--panel-pad)) calc(-1 * var(--outline-room));
+  }
+  .land-parts > * {
+    min-width: 0;
+    padding: var(--panel-pad) var(--bar-room) var(--panel-pad) var(--outline-room);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
   .land-parts > * > :is(.land-room, .land-buy):first-child { margin-top: 0; }
   .land-parts > * > .land-work:first-child { padding-top: 0; border-top: 0; }
 }
@@ -1881,7 +1897,7 @@ button, label, input { touch-action: manipulation; }
     position: relative;
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 3px;
     height: var(--card-bar-height);
     padding: 0 calc(8px + env(safe-area-inset-right)) 0 calc(8px + env(safe-area-inset-left));
     overflow-x: auto;
