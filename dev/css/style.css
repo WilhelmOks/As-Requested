@@ -28,8 +28,9 @@
   /* The frame of a pale button, and the edge such a button stands on. */
   --rim: #D6CCB3;
   --rim-deep: #C9BE9F;
-  /* How far a button stands out over its edge. */
+  /* How far a button stands out over its edge, and how much of that is left when it is pressed. */
   --lip: 3px;
+  --rest: 1px;
   --masthead: #1E2025;
   --console: #17181C;
   --console-ink: #CFE3D2;
@@ -278,7 +279,7 @@ button, label, input { touch-action: manipulation; }
    switched on stays down. Headings, tabs and the small signs that explain, close or tear down are flat. */
 .ship, .buy, .done-open, .option, .price-step, .land-lens, .land-zoom, .land-sector, .language, .quiet, .quiet-danger, .danger,
 .briefing-accept, .report-go, .news-go, .feedback-send, .new-version button, .error-report {
-  box-shadow: var(--within, 0 0 transparent), 0 var(--lip) 0 var(--edge);
+  box-shadow: var(--trim, 0 0 transparent), 0 var(--lip) 0 var(--edge);
   transition: transform .06s ease, box-shadow .06s ease, background-color .12s ease, border-color .12s ease, filter .12s ease;
 
   &[aria-disabled="true"] { --edge: #D2CDC1; }
@@ -286,8 +287,8 @@ button, label, input { touch-action: manipulation; }
   /* Of several buttons in one frame, one that cannot be pressed leaves the frame where it is. */
   &:active:not([aria-disabled="true"], :disabled, :has(:active[aria-disabled="true"])),
   &:is([aria-pressed="true"], .is-selected) {
-    transform: translateY(calc(var(--lip) - 1px));
-    box-shadow: var(--within, 0 0 transparent), 0 1px 0 var(--edge);
+    transform: translateY(calc(var(--lip) - var(--rest)));
+    box-shadow: var(--trim, 0 0 transparent), 0 var(--rest) 0 var(--edge);
   }
 
   /* Where it stood a moment ago is still its own, or a press at its very top would come to nothing. */
@@ -586,7 +587,7 @@ button, label, input { touch-action: manipulation; }
 .land-sector-more > [data-power] { margin-right: auto; }
 .land-sector-more .land-special { gap: 4px; color: var(--ink); }
 .land-sector:hover { background: var(--surface-2); }
-.land-sector.is-begun { --within: inset 0 0 0 2.5px var(--duck); }
+.land-sector.is-begun { --trim: inset 0 0 0 2.5px var(--duck); }
 .land-sector.is-whole .land-sector-head .icon { fill: var(--duck); }
 
 /* The word on what something new waits behind: a card, or something to buy, make or research. */
@@ -1219,7 +1220,7 @@ button, label, input { touch-action: manipulation; }
 }
 .row.is-warning .row-note { font-weight: 600; color: var(--warn); }
 
-/* A little lighter than ink, or its edge could not be told from it. */
+/* A little lighter than ink, for its edge to be darker still. */
 .buy {
   --edge: #000;
   flex: none;
@@ -1235,6 +1236,9 @@ button, label, input { touch-action: manipulation; }
 }
 
 .buy[hidden] { display: none; }
+/* Dark on dark, its face and its edge are told apart by a light line where the one goes over into the other. The line
+   takes up the first of the edge, which is as much longer for it. */
+.buy:not(.sell, [aria-disabled="true"]) { --trim: 0 1px 0 #8B8F98; --lip: 4px; --rest: 2px; }
 .buy:hover:not([aria-disabled="true"]) { background: #3C3E43; }
 
 /* Selling gives something back rather than spending, so it stands back from the buttons that spend. */
