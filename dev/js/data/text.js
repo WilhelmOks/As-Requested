@@ -282,7 +282,6 @@ export const text = {
   },
   zoomIn: { en: 'Zoom in', de: 'Näher heran' },
   zoomOut: { en: 'Zoom out', de: 'Weiter weg' },
-  worldTitle: { en: 'World map', de: 'Weltkarte' },
   nextSector: { en: 'The way into the next sector', de: 'Einstieg in den nächsten Sektor' },
   sectorFields: {
     en: (/** @type {{ have: number, all: number }} */ { have, all }) => `${count(have)} of ${count(all)} fields`,

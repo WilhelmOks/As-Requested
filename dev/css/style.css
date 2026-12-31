@@ -379,7 +379,7 @@ button, label, input { touch-action: manipulation; }
   .land-parts > * > :is(.land-room, .land-buy):first-child { margin-top: 0; }
   .land-parts > * > .land-work:first-child { padding-top: 0; border-top: 0; }
 }
-.land-sectors { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; margin-top: 6px; }
+.land-sectors { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; }
 
 /* What there is to build with, over the map; a press goes through it to the map. */
 .land-top { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; align-items: flex-start; gap: 6px; pointer-events: none; }
