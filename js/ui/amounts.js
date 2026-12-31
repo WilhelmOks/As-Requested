@@ -2,6 +2,7 @@
 // there is no room for its name. That is its tooltip, and what a screen reader says.
 
 import { timeIcon } from '../data/planning.js';
+import { fieldIcon } from '../data/fields.js';
 import { resistanceIcon } from '../data/resistance.js';
 import { text } from '../data/text.js';
 import { powerIcon, siteIcon } from '../data/works.js';
@@ -62,6 +63,9 @@ export function showAdded(added, exact) {
 
 /** Sites there are to build on. @param {string} said  that in words @param {string} written */
 export const sitesMarkup = (said, written) => oneMarkup(siteIcon, said, written, '');
+
+/** How many of a sector's fields are had. @param {number} have @param {number} all */
+export const fieldsMarkup = (have, all) => oneMarkup(fieldIcon, tr(text.sectorFields, { have, all }), `${count(have)}/${count(all)}`, '');
 
 /** @param {string} icon @param {string} said @param {string} written @param {string} marks */
 const oneMarkup = (icon, said, written, marks) => `<span class="cost" role="img" title="${said}" aria-label="${said}"${marks}>${iconSvg(icon)}<span>${written}</span></span>`;
