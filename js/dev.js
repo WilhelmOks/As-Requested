@@ -7,6 +7,8 @@
 //
 // The version in development has it on for good, with no switch. There a greyed-out button needs no
 // Shift, which a phone does not have: what can be paid for is paid for, and the rest is free.
+//
+// That things come free is a choice of its own wherever it is on, so that the game can be played as it is.
 
 /** Typed while the settings are open, in any case, it brings the switch into sight. */
 export const DEV_PASSPHRASE = 'MARVIN';
@@ -15,6 +17,8 @@ let on = false;
 let found = false;
 /** Whether it is on whatever the player chose. */
 let forGood = false;
+/** Whether things come free while it is on. */
+let givesFree = true;
 
 export function devMode() {
   return on || forGood;
@@ -25,12 +29,23 @@ export function keepDevModeOn() {
   forGood = true;
 }
 
+/** Whether developer mode has things come free. */
+export const freeClicks = () => givesFree;
+
+/** @param {boolean} value */
+export function setFreeClicks(value) {
+  givesFree = value;
+}
+
+/** Whether Shift has to be held for that. */
+export const freeNeedsShift = () => !forGood;
+
 /**
  * Whether developer mode lets a press on a button through for free.
  * @param {{ shift: boolean, greyed: boolean }} press  whether Shift was held, and whether the button was greyed out
  */
 export function pressedFree({ shift, greyed }) {
-  return devMode() && (shift || (forGood && greyed));
+  return devMode() && givesFree && (shift || (greyed && !freeNeedsShift()));
 }
 
 /** @param {boolean} value */
