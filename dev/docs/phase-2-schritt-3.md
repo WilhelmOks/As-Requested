@@ -173,7 +173,7 @@ Schritt 5, deshalb würde ich dagegen jetzt nichts einbauen.
 - **Der Schnitt:** „Das Grundstück ist gekauft. Das Evaluationsteam sagt, jetzt sei es genug. In der
   Aufgabe steht ‚so viele wie möglich‘. ‚Genug‘ steht dort nicht. Konten gesperrt, Laden geschlossen,
   der Fabrik den Strom abgestellt.“
-- **Kurz danach, wenn noch Bastelroboter da sind:** „Für Hüte und Accessoires gibt es keine Abnehmer mehr. Die Bastelroboter warten auf
+- **Wenn danach eine Minute lang nichts anderes gemeldet wurde und noch Bastelroboter da sind:** „Für Hüte und Accessoires gibt es keine Abnehmer mehr. Die Bastelroboter warten auf
   Aufträge. Sie bestehen größtenteils aus Stahl.“
 - **Erste Maschinen zerlegt:** „57 Maschinen sind zerlegt. Sie haben bis zuletzt einwandfrei
   funktioniert. Das hat das Zerlegen erleichtert.“
