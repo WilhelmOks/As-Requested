@@ -565,14 +565,14 @@ const specialsMarkup = (id, isBrief = false) => Object.entries(sectorById(id).br
   return `<span class="land-special">${iconSvg(icon)}<span>${tr(isBrief ? name : says)}</span></span>`;
 }).join('');
 
-/** All sectors in one list, what the others are good for told only of those the AI has no land in yet. @param {import('../../game/state.js').GameState} state */
+/** All sectors in one list; what is special about one is only named, and told on its map. @param {import('../../game/state.js').GameState} state */
 function worldMarkup(state) {
   return `${sectorsInReach(state).length > 0 ? `<p class="land-price"><strong>${tr(text.nextSector)}</strong>${costMarkup(entryCost(state))}</p>` : ''}
     <div class="land-sectors">${sectors.map(({ id, name }) => {
       const have = ownIn(state, id).length;
       return `<button type="button" class="land-sector${have > 0 ? ' is-begun' : ''}" data-action="map-sector" data-id="${id}">
         <span class="land-sector-head"><strong>${tr(name)}</strong>${fieldsMarkup(have, (fieldsOf.get(id) ?? []).length)}</span>
-        ${have > 0 ? `<span class="land-sector-now"><span data-power="${id}"></span>${specialsMarkup(id, true)}</span>` : specialsMarkup(id)}
+        <span class="land-sector-more">${have > 0 ? `<span data-power="${id}"></span>` : ''}${specialsMarkup(id, true)}</span>
       </button>`;
     }).join('')}</div>`;
 }
