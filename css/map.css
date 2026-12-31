@@ -111,7 +111,7 @@
 .map .power-sign rect { fill: #2B2B33; stroke: #1E2025; stroke-width: 1.2; }
 .map .power-sign text { fill: #FFFFFF; font-size: 16px; }
 .map .is-made .power-sign text { fill: var(--power-made-light); }
-.map .is-used .power-sign text { fill: #8FC1FF; }
+.map .is-used .power-sign text { fill: var(--power-used-light); }
 
 .map .sign-icon { color: #1E2025; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .map .is-room .sign-icon { color: #FFFFFF; }

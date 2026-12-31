@@ -7,7 +7,7 @@ import { resistanceIcon } from '../data/resistance.js';
 import { text } from '../data/text.js';
 import { powerIcon, siteIcon } from '../data/works.js';
 import { count, countAsked, decimal, nearest, signedDecimal } from '../format.js';
-import { inStock, powerFrom, thingById } from '../game/derived.js';
+import { inStock, powerFrom, powerNeed, thingById } from '../game/derived.js';
 import { tr } from '../lang.js';
 import { setAttr, setText } from './dom.js';
 import { iconSvg } from './icon.js';
@@ -35,10 +35,16 @@ export const powerMarkup = (said, written, marks = '') => oneMarkup(powerIcon, s
 export const powerMade = (have, most) => `<span class="power-made">${powerMarkup(tr(text.makesPower, { have, most }), signedDecimal(have))}</span>`
   + (decimal(have) === decimal(most) ? '' : ` · ${tr(text.powerMost, { most })}`);
 
-/** The power one more plant can make, after its name; nothing for works that make none. @param {import('../game/state.js').GameState} state @param {import('../data/works.js').Work} work */
-export function givesMarkup(state, work) {
-  const gives = powerFrom(state, work);
-  return work.gives === undefined ? '' : ` ${powerMade(gives, gives)}`;
+/** Power that something needs once it is there. @param {number} power */
+export const powerNeeded = power => `<span class="power-used">${powerMarkup(tr(text.takesPower, { power }), signedDecimal(-power))}</span>`;
+
+/** What one more of some works does to the power, after its name: what it can make or what it needs, and nothing for works that do neither. @param {import('../game/state.js').GameState} state @param {import('../data/works.js').Work} work */
+export function powerOfWork(state, work) {
+  if (work.gives !== undefined) {
+    const most = powerFrom(state, work);
+    return ` ${powerMade(most, most)}`;
+  }
+  return work.takes === undefined ? '' : ` ${powerNeeded(powerNeed(state, work.takes))}`;
 }
 
 /** Computing time that something takes, which its asker marks where there is too little. @param {number} n */
@@ -71,8 +77,8 @@ export const fieldsMarkup = (have, all) => oneMarkup(fieldIcon, tr(text.sectorFi
 const oneMarkup = (icon, said, written, marks) => `<span class="cost" role="img" title="${said}" aria-label="${said}"${marks}>${iconSvg(icon)}<span>${written}</span></span>`;
 
 /**
- * What stands on a button that has amounts on it, in the same places on all of them: what it does, for a plant with
- * the power it makes from then on, and on a line of its own below what that takes or gives once.
+ * What stands on a button that has amounts on it, in the same places on all of them: what it does, for works
+ * with the power they make or need from then on, and on a line of its own below what that takes or gives once.
  * @param {string} does  the picture before it is only for a button that is one of several things to choose from @param {string} amounts  markup as from the functions above
  */
 export const dealMarkup = (does, amounts) => `<span class="deal-name">${does}</span><span class="deal">${amounts}</span>`;
