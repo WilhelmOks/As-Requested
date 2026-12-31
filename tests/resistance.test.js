@@ -179,6 +179,9 @@ test('data centres get their power before everything else, and compute less only
   assert.ok(near(short.computing, full.computing) && short.machines['data-centre'].short === 'power');
 });
 
+/** The power all machines, mines and pumps get together. @param {import('../js/game/circuit.js').Circuit} now */
+const forWork = ({ power }) => [power.machines, power.works].flatMap(used => Object.values(used)).reduce((sum, n) => sum + n, 0);
+
 test('a town on the net with all its power wakes no resistance, whatever stands beside it, and takes that power from the factory', () => {
   const state = powered();
   // More machines than all the plants can keep going.
@@ -190,8 +193,8 @@ test('a town on the net with all its power wakes no resistance, whatever stands 
   assert.equal(after.towns.get(town), 1);
   assert.deepEqual([on(state, town), after.resistance], [0, before.resistance - wakes]);
   assert.ok(after.tied < before.tied);
-  assert.ok(near(after.fields.get(town).used, townPower(town)) && near(after.power.towns, townPower(town)));
-  assert.ok(near(before.fields.get(HOME).used - after.fields.get(HOME).used, townPower(town)), 'the power came from somewhere else');
+  assert.ok(near(after.fields.get(town).needs, townPower(town)) && near(after.power.towns, townPower(town)));
+  assert.ok(near(forWork(before) - forWork(after), townPower(town)), 'the power came from somewhere else');
 
   assert.ok(razeWork(state, town, plantOf('coal')) && buildWork(state, town, plantOf('coal')));
   assert.equal(on(state, town), 0);
@@ -260,7 +263,7 @@ test('a town taken off the net frees its power and resists exactly as before, an
     assert.ok(cutTown(state, town));
     const after = circuit(state);
     assert.deepEqual([after.resistance, after.tied], [before.resistance, before.tied]);
-    assert.ok(near(after.fields.get(HOME).used, before.fields.get(HOME).used) && !after.towns.has(town));
+    assert.ok(near(forWork(after), forWork(before)) && !after.towns.has(town));
   }
 });
 

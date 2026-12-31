@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import './unresisted.js';
 
 import { buildMachine, buildWork, buyRequisition, joinTown, takeField } from '../js/game/actions.js';
-import { circuit } from '../js/game/circuit.js';
+import { circuit, powerLeft } from '../js/game/circuit.js';
 import { leftToBurn, powerFrom, stat } from '../js/game/derived.js';
 import { townPower } from '../js/game/land.js';
 import { shareOut } from '../js/game/power.js';
@@ -68,7 +68,7 @@ test('a plant in one sector runs what stands in another, either way round', () =
     state.supplies[COAL] = 1e9;
     for (let i = 0; i < 3; i++) assert.ok(buildWork(state, plantAt, PLANT));
     const now = circuit(state);
-    near(now.fields.get(mineAt).used, workById(digs).takes, 'what the mine uses');
+    near(now.power.works[digs], workById(digs).takes, 'what the mine uses');
     assert.equal(now.power.rest, 1);
   }
 });
@@ -97,8 +97,7 @@ test('all that is made is used somewhere, and the rows of the breakdown say wher
   for (const more of [0, 500]) {
     state.owned.steelworks += more;
     const now = circuit(state), { power } = now;
-    near(total([...now.fields.values()].map(({ made }) => made)), Math.min(power.needs, power.most), 'made on all fields');
-    near(total([...now.fields.values()].map(({ used }) => used)), Math.min(power.needs, power.most), 'used on all fields');
+    near(total([power.generator, ...Object.values(power.plants)]), Math.min(power.needs, power.most), 'all that is made');
     assert.equal(power.rest < 1, more > 0);
     const rows = powerRows(now), sides = rows.flatMap(({ level }, i) => (level === 'side' ? [i] : []));
     assert.equal(sides.length, 2);
@@ -168,8 +167,24 @@ test('every power plant takes wire, and nothing else on the fields does', () => 
   for (const { id, gives, cost } of works) assert.equal((cost.wire ?? 0) > 0, gives !== undefined, id);
 });
 
+test('what all fields have left together is what the whole of the land has left, or lacks where it runs short', () => {
+  const state = begun(), town = fieldsOf.get(FIRST).find(id => id !== HOME && fieldById(id).people > 0);
+  assert.ok(joinTown(state, town) && buildWork(state, gate, mine) && buildWork(state, gate, PLANT) && buildWork(state, HOME, PLANT));
+  for (const id of ['steelworks', 'data-centre']) assert.ok(buildMachine(state, id));
+  for (const more of [0, 500]) {
+    state.owned.steelworks += more;
+    const now = circuit(state), { most, needs } = now.power, left = powerLeft(now, [...now.fields.keys()]);
+    near(left, most - needs, 'all fields together');
+    assert.equal(left < 0, more > 0);
+    // A field with nothing but a mine lacks what that takes, however much there is elsewhere, and one with nothing at all has none.
+    assert.equal(powerLeft(now, [HOME, gate]) + powerLeft(now, [town]), left);
+    assert.ok(powerLeft(now, [town]) < 0);
+  }
+  assert.equal(powerLeft(circuit(state), [fieldById(gate).neighbours[0]]), 0);
+});
+
 test('nothing has to be laid for a new field to have power', () => {
   const state = begun(), beside = fieldById(gate).neighbours[0];
   assert.ok(takeField(state, beside) && buildWork(state, beside, PLANT) && buildWork(state, HOME, 'mine-coal'));
-  assert.ok(circuit(state).fields.get(beside).made > 0);
+  assert.ok(circuit(state).works.get(beside)[PLANT] > 0);
 });

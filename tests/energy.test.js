@@ -66,6 +66,9 @@ test('what has to be found out about is built only then, and only where a field 
   assert.ok(Object.values(state.materials).every(n => n === 1e6), 'not everything came back');
 });
 
+/** All the power there is at the moment. @param {import('../js/game/circuit.js').Circuit} now */
+const madeIn = ({ power }) => Object.values(power.plants).reduce((sum, made) => sum + made, power.generator);
+
 test('each kind of plant runs the factory on its own, and only what burns something uses anything up', () => {
   for (const work of plants) {
     const state = landed();
@@ -76,7 +79,7 @@ test('each kind of plant runs the factory on its own, and only what burns someth
     const before = { ...state.supplies };
     advance(state, 100);
     const now = circuit(state);
-    assert.ok(near(now.fields.get(HOME).used, 3), `${work.id} brings ${now.fields.get(HOME).used}`);
+    assert.ok(near(madeIn(now), 3), `${work.id} brings ${madeIn(now)}`);
     // Where it burns coal, the generator beside the factory does its share.
     if (work.burns !== generator.burns) assert.equal(now.power.generator, 0);
     for (const id of fuels) {
@@ -97,7 +100,7 @@ test('what burns nothing gives first, even from far away, and saves the coal', (
   assert.equal(state.supplies[COAL], 1e4, 'coal was burnt while the sun was enough');
   needing(state, 2);
   const now = circuit(state);
-  assert.ok(near(now.fields.get(HOME).used, gives + 2) && near(now.supplies[COAL], -2 / heat[COAL]));
+  assert.ok(near(madeIn(now), gives + 2) && near(now.supplies[COAL], -2 / heat[COAL]));
 });
 
 test('of the plants that use up a fuel, the one that gets the most out of it gives first', () => {
@@ -147,7 +150,7 @@ test('an oil plant burns oil and none of what is left over, goes before the refi
   state.supplies[OIL] = 1000;
   state.materials.felt = 0;
   advance(state, 60);
-  assert.ok(near(circuit(state).fields.get(HOME).used, 4));
+  assert.ok(near(madeIn(circuit(state)), 4));
   assert.deepEqual(circuit(state).lacksFuel, [COAL], 'the generator has no coal');
 
   state.materials.felt = 500;
