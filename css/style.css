@@ -1122,11 +1122,9 @@ button, label, input { touch-action: manipulation; }
 .machine-row { --row-pad: 11px; display: block; margin-inline: calc(-1 * var(--card-pad)); padding-inline: var(--card-pad); }
 .machine-head { position: relative; display: flex; align-items: center; gap: 10px; }
 .machine-head > .row-title { flex: 1; min-width: 0; }
-/* Its place stays, for the question mark to keep its own. */
-.machine-head > .status-dot[hidden] { display: block; visibility: hidden; }
-/* It explains on every screen, as there is no tooltip that does. */
-.machine-head > .machine-ask { display: grid; flex: none; }
-.machine-about { left: auto; right: 0; white-space: pre-line; }
+/* It explains on every screen, as there is no tooltip that does. Far enough from the dot for a finger to find the one it means. */
+.machine-head > .machine-ask { display: grid; flex: none; margin-left: 8px; }
+.machine-head > .machine-about { left: auto; right: 0; white-space: pre-line; }
 .machine-still { margin: 4px 0 0; font-size: 12.5px; font-weight: 600; color: var(--muted); }
 
 /* What it takes, and below a line what it makes. How it works and what the columns are of stand on the frame, where
@@ -1264,7 +1262,7 @@ button, label, input { touch-action: manipulation; }
 }
 
 /* A running machine's status: green while it does every run it has time for, red while it does
-   none, yellow in between, at the right end of the line with its name. The dot is small, its tap
+   none, yellow in between, towards the right end of the line with its name. The dot is small, its tap
    target larger, and the margin keeps the larger target from making that line any taller. */
 .status-dot {
   flex: none;
