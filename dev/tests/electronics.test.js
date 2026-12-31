@@ -240,7 +240,7 @@ const gains = {
     state.owned['silicon-works'] = 200;
     state.supplies.sand = state.supplies.coal = 1e6;
     advance(state, 1);
-    return circuit(state).fields.get(HOME).used;
+    return circuit(state).machines['silicon-works'].runs;
   },
   'deeper-mines': state => {
     assert.ok(buildWork(state, HOME, mineOf('coal')));

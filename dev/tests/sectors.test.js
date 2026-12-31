@@ -246,7 +246,7 @@ test('what magnets are made of lies in one sector only, and with them everything
   assert.ok(buildMachine(state, 'data-centre') && buildWork(state, cold, 'ice-centre') && buildWork(state, mined, 'mine-coal') && joinTown(state, town));
   // How fast mines go hangs on how much resistance ties up, and that on the power for the towns and all that computes.
   for (let i = 0; i < 3; i++) assert.ok(buildWork(state, town, PLANT));
-  const uses = () => { const now = circuit(state); assert.equal(now.power.rest, 1); return [HOME, cold, mined, town].map(id => now.fields.get(id).used / (id === mined ? now.speed : 1)); };
+  const uses = () => { const now = circuit(state); assert.equal(now.power.rest, 1); return [HOME, cold, mined, town].map(id => now.fields.get(id).needs / (id === mined ? now.speed : 1)); };
   const before = uses();
   assert.ok(before.every(power => power > 0));
   let least = 1;

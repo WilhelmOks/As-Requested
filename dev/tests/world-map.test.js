@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { buildWork } from '../js/game/actions.js';
-import { circuit } from '../js/game/circuit.js';
+import { circuit, powerLeft } from '../js/game/circuit.js';
+import { signedDecimal } from '../js/format.js';
 import { roomOn, worksFor } from '../js/game/derived.js';
 import { ownIn } from '../js/game/land.js';
 import { fieldsInReach, isInReach } from '../js/game/reach.js';
@@ -141,19 +142,21 @@ test('the map of a sector lies within its picture, and shows only what stands th
   assert.ok(nexts.every(({ id, land }) => id === next.id || fieldsInReach(state).includes(land.home)));
 });
 
-test('the look at the power shows what every field of a sector makes more than it uses, or the other way round, and nothing where there is neither', () => {
+test('the look at the power shows how much more every field of a sector could make than it needs, or the other way round, and nothing where there is neither', () => {
   const state = structuredClone(wholeFirst), [mined, plain] = state.fieldsTaken, { home } = next.land;
   state.fieldsTaken.push(home);
   state.supplies.coal = 1e6;
   assert.ok(buildWork(state, home, 'coal-plant', true));
   for (let i = 0; i < 2; i++) assert.ok(buildWork(state, HOME, 'mine-coal', true));
   state.works[mined] = { 'mine-coal': 3 };
-  const now = circuit(state), balance = (/** @type {string} */ id) => { const { made, used } = now.fields.get(id) ?? { made: 0, used: 0 }; return made - used; };
+  const now = circuit(state), balance = (/** @type {string} */ id) => powerLeft(now, [id]);
   const shown = (/** @type {string} */ sector) => [...drawPower(state, now, sector).matchAll(/field-power( is-\w+)?"[^]*?--most:([\d.]+)[^]*?width="([\d.]+)"[^]*?<text[^>]*>([^<]+)<\/text>/g)];
   assert.ok(balance(home) > 0 && balance(mined) < 0 && !now.fields.has(plain));
-  assert.deepEqual(shown(next.id).map(([, kind, , , sign]) => [kind, sign[0]]), [[' is-made', '+']]);
+  // A plant shows all it could make, though little of that is needed.
+  assert.ok(now.works.get(home)['coal-plant'] < balance(home));
+  assert.deepEqual(shown(next.id).map(([, kind, , , sign]) => [kind, sign]), [[' is-made', signedDecimal(balance(home))]]);
   assert.ok(shown(FIRST).some(([, kind, , , sign]) => kind === ' is-used' && sign.startsWith('−')));
-  assert.equal(shown(FIRST).length, [...now.fields].filter(([id, { made, used }]) => fieldById(id).sector === FIRST && made + used > 0).length);
+  assert.equal(shown(FIRST).length, [...now.fields].filter(([id, { most, needs }]) => fieldById(id).sector === FIRST && most + needs > 0).length);
   // However far off the map is, no sign gets wider than its field, so that no two can touch.
   for (const [, , most, wide] of [...shown(FIRST), ...shown(next.id)]) assert.ok(most * wide <= FIELD, `${most * wide} wide`);
 });

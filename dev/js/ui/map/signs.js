@@ -9,6 +9,7 @@ import { ICON_GRID } from '../../data/icons.js';
 import { siteIcon } from '../../data/works.js';
 import { yieldById } from '../../data/yields.js';
 import { count, nearest, signedDecimal } from '../../format.js';
+import { powerLeft } from '../../game/circuit.js';
 import { roomOn, usersOn } from '../../game/derived.js';
 import { ownIn } from '../../game/land.js';
 import { CORNER, FIELD, middle } from './measure.js';
@@ -79,11 +80,11 @@ function allYieldSigns(state, sector) {
   return new Map(found.map(({ id, signs }) => [id, { ...signs, most }]));
 }
 
-/** The sign of how much more power a field makes than it uses, or the other way round; null where there is neither. @param {Circuit} now @param {string} id */
+/** The sign of how much more power a field could make than it needs, or the other way round; null where there is neither. @param {Circuit} now @param {string} id */
 function powerSign(now, id) {
-  const { made, used } = now.fields.get(id) ?? { made: 0, used: 0 };
-  if (made + used === 0) return null;
-  const more = tenth(made - used), text = signedDecimal(Math.abs(more) < WHOLE ? more : Math.round(more)), wide = 14 + text.length * 9.4;
+  const on = now.fields.get(id);
+  if (!on || on.most + on.needs === 0) return null;
+  const more = tenth(powerLeft(now, [id])), text = signedDecimal(Math.abs(more) < WHOLE ? more : Math.round(more)), wide = 14 + text.length * 9.4;
   return { kind: more > 0 ? ' is-made' : more < 0 ? ' is-used' : '', text, wide, high: POWER_HIGH, most: FIELD * WIDEST / wide };
 }
 
@@ -108,7 +109,7 @@ export function drawYields(state, sector) {
 }
 
 /**
- * Every field of a sector that makes or uses power, in the colour of what it does more of, with how much that is.
+ * Every field of a sector that can make power or needs it, in the colour of what it does more of, with how much that is.
  * @param {GameState} state @param {Circuit} now @param {string} sector
  */
 export function drawPower(state, now, sector) {

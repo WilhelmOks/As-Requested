@@ -152,8 +152,9 @@ in jedem Sektor und in der Fabrik. Niemand verlegt etwas.
    entsprechend langsamer.
 3. **Eine eigene Kachel „Strom“** zeigt wie früher die der Einnahmen, wo er herkommt und wo er hingeht: oben, was frei
    ist oder fehlt, darunter Erzeugung und Verbrauch.
-4. **Auf der Karte** zeigt ihn ein Knopf „Strom“, und nur dann: Gelbe Felder machen mehr Strom, als sie brauchen, blaue
-   brauchen mehr, als sie machen, und eine große Zahl sagt, wie viel. Daneben zeigt ein Knopf „Ressourcen“, was jedes
+4. **Auf der Karte** zeigt ihn ein Knopf „Strom“, und nur dann: Gelbe Felder können mehr Strom machen, als sie brauchen,
+   blaue brauchen mehr, als sie machen können, und eine große Zahl sagt, wie viel. Alle Felder zusammen ergeben genau das,
+   was in der Kachel „Strom“ frei ist oder fehlt, ebenso die Zahlen der Sektoren unter der Weltkarte. Daneben zeigt ein Knopf „Ressourcen“, was jedes
    Feld hat, mit der Zahl der Gebäude, die es schon nutzen. Es ist immer nur eine der beiden Ansichten an, am Anfang
    keine. Dazu, auch zusammen mit einer davon, zeigt ein Knopf „Platz“ die freien Bauplätze und den Widerstand jedes
    Feldes. Er ist am Anfang an, weil sein Name den Widerstand nicht verrät. Wird es beim Herauszoomen auf einem Feld zu

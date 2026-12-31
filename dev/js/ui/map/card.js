@@ -13,6 +13,7 @@ import { mineable, yieldById } from '../../data/yields.js';
 import { count, decimal, list, nearest, percent, signedDecimal } from '../../format.js';
 import { addedByBuilding, addedByTaking, fullResistance } from '../../game/resistance.js';
 import { takenOnLand, workCost, worksInAll } from '../../game/building.js';
+import { powerLeft } from '../../game/circuit.js';
 import { bringRate, computingFrom, frameUnder, inStock, materialById, powerFrom, powerNeed, rawIn, roomOn, stat, supplyById, thingById, worksFor } from '../../game/derived.js';
 import { builtOn, entryCost, fieldCost, isWhole, ownFields, ownIn, richness, richnessWith, townPower, worksOn } from '../../game/land.js';
 import { fieldsInReach, isInReach, sectorsInReach } from '../../game/reach.js';
@@ -371,7 +372,7 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
   }
 
   /** The panel of the map of the world: what the way into another sector takes, and all of them to go to. @param {Circuit} circuit */
-  function drawWorldPanel({ fields }) {
+  function drawWorldPanel(circuit) {
     const key = [WORLD, ...sectors.map(({ id }) => ownIn(state, id).length)].join();
     if (key !== builtFor) {
       // Another field leaves the player where they were in the list.
@@ -381,7 +382,7 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
       if (!wasThere) panel.scrollTop = 0;
     }
     for (const row of /** @type {NodeListOf<HTMLElement>} */ (panel.querySelectorAll('[data-power]'))) {
-      const more = [...fields].reduce((sum, [field, { made, used }]) => sum + (fieldById(field).sector === row.dataset.power ? made - used : 0), 0), n = Math.round(more * 10) / 10;
+      const n = Math.round(powerLeft(circuit, ownIn(state, /** @type {string} */ (row.dataset.power))) * 10) / 10;
       setMarkup(row, `<span class="${n > 0 ? 'power-made' : n < 0 ? 'power-used' : ''}">${powerMarkup(tr(text.sectorPower, { n }), signedDecimal(n))}</span>`);
     }
   }

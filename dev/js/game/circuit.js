@@ -59,7 +59,7 @@ import { plainStyle } from './style.js';
  * @property {string} key  the same for two that are alike
  */
 
-/** The power made on a field, and that used there. @typedef {{ made: number, used: number }} FieldPower */
+/** The power that could be made on a field with the fuel there is, and what would be used there if there were enough of it. @typedef {{ most: number, needs: number }} FieldPower */
 
 /**
  * How the power of all the land stands.
@@ -84,7 +84,7 @@ import { plainStyle } from './style.js';
  * What happens on the land at the moment.
  * @typedef {object} Circuit
  * @property {Power} power
- * @property {Map<string, FieldPower>} fields  every field that uses or makes any power, by its id
+ * @property {Map<string, FieldPower>} fields  every field that needs power or has something to make it, by its id
  * @property {Map<string, Record<string, number>>} works  what all works of a kind on a field bring together, by the field's id and theirs: what
  *   mines dig up per second or breaking yards get of each material, the power plants make, or the computing power data centres have
  * @property {Amounts} supplies  how much of each there is more of every second, or less
@@ -272,6 +272,17 @@ export function circuit(state) {
   return found;
 }
 
+/**
+ * How much more power could be made on some fields than they need, below none where it is less. For all fields
+ * together that is what the whole of the land has left, or lacks: plants never make more than is used, so what
+ * they make at the moment would always come to nothing.
+ * @param {Circuit} now @param {string[]} ids
+ */
+export const powerLeft = (now, ids) => ids.reduce((sum, id) => {
+  const { most, needs } = now.fields.get(id) ?? { most: 0, needs: 0 };
+  return sum + most - needs;
+}, 0);
+
 /** @param {Layout} layout @param {ReturnType<typeof pacesOf>} paces @returns {Circuit} */
 function workOut({ mines, plants, shifts, centres, computing: own, people }, paces) {
   const sources = sourcesOf(plants, paces.fires);
@@ -307,14 +318,14 @@ function workOut({ mines, plants, shifts, centres, computing: own, people }, pac
   /** @param {Amounts} stock @param {string} id @param {number} n */
   const add = (stock, id, n) => { stock[id] = (stock[id] ?? 0) + n; };
   const at = (/** @type {string} */ field) => {
-    const known = now.fields.get(field) ?? { made: 0, used: 0 };
+    const known = now.fields.get(field) ?? { most: 0, needs: 0 };
     now.fields.set(field, known);
     return known;
   };
-  sources.forEach(({ field }, i) => { at(field).made += made[i]; });
+  for (const { field, gives } of sources) at(field).most += gives;
   for (const { field, takes } of people) {
     if (takes === 0) continue;
-    at(field).used += takes * served;
+    at(field).needs += takes;
     now.power.towns += takes * served;
   }
 
@@ -325,7 +336,7 @@ function workOut({ mines, plants, shifts, centres, computing: own, people }, pac
   };
   for (const { field, work, raw, parts = [], rate, takes } of mines) {
     const got = rate * speed * rest;
-    at(field).used += takes * speed * rest;
+    at(field).needs += takes * speed;
     add(now.power.works, work, takes * speed * rest);
     brings(field, work, got);
     for (const id of parts) add(now.materials, id, got);
@@ -338,7 +349,7 @@ function workOut({ mines, plants, shifts, centres, computing: own, people }, pac
     add(now.power.plants, work, fromPlants[i]);
   });
   for (const { field, takes, computes, ...centre } of centres) {
-    at(field).used += takes * served;
+    at(field).needs += takes;
     if ('work' in centre) {
       brings(field, centre.work, computes * served);
       add(now.power.works, centre.work, takes * served);
@@ -351,7 +362,7 @@ function workOut({ mines, plants, shifts, centres, computing: own, people }, pac
   shifts.forEach(({ machine, runs: atMost, uses, fills, makes }, i) => {
     const most = atMost * speed;
     const doing = now.machines[machine.id] ??= { runs: 0, most, short: null };
-    at(HOME).used += inShifts[i] * rest;
+    at(HOME).needs += inShifts[i];
     add(now.power.machines, machine.id, inShifts[i] * rest);
     const { share, supplied, lacks, swaps } = paces.shifts[i];
     if (share === 0) return;

@@ -257,7 +257,7 @@ export const text = {
   powerSpent: { en: 'Consumption', de: 'Verbrauch' },
   powerTowns: { en: 'Cities', de: 'Städte' },
   powerMines: { en: 'Mines and pumps', de: 'Minen und Pumpen' },
-  // How much more power the works in a sector make than they use, for whoever cannot see the sign that says it on the page.
+  // How much more power could be made in a sector than is needed there, for whoever cannot see the sign that says it on the page.
   sectorPower: {
     en: (/** @type {{ n: number }} */ { n }) => `Power ${signedDecimal(n)}`,
     de: (/** @type {{ n: number }} */ { n }) => `Strom ${signedDecimal(n)}`,
