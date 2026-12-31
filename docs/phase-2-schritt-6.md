@@ -38,8 +38,9 @@ Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balanci
 - In einem Sektor steht sein Name in der Überschrift der Kachel: „Welt: Nordamerika“.
 - Oben rechts auf der Karte eines Sektors ist ein (i)-Knopf. Er zeigt, was an diesem Sektor besonders ist und wofür das gut
   ist. Bei Nordamerika steht dort, dass die Fabrik hier steht und es alles hier auch anderswo gibt.
-- Unter der Weltkarte stehen alle Sektoren in einer Liste, immer in derselben Reihenfolge. Gelb ist jeder, in dem man schon
-  ein Feld hat. Ob er ganz übernommen ist, zeigt nur die Zahl der Felder.
+- Unter der Weltkarte stehen alle Sektoren in einer Liste, immer in derselben Reihenfolge und mit demselben
+  Hintergrund. Hat man dort schon ein Feld, ist das kleine Sechseck neben der Zahl der Felder gelb. Ob ein Sektor ganz
+  übernommen ist, zeigt nur diese Zahl. Verworfen: ein gelber Hintergrund, das war zu heftig.
 - Auch das Namensschild auf der Karte ist ab dem ersten Feld gelb.
 - Erklärende Sätze stehen dort keine, nur was der Einstieg in den nächsten Sektor kostet.
 - Von dem, was ein Sektor Besonderes hat, steht dort nur der Name. Den Nutzen erklärt der (i)-Knopf auf der Karte des Sektors.

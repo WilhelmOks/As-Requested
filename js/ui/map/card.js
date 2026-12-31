@@ -382,7 +382,7 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
     }
     for (const row of /** @type {NodeListOf<HTMLElement>} */ (panel.querySelectorAll('[data-power]'))) {
       const more = [...fields].reduce((sum, [field, { made, used }]) => sum + (fieldById(field).sector === row.dataset.power ? made - used : 0), 0), n = Math.round(more * 10) / 10;
-      setMarkup(row, powerMarkup(tr(text.sectorPower, { n }), signedDecimal(n)));
+      setMarkup(row, `<span class="${n > 0 ? 'power-made' : n < 0 ? 'power-used' : ''}">${powerMarkup(tr(text.sectorPower, { n }), signedDecimal(n))}</span>`);
     }
   }
 
