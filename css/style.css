@@ -25,6 +25,12 @@
   --warn-bg: #FFF1E8;
   --alarm: #D4161C;
   --focus: #2F6FED;
+  /* The frame of a pale button, and the edge such a button stands on. */
+  --rim: #D6CCB3;
+  --rim-deep: #C9BE9F;
+  /* How far a button stands out over its edge, and how much of that is left when it is pressed. */
+  --lip: 3px;
+  --rest: 1px;
   --masthead: #1E2025;
   --console: #17181C;
   --console-ink: #CFE3D2;
@@ -196,9 +202,9 @@ button, label, input { touch-action: manipulation; }
 
 /* The choice of language, there before anything else, for a player who cannot read the first. */
 .briefing-languages { justify-content: flex-end; margin-bottom: 20px; font-size: 15px; line-height: 1.4; }
-.briefing .language { border-color: rgba(255, 255, 255, .22); color: #D4D6DC; }
+.briefing .language { --edge: rgba(255, 255, 255, .22); border-color: rgba(255, 255, 255, .22); background: none; color: #D4D6DC; }
 .briefing .language:hover { border-color: #fff; color: #fff; }
-.briefing .language[aria-pressed="true"] { border-color: var(--duck); background: rgba(255, 255, 255, .08); color: #fff; }
+.briefing .language[aria-pressed="true"] { --edge: var(--duck); border-color: var(--duck); background: rgba(255, 255, 255, .08); color: #fff; }
 
 .briefing-task {
   display: flex;
@@ -230,6 +236,33 @@ button, label, input { touch-action: manipulation; }
   cursor: pointer;
 }
 .briefing-accept:hover { filter: brightness(1.08); }
+
+/* ---------- What can be pressed ---------- */
+
+/* It stands out over an edge, each in a colour of its own, and goes down onto it when pressed; what is chosen or
+   switched on stays down. Headings, tabs and the small signs that explain, close or tear down are flat. */
+.ship, .buy, .done-open, .option, .price-step, .language, .quiet, .quiet-danger, .danger,
+.briefing-accept, .report-go, .news-go, .feedback-send, .new-version button, .error-report {
+  box-shadow: var(--trim, 0 0 transparent), 0 var(--lip) 0 var(--edge);
+  transition: transform .06s ease, box-shadow .06s ease, background-color .12s ease, border-color .12s ease, filter .12s ease;
+
+  &[aria-disabled="true"] { --edge: #D2CDC1; }
+
+  &:active:not([aria-disabled="true"], :disabled),
+  &:is([aria-pressed="true"], .is-selected) {
+    transform: translateY(calc(var(--lip) - var(--rest)));
+    box-shadow: var(--trim, 0 0 transparent), 0 var(--rest) 0 var(--edge);
+  }
+
+  /* Where it stood a moment ago is still its own, or a press at its very top would come to nothing. */
+  &:active:not([aria-disabled="true"], :disabled)::after {
+    content: '';
+    position: absolute;
+    inset: calc(-2px - var(--lip)) 0 auto;
+    height: calc(2px + var(--lip));
+  }
+}
+.ship, .briefing-accept, .report-go, .news-go, .feedback-send, .new-version button { --edge: var(--duck-deep); }
 
 /* ---------- Board ---------- */
 
@@ -464,24 +497,25 @@ button, label, input { touch-action: manipulation; }
 /* All of a kind's buttons stay on one line: where the card is too narrow for them at their full
    size, they all shrink alike, staying square. */
 .option {
+  --edge: var(--rim-deep);
   position: relative;
   flex: 0 1 42px;
   min-width: 0;
   aspect-ratio: 1;
   padding: 0;
-  border: 2px solid var(--line);
+  border: 2px solid var(--rim);
   border-radius: 12px;
   background: var(--surface-2);
   cursor: pointer;
   /* The picture fills the button up to its frame, round corners and all. */
   overflow: hidden;
-  transition: transform .12s ease, border-color .12s ease;
 }
 
 .option svg { display: block; width: 100%; height: 100%; }
-.option:hover { transform: translateY(-2px); border-color: #D6CCB3; }
+.option:hover { border-color: var(--rim-deep); }
 
 .option.is-selected {
+  --edge: var(--ink);
   border-color: var(--ink);
   background: var(--duck-glow);
 }
@@ -497,7 +531,7 @@ button, label, input { touch-action: manipulation; }
 .package-rows {
   display: grid;
   grid-template: repeat(var(--rows), auto) / repeat(var(--places), minmax(0, 54px));
-  gap: 6px;
+  gap: 9px 6px;
   padding-bottom: 8px;
 }
 
@@ -510,7 +544,9 @@ button, label, input { touch-action: manipulation; }
 
 /* ---------- Making a duck ---------- */
 
+/* What the whole page is about stands out as far as any button does. */
 .ship {
+  --lip: 4px;
   width: 100%;
   margin-top: 6px;
   padding: 13px 16px;
@@ -522,17 +558,13 @@ button, label, input { touch-action: manipulation; }
   border-radius: 14px;
   background: var(--duck);
   color: var(--ink);
-  box-shadow: 0 4px 0 var(--duck-deep);
   cursor: pointer;
-  transition: transform .06s ease, box-shadow .06s ease, filter .12s ease;
 }
 
 .ship:hover:not([aria-disabled="true"]) { filter: brightness(1.04); }
-.ship:active:not([aria-disabled="true"]) { transform: translateY(3px); box-shadow: 0 1px 0 var(--duck-deep); }
 
 .ship[aria-disabled="true"] {
   background: #E6E2D8;
-  box-shadow: 0 4px 0 #D2CDC1;
   color: var(--muted);
   cursor: not-allowed;
 }
@@ -641,6 +673,7 @@ button, label, input { touch-action: manipulation; }
 }
 
 .price-step {
+  --edge: var(--ink);
   display: grid;
   place-items: center;
   width: 34px;
@@ -651,12 +684,10 @@ button, label, input { touch-action: manipulation; }
   background: var(--surface);
   color: var(--ink);
   cursor: pointer;
-  transition: background .12s ease, transform .06s ease;
 }
 
 .price-step:hover:not([aria-disabled="true"]) { background: var(--duck); }
 .sign { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.price-step:active:not([aria-disabled="true"]) { transform: scale(.94); }
 .price-step[aria-disabled="true"] { border-color: var(--line); color: var(--muted); cursor: not-allowed; }
 
 .stats {
@@ -809,7 +840,7 @@ button, label, input { touch-action: manipulation; }
 .recipe-list { margin: 2px 0 0; padding-left: 1.4em; }
 .row-effect { margin-top: 2px; font-size: 12.5px; font-weight: 600; color: var(--good); }
 
-.row-actions { flex: none; display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+.row-actions { flex: none; display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
 .row-actions .buy[hidden] { display: none; }
 
 .row.is-warning {
@@ -921,30 +952,33 @@ button, label, input { touch-action: manipulation; }
 }
 .row.is-warning .row-note { font-weight: 600; color: var(--warn); }
 
+/* A little lighter than ink, for its edge to be darker still. */
 .buy {
+  --edge: #000;
   flex: none;
   padding: 8px 12px;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid transparent;
   border-radius: 10px;
-  background: var(--ink);
+  background: #2C2E32;
   color: #fff;
   font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
-  transition: background .12s ease, transform .06s ease;
 }
 
-.buy:hover:not([aria-disabled="true"]) { background: #363940; }
-.buy:active:not([aria-disabled="true"]) { transform: translateY(1px); }
+/* Dark on dark, its face and its edge are told apart by a light line where the one goes over into the other. The line
+   takes up the first of the edge, which is as much longer for it. */
+.buy:not(.sell, [aria-disabled="true"]) { --trim: 0 1px 0 #8B8F98; --lip: 4px; --rest: 2px; }
+.buy:hover:not([aria-disabled="true"]) { background: #3C3E43; }
 
 /* Selling gives something back rather than spending, so it stands back from the buttons that spend. */
-.buy.sell:not([aria-disabled="true"]) { background: transparent; color: var(--ink); }
+.buy.sell:not([aria-disabled="true"]) { --edge: var(--ink); border-color: var(--ink); background: var(--surface); color: var(--ink); }
 .buy.sell:hover:not([aria-disabled="true"]) { background: var(--surface-2); }
 
 .buy[aria-disabled="true"] {
-  border-color: var(--line);
-  background: transparent;
+  border-color: #E0DBCF;
+  background: #F3F0E8;
   color: var(--muted);
   cursor: not-allowed;
 }
@@ -978,19 +1012,20 @@ button, label, input { touch-action: manipulation; }
 
 /* Opens the view of what has been done in a card; it stands back from the buttons that spend. */
 .done-open {
+  --edge: var(--rim-deep);
   display: block;
   width: 100%;
   margin-top: 8px;
   padding: 8px 12px;
-  border: 1.5px solid var(--line);
+  border: 1.5px solid var(--rim);
   border-radius: 10px;
-  background: none;
+  background: var(--surface);
   color: var(--ink-2);
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
 }
-.done-open:hover { border-color: #D6CCB3; color: var(--ink); }
+.done-open:hover { border-color: var(--rim-deep); color: var(--ink); }
 .done-open[hidden] { display: none; }
 
 /* What a thing reached step by step, in the list of what has been done, under its name. */
@@ -1020,7 +1055,7 @@ button, label, input { touch-action: manipulation; }
   align-items: center;
   gap: 6px 4px;
   padding: 8px 10px;
-  border: 1.5px dashed #D6CCB3;
+  border: 1.5px dashed var(--rim);
   border-radius: 12px;
 }
 .lock .icon { grid-row: span 2; width: 26px; height: 26px; vertical-align: 0; }
@@ -1212,6 +1247,7 @@ button, label, input { touch-action: manipulation; }
   transform: translateX(-50%);
 }
 .error-line .error-report {
+  --edge: currentColor;
   flex: none;
   padding: 2px 10px;
   border: 1.5px solid currentColor;
@@ -1495,16 +1531,17 @@ button, label, input { touch-action: manipulation; }
 .toast-choices + p { margin-top: 16px; }
 
 .language {
+  --edge: var(--rim-deep);
   padding: 6px 14px;
-  border: 1.5px solid var(--line);
+  border: 1.5px solid var(--rim);
   border-radius: 10px;
-  background: none;
+  background: var(--surface);
   color: var(--ink-2);
   cursor: pointer;
 }
 
-.language:hover { border-color: #D6CCB3; color: var(--ink); }
-.language[aria-pressed="true"] { border-color: var(--ink); background: var(--duck-glow); color: var(--ink); font-weight: 600; }
+.language:hover { border-color: var(--rim-deep); color: var(--ink); }
+.language[aria-pressed="true"] { --edge: var(--ink); border-color: var(--ink); background: var(--duck-glow); color: var(--ink); font-weight: 600; }
 
 .quiet-danger, .quiet, .danger {
   padding: 8px 14px;
@@ -1513,7 +1550,7 @@ button, label, input { touch-action: manipulation; }
   cursor: pointer;
 }
 
-.quiet-danger { border: 1.5px solid var(--warn); background: none; color: var(--warn); }
+.quiet-danger { --edge: var(--warn); border: 1.5px solid var(--warn); background: var(--surface); color: var(--warn); }
 .quiet-danger:hover { background: var(--warn-bg); }
 
 .settings-confirm { padding-top: 14px; }
@@ -1538,9 +1575,9 @@ button, label, input { touch-action: manipulation; }
 }
 
 .settings-actions { display: flex; justify-content: flex-end; gap: 8px; }
-.quiet { border: 1.5px solid var(--line); background: none; color: var(--ink); }
-.quiet:hover { border-color: #D6CCB3; }
-.danger { border: 1.5px solid var(--warn); background: var(--warn); color: #fff; }
+.quiet { --edge: var(--rim-deep); border: 1.5px solid var(--rim); background: var(--surface); color: var(--ink); }
+.quiet:hover { border-color: var(--rim-deep); }
+.danger { --edge: #7E2A08; border: 1.5px solid var(--warn); background: var(--warn); color: #fff; }
 .danger:hover { background: #A3370A; border-color: #A3370A; }
 
 /* ---------- Narrower screens ---------- */
