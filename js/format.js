@@ -20,10 +20,14 @@ function makeFormats(loc) {
     onePlace: new Intl.NumberFormat(loc, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
     // Left to itself, the short form has a decimal place exactly where a number is to have one.
     compact: new Intl.NumberFormat(loc, { notation: 'compact' }),
+    compactDown: new Intl.NumberFormat(loc, { notation: 'compact', roundingMode: 'floor' }),
+    compactUp: new Intl.NumberFormat(loc, { notation: 'compact', roundingMode: 'ceil' }),
     cents: new Intl.NumberFormat(loc, { ...dollars, minimumFractionDigits: 2, maximumFractionDigits: 2 }),
     upToOnePlaceDollars: new Intl.NumberFormat(loc, { ...dollars, minimumFractionDigits: 0, maximumFractionDigits: 1 }),
     wholeDollars: new Intl.NumberFormat(loc, { ...dollars, maximumFractionDigits: 0 }),
     compactDollars: new Intl.NumberFormat(loc, { ...dollars, notation: 'compact' }),
+    compactDollarsDown: new Intl.NumberFormat(loc, { ...dollars, notation: 'compact', roundingMode: 'floor' }),
+    compactDollarsUp: new Intl.NumberFormat(loc, { ...dollars, notation: 'compact', roundingMode: 'ceil' }),
     percent: new Intl.NumberFormat(loc, { style: 'percent', maximumFractionDigits: 0 }),
     signedPercent: new Intl.NumberFormat(loc, { style: 'percent', maximumFractionDigits: 0, signDisplay: 'always' }),
     list: new Intl.ListFormat(loc, { type: 'conjunction' }),
@@ -40,9 +44,16 @@ function formats() {
   return found;
 }
 
-/** A count of things: whole, with separators. @param {number} n */
+// What there is rounds down and what is asked for it rounds up, so that where the two read the same there is enough.
+
+/** A count of things there are: whole, with separators, and never more than there are. @param {number} n */
 export function count(n) {
-  return Math.abs(n) >= COMPACT_FROM ? formats().compact.format(n) : formats().whole.format(Math.floor(n));
+  return Math.abs(n) >= COMPACT_FROM ? formats().compactDown.format(n) : formats().whole.format(Math.floor(n));
+}
+
+/** A count of things something takes, never fewer than it does. @param {number} n */
+export function countAsked(n) {
+  return n >= COMPACT_FROM ? formats().compactUp.format(n) : formats().whole.format(Math.ceil(n));
 }
 
 /** A count written out with every digit, however large: "1.234.567". @param {number} n */
@@ -59,14 +70,20 @@ export function money(n) {
   return n < 1 ? f.cents.format(n) : n < WHOLE_FROM ? f.upToOnePlaceDollars.format(n) : wholeMoney(n);
 }
 
+/** Money there is to spend, in whole dollars, and never more than there is. @param {number} n */
+export function moneyHeld(n) {
+  const f = formats();
+  return n >= COMPACT_FROM ? f.compactDollarsDown.format(n) : f.wholeDollars.format(Math.floor(n));
+}
+
 /**
- * What something costs, exactly as it is charged: in whole dollars when it is a whole amount, to the
+ * What something costs, never less than is charged: in whole dollars when it is a whole amount, to the
  * cent when it is not, and never rounded to look whole.
  * @param {number} n
  */
 export function priceTag(n) {
   const f = formats();
-  return Math.abs(n) >= COMPACT_FROM ? f.compactDollars.format(n) : Number.isInteger(n) ? f.wholeDollars.format(n) : f.cents.format(n);
+  return n >= COMPACT_FROM ? f.compactDollarsUp.format(n) : Number.isInteger(n) ? f.wholeDollars.format(n) : f.cents.format(n);
 }
 
 /** Money in whole dollars, to the nearest, for an amount whose cents do not matter. @param {number} n */

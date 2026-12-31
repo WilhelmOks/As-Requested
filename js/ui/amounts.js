@@ -6,7 +6,7 @@ import { fieldIcon } from '../data/fields.js';
 import { resistanceIcon } from '../data/resistance.js';
 import { text } from '../data/text.js';
 import { powerIcon, siteIcon } from '../data/works.js';
-import { count, decimal, nearest, signedDecimal } from '../format.js';
+import { count, countAsked, decimal, nearest, signedDecimal } from '../format.js';
 import { inStock, powerFrom, thingById } from '../game/derived.js';
 import { tr } from '../lang.js';
 import { setAttr, setText } from './dom.js';
@@ -15,16 +15,16 @@ import { iconSvg } from './icon.js';
 /** @typedef {Record<string, number>} Amounts  by id */
 
 /** What something takes; `markCosts` says of each whether there is enough. @param {Amounts} amounts */
-export const costMarkup = amounts => costs(amounts, (id, n) => ` data-cost="${id}" data-n="${n}"`, count);
+export const costMarkup = amounts => costs(amounts, (id, n) => ` data-cost="${id}" data-n="${n}"`, countAsked);
 
 /** What something gives. @param {Amounts} amounts */
-export const gainMarkup = amounts => costs(amounts, () => '', n => `+${count(n)}`);
+export const gainMarkup = amounts => costs(amounts, () => '', count, '+');
 
-/** @param {Amounts} amounts @param {(id: string, n: number) => string} marks @param {(n: number) => string} written */
-function costs(amounts, marks, written) {
+/** @param {Amounts} amounts @param {(id: string, n: number) => string} marks @param {(n: number) => string} written @param {string} [sign]  before the number on the button */
+function costs(amounts, marks, written, sign = '') {
   return `<span class="costs">${Object.entries(amounts).map(([id, n]) => {
     const { name, icon } = thingById(id).thing;
-    return oneMarkup(icon, tr(text.amount, { n, name: tr(name) }), written(n), marks(id, n));
+    return oneMarkup(icon, tr(text.amount, { n: written(n), name: tr(name) }), sign + written(n), marks(id, n));
   }).join('')}</span>`;
 }
 
