@@ -13,7 +13,7 @@ import { tuning } from '../js/data/tuning.js';
 import { text } from '../js/data/text.js';
 import { counts } from '../js/data/counts.js';
 import { pickLanguage, setLanguage, tr } from '../js/lang.js';
-import { change, count, decimal, fullCount, money, priceTag, roughMoney, running, signedRate, wholeMoney } from '../js/format.js';
+import { change, count, countAsked, decimal, fullCount, money, moneyHeld, priceTag, roughMoney, running, signedRate, wholeMoney } from '../js/format.js';
 import { pageMarkup } from '../js/ui/page.js';
 
 const ids = languages.map(lang => lang.id);
@@ -78,10 +78,22 @@ test('the browser’s most preferred language the game speaks wins, else the def
 });
 
 test('a number has one decimal place at most, and none from two digits on, however large it is', () => {
-  const written = { count, decimal, running, wholeMoney, money: (/** @type {number} */ n) => money(Math.max(1, n)), priceTag: (/** @type {number} */ n) => priceTag(Math.round(n)) };
+  const written = { count, countAsked, moneyHeld, decimal, running, wholeMoney, money: (/** @type {number} */ n) => money(Math.max(1, n)), priceTag: (/** @type {number} */ n) => priceTag(Math.round(n)) };
   for (const [name, write] of Object.entries(written)) for (let n = .013; n < 1e13; n *= 1.37) {
     const shown = write(n), [, digits, places = ''] = shown.replaceAll(',', '').match(/(\d+)(?:\.(\d+))?/) ?? [];
     assert.ok(places.length <= (digits.length > 1 ? 0 : 1), `${name} of ${n} is ${shown}`);
+  }
+});
+
+test('what reads the same as its price is enough to pay it', () => {
+  const amounts = Array.from({ length: 4000 }, (_, i) => Math.round(9e5 * 1.0023 ** i));
+  for (const [held, asked] of [[moneyHeld, priceTag], [count, countAsked]]) {
+    /** @type {Map<string, number>} */
+    const dearest = new Map();
+    for (const price of amounts) dearest.set(asked(price), price);
+    const same = amounts.filter(have => dearest.has(held(have)));
+    assert.ok(same.length > 100, 'no amounts read like a price');
+    for (const have of same) assert.ok(have >= Number(dearest.get(held(have))), `${have} reads ${held(have)}, and so does a price of ${dearest.get(held(have))}`);
   }
 });
 
