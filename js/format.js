@@ -104,6 +104,12 @@ export function decimal(n) {
   return Math.abs(n) >= COMPACT_FROM ? formats().compact.format(n) : formats().upToTwoPlaces.format(n);
 }
 
+/** An amount with fewer places the larger it is, so that one figure takes up about as much room as another. @param {number} n */
+export function brief(n) {
+  const places = Math.abs(n) >= 100 ? 1 : Math.abs(n) >= 10 ? 10 : 100;
+  return decimal(Math.round(n * places) / places);
+}
+
 /** A small amount always to the hundredth, so that it keeps its width as it changes. @param {number} n */
 export function hundredths(n) {
   return formats().twoPlaces.format(n);
