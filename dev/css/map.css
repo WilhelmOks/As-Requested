@@ -83,7 +83,7 @@
 .map .sector-name { transform: scale(var(--name-scale, 1)); }
 .map .sector-name rect { fill: #F6F1E4; stroke: #1E2025; stroke-width: 1.6; }
 .map .sector-name text { font-size: 21px; fill: #1E2025; }
-.map .sector-name.is-whole rect { fill: #FFC93C; }
+.map .sector-name.is-begun rect { fill: #FFC93C; }
 .map .sector-name.is-far rect { fill: #CFCBC0; }
 .map.hides-details .sector-name.is-far { display: none; }
 

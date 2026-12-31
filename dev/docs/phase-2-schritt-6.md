@@ -40,6 +40,7 @@ Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balanci
   wie unter der Weltkarte. Bei Nordamerika steht dort, dass die Fabrik hier steht und es alles hier auch anderswo gibt.
 - Unter der Weltkarte stehen alle Sektoren in einer Liste, immer in derselben Reihenfolge. Gelb ist jeder, in dem man schon
   ein Feld hat. Ob er ganz übernommen ist, zeigt nur die Zahl der Felder.
+- Auch das Namensschild auf der Karte ist ab dem ersten Feld gelb.
 - Erklärende Sätze stehen dort keine, nur was der Einstieg in den nächsten Sektor kostet.
 
 **Vorschlag:** Was welchem Sektor passiert ist, zeigt die Karte wie im Sektor selbst: Ein goldener Rand heißt, er gehört ganz
