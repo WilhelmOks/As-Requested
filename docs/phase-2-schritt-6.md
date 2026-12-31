@@ -9,7 +9,7 @@ Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balanci
 1. Mit dem letzten Feld von Nordamerika fährt die Karte zurück und zeigt die ganze Welt. Nordamerika ist golden umrandet.
 2. Ab jetzt stehen alle Sektoren offen. Der Spieler wählt einen aus und spart auf den Einstieg, wie damals auf Utah.
 3. Jeder Sektor bringt etwas mit, das es sonst nirgends gibt, und das ist für die ganze Fabrik ein großer Vorteil. Was
-   das ist, steht unter der Weltkarte, bevor man sich entscheidet.
+   das ist, steht unter der Weltkarte. Wofür es gut ist, erklärt die Karte des Sektors, und die öffnet sich auch vor dem Einstieg.
 4. Auf der Karte des Sektors geht es wie in Nordamerika weiter: Felder übernehmen, Minen und Kraftwerke bauen. Ist er ganz übernommen, bekommt auch er den goldenen Rand.
 5. Der Einstieg in den nächsten Sektor kostet ein Mehrfaches. Dafür muss man die bisherigen ausbauen.
 6. Mit dem letzten Sektor gehört die ganze Welt zur Fabrik. Damit endet Phase 2.
@@ -36,14 +36,13 @@ Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balanci
 - Ganz herausgezoomt liegt nichts über den Feldern: Oben bleibt Platz für die Vorräte, unten für die Knöpfe. Näher dran
   lässt sich jeder Rand der Karte bis unter die Vorräte und über die Knöpfe ziehen. Das gilt in jedem Sektor.
 - In einem Sektor steht sein Name in der Überschrift der Kachel: „Welt: Nordamerika“.
-- Oben rechts auf der Karte eines Sektors ist ein (i)-Knopf. Er zeigt, was an diesem Sektor besonders ist, mit denselben Sätzen
-  wie unter der Weltkarte. Bei Nordamerika steht dort, dass die Fabrik hier steht und es alles hier auch anderswo gibt.
+- Oben rechts auf der Karte eines Sektors ist ein (i)-Knopf. Er zeigt, was an diesem Sektor besonders ist und wofür das gut
+  ist. Bei Nordamerika steht dort, dass die Fabrik hier steht und es alles hier auch anderswo gibt.
 - Unter der Weltkarte stehen alle Sektoren in einer Liste, immer in derselben Reihenfolge. Gelb ist jeder, in dem man schon
   ein Feld hat. Ob er ganz übernommen ist, zeigt nur die Zahl der Felder.
 - Auch das Namensschild auf der Karte ist ab dem ersten Feld gelb.
 - Erklärende Sätze stehen dort keine, nur was der Einstieg in den nächsten Sektor kostet.
-- Was ein Sektor Besonderes hat, steht mit seinem Nutzen nur da, solange man dort noch kein Feld hat. Danach steht dort der
-  Name, und den Nutzen erklärt der (i)-Knopf auf der Karte des Sektors.
+- Von dem, was ein Sektor Besonderes hat, steht dort nur der Name. Den Nutzen erklärt der (i)-Knopf auf der Karte des Sektors.
 
 **Vorschlag:** Was welchem Sektor passiert ist, zeigt die Karte wie im Sektor selbst: Ein goldener Rand heißt, er gehört ganz
 der Fabrik.

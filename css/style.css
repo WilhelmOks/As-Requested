@@ -526,11 +526,10 @@ button, label, input { touch-action: manipulation; }
 .land-sector .cost { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
 .land-sector-head .cost { flex: none; }
 .land-sector-head .icon { width: 15px; height: 15px; }
-.land-sector > :is(.land-special, .land-sector-now) { margin-top: 2px; }
 /* Its power stands at the left, so that nothing beside it moves with the number. */
-.land-sector-now { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 10px; }
-.land-sector-now > [data-power] { margin-right: auto; }
-.land-sector-now .land-special { gap: 4px; color: var(--ink); }
+.land-sector-more { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 10px; margin-top: 2px; }
+.land-sector-more > [data-power] { margin-right: auto; }
+.land-sector-more .land-special { gap: 4px; color: var(--ink); }
 .land-sector:hover { background: var(--surface-2); }
 .land-sector.is-begun { background: var(--duck); }
 .land-sector.is-begun:hover { filter: brightness(1.04); }
