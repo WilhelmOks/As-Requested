@@ -377,6 +377,13 @@ export const pageMarkup = `
           <span data-text="devModeText"></span>
         </label>
       </section>
+      <section class="setting" id="free-clicks-setting" hidden>
+        <h3 data-text="freeClicksTitle"></h3>
+        <label class="toggle">
+          <input type="checkbox" id="free-clicks" data-action="free-clicks">
+          <span id="free-clicks-text"></span>
+        </label>
+      </section>
       <section class="setting" id="way-back-setting" hidden>
         <h3 data-text="wayBackTitle"></h3>
         <p data-text="wayBackText"></p>

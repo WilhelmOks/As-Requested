@@ -11,7 +11,7 @@ import { gameNearLand } from './game/near-land.js';
 import { gameNearWorld } from './game/near-world.js';
 import { logTimeAway, timeOwed, wentAway } from './game/away.js';
 import { pickLanguage, setLanguage, tr } from './lang.js';
-import { keepDevModeOn, setDevMode } from './dev.js';
+import { keepDevModeOn, setDevMode, setFreeClicks } from './dev.js';
 import { newsWaits, noteNewsRead } from './news.js';
 import { inDevelopment, storageFor } from './storage.js';
 import { createView } from './ui/view.js';
@@ -26,6 +26,9 @@ const LANGUAGE_KEY = 'as-requested/language';
 
 /** Where the player's choice of developer mode is kept; like the language, it outlives a reset. */
 const DEV_MODE_KEY = 'as-requested/dev-mode';
+
+/** Where the choice of whether developer mode has things come free is kept; it outlives a reset too. */
+const FREE_CLICKS_KEY = 'as-requested/free-clicks';
 
 /** Where the cards the player folded are kept; like the language, they outlive a reset. */
 const FOLDED_KEY = 'as-requested/folded';
@@ -48,6 +51,7 @@ const OFFLINE_KEY = 'as-requested/offline';
 const storage = openStorage();
 const devModeChoice = storage?.getItem(DEV_MODE_KEY);
 if (devModeChoice) setDevMode(devModeChoice === 'on');
+if (storage?.getItem(FREE_CLICKS_KEY) === 'off') setFreeClicks(false);
 if (inDevelopment(location.pathname)) keepDevModeOn();
 const chosen = storage?.getItem(LANGUAGE_KEY);
 useLanguage(pickLanguage([...(chosen ? [chosen] : []), ...(navigator.languages ?? [navigator.language])]));
@@ -176,7 +180,7 @@ function save() {
 
 function openView() {
   const hooks = {
-    reset, chooseLanguage, chooseDevMode, chooseFolding, chooseToasts, chooseToastStay, chooseOffline, stopCatchingUp, newsRead,
+    reset, chooseLanguage, chooseDevMode, chooseFreeClicks, chooseFolding, chooseToasts, chooseToastStay, chooseOffline, stopCatchingUp, newsRead,
     landIsBought, canGoBack: () => storage !== null && hasBeforeLand(storage), goBack,
     skipTo: storage && skipTo, isPaused: () => paused, pause,
   };
@@ -192,6 +196,12 @@ function chooseLanguage(id) {
   view = openView();
   // The language is chosen in the settings, which the new view keeps open.
   view.openSettings();
+}
+
+/** @param {boolean} on */
+function chooseFreeClicks(on) {
+  setFreeClicks(on);
+  storage?.setItem(FREE_CLICKS_KEY, on ? 'on' : 'off');
 }
 
 /** @param {boolean} on */

@@ -39,7 +39,7 @@ import { nextLocks } from '../game/locks.js';
 import { nextStep } from '../game/plan.js';
 import { change, clock, count, countAsked, fullCount, list, moneyHeld, moneySign, nearest, percent, priceTag, rateSign, roughMoney, signedDecimal, signedRate, wholeMoney } from '../format.js';
 import { tr } from '../lang.js';
-import { DEV_PASSPHRASE, devMode, devModeSwitchShown, findDevMode, pressedFree } from '../dev.js';
+import { DEV_PASSPHRASE, devMode, devModeSwitchShown, findDevMode, freeClicks, freeNeedsShift, pressedFree } from '../dev.js';
 import { duckSvg } from './duck-art.js';
 import { noPackageSign, packageImage } from './package-art.js';
 import { pageMarkup } from './page.js';
@@ -136,7 +136,7 @@ const hintActions = ['reorder-hint', 'status-hint', 'machine-hint', 'waves-hint'
  * Builds the page for the state, in the current language. Choosing another language closes this
  * view and builds a new one, so everything drawn here follows the choice.
  * @param {GameState} state
- * @param {{ reset: () => void, chooseLanguage: (id: string) => void, chooseDevMode: (on: boolean) => void,
+ * @param {{ reset: () => void, chooseLanguage: (id: string) => void, chooseDevMode: (on: boolean) => void, chooseFreeClicks: (on: boolean) => void,
  *   chooseFolding: (folding: Folding) => void, chooseToasts: (id: string) => void,
  *   chooseToastStay: (id: string) => void, chooseOffline: (on: boolean) => void,
  *   stopCatchingUp: () => void, newsRead: () => void, landIsBought: () => void, canGoBack: () => boolean,
@@ -163,6 +163,9 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     pause: byId('pause'),
     devMode: /** @type {HTMLInputElement} */ (byId('dev-mode')),
     devModeSetting: byId('dev-mode-setting'),
+    freeClicks: /** @type {HTMLInputElement} */ (byId('free-clicks')),
+    freeClicksSetting: byId('free-clicks-setting'),
+    freeClicksText: byId('free-clicks-text'),
     wayBackSetting: byId('way-back-setting'),
     installSetting: byId('install-setting'),
     installButton: byId('install-button'),
@@ -580,6 +583,9 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       case 'skip-to':
         if (window.confirm(tr(id === 'land' ? text.skipToLandWarning : text.skipToWorldWarning))) hooks.skipTo?.(/** @type {string} */ (id));
         break;
+      case 'free-clicks':
+        hooks.chooseFreeClicks(el.freeClicks.checked);
+        break;
       case 'dev-mode':
         hooks.chooseDevMode(el.devMode.checked);
         showDevMode();
@@ -625,6 +631,9 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     el.pause.classList.toggle('is-on', hooks.isPaused());
     for (const skip of el.skips) skip.hidden = !(devMode() && hooks.skipTo);
     el.devMode.checked = devMode();
+    el.freeClicksSetting.hidden = !devMode();
+    el.freeClicks.checked = freeClicks();
+    setText(el.freeClicksText, tr(text.freeClicksText, { needsShift: freeNeedsShift() }));
   }
 
   /** @param {Folding} next */
