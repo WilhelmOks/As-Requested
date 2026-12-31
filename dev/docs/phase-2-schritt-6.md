@@ -9,7 +9,7 @@ Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balanci
 1. Mit dem letzten Feld von Nordamerika fährt die Karte zurück und zeigt die ganze Welt. Nordamerika ist golden umrandet.
 2. Ab jetzt stehen alle Sektoren offen. Der Spieler wählt einen aus und spart auf den Einstieg, wie damals auf Utah.
 3. Jeder Sektor bringt etwas mit, das es sonst nirgends gibt, und das ist für die ganze Fabrik ein großer Vorteil. Was
-   das ist, steht neben der Weltkarte, bevor man sich entscheidet.
+   das ist, steht unter der Weltkarte, bevor man sich entscheidet.
 4. Auf der Karte des Sektors geht es wie in Nordamerika weiter: Felder übernehmen, Minen und Kraftwerke bauen. Ist er ganz übernommen, bekommt auch er den goldenen Rand.
 5. Der Einstieg in den nächsten Sektor kostet ein Mehrfaches. Dafür muss man die bisherigen ausbauen.
 6. Mit dem letzten Sektor gehört die ganze Welt zur Fabrik. Damit endet Phase 2.
@@ -37,7 +37,10 @@ Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balanci
   lässt sich jeder Rand der Karte bis unter die Vorräte und über die Knöpfe ziehen. Das gilt in jedem Sektor.
 - In einem Sektor steht sein Name in der Überschrift der Kachel: „Welt: Nordamerika“.
 - Oben rechts auf der Karte eines Sektors ist ein (i)-Knopf. Er zeigt, was an diesem Sektor besonders ist, mit denselben Sätzen
-  wie neben der Weltkarte. Bei Nordamerika steht dort, dass die Fabrik hier steht und es alles hier auch anderswo gibt.
+  wie unter der Weltkarte. Bei Nordamerika steht dort, dass die Fabrik hier steht und es alles hier auch anderswo gibt.
+- Unter der Weltkarte stehen alle Sektoren in einer Liste, immer in derselben Reihenfolge. Gelb ist jeder, in dem man schon
+  ein Feld hat. Ob er ganz übernommen ist, zeigt nur die Zahl der Felder.
+- Erklärende Sätze stehen dort keine, nur was der Einstieg in den nächsten Sektor kostet.
 
 **Vorschlag:** Was welchem Sektor passiert ist, zeigt die Karte wie im Sektor selbst: Ein goldener Rand heißt, er gehört ganz
 der Fabrik.

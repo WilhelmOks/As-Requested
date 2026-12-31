@@ -509,8 +509,6 @@ button, label, input { touch-action: manipulation; }
   cursor: pointer;
 }
 .land-raze:hover { background: var(--line); color: var(--ink); }
-/* The last there is, so that nothing moves when it comes to speak of one sector instead. */
-.land-panel .land-how { margin: 10px 0 0; }
 .land-sector {
   display: flex;
   flex-direction: column;
@@ -523,11 +521,15 @@ button, label, input { touch-action: manipulation; }
   text-align: left;
   cursor: pointer;
 }
+.land-sector-head { display: flex; justify-content: space-between; gap: 8px; }
 .land-sector strong { font-size: 14px; color: var(--ink); }
-.land-sector .land-special { margin-top: 2px; }
+.land-sector .cost { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.land-sector-head .cost { flex: none; }
+.land-sector-head .icon { width: 15px; height: 15px; }
+.land-sector > :is(.land-special, [data-power]) { margin-top: 2px; }
 .land-sector:hover { background: var(--surface-2); }
-.land-sector.is-whole { background: var(--duck); }
-.land-sector.is-whole:hover { filter: brightness(1.04); }
+.land-sector.is-begun { background: var(--duck); }
+.land-sector.is-begun:hover { filter: brightness(1.04); }
 
 /* The word on what something new waits behind: a card, or something to buy, make or research. */
 .new-mark {
@@ -1031,7 +1033,7 @@ button, label, input { touch-action: manipulation; }
 }
 /* On ink a picture has a thin white rim, or what is dark in it would be lost, and so has a yellow one on yellow.
    Its width is a whole pixel, as Firefox leaves out a part of one. */
-:is(.contest-side, .buy:not([aria-disabled="true"], .sell), .land-lens[aria-pressed="true"]) .icon:has(> image) {
+:is(.contest-side, .buy:not([aria-disabled="true"], .sell), .land-lens[aria-pressed="true"], .land-sector.is-begun) .icon:has(> image) {
   filter: drop-shadow(1px 0 #fff) drop-shadow(-1px 0 #fff) drop-shadow(0 1px #fff) drop-shadow(0 -1px #fff);
 }
 .row-level { margin-left: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }

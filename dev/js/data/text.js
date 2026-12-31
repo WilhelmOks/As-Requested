@@ -257,6 +257,7 @@ export const text = {
   powerSpent: { en: 'Consumption', de: 'Verbrauch' },
   powerTowns: { en: 'Cities', de: 'Städte' },
   powerMines: { en: 'Mines and pumps', de: 'Minen und Pumpen' },
+  // How much more power the works in a sector make than they use, for whoever cannot see the sign that says it on the page.
   sectorPower: {
     en: (/** @type {{ n: number }} */ { n }) => `Power ${signedDecimal(n)}`,
     de: (/** @type {{ n: number }} */ { n }) => `Strom ${signedDecimal(n)}`,
@@ -282,19 +283,7 @@ export const text = {
   zoomIn: { en: 'Zoom in', de: 'Näher heran' },
   zoomOut: { en: 'Zoom out', de: 'Weiter weg' },
   worldTitle: { en: 'World map', de: 'Weltkarte' },
-  worldHow: {
-    en: 'Whatever has a golden edge is part of the factory as a whole. Tap a sector to go to its map. Those with a grey name cannot be taken over until all of North America is had.',
-    de: 'Was einen goldenen Rand hat, gehört vollständig zur Fabrik. Tippe einen Sektor an, um zu seiner Karte zu kommen. Die mit grauem Namen lassen sich erst übernehmen, wenn ganz Nordamerika zur Fabrik gehört.',
-  },
-  sectorLater: {
-    en: (/** @type {{ name: string }} */ { name }) => `${name}: not to be taken over until all of North America is part of the factory.`,
-    de: (/** @type {{ name: string }} */ { name }) => `${name}: erst zu übernehmen, wenn ganz Nordamerika zur Fabrik gehört.`,
-  },
   nextSector: { en: 'The way into the next sector', de: 'Einstieg in den nächsten Sektor' },
-  nextSectorHow: {
-    en: 'Which one is up to you. Every field makes the next one more expensive, and the way into a sector too.',
-    de: 'Welcher es wird, ist frei wählbar. Jedes Feld macht das nächste teurer, und den Einstieg in einen Sektor auch.',
-  },
   sectorFields: {
     en: (/** @type {{ have: number, all: number }} */ { have, all }) => `${count(have)} of ${count(all)} fields`,
     de: (/** @type {{ have: number, all: number }} */ { have, all }) => `${count(have)} von ${count(all)} Feldern`,

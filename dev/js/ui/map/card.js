@@ -15,9 +15,9 @@ import { addedByBuilding, addedByTaking, fullResistance } from '../../game/resis
 import { takenOnLand, workCost, worksInAll } from '../../game/building.js';
 import { bringRate, computingFrom, frameUnder, inStock, materialById, powerFrom, powerNeed, rawIn, roomOn, stat, supplyById, thingById, worksFor } from '../../game/derived.js';
 import { builtOn, entryCost, fieldCost, isWhole, ownFields, ownIn, richness, richnessWith, townPower, worksOn } from '../../game/land.js';
-import { fieldsInReach, isInReach } from '../../game/reach.js';
+import { fieldsInReach, isInReach, sectorsInReach } from '../../game/reach.js';
 import { tr } from '../../lang.js';
-import { addedMarkup, costMarkup, dealMarkup, gainMarkup, givesMarkup, markCosts, powerMade, powerMarkup, showAdded, sitesMarkup } from '../amounts.js';
+import { addedMarkup, costMarkup, dealMarkup, fieldsMarkup, gainMarkup, givesMarkup, markCosts, powerMade, powerMarkup, showAdded, sitesMarkup } from '../amounts.js';
 import { setAttr, setDisabled, setMarkup, setText } from '../dom.js';
 import { iconSvg } from '../icon.js';
 import { drawWorks } from './built.js';
@@ -124,8 +124,6 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
   let builtFor = '', stockFor = '', framed = '';
   /** The explanation that is open on the page, as view.js names it; null while none is. */
   let hint = /** @type {string | null} */ (null);
-  /** What is said about the last sector tapped. */
-  let said = '';
 
   /** The field picked in a sector. @param {string} sector */
   const pickedIn = sector => picks.get(sector) ?? landOf(sector).home;
@@ -179,7 +177,6 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
   function makeAbout(to) {
     if (at !== WORLD) visited = at;
     at = shown = to;
-    said = '';
     wasWhole = to === WORLD || isWhole(state, to);
     nameCard();
   }
@@ -233,19 +230,11 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
     return true;
   }
 
-  /** Goes to the sector tapped, or says why there is no way there. @param {Point} place */
+  /** Goes to the sector tapped. @param {Point} place */
   function tapSector(place) {
     const id = sectorAt(place);
-    if (!id) return;
-    if (isInReach(state, id)) {
-      crossTo(id);
-      on.changed();
-    } else say(tr(text.sectorLater, { name: tr(sectorById(id).name) }));
-  }
-
-  /** @param {string} words */
-  function say(words) {
-    said = words;
+    if (!id || !isInReach(state, id)) return;
+    crossTo(id);
     on.changed();
   }
 
@@ -381,23 +370,19 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
     }
   }
 
-  /** The panel of the map of the world: how to go on, and the sectors there is a map of to go to. @param {Circuit} circuit */
+  /** The panel of the map of the world: what the way into another sector takes, and all of them to go to. @param {Circuit} circuit */
   function drawWorldPanel({ fields }) {
-    const open = sectors.map(({ id }) => id).filter(id => isInReach(state, id));
-    const key = [WORLD, ...open.map(id => ownIn(state, id).length)].join();
+    const key = [WORLD, ...sectors.map(({ id }) => ownIn(state, id).length)].join();
     if (key !== builtFor) {
-      // Another field leaves the player where they were in the list, and a new sector does not.
-      const isLonger = panel.querySelectorAll('.land-sector').length !== open.length;
+      // Another field leaves the player where they were in the list.
+      const wasThere = panel.querySelector('.land-sector') !== null;
       builtFor = key;
-      panel.innerHTML = worldMarkup(state, open);
-      if (isLonger) panel.scrollTop = 0;
+      panel.innerHTML = worldMarkup(state);
+      if (!wasThere) panel.scrollTop = 0;
     }
-    setText(find(panel, '[data-note]'), said || tr(text.worldHow));
-    for (const id of open) {
-      const row = panel.querySelector(`[data-power="${id}"]`);
-      if (!row) continue;
-      const more = [...fields].reduce((sum, [field, { made, used }]) => sum + (fieldById(field).sector === id ? made - used : 0), 0);
-      setText(row, tr(text.sectorPower, { n: Math.round(more * 10) / 10 }));
+    for (const row of /** @type {NodeListOf<HTMLElement>} */ (panel.querySelectorAll('[data-power]'))) {
+      const more = [...fields].reduce((sum, [field, { made, used }]) => sum + (fieldById(field).sector === row.dataset.power ? made - used : 0), 0), n = Math.round(more * 10) / 10;
+      setMarkup(row, powerMarkup(tr(text.sectorPower, { n }), signedDecimal(n)));
     }
   }
 
@@ -577,17 +562,15 @@ function whyMarkup(state, field, work) {
 /** What there is in a sector and in no other, and what that is good for. @param {string} id  of any but the first */
 const specialsMarkup = id => Object.entries(sectorById(id).brings ?? {}).map(([found, says]) => `<span class="land-special">${iconSvg(yieldById(found).icon)}<span>${tr(says)}</span></span>`).join('');
 
-/** @param {import('../../game/state.js').GameState} state @param {string[]} open  the sectors there is a map to go to of */
-function worldMarkup(state, open) {
-  const begun = open.filter(id => ownIn(state, id).length > 0), nexts = open.filter(id => !begun.includes(id));
-  /** @param {string} id @param {string} about */
-  const row = (id, about) => `<button type="button" class="land-sector${isWhole(state, id) ? ' is-whole' : ''}" data-action="map-sector" data-id="${id}"><strong>${tr(sectorById(id).name)}</strong>${about}</button>`;
+/** All sectors in one list, those the AI has land in with how they do for power and the others with what they are good for. @param {import('../../game/state.js').GameState} state */
+function worldMarkup(state) {
   return `<h3 class="land-name">${tr(text.worldTitle)}</h3>
-    <div class="land-sectors">${begun.map(id => row(id, `
-      <span>${tr(text.sectorFields, { have: ownIn(state, id).length, all: (fieldsOf.get(id) ?? []).length })}</span><span data-power="${id}"></span>`)).join('')}</div>
-    ${nexts.length > 0 ? `<h4 class="land-room">${tr(text.nextSector)}</h4>
-    <p class="land-price">${costMarkup(entryCost(state))}</p>
-    <p class="land-why">${tr(text.nextSectorHow)}</p>` : ''}
-    <div class="land-sectors">${nexts.map(id => row(id, specialsMarkup(id))).join('')}</div>
-    <p class="land-how" data-note></p>`;
+    ${sectorsInReach(state).length > 0 ? `<p class="land-price"><strong>${tr(text.nextSector)}</strong>${costMarkup(entryCost(state))}</p>` : ''}
+    <div class="land-sectors">${sectors.map(({ id, name }) => {
+      const have = ownIn(state, id).length;
+      return `<button type="button" class="land-sector${have > 0 ? ' is-begun' : ''}" data-action="map-sector" data-id="${id}">
+        <span class="land-sector-head"><strong>${tr(name)}</strong>${fieldsMarkup(have, (fieldsOf.get(id) ?? []).length)}</span>
+        ${have > 0 ? `<span data-power="${id}"></span>` : specialsMarkup(id)}
+      </button>`;
+    }).join('')}</div>`;
 }

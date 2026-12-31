@@ -4,6 +4,9 @@
 
 import { FIRST, landOf, sectors } from './sectors.js';
 
+/** The picture of a field, standing on a corner as on the map. */
+export const fieldIcon = '<path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z" stroke-width="2.4"/>';
+
 /** @typedef {'mountains' | 'desert' | 'plains' | 'farmland' | 'forest' | 'jungle' | 'taiga' | 'tundra' | 'ice' | 'sea'} Terrain */
 
 /** How many people live on a field, from hardly any to a great many. @typedef {0 | 1 | 2 | 3 | 4} People */
