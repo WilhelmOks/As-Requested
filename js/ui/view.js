@@ -37,7 +37,7 @@ import { isPlain, kindById, optionById, optionsOf, plainStyle } from '../game/st
 import { hasCome } from '../game/cards.js';
 import { nextLocks } from '../game/locks.js';
 import { nextStep } from '../game/plan.js';
-import { change, clock, count, fullCount, list, nearest, percent, priceTag, rateSign, roughMoney, signedDecimal, signedRate, wholeMoney } from '../format.js';
+import { change, clock, count, fullCount, list, moneySign, nearest, percent, priceTag, rateSign, roughMoney, signedDecimal, signedRate, wholeMoney } from '../format.js';
 import { tr } from '../lang.js';
 import { DEV_PASSPHRASE, devMode, devModeSwitchShown, findDevMode, pressedFree } from '../dev.js';
 import { duckSvg } from './duck-art.js';
@@ -989,7 +989,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
 
   /** @param {{ account: import('./flows.js').Account, rate: number }[]} current */
   function updateFlows(current) {
-    const html = flowMarkup(flowRows(current), signedRate);
+    const html = flowMarkup(flowRows(current), signedRate, moneySign);
     if (html === shown.flows) return;
     shown.flows = html;
     el.flows.innerHTML = html;
@@ -1007,7 +1007,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     const current = [...flows.values()].map(flow => ({ account: flow.account, rate: flow.meter.rate(state.time) }));
     const net = netOf(current);
     const amount = signedRate(net);
-    const falling = rateSign(net) < 0;
+    const falling = moneySign(net) < 0;
     setText(el.rate, tr(text.netRate, { amount }));
     setText(el.barRate, tr(text.netRateShort, { amount }));
     el.rate.classList.toggle('is-falling', falling);
@@ -1035,7 +1035,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     setText(el.powerLeft, tr(isShort ? text.powerMissing : text.powerLeft, { n: Math.abs(most - needs) }));
     setText(el.powerUse, lacks(first) ? tr(text.powerForFirst, { share: percent(first) }) : isShort ? tr(text.powerForRest, { share: percent(rest) }) : tr(text.powerUsed, { needs, most }));
     for (const line of [el.powerLeft, el.powerUse]) line.classList.toggle('is-short', isShort);
-    const html = flowMarkup(powerRows(land).map(row => ({ ...row, rate: Math.round(row.rate * 10) / 10 })), signedDecimal);
+    const html = flowMarkup(powerRows(land), signedDecimal, rateSign);
     if (html === shown.powerFlows) return;
     shown.powerFlows = html;
     el.powerFlows.innerHTML = html;
@@ -1077,8 +1077,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
 
   function updateShop() {
     // The till's card, and on a phone the bar at the top of the screen in its place.
-    // The funds round down, so that they never read as more than is held and a price they show
-    // cannot be out of reach.
+    // The funds round down, so that where every dollar shows they never read as more than is held, and a
+    // price they show cannot be out of reach.
     const funds = wholeMoney(Math.floor(state.funds));
     setText(el.funds, funds);
     setText(el.barFunds, funds);
@@ -1894,10 +1894,11 @@ function choiceButtons(action, choices, chosen) {
 /**
  * The rows of a breakdown, as markup, each with how much comes in or goes out; a dash where that shows as none.
  * @param {import('./flows.js').FlowRow[]} rows @param {(amount: number) => string} signed  an amount with its sign
+ * @param {(amount: number) => number} signOf  which way it goes as shown
  */
-function flowMarkup(rows, signed) {
+function flowMarkup(rows, signed, signOf) {
   return rows.map(({ level, depth, label, rate }) => {
-    const sign = rateSign(rate);
+    const sign = signOf(rate);
     const amount = sign === 0 ? '<span class="flow-amount">—</span>' : `<span class="flow-amount ${sign > 0 ? 'is-in' : 'is-out'}">${signed(rate)}</span>`;
     return `<div class="flow flow-${level} flow-depth-${depth}"><span>${label}</span>${amount}</div>`;
   }).join('');

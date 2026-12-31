@@ -12,7 +12,6 @@ import { gameNearLand } from '../js/game/near-land.js';
 import { gameNearWorld } from '../js/game/near-world.js';
 import { advance } from '../js/game/sim.js';
 import { mixBefore, throughputInFactory, throughputOnLand } from '../js/game/throughput.js';
-import { brief } from '../js/format.js';
 import { stretchMeter } from '../js/ui/stretch.js';
 
 /** @typedef {import('../js/game/state.js').GameState} GameState */
@@ -148,8 +147,4 @@ test('one that computes takes power and nothing else, whatever resistance there 
   assert.deepEqual([...takes, ...makes].map(({ id }) => id), [POWER, COMPUTING]);
   assert.ok(now.speed < 1);
   assert.ok(Math.abs(makes[0].each * level(state, 'data-centre') - makes[0].all) < 1e-6);
-});
-
-test('a figure has fewer places the larger it is', () => {
-  assert.deepEqual([0, .234, 9.876, 13.24, 99.96, 615.4].map(brief), ['0', '0.23', '9.88', '13.2', '100', '615']);
 });

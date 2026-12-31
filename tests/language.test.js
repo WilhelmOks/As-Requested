@@ -18,7 +18,7 @@ import { materials } from '../js/data/materials.js';
 import { counts } from '../js/data/counts.js';
 import { improvements } from '../js/data/improvements.js';
 import { pickLanguage, setLanguage, tr } from '../js/lang.js';
-import { change, count, fullCount, money, priceTag, roughMoney, signedRate, wholeMoney } from '../js/format.js';
+import { change, count, decimal, fullCount, money, priceTag, rateSign, roughMoney, running, signedDecimal, signedRate, wholeMoney } from '../js/format.js';
 import { pageMarkup } from '../js/ui/page.js';
 
 const ids = languages.map(lang => lang.id);
@@ -85,20 +85,28 @@ test('the browser’s most preferred language the game speaks wins, else the def
   assert.equal(pickLanguage([]), defaultId);
 });
 
+test('a number has one decimal place at most, and none from two digits on, however large it is', () => {
+  const written = { count, decimal, signedDecimal, running, wholeMoney, money: (/** @type {number} */ n) => money(Math.max(1, n)), priceTag: (/** @type {number} */ n) => priceTag(Math.round(n)) };
+  for (const [name, write] of Object.entries(written)) for (let n = .013; n < 1e13; n *= 1.37) {
+    const shown = write(n), [, digits, places = ''] = shown.replaceAll(',', '').match(/(\d+)(?:\.(\d+))?/) ?? [];
+    assert.ok(places.length <= (digits.length > 1 ? 0 : 1), `${name} of ${n} is ${shown}`);
+  }
+});
+
 test('numbers and log lines follow the language', () => {
   const boot = messages.find(m => m.id === 'boot');
   try {
     setLanguage('de');
-    assert.equal(money(1.5), '1,50 $'); // a non-breaking space keeps the sign with the amount
+    assert.equal(money(1.5), '1,5 $'); // a non-breaking space keeps the sign with the amount
     assert.equal(count(1234), '1.234');
     assert.equal(fullCount(1_060_000.7), '1.060.000');
-    assert.equal(money(12), '12,00 $');
-    assert.equal(money(1234), '1.234,00 $');
+    assert.equal(money(12.3), '12 $');
+    assert.equal(money(1234), '1.234 $');
+    assert.equal(money(1_960_000), '2 Mio. $');
     assert.match(tr(boot.text), /^TESTAUFGABE 001 empfangen: „/);
     setLanguage('en');
-    assert.equal(money(1.5), '$1.50');
+    assert.deepEqual([0.9, 1, 1.44, 9.96].map(money), ['$0.90', '$1', '$1.4', '$10']);
     assert.equal(count(1234), '1,234');
-    assert.equal(money(12), '$12.00');
     assert.equal(wholeMoney(11.49), '$11');
     assert.equal(wholeMoney(11.5), '$12');
     assert.deepEqual([0.5, 0.99, 1, 12.4, 12.5].map(roughMoney), ['$0.50', '$0.99', '$1', '$12', '$13'], 'cents only below a dollar');
@@ -106,6 +114,9 @@ test('numbers and log lines follow the language', () => {
     assert.deepEqual([1.2, 0.5, 2, 2.5, 155.57].map(change), ['+20%', '−50%', '+100%', '+150%', '+15,457%']);
     assert.deepEqual([2.6, -2.6, 1, 0.4, -0.4, 0.999, 0.004].map(signedRate),
       ['+$3', '−$3', '+$1', '+$0.40', '−$0.40', '+$1.00', '$0.00']);
+    assert.deepEqual([0.26, -0.26, 14.6, 0.04, -0.04].map(signedDecimal), ['+0.3', '−0.3', '+15', '0', '0']);
+    assert.deepEqual([0.26, -0.26, 14.6, 0.04, -0.04].map(rateSign), [1, -1, 1, 0, 0], 'the sign is of what is shown');
+    assert.deepEqual([1, 2.34, 9.97, 12.6].map(running), ['1.0', '2.3', '10', '13']);
     assert.match(tr(boot.text), /^TEST TASK 001 received: “/);
   } finally {
     setLanguage(defaultId);

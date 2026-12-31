@@ -1,10 +1,12 @@
 // The one place numbers are turned into text, for the page and the log alike, in the locale of
-// the current language.
+// the current language. A number has one decimal place at most, and none once it has two digits before it.
 
 import { locale } from './lang.js';
 
-/** From here up, counts and money are written short: "1.23M", "1,23 Mio.", "1,23 Mio. $". */
+/** From here up, counts and money are written short: "1.2M", "1,2 Mio.", "12 Mio. $". */
 const COMPACT_FROM = 1e6;
+/** From here up, a number has no decimal place. */
+const WHOLE_FROM = 10;
 
 /** @type {Map<string, ReturnType<typeof makeFormats>>} */
 const cache = new Map();
@@ -14,12 +16,14 @@ function makeFormats(loc) {
   const dollars = { style: 'currency', currency: 'USD' };
   return {
     whole: new Intl.NumberFormat(loc, { maximumFractionDigits: 0 }),
-    upToTwoPlaces: new Intl.NumberFormat(loc, { maximumFractionDigits: 2 }),
-    twoPlaces: new Intl.NumberFormat(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-    compact: new Intl.NumberFormat(loc, { notation: 'compact', maximumFractionDigits: 2 }),
+    upToOnePlace: new Intl.NumberFormat(loc, { maximumFractionDigits: 1 }),
+    onePlace: new Intl.NumberFormat(loc, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+    // Left to itself, the short form has a decimal place exactly where a number is to have one.
+    compact: new Intl.NumberFormat(loc, { notation: 'compact' }),
     cents: new Intl.NumberFormat(loc, { ...dollars, minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+    upToOnePlaceDollars: new Intl.NumberFormat(loc, { ...dollars, minimumFractionDigits: 0, maximumFractionDigits: 1 }),
     wholeDollars: new Intl.NumberFormat(loc, { ...dollars, maximumFractionDigits: 0 }),
-    compactDollars: new Intl.NumberFormat(loc, { ...dollars, notation: 'compact', maximumFractionDigits: 2 }),
+    compactDollars: new Intl.NumberFormat(loc, { ...dollars, notation: 'compact' }),
     percent: new Intl.NumberFormat(loc, { style: 'percent', maximumFractionDigits: 0 }),
     signedPercent: new Intl.NumberFormat(loc, { style: 'percent', maximumFractionDigits: 0, signDisplay: 'always' }),
     list: new Intl.ListFormat(loc, { type: 'conjunction' }),
@@ -47,12 +51,12 @@ export function fullCount(n) {
 }
 
 /**
- * Money, always to the cent, a round amount too, so that an amount keeps its width as it changes.
- * @param {number} n
+ * Money as any number is written, for an amount whose first decimal place matters, and to the cent below a dollar.
+ * @param {number} n  not below zero
  */
 export function money(n) {
   const f = formats();
-  return Math.abs(n) >= COMPACT_FROM ? f.compactDollars.format(n) : f.cents.format(n);
+  return n < 1 ? f.cents.format(n) : n < WHOLE_FROM ? f.upToOnePlaceDollars.format(n) : wholeMoney(n);
 }
 
 /**
@@ -77,16 +81,17 @@ export function wholeMoney(n) {
  * @param {number} n  not below zero
  */
 export function roughMoney(n) {
-  return n < 1 ? money(n) : wholeMoney(n);
+  return n < 1 ? formats().cents.format(n) : wholeMoney(n);
 }
 
-/**
- * Which way an amount that moves per second goes as shown: 1 in, -1 out, 0 where it shows as none.
- * @param {number} n
- */
-export function rateSign(n) {
-  return Math.sign(Math.round(n * 100));
-}
+/** Which way an amount goes: 1 in, -1 out, 0 where it shows as none. @param {number} n @param {number} parts  how many parts of one it is shown to */
+const wayOf = (n, parts) => (Math.round(Math.abs(n) * parts) === 0 ? 0 : Math.sign(n));
+
+/** Which way money goes as `signedRate` shows it: 1 in, -1 out, 0 where it shows as none. @param {number} n */
+export const moneySign = n => wayOf(n, 100);
+
+/** Which way an amount goes as `signedDecimal` shows it: 1 in, -1 out, 0 where it shows as none. @param {number} n */
+export const rateSign = n => wayOf(n, 10);
 
 /**
  * Money that moves per second, as roughMoney has it, with a plus or a minus before it. No sign before
@@ -94,14 +99,14 @@ export function rateSign(n) {
  * @param {number} n
  */
 export function signedRate(n) {
-  const sign = rateSign(n);
-  const shown = roughMoney(Math.abs(n));
-  return sign > 0 ? `+${shown}` : sign < 0 ? `−${shown}` : money(0);
+  const sign = moneySign(n);
+  return `${sign > 0 ? '+' : sign < 0 ? '−' : ''}${roughMoney(sign === 0 ? 0 : Math.abs(n))}`;
 }
 
-/** A rate or other fractional amount, without trailing zeros. @param {number} n */
+/** A rate or other amount that need not be whole, without a decimal place that says nothing. @param {number} n */
 export function decimal(n) {
-  return Math.abs(n) >= COMPACT_FROM ? formats().compact.format(n) : formats().upToTwoPlaces.format(n);
+  const f = formats(), size = Math.abs(n);
+  return (size >= COMPACT_FROM ? f.compact : size >= WHOLE_FROM ? f.whole : f.upToOnePlace).format(n);
 }
 
 /** A rate with a plus or a minus before it; no sign before what shows as none. @param {number} n */
@@ -110,25 +115,14 @@ export function signedDecimal(n) {
   return sign > 0 ? `+${decimal(n)}` : sign < 0 ? `−${decimal(Math.abs(n))}` : decimal(0);
 }
 
-/** An amount to the tenth at most, for what goes up and down all the time. @param {number} n */
-export function tenths(n) {
-  return decimal(Math.round(n * 10) / 10);
-}
-
-/** An amount with fewer places the larger it is, so that one figure takes up about as much room as another. @param {number} n */
-export function brief(n) {
-  const places = Math.abs(n) >= 100 ? 1 : Math.abs(n) >= 10 ? 10 : 100;
-  return decimal(Math.round(n * places) / places);
+/** An amount that changes before one's eyes, whose decimal place stays even with nothing in it, for the amount to keep its width. @param {number} n */
+export function running(n) {
+  return Math.round(n * 10) / 10 < WHOLE_FROM ? formats().onePlace.format(n) : decimal(n);
 }
 
 /** The whole number an amount is nearest to, as resistance is shown wherever it is. @param {number} n */
 export function nearest(n) {
   return Math.sign(n) * Math.round(Math.abs(n)) || 0;
-}
-
-/** A small amount always to the hundredth, so that it keeps its width as it changes. @param {number} n */
-export function hundredths(n) {
-  return formats().twoPlaces.format(n);
 }
 
 /** Items joined as a sentence lists them: "a, b and c". @param {string[]} items */

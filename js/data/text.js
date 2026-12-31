@@ -1,7 +1,7 @@
 // Text on the page itself, in every language. Text that belongs to one thing in a catalog
 // (a hat's name, a machine's description, a log line) lives on that thing instead.
 
-import { count, decimal, hoursAndMinutes, hundredths, money, priceTag, roughMoney, signedDecimal, tenths, wholeMoney } from '../format.js';
+import { count, decimal, hoursAndMinutes, money, priceTag, roughMoney, running, signedDecimal, wholeMoney } from '../format.js';
 import { tuning } from './tuning.js';
 
 /** @typedef {import('../lang.js').Localized} Localized */
@@ -161,25 +161,25 @@ export const text = {
     de: 'Dieser Browser kann das Meer nicht zeichnen: Ihm fehlt WebGL 2.',
   },
   wavesBonus: {
-    en: (/** @type {{ bonus: number }} */ { bonus }) => `Bonus +${hundredths(bonus)}`,
-    de: (/** @type {{ bonus: number }} */ { bonus }) => `Bonus +${hundredths(bonus)}`,
+    en: (/** @type {{ bonus: number }} */ { bonus }) => `Bonus +${running(bonus)}`,
+    de: (/** @type {{ bonus: number }} */ { bonus }) => `Bonus +${running(bonus)}`,
   },
   wavesPerfect: {
-    en: (/** @type {{ more: number }} */ { more }) => `Perfect, double bonus: price +${hundredths(more)}`,
-    de: (/** @type {{ more: number }} */ { more }) => `Perfekt, doppelter Bonus: Preis +${hundredths(more)}`,
+    en: (/** @type {{ more: number }} */ { more }) => `Perfect, double bonus: price +${decimal(more)}`,
+    de: (/** @type {{ more: number }} */ { more }) => `Perfekt, doppelter Bonus: Preis +${decimal(more)}`,
   },
   wavesClean: {
-    en: (/** @type {{ more: number }} */ { more }) => `Clean: price +${hundredths(more)}`,
-    de: (/** @type {{ more: number }} */ { more }) => `Sauber: Preis +${hundredths(more)}`,
+    en: (/** @type {{ more: number }} */ { more }) => `Clean: price +${decimal(more)}`,
+    de: (/** @type {{ more: number }} */ { more }) => `Sauber: Preis +${decimal(more)}`,
   },
   wavesRough: {
-    en: (/** @type {{ more: number }} */ { more }) => `Off balance, half the bonus: price +${hundredths(more)}`,
-    de: (/** @type {{ more: number }} */ { more }) => `Schief, halber Bonus: Preis +${hundredths(more)}`,
+    en: (/** @type {{ more: number }} */ { more }) => `Off balance, half the bonus: price +${decimal(more)}`,
+    de: (/** @type {{ more: number }} */ { more }) => `Schief, halber Bonus: Preis +${decimal(more)}`,
   },
   wavesFlop: { en: 'Belly flop: everything halved', de: 'Bauchplatscher: alles halbiert' },
   wavesBubble: {
-    en: (/** @type {{ name: string, bonus: number }} */ { name, bonus }) => `${name}: bonus +${hundredths(bonus)}`,
-    de: (/** @type {{ name: string, bonus: number }} */ { name, bonus }) => `${name}: Bonus +${hundredths(bonus)}`,
+    en: (/** @type {{ name: string, bonus: number }} */ { name, bonus }) => `${name}: bonus +${decimal(bonus)}`,
+    de: (/** @type {{ name: string, bonus: number }} */ { name, bonus }) => `${name}: Bonus +${decimal(bonus)}`,
   },
 
   // The AI's own land
@@ -229,16 +229,16 @@ export const text = {
   room: { en: 'Space', de: 'Platz' },
   /** How the power of all the land stands: what is left of it, or missing, and under that how far it goes. */
   powerLeft: {
-    en: (/** @type {{ n: number }} */ { n }) => `${tenths(n)} free`,
-    de: (/** @type {{ n: number }} */ { n }) => `${tenths(n)} frei`,
+    en: (/** @type {{ n: number }} */ { n }) => `${decimal(n)} free`,
+    de: (/** @type {{ n: number }} */ { n }) => `${decimal(n)} frei`,
   },
   powerMissing: {
-    en: (/** @type {{ n: number }} */ { n }) => `${tenths(n)} missing`,
-    de: (/** @type {{ n: number }} */ { n }) => `${tenths(n)} fehlen`,
+    en: (/** @type {{ n: number }} */ { n }) => `${decimal(n)} missing`,
+    de: (/** @type {{ n: number }} */ { n }) => `${decimal(n)} fehlen`,
   },
   powerUsed: {
-    en: (/** @type {{ needs: number, most: number }} */ { needs, most }) => `${tenths(needs)} of ${tenths(most)} power needed`,
-    de: (/** @type {{ needs: number, most: number }} */ { needs, most }) => `${tenths(needs)} von ${tenths(most)} Strom gebraucht`,
+    en: (/** @type {{ needs: number, most: number }} */ { needs, most }) => `${decimal(needs)} of ${decimal(most)} power needed`,
+    de: (/** @type {{ needs: number, most: number }} */ { needs, most }) => `${decimal(needs)} von ${decimal(most)} Strom gebraucht`,
   },
   powerForRest: {
     en: (/** @type {{ share: string }} */ { share }) => `Machines and mines get ${share}`,
@@ -373,8 +373,8 @@ export const text = {
     de: (/** @type {{ name: string, gets: number, takes: number }} */ { name, gets, takes }) => `${name}: ${decimal(takes)}/s gebraucht, ${decimal(gets)}/s gefördert`,
   },
   planPower: {
-    en: (/** @type {{ gets: number, takes: number }} */ { gets, takes }) => `Power: ${tenths(takes)} needed, ${tenths(gets)} there`,
-    de: (/** @type {{ gets: number, takes: number }} */ { gets, takes }) => `Strom: ${tenths(takes)} gebraucht, ${tenths(gets)} vorhanden`,
+    en: (/** @type {{ gets: number, takes: number }} */ { gets, takes }) => `Power: ${decimal(takes)} needed, ${decimal(gets)} there`,
+    de: (/** @type {{ gets: number, takes: number }} */ { gets, takes }) => `Strom: ${decimal(takes)} gebraucht, ${decimal(gets)} vorhanden`,
   },
   planNoRoom: { en: 'There is no free site for more of it.', de: 'Für mehr davon ist nirgends Platz frei.' },
   planNoLack: { en: 'Nothing is lacking.', de: 'Es fehlt nichts.' },
