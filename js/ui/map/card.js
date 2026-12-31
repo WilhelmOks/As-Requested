@@ -364,11 +364,11 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
       const { adds, isBack } = added.dataset, kept = townGets ?? 0;
       showAdded(added, Number(adds) * (isBack === undefined ? 1 - kept : kept));
     }
-    const { speed, power: { rest: share } } = now, brings = now.works.get(field) ?? {};
+    const { power: { rest: share } } = now, brings = now.works.get(field) ?? {};
     for (const { work, n } of worksOn(state, field)) {
       const amount = brings[work.id] ?? 0, { gives, computes, burns } = work, takes = n * powerNeed(state, work.takes ?? 0);
       setMarkup(find(panel, `[data-work="${work.id}"]`), gives !== undefined ? madeOf(amount, { gives: n * powerFrom(state, work), burns })
-        : computes !== undefined ? powerUsed(takes * amount / (n * computingFrom(state, computes)), takes) : powerUsed(takes * speed * share, takes * speed));
+        : computes !== undefined ? powerUsed(takes * amount / (n * computingFrom(state, computes)), takes) : powerUsed(takes * share, takes));
       if (gives === undefined) setText(find(panel, `[data-brings="${work.id}"]`), computes !== undefined ? tr(text.computesNow, { n: amount })
         : work.breaksInto ? tr(text.breaksNow, { n: amount, names: materialNames(work.breaksInto) }) : tr(text.perSecond, { n: amount }));
     }

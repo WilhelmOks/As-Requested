@@ -3,8 +3,8 @@
 // The power is one for all of the land (see power.js). The towns on the AI's net take of it as well, and
 // wake less resistance the more of it they get. Everything flows evenly rather than in whole pieces, so
 // that what is short slows down what hangs on it instead of switching it on and off. Resistance slows
-// down everything that digs or makes something, and never what gives power or computes, so that whatever
-// is wrong with the power is never its doing.
+// down everything that digs or makes something, which needs as much power for that as ever: so what works take
+// is what they are said to take, whatever else there is. What gives power or computes it never slows down.
 
 import { contest } from '../data/resistance.js';
 import { HOME } from '../data/fields.js';
@@ -295,9 +295,8 @@ function workOut({ mines, plants, shifts, centres, computing: own, people }, pac
   const sources = sourcesOf(plants, paces.fires);
   const most = sources.reduce((sum, { gives }) => sum + gives, 0);
 
-  // The towns and what computes are served first. So the power they get does not hang on what the machines
-  // need, which hangs on how much resistance ties up, and that on the two of them; nor does it tie up more
-  // where power runs short for the machines alone.
+  // The towns and what computes are served first, so that resistance does not tie up more where power runs short for
+  // the machines alone.
   const first = [...people, ...centres].reduce((sum, { takes }) => sum + takes, 0);
   const { first: served } = shareOut(sources, first, 0);
   const towns = new Map(people.filter(({ takes }) => takes > 0).map(({ field }) => [field, served]));
@@ -307,8 +306,8 @@ function workOut({ mines, plants, shifts, centres, computing: own, people }, pac
   const tied = tiedUp(resistance, computing), speed = 1 - tied;
 
   /** What each shift needs of power, as fast as it can go on what there is. */
-  const inShifts = shifts.map(({ takes }, i) => takes * speed * paces.shifts[i].share * paces.shifts[i].supplied);
-  const later = [...mines.map(({ takes }) => takes * speed), ...inShifts].reduce((sum, one) => sum + one, 0);
+  const inShifts = shifts.map(({ takes }, i) => takes * paces.shifts[i].share * paces.shifts[i].supplied);
+  const later = [...mines.map(({ takes }) => takes), ...inShifts].reduce((sum, one) => sum + one, 0);
   const { rest, made } = shareOut(sources, first, later);
   const [fromGenerator, ...fromPlants] = made;
   const fires = heatFor(sources, made);
@@ -343,8 +342,8 @@ function workOut({ mines, plants, shifts, centres, computing: own, people }, pac
   };
   for (const { field, work, raw, parts = [], rate, takes } of mines) {
     const got = rate * speed * rest;
-    at(field).needs += takes * speed;
-    add(now.power.works, work, takes * speed * rest);
+    at(field).needs += takes;
+    add(now.power.works, work, takes * rest);
     brings(field, work, got);
     for (const id of parts) add(now.materials, id, got);
     if (!raw) continue;
@@ -438,13 +437,13 @@ export function balances(state) {
   const first = [...people, ...centres].reduce((sum, { takes }) => sum + takes, 0);
   let later = 0;
   for (const { raw, rate, takes } of mines) {
-    later += takes * speed;
+    later += takes;
     if (raw) of(raw).gets += rate * speed;
   }
   shifts.forEach((shift, i) => {
-    const share = shareAtFull(shift, shifts) * speed, { swaps } = paces.shifts[i];
+    const share = shareAtFull(shift, shifts), { swaps } = paces.shifts[i];
     later += shift.takes * share;
-    for (const { stock, id, n, instead } of shift.uses) if (stock === 'supplies') take(id, n * shift.runs * share, instead !== undefined && swaps.includes(instead));
+    for (const { stock, id, n, instead } of shift.uses) if (stock === 'supplies') take(id, n * shift.runs * share * speed, instead !== undefined && swaps.includes(instead));
   });
   const sources = sourcesOf(plants);
   for (const [fuel, heated] of Object.entries(heatFor(sources, shareOut(sources, first, later).made))) take(fuel, heated / heat[fuel], fuel === COAL && paces.onLeftovers);

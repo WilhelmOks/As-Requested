@@ -30,9 +30,12 @@ Zwei Gegenspieler und was daraus folgt:
 ### Was er bremst
 
 - **Langsamer werden** alle Maschinen der Fabrik und alle Minen. Bei 40 % arbeiten sie mit 60 %
-  ihrer Geschwindigkeit und brauchen auch nur 60 % ihres Stroms.
-- **Nicht gebremst werden** Kraftwerke, Rechenzentren und alles, was man von Hand macht. So bleibt der Widerstand
-  vom Strom getrennt: Fehlt welcher, liegt es nie an ihm. Festsitzen kann niemand.
+  ihrer Geschwindigkeit.
+- **Entschieden: Strom brauchen sie trotzdem so viel wie sonst.** Verworfen ist, dass der Bedarf mit dem Tempo sinkt:
+  Eine neue Mine bremste dann alle anderen, und der freie Strom sank kaum, obwohl auf dem Button ihr voller Bedarf stand.
+- **Nicht gebremst werden** Kraftwerke, Rechenzentren und alles, was man von Hand macht. Festsitzen kann deshalb niemand.
+- **Bei sehr viel Widerstand wird auch der Strom knapp:** Kohleminen fördern dann so langsam, dass ihre Kohle weniger
+  Strom ergibt, als sie selbst brauchen.
 
 ### Was Widerstand weckt
 

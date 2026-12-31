@@ -112,11 +112,11 @@ function flowsOf(makings, parts, rate, lacking) {
  */
 export function throughputOnLand(state, machine, now) {
   const makings = makingsOf(state, machine), doing = now.machines[machine.id];
-  // Resistance holds back all of them but those that compute.
+  // Resistance holds back all of them but those that compute, and none of them needs less power for it.
   const speed = machine.output?.job === 'compute' ? 1 : now.speed;
   const parts = doing?.parts ?? Object.fromEntries(makings.map(({ id, asNeeded }) => [id, { share: asNeeded ? 0 : 1, runs: 0 }]));
   const { takes, makes } = flowsOf(makings, parts, rateOfOne(state, machine) * speed, doing?.lacks ? [doing.lacks] : []);
-  const power = { id: POWER, each: powerOfOne(state, machine) * speed, all: now.power.machines[machine.id] ?? 0, lacks: doing?.short === 'power' };
+  const power = { id: POWER, each: powerOfOne(state, machine), all: now.power.machines[machine.id] ?? 0, lacks: doing?.short === 'power' };
   return { takes: [...takes, power], makes };
 }
 

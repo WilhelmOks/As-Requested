@@ -215,7 +215,7 @@ test('many works of a kind bring, take and wake as many times what one does', ()
     Object.assign(state.supplies, { coal: 1e9 });
     state.works = { [gate]: { 'mine-coal': n, [PLANT]: n } };
     const { works: brings, power, speed } = circuit(state);
-    return [brings.get(gate)['mine-coal'] / speed, power.most - generator.gives, power.needs / speed, addedByBuilding(state, gate, { [PLANT]: 1 }), fullResistance(state, gate) - addedByTaking(state, gate)];
+    return [brings.get(gate)['mine-coal'] / speed, power.most - generator.gives, power.needs, addedByBuilding(state, gate, { [PLANT]: 1 }), fullResistance(state, gate) - addedByTaking(state, gate)];
   };
   const one = stand(1), many = stand(12);
   assert.ok(one.every(amount => amount > 0), one.join());
@@ -244,9 +244,8 @@ test('what magnets are made of lies in one sector only, and with them everything
   assert.ok(openImprovements(state).includes(magnets));
   const cold = [...fields.values()].find(({ yields }) => yields.includes('cold')).id, mined = fieldsOf.get(FIRST).find(id => ![HOME, town].includes(id) && fieldById(id).yields.includes(COAL));
   assert.ok(buildMachine(state, 'data-centre') && buildWork(state, cold, 'ice-centre') && buildWork(state, mined, 'mine-coal') && joinTown(state, town));
-  // How fast mines go hangs on how much resistance ties up, and that on the power for the towns and all that computes.
   for (let i = 0; i < 3; i++) assert.ok(buildWork(state, town, PLANT));
-  const uses = () => { const now = circuit(state); assert.equal(now.power.rest, 1); return [HOME, cold, mined, town].map(id => now.fields.get(id).needs / (id === mined ? now.speed : 1)); };
+  const uses = () => { const now = circuit(state); assert.equal(now.power.rest, 1); return [HOME, cold, mined, town].map(id => now.fields.get(id).needs); };
   const before = uses();
   assert.ok(before.every(power => power > 0));
   let least = 1;
