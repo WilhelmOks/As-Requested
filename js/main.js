@@ -15,6 +15,7 @@ import { keepDevModeOn, setDevMode, setFreeClicks } from './dev.js';
 import { newsWaits, noteNewsRead } from './news.js';
 import { inDevelopment, storageFor } from './storage.js';
 import { createView } from './ui/view.js';
+import { looksFrom } from './ui/looks.js';
 import { toastChoiceFrom, toastStayFrom } from './ui/toasts.js';
 import { showBriefing } from './ui/briefing.js';
 import { listenForInstall } from './ui/install.js';
@@ -48,6 +49,9 @@ const TOAST_STAY_KEY = 'as-requested/toast-stay';
 /** Where the player's choice of whether the factory runs on while the game is closed is kept; it outlives a reset too. */
 const OFFLINE_KEY = 'as-requested/offline';
 
+/** Where what the player looks at is kept; it goes with the game, so it does not outlive a reset. */
+const LOOKS_KEY = 'as-requested/looks';
+
 const storage = openStorage();
 const devModeChoice = storage?.getItem(DEV_MODE_KEY);
 if (devModeChoice) setDevMode(devModeChoice === 'on');
@@ -74,6 +78,7 @@ let paused = false;
 
 const loaded = storage ? loadGame(storage) : { state: null, asOf: null, problem: null };
 const state = loaded.state ?? createState();
+const looks = looksFrom(loaded.state && storage?.getItem(LOOKS_KEY));
 const unreadable = loaded.problem ? addLog(state, 'save-unreadable', { reason: loaded.problem, key: UNREADABLE_KEY }) : null;
 
 /** Whether the player is still to be shown what is new in the game. */
@@ -172,6 +177,7 @@ function save() {
   try {
     // Time still owed is not in the saved game yet, so the save is as of that much earlier.
     saveGame(state, storage, Date.now() - owed * 1000);
+    storage.setItem(LOOKS_KEY, JSON.stringify(looks));
     view.saved(null);
   } catch (error) {
     view.saved(error instanceof Error ? error.message : String(error));
@@ -184,7 +190,7 @@ function openView() {
     landIsBought, canGoBack: () => storage !== null && hasBeforeLand(storage), goBack,
     skipTo: storage && skipTo, isPaused: () => paused, pause,
   };
-  const opened = createView(state, hooks, folding, toastChoice, toastStay, runsOffline);
+  const opened = createView(state, hooks, folding, toastChoice, toastStay, runsOffline, looks);
   if (!storage) opened.saved(tr(text.storageRefused));
   return opened;
 }
@@ -283,6 +289,7 @@ function leaveGame() {
   document.removeEventListener('visibilitychange', saveWhenHidden);
   document.removeEventListener('visibilitychange', noteAway);
   window.removeEventListener('pagehide', save);
+  storage?.removeItem(LOOKS_KEY);
 }
 
 /** Called right before the land is bought in developer mode, for which the game is kept as it still stands. */

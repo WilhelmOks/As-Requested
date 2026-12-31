@@ -1,0 +1,46 @@
+// What the player looks at: the tab open on a phone and what the maps show. It goes with the game that was looked at,
+// but is kept beside it, as nothing in the game hangs on it.
+
+import { fieldsOf } from '../data/fields.js';
+import { WORLD } from './map/measure.js';
+
+/**
+ * @typedef {object} MapLooks
+ * @property {string | null} shown  the map shown: that of a sector, by its id, or that of the world; null before the first look
+ * @property {string | null} visited  the sector looked at last, which the way in from the map of the world leads back to
+ * @property {Record<string, string>} picks  the field picked in every sector that was looked at
+ * @property {import('./map/signs.js').Lens | null} lens  what the map of a sector shows in the middle of its fields, over what stands there: what they yield, or their power
+ * @property {boolean} showsRoom  whether it shows what room there is on them, and the resistance they wake
+ * @property {'near' | 'whole' | null} kept  the part of the map that is kept in sight as the land grows; null once the map was moved by hand
+ */
+
+/**
+ * @typedef {object} Looks
+ * @property {string | null} tab  the column a phone shows, by its id; null for the one the page starts on
+ * @property {MapLooks} map
+ */
+
+/** What there is to see before the player has chosen anything. The room is shown, as the button for it does not tell of the resistance. @returns {Looks} */
+export const firstLooks = () => ({ tab: null, map: { shown: null, visited: null, picks: {}, lens: null, showsRoom: true, kept: 'near' } });
+
+/**
+ * What was looked at last, from the text it was kept as: that from the start where there is none. Sectors and fields that
+ * the game has no more are left out.
+ * @param {string | null | undefined} text @returns {Looks}
+ */
+export function looksFrom(text) {
+  const first = firstLooks();
+  if (!text) return first;
+  /** @type {Looks} */
+  const { tab, map } = JSON.parse(text);
+  const { shown, visited, picks } = map;
+  return {
+    tab,
+    map: {
+      ...first.map, ...map,
+      shown: shown === WORLD || fieldsOf.has(shown ?? '') ? shown : null,
+      visited: fieldsOf.has(visited ?? '') ? visited : null,
+      picks: Object.fromEntries(Object.entries(picks).filter(([sector, field]) => fieldsOf.get(sector)?.includes(field))),
+    },
+  };
+}
