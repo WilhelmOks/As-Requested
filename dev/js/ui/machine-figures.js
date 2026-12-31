@@ -3,7 +3,7 @@
 
 import { machineThings, POWER } from '../data/machine-things.js';
 import { text } from '../data/text.js';
-import { brief } from '../format.js';
+import { decimal } from '../format.js';
 import { thingById } from '../game/derived.js';
 import { plainStyle } from '../game/style.js';
 import { tr } from '../lang.js';
@@ -40,8 +40,8 @@ export function drawFigures(table, { takes, makes }) {
     for (const { id, each, all, lacks } of flows) {
       const figures = [['each', each], ['all', all]].map(([column, n]) => /** @type {const} */ ([part(table, `[data-${column}="${id}"]`), Number(n)]));
       for (const [figure, n] of figures) {
-        const written = brief(n);
-        setText(part(figure, '[data-n]'), written === brief(0) ? written : sign + written);
+        const written = decimal(n);
+        setText(part(figure, '[data-n]'), written === decimal(0) ? written : sign + written);
       }
       for (const cell of [part(table, `[data-of="${id}"]`), ...figures.map(([figure]) => figure)]) {
         cell.classList.toggle('is-lacking', lacks);

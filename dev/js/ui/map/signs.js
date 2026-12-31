@@ -8,7 +8,7 @@ import { fieldById, fieldsOf } from '../../data/fields.js';
 import { ICON_GRID } from '../../data/icons.js';
 import { siteIcon } from '../../data/works.js';
 import { yieldById } from '../../data/yields.js';
-import { count, nearest, signedDecimal } from '../../format.js';
+import { count, nearest, rateSign, signedDecimal } from '../../format.js';
 import { powerLeft } from '../../game/circuit.js';
 import { roomOn, usersOn } from '../../game/derived.js';
 import { ownIn } from '../../game/land.js';
@@ -47,13 +47,8 @@ const SITES_AT = 42, RESISTS_AT = 34, TIP = CORNER - 2;
 
 /** How high the sign of its power is. */
 const POWER_HIGH = 22;
-/** From what amount on it shows only whole ones. */
-const WHOLE = 10;
 /** The signs of what it yields: how high each is, how round its corners, how big the icon on it, how wide a digit beside that, how far they are apart, and how many stand side by side. */
 const YIELD_HIGH = 25, YIELD_ROUND = 7, YIELD_ICON = 20, YIELD_DIGIT = 8.6, YIELD_GAP = 3, YIELD_ROW = 2;
-
-/** @param {number} amount */
-const tenth = amount => Math.round(amount * 10) / 10;
 
 /** How many times larger than made the signs are drawn, those at the ends of a field and the one in its middle. @param {number} scale  how many pixels one unit of the map takes */
 export const signScales = scale => ({ ends: Math.max(1, ENDS_FROM / scale), centre: Math.max(1, CENTRE_FROM / scale) });
@@ -84,8 +79,8 @@ function allYieldSigns(state, sector) {
 function powerSign(now, id) {
   const on = now.fields.get(id);
   if (!on || on.most + on.needs === 0) return null;
-  const more = tenth(powerLeft(now, [id])), text = signedDecimal(Math.abs(more) < WHOLE ? more : Math.round(more)), wide = 14 + text.length * 9.4;
-  return { kind: more > 0 ? ' is-made' : more < 0 ? ' is-used' : '', text, wide, high: POWER_HIGH, most: FIELD * WIDEST / wide };
+  const more = powerLeft(now, [id]), sign = rateSign(more), text = signedDecimal(more), wide = 14 + text.length * 9.4;
+  return { kind: sign > 0 ? ' is-made' : sign < 0 ? ' is-used' : '', text, wide, high: POWER_HIGH, most: FIELD * WIDEST / wide };
 }
 
 /**
