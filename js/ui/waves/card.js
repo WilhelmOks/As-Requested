@@ -2,7 +2,7 @@
 // what buyers pay.
 
 import { tuning } from '../../data/tuning.js';
-import { hundredths } from '../../format.js';
+import { running } from '../../format.js';
 import { land, mostSurcharge } from '../../game/waves/surcharge.js';
 import { Ride, STEP } from '../../game/waves/ride.js';
 import { lookAt } from '../daylight.js';
@@ -109,7 +109,7 @@ export function playWaves(state, { box, back, duck, front, price, meter, unseen 
   }
 
   function update() {
-    const times = `×${hundredths(1 + state.waveSurcharge)}`;
+    const times = `×${running(1 + state.waveSurcharge)}`;
     if (price.textContent !== times) price.textContent = times;
     meter.style.transform = `scaleX(${state.waveSurcharge / mostSurcharge})`;
     if (inSight) dress();
