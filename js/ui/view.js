@@ -1624,8 +1624,8 @@ function rowMarkup(m) {
         <div class="row machine-row" data-machine="${m.id}">
           <div class="machine-head">
             <div class="row-title">${iconSvg(m.icon)}${tr(m.name)} <span class="row-level" data-level></span></div>
-            <button type="button" class="hint-button machine-ask" data-action="machine-hint" data-id="${m.id}" aria-label="${tr(text.machineAsk)}" aria-expanded="false">?</button>
             <button type="button" class="status-dot" data-action="status-hint" data-id="${m.id}" data-status aria-expanded="false" hidden></button>
+            <button type="button" class="hint-button machine-ask" data-action="machine-hint" data-id="${m.id}" aria-label="${tr(text.machineAsk)}" aria-expanded="false">?</button>
             <span class="hint-bubble machine-about" role="tooltip" data-about hidden></span>
             <span class="hint-bubble status-bubble" role="tooltip" data-status-bubble hidden></span>
           </div>
