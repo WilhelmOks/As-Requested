@@ -202,10 +202,10 @@ export const text = {
   lessResistance: { en: 'Less resistance:', de: 'Weniger Widerstand:' },
   lessResistanceHow: { en: 'supply cities with power, put up noise protection.', de: 'Städte mit Strom versorgen, Lärmschutz anbringen.' },
   moreComputing: { en: 'More computing power:', de: 'Mehr Rechenleistung:' },
-  /** Of the data centres only once they are known. */
+  /** The data centres are named from the start, but as something for later until there are any to build. */
   moreComputingHow: {
-    en: (/** @type {{ knowsCentres: boolean }} */ { knowsCentres }) => `borrow computers${knowsCentres ? ', build data centres' : ''}.`,
-    de: (/** @type {{ knowsCentres: boolean }} */ { knowsCentres }) => `fremde Rechner anschließen${knowsCentres ? ', Rechenzentren bauen' : ''}.`,
+    en: (/** @type {{ knowsCentres: boolean }} */ { knowsCentres }) => `borrow computers, ${knowsCentres ? '' : 'later also '}build data centres.`,
+    de: (/** @type {{ knowsCentres: boolean }} */ { knowsCentres }) => `fremde Rechner anschließen, ${knowsCentres ? '' : 'später auch '}Rechenzentren bauen.`,
   },
   contestRests: { en: 'Both change only through what you do, never by themselves.', de: 'Beides ändert sich nur durch das, was du tust, nie von allein.' },
   /** What resistance comes to: these words, and after them by how much. */
