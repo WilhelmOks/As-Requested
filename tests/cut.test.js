@@ -121,13 +121,15 @@ test('what the cut brings with it is told one thing after the other, and nothing
     advance(state, 1);
     assert.ok(circuit(state).burnt > 0 && said('ties-cut') !== undefined);
     if (!waits) assert.ok(dismantleMachines(state, 'stylist', state.owned.stylist));
-    advance(state, 60);
-    assert.equal(said('generator'), undefined);
+    advance(state, 40);
+    assert.deepEqual([said('generator'), said('robots-idle')], [undefined, undefined]);
     assert.ok(buildWork(state, HOME, works.find(({ digs }) => digs === COAL).id, true));
     advance(state, 60);
     // Each comes once there was time to read the one before.
     assert.ok(said('generator') - said('first-mine') > 10);
-    if (waits) assert.ok(said('robots-idle') - said('ties-cut') > 10);
+    assert.equal(said('robots-idle'), undefined, 'it does not wait for what else is told');
+    advance(state, 60);
+    if (waits) assert.ok(said('robots-idle') - said('generator') > 50);
     else assert.equal(said('robots-idle'), undefined);
   }
 });

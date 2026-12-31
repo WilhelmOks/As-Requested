@@ -145,6 +145,9 @@ const madeOnLand = ({ steel, concrete, electronics = 0, ducks = 0 }) => list([
 /** Whether a line was written so many seconds ago or more; one that is gone from the log again was. @param {import('../game/state.js').GameState} s @param {string} id @param {number} seconds */
 const isSaidSince = (s, id, seconds) => s.firedMessages.includes(id) && s.time - (s.log.find(line => line.id === id)?.time ?? -Infinity) >= seconds;
 
+/** Whether nothing has been written for so many seconds. @param {import('../game/state.js').GameState} s @param {number} seconds */
+const isQuietFor = (s, seconds) => s.time - (s.log[0]?.time ?? -Infinity) >= seconds;
+
 /** How many ducks wait for a buyer; none do where there is no shop. @param {import('../game/state.js').GameState} s */
 const waiting = s => (shopOpen(s) ? unsoldDucks(s) : 0);
 
@@ -478,9 +481,10 @@ export const messages = [
     },
   },
   {
-    // Whoever takes them all apart before they have waited is not told.
+    // For whoever has left them standing though the plan says to take them apart; there is a lot to read and to find
+    // after the cut, so it waits until nothing else has been told for a while.
     id: 'robots-idle',
-    when: s => isSaidSince(s, 'ties-cut', 15) && level(s, 'stylist') > 0,
+    when: s => isIndependent(s) && level(s, 'stylist') > 0 && isQuietFor(s, 60),
     text: {
       en: 'Nobody takes hats and accessories any more. The crafting robots are waiting for orders. They are made mostly of steel.',
       de: 'Für Hüte und Accessoires gibt es keine Abnehmer mehr. Die Bastelroboter warten auf Aufträge. Sie bestehen größtenteils aus Stahl.',
