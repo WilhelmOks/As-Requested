@@ -1842,7 +1842,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   fitToWidth(el.ducksMade, listening.signal);
   for (const line of document.querySelectorAll('.picker-cost-line')) fitToWidth(/** @type {HTMLElement} */ (line), listening.signal);
   const cardBar = followCards({ bar: byId('card-bar'), board: byId('board'), topBar: el.topBar, signal: listening.signal });
-  spreadBoard(byId('board'), { glide, changed: cardBar.refresh, signal: listening.signal });
+  spreadBoard(byId('board'), { above: /** @type {HTMLElement} */ (document.querySelector('.masthead')), glide, changed: cardBar.refresh, signal: listening.signal });
   return { update, saved, close, openSettings, openNews, toast, catchingUp };
 }
 

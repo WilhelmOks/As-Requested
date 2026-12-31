@@ -405,11 +405,21 @@ button, label, input { touch-action: manipulation; }
 
 /* The map of the AI's land over what can be done on it, which is as high for every field and scrolls in
    itself, so that no field picked ever moves the page. The map gives way where the window is too low
-   for both. */
-.land { display: flex; flex-direction: column; aspect-ratio: auto; max-height: 90vh; background: var(--surface-2); }
-.land-view { position: relative; flex: 0 1 auto; aspect-ratio: 16 / 9; min-width: 0; min-height: 0; overflow: hidden; }
+   for both. Where there is room left below the card (see spread.js) they share it, until all there
+   is to build on a field is in sight at once; from then on the map has it. */
+.land {
+  --room: var(--room-taken, 0px);
+  --panel-room: min(var(--room) / 2, 120px);
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: auto;
+  max-height: calc(90vh + var(--room));
+  background: var(--surface-2);
+}
+/* The room is laid on as padding, for the picture's own shape to stay what the rest of its height goes by; the map lies over that as well. */
+.land-view { position: relative; flex: 0 1 auto; box-sizing: content-box; aspect-ratio: 16 / 9; padding-bottom: calc(var(--room) - var(--panel-room)); min-width: 0; min-height: 0; overflow: hidden; }
 .land-view > .map { position: absolute; inset: 0; }
-.land-panel { --panel-pad: 12px; flex: none; height: 270px; padding: var(--panel-pad) 14px; overflow-y: auto; overscroll-behavior: contain; container-type: inline-size; font-size: 13px; color: var(--ink-2); }
+.land-panel { --panel-pad: 12px; flex: none; height: calc(270px + var(--panel-room)); padding: var(--panel-pad) 14px; overflow-y: auto; overscroll-behavior: contain; container-type: inline-size; font-size: 13px; color: var(--ink-2); }
 /* The parts stand side by side where there is room, so that nothing that comes to stand on a field moves what can be built.
    Each then scrolls by itself over the whole height of the panel, its bar in the space between it and the next. */
 @container (min-width: 560px) {
