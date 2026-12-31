@@ -116,6 +116,13 @@ test('only what is had or can be had now is open, and what is had as a whole has
   assert.ok(!drawNames(wholeFirst).includes('is-far'));
 });
 
+test('the name of a sector is yellow from the first field there on, and the ring waits for the last', () => {
+  const begun = structuredClone(wholeFirst), yellow = (/** @type {any} */ state) => drawNames(state).match(/is-begun/g).length;
+  begun.fieldsTaken.push(next.land.home);
+  assert.deepEqual([yellow(wholeFirst), yellow(begun)], [1, 2]);
+  assert.equal(drawSectors(begun), drawSectors(wholeFirst));
+});
+
 test('the map of a sector lies within its picture, and shows only what stands there', () => {
   for (const { id, land } of sectors) if (land) for (const field of fieldsOf.get(id)) {
     const { x, y } = middle(field), [left, top, wide, high] = extents[id];

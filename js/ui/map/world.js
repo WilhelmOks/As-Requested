@@ -3,7 +3,7 @@
 // sector leads to the map of that (see card.js).
 
 import { sectors } from '../../data/sectors.js';
-import { isWhole } from '../../game/land.js';
+import { isWhole, ownIn } from '../../game/land.js';
 import { isInReach } from '../../game/reach.js';
 import { tr } from '../../lang.js';
 import { extents, WORLD } from './measure.js';
@@ -70,11 +70,11 @@ export function drawSectors(state) {
   return `<path class="veil" d="${far}"/><path class="frontier" d="${frontiers}"/>${whole ? ring('ring-back', whole, SHADE) + ring('ring', whole, RING) : ''}`;
 }
 
-/** The name of every sector. @param {GameState} state */
+/** The name of every sector, in yellow where the AI has land. @param {GameState} state */
 export function drawNames(state) {
   return sectors.map(({ id, name }) => {
     const [x, y] = names[id], words = tr(name), wide = +(words.length * LETTER + PLATE * .8).toFixed(1);
-    const kind = isWhole(state, id) ? ' is-whole' : isInReach(state, id) ? '' : ' is-far';
+    const kind = ownIn(state, id).length > 0 ? ' is-begun' : isInReach(state, id) ? '' : ' is-far';
     return `<g transform="translate(${x} ${y})"><g class="sector-name${kind}"><rect x="${-wide / 2}" y="${-PLATE / 2}" width="${wide}" height="${PLATE}" rx="${PLATE / 2}"/><text y="${(LETTERS * .35).toFixed(1)}">${words}</text></g></g>`;
   }).join('');
 }
