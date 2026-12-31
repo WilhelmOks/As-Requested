@@ -30,7 +30,7 @@ import { isPlain, kindById, optionById, optionsOf, plainStyle } from '../game/st
 import { hasCome } from '../game/cards.js';
 import { nextLocks } from '../game/locks.js';
 import { nextStep } from '../game/plan.js';
-import { change, clock, count, fullCount, list, percent, priceTag, rateSign, roughMoney, signedRate, wholeMoney } from '../format.js';
+import { change, clock, count, countAsked, fullCount, list, moneyHeld, percent, priceTag, rateSign, roughMoney, signedRate, wholeMoney } from '../format.js';
 import { tr } from '../lang.js';
 import { DEV_PASSPHRASE, devMode, devModeSwitchShown, findDevMode, pressedFree } from '../dev.js';
 import { duckSvg } from './duck-art.js';
@@ -884,9 +884,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
 
   function updateShop() {
     // The till's card, and on a phone the bar at the top of the screen in its place.
-    // The funds round down, so that where every dollar shows they never read as more than is held, and a
-    // price they show cannot be out of reach.
-    const funds = wholeMoney(Math.floor(state.funds));
+    const funds = moneyHeld(state.funds);
     setText(el.funds, funds);
     setText(el.barFunds, funds);
     setText(el.demand, tr(text.perMinute, { n: Math.round(demand(state) * 60) }));
@@ -1156,7 +1154,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     if (buy.dataset.offer !== offer) {
       buy.dataset.offer = offer;
       buy.innerHTML = pricedMarkup(tr(text.buy), priceTag(price));
-      sell.innerHTML = back === null ? '' : pricedMarkup(tr(text.sell), priceTag(back));
+      sell.innerHTML = back === null ? '' : pricedMarkup(tr(text.sell), wholeMoney(back));
       stackIfTight(find('.row-actions'));
     }
     setDisabled(buy, state.funds < price);
@@ -1809,7 +1807,7 @@ function needMarkup(need, have) {
   const { name, icon } = needed(need);
   const amount = { n: need.n, name: tr(name) };
   return have === undefined
-    ? `<span class="picker-need">${iconSvg(icon)}${tr(text.amount, amount)}</span>`
+    ? `<span class="picker-need">${iconSvg(icon)}${tr(text.amount, { ...amount, n: countAsked(amount.n) })}</span>`
     : `<span class="picker-need is-lacking">${iconSvg(icon)}${tr(text.amountHave, { ...amount, have })}</span>`;
 }
 

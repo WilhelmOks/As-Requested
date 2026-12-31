@@ -81,8 +81,8 @@ export const text = {
     de: (/** @type {{ list: string }} */ { list }) => `Jede Ente braucht ${list}`,
   },
   amount: {
-    en: (/** @type {{ n: number, name: string }} */ { n, name }) => `${count(n)} ${name}`,
-    de: (/** @type {{ n: number, name: string }} */ { n, name }) => `${count(n)} ${name}`,
+    en: (/** @type {{ n: string, name: string }} */ { n, name }) => `${n} ${name}`,
+    de: (/** @type {{ n: string, name: string }} */ { n, name }) => `${n} ${name}`,
   },
   amountHave: {
     en: (/** @type {{ n: number, name: string, have: number }} */ { n, name, have }) => `${count(n)} ${name} (${count(have)} on hand)`,
