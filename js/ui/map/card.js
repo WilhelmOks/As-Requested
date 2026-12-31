@@ -564,8 +564,7 @@ const specialsMarkup = id => Object.entries(sectorById(id).brings ?? {}).map(([f
 
 /** All sectors in one list, those the AI has land in with how they do for power and the others with what they are good for. @param {import('../../game/state.js').GameState} state */
 function worldMarkup(state) {
-  return `<h3 class="land-name">${tr(text.worldTitle)}</h3>
-    ${sectorsInReach(state).length > 0 ? `<p class="land-price"><strong>${tr(text.nextSector)}</strong>${costMarkup(entryCost(state))}</p>` : ''}
+  return `${sectorsInReach(state).length > 0 ? `<p class="land-price"><strong>${tr(text.nextSector)}</strong>${costMarkup(entryCost(state))}</p>` : ''}
     <div class="land-sectors">${sectors.map(({ id, name }) => {
       const have = ownIn(state, id).length;
       return `<button type="button" class="land-sector${have > 0 ? ' is-begun' : ''}" data-action="map-sector" data-id="${id}">
