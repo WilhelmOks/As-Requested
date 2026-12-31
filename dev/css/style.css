@@ -531,7 +531,8 @@ button, label, input { touch-action: manipulation; }
 .land-sector-more > [data-power] { margin-right: auto; }
 .land-sector-more .land-special { gap: 4px; color: var(--ink); }
 .land-sector:hover { background: var(--surface-2); }
-.land-sector.is-begun .land-sector-head .icon { fill: var(--duck); }
+.land-sector.is-begun { box-shadow: inset 0 0 0 2.5px var(--duck); }
+.land-sector.is-whole .land-sector-head .icon { fill: var(--duck); }
 
 /* The word on what something new waits behind: a card, or something to buy, make or research. */
 .new-mark {

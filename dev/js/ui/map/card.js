@@ -570,7 +570,7 @@ function worldMarkup(state) {
   return `${sectorsInReach(state).length > 0 ? `<p class="land-price"><strong>${tr(text.nextSector)}</strong>${costMarkup(entryCost(state))}</p>` : ''}
     <div class="land-sectors">${sectors.map(({ id, name }) => {
       const have = ownIn(state, id).length;
-      return `<button type="button" class="land-sector${have > 0 ? ' is-begun' : ''}" data-action="map-sector" data-id="${id}">
+      return `<button type="button" class="land-sector${have > 0 ? ' is-begun' : ''}${isWhole(state, id) ? ' is-whole' : ''}" data-action="map-sector" data-id="${id}">
         <span class="land-sector-head"><strong>${tr(name)}</strong>${fieldsMarkup(have, (fieldsOf.get(id) ?? []).length)}</span>
         <span class="land-sector-more">${have > 0 ? `<span data-power="${id}"></span>` : ''}${specialsMarkup(id, true)}</span>
       </button>`;
