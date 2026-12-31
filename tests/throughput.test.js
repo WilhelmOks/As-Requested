@@ -10,7 +10,6 @@ import { level, machineById } from '../js/game/derived.js';
 import { advance } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
 import { mixBefore, throughputInFactory } from '../js/game/throughput.js';
-import { brief } from '../js/format.js';
 import { stretchMeter } from '../js/ui/stretch.js';
 
 /** @typedef {import('../js/game/state.js').GameState} GameState */
@@ -99,8 +98,4 @@ test('in the factory, what machines wait for is marked, and nothing else', () =>
   const lacking = (/** @type {import('../js/game/sim.js').Shortage | null} */ short) => throughputInFactory(state, machine, { ...work, short }).takes.filter(({ lacks }) => lacks).map(({ id }) => id);
   assert.deepEqual(lacking('supplies'), ['copper']);
   assert.deepEqual(lacking(null), []);
-});
-
-test('a figure has fewer places the larger it is', () => {
-  assert.deepEqual([0, .234, 9.876, 13.24, 99.96, 615.4].map(brief), ['0', '0.23', '9.88', '13.2', '100', '615']);
 });

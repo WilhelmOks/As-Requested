@@ -884,8 +884,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
 
   function updateShop() {
     // The till's card, and on a phone the bar at the top of the screen in its place.
-    // The funds round down, so that they never read as more than is held and a price they show
-    // cannot be out of reach.
+    // The funds round down, so that where every dollar shows they never read as more than is held, and a
+    // price they show cannot be out of reach.
     const funds = wholeMoney(Math.floor(state.funds));
     setText(el.funds, funds);
     setText(el.barFunds, funds);

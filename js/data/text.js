@@ -1,7 +1,7 @@
 // Text on the page itself, in every language. Text that belongs to one thing in a catalog
 // (a hat's name, a machine's description, a log line) lives on that thing instead.
 
-import { count, hundredths, money, priceTag, roughMoney, wholeMoney } from '../format.js';
+import { count, decimal, money, priceTag, roughMoney, running, wholeMoney } from '../format.js';
 import { tuning } from './tuning.js';
 
 /** @typedef {import('../lang.js').Localized} Localized */
@@ -162,25 +162,25 @@ export const text = {
     de: 'Dieser Browser kann das Meer nicht zeichnen: Ihm fehlt WebGL 2.',
   },
   wavesBonus: {
-    en: (/** @type {{ bonus: number }} */ { bonus }) => `Bonus +${hundredths(bonus)}`,
-    de: (/** @type {{ bonus: number }} */ { bonus }) => `Bonus +${hundredths(bonus)}`,
+    en: (/** @type {{ bonus: number }} */ { bonus }) => `Bonus +${running(bonus)}`,
+    de: (/** @type {{ bonus: number }} */ { bonus }) => `Bonus +${running(bonus)}`,
   },
   wavesPerfect: {
-    en: (/** @type {{ more: number }} */ { more }) => `Perfect, double bonus: price +${hundredths(more)}`,
-    de: (/** @type {{ more: number }} */ { more }) => `Perfekt, doppelter Bonus: Preis +${hundredths(more)}`,
+    en: (/** @type {{ more: number }} */ { more }) => `Perfect, double bonus: price +${decimal(more)}`,
+    de: (/** @type {{ more: number }} */ { more }) => `Perfekt, doppelter Bonus: Preis +${decimal(more)}`,
   },
   wavesClean: {
-    en: (/** @type {{ more: number }} */ { more }) => `Clean: price +${hundredths(more)}`,
-    de: (/** @type {{ more: number }} */ { more }) => `Sauber: Preis +${hundredths(more)}`,
+    en: (/** @type {{ more: number }} */ { more }) => `Clean: price +${decimal(more)}`,
+    de: (/** @type {{ more: number }} */ { more }) => `Sauber: Preis +${decimal(more)}`,
   },
   wavesRough: {
-    en: (/** @type {{ more: number }} */ { more }) => `Off balance, half the bonus: price +${hundredths(more)}`,
-    de: (/** @type {{ more: number }} */ { more }) => `Schief, halber Bonus: Preis +${hundredths(more)}`,
+    en: (/** @type {{ more: number }} */ { more }) => `Off balance, half the bonus: price +${decimal(more)}`,
+    de: (/** @type {{ more: number }} */ { more }) => `Schief, halber Bonus: Preis +${decimal(more)}`,
   },
   wavesFlop: { en: 'Belly flop: everything halved', de: 'Bauchplatscher: alles halbiert' },
   wavesBubble: {
-    en: (/** @type {{ name: string, bonus: number }} */ { name, bonus }) => `${name}: bonus +${hundredths(bonus)}`,
-    de: (/** @type {{ name: string, bonus: number }} */ { name, bonus }) => `${name}: Bonus +${hundredths(bonus)}`,
+    en: (/** @type {{ name: string, bonus: number }} */ { name, bonus }) => `${name}: bonus +${decimal(bonus)}`,
+    de: (/** @type {{ name: string, bonus: number }} */ { name, bonus }) => `${name}: Bonus +${decimal(bonus)}`,
   },
 
   // Supplies and machines
