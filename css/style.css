@@ -265,6 +265,9 @@ button, label, input { touch-action: manipulation; }
   padding: 14px;
 }
 
+/* Growing or shrinking to what is in it, which must not stand out of it meanwhile. */
+.card.is-sizing { overflow: clip; }
+
 .card-head {
   display: flex;
   justify-content: space-between;
@@ -351,8 +354,9 @@ button, label, input { touch-action: manipulation; }
   transition: transform .15s ease;
 }
 
-.card.is-folded > .card-head { margin-bottom: 0; }
-.card.is-folded > :not(.card-head) { display: none; }
+/* One that is closing shows what is in it until it has closed over it. */
+.card.is-folded:not(.is-closing) > .card-head { margin-bottom: 0; }
+.card.is-folded:not(.is-closing) > :not(.card-head) { display: none; }
 .card.is-folded .chevron { transform: rotate(-90deg); }
 
 /* A part of a card folds the same way, under a smaller heading, with a line above every one but the
@@ -769,6 +773,8 @@ button, label, input { touch-action: manipulation; }
 
 /* ---------- Supplies, machines, requisitions ---------- */
 
+/* None of these pops in: a list is written anew whenever a line comes or goes, and all of it would. */
+
 .row {
   --row-pad: 8px;
   display: flex;
@@ -777,11 +783,7 @@ button, label, input { touch-action: manipulation; }
   gap: 8px 10px;
   padding: var(--row-pad) 0;
   border-top: 1px solid var(--line);
-  animation: pop-in .3s ease-out;
 }
-
-/* There from the start, so it does not arrive. */
-#supplies > .row:first-child { animation: none; }
 /* The last row's padding is pulled down into the card's own, so a card of rows ends as close under
    its last line as any other card does. */
 .row:last-child { margin-bottom: calc(-1 * var(--row-pad)); }
@@ -964,7 +966,6 @@ button, label, input { touch-action: manipulation; }
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface-2);
-  animation: pop-in .3s ease-out;
 }
 
 .req-main { flex: 1; min-width: 0; }
@@ -1021,7 +1022,6 @@ button, label, input { touch-action: manipulation; }
   padding: 8px 10px;
   border: 1.5px dashed #D6CCB3;
   border-radius: 12px;
-  animation: pop-in .3s ease-out;
 }
 .lock .icon { grid-row: span 2; width: 26px; height: 26px; vertical-align: 0; }
 .lock-name { font-size: 13px; font-weight: 600; color: var(--ink-2); }
