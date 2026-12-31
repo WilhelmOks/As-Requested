@@ -144,8 +144,8 @@ test('the look at the power shows how much more every field of a sector could ma
   state.fieldsTaken.push(home);
   state.supplies.coal = 1e6;
   assert.ok(buildWork(state, home, 'coal-plant', true));
-  for (let i = 0; i < 2; i++) assert.ok(buildWork(state, HOME, 'mine-coal', true));
-  state.works[mined] = { 'mine-coal': 3 };
+  assert.ok(buildWork(state, HOME, 'mine-coal', true));
+  state.works[mined] = { 'mine-coal': 2 };
   const now = circuit(state), balance = (/** @type {string} */ id) => powerLeft(now, [id]);
   const shown = (/** @type {string} */ sector) => [...drawPower(state, now, sector).matchAll(/field-power( is-\w+)?"[^]*?--most:([\d.]+)[^]*?width="([\d.]+)"[^]*?<text[^>]*>([^<]+)<\/text>/g)];
   assert.ok(balance(home) > 0 && balance(mined) < 0 && !now.fields.has(plain));

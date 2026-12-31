@@ -336,10 +336,20 @@ test('a player who only does what the plan says comes from the offer of the land
       }
     };
     follow.cobalt = () => follow[mined.find(improvement => rawFor(improvement).includes('cobalt') && !state.improved[improvement.id]).id]();
+    // The plan never speaks of too little power, which everybody sees: whoever has it builds more plants, and waits for the coal.
+    const keepLit = () => {
+      state.supplies.coal += 1e5;
+      while (circuit(state).power.rest < 1) {
+        const free = ownFields(state).find(own => roomOn(state, own) > 0);
+        wait(costOn('coal-plant'));
+        assert.ok(buildWork(state, free, 'coal-plant'));
+      }
+    };
     follow['whole-first'] = () => {
       const [next] = fieldsInReach(state);
       wait(fieldCost(state, next));
       assert.ok(takeField(state, next));
+      keepLit();
     };
     follow['next-sector'] = follow['whole-sector'] = follow['whole-first'];
     follow.cold = () => {
@@ -347,11 +357,7 @@ test('a player who only does what the plan says comes from the offer of the land
       wait(costOn(id));
       assert.ok(buildWork(state, field, id));
       // It has its power before all mines and machines, which would stand still for want of any.
-      while (circuit(state).power.rest < 1) {
-        const free = ownFields(state).find(own => roomOn(state, own) > 0);
-        wait(costOn('coal-plant'));
-        assert.ok(buildWork(state, free, 'coal-plant'));
-      }
+      keepLit();
     };
     follow['breaking-yard'] = () => {
       const { id, standsBy } = works.find(({ breaksInto }) => breaksInto), field = ownFields(state).find(own => fieldById(own).yields.includes(standsBy));

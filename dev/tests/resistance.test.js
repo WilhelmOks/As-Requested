@@ -101,7 +101,7 @@ test('the first field wakes none whatever stands there, and a fusion plant calms
   assert.ok(!Number.isInteger(left) && sign === String(Math.round(left)), `${sign} for ${left}`);
 });
 
-test('resistance slows down mines and machines alike, and what they need, but neither plants nor computing', () => {
+test('resistance slows down mines and machines alike, but neither plants nor computing, and nothing needs less power for it', () => {
   const state = powered();
   for (const id of ['steelworks', 'data-centre']) assert.ok(buildMachine(state, id));
   assert.ok(buildWork(state, HOME, mineOf('sand')));
@@ -117,9 +117,18 @@ test('resistance slows down mines and machines alike, and what they need, but ne
   assert.ok(near(held.dug, free.dug * held.speed) && held.dug > 0);
   assert.ok(near(held.machines.steelworks.runs, free.machines.steelworks.runs * held.speed) && held.machines.steelworks.runs > 0);
   assert.equal(held.machines.steelworks.short, null, 'a machine held back says it lacks something');
-  const needs = now => now.power.needs - machines.find(({ id }) => id === 'data-centre').takes;
-  assert.ok(near(needs(held), needs(free) * held.speed));
+  assert.ok(near(held.power.needs, free.power.needs));
   assert.deepEqual([held.power.rest, held.power.most], [1, free.power.most]);
+});
+
+test('one more mine takes just the power it is said to, however much more resistance it wakes', () => {
+  const state = powered(), field = fieldsInReach(state).find(id => fields.get(id).yields.includes('oil')), mine = mineOf('oil');
+  assert.ok(takeField(state, field));
+  const before = circuit(state);
+  assert.ok(buildWork(state, field, mine));
+  const after = circuit(state);
+  assert.ok(after.tied > before.tied && before.tied > 0, 'nobody minds it');
+  assert.ok(near(after.power.needs - before.power.needs, works.find(({ id }) => id === mine).takes));
 });
 
 test('data centres bring down how much resistance slows, each a little less than the one before, and faster motors do nothing for them', () => {
@@ -233,7 +242,7 @@ test('towns and data centres share what there is before the works and machines g
   for (const id of ['data-centre', 'steelworks', 'steelworks', 'steelworks']) assert.ok(buildMachine(state, id));
   const now = circuit(state), left = now.power.generator - townPower('saskatchewan') - machines.find(({ id }) => id === 'data-centre').takes;
   assert.ok(near(now.towns.get('saskatchewan'), 1) && now.machines['data-centre'].short === null);
-  assert.ok(near(now.machines.steelworks.runs / now.machines.steelworks.most, left / (3 * machines.find(({ id }) => id === 'steelworks').takes * now.speed)));
+  assert.ok(near(now.machines.steelworks.runs / now.machines.steelworks.most, left / (3 * machines.find(({ id }) => id === 'steelworks').takes)));
   for (let i = 0; i < 3; i++) assert.ok(buildMachine(state, 'data-centre'));
   const short = circuit(state);
   assert.ok(short.towns.get('saskatchewan') < 1 && near(short.towns.get('saskatchewan'), short.machines['data-centre'].runs / short.machines['data-centre'].most));

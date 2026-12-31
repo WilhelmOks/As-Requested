@@ -91,7 +91,7 @@ test('what is short is told though its machines have slowed down to what comes i
 test('nothing is short while something left over is used up in its place, nor are its mines too many', () => {
   const state = planner(), leftOver = (/** @type {number} */ n) => { state.materials.glass = state.materials.yarn = n; };
   Object.assign(state.owned, { 'concrete-works': 8, 'silicon-works': 1 });
-  buildSome(state, 'coal-plant', 20, [...ownFields(state)].reverse());
+  buildSome(state, 'coal-plant', 12, [...ownFields(state)].reverse());
   const of = (/** @type {string} */ id) => balances(state).supplies.get(id);
   const told = (/** @type {'build' | 'raze'} */ does) => ['sand', 'coal'].filter(id => about(proposals(state)[does], id));
   leftOver(1e6);
