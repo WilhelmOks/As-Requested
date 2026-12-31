@@ -74,24 +74,19 @@ import { playWaves } from './waves/card.js';
 /** @typedef {import('../game/state.js').GameState} GameState */
 /** @typedef {import('../game/sim.js').TickReport} TickReport */
 /** @typedef {import('./folding.js').Folding} Folding */
+/** @typedef {import('./looks.js').Looks} Looks */
 
 /**
- * The column a phone shows, by its id, kept while the page is built again for another language;
- * null for the one the page starts on.
- */
-let currentTab = /** @type {string | null} */ (null);
-
-/**
- * Where each tab was scrolled to when it was left, so coming back finds it there again; kept, like
- * the open tab, while the page is built again for another language.
+ * Where each tab was scrolled to when it was left, so coming back finds it there again; kept while
+ * the page is built again for another language.
  * @type {Record<string, number>}
  */
 const tabScroll = {};
 
 /**
  * Everything the cards have offered so far (see offersIn), so that what comes after it is known to
- * be new. Null until the page is first drawn, whose offers are not news; kept, like the open tab,
- * while the page is built again.
+ * be new. Null until the page is first drawn, whose offers are not news; kept, like that, while the
+ * page is built again.
  * @type {Set<string> | null}
  */
 let knownOffers = null;
@@ -149,8 +144,9 @@ const hintActions = ['reorder-hint', 'status-hint', 'machine-hint', 'waves-hint'
  *   too
  * @param {boolean} runsOffline  whether the factory runs on while the game is closed, kept by the
  *   caller too
+ * @param {Looks} looks  what the player looks at, kept by the caller too; every change is noted in it
  */
-export function createView(state, hooks, folding, toastChoice, toastStay, runsOffline) {
+export function createView(state, hooks, folding, toastChoice, toastStay, runsOffline, looks) {
   document.body.innerHTML = pageMarkup;
   fillStaticText();
 
@@ -351,7 +347,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     ask: byId('land-ask'), told: byId('land-told'),
     lenses: /** @type {HTMLButtonElement[]} */ ([...document.querySelectorAll('[data-action="map-lens"]')]),
     zooms: /** @type {HTMLButtonElement[]} */ ([...document.querySelectorAll('[data-action="map-zoom"]')]),
-  }, {
+  }, looks.map, {
     pressed() {
       // Nor does a press on the map come to a click.
       const met = meetCard(byId('map'));
@@ -371,6 +367,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     const target = /** @type {HTMLElement | null} */ (
       event.target instanceof Element ? event.target.closest('[data-action]') : null);
     meetCard(event.target);
+    // What a summary stands over is folded with the other parts of cards, so that it stays as it was left.
+    if (target instanceof Element && target.closest('summary')) event.preventDefault();
     // An open explanation behaves as a tooltip does: a tap anywhere but on a button that opens one
     // closes it.
     const closesHint = hintFor !== null && !hintActions.includes(target?.dataset.action ?? '');
@@ -652,7 +650,10 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     }
     for (const part of foldingParts) {
       const folded = folding.foldedParts.includes(/** @type {string} */ (part.dataset.fold));
-      fold(part, part.querySelector('.fold'), folded, () => part.classList.toggle('is-folded', folded));
+      fold(part, part.querySelector('.fold'), folded, () => {
+        part.classList.toggle('is-folded', folded);
+        if (part instanceof HTMLDetailsElement) part.open = !folded;
+      });
     }
     el.oneOpen.checked = folding.oneOpen;
   }
@@ -1843,7 +1844,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     const left = openTab();
     tabScroll[left] = window.scrollY;
     if (left !== id) for (const { name, card } of cards) if (card.parentElement?.id === left) newCards.delete(name);
-    currentTab = id;
+    looks.tab = id;
     drawTabs();
     if (left !== id) settle(byId(id));
     markNew();
@@ -1856,10 +1857,12 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   // The page marks the column a phone starts on.
   const startTab = columns.find(column => 'start' in column.dataset);
   if (!startTab) throw new Error('No column is marked data-start for a phone to open first.');
+  // One looked at in an earlier version may be gone from the page.
+  if (!columns.some(({ id }) => id === looks.tab)) looks.tab = null;
 
   /** The column a phone shows: the one it starts on, until a tab is chosen. */
   function openTab() {
-    return currentTab ?? /** @type {HTMLElement} */ (startTab).id;
+    return looks.tab ?? /** @type {HTMLElement} */ (startTab).id;
   }
 
   function drawTabs() {

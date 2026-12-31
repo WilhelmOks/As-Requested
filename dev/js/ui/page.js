@@ -167,8 +167,8 @@ export const pageMarkup = `
         ${head('till')}
         <p class="till-funds" id="funds" aria-live="off"></p>
         <p class="till-rate" id="rate"></p>
-        <details class="flows" id="flows-panel" open>
-          <summary data-text="flowsTitle"></summary>
+        <details class="flows" data-fold="flows" open>
+          <summary data-action="fold-part" data-id="flows" data-text="flowsTitle"></summary>
           <div class="flows-table" id="flows"></div>
         </details>
         ${LOCKS}
@@ -180,8 +180,8 @@ export const pageMarkup = `
         ${head('power')}
         <p class="till-funds" id="power-left"></p>
         <p class="till-rate" id="power-use"></p>
-        <details class="flows" open>
-          <summary data-text="powerFlow"></summary>
+        <details class="flows" data-fold="power-flows" open>
+          <summary data-action="fold-part" data-id="power-flows" data-text="powerFlow"></summary>
           <div class="flows-table" id="power-flows"></div>
         </details>
       </section>
