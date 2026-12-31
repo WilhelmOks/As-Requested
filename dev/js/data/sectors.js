@@ -70,7 +70,7 @@ export const landPrice = {
   /** How many times as much each one costs as the one before it. */
   growth: 1.08,
   /** What the first field of a sector costs, materials by id, each as so many times what one inside a sector takes of steel then. @type {Record<string, number>} */
-  entry: { [STEEL]: 10, [CONCRETE]: 10, [ELECTRONICS]: 1 },
+  entry: { [STEEL]: 7, [CONCRETE]: 7, [ELECTRONICS]: 0.7 },
 };
 
 /** @param {string} id */
