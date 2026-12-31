@@ -204,6 +204,8 @@ Dazu einmalig:
 - **Ab 25 %, mit Elektronik, aber ohne Rechenzentrum:** „Nächster Schritt: Rechenzentren bauen (Hightech). Dann
   bremst der Widerstand die Fabrik weniger.“
 - **Nach der Kernfusion:** „Nächster Schritt: die übrigen Felder von Nordamerika übernehmen (Welt).“
+- **Entschieden: Fehlt Strom, sagt der Plan nichts dazu.** Dass es dann ein weiteres Kraftwerk braucht, soll man selbst
+  herausfinden.
 
 ### Wo es endet
 
