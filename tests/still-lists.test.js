@@ -15,9 +15,11 @@ test('no line of a list that is written anew as a whole is animated, as all of t
   }
 });
 
-test('what comes back into sight has every animation in it over at once, however deep that is', () => {
+test('what comes back into sight has every animation of the stylesheet in it over at once, however deep that is', () => {
   let left = 3;
-  const animation = { finish: () => { left -= 1; } };
-  settle(/** @type {any} */ ({ getAnimations: (/** @type {any} */ { subtree }) => (subtree ? [animation, animation, animation] : []) }));
+  const animation = { animationName: 'arrive', finish: () => { left -= 1; } };
+  // What the script has begun itself does not start over, and goes on.
+  const own = { finish: () => assert.fail('ended what the script had begun') };
+  settle(/** @type {any} */ ({ getAnimations: (/** @type {any} */ { subtree }) => (subtree ? [animation, own, animation, animation] : []) }));
   assert.equal(left, 0);
 });

@@ -1,5 +1,7 @@
 // The part of a map that is looked at: gliding there, and zooming and moving it by wheel, mouse or fingers.
 
+import { isStill } from '../dom.js';
+
 /** How long the map takes to glide to another part, and to turn into another map, in milliseconds. */
 const GLIDE = 450, CROSS = 700;
 /** How much the wheel zooms for each pixel it reports. */
@@ -36,9 +38,6 @@ const apart = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
 /** Where a stretch round a middle begins, kept inside all there is, or in the middle of it when it is the longer one. */
 const within = (/** @type {number} */ middle, /** @type {number} */ long, /** @type {number} */ start, /** @type {number} */ all) =>
   long >= all ? start + (all - long) / 2 : Math.max(start, Math.min(start + all - long, middle - long / 2));
-
-/** Whether nothing on the page is to move by itself. */
-const isStill = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export class View {
   /** The part asked for last, until the map is moved by hand. @type {Box | null} */

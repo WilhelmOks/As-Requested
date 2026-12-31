@@ -3,6 +3,8 @@
 // its card up to the top. Below the tab's last card there is room enough for that one, too, to
 // come up to the top, so the card a button was pressed for is always the one marked.
 
+import { isStill } from './dom.js';
+
 /**
  * Which of the cards is at the top of the screen: the last whose top has come up to the line cards
  * are scrolled to, within the gap between two cards; the first while none has.
@@ -16,14 +18,14 @@ export function cardAtTop(tops, line, gap) {
 }
 
 /**
- * Keeps the bar of cards as the page changes, until `signal` aborts. It does anything only while
- * the bar shows, which is at a phone's width.
+ * Keeps the bar of cards as the page is scrolled and the window changes, until `signal` aborts. It
+ * does anything only while the bar shows, which is at a phone's width.
  * @param {{ bar: HTMLElement, board: HTMLElement, topBar: HTMLElement, signal: AbortSignal }} parts
  *   the bar of cards, the board whose columns are the tabs, and the bar that stays at the top of
  *   the screen
  * @returns {{ refresh: () => void, jump: (card: string) => void }}
- *   `refresh` brings the bar up to date at once, for when the open tab changes; `jump` scrolls a
- *   card up to the top
+ *   `refresh` brings the bar up to date, for when the open tab changes or a card in it grows, folds,
+ *   comes or goes; `jump` scrolls a card up to the top
  */
 export function followCards({ bar, board, topBar, signal }) {
   const columns = /** @type {HTMLElement[]} */ ([...board.querySelectorAll(':scope > .column')]);
@@ -87,24 +89,16 @@ export function followCards({ bar, board, topBar, signal }) {
     const card = cards.find(c => c.dataset.card === name);
     if (!card) throw new Error(`No card "${name}" to jump to.`);
     makeRoom();
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: card.getBoundingClientRect().top + window.scrollY - line(), behavior: still ? 'auto' : 'smooth' });
+    window.scrollTo({ top: card.getBoundingClientRect().top + window.scrollY - line(), behavior: isStill() ? 'auto' : 'smooth' });
   }
 
-  // A card growing, folding, coming or going, or another tab opening brings the bar up to date,
-  // once a frame however many changed; scrolling marks the card at the top again.
-  let refreshing = 0, marking = 0;
-  const observer = new ResizeObserver(() => {
-    if (!refreshing) refreshing = requestAnimationFrame(() => { refreshing = 0; refresh(); });
-  });
-  for (const card of cards) observer.observe(card);
+  // Scrolling marks the card at the top again, once a frame at most.
+  let marking = 0;
   window.addEventListener('resize', refresh, { signal });
   window.addEventListener('scroll', () => {
     if (!marking) marking = requestAnimationFrame(() => { marking = 0; if (inUse()) mark(); });
   }, { signal, passive: true });
   signal.addEventListener('abort', () => {
-    observer.disconnect();
-    cancelAnimationFrame(refreshing);
     cancelAnimationFrame(marking);
     for (const column of columns) column.style.paddingBottom = '';
   });

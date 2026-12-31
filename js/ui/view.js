@@ -46,6 +46,7 @@ import { flowRows, netOf } from './flows.js';
 import { powerRows } from './power-flow.js';
 import { cadenceMeter } from './cadence.js';
 import { setAttr, setDisabled, setText, settle } from './dom.js';
+import { Glide } from './glide.js';
 import { chooseOneOpen, foldOrOpen, foldOrOpenPart } from './folding.js';
 import { toastChoiceFrom, toastChoices, toastSeconds, toastStayFrom, toastStays } from './toasts.js';
 import { takeBooked } from '../game/ledger.js';
@@ -253,6 +254,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     return { name: /** @type {string} */ (card.dataset.card), card, button };
   });
   const cardNames = cards.map(c => c.name);
+  const glide = new Glide();
   /** The list of what is still locked in a card, by the card's name, for the cards that can have such. */
   const lockLists = new Map(cards.flatMap(({ name, card }) => {
     const list = /** @type {HTMLElement | null} */ (card.querySelector('[data-locks]'));
@@ -629,17 +631,26 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   }
 
   function drawFolding() {
-    for (const { name, card, button } of cards) fold(card, button, folding.folded.includes(name));
-    for (const part of foldingParts) fold(part, part.querySelector('.fold'), folding.foldedParts.includes(/** @type {string} */ (part.dataset.fold)));
+    for (const { name, card, button } of cards) {
+      const folded = folding.folded.includes(name);
+      fold(card, button, folded, () => glide.fold(card, folded));
+    }
+    for (const part of foldingParts) {
+      const folded = folding.foldedParts.includes(/** @type {string} */ (part.dataset.fold));
+      fold(part, part.querySelector('.fold'), folded, () => part.classList.toggle('is-folded', folded));
+    }
     el.oneOpen.checked = folding.oneOpen;
   }
 
-  /** Folds a card or a part of one, or opens it. @param {HTMLElement} box @param {Element | null} button @param {boolean} folded */
-  function fold(box, button, folded) {
-    const opens = !folded && box.classList.contains('is-folded');
-    box.classList.toggle('is-folded', folded);
+  /**
+   * Folds a card or a part of one, or opens it, unless it is so already.
+   * @param {HTMLElement} box @param {Element | null} button @param {boolean} folded @param {() => void} turn  what does it
+   */
+  function fold(box, button, folded, turn) {
     button?.setAttribute('aria-expanded', String(!folded));
-    if (opens) settle(box);
+    if (folded === box.classList.contains('is-folded')) return;
+    turn();
+    if (!folded) settle(box);
   }
 
   /** Opens the report that this is as far as the game goes for now. */
@@ -1828,10 +1839,10 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   // Where the plan was over before the page was built, there is nothing to be seen going.
   el.plan.hidden = nextStep(state) === null;
   update(null);
-  spreadBoard(byId('board'), listening.signal);
   fitToWidth(el.ducksMade, listening.signal);
   for (const line of document.querySelectorAll('.picker-cost-line')) fitToWidth(/** @type {HTMLElement} */ (line), listening.signal);
   const cardBar = followCards({ bar: byId('card-bar'), board: byId('board'), topBar: el.topBar, signal: listening.signal });
+  spreadBoard(byId('board'), { glide, changed: cardBar.refresh, signal: listening.signal });
   return { update, saved, close, openSettings, openNews, toast, catchingUp };
 }
 
