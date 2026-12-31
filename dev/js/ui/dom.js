@@ -22,6 +22,15 @@ export function setAttr(node, name, value) {
 }
 
 /**
+ * Has all in an element that has just come back into sight stand as it did before: a browser starts
+ * every animation there over again, as though the things had only now arrived.
+ * @param {Element} shown
+ */
+export function settle(shown) {
+  for (const animation of shown.getAnimations({ subtree: true })) animation.finish();
+}
+
+/**
  * Greys a button out, or back in. It is marked rather than disabled, so that it still hears a
  * click: the click handler is where a greyed-out button is turned away, or in developer mode
  * pressed anyway.

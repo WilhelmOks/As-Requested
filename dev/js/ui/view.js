@@ -45,7 +45,7 @@ import { pageMarkup } from './page.js';
 import { flowRows, netOf } from './flows.js';
 import { powerRows } from './power-flow.js';
 import { cadenceMeter } from './cadence.js';
-import { setAttr, setDisabled, setText } from './dom.js';
+import { setAttr, setDisabled, setText, settle } from './dom.js';
 import { chooseOneOpen, foldOrOpen, foldOrOpenPart } from './folding.js';
 import { toastChoiceFrom, toastChoices, toastSeconds, toastStayFrom, toastStays } from './toasts.js';
 import { takeBooked } from '../game/ledger.js';
@@ -629,17 +629,17 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   }
 
   function drawFolding() {
-    for (const { name, card, button } of cards) {
-      const folded = folding.folded.includes(name);
-      card.classList.toggle('is-folded', folded);
-      button.setAttribute('aria-expanded', String(!folded));
-    }
-    for (const part of foldingParts) {
-      const folded = folding.foldedParts.includes(/** @type {string} */ (part.dataset.fold));
-      part.classList.toggle('is-folded', folded);
-      part.querySelector('.fold')?.setAttribute('aria-expanded', String(!folded));
-    }
+    for (const { name, card, button } of cards) fold(card, button, folding.folded.includes(name));
+    for (const part of foldingParts) fold(part, part.querySelector('.fold'), folding.foldedParts.includes(/** @type {string} */ (part.dataset.fold)));
     el.oneOpen.checked = folding.oneOpen;
+  }
+
+  /** Folds a card or a part of one, or opens it. @param {HTMLElement} box @param {Element | null} button @param {boolean} folded */
+  function fold(box, button, folded) {
+    const opens = !folded && box.classList.contains('is-folded');
+    box.classList.toggle('is-folded', folded);
+    button?.setAttribute('aria-expanded', String(!folded));
+    if (opens) settle(box);
   }
 
   /** Opens the report that this is as far as the game goes for now. */
@@ -1789,6 +1789,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     if (left !== id) for (const { name, card } of cards) if (card.parentElement?.id === left) newCards.delete(name);
     currentTab = id;
     drawTabs();
+    if (left !== id) settle(byId(id));
     markNew();
     // The new tab's bar of cards and the room below its last card come first, so the place it
     // was left at can be scrolled back to.
