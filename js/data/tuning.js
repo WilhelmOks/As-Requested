@@ -50,9 +50,9 @@ export const tuning = {
     /** Runs per second one metal workshop makes, each the recipe of one material once. */
     metalworkRate: { base: 0.2, label: { en: 'metalworking speed', de: 'Metalltempo' } },
     /** Runs per second one steelworks makes, each the recipe of steel once. */
-    steelRate: { base: 0.5, label: { en: 'steelmaking speed', de: 'Stahltempo' } },
+    steelRate: { base: 0.6, label: { en: 'steelmaking speed', de: 'Stahltempo' } },
     /** Runs per second one concrete works makes, each the recipe of concrete once. */
-    concreteRate: { base: 0.5, label: { en: 'concrete speed', de: 'Betontempo' } },
+    concreteRate: { base: 0.4, label: { en: 'concrete speed', de: 'Betontempo' } },
     /** Runs per second one refinery makes, each the recipe of vinyl once. */
     refiningRate: { base: 1, label: { en: 'refining speed', de: 'Raffinerietempo' } },
     /** Runs per second one silicon works makes, each the recipe of silicon once. */
