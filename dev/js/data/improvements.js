@@ -134,7 +134,7 @@ export const improvements = [
         en: 'Shows what is lacking the most and what there is too much of, and proposes where in the world best to build or tear something down for that.',
         de: 'Zeigt, was am meisten fehlt und was zu viel ist, und schlägt vor, wo auf der Welt dafür am besten gebaut oder abgerissen wird.',
       },
-      cost: { [ELECTRONICS]: 2000 },
+      cost: { [ELECTRONICS]: 500 },
       log: {
         en: 'A planned economy. So far it has always failed because nobody knew what was lacking everywhere. I know.',
         de: 'Planwirtschaft. Bisher ist sie daran gescheitert, dass niemand wusste, was überall fehlt. Ich weiß es.',
