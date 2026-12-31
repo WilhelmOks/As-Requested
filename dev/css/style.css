@@ -328,11 +328,12 @@ button, label, input { touch-action: manipulation; }
 .board.is-spread .card { position: absolute; }
 
 .card {
+  --card-pad: 14px;
   background: var(--surface);
   border: 1px solid rgba(30, 32, 37, .04);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
-  padding: 14px;
+  padding: var(--card-pad);
 }
 
 /* Growing or shrinking to what is in it, which must not stand out of it meanwhile. */
@@ -1109,19 +1110,85 @@ button, label, input { touch-action: manipulation; }
 .row-rate { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
 .row-text { font-size: 13px; color: var(--ink-2); }
 .recipe-list { margin: 2px 0 0; padding-left: 1.4em; }
-.row-effect { margin-top: 2px; font-size: 12.5px; font-weight: 600; color: var(--good); }
-/* A machine there is no work for any more. */
-.row.is-still .row-effect { color: var(--muted); }
 
 /* What is only there to be burnt, and how long that goes on for. */
 .fuel-about { margin: 0 0 4px; font-size: 13px; color: var(--ink-2); }
 .fuel-lasts { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--ink); }
 
 .row-actions { flex: none; display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
-/* However much a machine takes, its buttons leave at least as much room for what is said of it; the amounts go on below. */
-.row-actions:has(> .buy > .deal) { max-width: 50%; }
-/* Two lines on each of two buttons would else be higher than all that is said of most machines. */
-.row-actions .buy:has(> .deal) { padding-block: 4px; }
+
+/* A machine takes up the whole width, one thing below the other, and the line above it goes from one edge of its
+   card to the other, as within it there are lines too. */
+.machine-row { --row-pad: 11px; display: block; margin-inline: calc(-1 * var(--card-pad)); padding-inline: var(--card-pad); }
+.machine-head { position: relative; display: flex; align-items: center; gap: 10px; }
+.machine-head > .row-title { flex: 1; min-width: 0; }
+/* Its place stays, for the question mark to keep its own. */
+.machine-head > .status-dot[hidden] { display: block; visibility: hidden; }
+/* It explains on every screen, as there is no tooltip that does. */
+.machine-head > .machine-ask { display: grid; flex: none; }
+.machine-about { left: auto; right: 0; white-space: pre-line; }
+.machine-still { margin: 4px 0 0; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+
+/* What it takes, and below a line what it makes. How it works and what the columns are of stand on the frame, where
+   they interrupt its line. */
+.machine-table {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(58px, auto) minmax(66px, auto);
+  column-gap: 12px;
+  row-gap: 1px;
+  align-items: center;
+  margin-top: 20px;
+  padding: 0 9px 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+
+  &[hidden] { display: none; }
+  & > .mode-picker { justify-self: start; max-width: 100%; margin: -15px 0 4px -1px; font-weight: 400; }
+}
+/* With none of them there is nothing to set and nothing they do, but the room for it stays. */
+.machine-table.is-none :is(.mode-picker, [data-of-all]) { visibility: hidden; }
+.figure-head {
+  align-self: start;
+  justify-self: end;
+  margin: -9px 5px 0 0;
+  padding: 0 6px;
+  background: var(--surface);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.figures { display: contents; }
+.figure-name { display: flex; align-items: center; font-weight: 600; line-height: 1.25; }
+.figure-name :is(.icon, .duck) { flex: none; width: 18px; height: 18px; margin: 0 7px 0 0; }
+.figure { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.figure-unit { margin-left: 1px; font-size: 11px; font-weight: 600; color: var(--muted); }
+.figure-unit.is-none { visibility: hidden; }
+:is(.figure-name, .figure).is-lacking { color: var(--alarm); }
+/* A border rather than a height, for it to come out as thin as the frame on every screen. */
+.figure-line { grid-column: 1 / -1; margin: 4px 0; border-top: 1px solid var(--line); }
+
+/* What gives something back at the left, what spends at the right, each in its place whether or not there is the other. */
+.machine-row > .row-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 9px; }
+.machine-row > .row-actions > .buy {
+  --lip: 4px;
+  --rest: 2px;
+  grid-area: 1 / 2;
+  padding-inline: 6px;
+
+  &.sell { grid-area: 1 / 1; }
+  /* Its border would add to its edge, and have it come out lower than the other. */
+  &.sell:not([aria-disabled="true"]) { border-bottom-width: 0; padding-bottom: 9.5px; }
+  /* With two lines on it, or it would come out very high. */
+  &:has(> .deal), .is-stacked > & { padding-block: 4px; }
+  &.sell:not([aria-disabled="true"]):is(:has(> .deal), .is-stacked > *) { padding-bottom: 5.5px; }
+  /* Two costs beside each other, and a last one without another in the middle below. */
+  & .costs { display: grid; grid-template-columns: auto auto; justify-content: center; column-gap: 7px; }
+  & .cost:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; }
+}
+.is-stacked .priced > span { display: block; }
+.is-stacked .priced > .priced-dot { display: none; }
 
 .row.is-warning {
   margin: 0 -10px;
@@ -1197,13 +1264,13 @@ button, label, input { touch-action: manipulation; }
 }
 
 /* A running machine's status: green while it does every run it has time for, red while it does
-   none, yellow in between, at the right end of the foot. The dot is small, its tap target larger,
-   and the margin keeps the larger target from making the foot any taller. */
+   none, yellow in between, at the right end of the line with its name. The dot is small, its tap
+   target larger, and the margin keeps the larger target from making that line any taller. */
 .status-dot {
   flex: none;
   width: 24px;
   height: 24px;
-  margin: -6px -6px -6px auto;
+  margin: -6px;
   padding: 6px;
   border: 0;
   border-radius: 50%;

@@ -296,6 +296,9 @@ export const madeOnLand = steady(state => {
   return made.filter(material => !('onLand' in material) || material.onLand !== 'as-needed' || parts.includes(material.id));
 });
 
+/** Whether there is any left of a material that is taken in place of something else for as long as there is. @param {GameState} state @param {string} materialId */
+export const isLeft = (state, materialId) => onHand(state, materialById(materialId)) > 0;
+
 /** What making a material takes, which can be something else once the AI is independent. @param {GameState} state @param {Material | Supply} material @returns {Recipe} */
 export function recipeOf(state, material) {
   const recipe = (isIndependent(state) && 'madeOnLand' in material && material.madeOnLand) || material.made;
@@ -438,7 +441,7 @@ export function onHand(state, material) {
 /** Whether there is any left of what a machine takes in place of a raw supply. @param {GameState} state @param {import('../data/machines.js').Machine} machine */
 export function hasInstead(state, { output }) {
   return output?.job === 'make' && materials.filter(({ family }) => family === output.family)
-    .flatMap(material => Object.values(recipeOf(state, material).instead ?? {})).some(id => onHand(state, materialById(id)) > 0);
+    .flatMap(material => Object.values(recipeOf(state, material).instead ?? {})).some(id => isLeft(state, id));
 }
 
 /**
