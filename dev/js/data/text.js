@@ -288,8 +288,8 @@ export const text = {
     de: (/** @type {{ n: number }} */ { n }) => `${decimal(n)} Rechenleistung`,
   },
   computesHow: {
-    en: (/** @type {{ n: number, power: number, inFactory: number }} */ { n, power, inFactory }) => `Adds ${decimal(n)} computing power, where one in the factory adds ${decimal(inFactory)}. It takes ${decimal(power)} power.`,
-    de: (/** @type {{ n: number, power: number, inFactory: number }} */ { n, power, inFactory }) => `Bringt ${decimal(n)} Rechenleistung, eines in der Fabrik nur ${decimal(inFactory)}. Es braucht ${decimal(power)} Strom.`,
+    en: (/** @type {{ n: number, inFactory: number }} */ { n, inFactory }) => `Adds ${decimal(n)} computing power, where one in the factory adds ${decimal(inFactory)}.`,
+    de: (/** @type {{ n: number, inFactory: number }} */ { n, inFactory }) => `Bringt ${decimal(n)} Rechenleistung, eines in der Fabrik nur ${decimal(inFactory)}.`,
   },
   breaksNow: {
     en: (/** @type {{ n: number, names: string }} */ { n, names }) => `${signedDecimal(n)}/s each of ${names}`,
@@ -324,7 +324,7 @@ export const text = {
     en: 'It gets its power before the factory. In return, nobody on this field resists any more.',
     de: 'Sie bekommt ihren Strom vor der Fabrik. Dafür geht von diesem Feld kein Widerstand mehr aus.',
   },
-  townTakes: {
+  takesPower: {
     en: (/** @type {{ power: number }} */ { power }) => `takes ${decimal(power)} power`,
     de: (/** @type {{ power: number }} */ { power }) => `braucht ${decimal(power)} Strom`,
   },
