@@ -22,7 +22,7 @@ import { CONCRETE, ELECTRONICS, materials, STEEL } from '../js/data/materials.js
 import { messages } from '../js/data/messages.js';
 import { LAND, requisitionById } from '../js/data/requisitions.js';
 import { FIRST } from '../js/data/sectors.js';
-import { OIL, SCRAP, supplies, VINYL } from '../js/data/supplies.js';
+import { COAL, OIL, SCRAP, supplies, VINYL } from '../js/data/supplies.js';
 import { tuning } from '../js/data/tuning.js';
 import { workById, works } from '../js/data/works.js';
 
@@ -111,6 +111,25 @@ test('once the land is bought, nothing is earned or bought any more, and nothing
   assert.ok(hasCome(state, 'map') && hasCome(state, 'machines') && hasCome(state, 'supplies') && hasCome(state, 'materials'));
   assert.ok(nextLocks(state).every(({ count }) => ['fields-taken', 'basic-works', 'electronics-made'].includes(count.id)), 'something still waits for what there is no more of');
   assert.deepEqual(showCards(state), []);
+});
+
+test('what the cut brings with it is told one thing after the other, and nothing of robots that are gone by then', () => {
+  for (const waits of [true, false]) {
+    const state = farAlong(), said = (/** @type {string} */ id) => state.log.find(line => line.id === id)?.time;
+    state.materials.felt = 1e6;
+    assert.ok(buyRequisition(state, LAND));
+    advance(state, 1);
+    assert.ok(circuit(state).burnt > 0 && said('ties-cut') !== undefined);
+    if (!waits) assert.ok(dismantleMachines(state, 'stylist', state.owned.stylist));
+    advance(state, 60);
+    assert.equal(said('generator'), undefined);
+    assert.ok(buildWork(state, HOME, works.find(({ digs }) => digs === COAL).id, true));
+    advance(state, 60);
+    // Each comes once there was time to read the one before.
+    assert.ok(said('generator') - said('first-mine') > 10);
+    if (waits) assert.ok(said('robots-idle') - said('ties-cut') > 10);
+    else assert.equal(said('robots-idle'), undefined);
+  }
 });
 
 test('nobody gives vinyl away any more once it has run out', () => {

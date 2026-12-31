@@ -131,6 +131,10 @@ test('whatever burns takes what is left over first, one kind after another to th
   // More need than the generator can meet, on the fields of the plants as well as at the factory.
   for (const id of [beside, 'illinois']) assert.ok(takeField(state, id) && buildWork(state, id, PLANT));
   for (const [field, raw] of [[HOME, 'iron'], [HOME, 'iron'], [HOME, 'limestone'], ['illinois', 'sand'], ['illinois', 'sand']]) assert.ok(buildWork(state, field, mineOf(raw)));
+  // The log tells of the first mine before it tells of what the generator burns.
+  state.supplies.coal = 1000;
+  advance(state, 20);
+  const { time: begun } = state;
   const left = [['supplies', 'raw-wool', 40], ['materials', 'yarn', 300], ['materials', 'card', 200]];
   for (const [stock, id, n] of left) state[stock][id] = n;
   state.supplies.coal = 1000;
@@ -150,10 +154,10 @@ test('whatever burns takes what is left over first, one kind after another to th
     const after = amounts();
     after.forEach((n, i) => assert.ok(n === before[i] || after.slice(0, i).every(earlier => earlier === 0), 'a later kind was burnt before its turn'));
     before = after;
-    assert.ok(state.time < 3600, 'it never comes to an end');
+    assert.ok(state.time < begun + 3600, 'it never comes to an end');
   }
-  const lasted = left.reduce((sum, [, , n]) => sum + n, 0) / burnt;
-  assert.ok(Math.abs(state.time - lasted) <= tuning.tickSeconds + 1e-6, `gone after ${state.time} s instead of ${lasted}`);
+  const took = state.time - begun, lasted = left.reduce((sum, [, , n]) => sum + n, 0) / burnt;
+  assert.ok(Math.abs(took - lasted) <= tuning.tickSeconds + 1e-6, `gone after ${took} s instead of ${lasted}`);
   assert.deepEqual(amounts(), [0, 0, 0]);
   assert.equal(state.materials.glass, 50, 'glass does not burn');
   assert.equal(hasCome(state, 'fuel'), false);

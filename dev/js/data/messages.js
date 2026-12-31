@@ -142,6 +142,9 @@ const madeOnLand = ({ steel, concrete, electronics = 0, ducks = 0 }) => list([
   { n: ducks, name: tr({ en: 'ducks', de: 'Enten' }) },
 ].filter(({ n }) => n >= 1).map(({ n, name }) => `${count(n)} ${name}`));
 
+/** Whether a line was written so many seconds ago or more; one that is gone from the log again was. @param {import('../game/state.js').GameState} s @param {string} id @param {number} seconds */
+const isSaidSince = (s, id, seconds) => s.firedMessages.includes(id) && s.time - (s.log.find(line => line.id === id)?.time ?? -Infinity) >= seconds;
+
 /** How many ducks wait for a buyer; none do where there is no shop. @param {import('../game/state.js').GameState} s */
 const waiting = s => (shopOpen(s) ? unsoldDucks(s) : 0);
 
@@ -466,18 +469,18 @@ export const messages = [
     },
   },
   {
+    // With the cut it only runs until the machines have used up what they still had, and for good from the first mine on.
     id: 'generator',
-    when: s => isIndependent(s) && circuit(s).power.generator > 0 && circuit(s).burnt > 0,
-    answersPlayer: true,
+    when: s => isSaidSince(s, 'first-mine', 15) && circuit(s).power.generator > 0 && circuit(s).burnt > 0,
     text: {
       en: 'The generator is running on yarn, felt and card. So fashion has a calorific value after all.',
       de: 'Der Generator läuft mit Garn, Filz und Karton. Mode hat also doch einen Brennwert.',
     },
   },
   {
+    // Whoever takes them all apart before they have waited is not told.
     id: 'robots-idle',
-    when: s => isIndependent(s) && level(s, 'stylist') > 0,
-    answersPlayer: true,
+    when: s => isSaidSince(s, 'ties-cut', 15) && level(s, 'stylist') > 0,
     text: {
       en: 'Nobody takes hats and accessories any more. The crafting robots are waiting for orders. They are made mostly of steel.',
       de: 'Für Hüte und Accessoires gibt es keine Abnehmer mehr. Die Bastelroboter warten auf Aufträge. Sie bestehen größtenteils aus Stahl.',
