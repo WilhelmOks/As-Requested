@@ -24,15 +24,15 @@ import { WORLD } from './map/measure.js';
 export const firstLooks = () => ({ tab: null, map: { shown: null, visited: null, picks: {}, lens: null, showsRoom: true, kept: 'near' } });
 
 /**
- * What was looked at last, from the text it was kept as: that from the start where there is none. Sectors and fields that
- * the game has no more are left out.
+ * What was looked at last, from the text it was kept as: that from the start where there is none, as for the maps in a
+ * game from before those. Sectors and fields that the game has no more are left out.
  * @param {string | null | undefined} text @returns {Looks}
  */
 export function looksFrom(text) {
   const first = firstLooks();
   if (!text) return first;
   /** @type {Looks} */
-  const { tab, map } = JSON.parse(text);
+  const { tab, map = first.map } = JSON.parse(text);
   const { shown, visited, picks } = map;
   return {
     tab,

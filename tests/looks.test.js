@@ -21,6 +21,7 @@ test('what the player looked at is found again as it was left, on the map of a s
   }
   assert.deepEqual(looksFrom(null), firstLooks());
   assert.deepEqual(looksFrom(JSON.stringify(firstLooks())), firstLooks());
+  assert.deepEqual(looksFrom('{"tab":"column-shop"}'), { ...firstLooks(), tab: 'column-shop' }, 'from the game before there were maps');
 });
 
 test('sectors and fields there are no more are not looked at, and the rest stays as it was', () => {
