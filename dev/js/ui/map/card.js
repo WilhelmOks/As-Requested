@@ -559,17 +559,20 @@ function whyMarkup(state, field, work) {
   return why && `<p class="land-why">${why}</p>`;
 }
 
-/** What there is in a sector and in no other, and what that is good for. @param {string} id  of any but the first */
-const specialsMarkup = id => Object.entries(sectorById(id).brings ?? {}).map(([found, says]) => `<span class="land-special">${iconSvg(yieldById(found).icon)}<span>${tr(says)}</span></span>`).join('');
+/** What there is in a sector and in no other, and what that is good for or only its name. @param {string} id @param {boolean} [isBrief] */
+const specialsMarkup = (id, isBrief = false) => Object.entries(sectorById(id).brings ?? {}).map(([found, says]) => {
+  const { name, icon } = yieldById(found);
+  return `<span class="land-special">${iconSvg(icon)}<span>${tr(isBrief ? name : says)}</span></span>`;
+}).join('');
 
-/** All sectors in one list, those the AI has land in with how they do for power and the others with what they are good for. @param {import('../../game/state.js').GameState} state */
+/** All sectors in one list, what the others are good for told only of those the AI has no land in yet. @param {import('../../game/state.js').GameState} state */
 function worldMarkup(state) {
   return `${sectorsInReach(state).length > 0 ? `<p class="land-price"><strong>${tr(text.nextSector)}</strong>${costMarkup(entryCost(state))}</p>` : ''}
     <div class="land-sectors">${sectors.map(({ id, name }) => {
       const have = ownIn(state, id).length;
       return `<button type="button" class="land-sector${have > 0 ? ' is-begun' : ''}" data-action="map-sector" data-id="${id}">
         <span class="land-sector-head"><strong>${tr(name)}</strong>${fieldsMarkup(have, (fieldsOf.get(id) ?? []).length)}</span>
-        ${have > 0 ? `<span data-power="${id}"></span>` : specialsMarkup(id)}
+        ${have > 0 ? `<span class="land-sector-now"><span data-power="${id}"></span>${specialsMarkup(id, true)}</span>` : specialsMarkup(id)}
       </button>`;
     }).join('')}</div>`;
 }
