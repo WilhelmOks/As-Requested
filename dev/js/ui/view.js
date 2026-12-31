@@ -188,6 +188,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     rate: byId('rate'),
     barFunds: byId('bar-funds'),
     barRate: byId('bar-rate'),
+    barPower: byId('bar-power'),
+    barPowerLeft: byId('bar-power-left'),
     demand: byId('demand'),
     price: byId('price'),
     priceDown: /** @type {HTMLButtonElement} */ (byId('price-down')),
@@ -863,7 +865,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     // There is no money to show before the first sale, any more than a till, nor once there is no money.
     const isPaid = hasCome(state, 'till');
     el.barFunds.hidden = el.barRate.hidden = !isPaid;
-    el.topBar.hidden = !isPaid && !isResisted();
+    el.barPower.hidden = !isIndependent(state);
+    el.topBar.hidden = !isPaid && !isIndependent(state);
     for (const tab of tabs) {
       const empty = cardsOf(tab).every(({ card }) => card.hidden);
       // One that was not there before moves as it comes, to be noticed.
@@ -1041,7 +1044,12 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   function updatePower() {
     if (!land) return;
     const { most, needs, first, rest } = land.power, lacks = (/** @type {number} */ share) => share < 1 - 1e-6, isShort = lacks(first) || lacks(rest);
-    setText(el.powerLeft, tr(isShort ? text.powerMissing : text.powerLeft, { n: Math.abs(most - needs) }));
+    const left = tr(isShort ? text.powerMissing : text.powerLeft, { n: Math.abs(most - needs) });
+    setText(el.powerLeft, left);
+    // On a phone the bar at the top of the screen has only room for the number.
+    setText(el.barPowerLeft, signedDecimal(most - needs));
+    for (const name of ['title', 'aria-label']) setAttr(el.barPower, name, `${tr(text.power)}: ${left}`);
+    el.barPower.classList.toggle('is-short', isShort);
     setText(el.powerUse, lacks(first) ? tr(text.powerForFirst, { share: percent(first) }) : isShort ? tr(text.powerForRest, { share: percent(rest) }) : tr(text.powerUsed, { needs, most }));
     for (const line of [el.powerLeft, el.powerUse]) line.classList.toggle('is-short', isShort);
     const html = flowMarkup(powerRows(land), signedDecimal, rateSign);
