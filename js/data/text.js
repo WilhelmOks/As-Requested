@@ -344,9 +344,11 @@ export const text = {
   toastStaysLonger: { en: 'Longer', de: 'Länger' },
   toastStaysUntilClosed: { en: 'Until you close them', de: 'Bis du sie schließt' },
   devModeTitle: { en: 'Developer mode', de: 'Entwicklermodus' },
-  devModeText: {
-    en: 'Shift+click presses greyed-out buttons too, for free: it costs no money and uses up no material.',
-    de: 'Mit Umschalt+Klick lassen sich auch ausgegraute Buttons drücken, und zwar gratis: Es kostet kein Geld und verbraucht kein Material.',
+  devModeText: { en: 'Only for trying the game out.', de: 'Nur zum Ausprobieren des Spiels.' },
+  freeClicksTitle: { en: 'Free clicks', de: 'Gratis-Klicks' },
+  freeClicksText: {
+    en: (/** @type {{ needsShift: boolean }} */ { needsShift }) => `${needsShift ? 'Shift+click' : 'A click'} presses greyed-out buttons too, for free: it costs no money and uses up no material.`,
+    de: (/** @type {{ needsShift: boolean }} */ { needsShift }) => `Mit ${needsShift ? 'Umschalt+Klick' : 'einem Klick'} lassen sich auch ausgegraute Buttons drücken, und zwar gratis: Es kostet kein Geld und verbraucht kein Material.`,
   },
   versionLabel: {
     en: (/** @type {{ release: string, build: number }} */ { release, build }) => `${release} (${build})`,

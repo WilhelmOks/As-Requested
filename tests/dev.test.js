@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { devMode, devModeSwitchShown, findDevMode, keepDevModeOn, pressedFree, setDevMode } from '../js/dev.js';
+import { devMode, devModeSwitchShown, findDevMode, keepDevModeOn, pressedFree, setDevMode, setFreeClicks } from '../js/dev.js';
 import { buyRequisition } from '../js/game/actions.js';
 import { requisitionCost } from '../js/game/derived.js';
 import { createState } from '../js/game/state.js';
@@ -33,6 +33,11 @@ test('in the released game a press buys what can be paid for, and with developer
   assert.equal(press(price, true), 0);
   assert.equal(press(price), price);
   assert.ok(devModeSwitchShown());
+
+  setFreeClicks(false);
+  assert.equal(press(0, true), null, 'something came free although that was turned off');
+  assert.equal(press(price, true), price);
+  setFreeClicks(true);
   setDevMode(false);
 });
 
@@ -46,4 +51,8 @@ test('in the version in development a plain press buys anything: paid where the 
   assert.equal(press(price, true), 0);
   findDevMode();
   assert.ok(!devModeSwitchShown(), 'there is a switch that would do nothing');
+
+  setFreeClicks(false);
+  assert.deepEqual([press(0), press(0, true), press(price)], [null, null, price], 'something came free although that was turned off');
+  setFreeClicks(true);
 });
