@@ -449,7 +449,7 @@ export const improvements = [
     stat: 'factoryYield',
     endless: {
       text: { en: 'All machines make more from the same supplies.', de: 'Alle Maschinen machen mehr aus denselben Rohstoffen.' },
-      cost: { [ELECTRONICS]: 50 }, growth: 2, mul: 1.1,
+      cost: { [ELECTRONICS]: 50 }, growth: 2, mul: 1.2,
       log: {
         en: 'The same supplies now make a little more still. What used to be called waste is now called steel, concrete or duck.',
         de: 'Aus denselben Rohstoffen wird noch etwas mehr. Was vorher Abfall hieß, heißt jetzt Stahl, Beton oder Ente.',
