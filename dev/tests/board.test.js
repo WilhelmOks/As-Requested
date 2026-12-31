@@ -18,13 +18,15 @@ let frame = () => {}, room = 1000, laidOut = 0;
 /** A card of a board, put where its style says. */
 class BoardCard extends Card {
   parts = [{ parentElement: this }];
-  /** How much taller the page has made it. */
+  /** How much taller the page has made it, and how much it has a use for. */
   taken = 0;
+  use = 5000;
   style = Object.assign(/** @type {any} */ ({}), {
     setProperty: (/** @type {string} */ name, /** @type {string} */ value) => {
       assert.equal(name, '--room-taken');
-      this.body += parseFloat(value) - this.taken;
-      this.taken = parseFloat(value);
+      const taken = Math.min(parseFloat(value), this.use);
+      this.body += taken - this.taken;
+      this.taken = taken;
     },
     removeProperty: () => this.style.setProperty('--room-taken', '0px'),
   });
@@ -159,6 +161,19 @@ test('it leaves the cards under it as much as they need where they have no other
   room = 1060;
   tellWindow();
   assert.equal(height(map), MOST);
+});
+
+test('it takes no more than it has a use for, and leaves the rest to the cards under it', () => {
+  room = 1060;
+  const map = roomy(300), under = new BoardCard(200);
+  map.use = 250;
+  const { cards: [long] } = boardOf([[new BoardCard(700)], [map], [under]]);
+  assert.deepEqual([height(long), height(map), top(under)], [740, 590, 600]);
+  map.use = 100;
+  tellWindow();
+  assert.deepEqual([height(map), top(under)], [440, 450]);
+  settle(under.parts[0]);
+  assert.deepEqual([map.taken, running.size], [100, 0]);
 });
 
 test('where the page is longer than the window it still ends in sight, and has the page get no longer', () => {
