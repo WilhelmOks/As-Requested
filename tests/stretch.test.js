@@ -24,6 +24,18 @@ test('before a whole stretch has been played, the ratio is over what has been, a
   assert.equal(meter.ratio(), 3);
 });
 
+test('what a part came to is an average over the parts of the last stretch, and there is none without any', () => {
+  const meter = stretchMeter(10);
+  assert.equal(meter.mix(), null);
+  meter.record(5, 2, 2, { felt: 2 });
+  meter.record(5, 2, 4, { yarn: 6 });
+  assert.deepEqual(meter.mix(), { felt: .5, yarn: 1.5 });
+  meter.record(5, 0, 2);
+  assert.deepEqual(meter.mix(), { yarn: 3 }, 'the oldest step has gone');
+  meter.record(5, 0, 2);
+  assert.equal(meter.mix(), null);
+});
+
 test('one long step, as after a background tab, counts at its own average rather than as a spike', () => {
   const { meter, take } = income();
   take(300, 600);
