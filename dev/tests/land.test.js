@@ -196,7 +196,7 @@ test('steelworks and concrete works make by the recipes what their speed allows,
     }
     state.materials.felt = 1000;
     advance(state, 10);
-    const runs = 5;
+    const runs = 10 * rateOfOne(state, machineById(id));
     assert.ok(Math.abs(have(state, material) - before - runs * made.makes) < 1e-6, `${id} made ${have(state, material) - before}`);
     for (const [raw, n] of Object.entries(made.uses)) assert.ok(Math.abs(state.supplies[raw] - 100 + runs * n) < 1e-6);
     assert.equal(circuit(state).machines[id].short, null);
