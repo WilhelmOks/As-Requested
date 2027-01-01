@@ -16,8 +16,6 @@ import { addLog } from './log.js';
 import { hasBegun, machineById, shopOpen } from './derived.js';
 
 export const SAVE_KEY = 'as-requested/save';
-/** Where the game is kept as it stood before the land was bought, for developer mode to go back to. */
-export const BEFORE_LAND_KEY = `${SAVE_KEY}/before-land`;
 /** Where a save that could not be read is kept, so a bug never costs anyone their progress. */
 export const UNREADABLE_KEY = `${SAVE_KEY}/unreadable`;
 /** Raised when the saved shape changes in a way old saves cannot simply be read as; each older format gets an upgrade below. */
@@ -420,26 +418,4 @@ function isRecord(value) {
 /** @param {SaveStorage} storage */
 export function clearSave(storage) {
   storage.removeItem(SAVE_KEY);
-  storage.removeItem(BEFORE_LAND_KEY);
-}
-
-/** Keeps the game as it stands before the land is bought. @param {import('./state.js').GameState} state @param {SaveStorage} storage */
-export function keepBeforeLand(state, storage) {
-  storage.setItem(BEFORE_LAND_KEY, saveText(state, Date.now()));
-}
-
-/** Whether there is a game from before the land was bought to go back to. @param {SaveStorage} storage */
-export function hasBeforeLand(storage) {
-  return storage.getItem(BEFORE_LAND_KEY) !== null;
-}
-
-/**
- * Makes the game from before the land was bought the saved one again, as of now, so that the time since
- * is not taken for time spent away. It stays kept, to go back to again.
- * @param {SaveStorage} storage
- */
-export function bringBackBeforeLand(storage) {
-  const kept = storage.getItem(BEFORE_LAND_KEY);
-  if (kept === null) throw new Error('There is no game from before the land was bought to go back to.');
-  storage.setItem(SAVE_KEY, JSON.stringify({ ...JSON.parse(kept), asOf: Date.now() }));
 }

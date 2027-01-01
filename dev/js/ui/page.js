@@ -468,11 +468,6 @@ export const pageMarkup = `
             <button type="button" class="quiet" data-action="skip-to" data-id="land" data-text="skipToLand"></button>
             <button type="button" class="quiet" data-action="skip-to" data-id="world" data-text="skipToWorld"></button>
           </div>
-        </section>
-        <section class="setting" id="way-back-setting" hidden>
-          <h4 data-text="wayBackTitle"></h4>
-          <p data-text="wayBackText"></p>
-          <button type="button" class="quiet-danger" data-action="go-back" data-text="wayBackGo"></button>
         </section>`)}
     </div>
     <div class="sheet-body settings-confirm" id="settings-confirm" hidden>
