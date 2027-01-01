@@ -7,6 +7,7 @@
 - [Phase two](phase-two.md) — real world map in hexagons from the USA, build up production first, resistance only from the AI's actions and never a game over, material costs that multiply with each one, energies side by side; balancing last of all, and no simulations before
 - [Earning by playing](earning-by-playing.md) — a minigame without forced pauses, with much chance, where risk pays and nothing can be lost; other ideas for it lost to a duck riding waves; time away brings little, and only by choice
 - [Notes never move the page](notes-never-move-the-page.md) — a note that comes and goes gets a line that is always there
+- [Agree before building](agree-before-building.md) — while a design is being worked out together, build only once the user confirms it
 - [The user tests the UI](user-tests-the-ui.md) — no headless browser checks; unit tests still run
 - [Advertising is only advertising](advertising-is-only-advertising.md) — its stages stay real advertising; rival buyout and microchips in ducks wait for later
 - [Genre](genre.md) — a narrative incremental game; use that term when describing it

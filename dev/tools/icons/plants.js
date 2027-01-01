@@ -68,6 +68,45 @@ const flake = (c, r, thick) => moved(turned(around(union(
   ...[.45, .74].flatMap((at, i) => [1, -1].map(side => limb([r * at, 0, 0], [r * at + r * (.27 - i * .07) * .7, side * r * (.27 - i * .07), 0], thick * .82))),
 ), 6), RIGHT, 90), c);
 
+/** The sun, upright and looking to the front. @param {Vec3} middle @param {number} [size] @returns {Part[]} */
+function sun(middle, size = 1) {
+  const fire = (/** @type {number} */ r) => (r < .5 ? mix('#FFFBD6', '#FFE56E', r / .5) : mix('#FFE56E', '#FB930F', (r - .5) / .5));
+  // Eight flames, thickest in the middle, that end in a point; brightest along their ridge and near the ball.
+  /** @type {Shape} */
+  const flames = (x, y, z) => {
+    const step = PI / 4, t = atan2(z, x), at = t - Math.round(t / step) * step, r = hypot(x, z), out = r * cos(at), wide = 8.8 * max(0, 1 - (out - 27) / 17.5) ** .85;
+    return max((hypot(r * sin(at), y * 1.1) - wide) * .8 - .3, 27.5 - out, out - 43.5);
+  };
+  return [
+    { shape: sized((x, y, z) => hypot(x, y * 1.15, z) - 23.5, size, middle), stuff: { ramp: ramp('#FFC42E'), glow: facing => fire(sqrt(max(0, 1 - facing * facing)) ** 1.5) } },
+    {
+      shape: sized(flames, size, middle), joint: 0,
+      stuff: {
+        ramp: ramp('#FFAE1F'),
+        glow: (facing, [x, , z]) => { const far = max(0, min(1, (hypot(x - middle[0], z - middle[2]) / size - 27) / 16)); return mix(mix('#FFD24A', '#FF9C1C', far), mix('#F88C14', '#E25A0C', far), 1 - smooth(facing, .35, 1)); },
+      },
+    },
+  ];
+}
+
+/**
+ * A breath of wind that comes from the left and ends in a curl.
+ * @param {Vec3} from @param {number} to  how far to the right it goes @param {number} R  how wide the curl is @param {number} way  upwards or downwards @param {number} r  how thick it is
+ * @param {string} colour @param {number} long  how far on it can be seen clearly @returns {Part}
+ */
+function breath([from, y, z], to, R, way, r, colour, long) {
+  const mid = z + way * R, straight = limb([from, y, z], [to, y, z], r * .3, r), last = PI * 1.42;
+  return {
+    shape: (a, b, c) => {
+      let t = atan2(a - to, -(c - mid) * way);
+      if (t < -.5) t += 2 * PI;
+      const s = max(0, min(last, t)), thin = r * (1 - .55 * s / last);
+      return min(straight(a, b, c), (hypot(a - to - R * sin(s), b - y, c - mid + way * R * cos(s)) - thin) * .9);
+    },
+    stuff: { ramp: ramp(colour, '#FFFFFF', mix(colour, '#3A5FAE', .6)), soft: .35, clear: ([a], facing) => (.35 + .65 * smooth(a, from, from + long)) * (.7 + .3 * smooth(facing, 0, .5)) },
+  };
+}
+
 /** @type {Record<string, () => Icon>} */
 export const works = {
   /** It burns whatever is solid. */
@@ -94,43 +133,43 @@ export const works = {
     };
   },
 
+  /** With the sun it lives on, as its sign on the map says where there is some. */
   'solar-park': () => {
-    const lean = 42, cell = 15.4;
-    const table = (/** @type {number} */ x, /** @type {number} */ y) => {
-      const at = /** @type {Vec3} */ ([x, y, 21]), slope = lean * PI / 180;
-      return /** @type {Part} */ ({
-        shape: turned(box(at, [41, 20, 1.8], .8), RIGHT, lean, at), joint: .2,
+    const lean = 52, slope = lean * PI / 180, [wide, deep] = [45, 28], high = 24;
+    return {
+      turn: 0, rise: 18, step: .8,
+      parts: [...sun([18, 30, 66], 1.05), {
+        shape: turned(box([0, 0, high], [wide, deep, 2.2], .8), RIGHT, lean, [0, 0, high]), joint: 0,
         stuff: {
           ramp: ramp('#1B459F', '#2F68CF', '#0E1B4C'), gloss: .5,
-          tint: ([a, b, c], n) => {
-            if (n[2] < .5) return [['#B9C2D6', 1]];
-            const u = a - x, v = (b - y) * cos(slope) + (c - 21) * sin(slope), t = u * .8 + v;
+          tint: ([x, y, z], n) => {
+            if (n[2] < .4) return [['#B9C2D6', 1]];
+            const v = y * cos(slope) + (z - high) * sin(slope);
             return [
-              ['#8DB8F8', .5 * stripe(t / 6, 1)],
-              ['#D5E1F8', max(stripe(between(u + cell / 2, cell), .75), stripe(between(v, cell + 2.8), .75))], ['#DCE3F0', smooth(max(abs(u) - 41, abs(v) - 20), -2.4, -1.9)],
+              ['#8DB8F8', .5 * stripe((x * .8 + v) / 6, 1.3)],
+              ['#D5E1F8', max(stripe(between(x + wide / 3, wide * 2 / 3), 1.3), stripe(between(v, deep), 1.3))], ['#E4EAF6', smooth(max(abs(x) - wide, abs(v) - deep), -3.6, -2.9)],
             ];
           },
         },
-      });
+      }],
     };
-    const legs = (/** @type {number} */ x, /** @type {number} */ y) => union(...[-28, 28].flatMap(a => [limb([x + a, y - 8, 0], [x + a, y - 8, 9], 2), limb([x + a, y + 9, 0], [x + a, y + 9, 24], 2)]));
-    return { parts: [table(-3, 23), table(3, -21), { shape: union(legs(-3, 23), legs(3, -21)), stuff: STEEL }] };
   },
 
+  /** With the wind it lives on, for the same reason. */
   'wind-park': () => {
-    const hub = /** @type {Vec3} */ ([0, -9, 62]), long = 38;
+    const hub = /** @type {Vec3} */ ([16, -9, 58]), long = 42, paint = painted('#AEB9D2', '#F4F7FF', '#47547E');
     /** A blade, broad near the hub. @type {Shape} */
-    const blade = plate([[1, -3], [1, 3], [long * .22, 9.5], [long * .5, 7.6], [long, 2.4], [long, -1.4], [long * .2, -3.6]], 1.9, 1.2);
+    const blade = plate([[1, -4.8], [1, 4.8], [long * .22, 15.2], [long * .5, 12.2], [long, 3.8], [long, -2.2], [long * .2, -5.8]], 2.2, 1.2);
     return {
-      turn: 24, rise: 14,
+      turn: 12, rise: 6,
       parts: [
-        { shape: union(rod([0, 0, 0], [0, 0, hub[2]], 5.4, 3), box([0, -1, hub[2]], [4.6, 8, 4.6], 2.4)), stuff: WHITE },
+        { shape: union(rod([hub[0], 0, 0], [hub[0], 0, hub[2]], 7, 4.6), box([hub[0], -1, hub[2]], [5.4, 8, 5.4], 2.4)), stuff: paint },
         {
-          shape: moved(union(...[90, 210, 330].map(deg => turned(blade, BACK, -deg))), hub), joint: .3,
-          stuff: { ...WHITE, tint: ([x, , z]) => { const out = hypot(x - hub[0], z - hub[2]); return [['#D2402F', smooth(out, long * .78, long * .78 + .6)]]; } },
+          shape: moved(union(...[70, 190, 310].map(deg => turned(blade, BACK, -deg))), hub), joint: .3,
+          stuff: { ...paint, tint: ([x, , z]) => [['#D2402F', smooth(hypot(x - hub[0], z - hub[2]), long * .76, long * .76 + .6)]] },
         },
-        { shape: egg([0, -11, hub[2]], [6, 6, 6]), stuff: BLUE },
-        { shape: within(1, egg([0, 0, -5], [30, 24, 11]), above(-1)), stuff: { ...GREEN, gloss: 0 } },
+        { shape: egg([hub[0], -11, hub[2]], [7, 7, 7]), stuff: BLUE },
+        ...[breath([-46, 14, 64], -16, 12, 1, 7.5, '#4F9DE8', 22), breath([-50, -18, 10], -12, 12, 1, 7.5, '#4F9DE8', 22)].map(part => ({ ...part, joint: 0 })),
       ],
     };
   },
@@ -234,45 +273,12 @@ export const works = {
 
 /** @type {Record<string, () => Icon>} */
 export const yields = {
-  sun: () => {
-    const fire = (/** @type {number} */ r) => (r < .5 ? mix('#FFFBD6', '#FFE56E', r / .5) : mix('#FFE56E', '#FB930F', (r - .5) / .5));
-    // Eight flames, thickest in the middle, that end in a point; brightest along their ridge and near the ball.
-    /** @type {Shape} */
-    const flames = (x, y, z) => {
-      const step = PI / 4, up = z - 40, t = atan2(up, x), at = t - Math.round(t / step) * step, r = hypot(x, up), out = r * cos(at), wide = 8.8 * max(0, 1 - (out - 27) / 17.5) ** .85;
-      return max((hypot(r * sin(at), y * 1.1) - wide) * .8 - .3, 27.5 - out, out - 43.5);
-    };
-    return {
-      turn: 0, rise: 0, step: .8,
-      parts: [
-        { shape: (x, y, z) => hypot(x, y * 1.15, z - 40) - 23.5, stuff: { ramp: ramp('#FFC42E'), glow: facing => fire(sqrt(max(0, 1 - facing * facing)) ** 1.5) } },
-        { shape: flames, joint: 0, stuff: { ramp: ramp('#FFAE1F'), glow: (facing, [x, , z]) => { const far = max(0, min(1, (hypot(x, z - 40) - 27) / 16)); return mix(mix('#FFD24A', '#FF9C1C', far), mix('#F88C14', '#E25A0C', far), 1 - smooth(facing, .35, 1)); } } },
-      ],
-    };
-  },
+  sun: () => ({ turn: 0, rise: 0, step: .8, parts: sun([0, 0, 40]) }),
 
-  wind: () => {
-    /** A breath that ends in a curl, upwards or downwards. @param {number} from @param {number} to @param {number} at @param {number} R @param {number} way @param {number} r @returns {Shape} */
-    const curl = (from, to, at, R, way, r) => {
-      const mid = at + way * R, straight = limb([from, 0, at], [to, 0, at], r * .3, r), last = PI * 1.42;
-      return (x, y, z) => {
-        let t = atan2(x - to, -(z - mid) * way);
-        if (t < -.5) t += 2 * PI;
-        const s = max(0, min(last, t)), thin = r * (1 - .55 * s / last);
-        return min(straight(x, y, z), (hypot(x - to - R * sin(s), y, z - mid + way * R * cos(s)) - thin) * .9);
-      };
-    };
-    const air = (/** @type {number} */ from, /** @type {number} */ long, /** @type {string} */ base) => /** @type {Stuff} */ ({
-      ramp: ramp(base, '#FFFFFF', mix(base, '#3A5FAE', .6)), soft: .35, clear: ([x], facing) => (.35 + .65 * smooth(x, from, from + long)) * (.7 + .3 * smooth(facing, 0, .5)),
-    });
-    return {
-      turn: 12, rise: 0,
-      parts: [
-        { shape: curl(-42, 4, 49, 12.5, 1, 6.2), stuff: air(-42, 30, '#7FBAF2') }, { shape: curl(-32, 20, 32, 12, -1, 6.2), stuff: air(-32, 30, '#4F9DE8') },
-        { shape: curl(-40, -9, 17, 7.5, -1, 5.2), stuff: air(-40, 22, '#7FBAF2') },
-      ],
-    };
-  },
+  wind: () => ({
+    turn: 12, rise: 0,
+    parts: [breath([-42, 0, 49], 4, 12.5, 1, 6.2, '#7FBAF2', 30), breath([-32, 0, 32], 20, 12, -1, 6.2, '#4F9DE8', 30), breath([-40, 0, 17], -9, 7.5, -1, 5.2, '#7FBAF2', 22)],
+  }),
 
   /** A river that winds along, by itself and without its banks. */
   water: () => {

@@ -22,11 +22,11 @@ import { messages } from '../js/data/messages.js';
 import { LAND } from '../js/data/requisitions.js';
 import { contest } from '../js/data/resistance.js';
 import { tuning } from '../js/data/tuning.js';
-import { works } from '../js/data/works.js';
+import { plantLivingOn, works } from '../js/data/works.js';
 import { sectors } from '../js/data/sectors.js';
 import { yieldById } from '../js/data/yields.js';
 import { drawWorks } from '../js/ui/map/built.js';
-import { drawYields } from '../js/ui/map/signs.js';
+import { drawSigns } from '../js/ui/map/signs.js';
 
 const GOLD = 'gold-leaf';
 const beside = fields.get(HOME).neighbours[0];
@@ -366,25 +366,26 @@ test('the map has a place for every kind of works there can be on a field', () =
   }
 });
 
-test('the look at the resources shows all that every field yields, and by each how many works use it', () => {
+test('the look at the resources shows all that every field yields but what plants live on, and by each how many works use it', () => {
   const state = landed();
   for (const { id, opens } of improvements) if (opens) state.improved[id] = 1;
-  const { id, sector, yields } = [...fields.values()].find(field => field.id !== HOME && field.yields.length === 3 && field.yields.includes('water'));
+  const resources = (/** @type {{ yields: string[] }} */ { yields }) => yields.filter(found => !plantLivingOn.has(found));
+  const { id, sector, yields } = [...fields.values()].find(field => field.id !== HOME && resources(field).length === 2 && field.yields.includes('water')), dug = resources({ yields });
   state.fieldsTaken = [id];
-  const rich = [...fields.values()].filter(field => field.sector === sector && field.yields.length > 0);
+  const rich = [...fields.values()].filter(field => field.sector === sector && resources(field).length > 0);
   /** What is shown on the field, or on all others: the icon of each and the number by it, if there is one. */
-  const shown = (/** @type {boolean} */ isThere) => drawYields(state, sector).split('class="field-yields"').slice(1)
+  const shown = (/** @type {boolean} */ isThere) => drawSigns(state, circuit(state), sector, ['yields']).split('class="field-signs"').slice(1)
     .filter((_, i) => (rich[i].id === id) === isThere)
-    .flatMap(drawn => [...drawn.matchAll(/scale\([^)]*\)">([^]*?)<\/g>(?:<text[^>]*>([^<]*)<\/text>)?<\/g>/g)].map(([, icon, n]) => [icon, n]));
+    .flatMap(drawn => [...drawn.matchAll(/class="field-sign"[^]*?scale\([^)]*\)">([^]*?)<\/g>(?:<text[^>]*>([^<]*)<\/text>)?<\/g>/g)].map(([, icon, n]) => [icon, n]));
   const icon = (/** @type {string} */ found) => yieldById(found).icon;
-  assert.deepEqual(shown(true), yields.map(found => [icon(found), undefined]));
-  assert.deepEqual(shown(false), rich.filter(field => field.id !== id).flatMap(field => field.yields.map(found => [icon(found), undefined])));
+  assert.deepEqual(shown(true), dug.map(found => [icon(found), undefined]));
+  assert.deepEqual(shown(false), rich.filter(field => field.id !== id).flatMap(field => resources(field).map(found => [icon(found), undefined])));
 
   const kinds = worksFor(state, id), needs = (/** @type {typeof kinds[number]} */ { digs, standsBy }) => digs ?? standsBy;
   state.works[id] = { [kinds.find(work => !needs(work)).id]: 2 };
-  assert.deepEqual(shown(true), yields.map(found => [icon(found), undefined]), 'what lives on nothing there used something');
+  assert.deepEqual(shown(true), dug.map(found => [icon(found), undefined]), 'what lives on nothing there used something');
   yields.forEach((found, i) => { state.works[id][kinds.find(work => needs(work) === found).id] = i + 1; });
-  assert.deepEqual(shown(true), yields.map((found, i) => [icon(found), String(i + 1)]));
+  assert.deepEqual(shown(true), dug.map(found => [icon(found), String(yields.indexOf(found) + 1)]));
 });
 
 test('what no works can use, the AI can improve something with', () => {

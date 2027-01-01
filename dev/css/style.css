@@ -527,8 +527,6 @@ button, label, input { touch-action: manipulation; }
   cursor: pointer;
 }
 .land-lens[hidden] { display: none; }
-/* Apart from those of which only one can be on, as it goes with either. */
-.land-lens.is-beside { margin-left: 6px; }
 .land-lens:hover { background: #fff; }
 .land-lens[aria-pressed="true"] { background: var(--duck); }
 .land-lens .icon { width: 16px; height: 16px; margin: 0 3px 0 -3px; vertical-align: -3px; }
