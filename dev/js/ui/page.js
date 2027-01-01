@@ -304,7 +304,7 @@ export const pageMarkup = `
         <button type="button" class="done-open" id="requisitions-done" data-action="done" data-id="requisitions" data-text="requisitionedSoFar" hidden></button>
       </section>
 
-      <section class="card console" data-card="log" aria-labelledby="log-title">
+      <section class="card console takes-room" data-card="log" aria-labelledby="log-title">
         ${head('log')}
         <ol class="log" id="log" aria-live="polite"></ol>
       </section>

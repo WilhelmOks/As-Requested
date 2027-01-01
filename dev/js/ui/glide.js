@@ -46,15 +46,16 @@ export class Glide {
     this.#heights.set(card, heightInSight(card));
   }
 
-  /** Has a card come to the size that what is in it has made it, from the one it is seen at. @param {HTMLElement} card */
+  /** Has a card come to the size that what is in it has made it, from the one it is seen at, and says whether that is another than it was to have. @param {HTMLElement} card */
   resize(card) {
     // One that is closing still shows what it is about to hide, and is on its way already.
-    if (card.classList.contains('is-closing')) return;
+    if (card.classList.contains('is-closing')) return false;
     const to = this.natural(card);
-    if (!differ(to, this.heightOf(card))) return;
+    if (!differ(to, this.heightOf(card))) return false;
     const from = this.#from(card);
     this.#stop(card);
     this.#size(card, from, to);
+    return true;
   }
 
   /** Folds a card to its heading, or opens it. What is in it stays in sight until it has closed over it. @param {HTMLElement} card @param {boolean} folded */

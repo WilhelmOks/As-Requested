@@ -439,7 +439,7 @@ button, label, input { touch-action: manipulation; }
    is to build on a field is in sight at once; from then on the map has it, until that is so tall for
    its width that more would only add sea. What they leave unused the card does not take. */
 .land {
-  --room: var(--room-taken, 0px);
+  --room: var(--room-given, 0px);
   --panel-room: min(var(--room) / 2, 120px);
   display: flex;
   flex-direction: column;
@@ -1546,7 +1546,8 @@ button, label, input { touch-action: manipulation; }
   display: grid;
   grid-template-columns: max-content 1fr;
   align-content: start;
-  max-height: 300px;
+  /* On a wide screen it goes on down as long as there is room below (see spread.js). */
+  max-height: calc(300px + var(--room-given, 0px));
   margin: 0;
   padding: 0;
   overflow: auto;

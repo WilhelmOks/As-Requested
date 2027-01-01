@@ -5,8 +5,9 @@
 // where the cards do not fit that way, the columns are made just tall enough to hold them all.
 // A wide card, marked `is-wide`, lies over two columns at the top, and the cards poured down those
 // begin under it. One marked `takes-room` is made as much taller as the window has room for below
-// it and as its style has a use for, and cards that would lie there go to other columns, as long as
-// the page does not get longer for it. Where only one column fits, the page's own columns stand as they are.
+// it and as it has a use for. Where that is a wide one, cards that would lie there go to other
+// columns, as long as the page does not get longer for it; any other takes only what is left once
+// all have their columns, and pushes none out of sight. Where only one column fits, the page's own columns stand as they are.
 // Where the player has arranged the cards by hand (see arrangement.js), they lie by that instead.
 
 import { columnFor, endColumn, firstColumn, inSight, putIn, spotsOf, stack } from './arrangement.js';
@@ -149,9 +150,11 @@ export function spreadBoard(board, { above, glide, arrangements, arranged, chang
   const isWide = (/** @type {HTMLElement} */ card) => card.classList.contains('is-wide');
   /** Whether a card is to take the room there is. Folded it needs none, and keeps what it had for when it is opened. @param {HTMLElement} card */
   const takesRoom = card => card.classList.contains('takes-room') && !card.classList.contains('is-folded');
-  /** How much taller the card that takes room has been made. */
-  let taken = 0;
-  /** How much it has a use for at its width; null while that is not known. */
+  /** How much room each card that takes any has been given. It is made no taller than it has a use for. @type {Map<HTMLElement, number>} */
+  const given = new Map();
+  /** How tall each of them is without any, as far as that is known. @type {Map<HTMLElement, number>} */
+  const leasts = new Map();
+  /** How much the one that others make way for has a use for at its width; null while that is not known. */
   let use = /** @type {number | null} */ (null);
   /** Where the cards were last put, and how wide. */
   let laid = '';
@@ -161,7 +164,7 @@ export function spreadBoard(board, { above, glide, arrangements, arranged, chang
   /**
    * How the board is spread: for how many columns there is room, which of them the page begins with and how many
    * it has, how far it is from one to the next and from the page's edge to the first, the space between two cards
-   * in one, and the cards from the top down, the one that takes room only as tall as it has to be.
+   * in one, and the cards from the top down, those that take room only as tall as they have to be.
    * @type {{ columns: number, first: number, used: number, step: number, edge: number, gap: number, blocks: Block[] } | null}
    */
   let grid = null;
@@ -203,20 +206,25 @@ export function spreadBoard(board, { above, glide, arrangements, arranged, chang
     root.style.removeProperty('--page-width');
     for (const card of cards) {
       card.style.left = card.style.top = card.style.width = card.style.translate = '';
-      card.style.removeProperty('--room-taken');
+      card.style.removeProperty('--room-given');
     }
-    taken = 0;
+    given.clear();
     laid = '';
   }
 
-  /** Finds out how much room a card has a use for: what it takes when there is no end of it. @param {HTMLElement} card */
-  function useOf(card) {
-    const [most, least] = ['1e5px', '0px'].map(room => {
-      card.style.setProperty('--room-taken', room);
-      return glide.natural(card);
-    });
-    card.style.setProperty('--room-taken', `${taken}px`);
-    return most - least;
+  /** Finds out how tall a card would be with so much room. @param {HTMLElement} card @param {string} room */
+  function tallWith(card, room) {
+    card.style.setProperty('--room-given', room);
+    const tall = glide.natural(card);
+    card.style.setProperty('--room-given', `${given.get(card) ?? 0}px`);
+    return tall;
+  }
+
+  /** How tall a card that takes room is without any. @param {HTMLElement} card */
+  function leastOf(card) {
+    const least = leasts.get(card) ?? tallWith(card, '0px');
+    leasts.set(card, least);
+    return least;
   }
 
   /** @param {boolean} [jumps]  whether every card is to be as tall as it is now, and in its place at once */
@@ -240,6 +248,7 @@ export function spreadBoard(board, { above, glide, arrangements, arranged, chang
       for (const card of cards) card.style.width = `${isWide(card) ? 2 * width + gap : width}px`;
     };
     if (jumps) {
+      leasts.clear();
       use = null;
       // Spread first, so every card is measured at the width it will have.
       widen();
@@ -252,21 +261,30 @@ export function spreadBoard(board, { above, glide, arrangements, arranged, chang
     const shown = groups.map(group => group.filter(card => heightOf(card) > 0));
     const wide = shown.flat().filter(isWide);
     const others = shown.map(group => group.filter(card => !isWide(card)));
-    const roomy = wide.find(takesRoom);
+    const roomy = shown.flat().filter(takesRoom);
+    /** The one the others make way for. */
+    const foremost = roomy.find(isWide);
+    /** Those that have not been given theirs yet. */
+    const waiting = new Set(roomy);
+    // What is in a folded one may change unseen.
+    for (const card of cards) if (!takesRoom(card)) leasts.delete(card);
+    // What it has a use for is all it takes when there is no end of it.
+    if (foremost) use ??= tallWith(foremost, '1e5px') - leastOf(foremost);
 
-    /** How tall a card is, with the one that takes room so much taller than it has to be. @param {HTMLElement} card @param {number} more */
-    const tallWith = (card, more) => (card === roomy ? heightOf(card) - taken + more : heightOf(card));
-    const blockOf = (/** @type {HTMLElement} */ card, /** @type {number} */ column) => ({ card: nameOf(card), column, span: spanOf(card), height: tallWith(card, 0) });
+    const tallOf = (/** @type {HTMLElement} */ card) => (waiting.has(card) ? leastOf(card) : heightOf(card));
+    /** The same with so much room given to the one the others make way for. @param {number} room */
+    const tallGiven = room => (/** @type {HTMLElement} */ card) => (card === foremost ? leastOf(card) + Math.min(use ?? 0, room) : tallOf(card));
+    const blockOf = (/** @type {HTMLElement} */ card, /** @type {number} */ column) => ({ card: nameOf(card), column, span: spanOf(card), height: roomy.includes(card) ? leastOf(card) : heightOf(card) });
 
     /**
-     * Where every card goes as the page has them, how far down the lowest of them reaches, and which columns that takes.
-     * @param {number} more  how much taller than it has to be the card that takes room is
+     * Where every card goes as the page has them, and how far down the lowest of them reaches.
+     * @param {number} room  how much is given to the one the others make way for
      * @param {number} limit  how tall a column may be, as long as they all fit so
      */
-    const pour = (more, limit) => {
-      const tallOf = (/** @type {HTMLElement} */ card) => tallWith(card, more);
+    const pour = (room, limit) => {
+      const tallOf = tallGiven(room);
       const { places, starts } = placeWide(wide.map(tallOf), { columns, gap: rowGap });
-      const plan = planColumns(others, heightOf, { limit, columns, gap: rowGap, starts });
+      const plan = planColumns(others, tallOf, { limit, columns, gap: rowGap, starts });
       let tallest = 0;
       /** @type {{ card: HTMLElement, column: number, top: number }[]} */
       const spots = [];
@@ -282,7 +300,7 @@ export function spreadBoard(board, { above, glide, arrangements, arranged, chang
         let top = starts[c];
         for (const card of column) top = put(card, c, top) + rowGap;
       });
-      return { spots, tallest, first: 0, used: Math.max(plan.length, ...places.map(({ column }) => column + 2)) };
+      return { spots, tallest };
     };
 
     /** The cards as the player has arranged them, with those new to that among them; null where the player has not. */
@@ -310,43 +328,51 @@ export function spreadBoard(board, { above, glide, arrangements, arranged, chang
     };
     const own = byHand();
 
-    /** Where every card goes as the player has arranged them, as `pour` has it. @param {Block[]} blocks @param {number} more */
-    const lay = (blocks, more) => {
-      const spots = inSight(stack(blocks.map(block => (named.get(block.card) === roomy ? { ...block, height: block.height + more } : block)), rowGap));
-      const first = firstColumn(blocks);
-      return {
-        spots: spots.map(({ card, column, top }) => ({ card: /** @type {HTMLElement} */ (named.get(card)), column, top })),
-        tallest: Math.max(...spots.map(({ top, height }) => top + height)), first, used: endColumn(blocks) - first,
-      };
+    /** Where every card goes that lies in such an order, and how far down each and the lowest of them reaches. @param {Block[]} blocks @param {(card: HTMLElement) => number} tallOf */
+    const lay = (blocks, tallOf) => {
+      const cards = inSight(blocks).map(block => {
+        const card = /** @type {HTMLElement} */ (named.get(block.card));
+        return { ...block, height: tallOf(card) };
+      });
+      const spots = stack(cards, rowGap).map(({ card, column, top, height }) => ({ card: /** @type {HTMLElement} */ (named.get(card)), column, top, foot: top + height }));
+      return { spots, tallest: Math.max(...spots.map(({ foot }) => foot)) };
     };
-    /** @param {number} more @param {number} limit */
-    const arrange = (more, limit) => (own && inSight(own).length > 0 ? lay(own, more) : pour(more, limit));
+    /** @param {number} room @param {number} limit */
+    const arrange = (room, limit) => (own && inSight(own).length > 0 ? lay(own, tallGiven(room)) : pour(room, limit));
+    /** Gives a card so much room. Measured anew it may come out a hair different, which must not have the card change size for ever. @param {HTMLElement} card @param {number} room */
+    const give = (card, room) => {
+      waiting.delete(card);
+      const had = given.get(card);
+      if (had !== undefined && Math.abs(room - had) <= 1) return;
+      given.set(card, room);
+      card.style.setProperty('--room-given', `${room}px`);
+      if (jumps) glide.jump(card);
+      else glide.resize(card);
+    };
+    // A card that takes room itself ends in sight, above the page's margin.
+    const lowest = limit - parseFloat(style.marginBottom);
     let arranging = arrange(0, limit);
-    if (roomy) {
-      // The card itself ends in sight, above the page's margin, and the page ends no lower than it would without.
-      const lowest = limit - parseFloat(style.marginBottom), foot = Math.max(lowest, arranging.tallest);
-      const { top } = /** @type {{ top: number }} */ (arranging.spots.find(({ card }) => card === roomy));
-      use ??= useOf(roomy);
-      const room = roomFor(Math.min(use, lowest - top - (heightOf(roomy) - taken)), more => arrange(more, foot).tallest <= foot);
-      // Measured anew it may come out a hair different, which must not have the card change size for ever.
-      const isNew = Math.abs(room - taken) > 1;
-      arranging = arrange(isNew ? room : taken, foot);
-      if (isNew) {
-        taken = room;
-        roomy.style.setProperty('--room-taken', `${taken}px`);
-        if (jumps) glide.jump(roomy);
-        else glide.resize(roomy);
-      }
+    if (foremost) {
+      // And the page ends no lower than it would without.
+      const foot = Math.max(lowest, arranging.tallest);
+      const { top } = /** @type {{ top: number }} */ (arranging.spots.find(({ card }) => card === foremost));
+      const room = roomFor(lowest - top - leastOf(foremost), room => arrange(room, foot).tallest <= foot);
+      give(foremost, room);
+      arranging = arrange(room, foot);
     }
-    const { tallest } = arranging;
-    const { first, used } = held && grid ? grid : arranging;
+    const middle = (/** @type {{ card: HTMLElement, top: number }} */ { card, top }) => top + tallOf(card) / 2;
+    const blocks = own ?? [...arranging.spots].sort((a, b) => middle(a) - middle(b)).map(({ card, column }) => blockOf(card, column));
+    for (const card of [...waiting]) {
+      // As though it took all it is given, so that more coming into it has nothing else to be found out.
+      const layWith = (/** @type {number} */ room) => lay(blocks, other => (other === card ? leastOf(card) + room : tallOf(other))).spots;
+      const without = layWith(0);
+      give(card, roomFor(lowest, room => layWith(room).every(({ foot }, i) => foot <= Math.max(lowest, without[i].foot))));
+    }
+    const { spots: laidOut, tallest } = lay(blocks, tallOf);
+    const { first, used } = held && grid ? grid : { first: firstColumn(blocks), used: endColumn(blocks) - firstColumn(blocks) };
     const step = width + gap, edge = parseFloat(style.paddingLeft);
-    const spots = arranging.spots.map(({ card, column, top }) => ({ card, left: edge + (column - first) * step, top }));
-    const middle = (/** @type {{ card: HTMLElement, top: number }} */ { card, top }) => top + heightOf(card) / 2;
-    grid = {
-      columns, first, used, step, edge, gap: rowGap,
-      blocks: own ?? [...arranging.spots].sort((a, b) => middle(a) - middle(b)).map(({ card, column }) => blockOf(card, column)),
-    };
+    const spots = laidOut.map(({ card, column, top }) => ({ card, left: edge + (column - first) * step, top }));
+    grid = { columns, first, used, step, edge, gap: rowGap, blocks };
     const pageWidth = used * step - gap + padding;
     const place = () => {
       widen();
@@ -366,7 +392,7 @@ export function spreadBoard(board, { above, glide, arrangements, arranged, chang
     if (held) held.place = /** @type {{ left: number, top: number }} */ (spots.find(({ card }) => card === held?.card));
     // Left alone where nothing goes elsewhere, so that a card on its way there is not sent off anew.
     const before = laid;
-    laid = JSON.stringify([width, tallest, pageWidth, spots.map(({ card, left, top }) => [card.dataset.card, left, top])]);
+    laid = JSON.stringify([width, tallest, pageWidth, spots.map(({ card, left, top }) => [card.dataset.card, left, top]).sort()]);
     if (jumps) glide.place(placed, place);
     else if (laid === before) glide.stay();
     else glide.move(placed, place);
@@ -388,7 +414,7 @@ export function spreadBoard(board, { above, glide, arrangements, arranged, chang
     const jumps = root.classList.contains('wide-tab-open');
     for (const card of new Set(seen.map(({ target }) => /** @type {HTMLElement} */ (target.parentElement)))) {
       if (jumps) glide.jump(card);
-      else glide.resize(card);
+      if (jumps || glide.resize(card)) leasts.delete(card);
     }
     glide.changed();
   });

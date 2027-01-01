@@ -20,18 +20,30 @@ class BoardCard extends Card {
   parts = [{ parentElement: this }];
   /** What it is on. */
   board = new Card(0);
-  /** How much taller the page has made it, and how much it has a use for. */
+  /** How much room the page has given it, and how much of that it takes. */
+  given = 0;
   taken = 0;
-  use = 5000;
+  #use = 5000;
+  /** How much it has a use for. */
+  get use() { return this.#use; }
+  set use(use) {
+    this.#use = use;
+    this.take();
+  }
   style = Object.assign(/** @type {any} */ ({}), {
     setProperty: (/** @type {string} */ name, /** @type {string} */ value) => {
-      assert.equal(name, '--room-taken');
-      const taken = Math.min(parseFloat(value), this.use);
-      this.body += taken - this.taken;
-      this.taken = taken;
+      assert.equal(name, '--room-given');
+      this.given = parseFloat(value);
+      this.take();
     },
-    removeProperty: () => this.style.setProperty('--room-taken', '0px'),
+    removeProperty: () => this.style.setProperty('--room-given', '0px'),
   });
+  /** Has it be as tall as it has a use for with what it was given. */
+  take() {
+    const taken = Math.min(this.given, this.use);
+    this.body += taken - this.taken;
+    this.taken = taken;
+  }
   get children() { return this.parts; }
   getBoundingClientRect() {
     // In hand its place is counted from the window's corner.
@@ -58,6 +70,14 @@ function roomy(body) {
   const card = new BoardCard(body);
   card.classList.add('is-wide');
   card.classList.add('takes-room');
+  return card;
+}
+
+/** A card of one column that takes the room there is, as the log does. @param {number} body @param {number} use */
+function growing(body, use) {
+  const card = new BoardCard(body);
+  card.classList.add('takes-room');
+  card.use = use;
   return card;
 }
 
@@ -375,4 +395,67 @@ test('where only one column fits there is no card to take up, and one in hand is
   hand.carry({ x: 0, y: 0 });
   hand.drop(true);
   assert.equal(hand.take(/** @type {any} */ (card), { x: 0, y: 0 }), false);
+});
+
+test('a card of one column takes the room below it as more comes into it, and no further than the window goes', () => {
+  const log = growing(300, 0), { cards: [upper, , beside] } = boardOf([[new BoardCard(100), log], [new BoardCard(700)]]);
+  assert.deepEqual([top(log), height(log)], [150, 340]);
+  for (const [use, tall] of [[60, 400], [200, 540], [5000, MOST - 150]]) {
+    log.use = use;
+    settle(log.parts[0]);
+    assert.deepEqual([height(log), running.size], [tall, 0]);
+  }
+  upper.body = 300;
+  settle(upper.parts[0]);
+  assert.deepEqual([top(log), height(log), top(beside)], [350, MOST - 350, 0]);
+  log.use = 0;
+  settle(log.parts[0]);
+  assert.equal(height(log), 340);
+});
+
+test('what came into it while it had no more room is no reason to go out of sight once it has', () => {
+  const log = growing(300, 400), { cards: [upper] } = boardOf([[new BoardCard(500), log], [new BoardCard(100)]]);
+  assert.equal(log.getBoundingClientRect().bottom, MOST);
+  log.use = 5000;
+  settle(log.parts[0]);
+  upper.body = 100;
+  settle(upper.parts[0]);
+  assert.deepEqual([top(log), log.getBoundingClientRect().bottom], [150, MOST]);
+});
+
+test('it never has another card go elsewhere, nor out of sight', () => {
+  room = wideEnough;
+  const bodies = [[700], [400, 400], [400]], group = () => bodies.map(heights => heights.map(height => new BoardCard(height)));
+  const plain = boardOf([...group(), [new BoardCard(100)]]), log = growing(100, 5000), { cards } = boardOf([...group(), [log]]);
+  assert.deepEqual(lie(cards), lie(plain.cards));
+  assert.equal(log.getBoundingClientRect().bottom, MOST);
+  room = 690;
+  const first = growing(100, 5000), under = new BoardCard(200);
+  const spots = [{ card: 'card 1', column: 0 }, { card: 'card 2', column: 0 }, { card: 'card 3', column: 1 }];
+  boardOf([[first, under], [new BoardCard(2000)]], { 2: spots });
+  assert.deepEqual([top(under), under.getBoundingClientRect().bottom], [MOST - 240, MOST]);
+});
+
+test('where the page is longer than the window already it takes nothing', () => {
+  const log = growing(300, 5000);
+  boardOf([[new BoardCard(1000), log], [new BoardCard(1400)]]);
+  assert.deepEqual([log.given, height(log)], [0, 340]);
+});
+
+test('beside a wide card that takes room as well, each gets what is left in its own columns', () => {
+  room = wideEnough;
+  const map = roomy(300), log = growing(200, 5000);
+  boardOf([[new BoardCard(100)], [map], [log]]);
+  assert.deepEqual([height(map), top(log), log.getBoundingClientRect().bottom], [MOST, 150, MOST]);
+});
+
+test('opened again it is as tall as what has come into it meanwhile', () => {
+  const log = growing(300, 50), { glide } = boardOf([[log], [new BoardCard(100)]]);
+  glide.fold(/** @type {any} */ (log), true);
+  settle(log.parts[0]);
+  assert.equal(height(log), 40);
+  log.use = 250;
+  glide.fold(/** @type {any} */ (log), false);
+  settle(log.parts[0]);
+  assert.equal(height(log), 590);
 });
