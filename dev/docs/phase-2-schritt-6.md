@@ -157,7 +157,7 @@ Jede Besonderheit löst einen anderen Engpass. Die Zahlen sind nur Richtungen.
 | Russland | Diamanten (neu) | Bohrköpfe: alle Minen fördern das Dreifache |
 | Afrika | Kobalt (neu) | Akkus: Sonne und Wind bringen dreimal so viel Strom |
 | Asien | Seltene Erden (neu) | stärkere Magnete: alle Maschinen brauchen halb so viel Strom |
-| Asien | Abwracken | Städte und Schiffe liefern Stahl und Beton, ohne Mine und Stahlwerk |
+| Asien | Abwracken | Städte und Schiffe liefern Stahl und Beton, mit jedem eigenen Feld mehr, ohne Mine und Stahlwerk |
 | Australien | Titan (neu) | Frachtflugzeuge: jedes Feld macht alle Maschinen 2 % schneller, ohne mehr Strom |
 | Antarktis | Kälte | Rechenzentren im Eis leisten für denselben Strom ein Mehrfaches |
 
@@ -185,10 +185,17 @@ nichts bauen muss, und beim ersten der beiden kommt eine Meldung. **Verworfen:**
 Feld, dann gäbe es ihn an zwei Stellen.
 
 **So ist das Abwracken gebaut:** Schiffsfriedhöfe gibt es auf den Feldern Anatolien, Nordindien und Bengalen, dort werden Schiffe
-wirklich zerlegt. Nur dort kann eine „Abwrackwerft“ stehen, ohne Forschung davor. Die erste kostet 40 Stahl und 40
-Beton, braucht 4 Strom und weckt doppelt so viel Widerstand wie eine Mine. Sie bringt je 1 Stahl und Beton pro Sekunde,
-und weil alle drei Felder eine Millionenstadt haben, dort das Doppelte. Tiefere Minen und Bohrköpfe wirken auch auf sie. Ein Schiffsfriedhof wird nie
-leer. Die Städte bleiben auf der Karte stehen, wie sie sind.
+wirklich zerlegt. Nur dort kann eine „Abwrackwerft“ stehen, ohne Forschung davor. Sie braucht 4 Strom und weckt
+doppelt so viel Widerstand wie eine Mine. Zerlegt wird, was auf allen Feldern der KI zurückbleibt: Jede Werft bringt je 0,04 Stahl und
+Beton pro Sekunde für jedes eigene Feld. Tiefere Minen und Bohrköpfe wirken auch auf sie, die Zahl der Menschen auf ihrem Feld nicht.
+Ein Schiffsfriedhof wird nie leer. Die Städte bleiben auf der Karte stehen, wie sie sind.
+
+Die erste Werft kostet 200 Stahl und 200 Beton, jede weitere 50 % mehr als die vorige. Die ersten sollen vor allem helfen, wenn
+man früh nach Asien geht und Stahl und Beton fehlen: Vier kosten zusammen 1.600 und bringen mit 28 Feldern je 11 pro Sekunde, so viel
+wie drei Viertel der Stahlwerke vom Ende Nordamerikas und mehr als alle Betonwerke. Die zwölfte kostet 17.000, die achtzehnte und
+letzte fast 200.000. So zählen die Werften auch spät noch, sind dann aber nicht geschenkt. **Verworfen:** ein fester Ertrag je Werft. Früh
+war er mehrfach so viel wie der aller Stahlwerke und spät kaum noch etwas wert. Auch ein Preis, der mit den Feldern steigt, denn
+man könnte früh billig bauen und spät mit Gewinn abreißen, und ein eigener Bonus dafür, dass man früh kommt.
 
 **So ist das Titan gebaut:** Es liegt auf den Feldern Perth, Victoria und Neuseeland, dort gibt es wirklich große
 Vorkommen im Sand. Damit bezahlt man die Frachtflugzeuge. Die erste Stufe kostet 5.000 Titan, und danach läuft jede

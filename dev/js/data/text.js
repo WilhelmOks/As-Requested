@@ -303,8 +303,8 @@ export const text = {
     de: (/** @type {{ n: number, names: string }} */ { n, names }) => `je ${signedDecimal(n)}/s ${names}`,
   },
   breaksHow: {
-    en: (/** @type {{ n: number, names: string }} */ { n, names }) => `Takes ships and houses apart. That makes up to ${decimal(n)} each of ${names} per second, without a mine or a machine in the factory.`,
-    de: (/** @type {{ n: number, names: string }} */ { n, names }) => `Zerlegt Schiffe und Häuser. Das gibt je bis zu ${decimal(n)} ${names} pro Sekunde, ohne Mine und ohne Maschine in der Fabrik.`,
+    en: (/** @type {{ icon: string, fields: number, n: number, names: string }} */ { icon, fields, n, names }) => `Takes ships, cars and houses from all fields apart. With ${icon}${count(fields)} fields: ${decimal(n)} each of ${names} per second.`,
+    de: (/** @type {{ icon: string, fields: number, n: number, names: string }} */ { icon, fields, n, names }) => `Zerlegt Schiffe, Autos und Häuser von allen Feldern. Bei ${icon}${count(fields)} Feldern: je ${decimal(n)} ${names} pro Sekunde.`,
   },
   fieldYields: { en: 'Found here:', de: 'Hier gibt es:' },
   fieldYieldsNothing: { en: 'Nothing of use here.', de: 'Hier gibt es nichts Brauchbares.' },

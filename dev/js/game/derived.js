@@ -1051,12 +1051,15 @@ export function worksFor(state, fieldId) {
 
 /**
  * How much of each thing works on a field bring per second at full speed, that dig or break up something:
- * more as the AI gets better at it, and where there are many people.
+ * more as the AI gets better at it, and where there are many people, or the more fields there are where it comes from
+ * all of them.
  * @param {GameState} state @param {string} fieldId @param {import('../data/works.js').Work} work
  */
-export function bringRate(state, fieldId, { id, rate }) {
+export function bringRate(state, fieldId, { id, rate, ratePerField }) {
+  const better = stat(state, 'miningYield');
+  if (ratePerField !== undefined) return ratePerField * ownFields(state).length * better;
   if (rate === undefined) throw new Error(`"${id}" neither digs nor breaks up anything.`);
-  return rate * stat(state, 'miningYield') * (1 + richness(fieldId));
+  return rate * better * (1 + richness(fieldId));
 }
 
 /** Whether works dig something up that a field yields, or live on it. @param {import('../data/works.js').Work} work @param {string} found  the yield, by id */

@@ -19,15 +19,15 @@ import { sectorsInReach } from './reach.js';
 /**
  * What some of a kind take when there are so many of it before them, and what they give back.
  * @param {string} id  of the machine or the works @param {Amounts | undefined} first  what the first one takes
- * @param {number} from @param {number} some @param {(had: number) => number} [times]  how many times as much as the first the next one takes
+ * @param {number} from @param {number} some @param {import('./dearer.js').Dearer} [dearer]
  * @returns {Amounts}
  */
-function costOf(id, first, from, some, times = had => timesDearer(tuning.dearer, had)) {
+function costOf(id, first, from, some, dearer = tuning.dearer) {
   if (!first) throw new Error(`"${id}" is made of nothing, so it can be neither built nor taken apart.`);
   return Object.fromEntries(Object.entries(first).map(([material, each]) => {
     let sum = 0;
     // Every one is rounded by itself, so that it makes no difference how many are built at once.
-    for (let n = from; n < from + some; n++) sum += Math.round(each * times(n));
+    for (let n = from; n < from + some; n++) sum += Math.round(each * timesDearer(dearer, n));
     return [material, sum];
   }));
 }
@@ -40,7 +40,7 @@ export const machineParts = (state, machine) => costOf(machine.id, machine.madeO
  * no work for any more are never built again, so each of them only gives what it is made of.
  * @param {GameState} state @param {Machine} machine @param {number} n
  */
-export const partsBack = (state, machine, n) => costOf(machine.id, machine.madeOf, Math.max(0, level(state, machine.id) - n), n, hasWork(state, machine) ? undefined : () => 1);
+export const partsBack = (state, machine, n) => costOf(machine.id, machine.madeOf, Math.max(0, level(state, machine.id) - n), n, hasWork(state, machine) ? undefined : { growth: 1 });
 
 /** How many works of each kind stand on all fields together, by id. @param {GameState} state */
 export function worksInAll(state) {
@@ -56,10 +56,10 @@ export function worksInAll(state) {
  * What some more works of a kind take, on whichever field.
  * @param {GameState} state @param {string} id  of the works @param {number} [n] @param {Record<string, number>} [there]  how many there are of each kind, where that is not what stands now
  */
-export const workCost = (state, id, n = 1, there = worksInAll(state)) => costOf(id, workById(id).cost, there[id] ?? 0, n);
+export const workCost = (state, id, n = 1, there = worksInAll(state)) => costOf(id, workById(id).cost, there[id] ?? 0, n, workById(id).dearer);
 
 /** What one of the works of a kind gives when it is torn down. @param {GameState} state @param {string} id  of the works */
-export const workBack = (state, id) => costOf(id, workById(id).cost, worksInAll(state)[id] - 1, 1);
+export const workBack = (state, id) => costOf(id, workById(id).cost, worksInAll(state)[id] - 1, 1, workById(id).dearer);
 
 /**
  * All that anything on the map takes that the AI could build or take over there next, by id, as it is listed

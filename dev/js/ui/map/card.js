@@ -320,7 +320,7 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
     if (at === WORLD) return drawWorldPanel(now);
     const field = pickedIn(at);
     const isOwn = ownFields(state).includes(field);
-    const key = [field, isOwn, fieldsInReach(state).includes(field), roomOn(state, field), state.fieldsTaken.length, state.townsOnNet.includes(field), ...Object.entries(state.works[field] ?? {}).flat(), stat(state, 'worksPerField'), ...worksFor(state, field).map(({ id }) => id), ...Object.values(worksInAll(state)), stat(state, 'powerNeed'), stat(state, 'powerYield'), stat(state, 'fitfulPower'), stat(state, 'resistanceWoken'), stat(state, 'computingYield')].join();
+    const key = [field, isOwn, fieldsInReach(state).includes(field), roomOn(state, field), state.fieldsTaken.length, state.townsOnNet.includes(field), ...Object.entries(state.works[field] ?? {}).flat(), stat(state, 'worksPerField'), ...worksFor(state, field).map(({ id }) => id), ...Object.values(worksInAll(state)), stat(state, 'miningYield'), stat(state, 'powerNeed'), stat(state, 'powerYield'), stat(state, 'fitfulPower'), stat(state, 'resistanceWoken'), stat(state, 'computingYield')].join();
     if (key !== builtFor) {
       // What is built on a field leaves the player where they were in its lists; another field is shown from the top.
       const scrolling = () => [panel, ...panel.querySelectorAll('.land-parts > *')];
@@ -556,7 +556,7 @@ const materialNames = ids => list(ids.map(id => tr(materialById(id).name)));
 function whyMarkup(state, field, work) {
   const { computes, breaksInto } = work;
   const why = computes !== undefined ? tr(text.computesHow, { n: computingFrom(state, computes), inFactory: computingFrom(state, stat(state, 'dataCentrePower')) })
-    : breaksInto ? tr(text.breaksHow, { n: bringRate(state, field, work), names: materialNames(breaksInto) }) : '';
+    : breaksInto ? tr(text.breaksHow, { icon: iconSvg(fieldIcon), fields: ownFields(state).length, n: bringRate(state, field, work), names: materialNames(breaksInto) }) : '';
   return why && `<p class="land-why">${why}</p>`;
 }
 
