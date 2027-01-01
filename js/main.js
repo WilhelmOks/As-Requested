@@ -13,6 +13,7 @@ import { keepDevModeOn, setDevMode, setFreeClicks } from './dev.js';
 import { newsWaits, noteNewsRead } from './news.js';
 import { inDevelopment, storageFor } from './storage.js';
 import { createView } from './ui/view.js';
+import { arrangementsFrom } from './ui/arrangement.js';
 import { looksFrom } from './ui/looks.js';
 import { toastChoiceFrom, toastStayFrom } from './ui/toasts.js';
 import { showBriefing } from './ui/briefing.js';
@@ -34,6 +35,9 @@ const FOLDED_KEY = 'as-requested/folded';
 
 /** Where the parts of cards the player folded are kept; they outlive a reset too. */
 const FOLDED_PARTS_KEY = 'as-requested/folded-parts';
+
+/** Where the player's arrangements of the cards are kept; they outlive a reset too. */
+const ARRANGEMENTS_KEY = 'as-requested/arrangements';
 
 /** Where the player's choice to keep one card open at a time is kept; it outlives a reset too. */
 const ONE_OPEN_KEY = 'as-requested/one-open';
@@ -64,6 +68,8 @@ let folding = {
   oneOpen: storage?.getItem(ONE_OPEN_KEY) === 'on',
   foldedParts: namesIn(storage?.getItem(FOLDED_PARTS_KEY)),
 };
+
+const arrangements = arrangementsFrom(storage?.getItem(ARRANGEMENTS_KEY));
 
 let toastChoice = toastChoiceFrom(storage?.getItem(TOASTS_KEY));
 let toastStay = toastStayFrom(storage?.getItem(TOAST_STAY_KEY));
@@ -181,9 +187,10 @@ function save() {
 
 function openView() {
   const hooks = {
-    reset, chooseLanguage, chooseDevMode, chooseFreeClicks, chooseFolding, chooseToasts, chooseToastStay, chooseOffline, stopCatchingUp, newsRead,
+    reset, chooseLanguage, chooseDevMode, chooseFreeClicks, chooseFolding, keepArrangements, chooseToasts, chooseToastStay, chooseOffline, stopCatchingUp, newsRead,
+    startWith: storage && startWith,
   };
-  const opened = createView(state, hooks, folding, toastChoice, toastStay, runsOffline, looks);
+  const opened = createView(state, hooks, folding, toastChoice, toastStay, runsOffline, looks, arrangements);
   if (!storage) opened.saved(tr(text.storageRefused));
   return opened;
 }
@@ -215,6 +222,10 @@ function chooseFolding(next) {
   storage?.setItem(FOLDED_KEY, next.folded.join(','));
   storage?.setItem(ONE_OPEN_KEY, next.oneOpen ? 'on' : 'off');
   storage?.setItem(FOLDED_PARTS_KEY, next.foldedParts.join(','));
+}
+
+function keepArrangements() {
+  storage?.setItem(ARRANGEMENTS_KEY, JSON.stringify(arrangements));
 }
 
 /** The names in a list kept as text, none where nothing was kept. @param {string | null | undefined} kept */
@@ -264,13 +275,29 @@ function useLanguage(id) {
 }
 
 function reset() {
-  // Nothing may write the old game back on the way out.
+  leaveGame();
+  if (storage) clearSave(storage);
+  location.reload();
+}
+
+/** Stops the game for the page to be loaded with another: nothing may write this one back on the way out. */
+function leaveGame() {
   window.clearInterval(timer);
   document.removeEventListener('visibilitychange', saveWhenHidden);
   document.removeEventListener('visibilitychange', noteAway);
   window.removeEventListener('pagehide', save);
-  if (storage) clearSave(storage);
   storage?.removeItem(LOOKS_KEY);
+}
+
+/**
+ * Puts another game in place of this one. No time has gone by for it since it was saved, or one
+ * read from a file would bring that in again whenever it is.
+ * @param {import('./game/state.js').GameState} other
+ */
+function startWith(other) {
+  if (!storage) throw new Error('Without storage there is no game to put another in place of.');
+  leaveGame();
+  saveGame(other, storage, Date.now());
   location.reload();
 }
 

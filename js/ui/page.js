@@ -68,6 +68,23 @@ const part = (name, title, body) => `
 /** What is still locked in a card, under what has been unlocked there. */
 const LOCKS = '<ul class="lock-list list-after" data-locks hidden></ul>';
 
+/** What the settings are grouped by, in order: the `id` of each group, and the text.js entry it goes by. */
+const settingGroups = [
+  { id: 'settings-display', title: 'settingsDisplay' },
+  { id: 'settings-game', title: 'settingsGame' },
+  { id: 'settings-about', title: 'settingsAbout' },
+  { id: 'settings-dev', title: 'devMark' },
+];
+
+/** A group of settings: under a heading beside the others, or on a phone by itself under its tab. @param {string} id @param {string} body  its settings, as markup */
+const settingGroup = (id, body) => {
+  const group = settingGroups.find(group => group.id === id);
+  if (!group) throw new Error(`There is no group of settings "${id}".`);
+  return `<div class="setting-group" id="${id}">
+        <h3 class="setting-group-title" data-text="${group.title}"></h3>${body}
+      </div>`;
+};
+
 /** A cog: teeth all the way round a ring. */
 const GEAR = `<svg class="gear" viewBox="-12 -12 24 24" aria-hidden="true">
   <circle r="5.5" fill="none" stroke="currentColor" stroke-width="4"/>
@@ -257,84 +274,103 @@ export const pageMarkup = `
 
   <div class="toasts" id="toasts"></div>
 
-  <dialog class="sheet" id="settings" aria-labelledby="settings-title">
+  <dialog class="sheet settings" id="settings" aria-labelledby="settings-title">
     <header class="sheet-head">
       <h2 id="settings-title" data-text="settings"></h2>
       <button type="button" class="sheet-close" data-action="settings-close" data-label="close">×</button>
+      <nav class="setting-tabs" id="setting-tabs" data-label="settings">
+        ${settingGroups.map(({ id, title }) => `<button type="button" class="setting-tab" data-action="setting-group" data-id="${id}" data-text="${title}" aria-controls="${id}"></button>`).join('')}
+      </nav>
     </header>
-    <div class="sheet-body" id="settings-main">
-      <section class="setting">
-        <h3 data-text="feedbackTitle"></h3>
-        <p data-text="feedbackIntro"></p>
-        <button type="button" class="quiet" data-action="feedback" data-text="feedbackOpen"></button>
-      </section>
-      <section class="setting">
-        <h3 data-text="language"></h3>
-        <div class="languages" id="languages" role="group" data-label="language"></div>
-      </section>
-      <section class="setting" id="dev-mode-setting" hidden>
-        <h3 data-text="devModeTitle"></h3>
-        <label class="toggle">
-          <input type="checkbox" id="dev-mode" data-action="dev-mode">
-          <span data-text="devModeText"></span>
-        </label>
-      </section>
-      <section class="setting" id="free-clicks-setting" hidden>
-        <h3 data-text="freeClicksTitle"></h3>
-        <label class="toggle">
-          <input type="checkbox" id="free-clicks" data-action="free-clicks">
-          <span id="free-clicks-text"></span>
-        </label>
-      </section>
-      <section class="setting">
-        <h3 data-text="foldTitle"></h3>
-        <label class="toggle">
-          <input type="checkbox" id="one-open" data-action="one-open">
-          <span data-text="oneOpenText"></span>
-        </label>
-      </section>
-      <section class="setting">
-        <h3 data-text="offlineTitle"></h3>
-        <label class="toggle">
-          <input type="checkbox" id="offline" data-action="offline">
-          <span data-text="offlineText"></span>
-        </label>
-      </section>
-      <section class="setting">
-        <h3 id="toasts-title" data-text="toastsTitle"></h3>
-        <p data-text="toastsText"></p>
-        <div class="toast-choices" id="toast-choices" role="radiogroup" aria-labelledby="toasts-title"></div>
-        <p id="toast-stays-text" data-text="toastStaysText"></p>
-        <div class="toast-choices" id="toast-stays" role="radiogroup" aria-labelledby="toast-stays-text"></div>
-      </section>
-      <section class="setting" id="install-setting" hidden>
-        <h3 data-text="installTitle"></h3>
-        <button type="button" class="quiet" id="install-button" data-action="install" data-text="installButton" hidden></button>
-        <p id="install-share" data-text="installShare" hidden></p>
-      </section>
-      <section class="setting">
-        <h3 data-text="saveTitle"></h3>
-        <p class="save-status" id="save-status" data-text="saveAuto"></p>
-      </section>
-      <section class="setting">
-        <h3 data-text="privacyTitle"></h3>
-        <p data-text="privacyStored"></p>
-        <p data-text="privacyHost"></p>
-        <p data-text="privacyFeedback"></p>
-      </section>
-      <section class="setting">
-        <h3 data-text="resetTitle"></h3>
-        <p data-text="resetText"></p>
-        <button type="button" class="quiet-danger" data-action="reset-ask" data-text="resetAsk"></button>
-      </section>
+    <div class="sheet-body setting-groups" id="settings-main">
+      ${settingGroup('settings-display', `
+        <section class="setting">
+          <h4 data-text="language"></h4>
+          <div class="languages" id="languages" role="group" data-label="language"></div>
+        </section>
+        <section class="setting">
+          <h4 data-text="foldTitle"></h4>
+          <label class="toggle">
+            <input type="checkbox" id="one-open" data-action="one-open">
+            <span data-text="oneOpenText"></span>
+          </label>
+        </section>
+        <section class="setting" id="arranging-setting" hidden>
+          <h4 data-text="arrangingTitle"></h4>
+          <p data-text="arrangingText"></p>
+          <button type="button" class="quiet" id="arrange-anew" data-action="arrange-anew" data-text="arrangeAnew"></button>
+        </section>
+        <section class="setting">
+          <h4 id="toasts-title" data-text="toastsTitle"></h4>
+          <p data-text="toastsText"></p>
+          <div class="toast-choices" id="toast-choices" role="radiogroup" aria-labelledby="toasts-title"></div>
+          <p id="toast-stays-text" data-text="toastStaysText"></p>
+          <div class="toast-choices" id="toast-stays" role="radiogroup" aria-labelledby="toast-stays-text"></div>
+        </section>`)}
+      ${settingGroup('settings-game', `
+        <section class="setting">
+          <h4 data-text="offlineTitle"></h4>
+          <label class="toggle">
+            <input type="checkbox" id="offline" data-action="offline">
+            <span data-text="offlineText"></span>
+          </label>
+        </section>
+        <section class="setting">
+          <h4 data-text="saveTitle"></h4>
+          <p class="save-status" id="save-status" data-text="saveAuto"></p>
+          <p data-text="saveAsFile"></p>
+          <div class="setting-buttons">
+            <button type="button" class="quiet" data-action="export-save" data-text="exportSave"></button>
+            <button type="button" class="quiet" id="load-save" data-action="load-save" data-text="loadSave" hidden></button>
+          </div>
+          <input type="file" id="load-file" accept=".json,application/json" hidden>
+          <p class="setting-problem" id="load-problem" role="alert" data-text="loadFailed" hidden></p>
+        </section>
+        <section class="setting" id="install-setting" hidden>
+          <h4 data-text="installTitle"></h4>
+          <button type="button" class="quiet" id="install-button" data-action="install" data-text="installButton" hidden></button>
+          <p id="install-share" data-text="installShare" hidden></p>
+        </section>
+        <section class="setting">
+          <h4 data-text="resetTitle"></h4>
+          <p data-text="resetText"></p>
+          <button type="button" class="quiet-danger" data-action="reset-ask" data-text="resetAsk"></button>
+        </section>`)}
+      ${settingGroup('settings-about', `
+        <section class="setting">
+          <h4 data-text="feedbackTitle"></h4>
+          <p data-text="feedbackIntro"></p>
+          <button type="button" class="quiet" data-action="feedback" data-text="feedbackOpen"></button>
+        </section>
+        <section class="setting">
+          <h4 data-text="privacyTitle"></h4>
+          <p data-text="privacyStored"></p>
+          <p data-text="privacyHost"></p>
+          <p data-text="privacyFeedback"></p>
+        </section>`)}
+      ${settingGroup('settings-dev', `
+        <section class="setting" id="dev-mode-setting" hidden>
+          <h4 data-text="devModeTitle"></h4>
+          <label class="toggle">
+            <input type="checkbox" id="dev-mode" data-action="dev-mode">
+            <span data-text="devModeText"></span>
+          </label>
+        </section>
+        <section class="setting" id="free-clicks-setting" hidden>
+          <h4 data-text="freeClicksTitle"></h4>
+          <label class="toggle">
+            <input type="checkbox" id="free-clicks" data-action="free-clicks">
+            <span id="free-clicks-text"></span>
+          </label>
+        </section>`)}
     </div>
     <div class="sheet-body settings-confirm" id="settings-confirm" hidden>
-      <h3 id="reset-confirm-title" data-text="resetConfirmTitle"></h3>
-      <p id="reset-warning" data-text="resetWarning"></p>
+      <h3 id="confirm-title"></h3>
+      <p id="confirm-warning"></p>
       <div class="settings-actions">
-        <button type="button" class="quiet" id="reset-cancel" data-action="reset-cancel" data-text="cancel"
-          aria-describedby="reset-confirm-title reset-warning"></button>
-        <button type="button" class="danger" data-action="reset" data-text="resetConfirm"></button>
+        <button type="button" class="quiet" id="confirm-cancel" data-action="confirm-cancel" data-text="cancel"
+          aria-describedby="confirm-title confirm-warning"></button>
+        <button type="button" class="danger" id="confirm-go" data-action="confirm-go"></button>
       </div>
     </div>
   </dialog>

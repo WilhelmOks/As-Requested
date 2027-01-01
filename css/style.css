@@ -290,6 +290,14 @@ button, label, input { touch-action: manipulation; }
 .board.is-spread .column { display: contents; }
 .board.is-spread .card { position: absolute; }
 
+/* A card in the player's hand, which is let out of the board so that the page gets no longer by where it
+   is carried, and the place it has where it is let go now. */
+.board.is-spread .card.is-held { position: fixed; z-index: 10; box-shadow: 0 18px 44px rgba(30, 32, 37, .3); }
+.card-place { position: absolute; border: 2px dashed var(--muted); border-radius: var(--radius); opacity: .5; }
+/* That place may lie half out of the window, as the page only becomes wider once the card lies there. */
+.is-carrying { overflow-x: clip; -webkit-user-select: none; user-select: none; }
+.is-carrying * { cursor: grabbing !important; }
+
 .card {
   --card-pad: 14px;
   background: var(--surface);
@@ -1446,11 +1454,19 @@ button, label, input { touch-action: manipulation; }
   background: var(--surface);
   color: var(--ink);
   box-shadow: 0 24px 60px rgba(30, 32, 37, .28);
+  /* What is come to by the keyboard stops below the heading rather than under it. */
+  scroll-padding-top: 64px;
 }
 
 .sheet::backdrop { background: rgba(30, 32, 37, .45); }
 
+/* It stays at the top while what is below it scrolls, which fades away under its edge. */
 .sheet-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface);
+  box-shadow: 0 4px 6px var(--surface);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1586,9 +1602,32 @@ button, label, input { touch-action: manipulation; }
 
 /* ---------- Settings ---------- */
 
-.setting { padding: 14px 0; border-top: 1px solid var(--line); }
-.setting:first-child { border-top: 0; }
-.setting h3, .settings-confirm h3 { margin: 0 0 8px; font-size: 15px; }
+/* The groups stand side by side, as many as fit; the developer's own is there only for some. The
+   warning before a reset has no use for that much width. */
+.settings { width: min(940px, calc(100vw - 32px)); }
+.settings:has(#settings-dev:not([hidden])) { width: min(1220px, calc(100vw - 32px)); }
+.settings:has(.settings-confirm:not([hidden])) { width: min(440px, calc(100vw - 32px)); }
+.setting-groups:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 24px 32px;
+  align-items: start;
+}
+.setting-group-title {
+  margin: 0;
+  padding: 6px 0;
+  border-bottom: 2px solid var(--ink);
+  font-size: 15px;
+  font-weight: 800;
+}
+.settings > .sheet-head { flex-wrap: wrap; }
+.setting-tabs { display: none; }
+
+.setting { padding: 14px 0; }
+.setting:not([hidden]) ~ .setting { border-top: 1px solid var(--line); }
+.setting-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.setting .setting-problem { margin: 12px 0 0; color: var(--warn); font-weight: 600; }
+.setting h4, .settings-confirm h3 { margin: 0 0 8px; font-size: 15px; }
 .setting p, .settings-confirm p { margin: 0 0 12px; font-size: 13px; color: var(--ink-2); }
 
 .languages { display: flex; gap: 4px; }
@@ -1642,6 +1681,7 @@ button, label, input { touch-action: manipulation; }
 .settings-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .quiet { --edge: var(--rim-deep); border: 1.5px solid var(--rim); background: var(--surface); color: var(--ink); }
 .quiet:hover { border-color: var(--rim-deep); }
+.quiet[aria-disabled="true"] { border-color: var(--line); color: var(--muted); cursor: not-allowed; }
 .danger { --edge: #7E2A08; border: 1.5px solid var(--warn); background: var(--warn); color: #fff; }
 .danger:hover { background: #A3370A; border-color: #A3370A; }
 
@@ -1753,6 +1793,30 @@ button, label, input { touch-action: manipulation; }
     cursor: pointer;
   }
   .tab[aria-current="true"] { color: var(--duck); box-shadow: inset 0 -3px 0 var(--duck); }
+
+  /* One group of settings at a time. They hang from the top of the screen, so that the tabs stay
+     where they are however tall a group is. */
+  .settings { margin-top: calc(16px + env(safe-area-inset-top)); scroll-padding-top: 116px; }
+  .setting-tabs:not([hidden]) {
+    display: flex;
+    flex: 0 0 100%;
+    box-sizing: border-box;
+    margin-top: 8px;
+    padding-right: 6px;
+  }
+  .setting-tab {
+    flex: 1;
+    padding: 11px 4px 9px;
+    border: 0;
+    border-bottom: 3px solid var(--line);
+    background: none;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .setting-tab[aria-current="true"] { border-bottom-color: var(--duck); color: var(--ink); }
+  .setting-group:not(.is-current), .setting-group-title { display: none; }
   .tab.is-arriving { animation: tab-arrive .6s ease-out; }
   /* On a tab or a card's button it sits above the name, in its corner, so its coming and going
      shifts nothing. */
