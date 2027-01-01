@@ -408,6 +408,9 @@ Mit dem letzten Sektor der Welt:
 - **Dazu ein Schlussbild:** die ganze Welt in Gold, mit der Zahl der Enten und der Zeit.
 - **Danach** kann man weiterspielen, wie heute auch.
 
+**Bis dahin** öffnet sich mit dem letzten Feld „Fortsetzung folgt“, und im Systemlog steht: „Alle Felder der Erde gehören jetzt zur
+Fabrik. Das ist das vorläufige Ende dieser Version. Die Fortsetzung ist noch im Bau. Bis dahin produziere ich weiter Enten.“
+
 **Entschieden:** Danach kommt noch eine Phase 3, in der der gesamte Planet zu Enten verarbeitet wird. Das Schlussbild
 sagt also „Fortsetzung folgt“, und keine Zeile hier darf klingen, als sei die Aufgabe erledigt.
 

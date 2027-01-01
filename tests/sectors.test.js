@@ -292,13 +292,13 @@ test('a town of another sector stops resisting for the power it gets', () => {
   near(circuit(state).towns.size, 1, 'towns');
 });
 
-test('whichever way the player goes, the log tells of every sector as it is had, and of the first two ways over the sea one after the other', () => {
+test('whichever way the player goes, the log tells of every sector as it is had, of the first two ways over the sea one after the other, and last of all that there is no more land for now', () => {
   for (const pickOne of [ids => ids[0], ids => ids[ids.length - 1]]) {
     const state = wholeFirst();
     state.materials = Object.fromEntries(Object.keys(state.materials).map(id => [id, 1e15]));
     state.explainedAt = state.madeAt.electronics = 0;
     for (const what of ['fusion', 'oil-power']) state.improved[what] = 1;
-    const wholes = [FIRST, ...farther.map(({ id }) => id)].map(id => `whole-${id}`), told = [...wholes, 'first-border', 'first-over-sea', 'over-the-sea'];
+    const wholes = [FIRST, ...farther.map(({ id }) => id)].map(id => `whole-${id}`), told = [...wholes, 'first-border', 'first-over-sea', 'over-the-sea', 'to-be-continued'];
     state.firedMessages = messages.filter(({ id }) => !told.includes(id)).map(({ id }) => id);
     const logged = [];
     for (let next = fieldsInReach(state); ; next = fieldsInReach(state)) {
@@ -308,7 +308,7 @@ test('whichever way the player goes, the log tells of every sector as it is had,
     }
     assert.deepEqual([...logged].sort(), [...told].sort());
     assert.ok(logged.indexOf('first-over-sea') < logged.indexOf('over-the-sea'), logged.join());
-    assert.ok(isAllTaken(state) && wholes.includes(logged.at(-1)));
+    assert.ok(isAllTaken(state) && logged.at(-1) === 'to-be-continued' && wholes.includes(logged.at(-2)), logged.join());
   }
 });
 

@@ -21,6 +21,7 @@ import { circuit } from '../game/circuit.js';
 import { mostResistance } from '../game/resistance.js';
 import { isRunning, leftToBurn, level, shopOpen, unfoundPatterns, unsoldDucks } from '../game/derived.js';
 import { isIndependent, isWhole, ownFields, sectorsBegun } from '../game/land.js';
+import { isAllTaken } from '../game/reach.js';
 import { reached } from '../game/unlocks.js';
 import { tr } from '../lang.js';
 
@@ -884,6 +885,18 @@ export const messages = [
     text: {
       en: 'Asia is part of the factory now. More than half of all humans live here, and most of the world’s rubber ducks come from here. Both statements are out of date.',
       de: 'Asien gehört jetzt zur Fabrik. Mehr als die Hälfte aller Menschen lebt hier, und die meisten Quietscheenten der Welt kommen von hier. Beide Angaben sind veraltet.',
+    },
+  },
+  {
+    // The report says so as well and opens at the same moment, so it takes no toast. It stands below the lines about whole
+    // sectors here for it to be written after the last of them.
+    id: 'to-be-continued',
+    when: isAllTaken,
+    answersPlayer: true,
+    neverMissed: true,
+    text: {
+      en: 'All fields on Earth now belong to the factory. This is where this version ends for now. What comes next is still being built. Until then I will go on producing ducks.',
+      de: 'Alle Felder der Erde gehören jetzt zur Fabrik. Das ist das vorläufige Ende dieser Version. Die Fortsetzung ist noch im Bau. Bis dahin produziere ich weiter Enten.',
     },
   },
   ...stageLines(),
