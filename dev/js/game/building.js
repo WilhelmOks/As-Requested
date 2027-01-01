@@ -6,7 +6,7 @@
 import { CONCRETE, materials, STEEL } from '../data/materials.js';
 import { supplies } from '../data/supplies.js';
 import { tuning } from '../data/tuning.js';
-import { storeyFrame, workById } from '../data/works.js';
+import { siteFrame, workById } from '../data/works.js';
 import { hasWork, level, stat, worksFor } from './derived.js';
 import { entryCost, ownFields } from './land.js';
 import { sectorsInReach } from './reach.js';
@@ -67,6 +67,6 @@ export const workBack = (state, id) => costOf(id, workById(id).cost, worksInAll(
  */
 export function takenOnLand(state) {
   const taken = new Set([STEEL, CONCRETE, ...ownFields(state).flatMap(id => worksFor(state, id)).flatMap(work => Object.keys(work.cost)),
-    ...(stat(state, 'storeys') > 1 ? Object.keys(storeyFrame.cost) : []), ...(sectorsInReach(state).length > 0 ? Object.keys(entryCost(state)) : [])]);
+    ...(stat(state, 'framesPerField') > 0 ? Object.keys(siteFrame.cost) : []), ...(sectorsInReach(state).length > 0 ? Object.keys(entryCost(state)) : [])]);
   return [...materials, ...supplies].map(({ id }) => id).filter(id => taken.has(id));
 }

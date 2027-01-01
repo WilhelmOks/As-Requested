@@ -27,7 +27,7 @@ import {
 import { machineParts, partsBack } from '../game/building.js';
 import { circuit } from '../game/circuit.js';
 import { inOrder, mixBefore, throughputInFactory, throughputOnLand } from '../game/throughput.js';
-import { endlessTimes, improvedBy, improvementCost, madeImprovements, openImprovements, soleCurrency, timesImproved } from '../game/improvements.js';
+import { addedBy, endlessTimes, improvedBy, improvementCost, madeImprovements, openImprovements, soleCurrency, timesImproved } from '../game/improvements.js';
 import { isIndependent } from '../game/land.js';
 import { canPlan } from '../game/planning.js';
 import { readSave, saveText } from '../game/save.js';
@@ -793,16 +793,16 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   function doneIn(card) {
     const own = isIndependent(state);
     const improved = madeImprovements(state).filter(improvement => improvement.card === card).map(improvement => {
-      const { name, icon, opens, stat, stages, endless } = improvement, times = timesImproved(state, improvement);
+      const { name, icon, opens, stages, endless } = improvement, times = timesImproved(state, improvement);
       if (opens) return { name: `${iconSvg(icon)}${tr(name)}`, text: tr(opens.text), effect: openedLine(state, improvement.id) };
-      const total = effectLine({ stat: /** @type {string} */ (stat), mul: improvedBy(improvement, times) });
+      const total = gainLine(improvement, times);
       if (stages) {
         const again = endlessTimes(improvement, times);
         const last = endless && again > 0 ? [again > 1 ? tr(text.stageEndless, { stage: tr(endless.text), times: again }) : tr(endless.text)] : [];
         return { name: `${iconSvg(icon)}${tr(name)}`, text: '', list: [...stages.slice(0, times).map(stage => tr(stage.name)), ...last], effect: total };
       }
-      const { text: about, mul = 1 } = /** @type {import('../data/improvements.js').Endless} */ (endless);
-      return { name: `${iconSvg(icon)}${tr(name)} ${count(times)}`, text: tr(about), effect: tr(text.appliedSoFar, { effect: effectLine({ stat: /** @type {string} */ (stat), mul }), n: times, total }) };
+      const { text: about } = /** @type {import('../data/improvements.js').Endless} */ (endless);
+      return { name: `${iconSvg(icon)}${tr(name)} ${count(times)}`, text: tr(about), effect: tr(text.appliedSoFar, { effect: gainLine(improvement, 1), n: times, total }) };
     });
     const acting = own ? machines.filter(m => stillImproves(state, m)) : visibleMachines(state);
     const owned = acting.filter(m => m.card === card && level(state, m.id) > 0).map(m => {
@@ -1809,14 +1809,13 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
    * @param {import('../data/improvements.js').Improvement} improvement
    */
   function improvementMarkup(improvement) {
-    const { id, name, icon, opens, stat, stages, endless } = improvement, times = timesImproved(state, improvement);
+    const { id, name, icon, opens, stages, endless } = improvement, times = timesImproved(state, improvement);
     const stage = stages?.[times], again = endlessTimes(improvement, times);
-    const all = improvedBy(improvement, times + 1), mul = endless?.mul ? all / improvedBy(improvement, times) : all;
-    const effect = opens ? openedLine(state, id) : effectLine({ stat: /** @type {string} */ (stat), mul });
+    const effect = opens ? openedLine(state, id) : gainLine(improvement, times + 1, endless ? times : 0);
     return offerMarkup({
       name: `${iconSvg(icon)}${tr(name)}${again > 0 ? ` <span class="row-level">${count(again)}</span>` : ''}`,
       about: tr(stage ? stage.name : /** @type {{ text: import('../lang.js').Localized }} */ (opens ?? endless).text),
-      effect: endless?.mul && !stage ? tr(text.perLevel, { effect }) : effect,
+      effect: endless && !stage ? tr(text.perLevel, { effect }) : effect,
       action: 'buy-improvement', id, cost: improvementCost(state, improvement) ?? {},
     });
   }
@@ -2074,6 +2073,15 @@ function textEntry(key) {
 function effectLine(effect) {
   const n = effectCount(effect);
   return `${n === null ? change(effect.mul) : count(n)} ${tr(statLabel(effect.stat))}`;
+}
+
+/**
+ * What an improvement does to its stat once it has been bought so often, or only since it had been some of these times.
+ * @param {import('../data/improvements.js').Improvement} improvement @param {number} times @param {number} [since]
+ */
+function gainLine(improvement, times, since = 0) {
+  const stat = /** @type {string} */ (improvement.stat), n = addedBy(improvement, times - since);
+  return n > 0 ? `+${count(n)} ${tr(statLabel(stat), { n })}` : effectLine({ stat, mul: improvedBy(improvement, times) / improvedBy(improvement, since) });
 }
 
 /** The plants a piece of research opens the way to, and the power each gives in the first sector. @param {import('../game/state.js').GameState} state @param {string} improvementId */

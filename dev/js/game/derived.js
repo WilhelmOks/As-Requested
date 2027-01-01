@@ -10,9 +10,9 @@ import { materials } from '../data/materials.js';
 import { packageResearch, patternResearch } from '../data/research.js';
 import { patterns, patternsOf, styleKinds } from '../data/styles.js';
 import { packageSets } from '../data/packages.js';
-import { sitesFor, storeyFrame, works } from '../data/works.js';
+import { siteFrame, sitesFor, works } from '../data/works.js';
 import { mineable } from '../data/yields.js';
-import { hasLandFor, improvedBy, isFoundOut, needsToPay, timesImproved } from './improvements.js';
+import { addedBy, hasLandFor, improvedBy, isFoundOut, needsToPay, timesImproved } from './improvements.js';
 import { builtOn, isIndependent, richness, worksOn } from './land.js';
 import { packageById, packages, shelfPlace } from './packages.js';
 import { countOnShelf } from './shelf.js';
@@ -45,9 +45,9 @@ export function effectCount(effect) {
   return isCount ? base * effect.mul : null;
 }
 
-/** A stat's base value multiplied by what every requisition bought does, every machine level owned and every improvement on the AI's own land. */
+/** A stat's base value multiplied by what every requisition bought does, every machine level owned and every improvement on the AI's own land, and what some of those add to that. */
 export const stat = steadyFor((/** @type {GameState} */ state, /** @type {string} */ statId) => {
-  let value = statDef(statId).base;
+  let value = statDef(statId).base, added = 0;
   for (const req of requisitions) {
     for (const effect of requisitionEffects(state, req)) if (effect.stat === statId) value *= effect.mul;
   }
@@ -55,9 +55,11 @@ export const stat = steadyFor((/** @type {GameState} */ state, /** @type {string
     if (machine.effect?.stat === statId) value *= effectAt(machine, level(state, machine.id));
   }
   for (const improvement of improvements) {
-    if (improvement.stat === statId) value *= improvedBy(improvement, timesImproved(state, improvement));
+    if (improvement.stat !== statId) continue;
+    value *= improvedBy(improvement, timesImproved(state, improvement));
+    added += addedBy(improvement, timesImproved(state, improvement));
   }
-  return value;
+  return value + added;
 });
 
 /**
@@ -1065,9 +1067,9 @@ export function rawIn(state, fieldId) {
 /** The most power works give: more as less of it gets lost on the way, and those that live on sun or wind also as the AI gets better at storing it. @param {GameState} state @param {import('../data/works.js').Work} work */
 export const powerFrom = (state, { gives = 0, isFitful }) => gives * stat(state, 'powerYield') * (isFitful ? stat(state, 'fitfulPower') : 1);
 
-/** How many sites on a field are still free, on all storeys together. @param {GameState} state @param {string} fieldId */
+/** How many sites on a field are still free, on the ground and on frames together. @param {GameState} state @param {string} fieldId */
 export function roomOn(state, fieldId) {
-  return stat(state, 'worksPerField') * stat(state, 'storeys') - builtOn(state, fieldId);
+  return stat(state, 'worksPerField') + stat(state, 'framesPerField') - builtOn(state, fieldId);
 }
 
 /** Whether there is room on a field for one more of some works. @param {GameState} state @param {string} fieldId @param {import('../data/works.js').Work} work */
@@ -1079,7 +1081,7 @@ export const isGroundFull = (state, fieldId) => builtOn(state, fieldId) >= stat(
 /** What works take of raw supplies for what they stand on, a frame for every site of theirs above the ground. @param {GameState} state @param {number} before  how many sites on their field were taken up before them @param {import('../data/works.js').Work} work */
 function frameFrom(state, before, work) {
   const above = Math.min(sitesFor(work), before + sitesFor(work) - stat(state, 'worksPerField'));
-  return above > 0 ? Object.fromEntries(Object.entries(storeyFrame.cost).map(([id, n]) => [id, n * above])) : {};
+  return above > 0 ? Object.fromEntries(Object.entries(siteFrame.cost).map(([id, n]) => [id, n * above])) : {};
 }
 
 /** What one more of some works on a field takes of raw supplies for what it stands on: nothing on the ground, which fills up first. @param {GameState} state @param {string} fieldId @param {import('../data/works.js').Work} work */
