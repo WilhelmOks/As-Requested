@@ -320,11 +320,12 @@ test('a town of another sector stops resisting for the power it gets', () => {
   const state = wholeFirst();
   const city = fieldsOf.get(abroad.id).find(id => fieldById(id).people === 4);
   while (!state.fieldsTaken.includes(city)) taken(state, fieldsInReach(state));
-  for (let i = 0; i < 2; i++) assert.ok(buildWork(state, city, PLANT));
   const wakes = circuit(state).resisted.get(city);
   assert.ok(wakes > 0 && joinTown(state, city));
   const now = circuit(state), share = now.towns.get(city);
-  near(share, (generator.gives + 2 * workById(PLANT).gives) / townPower(city), 'its share');
+  // All there is goes to it, and is too little for it.
+  assert.ok(share < 1);
+  near(share, generator.gives / townPower(city), 'its share');
   near(now.resisted.get(city), wakes * (1 - share), 'what is left of the resistance');
   near(circuit(state).towns.size, 1, 'towns');
 });
