@@ -286,13 +286,14 @@ export const text = {
     en: (/** @type {{ icon: string, n: number, now: number, was: number }} */ { icon, n, now, was }) => `With ${icon}${count(n)} fields: ${change(now)}${was > 1 ? ` instead of ${change(was)}` : ''} speed`,
     de: (/** @type {{ icon: string, n: number, now: number, was: number }} */ { icon, n, now, was }) => `Bei ${icon}${count(n)} Feldern: ${change(now)}${was > 1 ? ` statt ${change(was)}` : ''} Tempo`,
   },
-  fieldsAndMachines: {
-    en: (/** @type {{ icon: string, n: number }} */ { icon, n }) => `${icon}${count(n)} fields, speed of the machines`,
-    de: (/** @type {{ icon: string, n: number }} */ { icon, n }) => `${icon}${count(n)} Felder, Tempo der Maschinen`,
+  fieldsBring: {
+    en: (/** @type {{ icon: string, n: number }} */ { icon, n }) => `${icon}${count(n)} fields bring`,
+    de: (/** @type {{ icon: string, n: number }} */ { icon, n }) => `${icon}${count(n)} Felder bringen`,
   },
-  fieldsAndScrap: {
-    en: (/** @type {{ icon: string, n: number, names: string }} */ { icon, n, names }) => `${icon}${count(n)} fields, ${names} each`,
-    de: (/** @type {{ icon: string, n: number, names: string }} */ { icon, n, names }) => `${icon}${count(n)} Felder, ${names} je`,
+  machinesSpeed: { en: 'speed of the machines', de: 'Tempo der Maschinen' },
+  eachOf: {
+    en: (/** @type {{ names: string }} */ { names }) => `${names} each`,
+    de: (/** @type {{ names: string }} */ { names }) => `${names} je`,
   },
   breakingYards: { en: 'Breaking yards', de: 'Abwrackwerften' },
   computesNow: {
