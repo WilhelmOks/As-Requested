@@ -126,41 +126,53 @@ dahinter steckt, sagt das Schloss nicht.
 
 ## 3. Die Energien
 
-| | kostet | liefert | verbraucht | steht |
-|---|---|---|---|---|
-| Heizkraftwerk (gibt es schon) | 200 Draht, 40 Stahl, 60 Beton | 6 | Brennmaterial, dann 0,6 Kohle je Sekunde | überall |
-| Ölkraftwerk | 400 Draht, 80 Stahl, 40 Beton | 8 | 1,6 Öl je Sekunde | überall |
-| Solarpark | 200 Draht, 20 Stahl, 60 Silizium | 3 | nichts | bei Sonne |
-| Windpark | 200 Draht, 80 Stahl, 20 Beton | 3 | nichts | bei Wind |
-| Wasserkraftwerk | 200 Draht, 20 Stahl, 150 Beton | 3 | nichts | am Wasser |
-| Kernkraftwerk | 800 Draht, 200 Stahl, 400 Beton, 50 Elektronik | 16 | 0,7 Uran je Sekunde | am Wasser |
-| Fusionskraftwerk | 2.000 Draht, 400 Stahl, 400 Beton, 500 Elektronik | 50 | 0,6 Lithium je Sekunde | am Wasser |
+| | kostet | liefert | verbraucht | steht | Bauplätze |
+|---|---|---|---|---|---|
+| Heizkraftwerk (gibt es schon) | 200 Draht, 40 Stahl, 60 Beton | 6 | Brennmaterial, dann 1,5 Kohle je Sekunde | überall | 1 |
+| Ölkraftwerk | 400 Draht, 80 Stahl, 40 Beton | 8 | 4 Öl je Sekunde | überall | 1 |
+| Solarpark | 200 Draht, 20 Stahl, 60 Silizium | 3 | nichts | bei Sonne | 2 |
+| Windpark | 200 Draht, 80 Stahl, 20 Beton | 3 | nichts | bei Wind | 2 |
+| Wasserkraftwerk | 200 Draht, 20 Stahl, 150 Beton | 3 | nichts | am Wasser | 2 |
+| Kernkraftwerk | 800 Draht, 200 Stahl, 400 Beton, 50 Elektronik | 16 | 1,6 Uran je Sekunde | am Wasser | 1 |
+| Fusionskraftwerk | 2.000 Draht, 400 Stahl, 400 Beton, 500 Elektronik | 50 | 0,6 Lithium je Sekunde | am Wasser | 1 |
 
 **Entschieden: Es braucht beides.** Wer nur auf Sonne, Wind und Wasser setzt, dem fehlt Strom. Wer nur verbrennt, dem
-fehlen Rohstoffe, weil Kohle und Öl in den Kraftwerken landen statt in Stahl, Silizium und Vinyl. Die Werte in der Tabelle
-sind der Ausgangspunkt dafür, die Feinabstimmung kommt beim Balancing. Vorher kostete Brennstoff fast nichts:
-Ein Kernkraftwerk brauchte ein Zwanzigstel einer Mine, und Erneuerbare lohnten sich kaum.
+fehlen Rohstoffe, weil Kohle und Öl in den Kraftwerken landen statt in Stahl, Silizium und Vinyl.
 
-So stehen die Wege da, gerechnet im [fertigen Spielstand](../js/data/near-world.js) kurz vor dem letzten Feld von Nordamerika, ohne Brennmaterial,
-mit genug Strom für alles:
+**Entschieden: Platz und Brennstoff machen es aus, nicht der Preis.** Im Test ging Nordamerika allein mit Kohle und Öl, und
+allein mit Erneuerbaren ging es auch. Kraftwerke kosten so wenig im Vergleich zu Feldern und Maschinen, dass ihr Preis
+nichts entscheidet. Deshalb gilt:
 
-| Weg | Baumaterial, die Mischung = 1 | geht im Kraftwerk verloren |
+- **Sonne, Wind und Wasser brauchen zwei Bauplätze.** So nehmen sie den Minen Platz weg. „Dichtere Bebauung“ hilft auch
+  Feldern, auf denen es sonst nichts gibt. Verworfen: ein einziges Kraftwerk je Feld zum halben Preis, denn damit lohnten
+  sie sich immer, und es wäre keine Entscheidung mehr.
+- **Brennstoff hält kürzer**, damit Verbrennen viele Minen braucht.
+- **Die Reste aus Phase 1 brennen nur etwa eine halbe Stunde.** Hielten sie länger, als Nordamerika dauert, würde dort
+  niemand merken, was Verbrennen kostet.
+
+So stehen die Wege da, gerechnet mit einer echten Fabrik am Ende von Nordamerika, die rund 100 Strom braucht, ohne
+Reste, mit vier Bauplätzen je Feld:
+
+| Weg | Strom | Stahl je Sekunde |
 |---|---|---|
-| Mischung, gut ein Viertel erneuerbar | 1 | 85 % des Öls, 37 % der Kohle |
-| nur Erneuerbare | alle Plätze voll, und es reicht nur für zwei Drittel | nichts |
-| nur Verbrennung | 1,2 | mehr Öl, als gefördert wird, und 46 % der Kohle |
+| Mischung: 12 Erneuerbare, 7 Heizkraftwerke, 12 Kohleminen | reicht | 6,5 |
+| nur Erneuerbare, jeder geeignete Platz belegt | 93 von 99 | 7,4 |
+| nur Kohle, 10 Kohleminen | ganz dunkel | 0 |
+| nur Kohle und Öl, fast jeder Platz dafür belegt | reicht | 0,5 |
+| nur Kernkraft, 12 Uranminen | reicht | 5,5 |
+
+Mit drei Bauplätzen je Feld liefern Erneuerbare allein nur 53 von 96 Strom.
 
 **Offen für die Feinabstimmung:**
 
-- **Das Ziel ist noch verfehlt.** Im Test ging Nordamerika allein mit Kohle und Öl, und es fühlte sich nicht so an, als
-  fehlten Erneuerbare. Ein Grund steht schon in den Zahlen: Mit jeder Stufe „Tiefere Minen“ brauchen Kraftwerke weniger
-  Plätze für ihren Brennstoff, während Sonne, Wind und Wasser bis zum Kobalt nichts dazugewinnen.
-- **Kernkraft könnte es noch leichter machen.** In diesem Test kam sie nicht vor. Ihr Uran fehlt aber nirgends, wenn man
-  es verbrennt, denn nichts anderes braucht es.
+- **Erneuerbare allein könnten am Ende noch zu gut sein.** Mit „Dichtere Bebauung“ fehlt ihnen nur wenig, und die Kohle
+  bleibt ganz für den Stahl.
+- **Eine Ölpumpe lohnt sich für Ölkraftwerke lange nicht.** Früh braucht sie selbst mehr Strom, als aus ihrem Öl wird. Mit
+  der Hälfte mehr Heizwert im Öl wäre das behoben, und nur mit Kohle und Öl reichte es trotzdem nicht.
 - **Spät ist offen, ob das Ziel noch trägt.** Bohrköpfe, Magnete und Akkuspeicher machen Strom billig, schnellere Motoren
   brauchen immer mehr davon.
-- **Kohle darf nicht viel weniger Heizwert haben.** Mit der Hälfte steht schon die erste kleine Fabrik still, sobald
-  die Reste verbrannt sind, wenn man nur dem Plan folgt.
+- **Kohle darf nicht noch weniger Heizwert haben.** Sonst fördert eine Kohlemine am Anfang nicht einmal genug für ihren
+  eigenen Strom.
 
 **Entschieden: Strom soll knapp sein.** Vorher war er fast nie ein Problem. Die Kraftwerke liefern deshalb ein Viertel bis
 zwei Fünftel weniger, und schnellere Motoren brauchen entsprechend mehr Strom. Vorher wuchs die Fabrik mit jeder Stufe, ihr
@@ -172,8 +184,8 @@ Strom. Verworfen: mehr Strom für die Minen. Damit steht die erste kleine Fabrik
 Kohle. Heraus kommt man mit mehr Kohleminen und ein paar Klicks zum Graben von Hand. Verworfen: Minen für Brennstoff
 bekommen ihren Strom vor der Fabrik, sodass sie nur langsamer wird.
 
-Zwei Stellschrauben gibt es: Der Heizwert der Brennstoffe (`heat` in [works.js](../js/data/works.js)) bestimmt, wie sehr
-Verbrennen an den Rohstoffen zehrt, die Leistung der Erneuerbaren, wie weit man ohne Verbrennen kommt.
+Zwei Stellschrauben gibt es, beide in [works.js](../js/data/works.js): Der Heizwert der Brennstoffe (`heat`) bestimmt, wie
+sehr Verbrennen an den Rohstoffen zehrt, die Bauplätze der Erneuerbaren (`sites`), wie weit man ohne Verbrennen kommt.
 
 - **Was nichts verbrennt, liefert zuerst**, auch wenn es weiter weg steht. Kraftwerke mit Brennstoff geben nur
   dazu, was dann noch fehlt, und zwar in der Reihenfolge Kernfusion, Kernspaltung, Kohle, Öl. Sonst

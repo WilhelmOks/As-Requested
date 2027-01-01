@@ -10,8 +10,8 @@ export const nearWorld = {
   endlessTimes: 4,
   /** @type {Record<string, number>} */
   owned: { mill: 0, glassworks: 0, stylist: 0, marketing: 0, press: 27, metalworks: 18, steelworks: 21, 'concrete-works': 21, refinery: 12, 'silicon-works': 12, 'electronics-factory': 15, 'data-centre': 12 },
-  /** What stands on every field, as far as it can: one that digs for each raw supply there, and up to so many works in all the first of these there is something for. */
-  worksOnEach: 3,
+  /** What stands on every field, as far as it can: one that digs for each raw supply there, and until so many sites are taken up the first of these there is something for. */
+  sitesOnEach: 3,
   plants: ['nuclear-plant', 'solar-park', 'wind-park', 'oil-plant'],
   /** How much there is of each material the AI makes on its land, and of each supply that is mined there. */
   ofEachMaterial: 50000,

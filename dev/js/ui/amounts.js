@@ -5,7 +5,7 @@ import { timeIcon } from '../data/planning.js';
 import { fieldIcon } from '../data/fields.js';
 import { resistanceIcon } from '../data/resistance.js';
 import { text } from '../data/text.js';
-import { powerIcon, siteIcon } from '../data/works.js';
+import { powerIcon, siteIcon, sitesFor } from '../data/works.js';
 import { count, countAsked, decimal, nearest, signedDecimal } from '../format.js';
 import { inStock, powerFrom, powerNeed, thingById } from '../game/derived.js';
 import { tr } from '../lang.js';
@@ -69,6 +69,12 @@ export function showAdded(added, exact) {
 
 /** Sites there are to build on. @param {string} said  that in words @param {string} written */
 export const sitesMarkup = (said, written) => oneMarkup(siteIcon, said, written, '');
+
+/** The sites works take up, where that is more than one, which its asker marks where there are too few. @param {import('../data/works.js').Work} work */
+export function sitesOfWork(work) {
+  const n = sitesFor(work);
+  return n > 1 ? oneMarkup(siteIcon, tr(text.takesSites, { n }), count(n), ` data-sites="${n}"`) : '';
+}
 
 /** How many of a sector's fields are had. @param {number} have @param {number} all */
 export const fieldsMarkup = (have, all) => oneMarkup(fieldIcon, tr(text.sectorFields, { have, all }), `${count(have)}/${count(all)}`, '');

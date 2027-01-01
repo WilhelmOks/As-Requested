@@ -6,7 +6,7 @@ import { CONCRETE, STEEL } from '../data/materials.js';
 import { LAND } from '../data/requisitions.js';
 import { FIRST, landOf, landPrice } from '../data/sectors.js';
 import { townNeeds } from '../data/towns.js';
-import { crowdCosts, crowdDigs, workById } from '../data/works.js';
+import { crowdCosts, crowdDigs, sitesFor, workById } from '../data/works.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
 
@@ -70,8 +70,8 @@ export function worksOn(state, id) {
   return Object.entries(state.works[id] ?? {}).map(([work, n]) => ({ work: workById(work), n }));
 }
 
-/** How many works stand on a field, of all kinds together. @param {GameState} state @param {string} id */
-export const builtOn = (state, id) => Object.values(state.works[id] ?? {}).reduce((sum, n) => sum + n, 0);
+/** How many sites of a field are taken up, by works of all kinds together. @param {GameState} state @param {string} id */
+export const builtOn = (state, id) => worksOn(state, id).reduce((sum, { work, n }) => sum + n * sitesFor(work), 0);
 
 /** The power the town on a field would take on the AI's net; none where there is none to put on it, as on the land it bought. @param {string} id */
 export function townPower(id) {

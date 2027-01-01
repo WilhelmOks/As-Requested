@@ -13,9 +13,9 @@ import { heat, works } from '../data/works.js';
 import { yields } from '../data/yields.js';
 import { workCost } from './building.js';
 import { balances, circuit } from './circuit.js';
-import { bringRate, frameUnder, madeOnLand, powerFrom, recipeOf, roomOn } from './derived.js';
+import { bringRate, fitsOn, frameToBuild, madeOnLand, powerFrom, recipeOf, roomOn } from './derived.js';
 import { isFoundOut } from './improvements.js';
-import { builtOn, ownFields, worksOn } from './land.js';
+import { ownFields, worksOn } from './land.js';
 import { whileTimeRuns } from './steady.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
@@ -99,9 +99,10 @@ function workOut(state) {
     return sum + (use && use.about !== about ? use.wanted : 0);
   }, 0);
 
-  const open = own.filter(id => roomOn(state, id) > 0);
-  /** What a site takes besides what is built on it. @param {string} field */
-  const frame = field => Object.values(frameUnder(state, builtOn(state, field) + 1)).reduce((sum, n) => sum + n, 0);
+  /** The fields there is room on for some works. @param {Work} work */
+  const openTo = work => own.filter(id => fitsOn(state, id, work));
+  /** What works take on a field besides what they are built from. @param {string} field @param {Work} work */
+  const frame = (field, work) => Object.values(frameToBuild(state, field, work)).reduce((sum, n) => sum + n, 0);
   /** How short its fuel is with some more of a plant. @param {Work} work @param {number} more */
   const fuelLack = ({ burns, gives = 0 }, more) => {
     if (!burns) return 0;
@@ -115,13 +116,13 @@ function workOut(state) {
   const plants = known.filter(({ gives }) => gives);
 
   /** The best site for one of some plants: where it is in nobody's way and there is fuel for it, and then for the least material. @param {Work[]} kinds */
-  const plant = kinds => best(kinds.flatMap(work => open.filter(field => standsOn(work, field))
-    .map(field => ({ work, field, marks: [frame(field), rivals(field, POWER) + fuelLack(work, 1), pieces(work) / powerFrom(state, work)] }))));
+  const plant = kinds => best(kinds.flatMap(work => openTo(work).filter(field => standsOn(work, field))
+    .map(field => ({ work, field, marks: [frame(field, work), rivals(field, POWER) + fuelLack(work, 1), pieces(work) / powerFrom(state, work)] }))));
 
   /** @type {Proposal[]} */
   const build = mines.filter(({ balance }) => lacksNow(balance) > TRACE).map(({ work, raw, balance }) => ({
     about: raw, balance,
-    steps: best(open.filter(field => fieldById(field).yields.includes(raw)).map(field => ({ work, field, marks: [frame(field), rivals(field, raw), -bringRate(state, field, work)] }))),
+    steps: best(openTo(work).filter(field => fieldById(field).yields.includes(raw)).map(field => ({ work, field, marks: [frame(field, work), rivals(field, raw), -bringRate(state, field, work)] }))),
   }));
   if (lacksNow(power) > TRACE) build.push({ about: POWER, balance: power, steps: [...plant(plants.filter(({ burns }) => !burns)), ...plant(plants.filter(({ burns }) => burns))] });
 

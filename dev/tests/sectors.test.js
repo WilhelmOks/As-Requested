@@ -20,7 +20,7 @@ import { LAND } from '../js/data/requisitions.js';
 import { FIRST, landOf, sectors } from '../js/data/sectors.js';
 import { COAL } from '../js/data/supplies.js';
 import { tuning } from '../js/data/tuning.js';
-import { generator, storeyFrame, workById, works } from '../js/data/works.js';
+import { generator, sitesFor, storeyFrame, workById, works } from '../js/data/works.js';
 
 const PLANT = 'coal-plant';
 const near = (a, b, what) => assert.ok(Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(b)), `${what}: ${a} instead of ${b}`);
@@ -193,6 +193,24 @@ test('works above the ground take titanium besides, in every sector, and give it
     assert.ok(razeWork(state, id, PLANT));
     assert.equal(state.supplies.titanium, titanium, 'one on the ground had a frame');
   }
+});
+
+test('works on several sites take a frame for each that is above the ground, and give back as many', () => {
+  const { titanium } = storeyFrame.cost, state = wholeFirst(), { id: wide } = workById('wind-park'), takes = sitesFor(workById(wide));
+  const windy = [...fields.values()].find(({ yields }) => yields.includes('wind')).id;
+  Object.assign(state, { fieldsTaken: [...fields.keys()].filter(field => field !== HOME), improved: { renewables: 1, 'titanium-frames': 1 } });
+  state.supplies.titanium = 100 * titanium;
+  const paidFor = (/** @type {() => boolean} */ does) => { const before = state.supplies.titanium; assert.ok(does()); return (before - state.supplies.titanium) / titanium; };
+  const ground = roomOn(state, windy) / 2;
+  for (let i = 1; i < ground; i++) assert.equal(paidFor(() => buildWork(state, windy, PLANT)), 0, 'on the ground');
+  // One site is left there, and the others are above it.
+  assert.equal(paidFor(() => buildWork(state, windy, wide)), takes - 1);
+  assert.equal(paidFor(() => razeWork(state, windy, wide)), 1 - takes);
+  assert.ok(buildWork(state, windy, PLANT));
+  assert.equal(paidFor(() => buildWork(state, windy, wide)), takes);
+  // What stands above moves down, so that what is torn down gives back the frames of the highest.
+  assert.equal(paidFor(() => razeWork(state, windy, PLANT)), -1);
+  assert.equal(paidFor(() => razeWork(state, windy, wide)), 1 - takes);
 });
 
 test('the map lists all that can be paid for on it, and electronics no later than when it takes some to enter a sector', () => {

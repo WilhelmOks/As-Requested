@@ -5,7 +5,7 @@ import './unresisted.js';
 
 import { buildMachine, buildWork, buyImprovement, buyRequisition, mineByHand, razeWork, takeField } from '../js/game/actions.js';
 import { circuit } from '../js/game/circuit.js';
-import { suppliesInUse, worksFor } from '../js/game/derived.js';
+import { roomOn, suppliesInUse, worksFor } from '../js/game/derived.js';
 import { nextStep } from '../js/game/plan.js';
 import { advance } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
@@ -14,7 +14,7 @@ import { improvements } from '../js/data/improvements.js';
 import { ELECTRONICS, materials } from '../js/data/materials.js';
 import { LAND } from '../js/data/requisitions.js';
 import { COAL, OIL } from '../js/data/supplies.js';
-import { generator, heat, workById, works } from '../js/data/works.js';
+import { generator, heat, sitesFor, workById, works } from '../js/data/works.js';
 import { models } from '../js/ui/map/models.js';
 import { sectors } from '../js/data/sectors.js';
 import { drawWorks } from '../js/ui/map/built.js';
@@ -118,16 +118,33 @@ test('of the plants that use up a fuel, the one that gets the most out of it giv
   assert.deepEqual(used(), [COAL]);
 });
 
-test('living on fire alone uses up what mines bring, and living on the rest alone takes more plants', () => {
+test('living on fire alone uses up what mines bring, and living on the rest alone takes more plants, and more room for each', () => {
   const [burning, living] = [plants.filter(({ burns }) => burns), plants.filter(({ burns }) => !burns)];
   for (const { id, burns, gives } of burning) {
     const { rate } = workById(mineOf(burns));
     assert.ok(gives / heat[burns] > rate / 2, `one mine feeds many of the ${id}`);
-    for (const other of living) assert.ok(other.gives < gives, `${other.id} gives as much as the ${id}`);
+    for (const other of living) assert.ok(other.gives < gives && sitesFor(other) > sitesFor(workById(id)), `${other.id} is no worse than the ${id}`);
   }
   // A mine must still dig up more coal than its own power takes, or the first factory never starts.
   const mine = workById(mineOf(COAL));
-  assert.ok(mine.rate * heat[COAL] > 2 * mine.takes);
+  assert.ok(mine.rate * heat[COAL] > mine.takes);
+});
+
+test('what lives on sun, wind or water takes up its sites, is not built where too few are left, and frees them again', () => {
+  for (const work of plants.filter(({ burns }) => !burns)) {
+    const state = landed(), { id: field } = [...fields.values()].find(one => fits(work, one)), takes = sitesFor(work), free = roomOn(state, field);
+    const have = JSON.stringify(state.materials);
+    assert.ok(takes > 1 && free >= takes, `${work.id} on ${field}`);
+    assert.ok(buildWork(state, field, work.id));
+    assert.equal(roomOn(state, field), free - takes, work.id);
+    while (roomOn(state, field) >= takes) assert.ok(buildWork(state, field, 'coal-plant'));
+    const before = JSON.stringify([state.works, state.materials]);
+    assert.ok(roomOn(state, field) > 0 && !buildWork(state, field, work.id) && !buildWork(state, field, work.id, true), `${work.id} with too little room`);
+    assert.equal(JSON.stringify([state.works, state.materials]), before);
+    assert.ok(buildWork(state, field, 'coal-plant'), 'what takes one site still fits');
+    while (state.works[field]) assert.ok(razeWork(state, field, Object.keys(state.works[field])[0]));
+    assert.deepEqual([roomOn(state, field), JSON.stringify(state.materials)], [free, have]);
+  }
 });
 
 test('what only a plant has a use for is neither dug by hand nor listed before that plant is found out about', () => {
@@ -159,7 +176,8 @@ test('an oil plant burns oil and none of what is left over, goes before the refi
   assert.ok(near(burnt * heat.leftover - supplies[OIL] * heat[OIL], 4), 'both together make what is needed');
   state.materials.felt = 0;
 
-  // A pump that brings less than plant and refineries together would take.
+  // A pump that brings more than the plant takes, but less than it and the refineries together would.
+  state.improved['deeper-mines'] = 4;
   assert.ok(buildWork(state, 'louisiana', mineOf(OIL)));
   for (let i = 0; i < 2; i++) assert.ok(buildMachine(state, 'refinery', true));
   advance(state, 3000);
@@ -176,6 +194,7 @@ test('the first of each new kind of plant is told of once it gives power, and no
   const rawIn = id => fields.get(id).yields.find(raw => works.some(({ digs }) => digs === raw));
   for (const work of plants.filter(plant => plant.research)) {
     const state = landed(), line = `first-${work.id}`;
+    state.improved['denser-building'] = 1; // room for two of each
     const { id: field, neighbours } = [...fields.values()].find(one => fits(work, one) && one.neighbours.some(rawIn));
     assert.ok(buildWork(state, field, work.id) && buildWork(state, field, work.id));
     if (work.burns) state.supplies[work.burns] = 100;

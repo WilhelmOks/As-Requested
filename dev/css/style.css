@@ -421,6 +421,9 @@ button, label, input { touch-action: manipulation; }
 .deal-name .icon { width: 18px; height: 18px; }
 .deal { display: flex; align-items: flex-start; justify-content: center; gap: 2px 10px; }
 .deal .costs { justify-content: center; }
+/* Sites or computing time before the materials wrap in one row with them, rather than stand beside all of them. */
+.deal:has(> .cost) { flex-wrap: wrap; column-gap: 8px; }
+.deal:has(> .cost) > .costs { display: contents; }
 
 /* The map of the AI's land over what can be done on it, which is as high for every field and scrolls in
    itself, so that no field picked ever moves the page. The map gives way where the window is too low
