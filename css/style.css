@@ -1761,11 +1761,19 @@ button, label, input { touch-action: manipulation; }
   background: var(--surface);
   color: var(--ink);
   box-shadow: 0 24px 60px rgba(30, 32, 37, .28);
+  /* What is come to by the keyboard stops below the heading rather than under it. */
+  scroll-padding-top: 64px;
 }
 
 .sheet::backdrop { background: rgba(30, 32, 37, .45); }
 
+/* It stays at the top while what is below it scrolls, which fades away under its edge. */
 .sheet-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface);
+  box-shadow: 0 4px 6px var(--surface);
   display: flex;
   justify-content: space-between;
   align-items: center;
