@@ -194,7 +194,7 @@ function openView() {
   const hooks = {
     reset, chooseLanguage, chooseDevMode, chooseFreeClicks, chooseFolding, keepArrangements, chooseToasts, chooseToastStay, chooseOffline, stopCatchingUp, newsRead,
     landIsBought, canGoBack: () => storage !== null && hasBeforeLand(storage), goBack,
-    skipTo: storage && skipTo, isPaused: () => paused, pause,
+    skipTo: storage && skipTo, startWith: storage && startWith, isPaused: () => paused, pause,
   };
   const opened = createView(state, hooks, folding, toastChoice, toastStay, runsOffline, looks, arrangements);
   if (!storage) opened.saved(tr(text.storageRefused));
@@ -327,9 +327,18 @@ const readyMade = { land: gameNearLand, world: gameNearWorld };
 function skipTo(where) {
   if (!storage) throw new Error('Without storage there is no game to put another in place of.');
   if (!readyMade[where]) throw new Error(`There is no ready-made game before "${where}".`);
-  const ready = readyMade[where]();
+  startWith(readyMade[where]());
+}
+
+/**
+ * Puts another game in place of this one. No time has gone by for it since it was saved, or one
+ * read from a file would bring that in again whenever it is.
+ * @param {import('./game/state.js').GameState} other
+ */
+function startWith(other) {
+  if (!storage) throw new Error('Without storage there is no game to put another in place of.');
   leaveGame();
-  saveGame(ready, storage, Date.now());
+  saveGame(other, storage, Date.now());
   location.reload();
 }
 

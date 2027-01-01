@@ -317,25 +317,36 @@ export function loadGame(storage) {
   const raw = storage.getItem(SAVE_KEY);
   if (raw === null) return { state: null, asOf: null, problem: null };
   try {
-    const data = JSON.parse(raw);
-    if (!Number.isInteger(data?.format) || data.format < 1 || data.format > SAVE_FORMAT) {
-      throw new Error(`unknown save format ${JSON.stringify(data?.format)}`);
-    }
-    for (let format = data.format; format < SAVE_FORMAT; format++) upgrades[format](data.state);
-    const state = createState();
-    for (const [key, fresh] of Object.entries(state)) {
-      if (!Object.hasOwn(data.state, key)) continue;
-      const saved = data.state[key];
-      /** @type {Record<string, unknown>} */ (state)[key] = isRecord(fresh) && isRecord(saved) ? { ...fresh, ...saved } : saved;
-    }
-    state.log = state.log.filter(entry => messages.some(message => message.id === entry.id));
-    forgetRemoved(state);
-    passOverMissed(state);
-    return { state, asOf: Number.isFinite(data.asOf) ? data.asOf : null, problem: null };
+    return { ...readSave(raw), problem: null };
   } catch (error) {
     storage.setItem(UNREADABLE_KEY, raw);
     return { state: null, asOf: null, problem: error instanceof Error ? error.message : String(error) };
   }
+}
+
+/**
+ * The game in the text it was saved as, by this version or an earlier one (see saveText). Throws
+ * where there is none in it that this version can read.
+ * @param {string} raw
+ * @returns {{ state: import('./state.js').GameState, asOf: number | null }}  as `loadGame` gives them
+ */
+export function readSave(raw) {
+  const data = JSON.parse(raw);
+  if (!Number.isInteger(data?.format) || data.format < 1 || data.format > SAVE_FORMAT) {
+    throw new Error(`unknown save format ${JSON.stringify(data?.format)}`);
+  }
+  if (!isRecord(data.state)) throw new Error('no game in the save');
+  for (let format = data.format; format < SAVE_FORMAT; format++) upgrades[format](data.state);
+  const state = createState();
+  for (const [key, fresh] of Object.entries(state)) {
+    if (!Object.hasOwn(data.state, key)) continue;
+    const saved = data.state[key];
+    /** @type {Record<string, unknown>} */ (state)[key] = isRecord(fresh) && isRecord(saved) ? { ...fresh, ...saved } : saved;
+  }
+  state.log = state.log.filter(entry => messages.some(message => message.id === entry.id));
+  forgetRemoved(state);
+  passOverMissed(state);
+  return { state, asOf: Number.isFinite(data.asOf) ? data.asOf : null };
 }
 
 /**
