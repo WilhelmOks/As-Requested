@@ -102,7 +102,8 @@ export function border(ids) {
   return `<path class="border-back" d="${way}"/><path class="border" d="${way}"/>`;
 }
 
-/** The mark on the field picked. @param {string} id */
+/** The mark on the field picked, with a dark edge, as the lines between the fields and some of the land are as white as it is. @param {string} id */
 export function pick(id) {
-  return put(fieldById(id), `<polygon class="pick" points="${outline(TILE - .03)}"/>`);
+  const points = outline(TILE - .04);
+  return put(fieldById(id), `<polygon class="pick-back" points="${points}"/><polygon class="pick" points="${points}"/>`);
 }
