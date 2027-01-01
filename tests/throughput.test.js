@@ -103,9 +103,11 @@ test('on the land, the figures of all machines are what the land takes and makes
   plenty(state.supplies);
   plenty(state.materials);
   state.materials.glass = 0;
-  // Some of the parts there should be of what others take, for its machine to be at both.
-  state.materials['gold-leaf'] = tuning.partsSeconds * 3;
+  state.owned.press = 2;
+  // Half of the parts there should be of what others take, for its machine to be at both.
+  state.materials['gold-leaf'] = -circuit(state).materials['gold-leaf'] * tuning.partsSeconds / 2;
   const now = circuit(state);
+  assert.ok(now.ducks > 0);
   /** @type {Record<string, number>} */
   const sums = {};
   for (const machine of machines.filter(m => m.output && hasWork(state, m))) {
