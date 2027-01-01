@@ -137,10 +137,11 @@ mit genug Strom für alles:
 
 **Offen für die Feinabstimmung:**
 
-- **Das Ziel ist noch verfehlt.** Im Test ging Nordamerika ganz ohne Erneuerbare, und es fühlte sich nicht so an, als
-  fehlten sie. Gründe, die schon in den Zahlen stehen: Mit jeder Stufe „Tiefere Minen“ brauchen Kraftwerke weniger
-  Plätze für ihren Brennstoff, während Sonne, Wind und Wasser bis zum Kobalt nichts dazugewinnen. Und Uran fehlt
-  nirgends, wenn man es verbrennt, denn nichts anderes braucht es.
+- **Das Ziel ist noch verfehlt.** Im Test ging Nordamerika allein mit Kohle und Öl, und es fühlte sich nicht so an, als
+  fehlten Erneuerbare. Ein Grund steht schon in den Zahlen: Mit jeder Stufe „Tiefere Minen“ brauchen Kraftwerke weniger
+  Plätze für ihren Brennstoff, während Sonne, Wind und Wasser bis zum Kobalt nichts dazugewinnen.
+- **Kernkraft könnte es noch leichter machen.** In diesem Test kam sie nicht vor. Ihr Uran fehlt aber nirgends, wenn man
+  es verbrennt, denn nichts anderes braucht es.
 - **Spät ist offen, ob das Ziel noch trägt.** Bohrköpfe, Magnete und Akkuspeicher machen Strom billig, schnellere Motoren
   brauchen immer mehr davon.
 - **Kohle darf nicht viel weniger Heizwert haben.** Mit der Hälfte steht schon die erste kleine Fabrik still, sobald
