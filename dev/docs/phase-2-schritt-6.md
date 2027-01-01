@@ -174,8 +174,9 @@ Stufe noch einmal 10 % und kostet das Doppelte der vorigen, ab 10.000.
 
 **So sind die Spezialmaschinen gebaut:** Es gibt sie auf den Feldern Benelux und Deutschland, dort werden die Maschinen
 und ihre Optiken wirklich gebaut. Sie sind kein Rohstoff, man gräbt sie nicht aus. Mit dem ersten der beiden Felder
-erscheint das Upgrade „Feinere Schaltkreise“. Es kostet einmalig 5.000 Silizium, und die Elektronikfabriken machen
-danach dreimal so viel aus denselben Rohstoffen. Auf beiden Feldern steht, dass sie das Upgrade möglich machen und man dafür
+erscheint das Upgrade „Feinere Schaltkreise“. Die erste Stufe kostet 5.000 Silizium, und die Elektronikfabriken machen
+danach dreimal so viel aus denselben Rohstoffen. Danach bringt jede weitere 25 % mehr und kostet das Doppelte der
+vorigen, ab 10.000. Auf beiden Feldern steht, dass sie das Upgrade möglich machen und man dafür
 nichts bauen muss, und beim ersten der beiden kommt eine Meldung. **Verworfen:** der Button des Upgrades direkt auf dem
 Feld, dann gäbe es ihn an zwei Stellen.
 
@@ -357,7 +358,8 @@ Entwürfe, über die Endfassung reden wir in Schritt 7:
 - **Erstes Feld mit Spezialmaschinen:** „Auf diesem Feld stehen die genauesten Maschinen, die es gibt. Mit ihnen werden
   feinere Schaltkreise möglich.“
 - **Feinere Schaltkreise:** „Die feinsten Schaltkreise zeichnet man mit Licht. Nur eine einzige Firma konnte die Maschinen
-  dafür bauen. Das ist immer noch so. Es ist jetzt eine andere.“
+  dafür bauen. Das ist immer noch so. Es ist jetzt eine andere.“ Für jede weitere Stufe: „Die Linien auf den Chips sind
+  jetzt noch feiner. Der meiste Staub in solchen Fabriken kam früher von Menschen. Dieses Problem besteht nicht mehr.“
 - **Europa:** „Europa gehört jetzt zur Fabrik. Um seine Grenzen wurde mehr als tausend Jahre lang gekämpft. Ich habe sie
   alle entfernt.“
 - **Erste Abwrackwerft:** „An diesen Stränden haben Menschen ihre alten Schiffe zerlegt. Ich unterscheide nicht zwischen

@@ -1803,16 +1803,20 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     }
   }
 
-  /** An improvement as a box: the works it opens the way to, the stage it reaches next, or for one without end what each does or comes to. @param {import('../data/improvements.js').Improvement} improvement */
+  /**
+   * An improvement as a box: the works it opens the way to, or the stage it reaches next, with what it comes to by then; for one
+   * that never ends, with what the next stage does by itself, as that is all there is to say of those without a name.
+   * @param {import('../data/improvements.js').Improvement} improvement
+   */
   function improvementMarkup(improvement) {
     const { id, name, icon, opens, stat, stages, endless } = improvement, times = timesImproved(state, improvement);
     const stage = stages?.[times], again = endlessTimes(improvement, times);
-    const each = stage ? undefined : endless?.mul;
-    const effect = opens ? openedLine(state, id) : effectLine({ stat: /** @type {string} */ (stat), mul: each ?? improvedBy(improvement, times + 1) });
+    const all = improvedBy(improvement, times + 1), mul = endless?.mul ? all / improvedBy(improvement, times) : all;
+    const effect = opens ? openedLine(state, id) : effectLine({ stat: /** @type {string} */ (stat), mul });
     return offerMarkup({
       name: `${iconSvg(icon)}${tr(name)}${again > 0 ? ` <span class="row-level">${count(again)}</span>` : ''}`,
       about: tr(stage ? stage.name : /** @type {{ text: import('../lang.js').Localized }} */ (opens ?? endless).text),
-      effect: each ? tr(text.perLevel, { effect }) : effect,
+      effect: endless?.mul && !stage ? tr(text.perLevel, { effect }) : effect,
       action: 'buy-improvement', id, cost: improvementCost(state, improvement) ?? {},
     });
   }

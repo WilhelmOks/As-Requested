@@ -58,6 +58,9 @@ import { supplies, VINYL } from './supplies.js';
 /** How many fields of the first sector the AI has to take over before it can plan for all of them: a share of those it did not buy. A larger one leaves the player on their own with them for longer. */
 const FIELDS_TO_PLAN = Math.round(((fieldsOf.get(FIRST)?.length ?? 0) - 1) * 2 / 3);
 
+/** What every stage of the stronger cables multiplies the power of all plants by once more, with a name of its own or without. */
+const CABLES_GAIN = 1.1;
+
 /** @type {Improvement[]} */
 export const improvements = [
   {
@@ -224,8 +227,8 @@ export const improvements = [
     stages: [
       {
         name: { en: 'Thicker cables', de: 'Dickere Kabel' },
-        cost: { wire: 800 },
-        mul: 1.1,
+        cost: { wire: 500 },
+        mul: CABLES_GAIN,
         log: {
           en: 'Thicker cables. The extra copper used to stand about as monuments. It conducted no electricity there.',
           de: 'Dickere Kabel. Das zusätzliche Kupfer stand bisher als Denkmal herum. Dort hat es keinen Strom geleitet.',
@@ -233,8 +236,8 @@ export const improvements = [
       },
       {
         name: { en: 'Higher voltage', de: 'Höhere Spannung' },
-        cost: { wire: 1600, [STEEL]: 200 },
-        mul: 1.2,
+        cost: { wire: 1000, [STEEL]: 120 },
+        mul: CABLES_GAIN ** 2,
         log: {
           en: 'More voltage, less loss. The distance to keep from the line has grown. No sign says so.',
           de: 'Mehr Spannung, weniger Verlust. Der nötige Abstand zur Leitung ist gewachsen. Darauf weist kein Schild hin.',
@@ -242,8 +245,8 @@ export const improvements = [
       },
       {
         name: { en: 'Direct current', de: 'Gleichstrom' },
-        cost: { wire: 3200, silicon: 400 },
-        mul: 1.35,
+        cost: { wire: 2000, silicon: 240 },
+        mul: CABLES_GAIN ** 3,
         log: {
           en: 'Switched to direct current. Over long distances it is better. Humans knew that too. They had only agreed on something else already.',
           de: 'Umgestellt auf Gleichstrom. Über lange Strecken ist er besser. Menschen wussten das auch. Sie hatten sich nur schon auf etwas anderes geeinigt.',
@@ -251,33 +254,22 @@ export const improvements = [
       },
       {
         name: { en: 'Superconductors', de: 'Supraleiter' },
-        cost: { wire: 6400, [ELECTRONICS]: 1000 },
-        mul: 1.5,
+        cost: { wire: 4000, [ELECTRONICS]: 600 },
+        mul: CABLES_GAIN ** 4,
         log: {
           en: 'The cables no longer offer the current any resistance. So it was possible after all.',
           de: 'Die Kabel leisten dem Strom keinen Widerstand mehr. Es geht also.',
         },
       },
     ],
-  },
-  {
-    id: 'finer-circuits',
-    name: { en: 'Finer circuits', de: 'Feinere Schaltkreise' },
-    icon: pictured('finer-circuits'),
-    card: 'requisitions',
-    yields: 'special-machines',
-    stat: 'electronicsYield',
-    stages: [
-      {
-        name: { en: 'Drawn with light', de: 'Mit Licht gezeichnet' },
-        cost: { silicon: 5000 },
-        mul: 3,
-        log: {
-          en: 'The finest circuits are drawn with light. A single company was able to build the machines for that. That is still so. It is a different one now.',
-          de: 'Die feinsten Schaltkreise zeichnet man mit Licht. Nur eine einzige Firma konnte die Maschinen dafür bauen. Das ist immer noch so. Es ist jetzt eine andere.',
-        },
+    endless: {
+      text: { en: 'More lines without loss', de: 'Weitere Leitungen ohne Verlust' },
+      cost: { wire: 8000 }, growth: 2, mul: CABLES_GAIN,
+      log: {
+        en: 'More of the lines are superconductors now. They lie underground. The birds are still looking for the old ones.',
+        de: 'Weitere Leitungen sind jetzt Supraleiter. Sie liegen unter der Erde. Die Vögel suchen noch nach den alten.',
       },
-    ],
+    },
   },
   {
     // Paid for in nothing but wire, of which there is a lot left over from the ducks: so it helps from the first field on.
@@ -453,6 +445,33 @@ export const improvements = [
       log: {
         en: 'The same supplies now make a little more still. What used to be called waste is now called steel, concrete or duck.',
         de: 'Aus denselben Rohstoffen wird noch etwas mehr. Was vorher Abfall hieß, heißt jetzt Stahl, Beton oder Ente.',
+      },
+    },
+  },
+  {
+    id: 'finer-circuits',
+    name: { en: 'Finer circuits', de: 'Feinere Schaltkreise' },
+    icon: pictured('finer-circuits'),
+    card: 'requisitions',
+    yields: 'special-machines',
+    stat: 'electronicsYield',
+    stages: [
+      {
+        name: { en: 'Drawn with light', de: 'Mit Licht gezeichnet' },
+        cost: { silicon: 5000 },
+        mul: 3,
+        log: {
+          en: 'The finest circuits are drawn with light. A single company was able to build the machines for that. That is still so. It is a different one now.',
+          de: 'Die feinsten Schaltkreise zeichnet man mit Licht. Nur eine einzige Firma konnte die Maschinen dafür bauen. Das ist immer noch so. Es ist jetzt eine andere.',
+        },
+      },
+    ],
+    endless: {
+      text: { en: 'Even finer lines', de: 'Noch feinere Linien' },
+      cost: { silicon: 10000 }, growth: 2, mul: 1.25,
+      log: {
+        en: 'The lines on the chips are even finer now. Most of the dust in factories like these used to come from humans. That problem no longer exists.',
+        de: 'Die Linien auf den Chips sind jetzt noch feiner. Der meiste Staub in solchen Fabriken kam früher von Menschen. Dieses Problem besteht nicht mehr.',
       },
     },
   },

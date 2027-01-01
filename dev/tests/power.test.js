@@ -154,8 +154,10 @@ test('with less lost on the way every plant brings more power, and none burns an
   const heated = now => total(Object.entries(now.supplies).filter(([id]) => id in heat && id !== COAL).map(([, rate]) => rate));
   const plants = works.filter(({ gives }) => gives), brings = () => plants.map(work => powerFrom(state, work));
   const before = circuit(state), had = brings();
-  cables.stages.forEach(({ mul }, i) => {
+  [...cables.stages, cables.endless, cables.endless].forEach((_, i) => {
     state.improved[cables.id] = i + 1;
+    // Each does as much as the one before, whether it has a name of its own or not.
+    const mul = cables.endless.mul ** (i + 1);
     const now = circuit(state);
     near(now.power.most - generator.gives, (before.power.most - generator.gives) * mul, 'all plants');
     near(now.power.generator, before.power.generator, 'the generator');
