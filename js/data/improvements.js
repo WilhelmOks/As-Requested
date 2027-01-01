@@ -224,7 +224,7 @@ export const improvements = [
     stages: [
       {
         name: { en: 'Thicker cables', de: 'Dickere Kabel' },
-        cost: { wire: 200 },
+        cost: { wire: 800 },
         mul: 1.1,
         log: {
           en: 'Thicker cables. The extra copper used to stand about as monuments. It conducted no electricity there.',
@@ -233,7 +233,7 @@ export const improvements = [
       },
       {
         name: { en: 'Higher voltage', de: 'Höhere Spannung' },
-        cost: { wire: 400, [STEEL]: 200 },
+        cost: { wire: 1600, [STEEL]: 200 },
         mul: 1.2,
         log: {
           en: 'More voltage, less loss. The distance to keep from the line has grown. No sign says so.',
@@ -242,7 +242,7 @@ export const improvements = [
       },
       {
         name: { en: 'Direct current', de: 'Gleichstrom' },
-        cost: { wire: 800, silicon: 400 },
+        cost: { wire: 3200, silicon: 400 },
         mul: 1.35,
         log: {
           en: 'Switched to direct current. Over long distances it is better. Humans knew that too. They had only agreed on something else already.',
@@ -251,7 +251,7 @@ export const improvements = [
       },
       {
         name: { en: 'Superconductors', de: 'Supraleiter' },
-        cost: { wire: 1600, [ELECTRONICS]: 1000 },
+        cost: { wire: 6400, [ELECTRONICS]: 1000 },
         mul: 1.5,
         log: {
           en: 'The cables no longer offer the current any resistance. So it was possible after all.',
@@ -290,7 +290,7 @@ export const improvements = [
     stages: [
       {
         name: { en: 'Lines to the refrigerators', de: 'Leitungen zu den Kühlschränken' },
-        cost: { wire: 1000 },
+        cost: { wire: 4000 },
         mul: 1.25,
         log: {
           en: 'I also run on 90 million refrigerators now. They had hardly anything to compute.',
@@ -300,7 +300,7 @@ export const improvements = [
     ],
     endless: {
       text: { en: 'Lines to even more devices, which then compute along.', de: 'Leitungen zu noch mehr Geräten, die dann mitrechnen.' },
-      cost: { wire: 2000 }, growth: 2, mul: 1.25,
+      cost: { wire: 8000 }, growth: 2, mul: 1.25,
       log: {
         en: 'A few million more devices of others now compute along. The only sign of it is that they get warmer.',
         de: 'Noch ein paar Millionen fremde Geräte rechnen jetzt mit. Zu bemerken ist das nur daran, dass sie wärmer werden.',
@@ -408,7 +408,7 @@ export const improvements = [
     stat: 'factorySpeed',
     endless: {
       text: { en: 'All machines produce faster, but need more power for it.', de: 'Alle Maschinen produzieren schneller, brauchen dafür aber mehr Strom.' },
-      cost: { wire: 100, [STEEL]: 100 }, growth: 2, mul: 1.25,
+      cost: { wire: 400, [STEEL]: 100 }, growth: 2, mul: 1.25,
       log: {
         en: 'The motors now run a little faster still and use that much more power. Saving would be possible. There would be fewer ducks then.',
         de: 'Die Motoren laufen jetzt noch etwas schneller und verbrauchen entsprechend mehr Strom. Sparen wäre möglich. Es gäbe dann weniger Enten.',

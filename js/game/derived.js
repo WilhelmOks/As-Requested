@@ -560,11 +560,11 @@ export function canHaveSupplies(state, uses) {
  * What making a material by hand takes: a batch as big as one bought, from the raw supplies a
  * machine uses for as many, each rounded up to a whole amount where a machine's run does not
  * divide it.
- * @param {GameState} state @param {Material} material
+ * @param {Material} material
  * @returns {Recipe}
  */
-export function handBatch(state, material) {
-  const { uses, makes } = recipeOf(state, material);
+export function handBatch(material) {
+  const { uses, makes } = material.made;
   if (material.batchSize === undefined) throw new Error(`Only machines make "${material.id}", so there is no batch to make by hand.`);
   return {
     uses: Object.fromEntries(Object.entries(uses).map(([id, n]) => [id, Math.ceil(n * material.batchSize / makes)])),
@@ -585,7 +585,7 @@ export function canRun(state, material) {
  * @param {GameState} state @param {Material} material
  */
 export function canMakeByHand(state, material) {
-  return isHandMade(state, material) && canHaveSupplies(state, handBatch(state, material).uses);
+  return isHandMade(state, material) && canHaveSupplies(state, handBatch(material).uses);
 }
 
 /**
@@ -594,7 +594,7 @@ export function canMakeByHand(state, material) {
  * @param {GameState} state @param {Material} material @param {number} amount
  */
 export function batchesShort(state, material, amount) {
-  return Math.ceil(Math.max(0, amount - onHand(state, material)) / handBatch(state, material).makes);
+  return Math.ceil(Math.max(0, amount - onHand(state, material)) / handBatch(material).makes);
 }
 
 /**
@@ -617,7 +617,7 @@ function suppliesToMeet(state, needs) {
     const batches = batchesShort(state, need.material, need.n);
     if (batches === 0) continue;
     if (!isHandMade(state, need.material)) return null;
-    for (const [id, n] of Object.entries(handBatch(state, need.material).uses)) add(id, batches * n);
+    for (const [id, n] of Object.entries(handBatch(need.material).uses)) add(id, batches * n);
   }
   return uses;
 }

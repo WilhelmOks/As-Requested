@@ -37,9 +37,9 @@ ohne Rechnung dahinter, sie werden erst beim Balancing eingestellt.
 - **Blattgold nur nach Bedarf:** Die Werkstatt schlägt nur so viel, wie die Elektronikfabrik verbraucht, mit
   einem Vorrat für etwa eine Minute. Den Rest ihrer Zeit zieht sie Draht. So gibt es nichts einzustellen, und
   kein Kupfer wird zu Gold, das niemand braucht.
-- **Draht** bleibt für Kraftwerke und Upgrades. **Entschieden:** Aus einem Kupfer wird nur noch ein Viertel so viel wie in
-  Phase 1, denn Generatoren und Stromleitungen brauchen viel dickeren. Vorher kam zu viel davon heraus, weil die Upgrades der
-  Metallwerkstatt aus Phase 1 weiter gelten.
+- **Draht** bleibt für Kraftwerke und Upgrades. **Entschieden:** Weil die Upgrades der Metallwerkstatt aus Phase 1 weiter
+  gelten, kommt sehr viel davon heraus, und deshalb kostet alles entsprechend viel Draht. Verworfen: weniger Draht aus einem
+  Kupfer als in Phase 1, denn das sieht im Spiel niemand, und mehr Strom für die Werkstatt, denn der bremst kaum.
 - **Der Strom bremst, nicht das Material:** Aus Phase 1 können Zehntausende Blattgold übrig sein. Eine
   schnelle, sparsame Fabrik würde damit alles in diesem Schritt auf einmal bezahlen. Deshalb ist sie
   langsam und braucht viel Strom.
@@ -83,9 +83,9 @@ Phase 2 eng wird:
 | Upgrade | wirkt auf | Stufen | erste Stufe |
 |---|---|---|---|
 | Tiefere Minen | Minen und Pumpen fördern 25 % mehr | endlos | 100 Stahl, 100 Beton |
-| Schnellere Motoren | alle Maschinen der Fabrik arbeiten 25 % schneller und brauchen 25 % mehr Strom | endlos | 100 Draht, 100 Stahl |
+| Schnellere Motoren | alle Maschinen der Fabrik arbeiten 25 % schneller und brauchen 25 % mehr Strom | endlos | 400 Draht, 100 Stahl |
 | Weniger Abfall | alle Maschinen der Fabrik machen 20 % mehr aus denselben Rohstoffen | endlos | 50 Elektronik |
-| Stärkere Kabel | alle Kraftwerke bringen 10, 20, 35 und mit Supraleitern 50 % mehr Strom aus demselben Brennstoff | 4 | 200 Draht |
+| Stärkere Kabel | alle Kraftwerke bringen 10, 20, 35 und mit Supraleitern 50 % mehr Strom aus demselben Brennstoff | 4 | 800 Draht |
 
 **Entschieden: Forschung kostet Elektronik, ein Upgrade kostet das, woraus es besteht.** Vorher kostete beides
 Elektronik, und die zwei Kacheln unterschieden sich kaum. Stahl, Beton und Draht braucht man auch für Felder, Anlagen und
@@ -128,13 +128,13 @@ dahinter steckt, sagt das Schloss nicht.
 
 | | kostet | liefert | verbraucht | steht |
 |---|---|---|---|---|
-| Heizkraftwerk (gibt es schon) | 50 Draht, 40 Stahl, 60 Beton | 6 | Brennmaterial, dann 0,6 Kohle je Sekunde | überall |
-| Ölkraftwerk | 100 Draht, 80 Stahl, 40 Beton | 8 | 1,6 Öl je Sekunde | überall |
-| Solarpark | 50 Draht, 20 Stahl, 60 Silizium | 3 | nichts | bei Sonne |
-| Windpark | 50 Draht, 80 Stahl, 20 Beton | 3 | nichts | bei Wind |
-| Wasserkraftwerk | 50 Draht, 20 Stahl, 150 Beton | 3 | nichts | am Wasser |
-| Kernkraftwerk | 200 Draht, 200 Stahl, 400 Beton, 50 Elektronik | 16 | 0,7 Uran je Sekunde | am Wasser |
-| Fusionskraftwerk | 500 Draht, 400 Stahl, 400 Beton, 500 Elektronik | 50 | 0,6 Lithium je Sekunde | am Wasser |
+| Heizkraftwerk (gibt es schon) | 200 Draht, 40 Stahl, 60 Beton | 6 | Brennmaterial, dann 0,6 Kohle je Sekunde | überall |
+| Ölkraftwerk | 400 Draht, 80 Stahl, 40 Beton | 8 | 1,6 Öl je Sekunde | überall |
+| Solarpark | 200 Draht, 20 Stahl, 60 Silizium | 3 | nichts | bei Sonne |
+| Windpark | 200 Draht, 80 Stahl, 20 Beton | 3 | nichts | bei Wind |
+| Wasserkraftwerk | 200 Draht, 20 Stahl, 150 Beton | 3 | nichts | am Wasser |
+| Kernkraftwerk | 800 Draht, 200 Stahl, 400 Beton, 50 Elektronik | 16 | 0,7 Uran je Sekunde | am Wasser |
+| Fusionskraftwerk | 2.000 Draht, 400 Stahl, 400 Beton, 500 Elektronik | 50 | 0,6 Lithium je Sekunde | am Wasser |
 
 **Entschieden: Es braucht beides.** Wer nur auf Sonne, Wind und Wasser setzt, dem fehlt Strom. Wer nur verbrennt, dem
 fehlen Rohstoffe, weil Kohle und Öl in den Kraftwerken landen statt in Stahl, Silizium und Vinyl. Die Werte in der Tabelle

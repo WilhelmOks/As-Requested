@@ -130,7 +130,7 @@ export function buyMaterial(state, materialId, free = false) {
  */
 export function makeMaterial(state, materialId, free = false) {
   const material = materialById(materialId);
-  return isHandMade(state, material) && makeFrom(state, material, handBatch(state, material), free);
+  return isHandMade(state, material) && makeFrom(state, material, handBatch(material), free);
 }
 
 /**

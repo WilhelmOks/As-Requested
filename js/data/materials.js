@@ -61,9 +61,7 @@ export const materials = [
     icon: pictured('card') },
   { id: 'glass', family: 'glass-paper', name: { en: 'Glass', de: 'Glas' }, price: 1, batchSize: 5, made: { uses: { sand: 2, limestone: 1 }, makes: 1 },
     icon: pictured('glass') },
-  { id: 'wire', family: 'metal', name: { en: 'Wire', de: 'Draht' }, price: 1, batchSize: 5, made: { uses: { copper: 1 }, makes: 2 },
-    // Generators and power lines need it far thicker than glasses and hats.
-    madeOnLand: { uses: { copper: 1 }, makes: 0.5 }, onLand: 'by-hand',
+  { id: 'wire', family: 'metal', name: { en: 'Wire', de: 'Draht' }, price: 1, batchSize: 5, made: { uses: { copper: 1 }, makes: 2 }, onLand: 'by-hand',
     icon: pictured('wire') },
   { id: 'gold-leaf', family: 'metal', name: { en: 'Gold leaf', de: 'Blattgold' }, price: 3, batchSize: 5, made: { uses: { metal: 5 }, makes: 1 },
     // Copper ore has a trace of gold in it, and nobody brings scrap metal any more.

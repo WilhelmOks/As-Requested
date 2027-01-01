@@ -97,7 +97,7 @@ test('electronics is made of silicon, copper and gold leaf by the recipes, and n
   const silicon = made + have(state, 'silicon'), gold = made + have(state, GOLD), drawn = have(state, 'wire') - wire;
   assert.ok(near(1e5 - state.supplies.sand, 2 * silicon, 1e-6), 'sand');
   assert.ok(near(1e5 - state.supplies.coal, silicon, 1e-6), 'coal');
-  assert.ok(near(1e5 - state.supplies.copper, made + 5 * gold + drawn / recipeOf(state, materialById('wire')).makes, 1e-6), 'copper');
+  assert.ok(near(1e5 - state.supplies.copper, made + 5 * gold + drawn / 2, 1e-6), 'copper');
   assert.ok(drawn > 0);
 });
 
@@ -124,17 +124,7 @@ test('the metal workshop beats gold leaf only as fast as electronics takes it, o
   const [gold, drawn] = [have(state, GOLD), have(state, 'wire')];
   advance(state, 100);
   assert.equal(have(state, GOLD), gold, 'gold leaf was beaten for nobody');
-  assert.ok(near(have(state, 'wire') - drawn, 100 * most * recipeOf(state, materialById('wire')).makes * runYield(state, machineById('metalworks'))));
-});
-
-test('wire takes more copper on the land than before, and by hand as much as in a workshop without upgrades', () => {
-  const state = landed(), wire = materialById('wire'), before = createState();
-  const copperFor = there => recipeOf(there, wire).uses.copper / recipeOf(there, wire).makes;
-  assert.ok(copperFor(state) > copperFor(before));
-  for (const there of [before, state]) {
-    const { uses, makes } = handBatch(there, wire);
-    assert.equal(uses.copper, Math.ceil(makes * copperFor(there)));
-  }
+  assert.ok(near(have(state, 'wire') - drawn, 100 * most * materialById('wire').made.makes * runYield(state, machineById('metalworks'))));
 });
 
 test('without copper the factory waits for raw supplies, and without silicon for materials', () => {
@@ -183,7 +173,7 @@ test('what only machines make is made by no hand, and what the AI makes otherwis
     assert.equal(canMakeByHand(state, materialById(id)), false, id);
     assert.equal(makeMaterial(state, id, true), false, `${id} for nothing`);
   }
-  assert.throws(() => handBatch(state, materialById(ELECTRONICS)));
+  assert.throws(() => handBatch(materialById(ELECTRONICS)));
   assert.deepEqual(Object.keys(recipeOf(state, materialById(GOLD)).uses), ['copper']);
   assert.notDeepEqual(Object.keys(recipeOf(createState(), materialById(GOLD)).uses), ['copper']);
 });
