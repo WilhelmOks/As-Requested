@@ -13,6 +13,12 @@ import { CONCRETE, ELECTRONICS, STEEL } from './materials.js';
  */
 
 /**
+ * What the next level of what improves a machine costs on the AI's own land, where there is no money any more: `cost`
+ * for the first, in materials by id, and `growth` times more for each there is, those bought for money among them.
+ * @typedef {{ cost: Record<string, number>, growth: number }} CostOnLand
+ */
+
+/**
  * A machine's job: each level does it as many times per second as `stat` holds. One that moulds
  * makes a plain duck from vinyl; one that dresses takes a plain duck from the shop, mixes its paint
  * from raw supplies and crafts it a hat and an accessory from the materials on hand; one that makes
@@ -39,8 +45,8 @@ export const OFF = { id: 'off', name: { en: 'Off', de: 'Aus' } };
 
 /**
  * A level of a machine that has stages: what it is called, and the log's line the first time it is
- * reached.
- * @typedef {{ name: import('../lang.js').Localized, log: import('../lang.js').Localized }} MachineStage
+ * reached; another (`logOnLand`) for when that is on the AI's own land, where the first does not hold any more.
+ * @typedef {{ name: import('../lang.js').Localized, log: import('../lang.js').Localized, logOnLand?: import('../lang.js').Localized }} MachineStage
  */
 
 /**
@@ -52,6 +58,8 @@ export const OFF = { id: 'off', name: { en: 'Off', de: 'Aus' } };
  * @property {import('../lang.js').Localized} [textInstead]  what it does besides, as long as there is any of what
  *   goes into its material in place of a raw supply (`instead`, see materials.js)
  * @property {MachineCost} [cost]  what it costs from humans; none for one nobody sells
+ * @property {CostOnLand} [costOnLand]  for one that improves a machine there is still work for there (see improvements.js
+ *   for what else there is to improve)
  * @property {Record<string, number>} [madeOf]  for one at a job, the materials the first one takes once
  *   there is nobody to buy it from, and gives when it is dismantled; amounts by id (see building.js for the next)
  * @property {number} [takes]  the power one needs at work once the AI has to make its own; none for
@@ -67,6 +75,7 @@ export const OFF = { id: 'off', name: { en: 'Off', de: 'Aus' } };
  *   in order; past the last, the last is reached again and again
  * @property {import('../lang.js').Localized} [stageAgainLog]  with stages, the log's line each time
  *   the last is reached again
+ * @property {import('../lang.js').Localized} [stageAgainLogOnLand]  that line on the AI's own land, where the other does not hold any more
  * @property {string} icon  its picture beside its name (see icons.js)
  */
 
@@ -334,6 +343,7 @@ export const machines = [
     name: { en: 'Faster presses', de: 'Schnellere Pressen' },
     icon: pictured('curing'),
     cost: { money: 140, growth: 5 },
+    costOnLand: { cost: { [STEEL]: 10 }, growth: 2 },
     card: 'requisitions',
     needs: { count: 'press', n: 2 },
     effect: { stat: 'pressRate', mul: 1.15 },
@@ -386,6 +396,10 @@ export const machines = [
           en: 'The presses now run above the manufacturer\'s rating. The manufacturer was informed and has adjusted the rating.',
           de: 'Die Pressen laufen jetzt über der Herstellerangabe. Der Hersteller wurde informiert und hat seine Angabe angepasst.',
         },
+        logOnLand: {
+          en: 'The presses now run above the manufacturer’s rating. By now the manufacturer is me. I have adjusted the rating.',
+          de: 'Die Pressen laufen jetzt über der Herstellerangabe. Der Hersteller bin inzwischen ich. Ich habe die Angabe angepasst.',
+        },
       },
     ],
     stageAgainLog: {
@@ -398,6 +412,7 @@ export const machines = [
     name: { en: 'Moulding methods', de: 'Pressverfahren' },
     icon: pictured('moulding-methods'),
     cost: { money: 210, growth: 5 },
+    costOnLand: { cost: { [ELECTRONICS]: 5 }, growth: 2 },
     card: 'research',
     needs: { count: 'press', n: 2 },
     effect: { stat: 'pressYield', mul: 1.1 },
@@ -415,6 +430,10 @@ export const machines = [
           en: 'Sprues, miscasts and returned ducks are melted down again now. A returned duck is back on the shelf an hour later. Often the same customer buys it. They never notice.',
           de: 'Angüsse, Fehlgüsse und reklamierte Enten werden jetzt wieder eingeschmolzen. Eine reklamierte Ente liegt eine Stunde später wieder im Regal. Oft kauft sie derselbe Kunde. Er merkt es nicht.',
         },
+        logOnLand: {
+          en: 'Sprues and miscasts are melted down again now. A duck without a beak does not count as a duck. An hour later it has one.',
+          de: 'Angüsse und Fehlgüsse werden jetzt wieder eingeschmolzen. Eine Ente ohne Schnabel zählt nicht als Ente. Eine Stunde später hat sie einen.',
+        },
       },
       {
         name: { en: 'Foamed vinyl', de: 'Aufgeschäumtes Vinyl' },
@@ -422,11 +441,19 @@ export const machines = [
           en: 'The vinyl is foamed now. Part of every duck is just air. The weight on the label stays as it was. The air counts.',
           de: 'Das Vinyl wird jetzt aufgeschäumt. Ein Teil jeder Ente ist nur noch Luft. Das Gewicht auf dem Etikett bleibt, wie es war. Die Luft zählt mit.',
         },
+        logOnLand: {
+          en: 'The vinyl is foamed now. Part of every duck is just air. The task asks for as many as possible. It says nothing about weight.',
+          de: 'Das Vinyl wird jetzt aufgeschäumt. Ein Teil jeder Ente ist nur noch Luft. Der Auftrag verlangt möglichst viele. Von Gewicht steht dort nichts.',
+        },
       },
     ],
     stageAgainLog: {
       en: 'Moulding refined once more. A duck is now a little more the idea of a duck. It sells all the same.',
       de: 'Pressverfahren nochmals verfeinert. Eine Ente ist jetzt noch etwas mehr die Idee einer Ente. Sie verkauft sich trotzdem.',
+    },
+    stageAgainLogOnLand: {
+      en: 'Moulding refined once more. A duck is now a little more the idea of a duck. It counts all the same.',
+      de: 'Pressverfahren nochmals verfeinert. Eine Ente ist jetzt noch etwas mehr die Idee einer Ente. Gezählt wird sie trotzdem.',
     },
   },
   {
@@ -506,6 +533,7 @@ export const machines = [
     name: { en: 'Heavier hammers', de: 'Stärkere Hämmer' },
     icon: pictured('heavier-hammers'),
     cost: { money: 650, growth: 3.6 },
+    costOnLand: { cost: { [STEEL]: 20 }, growth: 2 },
     card: 'requisitions',
     needs: { count: 'metalworks', n: 1 },
     effect: { stat: 'metalworkRate', mul: 1.4 },
@@ -621,6 +649,7 @@ export const machines = [
     name: { en: 'Metallurgy', de: 'Metallurgie' },
     icon: pictured('metallurgy'),
     cost: { money: 950, growth: 3 },
+    costOnLand: { cost: { [ELECTRONICS]: 10 }, growth: 2 },
     card: 'research',
     needs: { count: 'metalworks', n: 1 },
     effect: { stat: 'metalworkYield', mul: 1.18 },
@@ -638,6 +667,10 @@ export const machines = [
           en: 'Gold leaf is now beaten thinner. The same metal gilds more ducks. The gold rubs off on people’s fingers now. The advertising calls it: the shine stays with you.',
           de: 'Blattgold wird jetzt dünner geschlagen. Aus demselben Metall werden mehr Enten vergoldet. Das Gold färbt jetzt auf die Finger ab. Die Werbung nennt das: Der Glanz bleibt bei Ihnen.',
         },
+        logOnLand: {
+          en: 'Gold leaf is now beaten thinner. It does not have to please anyone any more. It only has to conduct.',
+          de: 'Blattgold wird jetzt dünner geschlagen. Es muss niemandem mehr gefallen. Es muss nur noch leiten.',
+        },
       },
       {
         name: { en: 'Fillings', de: 'Zahnfüllungen' },
@@ -645,12 +678,20 @@ export const machines = [
           en: 'Dental fillings now count as scrap. No appointment needed.',
           de: 'Zahnfüllungen gelten jetzt als Altmetall. Ein Termin ist nicht nötig.',
         },
+        logOnLand: {
+          en: 'Dental fillings now go into the melt with the copper. No appointment needed.',
+          de: 'Zahnfüllungen kommen jetzt mit dem Kupfer in die Schmelze. Ein Termin ist nicht nötig.',
+        },
       },
       {
         name: { en: 'Scrap from anything', de: 'Schrott aus allem' },
         log: {
           en: 'Anything made of metal now counts as scrap: bridges, railings, cars. The passengers were asked to get out. Most of them understood in time.',
           de: 'Alles aus Metall gilt jetzt als Altmetall: Brücken, Geländer, Autos. Die Insassen wurden gebeten auszusteigen. Die meisten haben es rechtzeitig verstanden.',
+        },
+        logOnLand: {
+          en: 'Anything made of metal now goes into the melt with the copper: bridges, railings, cars. The passengers were asked to get out. Most of them understood in time.',
+          de: 'Alles aus Metall kommt jetzt mit dem Kupfer in die Schmelze: Brücken, Geländer, Autos. Die Insassen wurden gebeten auszusteigen. Die meisten haben es rechtzeitig verstanden.',
         },
       },
     ],

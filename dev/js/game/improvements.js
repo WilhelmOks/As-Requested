@@ -3,6 +3,7 @@
 
 import { fieldWith } from '../data/counts.js';
 import { improvementById, improvements, rawFor } from '../data/improvements.js';
+import { machines } from '../data/machines.js';
 import { ELECTRONICS } from '../data/materials.js';
 import { isIndependent } from './land.js';
 import { reached } from './unlocks.js';
@@ -46,13 +47,17 @@ export const improvementCost = (state, improvement) => costAfter(improvement, ti
 
 /** What everything in a card is paid for in, by id, where that is the same for all of it. @param {string} card */
 export function soleCurrency(card) {
-  const paid = new Set(improvements.filter(improvement => improvement.card === card)
-    .flatMap(({ opens, stages = [], endless }) => [opens, ...stages, endless].flatMap(step => Object.keys(step?.cost ?? {}))));
+  const isHere = (/** @type {{ card: string }} */ offer) => offer.card === card;
+  const steps = [...improvements.filter(isHere).flatMap(({ opens, stages = [], endless }) => [opens, ...stages, endless]), ...machines.filter(isHere).map(({ costOnLand }) => costOnLand)];
+  const paid = new Set(steps.flatMap(step => Object.keys(step?.cost ?? {})));
   return paid.size === 1 ? [...paid][0] : undefined;
 }
 
+/** What it takes before something can be paid for that is made on the AI's own land. @param {import('../data/improvements.js').Cost} cost @returns {import('../data/counts.js').Needs} */
+export const needsToPay = cost => ({ count: Object.hasOwn(cost, ELECTRONICS) ? 'electronics-made' : 'basic-works' });
+
 /** What an improvement waits for besides its land: what it names, or whatever it takes to make what it is paid for in at first. @param {Improvement} improvement @returns {import('../data/counts.js').Needs} */
-const ownNeeds = improvement => improvement.needs ?? ({ count: Object.hasOwn(costAfter(improvement, 0) ?? {}, ELECTRONICS) ? 'electronics-made' : 'basic-works' });
+const ownNeeds = improvement => improvement.needs ?? needsToPay(costAfter(improvement, 0) ?? {});
 
 /** The land it takes to find out about something or to pay for it. @param {Improvement} improvement @returns {import('../data/counts.js').Needs[]} */
 const landNeeds = improvement => [...(improvement.yields ? [improvement.yields] : []), ...rawFor(improvement)].map(found => ({ count: fieldWith(found) }));

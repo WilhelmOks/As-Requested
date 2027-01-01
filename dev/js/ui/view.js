@@ -18,9 +18,9 @@ import {
   carryOut, chooseMachineMode, choosePackage, cutTown, dismantleMachines, joinTown, mineByHand, razeWork, setPrice, stepPrice, switchReorder, takeField,
 } from '../game/actions.js';
 import {
-  batchPrice, benchLacks, benchPackage, boughtRequisitions, canMakeByHand, dearestDuck, demand, dismantledAtOnce, duckNeeds, duckPrice, duckWorth, effectAt, effectCount, hasAll, hasChoice, hasFlag, hasFor, hasInstead, hasWork, inStock, isHandMade, isKnown, isMakeable, isRunning, leftToBurn, level, looksMatter,
+  batchPrice, benchLacks, benchPackage, boughtRequisitions, canMakeByHand, dearestDuck, demand, dismantledAtOnce, duckNeeds, duckPrice, duckWorth, effectAt, effectCount, hasAll, hasChoice, hasFlag, hasFor, hasInstead, hasWork, improverCost, inStock, isHandMade, isKnown, isMakeable, isRunning, leftToBurn, level, looksMatter,
   machineMode, openModes, powerFrom, packageCost, packagesHad, patternCost,
-  machineById, machineCost, materialBatchPrice, materialById, materialsListed, needed, needOnHand, onHand, openRequisitions, optionNeeds, optionWorth, packageWorth,
+  machineById, machineCost, materialBatchPrice, materialById, materialsListed, needed, needOnHand, onHand, openImprovers, openRequisitions, optionNeeds, optionWorth, packageWorth,
   handBatch, hasPresses, nextStage, pressesIdle, recipeOf, reorders, requisitionCost, requisitionEffects, resaleValue, shipBlocker, shopOpen, shopStock, stageAt,
   statLabel, steppedPrice, stillImproves, supplyById, suppliesInUse, thingById, unfoundPackages, unfoundPatterns, unsoldDucks, visibleMachines,
 } from '../game/derived.js';
@@ -1672,30 +1672,34 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   }
 
   /**
-   * Shows what the AI can improve on its own land, in the two cards it is offered in; and above it, where all of
+   * Shows what the AI can improve on its own land, with more of what improved its machines before below it, in the two cards it is offered in; and above it, where all of
    * that is paid for in the same, how much of it there is and what becomes of that every second.
    */
   function updateImprovements() {
-    const open = openImprovements(state);
+    const open = openImprovements(state), improvers = openImprovers(state);
     for (const part of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('[data-improving]'))) {
-      const card = /** @type {string} */ (part.dataset.improving), offered = open.filter(improvement => improvement.card === card);
-      part.hidden = offered.length === 0;
+      const card = /** @type {string} */ (part.dataset.improving), offered = open.filter(improvement => improvement.card === card), more = improvers.filter(machine => machine.card === card);
+      part.hidden = offered.length + more.length === 0;
       if (part.hidden) continue;
       const paidIn = soleCurrency(card), purse = paidIn === undefined ? undefined : thingById(paidIn);
       // One more bought redraws the part, for what it offers and costs next.
-      const key = offered.map(improvement => `${improvement.id}:${timesImproved(state, improvement)}`).join();
+      const key = [...offered.map(improvement => `${improvement.id}:${timesImproved(state, improvement)}`), ...more.map(({ id }) => `${id}:${level(state, id)}`)].join();
       if (key !== shown.improvements[card]) {
         shown.improvements[card] = key;
         part.innerHTML = `${purse ? `<div class="row-title">${iconSvg(purse.thing.icon)}${tr(purse.thing.name)} <span class="row-level" data-amount></span> <span class="row-rate" data-rate></span></div>` : ''}
-          <ul class="req-list">${offered.map(improvementMarkup).join('')}</ul>`;
+          <ul class="req-list">${offered.map(improvementMarkup).join('')}${more.map(improverMarkup).join('')}</ul>`;
       }
       if (purse) {
         setText(/** @type {Element} */ (part.querySelector('[data-amount]')), count(inStock(state, purse.thing.id)));
         showNetRate(part, land?.[purse.stock][purse.thing.id]);
       }
-      for (const improvement of offered) {
-        const button = part.querySelector(`[data-id="${improvement.id}"]`), cost = improvementCost(state, improvement) ?? {};
-        if (!(button instanceof HTMLButtonElement)) throw new Error(`Row for improvement "${improvement.id}" was not built.`);
+      const costs = [
+        ...offered.map(improvement => ({ id: improvement.id, cost: improvementCost(state, improvement) ?? {} })),
+        ...more.map(machine => ({ id: machine.id, cost: improverCost(state, machine) })),
+      ];
+      for (const { id, cost } of costs) {
+        const button = part.querySelector(`[data-id="${id}"]`);
+        if (!(button instanceof HTMLButtonElement)) throw new Error(`Row for improvement "${id}" was not built.`);
         setDisabled(button, !hasAll(state, cost));
         // With a single one the button itself already says that there is too little of it.
         if (Object.keys(cost).length > 1) markCosts(state, button);
@@ -1709,16 +1713,33 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     const stage = stages?.[times], again = endlessTimes(improvement, times);
     const each = stage ? undefined : endless?.mul;
     const effect = opens ? openedLine(state, id) : effectLine({ stat: /** @type {string} */ (stat), mul: each ?? improvedBy(improvement, times + 1) });
-    return `
+    return offerMarkup({
+      name: `${iconSvg(icon)}${tr(name)}${again > 0 ? ` <span class="row-level">${count(again)}</span>` : ''}`,
+      about: tr(stage ? stage.name : /** @type {{ text: import('../lang.js').Localized }} */ (opens ?? endless).text),
+      effect: each ? tr(text.perLevel, { effect }) : effect,
+      action: 'buy-improvement', id, cost: improvementCost(state, improvement) ?? {},
+    });
+  }
+
+  /** One more of what improved machines before the land was bought, as a box. @param {import('../data/machines.js').Machine} machine */
+  function improverMarkup(machine) {
+    const { id, name, icon } = machine, owned = level(state, id);
+    return offerMarkup({
+      name: `${iconSvg(icon)}${tr(name)}`, about: machineAbout(state, machine, owned), effect: machineEffect(machine, owned),
+      action: 'buy-machine', id, cost: improverCost(state, machine),
+    });
+  }
+
+  /** Something to be had for materials and raw supplies, as a box. @param {{ name: string, about: string, effect: string, action: string, id: string, cost: Record<string, number> }} offer */
+  const offerMarkup = ({ name, about, effect, action, id, cost }) => `
       <li class="req">
         <div class="req-main">
-          <div class="req-name">${iconSvg(icon)}${tr(name)}${again > 0 ? ` <span class="row-level">${count(again)}</span>` : ''}</div>
-          <div class="req-text">${tr(stage ? stage.name : /** @type {{ text: import('../lang.js').Localized }} */ (opens ?? endless).text)}</div>
-          ${effect && `<div class="req-effect">${each ? tr(text.perLevel, { effect }) : effect}</div>`}
+          <div class="req-name">${name}</div>
+          <div class="req-text">${about}</div>
+          ${effect && `<div class="req-effect">${effect}</div>`}
         </div>
-        <button type="button" class="buy" data-action="buy-improvement" data-id="${id}">${costMarkup(improvementCost(state, improvement) ?? {})}</button>
+        <button type="button" class="buy" data-action="${action}" data-id="${id}">${costMarkup(cost)}</button>
       </li>`;
-  }
 
   /** Shows, in the card each will be in, what the next things to unlock wait for, but not what they are. */
   function updateLocks() {

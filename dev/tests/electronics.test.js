@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 
 import './unresisted.js';
 
-import { buildMachine, buildWork, buyImprovement, buyRequisition, carryOut, chooseMachineMode, dismantleMachines, makeMaterial, takeField } from '../js/game/actions.js';
+import { buildMachine, buildWork, buyImprovement, buyMachine, buyRequisition, carryOut, chooseMachineMode, dismantleMachines, makeMaterial, takeField } from '../js/game/actions.js';
 import { hasCome } from '../js/game/cards.js';
 import { circuit } from '../js/game/circuit.js';
-import { canMakeByHand, handBatch, hasInstead, level, machineById, materialById, materialsListed, onHand, openRequisitions, packageCost, patternCost, recipeOf, roomOn, runYield, stillImproves, thingById, visibleMachines, worksFor } from '../js/game/derived.js';
+import { canMakeByHand, handBatch, hasInstead, improverCost, improversOnLand, level, machineById, materialById, materialsListed, onHand, openImprovers, openRequisitions, packageCost, patternCost, recipeOf, roomOn, runYield, stat, stillImproves, thingById, visibleMachines, worksFor } from '../js/game/derived.js';
 import { improvementCost, nextNeeds, openImprovements } from '../js/game/improvements.js';
 import { ownIn } from '../js/game/land.js';
+import { nextLocks } from '../js/game/locks.js';
 import { mostTime } from '../js/game/planning.js';
 import { loadGame, saveGame } from '../js/game/save.js';
 import { advance } from '../js/game/sim.js';
@@ -293,10 +294,13 @@ const gains = {
   },
 };
 
+/** Has just so much of each in stock, by id. */
+const store = (state, amounts) => { for (const [id, n] of Object.entries(amounts)) state[thingById(id).stock][id] = n; };
+/** How much there is of each of them. */
+const stored = (state, amounts) => Object.fromEntries(Object.keys(amounts).map(id => [id, state[thingById(id).stock][id]]));
+
 test('every improvement takes all it is paid for in or none of it, gets more out of the land each time, and says so in the log', () => {
   assert.deepEqual(Object.keys(gains).sort(), improvements.map(({ id }) => id).sort());
-  const store = (state, amounts) => { for (const [id, n] of Object.entries(amounts)) state[thingById(id).stock][id] = n; };
-  const stored = (state, amounts) => Object.fromEntries(Object.keys(amounts).map(id => [id, state[thingById(id).stock][id]]));
   for (const improvement of improvements) {
     const { id, opens, stages, endless } = improvement;
     const improved = times => {
@@ -414,6 +418,70 @@ test('of what was improved before the land was bought, only what machines at wor
   assert.ok(acting.length > 0);
   const own = ['press', 'metalworks'].flatMap(id => [machineById(id).output.stat, machineById(id).output.yieldStat]);
   assert.deepEqual(new Set(acting), new Set(own));
+  assert.deepEqual(machines.filter(machine => machine.costOnLand), improversOnLand(state), 'what is to be had there is not what does anything there');
+});
+
+test('what improved machines before is to be had on the land too, for materials, and dearer with each there is', () => {
+  const offered = improversOnLand(landed());
+  assert.ok(offered.length > 0);
+  for (const { id, effect, card } of offered) {
+    const state = landed(), machine = machineById(id);
+    state.owned = {};
+    assert.ok(!openImprovers(state).includes(machine) && !buyMachine(state, id, true), `${id} before it could be paid for`);
+    assert.ok(nextLocks(state).some(lock => lock.card === card), `nothing tells what ${id} waits for`);
+    Object.assign(state.owned, { steelworks: 1, 'concrete-works': 1 });
+    state.madeAt[ELECTRONICS] = 0;
+    assert.ok(openImprovers(state).includes(machine) && hasCome(state, card), id);
+
+    let [before, cost] = [stat(state, effect.stat), {}];
+    for (let n = 1; n <= machine.stages.length + 2; n++) {
+      const next = improverCost(state, machine);
+      assert.ok(Object.values(next).every(amount => Number.isInteger(amount) && amount > 0), id);
+      assert.ok(Object.entries(next).every(([thing, amount]) => amount > (cost[thing] ?? 0)), `${id} number ${n} is no dearer`);
+      for (const lacking of Object.keys(next)) {
+        const had = { ...next, [lacking]: next[lacking] - 1 };
+        store(state, had);
+        assert.equal(buyMachine(state, id), false, `${id} for too little ${lacking}`);
+        assert.deepEqual(stored(state, next), had, `${id} was paid for in part`);
+      }
+      store(state, next);
+      assert.ok(buyMachine(state, id), `${id} number ${n}`);
+      assert.ok(Object.values(stored(state, next)).every(left => left === 0), id);
+      assert.ok(stat(state, effect.stat) > before, `${id} number ${n} did nothing`);
+      [before, cost] = [stat(state, effect.stat), next];
+    }
+    // One bought for money counts just the same.
+    const other = landed();
+    other.owned[id] = level(state, id) - 1;
+    assert.deepEqual(improverCost(other, machine), cost);
+  }
+  assert.equal(buyMachine(landed(), 'press', true), false, 'there is somebody to buy a press from');
+  assert.equal(buyMachine(landed(), 'faster-spinning', true), false, 'there is more to be had for a mill without work');
+});
+
+test('a stage reached on the land is told of by a line that holds there, and never again by it if it was reached before', () => {
+  const lines = state => state.log.map(({ id }) => id), twoLines = machines.filter(({ costOnLand }) => costOnLand).flatMap(({ id, stages }) => (
+    stages.flatMap(({ logOnLand }, i) => (logOnLand ? [{ machine: id, n: i + 1, before: `${id}-stage-${i + 1}` }] : []))));
+  assert.ok(twoLines.length > 0);
+  for (const { machine, n, before } of twoLines) {
+    const there = `${before}-on-land`;
+    const state = landed();
+    state.owned[machine] = n;
+    advance(state, 0.1);
+    assert.ok(lines(state).includes(there) && !lines(state).includes(before), before);
+
+    const earlier = createState();
+    earlier.owned[machine] = n;
+    advance(earlier, 0.1);
+    assert.ok(lines(earlier).includes(before) && !lines(earlier).includes(there), before);
+    assert.ok(buyRequisition(earlier, LAND, true));
+    advance(earlier, 0.1);
+    assert.ok(!lines(earlier).includes(there), `${before} is told of twice`);
+  }
+
+  const again = messages.find(({ id }) => id === 'stage-again').text.en, moulding = machineById('moulding-methods');
+  assert.notEqual(again({ machine: moulding.id, onLand: true }), again({ machine: moulding.id, onLand: false }));
+  assert.equal(again({ machine: moulding.id }), again({ machine: moulding.id, onLand: false }));
 });
 
 test('improvements come back from a save as they were, and a game saved before there were any has none', () => {

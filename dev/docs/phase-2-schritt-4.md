@@ -62,7 +62,20 @@ Metallwerkstatt.
 | Eigene Werkstatt | nein, von Hand herstellen kann man in Phase 2 ohnehin |
 
 Damit gilt eine einfache Regel, die niemand erklären muss: **Was eine Maschine verbessert, die weiterarbeitet,
-wirkt weiter.** Neue Stufen davon gibt es nicht, dafür sind die neuen Upgrades da.
+wirkt weiter.**
+
+**Entschieden: Diese vier gibt es auch in Phase 2 weiter zu haben**, damit niemand gezwungen ist, sie in Phase 1 zu
+kaufen. Sie kosten dann kein Geld, sondern nach derselben Regel wie die neuen: das Upgrade das, woraus es besteht, die
+Forschung Elektronik. Jede Stufe kostet doppelt so viel wie die davor, und die Stufen aus Phase 1 zählen mit.
+
+| Aus Phase 1 | wirkt auf | erste Stufe überhaupt | neunte |
+|---|---|---|---|
+| Schnellere Pressen | Formpressen arbeiten 15 % schneller | 10 Stahl | 2.560 Stahl |
+| Stärkere Hämmer | Metallwerkstätten arbeiten 40 % schneller | 20 Stahl | 5.120 Stahl |
+| Pressverfahren | 10 % mehr Enten aus demselben Vinyl | 5 Elektronik | 1.280 Elektronik |
+| Metallurgie | 18 % mehr aus demselben Kupfer | 10 Elektronik | 2.560 Elektronik |
+
+Wo eine Logzeile von Käufern, Werbung oder Altmetall spricht, steht in Phase 2 eine andere.
 
 **Entschieden: vier neue Upgrades, die für alles gelten.** Jedes greift an einer Stelle an, an der es in
 Phase 2 eng wird:
