@@ -15,6 +15,7 @@ Die Reihenfolge ist frei, nur „Texte und Ende“ und „Balancing“ kommen zu
 - [ ] [Wozu Enten](#wozu-enten)
 - [ ] [Besondere Felder](#besondere-felder)
 - [ ] [Werftname](#werftname)
+- [ ] [Planwirtschaft](#planwirtschaft)
 
 **Schon früher vorgemerkt:**
 
@@ -120,6 +121,23 @@ Antarktis.
 
 **Dein Eindruck:** Das Feld hat einen „Schiffsfriedhof“, das Gebäude darauf heißt „Abwrackwerft“. Das ist uneinheitlich
 und soll einen Namen bekommen.
+
+## Planwirtschaft
+
+**Idee von dir:** Vielleicht weitere Forschung für die Planwirtschaft, mit der sie mehr zum Bauen vorschlägt:
+
+- Strom,
+- besondere Gebäude,
+- besondere Minen,
+- vielleicht auch etwas, das verbraucht, was gerade im Überfluss da ist.
+
+**Heute** schlägt sie Minen nur für Rohstoffe vor, die Maschinen und Kraftwerke laufend verbrauchen, und Kraftwerke nur, wenn
+Strom fehlt. Was nur Upgrades bezahlt, zum Beispiel Diamanten, lässt sie aus, ebenso Abwrackwerften und Rechenzentren im Eis.
+Gegen Überfluss schlägt sie nur das Abreißen vor. Wie sie gebaut ist, steht im
+[Plan für Schritt 6](phase-2-schritt-6.md#4-die-planung).
+
+**Hängt zusammen mit:** [Besondere Felder](#besondere-felder), denn dort kommt dazu, was sie vorschlagen könnte, und
+[Stromfresser](#stromfresser), denn der könnte überschüssigen Strom verbrauchen.
 
 ## Seltene Erden
 
