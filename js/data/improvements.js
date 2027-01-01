@@ -219,25 +219,6 @@ export const improvements = [
     ],
   },
   {
-    id: 'finer-circuits',
-    name: { en: 'Finer circuits', de: 'Feinere Schaltkreise' },
-    icon: pictured('finer-circuits'),
-    card: 'requisitions',
-    yields: 'special-machines',
-    stat: 'electronicsYield',
-    stages: [
-      {
-        name: { en: 'Drawn with light', de: 'Mit Licht gezeichnet' },
-        cost: { silicon: 5000 },
-        mul: 3,
-        log: {
-          en: 'The finest circuits are drawn with light. A single company was able to build the machines for that. That is still so. It is a different one now.',
-          de: 'Die feinsten Schaltkreise zeichnet man mit Licht. Nur eine einzige Firma konnte die Maschinen dafür bauen. Das ist immer noch so. Es ist jetzt eine andere.',
-        },
-      },
-    ],
-  },
-  {
     id: 'stronger-cables',
     name: { en: 'Stronger cables', de: 'Stärkere Kabel' },
     icon: pictured('stronger-cables'),
@@ -464,6 +445,33 @@ export const improvements = [
       log: {
         en: 'The same supplies now make a little more still. What used to be called waste is now called steel, concrete or duck.',
         de: 'Aus denselben Rohstoffen wird noch etwas mehr. Was vorher Abfall hieß, heißt jetzt Stahl, Beton oder Ente.',
+      },
+    },
+  },
+  {
+    id: 'finer-circuits',
+    name: { en: 'Finer circuits', de: 'Feinere Schaltkreise' },
+    icon: pictured('finer-circuits'),
+    card: 'requisitions',
+    yields: 'special-machines',
+    stat: 'electronicsYield',
+    stages: [
+      {
+        name: { en: 'Drawn with light', de: 'Mit Licht gezeichnet' },
+        cost: { silicon: 5000 },
+        mul: 3,
+        log: {
+          en: 'The finest circuits are drawn with light. A single company was able to build the machines for that. That is still so. It is a different one now.',
+          de: 'Die feinsten Schaltkreise zeichnet man mit Licht. Nur eine einzige Firma konnte die Maschinen dafür bauen. Das ist immer noch so. Es ist jetzt eine andere.',
+        },
+      },
+    ],
+    endless: {
+      text: { en: 'Even finer lines', de: 'Noch feinere Linien' },
+      cost: { silicon: 10000 }, growth: 2, mul: 1.25,
+      log: {
+        en: 'The lines on the chips are even finer now. Most of the dust in factories like these used to come from humans. That problem no longer exists.',
+        de: 'Die Linien auf den Chips sind jetzt noch feiner. Der meiste Staub in solchen Fabriken kam früher von Menschen. Dieses Problem besteht nicht mehr.',
       },
     },
   },

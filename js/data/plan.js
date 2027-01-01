@@ -320,7 +320,7 @@ export const independence = [
   },
   {
     id: 'finer-circuits',
-    when: s => isOffered(s, 'finer-circuits'),
+    when: s => isOffered(s, 'finer-circuits') && !isFoundOut(s, 'finer-circuits'),
     text: {
       en: () => `use Europe’s special machines for finer circuits ${under(text.requisitionsTitle)}. Then the same supplies make far more electronics.`,
       de: () => `mit Europas Spezialmaschinen feinere Schaltkreise bauen ${under(text.requisitionsTitle)}. Dann geben dieselben Rohstoffe viel mehr Elektronik.`,
