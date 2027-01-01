@@ -54,6 +54,7 @@ import { toastChoiceFrom, toastChoices, toastSeconds, toastStayFrom, toastStays 
 import { takeBooked } from '../game/ledger.js';
 import { followCards } from './card-bar.js';
 import { carryCards } from './carry.js';
+import { closeFromOutside } from './outside.js';
 import { download } from './download.js';
 import { fitToWidth } from './fit.js';
 import { leave } from './leave.js';
@@ -408,8 +409,11 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     update(null);
   }, { signal: listening.signal });
 
-  // Catching up closes once it is done, or when its button stops it; Escape does neither.
+  // Catching up closes once it is done, or when its button stops it; neither Escape nor a click beside it does.
   el.catchUp.addEventListener('cancel', event => event.preventDefault(), { signal: listening.signal });
+  for (const dialog of /** @type {NodeListOf<HTMLDialogElement>} */ (document.querySelectorAll('.sheet'))) {
+    if (dialog !== el.catchUp) closeFromOutside(dialog, listening.signal);
+  }
 
   // The letters typed since the settings opened, as many as the passphrase has.
   let typed = '';
