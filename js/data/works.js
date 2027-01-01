@@ -138,11 +138,11 @@ export const storeyFrame = { cost: { titanium: 20 } };
  *
  * Whoever lives on fire alone is to run short of what it burns, and whoever lives on sun, wind and water alone is to
  * run short of power, so that it takes both. Less heat makes the first so, as more mines dig for the fires alone, and
- * more in `sites` of what burns nothing the second, as the mines need some too. Too little heat in coal, and a coal mine
- * no longer brings up what its own power takes.
+ * more in `sites` of what burns nothing the second, as the mines need some too. Too little heat in a fuel, and what
+ * digs it up no longer makes up for its own power while resistance slows it.
  * @type {Record<string, number>}
  */
-export const heat = { leftover: 0.2, [COAL]: 4, [OIL]: 2, uranium: 10, lithium: 80 };
+export const heat = { leftover: 0.2, [COAL]: 4, [OIL]: 3, uranium: 10, lithium: 80 };
 
 /**
  * The emergency generator, which stands beside the factory from the start. The power it makes at most is small, so that the AI soon needs plants of its own.

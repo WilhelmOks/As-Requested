@@ -129,7 +129,7 @@ dahinter steckt, sagt das Schloss nicht.
 | | kostet | liefert | verbraucht | steht | Bauplätze |
 |---|---|---|---|---|---|
 | Heizkraftwerk (gibt es schon) | 200 Draht, 40 Stahl, 60 Beton | 6 | Brennmaterial, dann 1,5 Kohle je Sekunde | überall | 1 |
-| Ölkraftwerk | 400 Draht, 80 Stahl, 40 Beton | 8 | 4 Öl je Sekunde | überall | 1 |
+| Ölkraftwerk | 400 Draht, 80 Stahl, 40 Beton | 8 | 2,7 Öl je Sekunde | überall | 1 |
 | Solarpark | 200 Draht, 20 Stahl, 60 Silizium | 3 | nichts | bei Sonne | 2 |
 | Windpark | 200 Draht, 80 Stahl, 20 Beton | 3 | nichts | bei Wind | 2 |
 | Wasserkraftwerk | 200 Draht, 20 Stahl, 150 Beton | 3 | nichts | am Wasser | 2 |
@@ -155,10 +155,10 @@ Reste, mit vier Bauplätzen je Feld:
 
 | Weg | Strom | Stahl je Sekunde |
 |---|---|---|
-| Mischung: 12 Erneuerbare, 7 Heizkraftwerke, 12 Kohleminen | reicht | 6,5 |
+| Mischung: 12 Erneuerbare, 7 Heizkraftwerke, 12 Kohleminen | reicht fast | 6,5 |
 | nur Erneuerbare, jeder geeignete Platz belegt | 93 von 99 | 7,4 |
 | nur Kohle, 10 Kohleminen | ganz dunkel | 0 |
-| nur Kohle und Öl, fast jeder Platz dafür belegt | reicht | 0,5 |
+| nur Kohle und Öl, fast jeder Platz dafür belegt, je 8 Kraftwerke | reicht fast | 3,5 |
 | nur Kernkraft, 12 Uranminen | reicht | 5,5 |
 
 Mit drei Bauplätzen je Feld liefern Erneuerbare allein nur 53 von 96 Strom.
@@ -167,12 +167,10 @@ Mit drei Bauplätzen je Feld liefern Erneuerbare allein nur 53 von 96 Strom.
 
 - **Erneuerbare allein könnten am Ende noch zu gut sein.** Mit „Dichtere Bebauung“ fehlt ihnen nur wenig, und die Kohle
   bleibt ganz für den Stahl.
-- **Eine Ölpumpe lohnt sich für Ölkraftwerke lange nicht.** Früh braucht sie selbst mehr Strom, als aus ihrem Öl wird. Mit
-  der Hälfte mehr Heizwert im Öl wäre das behoben, und nur mit Kohle und Öl reichte es trotzdem nicht.
 - **Spät ist offen, ob das Ziel noch trägt.** Bohrköpfe, Magnete und Akkuspeicher machen Strom billig, schnellere Motoren
   brauchen immer mehr davon.
-- **Kohle darf nicht noch weniger Heizwert haben.** Sonst fördert eine Kohlemine am Anfang nicht einmal genug für ihren
-  eigenen Strom.
+- **Kohle und Öl dürfen nicht noch weniger Heizwert haben.** Sonst fördert eine Mine oder Pumpe am Anfang nicht einmal
+  genug für ihren eigenen Strom, und ein Kraftwerk dafür wäre eine Falle.
 
 **Entschieden: Strom soll knapp sein.** Vorher war er fast nie ein Problem. Die Kraftwerke liefern deshalb ein Viertel bis
 zwei Fünftel weniger, und schnellere Motoren brauchen entsprechend mehr Strom. Vorher wuchs die Fabrik mit jeder Stufe, ihr

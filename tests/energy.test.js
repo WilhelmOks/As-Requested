@@ -125,9 +125,11 @@ test('living on fire alone uses up what mines bring, and living on the rest alon
     assert.ok(gives / heat[burns] > rate / 2, `one mine feeds many of the ${id}`);
     for (const other of living) assert.ok(other.gives < gives && sitesFor(other) > sitesFor(workById(id)), `${other.id} is no worse than the ${id}`);
   }
-  // A mine must still dig up more coal than its own power takes, or the first factory never starts.
-  const mine = workById(mineOf(COAL));
-  assert.ok(mine.rate * heat[COAL] > mine.takes);
+  // Mines and pumps must still bring up more than their own power takes, or the first factory never starts and a plant is a trap.
+  for (const fuel of fuels) {
+    const mine = workById(mineOf(fuel));
+    assert.ok(mine.rate * heat[fuel] > mine.takes, `${mine.id} takes more than it is good for`);
+  }
 });
 
 test('what lives on sun, wind or water takes up its sites, is not built where too few are left, and frees them again', () => {
