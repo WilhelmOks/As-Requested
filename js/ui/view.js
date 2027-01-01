@@ -32,7 +32,6 @@ import { addedBy, endlessTimes, improvedBy, improvementCost, madeImprovements, o
 import { isIndependent, ownFields } from '../game/land.js';
 import { canPlan } from '../game/planning.js';
 import { readSave, saveText } from '../game/save.js';
-import { isAllTaken } from '../game/reach.js';
 import { isResisted } from '../game/resistance.js';
 import { packageById, packages } from '../game/packages.js';
 import { kindsOnShow } from '../game/shelf.js';
@@ -334,8 +333,6 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   let shelfShows = /** @type {Set<number>} */ (new Set());
   /** The explanation open in a bubble, as the action and id of the button that opened it; null for none. */
   let hintFor = /** @type {string | null} */ (null);
-  /** Whether there was no land left to take over at the last look, for the report to come only once. */
-  let hadAll = isAllTaken(state);
   /** Seconds of play since the figures of money per second were drawn; none have been yet. */
   let sinceRates = Infinity;
   /** What is going on on the AI's own land, null while it has none, and seconds of play since that was looked at. */
@@ -719,10 +716,11 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     if (!folded) settle(box);
   }
 
-  /** Opens the report that this is as far as the game goes for now. */
+  /** Opens the report that this is as far as the game goes for now, with the figures the log has of it. */
   function openReport() {
-    setText(el.reportDucks, fullCount(state.ducksMade));
-    setText(el.reportTime, clock(state.time));
+    const { ducks, seconds } = /** @type {import('../data/messages.js').LastFieldParams} */ (state.log.find(({ id }) => id === 'last-field')?.params);
+    setText(el.reportDucks, fullCount(ducks));
+    setText(el.reportTime, clock(seconds));
     if (!el.report.open) el.report.showModal();
   }
 
@@ -950,8 +948,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     for (const view of Object.values(doneViews)) view.button.hidden = view.entries().length === 0;
     updateLog();
     toastNewLines();
-    if (!hadAll && isAllTaken(state)) openReport();
-    hadAll = isAllTaken(state);
+    if (report?.logged.includes('last-field')) openReport();
     updateTabs();
   }
 
