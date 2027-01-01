@@ -193,7 +193,8 @@ Ein Schiffsfriedhof wird nie leer. Die Städte bleiben auf der Karte stehen, wie
 Die erste Werft kostet 200 Stahl und 200 Beton, jede weitere 50 % mehr als die vorige. Die ersten sollen vor allem helfen, wenn
 man früh nach Asien geht und Stahl und Beton fehlen: Vier kosten zusammen 1.600 und bringen mit 28 Feldern je 11 pro Sekunde, so viel
 wie drei Viertel der Stahlwerke vom Ende Nordamerikas und mehr als alle Betonwerke. Die zwölfte kostet 17.000, die achtzehnte und
-letzte fast 200.000. So zählen die Werften auch spät noch, sind dann aber nicht geschenkt. **Verworfen:** ein fester Ertrag je Werft. Früh
+letzte fast 200.000. So zählen die Werften auch spät noch, sind dann aber nicht geschenkt. Was alle
+zusammen gerade bringen, steht in der Kachel „Welt“ unter den Frachtflugzeugen. **Verworfen:** ein fester Ertrag je Werft. Früh
 war er mehrfach so viel wie der aller Stahlwerke und spät kaum noch etwas wert. Auch ein Preis, der mit den Feldern steigt, denn
 man könnte früh billig bauen und spät mit Gewinn abreißen, und ein eigener Bonus dafür, dass man früh kommt.
 

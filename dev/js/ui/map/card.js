@@ -8,7 +8,7 @@ import { fieldById, fieldIcon, fieldsOf, HOME, peopleNames, terrainNames } from 
 import { FIRST, landOf, sectorById, sectors } from '../../data/sectors.js';
 import { text } from '../../data/text.js';
 import { townIcon } from '../../data/towns.js';
-import { generator } from '../../data/works.js';
+import { generator, workById } from '../../data/works.js';
 import { mineable, yieldById } from '../../data/yields.js';
 import { change, count, decimal, list, nearest, percent, signedDecimal } from '../../format.js';
 import { addedByBuilding, addedByTaking, fullResistance, isResisted } from '../../game/resistance.js';
@@ -364,7 +364,7 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
 
   /** The panel of the map of the world: what the way into another sector takes, and all of them to go to. @param {Circuit} circuit */
   function drawWorldPanel(circuit) {
-    const key = [WORLD, stat(state, 'speedPerField'), ...sectors.map(({ id }) => ownIn(state, id).length)].join();
+    const key = [WORLD, stat(state, 'speedPerField'), hasYards(state), ...sectors.map(({ id }) => ownIn(state, id).length)].join();
     if (key !== builtFor) {
       // Another field leaves the player where they were in the list.
       const wasThere = panel.querySelector('.land-sector') !== null;
@@ -376,6 +376,7 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
       const n = Math.round(powerLeft(circuit, ownIn(state, /** @type {string} */ (row.dataset.power))) * 10) / 10;
       setMarkup(row, `<span class="${n > 0 ? 'power-made' : n < 0 ? 'power-used' : ''}">${powerMarkup(tr(text.sectorPower, { n }), signedDecimal(n))}</span>`);
     }
+    if (hasYards(state)) setText(find(panel, '[data-yards]'), tr(text.perSecond, { n: [...circuit.works.values()].reduce((sum, brings) => sum + (brings[YARD] ?? 0), 0) }));
   }
 
   /** What is special about the sector shown, for as long as the player reads it. */
@@ -566,15 +567,23 @@ const specialsMarkup = (id, isBrief = false) => Object.entries(sectorById(id).br
   return `<span class="land-special">${iconSvg(icon)}<span>${tr(isBrief ? name : says)}</span></span>`;
 }).join('');
 
-/** How many fields there are and how much faster all of them together make the machines, once there are planes for that. @param {import('../../game/state.js').GameState} state */
-function planesMarkup(state) {
-  const each = stat(state, 'speedPerField'), { name, icon } = improvementById('cargo-planes');
-  return each > 0 ? `<p class="land-planes">${iconSvg(icon)}<span>${tr(name)}: ${tr(text.fieldsAndMachines, { icon: iconSvg(fieldIcon), n: ownFields(state).length })} <strong>${change(spedByFields(state, each))}</strong></span></p>` : '';
+/** The works that bring the more, the more fields there are. */
+const YARD = 'breaking-yard';
+
+/** @param {import('../../game/state.js').GameState} state */
+const hasYards = state => (worksInAll(state)[YARD] ?? 0) > 0;
+
+/** How many fields there are, and what all of them together do by way of the planes and the yards, as far as there are any. @param {import('../../game/state.js').GameState} state */
+function byFieldsMarkup(state) {
+  const fields = { icon: iconSvg(fieldIcon), n: ownFields(state).length }, each = stat(state, 'speedPerField'), planes = improvementById('cargo-planes'), yard = workById(YARD);
+  const line = (/** @type {string} */ icon, /** @type {string} */ says) => `<p class="land-by-fields">${iconSvg(icon)}<span>${says}</span></p>`;
+  return (each > 0 ? line(planes.icon, `${tr(planes.name)}: ${tr(text.fieldsAndMachines, fields)} <strong>${change(spedByFields(state, each))}</strong>`) : '')
+    + (hasYards(state) ? line(yard.icon, `${tr(text.breakingYards)}: ${tr(text.fieldsAndScrap, { ...fields, names: materialNames(yard.breaksInto ?? []) })} <strong data-yards></strong>`) : '');
 }
 
 /** All sectors in one list; what is special about one is only named, and told on its map. @param {import('../../game/state.js').GameState} state */
 function worldMarkup(state) {
-  return `${sectorsInReach(state).length > 0 ? `<p class="land-price"><strong>${tr(text.nextSector)}</strong>${costMarkup(entryCost(state))}</p>` : ''}${planesMarkup(state)}
+  return `${sectorsInReach(state).length > 0 ? `<p class="land-price"><strong>${tr(text.nextSector)}</strong>${costMarkup(entryCost(state))}</p>` : ''}${byFieldsMarkup(state)}
     <div class="land-sectors">${sectors.map(({ id, name }) => {
       const have = ownIn(state, id).length;
       return `<button type="button" class="land-sector${have > 0 ? ' is-begun' : ''}${isWhole(state, id) ? ' is-whole' : ''}" data-action="map-sector" data-id="${id}">
