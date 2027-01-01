@@ -64,11 +64,12 @@ abgeschnittenes Stück ins Bild käme, zum Beispiel Südamerika auf der Karte vo
 
 **So ist es gebaut:** Der Einstieg kostet siebenmal so viel Stahl und Beton wie gerade ein menschenleeres Feld, dazu ein Zehntel
 davon an Elektronik. Weil [jedes Feld das nächste teurer macht](phase-2-schritt-3.md#was-ein-feld-kostet), steigt er von
-selbst: Der erste kostet 2.200 Stahl, 2.200 Beton und 220 Elektronik, jeder weitere rund das Vierfache des vorigen, wenn
-man die Sektoren nacheinander ausbaut. Man darf auch mehrere zugleich ausbauen, wenn man es sich leisten kann.
+selbst: Der erste kostet 2.200 Stahl, 2.200 Beton und 220 Elektronik, die nächsten beiden rund das Vierfache des vorigen und
+die übrigen gut das Doppelte, wenn man die Sektoren nacheinander ausbaut. Man darf auch mehrere zugleich ausbauen, wenn man es sich leisten kann.
 
-**Ab dem fünften Sektor** kostet der Einstieg 30 % weniger, also nur noch knapp das Fünffache eines Feldes. Die Kurve war dort zu steil.
-Der Nachlass wächst nach und nach, während man das 65. bis 80. Feld übernimmt, damit der Preis nie fällt.
+**Nach 60 Feldern** steigen alle Preise für Land nur noch halb so schnell, denn die Kurve war ab dem fünften Sektor zu steil. Mit 83
+Feldern kostete der Einstieg sonst über 200.000 statt 87.500 Stahl und ein bewohntes Feld 60.000 statt 25.000. Verworfen: ein
+Nachlass nur auf den Einstieg, denn die Felder dahinter blieben damit zu teuer.
 
 Neben der Weltkarte stehen der Preis für den nächsten Einstieg und zu jedem Sektor, was er bringt.
 
@@ -93,8 +94,8 @@ sind Felder von überall etwa 500 km, davon wären es rund 600.
 - **Die Anlagen sind überall dieselben.** Sie kosten, bringen, brauchen und wecken genauso viel. Dasselbe gilt für
   Städte. Verworfen: in den späteren Sektoren alles zehnmal so groß.
 - **Alle Upgrades und Forschungen** wirken auch hier.
-- **Ein Feld kostet** nach dem Einstieg etwa ein Siebtel von dessen Stahl und Beton, später ein Fünftel, und jedes weitere wie in Nordamerika das
-  1,08-Fache. Wo viele Menschen leben, kostet es mehr.
+- **Ein Feld kostet** nach dem Einstieg etwa ein Siebtel von dessen Stahl und Beton, und jedes weitere etwas mehr. Wo viele
+  Menschen leben, kostet es mehr.
 - **Es gibt nur diese eine Fabrik.** Rohstoffe und Strom kommen ohne Transport dort an.
 
 **So ist es in Nordamerika gebaut:** 25 Felder von je rund 1.300 km, von Grönland und Alaska bis Mittelamerika. Es beginnt in

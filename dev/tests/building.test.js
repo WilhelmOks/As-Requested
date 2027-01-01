@@ -10,6 +10,7 @@ import { machines } from '../js/data/machines.js';
 import { materials, STEEL } from '../js/data/materials.js';
 import { LAND } from '../js/data/requisitions.js';
 import { FIRST } from '../js/data/sectors.js';
+import { tuning } from '../js/data/tuning.js';
 import { works } from '../js/data/works.js';
 
 const PLANT = 'coal-plant';
@@ -31,13 +32,17 @@ const kinds = [
   ...machines.filter(({ madeOf }) => madeOf).map(machine => ({ id: machine.id, takes: n => machineParts({ ...empty(), owned: { [machine.id]: n } }, machine) })),
 ];
 
-test('the more there are of a kind, the more the next takes of everything, by the same factor each time, and always in whole numbers', () => {
+test('the more there are of a kind, the more the next takes of everything, by the same factor each time and by a smaller one once there are many, and always in whole numbers', () => {
+  const many = tuning.dearer.until;
   for (const { id, takes } of kinds) {
     const first = takes(0);
     for (const material of Object.keys(first)) {
       const prices = [...Array(61).keys()].map(n => takes(n)[material]);
       for (const [n, price] of prices.entries()) assert.ok(Number.isInteger(price) && (n === 0 || price > prices[n - 1]), `${id}, ${n}: ${price} ${material}`);
-      for (const n of [10, 30]) assert.ok(Math.abs(prices[2 * n] / prices[n] / (prices[n] / prices[0]) - 1) < 0.02, `${id}: ${material} after ${n}`);
+      const overTen = from => prices[from + 10] / prices[from], alike = (a, b) => assert.ok(Math.abs(a / b - 1) < 0.02, `${id}, ${material}: ${a} and ${b}`);
+      alike(overTen(0), overTen(many - 10));
+      alike(overTen(many), overTen(many + 20));
+      assert.ok(overTen(many) < overTen(0), `${id}: ${material} goes on as steeply`);
     }
   }
 });

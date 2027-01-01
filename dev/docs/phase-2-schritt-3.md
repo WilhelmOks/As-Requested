@@ -118,8 +118,8 @@ dem [gemeinsamen Vorrat](phase-2.md#der-strom).
 
 ### Was ein Feld kostet
 
-**Entschieden:** Jedes Feld macht das nächste teurer, egal wo es liegt. Das erste kostet 50 Stahl und 50 Beton, jedes
-weitere das 1,08-Fache. Wo Menschen leben, kostet es mehr, bis zum Dreifachen.
+**Entschieden:** Jedes Feld macht das nächste teurer, egal wo es liegt. Das erste kostet 50 Stahl und 50 Beton. Jedes der ersten
+60 macht das nächste um 8 % teurer, jedes weitere um 4 %. Wo Menschen leben, kostet es mehr, bis zum Dreifachen.
 
 | Felder nach Utah | Stahl und Beton für das nächste, je |
 |---|---|
@@ -128,6 +128,9 @@ weitere das 1,08-Fache. Wo Menschen leben, kostet es mehr, bis zum Dreifachen.
 | 20 | 235 bis 700 |
 | 30 | 500 bis 1.500 |
 | 38 | 950 bis 2.800 |
+| 60 | 5.000 bis 15.000 |
+| 83 | 12.500 bis 37.500 |
+| 140 | 115.000 bis 350.000 |
 
 Verworfen: feste Preise nach der Entfernung von Utah.
 

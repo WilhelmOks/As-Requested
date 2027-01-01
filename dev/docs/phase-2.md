@@ -34,8 +34,11 @@ Weil der Spieler den Schnitt selbst auslöst, kommt er nie, während jemand weg 
 
 - **Kosten:** Alles kostet Materialien. **Entschieden:** Maschinen, Kraftwerke, Minen und Land werden mit jedem Kauf um
   einen festen Faktor teurer, wie die Maschinen in Phase 1. Sonst könnte man später alles in Massen kaufen.
-  - Jede Maschine und jede Anlage kostet das 1,2-Fache der vorigen ihrer Art. Die zehnte kostet also gut das Fünffache der
-    ersten, die zwanzigste das Zweiunddreißigfache. Gerundet wird auf ganze Zahlen.
+  - Jede der ersten 20 Maschinen oder Anlagen einer Art macht die nächste um 20 % teurer. Die zehnte kostet also gut das
+    Fünffache der ersten, die zwanzigste das Zweiunddreißigfache. Gerundet wird auf ganze Zahlen.
+  - Jede weitere macht die nächste nur noch um 10 % teurer. Mit 20 % kostete das 39. Stahlwerk über 30.000 Stahl und brauchte
+    fast zwei Stunden, um das wieder zu erzeugen. Jetzt sind es 6.400. Verworfen: von Anfang an flacher, denn Nordamerika
+    fühlt sich so richtig an.
   - Jede Art zählt für sich, und es ist egal, in welchem Sektor eine Anlage steht. Upgrades haben ihre
     eigenen Preise.
   - Maschinen, die noch für Geld gekauft wurden, zählen mit. Wer zwölf Metallwerkstätten mitbringt, zahlt für die

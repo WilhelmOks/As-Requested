@@ -205,11 +205,11 @@ export const tuning = {
   awaySeconds: 300,
 
   /**
-   * How many times as much in materials each machine or works the AI builds itself takes as the one of its kind
-   * before it, as machines sold for money have it in their `growth`. More holds back building in masses, and has
-   * the player turn to other kinds sooner.
+   * How much more in materials the next machine or works the AI builds itself takes for each there is of its kind, as
+   * machines sold for money have it in their `growth`. More holds back building in masses, and has the player turn to
+   * other kinds sooner. @type {import('../game/dearer.js').Dearer}
    */
-  dearer: 1.2,
+  dearer: { growth: 1.2, until: 20, after: 1.1 },
 
   /**
    * Kinds of duck the shop's shelf has room to show; of those beyond it only the number is given.
