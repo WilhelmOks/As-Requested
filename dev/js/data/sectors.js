@@ -71,6 +71,12 @@ export const landPrice = {
   growth: 1.08,
   /** What the first field of a sector costs, materials by id, each as so many times what one inside a sector takes of steel then. @type {Record<string, number>} */
   entry: { [STEEL]: 7, [CONCRETE]: 7, [ELECTRONICS]: 0.7 },
+  /**
+   * The share of that which is left for the later sectors, as the way into those would otherwise take too long to save up
+   * for. It comes down to it bit by bit while the AI goes from so many fields taken over to so many, slowly enough for
+   * no field to ever make the way in cheaper.
+   */
+  eased: { from: 65, to: 80, share: 0.7 },
 };
 
 /** @param {string} id */
