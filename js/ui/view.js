@@ -53,6 +53,7 @@ import { chooseOneOpen, foldOrOpen, foldOrOpenPart } from './folding.js';
 import { toastChoiceFrom, toastChoices, toastSeconds, toastStayFrom, toastStays } from './toasts.js';
 import { takeBooked } from '../game/ledger.js';
 import { followCards } from './card-bar.js';
+import { carryCards } from './carry.js';
 import { download } from './download.js';
 import { fitToWidth } from './fit.js';
 import { leave } from './leave.js';
@@ -134,7 +135,7 @@ const hintActions = ['reorder-hint', 'status-hint', 'machine-hint', 'waves-hint'
  * view and builds a new one, so everything drawn here follows the choice.
  * @param {GameState} state
  * @param {{ reset: () => void, chooseLanguage: (id: string) => void, chooseDevMode: (on: boolean) => void, chooseFreeClicks: (on: boolean) => void,
- *   chooseFolding: (folding: Folding) => void, chooseToasts: (id: string) => void,
+ *   chooseFolding: (folding: Folding) => void, keepArrangements: () => void, chooseToasts: (id: string) => void,
  *   chooseToastStay: (id: string) => void, chooseOffline: (on: boolean) => void,
  *   stopCatchingUp: () => void, newsRead: () => void, landIsBought: () => void, canGoBack: () => boolean,
  *   goBack: () => void, skipTo: ((where: string) => void) | null, isPaused: () => boolean,
@@ -147,8 +148,10 @@ const hintActions = ['reorder-hint', 'status-hint', 'machine-hint', 'waves-hint'
  * @param {boolean} runsOffline  whether the factory runs on while the game is closed, kept by the
  *   caller too
  * @param {Looks} looks  what the player looks at, kept by the caller too; every change is noted in it
+ * @param {import('./arrangement.js').Arrangements} arrangements  how the player has arranged the cards, kept by the caller
+ *   too; every change is noted in it, and the caller told to keep it
  */
-export function createView(state, hooks, folding, toastChoice, toastStay, runsOffline, looks) {
+export function createView(state, hooks, folding, toastChoice, toastStay, runsOffline, looks, arrangements) {
   document.body.innerHTML = pageMarkup;
   fillStaticText();
 
@@ -170,6 +173,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     installButton: byId('install-button'),
     installShare: byId('install-share'),
     oneOpen: /** @type {HTMLInputElement} */ (byId('one-open')),
+    arrangingSetting: byId('arranging-setting'),
+    arrangeAnew: /** @type {HTMLButtonElement} */ (byId('arrange-anew')),
     offline: /** @type {HTMLInputElement} */ (byId('offline')),
     ducksMade: byId('ducks-made'),
     topBar: byId('top-bar'),
@@ -606,6 +611,12 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       case 'one-open':
         refold(chooseOneOpen(folding, el.oneOpen.checked, cardNames, cards.filter(c => !c.card.hidden).map(c => c.name)));
         break;
+      case 'arrange-anew':
+        for (const columns of Object.keys(arrangements)) delete arrangements[Number(columns)];
+        hooks.keepArrangements();
+        showArranging();
+        glide.changed();
+        break;
       case 'offline':
         hooks.chooseOffline(el.offline.checked);
         break;
@@ -799,8 +810,15 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     typed = '';
     showDevModeSwitch();
     showInstall();
+    showArranging();
     showResetWarning(false);
     if (!el.settings.open) el.settings.showModal();
+  }
+
+  /** Shows the setting for the cards' places where they can be given others, its button greyed while the page has them all where it puts them itself. */
+  function showArranging() {
+    el.arrangingSetting.hidden = !byId('board').classList.contains('is-spread');
+    setDisabled(el.arrangeAnew, Object.keys(arrangements).length === 0);
   }
 
   /** Swaps the settings for the warning that comes before a reset, or back. @param {boolean} shown */
@@ -1918,7 +1936,10 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   fitToWidth(el.ducksMade, listening.signal);
   for (const line of document.querySelectorAll('.picker-cost-line')) fitToWidth(/** @type {HTMLElement} */ (line), listening.signal);
   const cardBar = followCards({ bar: byId('card-bar'), board: byId('board'), topBar: el.topBar, signal: listening.signal });
-  spreadBoard(byId('board'), { above: /** @type {HTMLElement} */ (document.querySelector('.masthead')), glide, changed: cardBar.refresh, signal: listening.signal });
+  const hand = spreadBoard(byId('board'), {
+    above: /** @type {HTMLElement} */ (document.querySelector('.masthead')), glide, arrangements, arranged: hooks.keepArrangements, changed: cardBar.refresh, signal: listening.signal,
+  });
+  carryCards(byId('board'), hand, listening.signal);
   return { update, saved, close, openSettings, openNews, toast, catchingUp };
 }
 

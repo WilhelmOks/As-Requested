@@ -400,6 +400,11 @@ export const pageMarkup = `
           <span data-text="oneOpenText"></span>
         </label>
       </section>
+      <section class="setting" id="arranging-setting" hidden>
+        <h3 data-text="arrangingTitle"></h3>
+        <p data-text="arrangingText"></p>
+        <button type="button" class="quiet" id="arrange-anew" data-action="arrange-anew" data-text="arrangeAnew"></button>
+      </section>
       <section class="setting">
         <h3 data-text="offlineTitle"></h3>
         <label class="toggle">
