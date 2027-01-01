@@ -19,8 +19,8 @@ ohne Rechnung dahinter, sie werden erst beim Balancing eingestellt.
 
 | | kostet | macht | braucht |
 |---|---|---|---|
-| Siliziumwerk | 30 Stahl | 2 Sand + 1 Kohle → 1 Silizium, alle 2 Sekunden | 2 Strom |
-| Elektronikfabrik | 60 Stahl, 20 Beton | 1 Silizium + 1 Kupfer + 1 Blattgold → 1 Elektronik, alle 5 Sekunden | 2 Strom |
+| Siliziumwerk | 30 Stahl | 2 Sand + 1 Kohle → 1 Silizium, alle 2 Sekunden | 1,8 Strom |
+| Elektronikfabrik | 60 Stahl, 20 Beton | 1 Silizium + 1 Kupfer + 1 Blattgold → 1 Elektronik, alle 5 Sekunden | 1,5 Strom |
 
 - **Entschieden, warum diese drei:** Aus Silizium sind die Chips, aus Kupfer die Leiterbahnen, aus Gold die
   Kontakte, weil es nicht anläuft. Verworfen: Glas und Draht.
