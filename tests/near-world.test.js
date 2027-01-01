@@ -25,6 +25,7 @@ test('the game before the world has one field left to take in the first sector, 
   assert.deepEqual([isWhole(state, FIRST), nexts.some(({ id }) => isInReach(state, id)), fieldsInReach(state).length], [false, false, 1]);
   assert.ok(takeField(state, fieldsInReach(state)[0]), 'there is not enough for the last field');
   assert.deepEqual([isWhole(state, FIRST), fieldsInReach(state)], [true, nexts.map(({ land }) => land.home)]);
+  assert.ok(takeField(state, nexts[0].land.home), 'there is not enough for the first field of the next sector');
 });
 
 test('the game played for it is still what is loaded: nothing it has is unknown by now', () => {
