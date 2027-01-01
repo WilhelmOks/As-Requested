@@ -85,12 +85,13 @@ Phase 2 eng wird:
 | Tiefere Minen | Minen und Pumpen fördern 25 % mehr | endlos | 100 Stahl, 100 Beton |
 | Schnellere Motoren | alle Maschinen der Fabrik arbeiten 25 % schneller und brauchen 25 % mehr Strom | endlos | 400 Draht, 100 Stahl |
 | Weniger Abfall | alle Maschinen der Fabrik machen 20 % mehr aus denselben Rohstoffen | endlos | 50 Elektronik |
-| Stärkere Kabel | alle Kraftwerke bringen 10, 20, 35 und mit Supraleitern 50 % mehr Strom aus demselben Brennstoff | 4 | 800 Draht |
+| Stärkere Kabel | alle Kraftwerke bringen 10 % mehr Strom aus demselben Brennstoff | endlos, die ersten 4 mit eigenem Namen | 500 Draht |
 
 **Entschieden: Forschung kostet Elektronik, ein Upgrade kostet das, woraus es besteht.** Vorher kostete beides
 Elektronik, und die zwei Kacheln unterschieden sich kaum. Stahl, Beton und Draht braucht man auch für Felder, Anlagen und
 Maschinen, also entscheidet man zwischen Ausbauen und Verbessern. Bei den Kabeln kommt zum Draht mit jeder Stufe etwas
-anderes: Stahl für höhere Masten, Silizium für die Stromrichter, Elektronik für die Supraleiter. Die Upgrades gegen den
+anderes: Stahl für höhere Masten, Silizium für die Stromrichter, Elektronik für die Supraleiter. Danach kosten sie nur noch
+Draht. **Verworfen:** 30 % je Stufe, damit wäre Strom schnell kein Problem mehr. Die Upgrades gegen den
 Widerstand stehen in [Schritt 5](phase-2-schritt-5.md#zwei-upgrades-gegen-den-widerstand), die der übrigen Sektoren in
 [Schritt 6](phase-2-schritt-6.md).
 

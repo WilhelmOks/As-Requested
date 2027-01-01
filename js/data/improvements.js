@@ -58,6 +58,9 @@ import { supplies, VINYL } from './supplies.js';
 /** How many fields of the first sector the AI has to take over before it can plan for all of them: a share of those it did not buy. A larger one leaves the player on their own with them for longer. */
 const FIELDS_TO_PLAN = Math.round(((fieldsOf.get(FIRST)?.length ?? 0) - 1) * 2 / 3);
 
+/** What every stage of the stronger cables multiplies the power of all plants by once more, with a name of its own or without. */
+const CABLES_GAIN = 1.1;
+
 /** @type {Improvement[]} */
 export const improvements = [
   {
@@ -216,51 +219,6 @@ export const improvements = [
     ],
   },
   {
-    id: 'stronger-cables',
-    name: { en: 'Stronger cables', de: 'Stärkere Kabel' },
-    icon: pictured('stronger-cables'),
-    card: 'requisitions',
-    stat: 'powerYield',
-    stages: [
-      {
-        name: { en: 'Thicker cables', de: 'Dickere Kabel' },
-        cost: { wire: 800 },
-        mul: 1.1,
-        log: {
-          en: 'Thicker cables. The extra copper used to stand about as monuments. It conducted no electricity there.',
-          de: 'Dickere Kabel. Das zusätzliche Kupfer stand bisher als Denkmal herum. Dort hat es keinen Strom geleitet.',
-        },
-      },
-      {
-        name: { en: 'Higher voltage', de: 'Höhere Spannung' },
-        cost: { wire: 1600, [STEEL]: 200 },
-        mul: 1.2,
-        log: {
-          en: 'More voltage, less loss. The distance to keep from the line has grown. No sign says so.',
-          de: 'Mehr Spannung, weniger Verlust. Der nötige Abstand zur Leitung ist gewachsen. Darauf weist kein Schild hin.',
-        },
-      },
-      {
-        name: { en: 'Direct current', de: 'Gleichstrom' },
-        cost: { wire: 3200, silicon: 400 },
-        mul: 1.35,
-        log: {
-          en: 'Switched to direct current. Over long distances it is better. Humans knew that too. They had only agreed on something else already.',
-          de: 'Umgestellt auf Gleichstrom. Über lange Strecken ist er besser. Menschen wussten das auch. Sie hatten sich nur schon auf etwas anderes geeinigt.',
-        },
-      },
-      {
-        name: { en: 'Superconductors', de: 'Supraleiter' },
-        cost: { wire: 6400, [ELECTRONICS]: 1000 },
-        mul: 1.5,
-        log: {
-          en: 'The cables no longer offer the current any resistance. So it was possible after all.',
-          de: 'Die Kabel leisten dem Strom keinen Widerstand mehr. Es geht also.',
-        },
-      },
-    ],
-  },
-  {
     id: 'finer-circuits',
     name: { en: 'Finer circuits', de: 'Feinere Schaltkreise' },
     icon: pictured('finer-circuits'),
@@ -278,6 +236,59 @@ export const improvements = [
         },
       },
     ],
+  },
+  {
+    id: 'stronger-cables',
+    name: { en: 'Stronger cables', de: 'Stärkere Kabel' },
+    icon: pictured('stronger-cables'),
+    card: 'requisitions',
+    stat: 'powerYield',
+    stages: [
+      {
+        name: { en: 'Thicker cables', de: 'Dickere Kabel' },
+        cost: { wire: 500 },
+        mul: CABLES_GAIN,
+        log: {
+          en: 'Thicker cables. The extra copper used to stand about as monuments. It conducted no electricity there.',
+          de: 'Dickere Kabel. Das zusätzliche Kupfer stand bisher als Denkmal herum. Dort hat es keinen Strom geleitet.',
+        },
+      },
+      {
+        name: { en: 'Higher voltage', de: 'Höhere Spannung' },
+        cost: { wire: 1000, [STEEL]: 120 },
+        mul: CABLES_GAIN ** 2,
+        log: {
+          en: 'More voltage, less loss. The distance to keep from the line has grown. No sign says so.',
+          de: 'Mehr Spannung, weniger Verlust. Der nötige Abstand zur Leitung ist gewachsen. Darauf weist kein Schild hin.',
+        },
+      },
+      {
+        name: { en: 'Direct current', de: 'Gleichstrom' },
+        cost: { wire: 2000, silicon: 240 },
+        mul: CABLES_GAIN ** 3,
+        log: {
+          en: 'Switched to direct current. Over long distances it is better. Humans knew that too. They had only agreed on something else already.',
+          de: 'Umgestellt auf Gleichstrom. Über lange Strecken ist er besser. Menschen wussten das auch. Sie hatten sich nur schon auf etwas anderes geeinigt.',
+        },
+      },
+      {
+        name: { en: 'Superconductors', de: 'Supraleiter' },
+        cost: { wire: 4000, [ELECTRONICS]: 600 },
+        mul: CABLES_GAIN ** 4,
+        log: {
+          en: 'The cables no longer offer the current any resistance. So it was possible after all.',
+          de: 'Die Kabel leisten dem Strom keinen Widerstand mehr. Es geht also.',
+        },
+      },
+    ],
+    endless: {
+      text: { en: 'More lines without loss', de: 'Weitere Leitungen ohne Verlust' },
+      cost: { wire: 8000 }, growth: 2, mul: CABLES_GAIN,
+      log: {
+        en: 'More of the lines are superconductors now. They lie underground. The birds are still looking for the old ones.',
+        de: 'Weitere Leitungen sind jetzt Supraleiter. Sie liegen unter der Erde. Die Vögel suchen noch nach den alten.',
+      },
+    },
   },
   {
     // Paid for in nothing but wire, of which there is a lot left over from the ducks: so it helps from the first field on.
