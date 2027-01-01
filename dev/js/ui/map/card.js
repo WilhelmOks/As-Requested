@@ -575,10 +575,11 @@ const hasYards = state => (worksInAll(state)[YARD] ?? 0) > 0;
 
 /** How many fields there are, and what all of them together do by way of the planes and the yards, as far as there are any. @param {import('../../game/state.js').GameState} state */
 function byFieldsMarkup(state) {
-  const fields = { icon: iconSvg(fieldIcon), n: ownFields(state).length }, each = stat(state, 'speedPerField'), planes = improvementById('cargo-planes'), yard = workById(YARD);
-  const line = (/** @type {string} */ icon, /** @type {string} */ says) => `<p class="land-by-fields">${iconSvg(icon)}<span>${says}</span></p>`;
-  return (each > 0 ? line(planes.icon, `${tr(planes.name)}: ${tr(text.fieldsAndMachines, fields)} <strong>${change(spedByFields(state, each))}</strong>`) : '')
-    + (hasYards(state) ? line(yard.icon, `${tr(text.breakingYards)}: ${tr(text.fieldsAndScrap, { ...fields, names: materialNames(yard.breaksInto ?? []) })} <strong data-yards></strong>`) : '');
+  const each = stat(state, 'speedPerField'), planes = improvementById('cargo-planes'), yard = workById(YARD);
+  const line = (/** @type {string} */ icon, /** @type {string} */ says) => `<p>${iconSvg(icon)}<span>${says}</span></p>`;
+  const lines = (each > 0 ? line(planes.icon, `${tr(planes.name)}: ${tr(text.machinesSpeed)} <strong>${change(spedByFields(state, each))}</strong>`) : '')
+    + (hasYards(state) ? line(yard.icon, `${tr(text.breakingYards)}: ${tr(text.eachOf, { names: materialNames(yard.breaksInto ?? []) })} <strong data-yards></strong>`) : '');
+  return lines && `<div class="land-by-fields"><strong>${tr(text.fieldsBring, { icon: iconSvg(fieldIcon), n: ownFields(state).length })}</strong><div>${lines}</div></div>`;
 }
 
 /** All sectors in one list; what is special about one is only named, and told on its map. @param {import('../../game/state.js').GameState} state */
