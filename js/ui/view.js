@@ -30,7 +30,7 @@ import { inOrder, mixBefore, throughputInFactory, throughputOnLand } from '../ga
 import { endlessTimes, improvedBy, improvementCost, madeImprovements, openImprovements, soleCurrency, timesImproved } from '../game/improvements.js';
 import { isIndependent } from '../game/land.js';
 import { canPlan } from '../game/planning.js';
-import { saveText } from '../game/save.js';
+import { readSave, saveText } from '../game/save.js';
 import { isAllTaken } from '../game/reach.js';
 import { packageById, packages } from '../game/packages.js';
 import { kindsOnShow } from '../game/shelf.js';
@@ -139,8 +139,8 @@ const hintActions = ['reorder-hint', 'status-hint', 'machine-hint', 'waves-hint'
  *   chooseFolding: (folding: Folding) => void, keepArrangements: () => void, chooseToasts: (id: string) => void,
  *   chooseToastStay: (id: string) => void, chooseOffline: (on: boolean) => void,
  *   stopCatchingUp: () => void, newsRead: () => void, landIsBought: () => void, canGoBack: () => boolean,
- *   goBack: () => void, skipTo: ((where: string) => void) | null, isPaused: () => boolean,
- *   pause: (on: boolean) => void }} hooks  skipTo: puts the ready-made game before the `land` or the `world` in place of this one, null where no game can be kept
+ *   goBack: () => void, skipTo: ((where: string) => void) | null, startWith: ((other: GameState) => void) | null, isPaused: () => boolean,
+ *   pause: (on: boolean) => void }} hooks  skipTo: puts the ready-made game before the `land` or the `world` in place of this one, and startWith: any other; both null where no game can be kept
  * @param {Folding} folding  which cards and parts of them start folded, kept by the caller across views
  * @param {import('./toasts.js').ToastChoice} toastChoice  which log lines come up as toasts, kept
  *   by the caller too
@@ -161,15 +161,17 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     plan: byId('plan'),
     nextStep: byId('next-step'),
     versionLabel: byId('version-label'),
-    skips: /** @type {HTMLElement[]} */ ([...document.querySelectorAll('[data-action="skip-to"]')]),
     pause: byId('pause'),
-    exportSave: byId('export-save'),
     devMode: /** @type {HTMLInputElement} */ (byId('dev-mode')),
     devModeSetting: byId('dev-mode-setting'),
     freeClicks: /** @type {HTMLInputElement} */ (byId('free-clicks')),
     freeClicksSetting: byId('free-clicks-setting'),
     freeClicksText: byId('free-clicks-text'),
+    skipSetting: byId('skip-setting'),
     wayBackSetting: byId('way-back-setting'),
+    settingGroups: /** @type {HTMLElement[]} */ ([...document.querySelectorAll('.setting-group')]),
+    devGroup: byId('settings-dev'),
+    settingTabs: byId('setting-tabs'),
     installSetting: byId('install-setting'),
     installButton: byId('install-button'),
     installShare: byId('install-share'),
@@ -240,7 +242,13 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     settings: /** @type {HTMLDialogElement} */ (byId('settings')),
     settingsMain: byId('settings-main'),
     settingsConfirm: byId('settings-confirm'),
-    resetCancel: byId('reset-cancel'),
+    confirmTitle: byId('confirm-title'),
+    confirmWarning: byId('confirm-warning'),
+    confirmCancel: byId('confirm-cancel'),
+    confirmGo: byId('confirm-go'),
+    loadSave: byId('load-save'),
+    loadFile: /** @type {HTMLInputElement} */ (byId('load-file')),
+    loadProblem: byId('load-problem'),
     done: /** @type {HTMLDialogElement} */ (byId('done')),
     doneTitle: byId('done-title'),
     doneList: byId('done-list'),
@@ -399,6 +407,14 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     if (event.pointerType !== 'mouse' || (event.movementX === 0 && event.movementY === 0)) return;
     if (meetCard(event.target)) markNew();
   }, { signal: listening.signal });
+  el.loadFile.addEventListener('change', async () => {
+    const file = el.loadFile.files?.[0];
+    if (!file) return;
+    const raw = await file.text();
+    // For the same file to be chosen again, which would be no change.
+    el.loadFile.value = '';
+    offerToLoad(raw);
+  }, { signal: listening.signal });
   el.priceSlider.addEventListener('input', () => {
     setPrice(state, percentAt(Number(el.priceSlider.value)));
     update(null);
@@ -414,6 +430,12 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   for (const dialog of /** @type {NodeListOf<HTMLDialogElement>} */ (document.querySelectorAll('.sheet'))) {
     if (dialog !== el.catchUp) closeFromOutside(dialog, listening.signal);
   }
+
+  /** What is done once the player says yes to what the settings ask; null while they ask nothing. @type {(() => void) | null} */
+  let confirmed = null;
+
+  /** The group of settings chosen last, where a phone shows one at a time; null before the first choice. @type {string | null} */
+  let settingGroup = null;
 
   // The letters typed since the settings opened, as many as the passphrase has.
   let typed = '';
@@ -541,6 +563,11 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       case 'feedback-close':
         feedback.close();
         break;
+      case 'setting-group':
+        settingGroup = /** @type {string} */ (id);
+        drawSettingGroups();
+        el.settings.scrollTop = 0;
+        break;
       case 'settings-close':
         el.settings.close();
         break;
@@ -593,11 +620,15 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
         showDevMode();
         break;
       case 'skip-to':
-        if (window.confirm(tr(id === 'land' ? text.skipToLandWarning : text.skipToWorldWarning))) hooks.skipTo?.(/** @type {string} */ (id));
+        askFirst({ title: text.loadConfirmTitle, warning: id === 'land' ? text.skipToLandWarning : text.skipToWorldWarning, go: text.loadConfirm },
+          () => hooks.skipTo?.(/** @type {string} */ (id)));
         break;
       case 'export-save':
         // Named by the version and the moment, so that several lie in the order they were made.
         download(`as-requested-${build}-${new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-')}.json`, saveText(state, Date.now()));
+        break;
+      case 'load-save':
+        el.loadFile.click();
         break;
       case 'free-clicks':
         hooks.chooseFreeClicks(el.freeClicks.checked);
@@ -632,13 +663,13 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
         hooks.chooseLanguage(/** @type {string} */ (id));
         break;
       case 'reset-ask':
-        showResetWarning(true);
+        askFirst({ title: text.resetConfirmTitle, warning: text.resetWarning, go: text.resetConfirm }, hooks.reset);
         break;
-      case 'reset-cancel':
-        showResetWarning(false);
+      case 'confirm-cancel':
+        askNothing();
         break;
-      case 'reset':
-        hooks.reset();
+      case 'confirm-go':
+        confirmed?.();
         break;
       default:
         throw new Error(`No handler for data-action="${action}".`);
@@ -648,10 +679,10 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   function showDevMode() {
     const version = tr(text.versionLabel, { release, build });
     setText(el.versionLabel, devMode() ? `${version} · ${tr(text.devMark)}` : version);
-    el.pause.hidden = el.exportSave.hidden = !devMode();
+    el.pause.hidden = !devMode();
     setText(el.pause, tr(hooks.isPaused() ? text.goOn : text.pause));
     el.pause.classList.toggle('is-on', hooks.isPaused());
-    for (const skip of el.skips) skip.hidden = !(devMode() && hooks.skipTo);
+    el.skipSetting.hidden = !(devMode() && hooks.skipTo);
     el.devMode.checked = devMode();
     el.freeClicksSetting.hidden = !devMode();
     el.freeClicks.checked = freeClicks();
@@ -799,6 +830,18 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   function showDevModeSwitch() {
     el.devModeSetting.hidden = !devModeSwitchShown();
     el.wayBackSetting.hidden = !(devMode() && isIndependent(state) && hooks.canGoBack());
+    el.devGroup.hidden = !(devMode() || devModeSwitchShown());
+    drawSettingGroups();
+  }
+
+  /** Marks the group of settings a phone shows, and its tab: the one chosen last, or the first where that is out of sight. */
+  function drawSettingGroups() {
+    const open = el.settingGroups.find(({ id, hidden }) => id === settingGroup && !hidden) ?? el.settingGroups[0];
+    for (const group of el.settingGroups) group.classList.toggle('is-current', group === open);
+    for (const tab of /** @type {HTMLCollectionOf<HTMLElement>} */ (el.settingTabs.children)) {
+      tab.hidden = byId(/** @type {string} */ (tab.dataset.id)).hidden;
+      tab.setAttribute('aria-current', String(tab.dataset.id === open.id));
+    }
   }
 
   /** Offers the game as an app where this browser can install it, in the way it can. */
@@ -809,13 +852,15 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     el.installShare.hidden = way !== 'share';
   }
 
-  /** Opens the settings at their start, never part-way into a reset. */
+  /** Opens the settings at their start, never at what they asked when they were closed. */
   function openSettings() {
     typed = '';
     showDevModeSwitch();
     showInstall();
     showArranging();
-    showResetWarning(false);
+    askNothing();
+    el.loadSave.hidden = hooks.startWith === null;
+    el.loadProblem.hidden = true;
     if (!el.settings.open) el.settings.showModal();
   }
 
@@ -825,11 +870,44 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     setDisabled(el.arrangeAnew, Object.keys(arrangements).length === 0);
   }
 
-  /** Swaps the settings for the warning that comes before a reset, or back. @param {boolean} shown */
-  function showResetWarning(shown) {
-    el.settingsMain.hidden = shown;
+  /**
+   * Swaps the settings for the warning that comes before what cannot be undone.
+   * @param {Record<'title' | 'warning' | 'go', import('../lang.js').Localized>} question  `go` is the button to do it all the same
+   * @param {() => void} act  what is done then
+   */
+  function askFirst({ title, warning, go }, act) {
+    confirmed = act;
+    setText(el.confirmTitle, tr(title));
+    setText(el.confirmWarning, tr(warning));
+    setText(el.confirmGo, tr(go));
+    showWarning(true);
+    el.confirmCancel.focus();
+  }
+
+  /** Goes back to the settings, with nothing done. */
+  function askNothing() {
+    confirmed = null;
+    showWarning(false);
+  }
+
+  /** @param {boolean} shown */
+  function showWarning(shown) {
+    el.settingsMain.hidden = el.settingTabs.hidden = shown;
     el.settingsConfirm.hidden = !shown;
-    if (shown) el.resetCancel.focus();
+  }
+
+  /** Asks whether the game in a file is to take the place of this one, or says that there is none in it. @param {string} raw  what is in the file */
+  function offerToLoad(raw) {
+    /** @type {GameState} */
+    let other;
+    try {
+      other = readSave(raw).state;
+    } catch {
+      el.loadProblem.hidden = false;
+      return;
+    }
+    el.loadProblem.hidden = true;
+    askFirst({ title: text.loadConfirmTitle, warning: text.loadWarning, go: text.loadConfirm }, () => hooks.startWith?.(other));
   }
 
   /** @param {TickReport | null} report  what the last step did, or null after a click */

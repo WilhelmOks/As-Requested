@@ -496,7 +496,7 @@ export const text = {
     en: 'Choose “Add to Home Screen” in the browser’s Share menu. The app starts with a save of its own.',
     de: 'Im Teilen-Menü des Browsers „Zum Home-Bildschirm“ wählen. Die App beginnt mit einem eigenen Spielstand.',
   },
-  saveTitle: { en: 'Saving', de: 'Speichern' },
+  saveTitle: { en: 'Saved game', de: 'Spielstand' },
   saveAuto: {
     en: 'Progress saves automatically in this browser.',
     de: 'Der Fortschritt wird automatisch in diesem Browser gespeichert.',
@@ -506,6 +506,22 @@ export const text = {
     en: (/** @type {{ problem: string }} */ { problem }) => `Progress could not be saved: ${problem}`,
     de: (/** @type {{ problem: string }} */ { problem }) => `Fortschritt konnte nicht gespeichert werden: ${problem}`,
   },
+  saveAsFile: {
+    en: 'As a file, it can go with you to another browser or device.',
+    de: 'Als Datei lässt er sich in einen anderen Browser oder auf ein anderes Gerät mitnehmen.',
+  },
+  exportSave: { en: 'Export', de: 'Exportieren' },
+  loadSave: { en: 'Load…', de: 'Laden …' },
+  loadFailed: {
+    en: 'There is no saved game in this file that this version of the game can read.',
+    de: 'In dieser Datei ist kein Spielstand, den diese Version des Spiels lesen kann.',
+  },
+  loadConfirmTitle: { en: 'Load this game?', de: 'Diesen Spielstand laden?' },
+  loadWarning: {
+    en: 'It takes the place of the game you are playing now, whose progress is then lost.',
+    de: 'Er ersetzt dein jetziges Spiel, dessen Fortschritt dann verloren ist.',
+  },
+  loadConfirm: { en: 'Load', de: 'Laden' },
   storageRefused: {
     en: 'this browser does not let the page store anything, so progress ends when the tab closes.',
     de: 'Dieser Browser lässt die Seite nichts speichern, der Fortschritt endet mit dem Schließen des Tabs.',
@@ -513,6 +529,9 @@ export const text = {
 
   // Settings
   settings: { en: 'Settings', de: 'Einstellungen' },
+  settingsDisplay: { en: 'Display', de: 'Anzeige' },
+  settingsGame: { en: 'Game', de: 'Spiel' },
+  settingsAbout: { en: 'About', de: 'Info' },
   tabs: { en: 'Sections', de: 'Bereiche' },
   newMark: { en: 'new', de: 'neu' },
   cardBar: { en: 'Cards', de: 'Kacheln' },
@@ -583,17 +602,17 @@ export const text = {
   devMark: { en: 'DEV', de: 'DEV' },
   pause: { en: 'Pause', de: 'Pause' },
   goOn: { en: 'Resume', de: 'Weiter' },
+  skipTitle: { en: 'Ready-made games', de: 'Fertige Spielstände' },
   skipToLand: { en: 'Just before Utah', de: 'Kurz vor Utah' },
   skipToLandWarning: {
-    en: 'Load a game that is seconds away from the money for Utah? Your current progress is lost.',
-    de: 'Einen Spielstand laden, in dem das Geld für Utah in wenigen Sekunden reicht? Dein jetziger Fortschritt geht verloren.',
+    en: 'In it, the money for Utah is seconds away. Your current progress is lost.',
+    de: 'Darin reicht das Geld für Utah in wenigen Sekunden. Dein jetziger Fortschritt geht verloren.',
   },
   skipToWorld: { en: 'Just before the world', de: 'Kurz vor der Welt' },
   skipToWorldWarning: {
-    en: 'Load a game in which only one field of North America is left to take over? Your current progress is lost.',
-    de: 'Einen Spielstand laden, in dem nur noch ein Feld von Nordamerika zu übernehmen ist? Dein jetziger Fortschritt geht verloren.',
+    en: 'In it, only one field of North America is left to take over. Your current progress is lost.',
+    de: 'Darin ist nur noch ein Feld von Nordamerika zu übernehmen. Dein jetziger Fortschritt geht verloren.',
   },
-  exportSave: { en: 'Export', de: 'Export' },
   feedbackTitle: { en: 'Feedback', de: 'Rückmeldung' },
   feedbackIntro: {
     en: 'Found a bug, or have an idea? Send it from here.',
