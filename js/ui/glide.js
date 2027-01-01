@@ -27,6 +27,10 @@ export class Glide {
   #begun = new Set();
   /** The cards that had a place in sight when places were last given out. @type {Set<HTMLElement>} */
   #placed = new Set();
+  /** The card in the player's hand, which goes where that takes it. @type {HTMLElement | null} */
+  #held = null;
+  /** The card let go last and what has it lie over all others, as long as it has not set out for its place. @type {{ card: HTMLElement, zIndex: string } | null} */
+  #landing = null;
 
   /** Called when a card has another size to come to, or has come to it, for whoever places the cards by that. */
   changed = () => {};
@@ -42,15 +46,16 @@ export class Glide {
     this.#heights.set(card, heightInSight(card));
   }
 
-  /** Has a card come to the size that what is in it has made it, from the one it is seen at. @param {HTMLElement} card */
+  /** Has a card come to the size that what is in it has made it, from the one it is seen at, and says whether that is another than it was to have. @param {HTMLElement} card */
   resize(card) {
     // One that is closing still shows what it is about to hide, and is on its way already.
-    if (card.classList.contains('is-closing')) return;
-    const to = this.#natural(card);
-    if (!differ(to, this.heightOf(card))) return;
+    if (card.classList.contains('is-closing')) return false;
+    const to = this.natural(card);
+    if (!differ(to, this.heightOf(card))) return false;
     const from = this.#from(card);
     this.#stop(card);
     this.#size(card, from, to);
+    return true;
   }
 
   /** Folds a card to its heading, or opens it. What is in it stays in sight until it has closed over it. @param {HTMLElement} card @param {boolean} folded */
@@ -62,6 +67,20 @@ export class Glide {
     if (!folded) this.#size(card, from, heightInSight(card));
     else if (this.#size(card, from, to)) card.classList.add('is-closing');
     this.changed();
+  }
+
+  /** Leaves a card to the player's hand. @param {HTMLElement} card */
+  hold(card) {
+    this.#moving.get(card)?.cancel();
+    this.#moving.delete(card);
+    this.#held = card;
+  }
+
+  /** Takes the card back from the player's hand, to glide to the place it is given next as far over the others as it is now. */
+  release() {
+    if (!this.#held) throw new Error('No card is in hand to be let go.');
+    this.#landing = { card: this.#held, zIndex: getComputedStyle(this.#held).zIndex };
+    this.#held = null;
   }
 
   /** Has what grows or shrinks do so with nothing moving along, as all are in their places. */
@@ -77,6 +96,7 @@ export class Glide {
     for (const animation of this.#moving.values()) animation.cancel();
     this.#moving.clear();
     this.#begun.clear();
+    this.#landing = null;
     place();
     this.#placed = new Set(cards);
   }
@@ -86,15 +106,16 @@ export class Glide {
    * @param {HTMLElement[]} cards @param {() => void} place  puts them there
    */
   move(cards, place) {
-    const begun = [...this.#begun];
-    const seen = new Map(cards.filter(card => this.#placed.has(card)).map(card => [card, card.getBoundingClientRect()]));
+    const begun = [...this.#begun], landing = this.#landing;
+    const seen = new Map(cards.filter(card => this.#placed.has(card) && card !== this.#held).map(card => [card, card.getBoundingClientRect()]));
     this.place(cards, place);
     if (isStill()) return;
     for (const [card, { left, top }] of seen) {
       const there = card.getBoundingClientRect();
       const across = left - there.left, down = top - there.top;
       if (!differ(across, 0) && !differ(down, 0)) continue;
-      const animation = card.animate([{ transform: `translate(${across}px, ${down}px)` }, { transform: 'none' }], pace);
+      const over = card === landing?.card ? { zIndex: landing.zIndex } : {};
+      const animation = card.animate([{ transform: `translate(${across}px, ${down}px)`, ...over }, { transform: 'none', ...over }], pace);
       animation.onfinish = () => {
         animation.cancel();
         this.#moving.delete(card);
@@ -113,7 +134,7 @@ export class Glide {
   }
 
   /** How tall what is in a card makes it, whatever it is on its way there. @param {HTMLElement} card */
-  #natural(card) {
+  natural(card) {
     const effect = this.#sizing.get(card)?.effect;
     if (!(effect instanceof KeyframeEffect)) return heightInSight(card);
     effect.target = null;

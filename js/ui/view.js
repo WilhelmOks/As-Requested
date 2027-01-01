@@ -24,6 +24,7 @@ import {
   statLabel, steppedPrice, supplyById, suppliesInUse, unfoundPackages, unfoundPatterns, unsoldDucks, visibleMachines,
 } from '../game/derived.js';
 import { inOrder, mixBefore, thingOf, throughputInFactory } from '../game/throughput.js';
+import { readSave, saveText } from '../game/save.js';
 import { packageById, packages } from '../game/packages.js';
 import { kindsOnShow } from '../game/shelf.js';
 import { isPlain, kindById, optionById, optionsOf, plainStyle } from '../game/style.js';
@@ -44,6 +45,7 @@ import { chooseOneOpen, foldOrOpen, foldOrOpenPart } from './folding.js';
 import { toastChoiceFrom, toastChoices, toastSeconds, toastStayFrom, toastStays } from './toasts.js';
 import { takeBooked } from '../game/ledger.js';
 import { followCards } from './card-bar.js';
+import { carryCards } from './carry.js';
 import { fitToWidth } from './fit.js';
 import { leave } from './leave.js';
 import { percentAt, stepOf } from './price-slider.js';
@@ -121,9 +123,10 @@ const hintActions = ['reorder-hint', 'status-hint', 'machine-hint', 'waves-hint'
  * view and builds a new one, so everything drawn here follows the choice.
  * @param {GameState} state
  * @param {{ reset: () => void, chooseLanguage: (id: string) => void, chooseDevMode: (on: boolean) => void, chooseFreeClicks: (on: boolean) => void,
- *   chooseFolding: (folding: Folding) => void, chooseToasts: (id: string) => void,
+ *   chooseFolding: (folding: Folding) => void, keepArrangements: () => void, chooseToasts: (id: string) => void,
  *   chooseToastStay: (id: string) => void, chooseOffline: (on: boolean) => void,
- *   stopCatchingUp: () => void, newsRead: () => void }} hooks
+ *   stopCatchingUp: () => void, newsRead: () => void,
+ *   startWith: ((other: GameState) => void) | null }} hooks  startWith: puts another game in place of this one, null where no game can be kept
  * @param {Folding} folding  which cards and parts of them start folded, kept by the caller across views
  * @param {import('./toasts.js').ToastChoice} toastChoice  which log lines come up as toasts, kept
  *   by the caller too
@@ -132,8 +135,10 @@ const hintActions = ['reorder-hint', 'status-hint', 'machine-hint', 'waves-hint'
  * @param {boolean} runsOffline  whether the factory runs on while the game is closed, kept by the
  *   caller too
  * @param {Looks} looks  what the player looks at, kept by the caller too; every change is noted in it
+ * @param {import('./arrangement.js').Arrangements} arrangements  how the player has arranged the cards, kept by the caller
+ *   too; every change is noted in it, and the caller told to keep it
  */
-export function createView(state, hooks, folding, toastChoice, toastStay, runsOffline, looks) {
+export function createView(state, hooks, folding, toastChoice, toastStay, runsOffline, looks, arrangements) {
   document.body.innerHTML = pageMarkup;
   fillStaticText();
 
@@ -147,10 +152,15 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     freeClicks: /** @type {HTMLInputElement} */ (byId('free-clicks')),
     freeClicksSetting: byId('free-clicks-setting'),
     freeClicksText: byId('free-clicks-text'),
+    settingGroups: /** @type {HTMLElement[]} */ ([...document.querySelectorAll('.setting-group')]),
+    devGroup: byId('settings-dev'),
+    settingTabs: byId('setting-tabs'),
     installSetting: byId('install-setting'),
     installButton: byId('install-button'),
     installShare: byId('install-share'),
     oneOpen: /** @type {HTMLInputElement} */ (byId('one-open')),
+    arrangingSetting: byId('arranging-setting'),
+    arrangeAnew: /** @type {HTMLButtonElement} */ (byId('arrange-anew')),
     offline: /** @type {HTMLInputElement} */ (byId('offline')),
     ducksMade: byId('ducks-made'),
     moneyBar: byId('money-bar'),
@@ -206,7 +216,13 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     settings: /** @type {HTMLDialogElement} */ (byId('settings')),
     settingsMain: byId('settings-main'),
     settingsConfirm: byId('settings-confirm'),
-    resetCancel: byId('reset-cancel'),
+    confirmTitle: byId('confirm-title'),
+    confirmWarning: byId('confirm-warning'),
+    confirmCancel: byId('confirm-cancel'),
+    confirmGo: byId('confirm-go'),
+    loadSave: byId('load-save'),
+    loadFile: /** @type {HTMLInputElement} */ (byId('load-file')),
+    loadProblem: byId('load-problem'),
     done: /** @type {HTMLDialogElement} */ (byId('done')),
     doneTitle: byId('done-title'),
     doneList: byId('done-list'),
@@ -343,6 +359,14 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     if (event.pointerType !== 'mouse' || (event.movementX === 0 && event.movementY === 0)) return;
     if (meetCard(event.target)) markNew();
   }, { signal: listening.signal });
+  el.loadFile.addEventListener('change', async () => {
+    const file = el.loadFile.files?.[0];
+    if (!file) return;
+    const raw = await file.text();
+    // For the same file to be chosen again, which would be no change.
+    el.loadFile.value = '';
+    offerToLoad(raw);
+  }, { signal: listening.signal });
   el.priceSlider.addEventListener('input', () => {
     setPrice(state, percentAt(Number(el.priceSlider.value)));
     update(null);
@@ -355,6 +379,12 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
 
   // Catching up closes once it is done, or when its button stops it; Escape does neither.
   el.catchUp.addEventListener('cancel', event => event.preventDefault(), { signal: listening.signal });
+
+  /** What is done once the player says yes to what the settings ask; null while they ask nothing. @type {(() => void) | null} */
+  let confirmed = null;
+
+  /** The group of settings chosen last, where a phone shows one at a time; null before the first choice. @type {string | null} */
+  let settingGroup = null;
 
   // The letters typed since the settings opened, as many as the passphrase has.
   let typed = '';
@@ -439,6 +469,11 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       case 'feedback-close':
         feedback.close();
         break;
+      case 'setting-group':
+        settingGroup = /** @type {string} */ (id);
+        drawSettingGroups();
+        el.settings.scrollTop = 0;
+        break;
       case 'settings-close':
         el.settings.close();
         break;
@@ -483,6 +518,13 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       case 'done-close':
         el.done.close();
         break;
+      case 'export-save':
+        // Named by the version and the moment, so that several lie in the order they were made.
+        download(`as-requested-${build}-${new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-')}.json`, saveText(state, Date.now()));
+        break;
+      case 'load-save':
+        el.loadFile.click();
+        break;
       case 'free-clicks':
         hooks.chooseFreeClicks(el.freeClicks.checked);
         break;
@@ -499,6 +541,12 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       case 'one-open':
         refold(chooseOneOpen(folding, el.oneOpen.checked, cardNames, cards.filter(c => !c.card.hidden).map(c => c.name)));
         break;
+      case 'arrange-anew':
+        for (const columns of Object.keys(arrangements)) delete arrangements[Number(columns)];
+        hooks.keepArrangements();
+        showArranging();
+        glide.changed();
+        break;
       case 'offline':
         hooks.chooseOffline(el.offline.checked);
         break;
@@ -510,13 +558,13 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
         hooks.chooseLanguage(/** @type {string} */ (id));
         break;
       case 'reset-ask':
-        showResetWarning(true);
+        askFirst({ title: text.resetConfirmTitle, warning: text.resetWarning, go: text.resetConfirm }, hooks.reset);
         break;
-      case 'reset-cancel':
-        showResetWarning(false);
+      case 'confirm-cancel':
+        askNothing();
         break;
-      case 'reset':
-        hooks.reset();
+      case 'confirm-go':
+        confirmed?.();
         break;
       default:
         throw new Error(`No handler for data-action="${action}".`);
@@ -653,6 +701,18 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   /** Decided as the settings open and when the passphrase is typed, never by the switch itself, which would hide it under the click. */
   function showDevModeSwitch() {
     el.devModeSetting.hidden = !devModeSwitchShown();
+    el.devGroup.hidden = !(devMode() || devModeSwitchShown());
+    drawSettingGroups();
+  }
+
+  /** Marks the group of settings a phone shows, and its tab: the one chosen last, or the first where that is out of sight. */
+  function drawSettingGroups() {
+    const open = el.settingGroups.find(({ id, hidden }) => id === settingGroup && !hidden) ?? el.settingGroups[0];
+    for (const group of el.settingGroups) group.classList.toggle('is-current', group === open);
+    for (const tab of /** @type {HTMLCollectionOf<HTMLElement>} */ (el.settingTabs.children)) {
+      tab.hidden = byId(/** @type {string} */ (tab.dataset.id)).hidden;
+      tab.setAttribute('aria-current', String(tab.dataset.id === open.id));
+    }
   }
 
   /** Offers the game as an app where this browser can install it, in the way it can. */
@@ -663,20 +723,62 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     el.installShare.hidden = way !== 'share';
   }
 
-  /** Opens the settings at their start, never part-way into a reset. */
+  /** Opens the settings at their start, never at what they asked when they were closed. */
   function openSettings() {
     typed = '';
     showDevModeSwitch();
     showInstall();
-    showResetWarning(false);
+    showArranging();
+    askNothing();
+    el.loadSave.hidden = hooks.startWith === null;
+    el.loadProblem.hidden = true;
     if (!el.settings.open) el.settings.showModal();
   }
 
-  /** Swaps the settings for the warning that comes before a reset, or back. @param {boolean} shown */
-  function showResetWarning(shown) {
-    el.settingsMain.hidden = shown;
+  /** Shows the setting for the cards' places where they can be given others, its button greyed while the page has them all where it puts them itself. */
+  function showArranging() {
+    el.arrangingSetting.hidden = !byId('board').classList.contains('is-spread');
+    setDisabled(el.arrangeAnew, Object.keys(arrangements).length === 0);
+  }
+
+  /**
+   * Swaps the settings for the warning that comes before what cannot be undone.
+   * @param {Record<'title' | 'warning' | 'go', import('../lang.js').Localized>} question  `go` is the button to do it all the same
+   * @param {() => void} act  what is done then
+   */
+  function askFirst({ title, warning, go }, act) {
+    confirmed = act;
+    setText(el.confirmTitle, tr(title));
+    setText(el.confirmWarning, tr(warning));
+    setText(el.confirmGo, tr(go));
+    showWarning(true);
+    el.confirmCancel.focus();
+  }
+
+  /** Goes back to the settings, with nothing done. */
+  function askNothing() {
+    confirmed = null;
+    showWarning(false);
+  }
+
+  /** @param {boolean} shown */
+  function showWarning(shown) {
+    el.settingsMain.hidden = el.settingTabs.hidden = shown;
     el.settingsConfirm.hidden = !shown;
-    if (shown) el.resetCancel.focus();
+  }
+
+  /** Asks whether the game in a file is to take the place of this one, or says that there is none in it. @param {string} raw  what is in the file */
+  function offerToLoad(raw) {
+    /** @type {GameState} */
+    let other;
+    try {
+      other = readSave(raw).state;
+    } catch {
+      el.loadProblem.hidden = false;
+      return;
+    }
+    el.loadProblem.hidden = true;
+    askFirst({ title: text.loadConfirmTitle, warning: text.loadWarning, go: text.loadConfirm }, () => hooks.startWith?.(other));
   }
 
   /** @param {TickReport | null} report  what the last step did, or null after a click */
@@ -1561,7 +1663,10 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   fitToWidth(el.ducksMade, listening.signal);
   for (const line of document.querySelectorAll('.picker-cost-line')) fitToWidth(/** @type {HTMLElement} */ (line), listening.signal);
   const cardBar = followCards({ bar: byId('card-bar'), board: byId('board'), topBar: byId('money-bar'), signal: listening.signal });
-  spreadBoard(byId('board'), { glide, changed: cardBar.refresh, signal: listening.signal });
+  const hand = spreadBoard(byId('board'), {
+    above: /** @type {HTMLElement} */ (document.querySelector('.masthead')), glide, arrangements, arranged: hooks.keepArrangements, changed: cardBar.refresh, signal: listening.signal,
+  });
+  carryCards(byId('board'), hand, listening.signal);
   return { update, saved, close, openSettings, openNews, toast, catchingUp };
 }
 

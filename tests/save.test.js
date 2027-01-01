@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createState } from '../js/game/state.js';
 import { advance } from '../js/game/sim.js';
 import { sellMachine, shipDuck } from '../js/game/actions.js';
-import { loadGame, saveGame, SAVE_FORMAT, SAVE_KEY, UNREADABLE_KEY } from '../js/game/save.js';
+import { loadGame, readSave, saveGame, saveText, SAVE_FORMAT, SAVE_KEY, UNREADABLE_KEY } from '../js/game/save.js';
 import { hasBegun, level, machineById, machineMode, nextPackages, packageCost, packagesHad, shopStock } from '../js/game/derived.js';
 import { packageResearch } from '../js/data/research.js';
 import { plainStyle } from '../js/game/style.js';
@@ -362,4 +362,13 @@ test('a save without a machine that only crafts is told nothing of one, and a ro
   assert.equal(loaded.funds, 7);
   assert.deepEqual(loaded.log, []);
   assert.equal(machineMode(loaded, machineById('stylist')).id, 'best');
+});
+
+test('a game taken along in a file is read as it was, and nothing else is taken for one', () => {
+  const state = createState();
+  state.ducksMade = 777;
+  assert.deepEqual(readSave(saveText(state, 5)), { state, asOf: 5 });
+  for (const other of ['', 'no game', '[]', '{}', 'null', `{"format":${SAVE_FORMAT}}`, `{"format":${SAVE_FORMAT},"state":[]}`, `{"format":${SAVE_FORMAT + 1},"state":{}}`]) {
+    assert.throws(() => readSave(other), undefined, other);
+  }
 });
