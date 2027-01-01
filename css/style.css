@@ -418,7 +418,6 @@ button, label, input { touch-action: manipulation; }
 .costs { display: inline-flex; flex-wrap: wrap; gap: 2px 8px; font-weight: 700; }
 .cost { display: inline-flex; align-items: center; }
 .cost .icon { width: 17px; height: 17px; margin: 0 3px 0 0; }
-.cost.is-lacking { color: var(--alarm); }
 .buy .icon { color: inherit; }
 /* As nothing but a price it is no part of a line of text, whose room for letters that reach below it would push it up. */
 /* One below the other, as beside each other they would leave too little room for the words. */
@@ -1356,6 +1355,9 @@ button, label, input { touch-action: manipulation; }
   color: var(--muted);
   cursor: not-allowed;
 }
+/* Where it takes more than there is, only what there is too little of stays grey. */
+.buy[aria-disabled="true"]:has(.is-lacking) { color: var(--ink); }
+.buy .cost.is-lacking { color: var(--muted); }
 
 .req-list {
   margin: 0;

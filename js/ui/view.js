@@ -1798,8 +1798,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
         const button = part.querySelector(`[data-id="${id}"]`);
         if (!(button instanceof HTMLButtonElement)) throw new Error(`Row for improvement "${id}" was not built.`);
         setDisabled(button, !hasAll(state, cost));
-        // With a single one the button itself already says that there is too little of it.
-        if (Object.keys(cost).length > 1) markCosts(state, button);
+        markCosts(state, button);
       }
     }
   }
