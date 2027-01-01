@@ -2072,7 +2072,7 @@ function textEntry(key) {
 /** What an effect comes to: how many of what counts whole things, or how much more or less of anything else. @param {{ stat: string, mul: number }} effect */
 function effectLine(effect) {
   const n = effectCount(effect);
-  return `${n === null ? change(effect.mul) : count(n)} ${tr(statLabel(effect.stat))}`;
+  return `${n === null ? change(effect.mul) : count(n)} ${tr(statLabel(effect.stat), { n })}`;
 }
 
 /**

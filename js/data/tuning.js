@@ -79,11 +79,9 @@ export const tuning = {
     fitfulPower: { base: 1, label: { en: 'power from sun and wind', de: 'Strom aus Sonne und Wind' } },
     /** What arrives of the power every plant makes from the same fuel, as a multiple of what otherwise would. */
     powerYield: { base: 1, label: { en: 'power from all plants', de: 'Strom aus allen Kraftwerken' } },
-    /** How many sites there are on the ground of a field. */
-    worksPerField: { base: 3, isCount: true, label: { en: 'sites per field', de: 'Bauplätze je Feld' } },
-    /** How many more there are on frames, above those on the ground. */
-    framesPerField: {
-      base: 0,
+    /** How many sites there are on a field. */
+    worksPerField: {
+      base: 3, isCount: true,
       label: {
         en: (/** @type {{ n: number }} */ { n }) => `${n === 1 ? 'site' : 'sites'} per field`,
         de: (/** @type {{ n: number }} */ { n }) => `${n === 1 ? 'Bauplatz' : 'Bauplätze'} je Feld`,

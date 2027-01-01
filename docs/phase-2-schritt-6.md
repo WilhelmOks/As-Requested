@@ -158,7 +158,7 @@ Jede Besonderheit löst einen anderen Engpass. Die Zahlen sind nur Richtungen.
 | Antarktis | Kälte | Rechenzentren im Eis leisten für denselben Strom ein Mehrfaches |
 
 **Ein neuer Rohstoff** ist für ein Upgrade da, das es sonst nirgends gibt. Dessen letzte
-Stufe ist endlos, damit sich die Minen auch danach noch lohnen. Titan ist zusätzlich Baustoff. Neue Maschinen oder Zwischenprodukte kommen nicht dazu.
+Stufe ist endlos, damit sich die Minen auch danach noch lohnen. Neue Maschinen oder Zwischenprodukte kommen nicht dazu.
 So ein Upgrade erscheint mit dem ersten Feld, auf dem der Rohstoff liegt, vorher steht dort ein Schloss (siehe
 [Schritt 4](phase-2-schritt-4.md#2-forschung-und-upgrades)). Was es kostet, steht auf
 seinem Button.
@@ -189,11 +189,8 @@ leer. Die Städte bleiben auf der Karte stehen, wie sie sind.
 **So ist das Titan gebaut:** Es liegt auf den Feldern Perth, Victoria und Neuseeland, dort gibt es wirklich große
 Vorkommen im Sand. Damit bezahlt man die Titanrahmen. Die erste Stufe kostet 5.000 Titan und bringt auf jedem Feld in jedem
 Sektor einen Bauplatz über den anderen. Danach bringt jede weitere noch einen und kostet das Doppelte der vorigen, ab 10.000.
-**Verworfen:** eine ganze Etage je Stufe, also jedes Mal so viele Plätze wie am Boden. Das war zu gut.
-
-Titan ist außerdem Baustoff: Ist der Boden eines Feldes voll, kostet jede weitere Anlage dort zusätzlich 20 Titan für jeden Bauplatz, den sie braucht.
-Beim Abreißen kommt es zurück. Wer die „Dichtere Bebauung“ erst nach dem
-Aufstocken kauft, bekommt für die Anlagen, die dadurch auf den Boden passen, kein Titan zurück.
+**Verworfen:** eine ganze Etage je Stufe, also jedes Mal so viele Plätze wie am Boden. Das war zu gut. Auch Titan als Baustoff, 20 für jede Anlage
+über dem Boden, ist wieder gestrichen: Auf jedem Platz kostet eine Anlage dasselbe.
 
 **Damit beliebig viele Anlagen auf ein Feld passen,** zeigt die Karte jede Art nur einmal. Die Anzahl steht in der
 Liste, wo gleiche Anlagen eine Zeile haben. Das gilt in jedem Sektor. Verworfen sind die Anzahl neben
@@ -283,7 +280,6 @@ jedes davon vor, was man wo baut oder abreißt. Ein Klick führt es aus, dann ko
   die Kohle, solange die Heizkraftwerke Reste verbrennen. Für den Bauplatz und beim Abreißen zählt aber schon der Bedarf danach. Sonst würde man Minen
   abreißen, die kurz darauf wieder fehlen.
 - **Gebaut wird,** wo der Platz für nichts anderes gebraucht wird, das knapp ist, dann dort, wo die Mine am meisten bringt.
-  Solange es noch Plätze am Boden gibt, kommen die zuerst, sie kosten kein Titan.
 - **Abgerissen wird,** wo auf einem vollen Feld Platz für etwas Knappes frei wird, und nur, wenn der Rest danach noch reicht.
   Sonst würde man im Wechsel bauen und abreißen.
 - **Strom** zählt wie ein Rohstoff. Fehlt er, stehen zwei Kraftwerke zur Wahl: eines, das nichts verbrennt, und eines mit

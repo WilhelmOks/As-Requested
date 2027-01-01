@@ -358,10 +358,6 @@ export const text = {
     en: (/** @type {{ n: number }} */ { n }) => `takes ${count(n)} sites`,
     de: (/** @type {{ n: number }} */ { n }) => `braucht ${count(n)} Bauplätze`,
   },
-  groundFull: {
-    en: 'The ground is full. Every further one also takes titanium for its frame.',
-    de: 'Der Boden ist voll. Jede weitere Anlage braucht auch Titan für ihren Rahmen.',
-  },
   razeWork: { en: 'Tear down', de: 'Abreißen' },
 
   // The planning

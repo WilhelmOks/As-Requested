@@ -6,7 +6,7 @@ import { planning } from '../data/planning.js';
 import { sectorById } from '../data/sectors.js';
 import { text } from '../data/text.js';
 import { workBack, workCost } from '../game/building.js';
-import { frameBack, frameToBuild, supplyById } from '../game/derived.js';
+import { supplyById } from '../game/derived.js';
 import { freeComputing, mostTime, POWER, proposals } from '../game/planning.js';
 import { addedByBuilding } from '../game/resistance.js';
 import { tr } from '../lang.js';
@@ -60,7 +60,7 @@ function partMarkup(state, does, all) {
 /** @param {GameState} state @param {Does} does @param {Step} step */
 function stepMarkup(state, does, { work, field }) {
   const { name, sector } = fieldById(field), where = tr(sectorById(sector).name), adds = addedByBuilding(state, field, { [work.id]: 1 });
-  const amounts = does === 'build' ? sitesOfWork(work) + costMarkup({ ...workCost(state, work.id), ...frameToBuild(state, field, work) }) : gainMarkup({ ...workBack(state, work.id), ...frameBack(state, field, work) });
+  const amounts = does === 'build' ? sitesOfWork(work) + costMarkup(workCost(state, work.id)) : gainMarkup(workBack(state, work.id));
   return `<button type="button" class="buy land-buy" data-action="carry-out" data-does="${does}" data-id="${work.id}" data-field="${field}" title="${tr(name)}, ${where}">${
     dealMarkup(`${iconSvg(work.icon)}${tr(work.name)} <span class="plan-where">· ${where}</span>${does === 'build' ? powerOfWork(state, work) : ''}`, timeMarkup(planning.price) + amounts + addedMarkup(does === 'build' ? adds : -adds))}</button>`;
 }

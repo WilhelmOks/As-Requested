@@ -127,12 +127,6 @@ export const plantLivingOn = new Map(works.flatMap(work => (work.gives && !work.
 export const sitesFor = ({ sites = 1 }) => sites;
 
 /**
- * What carries works above others: each site there is a frame of its own, and it takes raw supplies besides what the
- * works themselves are built from. How many there can be on a field is a stat, `framesPerField` in tuning.js.
- */
-export const siteFrame = { cost: { titanium: 20 } };
-
-/**
  * For how many seconds a piece of a fuel keeps up one power. Whatever burns coal takes what there is no
  * other use for any more (every supply and material marked `fuel`) before it takes any of that, so more
  * heat in `leftover` puts off the day the plants need coal. That day is to come while the first sector is still being
