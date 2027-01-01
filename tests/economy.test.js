@@ -398,9 +398,9 @@ test('every recipe names materials and supplies that exist, in whole numbers', (
   }
   for (const material of materials) {
     for (const { makes, uses, parts = {}, instead = {} } of [material.made, material.madeOnLand ?? material.made]) {
-      assert.ok(whole([makes, ...Object.values(uses), ...Object.values(parts)]), material.id);
+      assert.ok(whole([makes, ...Object.values(uses), ...Object.values(parts), ...Object.values(instead).map(({ n }) => n)]), material.id);
       for (const id of [...Object.keys(uses), ...Object.keys(instead)]) supplyById(id);
-      for (const id of [...Object.keys(parts), ...Object.values(instead)]) materialById(id);
+      for (const id of [...Object.keys(parts), ...Object.values(instead).map(({ id }) => id)]) materialById(id);
     }
     // One that is neither sold nor made by hand comes in no batches.
     if (material.price === undefined && material.onLand === 'by-machine') continue;

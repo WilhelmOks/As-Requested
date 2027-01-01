@@ -53,7 +53,7 @@ export function addAmounts(into, amounts, times = 1) {
 /** How a machine makes something by its recipe. @param {GameState} state @param {Machine} machine @param {import('../data/materials.js').Material | import('../data/supplies.js').Supply} thing @returns {Making} */
 function byRecipe(state, machine, thing) {
   const { uses, parts = {}, instead = {}, makes } = recipeOf(state, thing);
-  const taken = Object.entries(uses).map(([id, n]) => [instead[id] && isLeft(state, instead[id]) ? instead[id] : id, n]);
+  const taken = Object.entries(uses).map(([id, n]) => (instead[id] && isLeft(state, instead[id].id) ? [instead[id].id, n * instead[id].n] : [id, n]));
   return {
     id: thing.id, takes: { ...Object.fromEntries(taken), ...parts }, makes: makes * runYield(state, machine),
     asNeeded: 'onLand' in thing && isIndependent(state) && thing.onLand === 'as-needed',

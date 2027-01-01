@@ -18,8 +18,8 @@ import { pictured } from './icons.js';
  * @typedef {object} Recipe
  * @property {Record<string, number>} uses  raw supplies, amounts by id
  * @property {Record<string, number>} [parts]  other materials, amounts by id
- * @property {Record<string, string>} [instead]  materials a machine takes in place of a raw supply, as many
- *   for as many, for as long as there are any: material id by supply id
+ * @property {Record<string, { id: string, n: number }>} [instead]  materials a machine takes in place of a raw supply
+ *   for as long as there are any, by supply id: which, and how many of it for each one of the supply
  * @property {number} makes
  */
 
@@ -70,8 +70,9 @@ export const materials = [
   { id: STEEL, family: 'steel', name: { en: 'Steel', de: 'Stahl' }, batchSize: 5, made: { uses: { 'iron': 2, coal: 1 }, makes: 1 }, onLand: 'by-hand',
     icon: pictured(STEEL) },
   { id: CONCRETE, family: 'concrete', name: { en: 'Concrete', de: 'Beton' }, batchSize: 5, onLand: 'by-hand',
-    // Glass is sand that has only been melted, and there is no other use for what is left of it.
-    made: { uses: { sand: 2, limestone: 1 }, instead: { sand: 'glass' }, makes: 2 },
+    // Glass is sand that has only been melted, and there is no other use for what is left of it. The more of it takes the
+    // place of sand, the sooner that has to be dug up: about when the first sector is whole.
+    made: { uses: { sand: 2, limestone: 1 }, instead: { sand: { id: 'glass', n: 7 } }, makes: 2 },
     icon: pictured(CONCRETE) },
   { id: 'silicon', family: 'silicon', name: { en: 'Silicon', de: 'Silizium' }, made: { uses: { sand: 2, coal: 1 }, makes: 1 }, onLand: 'by-machine',
     // A slice of it, flat on one side, with the chips it is to be cut into.
