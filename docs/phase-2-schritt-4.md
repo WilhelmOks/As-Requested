@@ -112,7 +112,7 @@ Faktor (siehe [Kosten](phase-2.md#der-schnitt)).
 | Strom aus Öl | das Ölkraftwerk | 40 |
 | Erneuerbare Energien | Solarpark, Windpark und Wasserkraftwerk auf einmal | 60 |
 | Kernspaltung | Kernkraftwerk und Uranminen | 800 |
-| Kernfusion | Fusionskraftwerk und Lithiumminen | 10.000 |
+| Kernfusion | Fusionskraftwerk | keine, dafür 500 Lithium |
 | Dichtere Bebauung | 4, 5 und 6 statt 3 Bauplätze je Feld, in drei Stufen | 200 bis 5.000 |
 
 Öl, Erneuerbare und Kernspaltung sind von Anfang an zu lesen. Die Kernfusion kommt erst mit dem ersten eigenen
@@ -189,7 +189,8 @@ sehr Verbrennen an den Rohstoffen zehrt, die Bauplätze der Erneuerbaren (`sites
 - **Was nichts verbrennt, liefert zuerst**, auch wenn es weiter weg steht. Kraftwerke mit Brennstoff geben nur
   dazu, was dann noch fehlt, und zwar in der Reihenfolge Kernfusion, Kernspaltung, Kohle, Öl. Sonst
   würde Kohle verbrannt, während daneben Sonnenstrom ungenutzt bleibt.
-- **Uran und Lithium** lassen sich erst abbauen, wenn ihre Energie erforscht ist, auch von Hand.
+- **Uran** lässt sich erst abbauen, wenn die Kernspaltung erforscht ist, auch von Hand. **Lithium** geht sofort, denn damit
+  bezahlt man die Kernfusion.
 - **Brennstoff geht vor:** Ölkraftwerke nehmen sich ihr Öl vor der Raffinerie, so wie Heizkraftwerke
   die Kohle vor dem Stahlwerk. Brennmaterial verfeuern sie nicht.
 - **Erneuerbare** liefern alle gleich viel und unterscheiden sich im Material: Silizium, Stahl oder Beton. Man
@@ -230,7 +231,7 @@ nicht bestätigt. Verworfen sind:
 
 - Nach Stahlwerk und Betonwerk nennt er die Maschinen, die für Elektronik noch fehlen. Gebaut.
 - Mit der ersten Elektronik schickt er in die Forschung, bis ein weiteres Kraftwerk erforscht ist. Gebaut.
-- Mit dem ersten eigenen Lithiumfeld nennt er die Kernfusion, danach das Lithium und das Fusionskraftwerk. Gebaut.
+- Mit dem ersten eigenen Lithiumfeld nennt er das Lithium und die Kernfusion, danach das Fusionskraftwerk. Gebaut.
 
 Die Zeile zu den Ölfeldern bleibt als Meilenstein. Dass das Spiel hier vorerst endet, sagt das erste
 Fusionskraftwerk.

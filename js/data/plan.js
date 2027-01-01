@@ -274,16 +274,16 @@ export const independence = [
     id: 'fusion',
     when: s => isOffered(s, 'fusion'),
     text: {
-      en: () => `find out about nuclear fusion ${under(text.researchTitle)}. Nothing gives more power.`,
-      de: () => `Kernfusion erforschen ${under(text.researchTitle)}. Nichts gibt mehr Strom.`,
+      en: () => `mine lithium ${under(text.mapTitle)} and find out about nuclear fusion with it ${under(text.researchTitle)}. Nothing gives more power.`,
+      de: () => `Lithium abbauen ${under(text.mapTitle)} und damit die Kernfusion erforschen ${under(text.researchTitle)}. Nichts gibt mehr Strom.`,
     },
   },
   {
     id: 'fusion-plant',
     when: s => isIndependent(s) && isFoundOut(s, 'fusion') && !s.firedMessages.includes('first-fusion-plant'),
     text: {
-      en: () => `mine lithium, and build a fusion plant by the water ${under(text.mapTitle)}.`,
-      de: () => `Lithium abbauen und am Wasser ein Fusionskraftwerk bauen ${under(text.mapTitle)}.`,
+      en: () => `build a fusion plant by the water ${under(text.mapTitle)}.`,
+      de: () => `am Wasser ein Fusionskraftwerk bauen ${under(text.mapTitle)}.`,
     },
   },
   {

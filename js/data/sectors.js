@@ -28,7 +28,7 @@ export const sectors = [
   { id: FIRST, name: { en: 'North America', de: 'Nordamerika' }, land: northAmerica },
   {
     id: 'south-america', name: { en: 'South America', de: 'Südamerika' }, isByLand: true, land: southAmerica,
-    brings: { lithium: { en: 'Lithium: what nuclear fusion runs on.', de: 'Lithium: der Brennstoff für die Kernfusion.' } },
+    brings: { lithium: { en: 'Lithium: nuclear fusion is found out about with it, and runs on it.', de: 'Lithium: Damit wird die Kernfusion erforscht, und damit läuft sie.' } },
   },
   {
     id: 'europe', name: { en: 'Europe', de: 'Europa' }, land: europe,

@@ -34,7 +34,7 @@ export const yields = [
   supplied('copper', { by: 'pit', colour: '#D9803E' }),
   supplied(OIL, { by: 'pump', colour: '#2B2B33' }),
   supplied('uranium', { by: 'pit', colour: '#8FC93A', research: 'fission' }),
-  supplied('lithium', { by: 'pit', colour: '#CDBBF5', research: 'fusion' }),
+  supplied('lithium', { by: 'pit', colour: '#CDBBF5' }),
   supplied('diamonds', { by: 'pit', colour: '#BFE9F7' }),
   supplied('titanium', { by: 'pit', colour: '#8093BE' }),
   supplied('cobalt', { by: 'pit', colour: '#2F5FD8' }),

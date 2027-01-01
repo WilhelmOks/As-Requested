@@ -102,8 +102,9 @@ test('the way in costs as many times a field however many the AI has, and each m
   for (const from of [many, many + 20, many + 40]) assert.ok(overTwenty(from) < overTwenty(many - 20) * .6, `from ${from} fields`);
 });
 
-test('what fusion burns lies in one sector only, and fusion is found out about once the AI has a field with it', () => {
-  const lithium = [...fields.values()].filter(({ yields }) => yields.includes('lithium'));
+test('what fusion burns lies in one sector only, is mined there without any research, and is what fusion is found out about with', () => {
+  const { burns } = workById('fusion-plant'), mine = works.find(({ digs }) => digs === burns).id, fusion = improvementById('fusion');
+  const lithium = [...fields.values()].filter(({ yields }) => yields.includes(burns));
   assert.deepEqual([...new Set(lithium.map(({ sector }) => sector))], ['south-america']);
   const state = wholeFirst();
   state.madeAt.electronics = 0;
@@ -111,8 +112,14 @@ test('what fusion burns lies in one sector only, and fusion is found out about o
   const rest = lithium.map(({ id }) => id);
   while (!fieldsInReach(state).some(id => rest.includes(id))) taken(state, [fieldsInReach(state).find(id => fieldById(id).sector === 'south-america')]);
   assert.ok(!isOffered() && !buyImprovement(state, 'fusion'));
-  taken(state, [fieldsInReach(state).find(id => rest.includes(id))]);
-  assert.ok(isOffered() && buyImprovement(state, 'fusion') && !isOffered());
+  const field = fieldsInReach(state).find(id => rest.includes(id));
+  taken(state, [field]);
+  assert.ok(isOffered() && !buyImprovement(state, 'fusion'), 'without any lithium');
+  assert.ok(buildWork(state, field, mine) && advance(state, 1) && state.supplies[burns] > 0);
+  state.materials.electronics = 0;
+  Object.assign(state.supplies, improvementCost(state, fusion));
+  assert.ok(buyImprovement(state, 'fusion') && !isOffered());
+  assert.equal(state.supplies[burns], 0);
 });
 
 test('what drill heads are set with lies in one sector only, pays for them from the first field with it, and gets more out of every mine there is', () => {

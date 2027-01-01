@@ -9,6 +9,7 @@ import { VINYL } from '../data/supplies.js';
 import { packageSets } from '../data/packages.js';
 import { stagesBought } from '../data/requisitions.js';
 import { fieldIcon } from '../data/fields.js';
+import { currencyOf } from '../data/improvements.js';
 import { text } from '../data/text.js';
 import { tuning } from '../data/tuning.js';
 import { works } from '../data/works.js';
@@ -28,7 +29,7 @@ import {
 import { machineParts, partsBack } from '../game/building.js';
 import { circuit } from '../game/circuit.js';
 import { inOrder, mixBefore, throughputInFactory, throughputOnLand } from '../game/throughput.js';
-import { addedBy, endlessTimes, improvedBy, improvementCost, madeImprovements, openImprovements, soleCurrency, timesImproved } from '../game/improvements.js';
+import { addedBy, endlessTimes, improvedBy, improvementCost, madeImprovements, openImprovements, timesImproved } from '../game/improvements.js';
 import { isIndependent, ownFields } from '../game/land.js';
 import { canPlan } from '../game/planning.js';
 import { readSave, saveText } from '../game/save.js';
@@ -1767,8 +1768,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   }
 
   /**
-   * Shows what the AI can improve on its own land, with more of what improved its machines before below it, in the two cards it is offered in; and above it, where all of
-   * that is paid for in the same, how much of it there is and what becomes of that every second.
+   * Shows what the AI can improve on its own land, with more of what improved its machines before below it, in the two cards it is offered in; and above it, where nearly
+   * all of that is paid for in the same, how much of it there is and what becomes of that every second.
    */
   function updateImprovements() {
     const open = openImprovements(state), improvers = openImprovers(state);
@@ -1776,7 +1777,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       const card = /** @type {string} */ (part.dataset.improving), offered = open.filter(improvement => improvement.card === card), more = improvers.filter(machine => machine.card === card);
       part.hidden = offered.length + more.length === 0;
       if (part.hidden) continue;
-      const paidIn = soleCurrency(card), purse = paidIn === undefined ? undefined : thingById(paidIn);
+      const paidIn = currencyOf[card], purse = paidIn === undefined ? undefined : thingById(paidIn);
       // One more bought redraws the part, for what it offers and costs next, and so does another field, for what one does for every field.
       const key = [ownFields(state).length, ...offered.map(improvement => `${improvement.id}:${timesImproved(state, improvement)}`), ...more.map(({ id }) => `${id}:${level(state, id)}`)].join();
       if (key !== shown.improvements[card]) {
