@@ -17,7 +17,7 @@ import { improvementById, rawFor } from '../js/data/improvements.js';
 import { ELECTRONICS, materials, STEEL } from '../js/data/materials.js';
 import { messages } from '../js/data/messages.js';
 import { LAND } from '../js/data/requisitions.js';
-import { FIRST, landOf, sectors } from '../js/data/sectors.js';
+import { FIRST, landOf, landPrice, sectors } from '../js/data/sectors.js';
 import { COAL } from '../js/data/supplies.js';
 import { tuning } from '../js/data/tuning.js';
 import { generator, workById, works } from '../js/data/works.js';
@@ -84,6 +84,21 @@ test('the way in costs the same whichever sector it is, more than any field befo
     assert.ok(inside.every(id => steel(id) > 0 && steel(id) < last), `${sector} has a field dearer than the way in`);
     state.fieldsTaken.push(...inside);
   });
+});
+
+test('the way into the first sectors costs as many times a field as ever, that into the later ones fewer, and no field taken over makes it cheaper', () => {
+  const state = wholeFirst(), ids = [...fields.keys()].filter(id => id !== HOME), { first, growth, entry, eased } = landPrice;
+  const priced = n => { state.fieldsTaken = ids.slice(0, n); return entryCost(structuredClone(state)); };
+  const sizes = farther.map(({ id }) => fieldsOf.get(id).length).sort((a, b) => a - b), whole = fieldsOf.get(FIRST).length - 1;
+  /** The fewest and the most fields there can be once so many more sectors are whole. */
+  const after = n => [sizes.slice(0, n), sizes.slice(sizes.length - n)].map(some => some.reduce((sum, size) => sum + size, whole));
+  const times = n => priced(n)[STEEL] / (first * growth ** n);
+  for (const n of [0, 1].flatMap(after)) assert.ok(Math.abs(times(n) / entry[STEEL] - 1) < 0.05, `${n} fields`);
+  // By the fifth sector, the first among them, most of it is off, and all of it by the sixth.
+  for (const n of after(3)) assert.ok(times(n) / entry[STEEL] < (1 + eased.share) / 2, `${n} fields`);
+  for (const n of after(4)) assert.ok(Math.abs(times(n) / entry[STEEL] / eased.share - 1) < 0.05, `${n} fields`);
+  const all = ids.map((_, n) => priced(n));
+  for (const id of Object.keys(entry)) all.forEach((cost, n) => assert.ok(n === 0 || cost[id] >= all[n - 1][id], `${id} gets cheaper with field ${n}`));
 });
 
 test('what fusion burns lies in one sector only, and fusion is found out about once the AI has a field with it', () => {

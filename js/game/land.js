@@ -42,8 +42,14 @@ function rounded(n) {
 /** What the next field costs of steel, and as much again of concrete, where hardly anybody lives. @param {GameState} state */
 const nextPrice = state => landPrice.first * landPrice.growth ** state.fieldsTaken.length;
 
+/** The share of its full price that the way into the next sector takes, less of it for the later ones. @param {GameState} state */
+function entryShare({ fieldsTaken }) {
+  const { from, to, share } = landPrice.eased, along = Math.min(1, Math.max(0, (fieldsTaken.length - from) / (to - from)));
+  return 1 - (1 - share) * along;
+}
+
 /** What the way into the next sector costs, whichever that is, materials by id. @param {GameState} state @returns {Record<string, number>} */
-export const entryCost = state => Object.fromEntries(Object.entries(landPrice.entry).map(([id, times]) => [id, rounded(nextPrice(state) * times)]));
+export const entryCost = state => Object.fromEntries(Object.entries(landPrice.entry).map(([id, times]) => [id, rounded(nextPrice(state) * times * entryShare(state))]));
 
 /** What taking over a field next costs, materials by id. @param {GameState} state @param {string} id @returns {Record<string, number>} */
 export function fieldCost(state, id) {
