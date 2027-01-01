@@ -1,7 +1,7 @@
 // Text on the page itself, in every language. Text that belongs to one thing in a catalog
 // (a hat's name, a machine's description, a log line) lives on that thing instead.
 
-import { count, decimal, hoursAndMinutes, money, priceTag, roughMoney, running, signedDecimal, wholeMoney } from '../format.js';
+import { change, count, decimal, hoursAndMinutes, money, priceTag, roughMoney, running, signedDecimal, wholeMoney } from '../format.js';
 import { tuning } from './tuning.js';
 
 /** @typedef {import('../lang.js').Localized} Localized */
@@ -281,6 +281,14 @@ export const text = {
   sectorFields: {
     en: (/** @type {{ have: number, all: number }} */ { have, all }) => `${count(have)} of ${count(all)} fields`,
     de: (/** @type {{ have: number, all: number }} */ { have, all }) => `${count(have)} von ${count(all)} Feldern`,
+  },
+  fieldsSpeedUp: {
+    en: (/** @type {{ icon: string, n: number, now: number, was: number }} */ { icon, n, now, was }) => `With ${icon}${count(n)} fields: ${change(now)}${was > 1 ? ` instead of ${change(was)}` : ''} speed`,
+    de: (/** @type {{ icon: string, n: number, now: number, was: number }} */ { icon, n, now, was }) => `Bei ${icon}${count(n)} Feldern: ${change(now)}${was > 1 ? ` statt ${change(was)}` : ''} Tempo`,
+  },
+  fieldsAndMachines: {
+    en: (/** @type {{ icon: string, n: number }} */ { icon, n }) => `${icon}${count(n)} fields, machines`,
+    de: (/** @type {{ icon: string, n: number }} */ { icon, n }) => `${icon}${count(n)} Felder, Maschinen`,
   },
   computesNow: {
     en: (/** @type {{ n: number }} */ { n }) => `${decimal(n)} computing power`,

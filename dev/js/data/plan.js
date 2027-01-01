@@ -303,11 +303,11 @@ export const independence = [
     },
   },
   {
-    id: 'titanium-frames',
-    when: s => isOffered(s, 'titanium-frames') && !isFoundOut(s, 'titanium-frames'),
+    id: 'cargo-planes',
+    when: s => isOffered(s, 'cargo-planes') && !isFoundOut(s, 'cargo-planes'),
     text: {
-      en: () => `mine titanium ${under(text.mapTitle)} and make frames of it ${under(text.requisitionsTitle)}. Then every field has room for one more mine or plant.`,
-      de: () => `Titan abbauen ${under(text.mapTitle)} und Rahmen daraus bauen ${under(text.requisitionsTitle)}. Dann passt auf jedes Feld eine Anlage mehr.`,
+      en: () => `mine titanium ${under(text.mapTitle)} and build cargo planes from it ${under(text.requisitionsTitle)}. Then all machines run faster, and more so with every field.`,
+      de: () => `Titan abbauen ${under(text.mapTitle)} und Frachtflugzeuge daraus bauen ${under(text.requisitionsTitle)}. Dann laufen alle Maschinen schneller, und mit jedem Feld noch etwas mehr.`,
     },
   },
   {

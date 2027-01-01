@@ -13,7 +13,7 @@ import { packageSets } from '../data/packages.js';
 import { sitesFor, works } from '../data/works.js';
 import { mineable } from '../data/yields.js';
 import { addedBy, hasLandFor, improvedBy, isFoundOut, needsToPay, timesImproved } from './improvements.js';
-import { builtOn, isIndependent, richness, worksOn } from './land.js';
+import { builtOn, isIndependent, ownFields, richness, worksOn } from './land.js';
 import { packageById, packages, shelfPlace } from './packages.js';
 import { countOnShelf } from './shelf.js';
 import { optionsOf, plainStyle } from './style.js';
@@ -196,8 +196,17 @@ export function dismantledAtOnce(state, machine) {
   return hasWork(state, machine) ? 1 : level(state, machine.id);
 }
 
-/** How many times its own speed a machine runs at by what is improved for all those at work on the AI's land; one that computes has none to run at. @param {GameState} state @param {import('../data/machines.js').Machine} machine */
-const sped = (state, { takes, output }) => (takes === undefined || output?.job === 'compute' ? 1 : stat(state, 'factorySpeed'));
+/** Whether a machine is one of those at work on the AI's land that have a speed to run at; one that computes has none. @param {import('../data/machines.js').Machine} machine */
+const hasPace = ({ takes, output }) => takes !== undefined && output?.job !== 'compute';
+
+/** How many times its own speed a machine is made to run at, which takes as many times its power. @param {GameState} state @param {import('../data/machines.js').Machine} machine */
+const sped = (state, machine) => (hasPace(machine) ? stat(state, 'factorySpeed') : 1);
+
+/** How many times as fast every machine runs for all the fields of the AI's together, with so much for each. @param {GameState} state @param {number} each */
+export const spedByFields = (state, each) => 1 + ownFields(state).length * each;
+
+/** How many times as fast a machine runs for not having to wait for its supplies, which takes no more power. @param {GameState} state @param {import('../data/machines.js').Machine} machine */
+const supplied = (state, machine) => (hasPace(machine) ? spedByFields(state, stat(state, 'speedPerField')) : 1);
 
 /**
  * Runs per second one of a machine at a job does while it runs, as far as resistance lets it. A press
@@ -208,7 +217,7 @@ const sped = (state, { takes, output }) => (takes === undefined || output?.job =
 export function rateOfOne(state, machine) {
   if (!machine.output) throw new Error(`Machine "${machine.id}" makes nothing, so it does no runs.`);
   if (machine.output.job === 'compute') return computingFrom(state, stat(state, machine.output.stat));
-  const rate = stat(state, machine.output.stat) * sped(state, machine);
+  const rate = stat(state, machine.output.stat) * sped(state, machine) * supplied(state, machine);
   return machine.output.job === 'mould' ? rate * runYield(state, machine) : rate;
 }
 

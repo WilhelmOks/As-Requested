@@ -45,6 +45,7 @@
   ],
   "improvements": [
     "battery-storage/1",
+    "cargo-planes/1",
     "deeper-mines",
     "denser-building/1",
     "denser-building/2",
@@ -66,8 +67,7 @@
     "stronger-cables/1",
     "stronger-cables/2",
     "stronger-cables/3",
-    "stronger-cables/4",
-    "titanium-frames/1"
+    "stronger-cables/4"
   ],
   "land": [
     "adelie-land",

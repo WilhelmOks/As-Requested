@@ -71,6 +71,8 @@ export const tuning = {
     miningYield: { base: 1, label: { en: 'mining output', de: 'Förderung' } },
     /** How fast every machine that makes something on the AI's own land runs, as a multiple of its own speed. It needs as many times its power for that. */
     factorySpeed: { base: 1, label: { en: 'speed of all machines', de: 'Tempo aller Maschinen' } },
+    /** How much faster each of those runs for every field of the AI's, as a share of its speed. It needs no more power for that. */
+    speedPerField: { base: 0, label: { en: 'speed of all machines per field', de: 'Tempo aller Maschinen je Feld' } },
     /** What each of those makes of the same supplies, as a multiple of what it otherwise would. */
     factoryYield: { base: 1, label: { en: 'yield of all machines', de: 'Ausbeute aller Maschinen' } },
     /** The power every machine and all works that take any need, as a multiple of what they otherwise would. Lower leaves more of it for others. */
@@ -80,13 +82,7 @@ export const tuning = {
     /** What arrives of the power every plant makes from the same fuel, as a multiple of what otherwise would. */
     powerYield: { base: 1, label: { en: 'power from all plants', de: 'Strom aus allen Kraftwerken' } },
     /** How many sites there are on a field. */
-    worksPerField: {
-      base: 3, isCount: true,
-      label: {
-        en: (/** @type {{ n: number }} */ { n }) => `${n === 1 ? 'site' : 'sites'} per field`,
-        de: (/** @type {{ n: number }} */ { n }) => `${n === 1 ? 'Bauplatz' : 'Bauplätze'} je Feld`,
-      },
-    },
+    worksPerField: { base: 3, isCount: true, label: { en: 'sites per field', de: 'Bauplätze je Feld' } },
     /** How many ducks a press moulds from the vinyl of one, in the time of one: above one, more of them, each from less. */
     pressYield: { base: 1, label: { en: 'press yield', de: 'Pressenausbeute' } },
     /** What one run of a spinning mill makes, as a multiple of what the recipe makes. */

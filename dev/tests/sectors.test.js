@@ -2,10 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { buildMachine, buildWork, buyImprovement, buyRequisition, joinTown, razeWork, takeField } from '../js/game/actions.js';
-import { takenOnLand, workCost } from '../js/game/building.js';
+import { takenOnLand } from '../js/game/building.js';
 import { circuit } from '../js/game/circuit.js';
 import { addedByBuilding, addedByTaking, fullResistance } from '../js/game/resistance.js';
-import { materialById, onHand, suppliesInUse } from '../js/game/derived.js';
+import { bringRate, materialById, onHand, powerOfOne, rateOfOne, suppliesInUse } from '../js/game/derived.js';
 import { entryCost, fieldCost, isWhole, ownIn, townPower } from '../js/game/land.js';
 import { improvementCost, openImprovements } from '../js/game/improvements.js';
 import { fieldsInReach, isAllTaken, isInReach } from '../js/game/reach.js';
@@ -14,6 +14,7 @@ import { advance } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
 import { fieldById, fields, fieldsOf, HOME } from '../js/data/fields.js';
 import { improvementById, rawFor } from '../js/data/improvements.js';
+import { machines } from '../js/data/machines.js';
 import { ELECTRONICS, materials, STEEL } from '../js/data/materials.js';
 import { messages } from '../js/data/messages.js';
 import { LAND } from '../js/data/requisitions.js';
@@ -142,28 +143,29 @@ test('what drill heads are set with lies in one sector only, pays for them from 
   digs().forEach((rate, i) => near(rate, before[i] * drill.stages[0].mul * drill.endless.mul, 'more finely ground'));
 });
 
-test('what the frames are made of lies in one sector only, and with each every field anywhere has room for one more, however many it had', () => {
-  const frames = improvementById('titanium-frames'), [paidIn] = rawFor(frames);
+test('what cargo planes are made of lies in one sector only, and with them every field makes all machines faster, for no more power', () => {
+  const planes = improvementById('cargo-planes'), [paidIn] = rawFor(planes);
   assert.deepEqual([...new Set([...fields.values()].filter(({ yields }) => yields.includes(paidIn)).map(({ sector }) => sector))], ['australia']);
   const state = wholeFirst();
   state.madeAt.electronics = 0;
-  assert.ok(!openImprovements(state).includes(frames), 'offered before there is any titanium');
-  state.fieldsTaken = [...fields.keys()].filter(id => id !== HOME);
-  const had = id => { state.works = {}; let built = 0; while (buildWork(state, id, PLANT, true)) built += 1; return built; };
-  for (const denser of [0, improvementById('denser-building').stages.length]) {
-    state.improved = { 'denser-building': denser };
-    const before = [HOME, gate, beside].map(had);
-    for (let more = 1; more < 12; more++) {
-      Object.assign(state.supplies, improvementCost(state, frames));
-      assert.ok(buyImprovement(state, frames.id));
-      assert.deepEqual([HOME, gate, beside].map(had), before.map(n => n + more));
+  assert.ok(!openImprovements(state).includes(planes), 'offered before there is any titanium');
+  state.fieldsTaken.push([...fields.values()].find(({ yields }) => yields.includes(paidIn)).id);
+  assert.ok(openImprovements(state).includes(planes));
+  const paced = machines.filter(({ takes, output }) => takes && output.job !== 'compute'), others = machines.filter(({ output }) => output && !paced.some(machine => machine.output === output));
+  const rates = some => some.map(machine => rateOfOne(state, machine)), powers = () => machines.map(machine => powerOfOne(state, machine));
+  const before = rates(paced), still = [rates(others), powers(), bringRate(state, gate, workById('mine-coal'))], all = [...fields.keys()].filter(id => id !== HOME);
+  assert.ok(paced.length > 1 && others.length > 0);
+  let each = 0;
+  for (const { adds } of [...planes.stages, planes.endless, planes.endless]) {
+    Object.assign(state.supplies, improvementCost(state, planes));
+    assert.ok(buyImprovement(state, planes.id));
+    each += adds;
+    for (const n of [0, 1, 30, all.length]) {
+      state.fieldsTaken = all.slice(0, n);
+      // The one it bought first has a plane like any other.
+      rates(paced).forEach((rate, i) => near(rate, before[i] * (1 + each * (n + 1)), paced[i].id));
+      assert.deepEqual([rates(others), powers(), bringRate(state, gate, workById('mine-coal'))], still);
     }
-    // The last one that fits is paid for like any other, and with no titanium.
-    assert.ok(razeWork(state, beside, PLANT));
-    state.supplies.titanium = 0;
-    const steel = () => onHand(state, materialById(STEEL)), held = steel(), cost = workCost(state, PLANT)[STEEL];
-    assert.ok(buildWork(state, beside, PLANT));
-    assert.deepEqual([held - steel(), state.supplies.titanium], [cost, 0]);
   }
 });
 
@@ -201,7 +203,7 @@ test('the map lists all that can be paid for on it, and electronics no later tha
   const priced = () => fieldsInReach(state).flatMap(id => Object.keys(fieldCost(state, id)));
   assert.ok(priced().includes(ELECTRONICS));
   for (const id of priced()) assert.ok(takenOnLand(state).includes(id), id);
-  state.improved = { renewables: 1, fission: 1, 'titanium-frames': 1 };
+  state.improved = { renewables: 1, fission: 1 };
   const all = takenOnLand(state);
   for (const { cost, research } of works) if (state.improved[research]) for (const id of Object.keys(cost)) assert.ok(all.includes(id), id);
 });
