@@ -37,7 +37,9 @@ ohne Rechnung dahinter, sie werden erst beim Balancing eingestellt.
 - **Blattgold nur nach Bedarf:** Die Werkstatt schlägt nur so viel, wie die Elektronikfabrik verbraucht, mit
   einem Vorrat für etwa eine Minute. Den Rest ihrer Zeit zieht sie Draht. So gibt es nichts einzustellen, und
   kein Kupfer wird zu Gold, das niemand braucht.
-- **Draht** bleibt für Kraftwerke und Upgrades.
+- **Draht** bleibt für Kraftwerke und Upgrades. **Entschieden:** Aus einem Kupfer wird nur noch ein Viertel so viel wie in
+  Phase 1, denn Generatoren und Stromleitungen brauchen viel dickeren. Vorher kam zu viel davon heraus, weil die Upgrades der
+  Metallwerkstatt aus Phase 1 weiter gelten.
 - **Der Strom bremst, nicht das Material:** Aus Phase 1 können Zehntausende Blattgold übrig sein. Eine
   schnelle, sparsame Fabrik würde damit alles in diesem Schritt auf einmal bezahlen. Deshalb ist sie
   langsam und braucht viel Strom.

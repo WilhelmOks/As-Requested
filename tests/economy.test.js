@@ -386,7 +386,7 @@ test('a material is bought a batch at a time, for what the batch costs', () => {
   assert.ok(materials.some(material => material.batchSize > 1), 'no material comes more than one to a purchase');
 });
 
-test('every recipe names materials and supplies that exist, in whole numbers', () => {
+test('every recipe names materials and supplies that exist, and takes whole numbers of them', () => {
   const whole = amounts => amounts.every(n => Number.isInteger(n) && n >= 1);
   for (const option of items) {
     assert.ok(whole(Object.values(option.uses)), option.id);
@@ -398,7 +398,7 @@ test('every recipe names materials and supplies that exist, in whole numbers', (
   }
   for (const material of materials) {
     for (const { makes, uses, parts = {}, instead = {} } of [material.made, material.madeOnLand ?? material.made]) {
-      assert.ok(whole([makes, ...Object.values(uses), ...Object.values(parts)]), material.id);
+      assert.ok(whole([...Object.values(uses), ...Object.values(parts)]) && makes > 0, material.id);
       for (const id of [...Object.keys(uses), ...Object.keys(instead)]) supplyById(id);
       for (const id of [...Object.keys(parts), ...Object.values(instead)]) materialById(id);
     }
@@ -556,7 +556,7 @@ test('the workshop makes materials from raw supplies, for less than buying them'
 
   const hat = styleKinds.find(k => k.id === 'hat').options.find(option => option.uses);
   const material = materialById(Object.keys(hat.uses)[0]);
-  const [supplyId, amount] = Object.entries(handBatch(material).uses)[0];
+  const [supplyId, amount] = Object.entries(handBatch(state, material).uses)[0];
   state.supplies[supplyId] = amount;
   assert.equal(makeMaterial(state, material.id), false, 'nowhere to make it yet');
 
@@ -766,7 +766,7 @@ test('a raw supply that goes into both the paint of a duck and a material made f
     const takes = { [VINYL]: tuning.vinylPerDuck, ...colour.paint };
     for (const [id, n] of Object.entries(item.uses)) {
       const material = materialById(id);
-      for (const [supply, amount] of Object.entries(handBatch(material).uses)) takes[supply] = (takes[supply] ?? 0) + amount * batchesShort(state, material, n);
+      for (const [supply, amount] of Object.entries(handBatch(state, material).uses)) takes[supply] = (takes[supply] ?? 0) + amount * batchesShort(state, material, n);
     }
     for (const supply of supplies) state.supplies[supply.id] = takes[supply.id] ?? 0;
     const enough = { ...state.supplies };
