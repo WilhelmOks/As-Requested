@@ -306,11 +306,15 @@ jedes davon vor, was man wo baut oder abreißt. Ein Klick führt es aus, dann ko
 - **Abgerissen wird,** wo auf einem vollen Feld Platz für etwas Knappes frei wird, und nur, wenn der Rest danach noch reicht.
   Sonst würde man im Wechsel bauen und abreißen. Wird Platz für etwas Knappes frei, steht es über dem Button: „Macht dort Platz für
   Mine: Eisen“. Was auf dem Feld auch so schon Platz hätte, steht nicht da.
+- **Verlegt wird,** was noch gebraucht wird, aber im Weg steht: Fehlt etwas und hat nirgends mehr Platz, schlägt sie vor, dort etwas
+  abzureißen, das auch auf ein anderes eigenes Feld passt. Dazu steht, in welchem Sektor es sich nachbauen lässt. Ist es abgerissen,
+  fehlen beide, und sie schlägt für jedes den richtigen Platz vor. Zusammen kostet das drei Aktionen.
 - **Strom** zählt wie ein Rohstoff. Fehlt er, stehen zwei Kraftwerke zur Wahl: eines, das nichts verbrennt, und eines mit
   Brennstoff. Wie viel man auf welches setzt, entscheidet weiter der Spieler.
 - **Diamanten, Titan und Kobalt** schlägt sie nie vor, denn die Fabrik verbraucht sie nicht laufend. Felder
   damit hält sie aber frei.
-- Sie nennt höchstens drei Dinge zum Bauen und drei zum Abreißen, das Dringendste zuerst.
+- Sie nennt höchstens drei Dinge zum Bauen und drei zum Abreißen, das Dringendste zuerst. Beim Abreißen steht oben, was Platz
+  für etwas schafft, das sonst nirgends mehr hinpasst.
 
 **Rechenzeit:** Jede Aktion kostet 5.000 Rechenzeit, zusätzlich zum Material, und dieser Preis steigt nie. Rechenzeit sammelt
 sich aus der Rechenleistung, die der Widerstand nicht bindet, höchstens genug für zehn Aktionen. Wer auf der Karte selbst baut,

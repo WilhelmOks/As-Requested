@@ -28,6 +28,7 @@ import { whileTimeRuns } from './steady.js';
  * @property {Work} work
  * @property {string} field
  * @property {Work[]} [frees]  what there is room for on the field only once they are torn down, and a use for
+ * @property {string} [again]  the field to build them on again, as they are not too many but only in the way
  */
 
 /**
@@ -68,14 +69,14 @@ const TRACE = 1e-9;
 /**
  * The step with the lowest marks, the first of which count the most; as a list, for there may be none.
  * @param {(Step & { marks: number[] })[]} steps
- * @returns {Step[]}
+ * @returns {(Step & { marks: number[] })[]}
  */
 function best(steps) {
   const isBetter = (/** @type {number[]} */ marks, /** @type {number[]} */ than) => {
     const i = marks.findIndex((mark, n) => Math.abs(mark - than[n]) > TRACE);
     return i >= 0 && marks[i] < than[i];
   };
-  return steps.slice(0, 1).map(first => steps.reduce((found, step) => (isBetter(step.marks, found.marks) ? step : found), first)).map(({ work, field }) => ({ work, field }));
+  return steps.slice(0, 1).map(first => steps.reduce((found, step) => (isBetter(step.marks, found.marks) ? step : found), first));
 }
 
 /** What to build next and what to tear down, the most urgent first. @param {GameState} state @returns {{ build: Proposal[], raze: Proposal[] }} */
@@ -107,28 +108,27 @@ function workOut(state) {
   /** How much they are wanted for that. @param {{ wanted: number }[]} others */
   const rivalry = others => others.reduce((sum, { wanted }) => sum + wanted, 0);
 
-  /** The fields there is room on for some works. @param {Work} work */
-  const openTo = work => own.filter(id => fitsOn(state, id, work));
+  /** The fields some works could stand on and there is room on for them. @param {Work} work */
+  const openTo = work => own.filter(id => [work.digs, work.standsBy].every(takes => takes === undefined || fieldById(id).yields.includes(takes)) && fitsOn(state, id, work));
   /** How short its fuel is with some more of a plant. @param {Work} work @param {number} more */
   const fuelLack = ({ burns, gives = 0 }, more) => {
     if (!burns) return 0;
     const { lasting, gets } = balanceOf(burns);
     return lackOf(lasting + more * gives / heat[burns], gets);
   };
-  const standsOn = (/** @type {Work} */ { standsBy }, /** @type {string} */ field) => standsBy === undefined || fieldById(field).yields.includes(standsBy);
   const pieces = (/** @type {Work} */ work) => Object.values(workCost(state, work.id)).reduce((sum, n) => sum + n, 0);
 
   const mines = known.flatMap(work => (work.digs && usedUp.has(work.digs) ? [{ work, raw: work.digs, balance: balanceOf(work.digs) }] : []));
   const plants = known.filter(({ gives }) => gives);
 
   /** The best site for one of some plants: where it is in nobody's way and there is fuel for it, and then for the least material. @param {Work[]} kinds */
-  const plant = kinds => best(kinds.flatMap(work => openTo(work).filter(field => standsOn(work, field))
+  const plant = kinds => best(kinds.flatMap(work => openTo(work)
     .map(field => ({ work, field, marks: [rivalry(othersFor(field, POWER)) + fuelLack(work, 1), pieces(work) / powerFrom(state, work)] }))));
 
   /** @type {Proposal[]} */
   const build = mines.filter(({ balance }) => lacksNow(balance) > TRACE).map(({ work, raw, balance }) => ({
     about: raw, balance,
-    steps: best(openTo(work).filter(field => fieldById(field).yields.includes(raw)).map(field => ({ work, field, marks: [rivalry(othersFor(field, raw)), -bringRate(state, field, work)] }))),
+    steps: best(openTo(work).map(field => ({ work, field, marks: [rivalry(othersFor(field, raw)), -bringRate(state, field, work)] }))),
   }));
   if (lacksNow(power) > TRACE) build.push({ about: POWER, balance: power, steps: [...plant(plants.filter(({ burns }) => !burns)), ...plant(plants.filter(({ burns }) => burns))] });
 
@@ -137,24 +137,41 @@ function workOut(state) {
     const room = roomOn(state, field), isFreed = (/** @type {Work} */ user) => sitesFor(user) > room && sitesFor(user) <= room + sitesFor(work);
     return othersFor(field, about).map(other => ({ ...other, users: other.users.filter(isFreed) })).filter(({ users }) => users.length > 0);
   };
-  /** The step to tear down with what that is good for besides. @param {(Step & { marks: number[] })[]} steps @param {string} about */
-  const bestGone = (steps, about) => best(steps).map(step => ({ ...step, frees: freed(step.field, step.work, about).flatMap(({ users }) => users) }));
+  /** What is short with no room for more of it anywhere. */
+  const stuck = new Set(build.filter(({ steps }) => steps.length === 0).map(({ about }) => about));
+  /** Where else some works could stand, in the way of less than where they do: or they would be built right there again. @param {string} field @param {Work} work @param {string} about */
+  const elsewhere = (field, work, about) => {
+    const here = rivalry(othersFor(field, about));
+    return best(openTo(work).map(other => ({ work, field: other, marks: [rivalry(othersFor(other, about)), work.digs ? -bringRate(state, other, work) : 0] }))
+      .filter(({ marks: [there] }) => there < here - TRACE)).map(step => step.field)[0];
+  };
   /** Whether there is still enough of something with so much less of it. @param {Balance} balance @param {number} less */
   const isEnough = ({ lasting, gets }, less) => gets - less > lasting - TRACE;
-  /** @type {Proposal[]} */
-  const raze = mines.map(({ work, raw, balance }) => ({
-    about: raw, balance,
-    steps: bestGone(own.filter(field => (state.works[field]?.[work.id] ?? 0) > 0 && isEnough(balance, bringRate(state, field, work) * speed))
-      .map(field => ({ work, field, marks: [-rivalry(freed(field, work, raw)), bringRate(state, field, work)] })), raw),
+  /** What there could be less of, and what stands for it on which field, with how much less there is without one of them. */
+  const standing = [
+    ...mines.map(({ work, raw, balance }) => ({
+      about: raw, balance, all: own.filter(field => (state.works[field]?.[work.id] ?? 0) > 0).map(field => ({ work, field, less: bringRate(state, field, work) * speed })),
+    })),
+    { about: POWER, balance: power, all: own.flatMap(field => worksOn(state, field).filter(({ work }) => work.gives).map(({ work }) => ({ work, field, less: powerFrom(state, work) }))) },
+  ];
+  /**
+   * Torn down is what there is too much of, or what stands in the one place something short could be dug up and could as well
+   * stand elsewhere. That what is short then has a place comes before all else.
+   */
+  const raze = standing.map(({ about, balance, all }) => ({
+    about, balance,
+    steps: best(all.flatMap(({ work, field, less }) => {
+      const others = freed(field, work, about), isForStuck = others.some(other => stuck.has(other.about)), isSpare = isEnough(balance, less);
+      const again = !isSpare && isForStuck && isEnough(balance, 0) ? elsewhere(field, work, about) : undefined;
+      if (!isSpare && again === undefined) return [];
+      return [{ work, field, again, frees: others.flatMap(({ users }) => users), marks: [isForStuck ? 0 : 1, isSpare ? 0 : 1, -rivalry(others) - fuelLack(work, 0), less] }];
+    })),
   }));
-  raze.push({
-    about: POWER, balance: power,
-    steps: bestGone(own.flatMap(field => worksOn(state, field).filter(({ work }) => work.gives && isEnough(power, powerFrom(state, work)))
-      .map(({ work }) => ({ work, field, marks: [-rivalry(freed(field, work, POWER)) - fuelLack(work, 0), powerFrom(state, work)] }))), POWER),
-  });
+  /** How far down something to be torn down stands: first what makes room for what is stuck, and of that what there is too much of. @param {{ steps: { marks: number[] }[] }} proposal */
+  const rank = ({ steps: [{ marks: [forStuck, spare] }] }) => 2 * forStuck + spare;
 
   return {
     build: build.sort((a, b) => a.balance.gets / a.balance.takes - b.balance.gets / b.balance.takes).slice(0, planning.offers),
-    raze: raze.filter(({ steps }) => steps.length > 0).sort((a, b) => a.balance.lasting / a.balance.gets - b.balance.lasting / b.balance.gets).slice(0, planning.offers),
+    raze: raze.filter(({ steps }) => steps.length > 0).sort((a, b) => rank(a) - rank(b) || a.balance.lasting / a.balance.gets - b.balance.lasting / b.balance.gets).slice(0, planning.offers),
   };
 }

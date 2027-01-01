@@ -58,16 +58,20 @@ function partMarkup(state, does, all) {
     + all.map(({ steps }) => `<p class="plan-about" data-about></p>${steps.length === 0 ? `<p class="land-why">${tr(text.planNoRoom)}</p>` : steps.map(step => stepMarkup(state, does, step)).join('')}`).join('');
 }
 
-/** What something is to be torn down for besides there being too much of it, if anything. @param {Step} step */
-function freesMarkup({ frees = [] }) {
+/** The name of the sector a field lies in. @param {string} field */
+const sectorOf = field => tr(sectorById(fieldById(field).sector).name);
+
+/** What something is to be torn down for besides there being too much of it, if anything, and where it could stand instead. @param {Step} step */
+function freesMarkup({ frees = [], again }) {
   const names = list(frees.map(({ icon, name }) => `<span class="land-yield">${iconSvg(icon)}${tr(name)}</span>`));
-  return frees.length > 0 ? `<p class="plan-frees">${tr(text.planFrees, { names })}</p>` : '';
+  return (frees.length > 0 ? `<p class="plan-frees">${tr(text.planFrees, { names })}</p>` : '')
+    + (again === undefined ? '' : `<p class="plan-frees">${tr(text.planAgain, { where: sectorOf(again) })}</p>`);
 }
 
 /** @param {GameState} state @param {Does} does @param {Step} step */
 function stepMarkup(state, does, step) {
   const { work, field } = step;
-  const { name, sector } = fieldById(field), where = tr(sectorById(sector).name), adds = addedByBuilding(state, field, { [work.id]: 1 });
+  const { name } = fieldById(field), where = sectorOf(field), adds = addedByBuilding(state, field, { [work.id]: 1 });
   const amounts = does === 'build' ? sitesOfWork(work) + costMarkup(workCost(state, work.id)) : gainMarkup(workBack(state, work.id));
   return `${freesMarkup(step)}<button type="button" class="buy land-buy" data-action="carry-out" data-does="${does}" data-id="${work.id}" data-field="${field}" title="${tr(name)}, ${where}">${
     dealMarkup(`${iconSvg(work.icon)}${tr(work.name)} <span class="plan-where">· ${where}</span>${does === 'build' ? powerOfWork(state, work) : ''}`, timeMarkup(planning.price) + amounts + addedMarkup(does === 'build' ? adds : -adds))}</button>`;

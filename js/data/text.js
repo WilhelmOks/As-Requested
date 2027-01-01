@@ -399,6 +399,11 @@ export const text = {
     en: (/** @type {{ names: string }} */ { names }) => `Makes room there for ${names}`,
     de: (/** @type {{ names: string }} */ { names }) => `Macht dort Platz für ${names}`,
   },
+  /** Of something to be torn down that is still needed, where it could stand as well. */
+  planAgain: {
+    en: (/** @type {{ where: string }} */ { where }) => `Can be rebuilt elsewhere: ${where}`,
+    de: (/** @type {{ where: string }} */ { where }) => `Lässt sich woanders nachbauen: ${where}`,
+  },
   planNoRoom: { en: 'There is no free site for more of it.', de: 'Für mehr davon ist nirgends Platz frei.' },
   planNoLack: { en: 'Nothing is lacking.', de: 'Es fehlt nichts.' },
   planNoExcess: { en: 'Nothing is too much.', de: 'Nichts ist zu viel.' },
