@@ -6,7 +6,7 @@
 // A card that has not come can still show what is locked in it (see locks.js), but nothing else.
 
 import { patternResearch } from '../data/research.js';
-import { boughtRequisitions, hasFlag, leftToBurn, materialsListed, openRequisitions, shopNeeds, visibleMachines } from './derived.js';
+import { boughtRequisitions, hasFlag, leftToBurn, materialsListed, openImprovers, openRequisitions, shopNeeds, visibleMachines } from './derived.js';
 import { madeImprovements, openImprovements } from './improvements.js';
 import { isIndependent } from './land.js';
 import { canPlan } from './planning.js';
@@ -62,7 +62,7 @@ const comeBack = ['research', 'requisitions'];
 export function hasCome(state, card) {
   if (isIndependent(state)) {
     if (goneWithMoney.includes(card)) return false;
-    if (comeBack.includes(card)) return [...openImprovements(state), ...madeImprovements(state)].some(improvement => improvement.card === card);
+    if (comeBack.includes(card)) return [...openImprovements(state), ...madeImprovements(state), ...openImprovers(state)].some(offer => offer.card === card);
   }
   if (Object.hasOwn(firstShown, card)) return state.cardsShown.includes(card);
   return listing[card]?.(state) ?? true;

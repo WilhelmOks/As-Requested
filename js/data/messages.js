@@ -69,17 +69,23 @@ function packageLine(id) {
 
 /**
  * A line for each stage of a machine or a requisition that has stages, written the first time it
- * reaches it; its id counts the stages from one.
+ * reaches it; its id counts the stages from one. Where the AI's own land has another for it, only one of the two is.
  * @returns {LogMessage[]}
  */
 function stageLines() {
   return [
-    ...machines.flatMap(machine => (machine.stages ?? []).map((stage, i) => ({
-      id: `${machine.id}-stage-${i + 1}`,
-      when: (/** @type {import('../game/state.js').GameState} */ s) => (s.owned[machine.id] ?? 0) >= i + 1,
-      text: stage.log,
-      answersPlayer: true,
-    }))),
+    ...machines.flatMap(machine => (machine.stages ?? []).flatMap(({ log, logOnLand }, i) => {
+      const id = `${machine.id}-stage-${i + 1}`;
+      const isReached = (/** @type {import('../game/state.js').GameState} */ s) => (s.owned[machine.id] ?? 0) >= i + 1;
+      if (!logOnLand) return [{ id, when: isReached, text: log, answersPlayer: true }];
+      return [
+        { id, when: (/** @type {import('../game/state.js').GameState} */ s) => isReached(s) && !isIndependent(s), text: log, answersPlayer: true },
+        {
+          id: `${id}-on-land`, when: (/** @type {import('../game/state.js').GameState} */ s) => isReached(s) && isIndependent(s) && !s.firedMessages.includes(id),
+          text: logOnLand, answersPlayer: true,
+        },
+      ];
+    })),
     ...requisitions.flatMap(req => (req.stages ?? []).map((stage, i) => ({
       id: `${req.id}-stage-${i + 1}`,
       when: (/** @type {import('../game/state.js').GameState} */ s) => stagesBought(s, req) >= i + 1,
@@ -89,9 +95,9 @@ function stageLines() {
   ];
 }
 
-/** The line a machine with stages writes each time it reaches its last again. @param {{ machine: string }} params */
-function stageAgainLine({ machine }) {
-  const line = machines.find(m => m.id === machine)?.stageAgainLog;
+/** The line a machine with stages writes each time it reaches its last again. @param {{ machine: string, onLand?: boolean }} params  a game saved before there were any on the AI's own land does not say where */
+function stageAgainLine({ machine, onLand }) {
+  const found = machines.find(m => m.id === machine), line = (onLand && found?.stageAgainLogOnLand) || found?.stageAgainLog;
   if (!line) throw new Error(`The log names a machine "${machine}" that reaches no stage again.`);
   return tr(line);
 }

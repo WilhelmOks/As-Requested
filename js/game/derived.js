@@ -12,7 +12,7 @@ import { patterns, patternsOf, styleKinds } from '../data/styles.js';
 import { packageSets } from '../data/packages.js';
 import { storeyFrame, works } from '../data/works.js';
 import { mineable } from '../data/yields.js';
-import { hasLandFor, improvedBy, isFoundOut, timesImproved } from './improvements.js';
+import { hasLandFor, improvedBy, isFoundOut, needsToPay, timesImproved } from './improvements.js';
 import { builtOn, isIndependent, richness, worksOn } from './land.js';
 import { packageById, packages, shelfPlace } from './packages.js';
 import { countOnShelf } from './shelf.js';
@@ -142,6 +142,34 @@ export function hasWork(state, machine) {
 export function stillImproves(state, { effect }) {
   return machines.some(machine => effect && machine.output && hasWork(state, machine)
     && [machine.output.stat, machine.output.yieldStat].includes(effect.stat));
+}
+
+/**
+ * What improved machines before, and is there to be had again and again on the AI's own land too, whether or not any of it
+ * was bought for money: as long as there is work for these machines.
+ * @param {GameState} state
+ */
+export const improversOnLand = state => (isIndependent(state) ? machines.filter(machine => stillImproves(state, machine)) : []);
+
+/** @param {import('../data/machines.js').Machine} improving */
+function priceOnLand({ id, costOnLand }) {
+  if (!costOnLand) throw new Error(`"${id}" still improves a machine on the AI's own land, but has no cost there.`);
+  return costOnLand;
+}
+
+/** What one of them still waits for; none for one that waits for nothing more. @param {GameState} state @param {import('../data/machines.js').Machine} improving */
+export function needsToImprove(state, improving) {
+  const needs = needsToPay(priceOnLand(improving).cost);
+  return reached(state, needs) ? undefined : needs;
+}
+
+/** Those of them on offer. @param {GameState} state */
+export const openImprovers = state => improversOnLand(state).filter(improving => !needsToImprove(state, improving));
+
+/** What one more of them costs. @param {GameState} state @param {import('../data/machines.js').Machine} improving @returns {Record<string, number>} */
+export function improverCost(state, improving) {
+  const { cost, growth } = priceOnLand(improving), dearer = growth ** level(state, improving.id);
+  return Object.fromEntries(Object.entries(cost).map(([id, n]) => [id, n * dearer]));
 }
 
 /**

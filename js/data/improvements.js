@@ -1,8 +1,8 @@
 // What the AI finds out and improves once it has land of its own. It is offered in the same two cards as before, by
 // the rule in requisitions.js, and what comes to an end stands above what never does. There is no money any more:
 // research is thinking, and so paid for in electronics, and an upgrade is paid for in what it is made of. What improved
-// a machine before the land was bought is among the machines (see machines.js), and goes on for those there is still
-// work for.
+// a machine before the land was bought is among the machines (see machines.js). For those there is still work for it goes
+// on, and there is more of it to be had by the same rule.
 
 import { fieldsOf } from './fields.js';
 import { pictured } from './icons.js';

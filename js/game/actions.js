@@ -11,8 +11,8 @@ import { workById } from '../data/works.js';
 import { packageById } from './packages.js';
 import { kindById, optionById, isPlain } from './style.js';
 import {
-  batchPrice, batchesShort, benchNeeds, benchPackage, canHaveSupplies, handBatch, hasAll, hasFor, isBuildable, isHandMade, isKnown, isMakeable, isPrice, level, looksMatter, machineById,
-  machineCost, materialBatchPrice, nextPackages, nextPatterns, requisitionCost, materialById, onHand, openModes, packageCost,
+  batchPrice, batchesShort, benchNeeds, benchPackage, canHaveSupplies, handBatch, hasAll, hasFor, improverCost, isBuildable, isHandMade, isKnown, isMakeable, isPrice, level, looksMatter, machineById,
+  machineCost, materialBatchPrice, nextPackages, nextPatterns, requisitionCost, materialById, onHand, openImprovers, openModes, packageCost,
   allPackagesHad, frameUnder, patternCost, rawIn, resaleValue, roomOn, runYield, shipBlocker, steppedPrice, supplyById, thingById, worksFor,
 } from './derived.js';
 import { machineParts, partsBack, workBack, workCost } from './building.js';
@@ -244,15 +244,16 @@ export function buySupply(state, supplyId, free = false) {
 }
 
 /**
- * Buys the next level of a machine.
+ * Buys the next level of a machine; on the AI's own land only of one that improves others, paid for in materials.
  * @param {GameState} state @param {string} machineId @param {boolean} [free]  pay nothing
  */
 export function buyMachine(state, machineId, free = false) {
-  const machine = machineById(machineId);
-  if (!pay(state, machineCost(state, machine), free, 'machine', machine.id)) return false;
+  const machine = machineById(machineId), onLand = isIndependent(state);
+  if (onLand && !openImprovers(state).includes(machine)) return false;
+  if (!(onLand ? useAll(state, improverCost(state, machine), free) : pay(state, machineCost(state, machine), free, 'machine', machine.id))) return false;
   state.owned[machine.id] = (state.owned[machine.id] ?? 0) + 1;
   // The first time a stage is reached the log says so by itself; past the last, every level does.
-  if (machine.stages && level(state, machine.id) > machine.stages.length) addLog(state, 'stage-again', { machine: machine.id });
+  if (machine.stages && level(state, machine.id) > machine.stages.length) addLog(state, 'stage-again', { machine: machine.id, onLand });
   return true;
 }
 
