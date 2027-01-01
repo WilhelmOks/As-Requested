@@ -264,7 +264,7 @@ export const improvements = [
     ],
     endless: {
       text: { en: 'More lines without loss', de: 'Weitere Leitungen ohne Verlust' },
-      cost: { wire: 8000 }, growth: 2, mul: CABLES_GAIN,
+      cost: { wire: 24000 }, growth: 2, mul: CABLES_GAIN,
       log: {
         en: 'More of the lines are superconductors now. They lie underground. The birds are still looking for the old ones.',
         de: 'Weitere Leitungen sind jetzt Supraleiter. Sie liegen unter der Erde. Die Vögel suchen noch nach den alten.',
