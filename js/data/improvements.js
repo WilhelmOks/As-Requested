@@ -59,7 +59,7 @@ import { supplies, VINYL } from './supplies.js';
 const FIELDS_TO_PLAN = Math.round(((fieldsOf.get(FIRST)?.length ?? 0) - 1) * 2 / 3);
 
 /** What every stage of the stronger cables multiplies the power of all plants by once more, with a name of its own or without. */
-const CABLES_GAIN = 1.1;
+const CABLES_GAIN = 1.08;
 
 /** @type {Improvement[]} */
 export const improvements = [

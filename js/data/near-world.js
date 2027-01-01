@@ -1,7 +1,8 @@
 // A game really played up to the last field of the first sector, as a save has it, in whole numbers and without its log.
 // Developer mode loads it (see js/game/near-world.js), so that what comes after that sector can be tried without playing
-// up to it. Only its steel and concrete are made up, enough for that field and the first one of the next sector, and its
-// glass, as little as is left by then. For a newer one, take a game exported moments before that field is taken.
+// up to it. Its steel and concrete are made up, enough for that field and the first one of the next sector, and so are its
+// glass, as little as is left by then, and the stages of its cables, for as much power as there was when it was played.
+// For a newer one, take a game exported moments before that field is taken.
 
 export const nearWorld = {
   /** The format it was saved in, for it to be read like any other save. */
@@ -77,7 +78,7 @@ export const nearWorld = {
       'south-greenland': { 'nuclear-plant': 2 },
     },
     improved: {
-      'stronger-cables': 3, 'foreign-computers': 5, 'faster-motors': 5, 'deeper-mines': 4, renewables: 1,
+      'stronger-cables': 4, 'foreign-computers': 5, 'faster-motors': 5, 'deeper-mines': 4, renewables: 1,
       'oil-power': 1, 'less-waste': 3, 'noise-protection': 1, 'denser-building': 1, fission: 1, 'planned-economy': 1,
     },
     computingTime: 6798,
