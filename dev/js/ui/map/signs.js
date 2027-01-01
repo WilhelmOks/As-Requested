@@ -1,27 +1,27 @@
 // The signs on the fields of a sector, as SVG over the map of that. What is on them is what the player looks at: what
-// is dug up there, the power plants and what those could live on, or the resistance the field wakes. By the first two
-// stands what room there is on it to build. All are drawn larger the farther off the map is, to stay readable, but
+// is dug up there, the power plants and what those could live on, or the resistance the field wakes, with the power its
+// town gets against that. By the first two stands what room there is on it to build. All are drawn larger the farther off the map is, to stay readable, but
 // only as far as there is room for them on every field, so that none looks as if it mattered more.
 
 import { resistanceIcon } from '../../data/resistance.js';
 import { fieldById, fieldsOf } from '../../data/fields.js';
 import { ICON_GRID } from '../../data/icons.js';
-import { plantLivingOn, siteIcon } from '../../data/works.js';
+import { plantLivingOn, powerIcon, siteIcon } from '../../data/works.js';
 import { yieldById } from '../../data/yields.js';
-import { count, nearest } from '../../format.js';
+import { count, nearest, signedDecimal } from '../../format.js';
 import { roomOn, usersOn } from '../../game/derived.js';
-import { ownIn, worksOn } from '../../game/land.js';
+import { ownIn, townPower, worksOn } from '../../game/land.js';
 import { CORNER, FIELD, middle } from './measure.js';
 import { outline } from './tiles.js';
 
 /** @typedef {import('../../game/circuit.js').Circuit} Circuit */
 /** @typedef {import('../../game/state.js').GameState} GameState */
 /** What the player can look at on the fields. @typedef {'yields' | 'power' | 'resistance'} Lens */
-/** A sign with a picture, and how many there are of that, if any. @typedef {{ icon: string, n: number }} Sign */
+/** A sign with a picture, and what stands beside that, if anything: how many there are of it, or the power used up. @typedef {{ icon: string, text: string, isUsed?: boolean }} Sign */
 /**
  * The signs of a field, in rows: how high they are together, how far below the middle of the field that of them is, and
  * how much larger they may be drawn at the most.
- * @typedef {{ rows: { signs: { icon: string, text: string, wide: number }[], wide: number }[], high: number, down: number, most: number }} Block
+ * @typedef {{ rows: { signs: (Sign & { wide: number })[], wide: number }[], high: number, down: number, most: number }} Block
  */
 
 /** How many pixels one unit of the map takes below which signs are drawn larger: that of the sites, and the others, which are larger to begin with. */
@@ -31,8 +31,8 @@ const WIDEST = .96;
 /** How much narrower a field gets towards its tips, for each unit nearer to them. */
 const STEEP = FIELD / CORNER;
 
-/** How high a sign is, how round its corners, how big the icon on it, how wide a digit beside that, and how far two of them are apart. */
-const HIGH = 25, ROUND = 7, ICON = 20, DIGIT = 8.6, GAP = 3;
+/** How high a sign is, how round its corners, how big the icon on it, how wide a digit beside that, how much wider a minus is, and how far two signs are apart. */
+const HIGH = 25, ROUND = 7, ICON = 20, DIGIT = 8.6, MINUS = 3, GAP = 3;
 /** How many stand side by side, and how many do where there are more of them than fit in two such rows. */
 const ROW = 2, LONG_ROW = 3;
 /** How much farther down they are for every row after the first, to leave room for the sign of the sites above them. */
@@ -52,31 +52,38 @@ export const switched = (lenses, to) => (lenses.includes(to) ? lenses.filter(len
 /** How many times larger than made the sign of the sites and the others are to be drawn. @param {number} scale  how many pixels one unit of the map takes */
 export const signScales = scale => ({ sites: Math.max(1, SITES_FROM / scale), signs: Math.max(1, SIGNS_FROM / scale) });
 
+/** How many there are of something, as it stands on a sign: nothing where there are none. @param {number} n */
+const counted = n => (n > 0 ? count(n) : '');
+
+/** The resistance a field wakes, as it is shown. @param {Circuit} now @param {string} id */
+const resistanceOn = (now, id) => nearest(now.resisted.get(id) ?? 0);
+
 /** What there is to see on a field, for each look at it. @type {Record<Lens, (state: GameState, now: Circuit, id: string) => Sign[]>} */
 const seenOn = {
-  yields: (state, _, id) => fieldById(id).yields.filter(found => !plantLivingOn.has(found)).map(found => ({ icon: yieldById(found).icon, n: usersOn(state, id, found) })),
+  yields: (state, _, id) => fieldById(id).yields.filter(found => !plantLivingOn.has(found)).map(found => ({ icon: yieldById(found).icon, text: counted(usersOn(state, id, found)) })),
   /** What a plant can live on has the picture of that plant, for one sign to say where there are some and where there could be. */
   power: (state, _, id) => {
     const standing = worksOn(state, id).filter(({ work }) => work.gives);
     const living = fieldById(id).yields.flatMap(found => plantLivingOn.get(found) ?? []);
     return [
-      ...living.map(({ id: plant, icon }) => ({ icon, n: standing.find(({ work }) => work.id === plant)?.n ?? 0 })),
-      ...standing.filter(({ work }) => work.burns).map(({ work, n }) => ({ icon: work.icon, n })),
+      ...living.map(({ id: plant, icon }) => ({ icon, text: counted(standing.find(({ work }) => work.id === plant)?.n ?? 0) })),
+      ...standing.filter(({ work }) => work.burns).map(({ work, n }) => ({ icon: work.icon, text: counted(n) })),
     ];
   },
+  /** A town that gets all its power wakes none, so that both stand there only where it is short of some. */
   resistance: (_, now, id) => {
-    const n = nearest(now.resisted.get(id) ?? 0);
-    return n > 0 ? [{ icon: resistanceIcon, n }] : [];
+    const n = resistanceOn(now, id), share = now.towns.get(id);
+    return [
+      ...(n > 0 ? [{ icon: resistanceIcon, text: count(n) }] : []),
+      ...(share === undefined ? [] : [{ icon: powerIcon, text: signedDecimal(-townPower(id) * share), isUsed: true }]),
+    ];
   },
 };
 
 /** Puts the signs of a field in rows. @param {Sign[]} signs @returns {Block} */
 function arranged(signs) {
   const long = signs.length > 2 * ROW ? LONG_ROW : ROW;
-  const each = signs.map(({ icon, n }) => {
-    const text = n > 0 ? count(n) : '';
-    return { icon, text, wide: HIGH + (text ? GAP + text.length * DIGIT : 0) };
-  });
+  const each = signs.map(sign => ({ ...sign, wide: HIGH + (sign.text ? GAP + sign.text.length * DIGIT : 0) + (sign.isUsed ? MINUS : 0) }));
   const rows = Array.from({ length: Math.ceil(each.length / long) }, (_, i) => each.slice(i * long, (i + 1) * long))
     .map(row => ({ signs: row, wide: row.reduce((sum, { wide }) => sum + wide + GAP, -GAP) }));
   const high = rows.length * (HIGH + GAP) - GAP, widest = Math.max(...rows.map(({ wide }) => wide)), down = (rows.length - 1) * DOWN;
@@ -91,11 +98,11 @@ function drawBlock(id, { rows, high, down }, most) {
   return `<g transform="translate(${x} ${y + down})"><g class="field-signs" style="--most:${most.toFixed(3)}">${rows.map(({ signs, wide: all }, r) => {
     const top = r * (HIGH + GAP) - high / 2;
     let left = -all / 2;
-    return signs.map(({ icon, text, wide }) => {
+    return signs.map(({ icon, text, isUsed, wide }) => {
       const at = `translate(${left.toFixed(1)} ${top})`;
       left += wide + GAP;
       return `<g class="field-sign" transform="${at}"><rect width="${wide.toFixed(1)}" height="${HIGH}" rx="${ROUND}"/>`
-        + `<g transform="translate(${margin} ${margin}) scale(${(ICON / ICON_GRID).toFixed(3)})">${icon}</g>${text ? `<text x="${HIGH}" y="${HIGH / 2 + 5.2}">${text}</text>` : ''}</g>`;
+        + `<g transform="translate(${margin} ${margin}) scale(${(ICON / ICON_GRID).toFixed(3)})">${icon}</g>${text ? `<text${isUsed ? ' class="is-used"' : ''} x="${HIGH}" y="${HIGH / 2 + 5.2}">${text}</text>` : ''}</g>`;
     }).join('');
   }).join('')}</g></g>`;
 }
@@ -123,7 +130,7 @@ function drawSites(state, sector, blocks, most) {
 /** Tints the fields of a sector that wake resistance, the more the more of it they do; as much as can be is where there is most on all the land. @param {Circuit} now @param {string[]} ids */
 function drawTints(now, ids) {
   const most = Math.max(...now.resisted.values());
-  return ids.map(id => {
+  return ids.filter(id => resistanceOn(now, id) > 0).map(id => {
     const { x, y } = middle(id);
     return `<polygon class="resisted" style="--share:${((now.resisted.get(id) ?? 0) / most).toFixed(3)}" transform="translate(${x} ${y})" points="${outline(.95)}"/>`;
   }).join('');

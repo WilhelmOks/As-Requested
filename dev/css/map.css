@@ -94,6 +94,7 @@
 .map .field-signs { transform: scale(min(var(--signs-scale, 1), var(--most))); }
 .map .field-sign > rect { fill: #F6F1E4; stroke: #1E2025; stroke-width: 1.1; }
 .map .field-sign > text { fill: #1E2025; font-size: 15px; text-anchor: start; }
+.map .field-sign > .is-used { fill: var(--power-used); }
 /* What room there is on a field moves in from its tip the larger it is, where the field is wide enough for it. */
 .map .sites-sign {
   --larger: min(var(--sites-scale, 1), var(--most));
