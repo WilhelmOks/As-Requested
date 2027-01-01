@@ -345,7 +345,7 @@ export const improvements = [
     name: { en: 'Titanium frames', de: 'Titanrahmen' },
     icon: pictured('titanium-frames'),
     card: 'requisitions',
-    stat: 'framesPerField', adds: 1,
+    stat: 'worksPerField', adds: 1,
     stages: [
       {
         name: { en: 'A frame on every field', de: 'Ein Rahmen auf jedem Feld' },

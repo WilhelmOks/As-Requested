@@ -5,7 +5,7 @@ import { buildMachine, buildWork, buyImprovement, buyRequisition, joinTown, raze
 import { takenOnLand, workCost } from '../js/game/building.js';
 import { circuit } from '../js/game/circuit.js';
 import { addedByBuilding, addedByTaking, fullResistance } from '../js/game/resistance.js';
-import { materialById, onHand, roomOn, suppliesInUse } from '../js/game/derived.js';
+import { materialById, onHand, suppliesInUse } from '../js/game/derived.js';
 import { entryCost, fieldCost, isWhole, ownIn, townPower } from '../js/game/land.js';
 import { improvementCost, openImprovements } from '../js/game/improvements.js';
 import { fieldsInReach, isAllTaken, isInReach } from '../js/game/reach.js';
@@ -20,7 +20,7 @@ import { LAND } from '../js/data/requisitions.js';
 import { FIRST, landOf, sectors } from '../js/data/sectors.js';
 import { COAL } from '../js/data/supplies.js';
 import { tuning } from '../js/data/tuning.js';
-import { generator, siteFrame, sitesFor, workById, works } from '../js/data/works.js';
+import { generator, workById, works } from '../js/data/works.js';
 
 const PLANT = 'coal-plant';
 const near = (a, b, what) => assert.ok(Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(b)), `${what}: ${a} instead of ${b}`);
@@ -143,6 +143,12 @@ test('what the frames are made of lies in one sector only, and with each every f
       assert.ok(buyImprovement(state, frames.id));
       assert.deepEqual([HOME, gate, beside].map(had), before.map(n => n + more));
     }
+    // The last one that fits is paid for like any other, and with no titanium.
+    assert.ok(razeWork(state, beside, PLANT));
+    state.supplies.titanium = 0;
+    const steel = () => onHand(state, materialById(STEEL)), held = steel(), cost = workCost(state, PLANT)[STEEL];
+    assert.ok(buildWork(state, beside, PLANT));
+    assert.deepEqual([held - steel(), state.supplies.titanium], [cost, 0]);
   }
 });
 
@@ -173,47 +179,6 @@ test('cobalt lies in one sector only, and stored with it, sun and wind give many
   }
 });
 
-test('works above the ground take titanium besides, in every sector, and give it back when one is torn down', () => {
-  const { titanium } = siteFrame.cost;
-  for (const id of [HOME, gate]) {
-    const state = wholeFirst();
-    state.fieldsTaken = [...fields.keys()].filter(field => field !== HOME);
-    const ground = roomOn(state, id);
-    state.improved['titanium-frames'] = 1;
-    for (let i = 0; i < ground; i++) assert.ok(buildWork(state, id, PLANT), 'on the ground');
-    const steel = () => onHand(state, materialById(STEEL)), before = steel(), cost = workCost(state, PLANT)[STEEL];
-    state.supplies.titanium = titanium - 1;
-    assert.equal(buildWork(state, id, PLANT), false, 'without enough of it');
-    assert.equal(steel(), before, 'and paid for all the same');
-    state.supplies.titanium += 1;
-    assert.ok(buildWork(state, id, PLANT));
-    assert.deepEqual([state.supplies.titanium, before - steel()], [0, cost]);
-    assert.ok(razeWork(state, id, PLANT));
-    assert.deepEqual([state.supplies.titanium, steel()], [titanium, before]);
-    assert.ok(razeWork(state, id, PLANT));
-    assert.equal(state.supplies.titanium, titanium, 'one on the ground had a frame');
-  }
-});
-
-test('works on several sites take a frame for each that is above the ground, and give back as many', () => {
-  const { titanium } = siteFrame.cost, state = wholeFirst(), { id: wide } = workById('wind-park'), takes = sitesFor(workById(wide));
-  const windy = [...fields.values()].find(({ yields }) => yields.includes('wind')).id;
-  Object.assign(state, { fieldsTaken: [...fields.keys()].filter(field => field !== HOME), improved: { renewables: 1 } });
-  state.supplies.titanium = 100 * titanium;
-  const ground = roomOn(state, windy);
-  state.improved['titanium-frames'] = 2 * takes;
-  const paidFor = (/** @type {() => boolean} */ does) => { const before = state.supplies.titanium; assert.ok(does()); return (before - state.supplies.titanium) / titanium; };
-  for (let i = 1; i < ground; i++) assert.equal(paidFor(() => buildWork(state, windy, PLANT)), 0, 'on the ground');
-  // One site is left there, and the others are above it.
-  assert.equal(paidFor(() => buildWork(state, windy, wide)), takes - 1);
-  assert.equal(paidFor(() => razeWork(state, windy, wide)), 1 - takes);
-  assert.ok(buildWork(state, windy, PLANT));
-  assert.equal(paidFor(() => buildWork(state, windy, wide)), takes);
-  // What stands above moves down, so that what is torn down gives back the frames of the highest.
-  assert.equal(paidFor(() => razeWork(state, windy, PLANT)), -1);
-  assert.equal(paidFor(() => razeWork(state, windy, wide)), 1 - takes);
-});
-
 test('the map lists all that can be paid for on it, and electronics no later than when it takes some to enter a sector', () => {
   const state = wholeFirst(), last = state.fieldsTaken.pop();
   assert.ok(!takenOnLand(state).includes(ELECTRONICS), 'listed with nothing to pay for in it');
@@ -224,7 +189,6 @@ test('the map lists all that can be paid for on it, and electronics no later tha
   state.improved = { renewables: 1, fission: 1, 'titanium-frames': 1 };
   const all = takenOnLand(state);
   for (const { cost, research } of works) if (state.improved[research]) for (const id of Object.keys(cost)) assert.ok(all.includes(id), id);
-  for (const id of Object.keys(siteFrame.cost)) assert.ok(all.includes(id), id);
 });
 
 test('many works of a kind bring, take and wake as many times what one does', () => {
