@@ -2,19 +2,19 @@
 // on its fields (see signs.js), and by it what can be done with the field picked. Once a sector is the factory's as a whole there is also that of the world, on which the player goes from
 // one sector to the next; the one turns into the other (see crossing.js).
 
-import { improvements } from '../../data/improvements.js';
+import { improvementById, improvements } from '../../data/improvements.js';
 import { resistanceIcon } from '../../data/resistance.js';
-import { fieldById, fieldsOf, HOME, peopleNames, terrainNames } from '../../data/fields.js';
+import { fieldById, fieldIcon, fieldsOf, HOME, peopleNames, terrainNames } from '../../data/fields.js';
 import { FIRST, landOf, sectorById, sectors } from '../../data/sectors.js';
 import { text } from '../../data/text.js';
 import { townIcon } from '../../data/towns.js';
 import { generator } from '../../data/works.js';
 import { mineable, yieldById } from '../../data/yields.js';
-import { count, decimal, list, nearest, percent, signedDecimal } from '../../format.js';
+import { change, count, decimal, list, nearest, percent, signedDecimal } from '../../format.js';
 import { addedByBuilding, addedByTaking, fullResistance, isResisted } from '../../game/resistance.js';
 import { takenOnLand, workCost, worksInAll } from '../../game/building.js';
 import { powerLeft } from '../../game/circuit.js';
-import { bringRate, computingFrom, inStock, materialById, powerFrom, powerNeed, rawIn, roomOn, stat, supplyById, thingById, worksFor } from '../../game/derived.js';
+import { bringRate, computingFrom, inStock, materialById, powerFrom, powerNeed, rawIn, roomOn, spedByFields, stat, supplyById, thingById, worksFor } from '../../game/derived.js';
 import { entryCost, fieldCost, isWhole, ownFields, ownIn, richness, richnessWith, townPower, worksOn } from '../../game/land.js';
 import { fieldsInReach, isInReach, sectorsInReach } from '../../game/reach.js';
 import { tr } from '../../lang.js';
@@ -364,7 +364,7 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
 
   /** The panel of the map of the world: what the way into another sector takes, and all of them to go to. @param {Circuit} circuit */
   function drawWorldPanel(circuit) {
-    const key = [WORLD, ...sectors.map(({ id }) => ownIn(state, id).length)].join();
+    const key = [WORLD, stat(state, 'speedPerField'), ...sectors.map(({ id }) => ownIn(state, id).length)].join();
     if (key !== builtFor) {
       // Another field leaves the player where they were in the list.
       const wasThere = panel.querySelector('.land-sector') !== null;
@@ -566,9 +566,15 @@ const specialsMarkup = (id, isBrief = false) => Object.entries(sectorById(id).br
   return `<span class="land-special">${iconSvg(icon)}<span>${tr(isBrief ? name : says)}</span></span>`;
 }).join('');
 
+/** How many fields there are and how much faster all of them together make the machines, once there are planes for that. @param {import('../../game/state.js').GameState} state */
+function planesMarkup(state) {
+  const each = stat(state, 'speedPerField'), { name, icon } = improvementById('cargo-planes');
+  return each > 0 ? `<p class="land-planes">${iconSvg(icon)}<span>${tr(name)}: ${tr(text.fieldsAndMachines, { icon: iconSvg(fieldIcon), n: ownFields(state).length })} <strong>${change(spedByFields(state, each))}</strong></span></p>` : '';
+}
+
 /** All sectors in one list; what is special about one is only named, and told on its map. @param {import('../../game/state.js').GameState} state */
 function worldMarkup(state) {
-  return `${sectorsInReach(state).length > 0 ? `<p class="land-price"><strong>${tr(text.nextSector)}</strong>${costMarkup(entryCost(state))}</p>` : ''}
+  return `${sectorsInReach(state).length > 0 ? `<p class="land-price"><strong>${tr(text.nextSector)}</strong>${costMarkup(entryCost(state))}</p>` : ''}${planesMarkup(state)}
     <div class="land-sectors">${sectors.map(({ id, name }) => {
       const have = ownIn(state, id).length;
       return `<button type="button" class="land-sector${have > 0 ? ' is-begun' : ''}${isWhole(state, id) ? ' is-whole' : ''}" data-action="map-sector" data-id="${id}">

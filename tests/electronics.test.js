@@ -232,10 +232,7 @@ const gains = {
     assert.ok(buildWork(state, field, id, true));
     return circuit(state).power.most - without;
   },
-  'titanium-frames': state => {
-    state.supplies.titanium = 1e6;
-    return gains['denser-building'](state);
-  },
+  'cargo-planes': state => gains['faster-motors'](state),
   'stronger-cables': state => {
     // More need than all the plants can meet.
     state.owned['silicon-works'] = 200;

@@ -46,7 +46,7 @@ test('everything is under way in it: the factory makes what is built with, and n
 
 test('nothing is known or in stock in it that only another sector has', () => {
   const state = loadedNearWorld();
-  for (const id of ['fusion', 'finer-circuits', 'drill-heads', 'magnets', 'titanium-frames', 'battery-storage']) assert.equal(state.improved[id], undefined, id);
+  for (const id of ['fusion', 'finer-circuits', 'drill-heads', 'magnets', 'cargo-planes', 'battery-storage']) assert.equal(state.improved[id], undefined, id);
   for (const id of ['lithium', 'diamonds', 'rare-earths', 'titanium', 'cobalt']) assert.equal(state.supplies[id], 0, id);
   assert.ok(state.improved.fission > 0 && state.supplies.uranium > 0);
 });

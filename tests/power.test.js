@@ -143,7 +143,7 @@ test('machines that run faster need that much more power, and what computes or d
 
 test('with less lost on the way every plant brings more power, and none burns any more for it', () => {
   const cables = improvementById('stronger-cables'), state = begun();
-  state.improved['titanium-frames'] = 1; // room for all that stand by the water
+  state.improved['denser-building'] = improvementById('denser-building').stages.length; // room for all that stand by the water
   for (const { id, standsBy } of works.filter(({ gives }) => gives)) {
     const field = standsBy ? [...fieldsOf.values()].flat().find(at => fieldById(at).yields.includes(standsBy)) : HOME;
     if (field !== HOME && !state.fieldsTaken.includes(field)) state.fieldsTaken.push(field);

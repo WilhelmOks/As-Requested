@@ -8,7 +8,7 @@ import {
 } from './shapes.js';
 import { bolt, sparkle, star } from './signs.js';
 import {
-  between, BLUE, BOLT, COPPER, covers, DARK, glowing, GOLD, GREEN, IRON, matte, metal, painted, plastic, RED, RUBBER, STEEL, stripe, WHITE, WOOD, YELLOW,
+  between, BLUE, BOLT, COPPER, covers, DARK, glowing, GOLD, GREEN, matte, metal, painted, plastic, RED, RUBBER, STEEL, stripe, WHITE, WOOD, YELLOW,
 } from './stuffs.js';
 import { supplies } from './supplies.js';
 
@@ -20,7 +20,6 @@ import { supplies } from './supplies.js';
 
 const { abs, atan2, cos, hypot, max, min, PI, sin } = Math;
 
-const TITANIUM = metal('#8E9BBE', '#FBFCFF', '#2E3656');
 const EARTH = /** @type {Stuff} */ ({
   ...matte('#A5683F', '#E3B084', '#53291F'), rough: [3.4, .3],
   tint: ([x, y, z]) => [['#7E4A30', .8 * smooth(sin(z / 4.6 + layered(x / 20, y / 20, 3) * 3), .3, .8)], ['#C99A6C', .6 * smooth(noise(x / 3, y / 3, z / 3), .7, .8)]],
@@ -212,16 +211,23 @@ export const improvements = {
     };
   },
 
-  /** Storeys one above another, and a crate on each. */
-  'titanium-frames': () => {
-    const posts = [[-32, -20], [32, -20], [-32, 20], [32, 20]];
+  /** A plane with its wings on top of a thick body, as those have that carry freight, nose to the front. */
+  'cargo-planes': () => {
+    const both = (/** @type {(way: number) => Shape} */ of) => union(of(-1), of(1));
+    const fin = plate([[22, 42], [44, 42], [51, 73], [37, 73]], 2.6, 1.2);
     return {
-      turn: 30, rise: 22,
+      turn: 38, rise: 34, step: .85,
       parts: [
-        { shape: union(...posts.map(([x, y]) => box([x, y, 42], [3.6, 3.6, 43], .8)), ...[0, 40, 80].flatMap(z => [-20, 20].map(y => box([0, y, z + 2], [32, 3, 3], .8)).concat([-32, 32].map(x => box([x, 0, z + 2], [3, 20, 3], .8)))), limb([-32, 20, 4], [32, 20, 40], 1.6), limb([-32, 20, 44], [32, 20, 80], 1.6)), stuff: TITANIUM },
-        { shape: union(box([0, 0, 1.5], [31, 19, 1.4], .4), box([0, 0, 41.5], [31, 19, 1.4], .4)), stuff: { ...IRON, metal: .4 } },
-        { shape: box([-9, -1, 16], [16, 13, 13], 1.4), stuff: RED }, { shape: box([18, 2, 12], [8, 10, 9], 1.4), stuff: BLUE },
-        { shape: box([8, -1, 57], [18, 13, 14], 1.4), stuff: YELLOW }, { shape: box([-20, 1, 52], [7, 10, 9], 1.4), stuff: GREEN },
+        {
+          shape: union(limb([0, -32, 35], [0, 20, 35], 14), limb([0, 20, 35], [0, 50, 43], 14, 5)),
+          stuff: { ...WHITE, gloss: .6, tint: ([x, y, z]) => [['#F2A51E', smooth(33 - z + max(0, y - 20) * .2, -.5, .5)], ['#232A44', smooth(z, 39, 40) * smooth(-y, 36, 37.2) * smooth(47 - z, 0, 1)]] },
+        },
+        {
+          shape: union(both(way => slab([[0, -20], [way * 52, 2], [way * 52, 15], [0, 11]], 46.5, 51.5, 2)), both(way => slab([[0, 34], [way * 23, 44], [way * 23, 54], [0, 52]], 71, 75, 1.6))),
+          stuff: BLUE,
+        },
+        { shape: (x, y, z) => fin(y, x, z), stuff: YELLOW },
+        { shape: both(way => rod([way * 25, -20, 42], [way * 25, 2, 42], 6.4, 5, 1.4)), stuff: { ...YELLOW, tint: ([x, y, z]) => [['#1A2140', smooth(-y, 19, 19.6) * smooth(4.6 - hypot(abs(x) - 25, z - 42), -.4, .4)]] } },
       ],
     };
   },

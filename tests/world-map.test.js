@@ -8,6 +8,7 @@ import { ownIn, townsToJoin } from '../js/game/land.js';
 import { fieldsInReach, isInReach } from '../js/game/reach.js';
 import { createState } from '../js/game/state.js';
 import { fieldById, fields, fieldsOf, HOME } from '../js/data/fields.js';
+import { improvementById } from '../js/data/improvements.js';
 import { FIRST, sectors } from '../js/data/sectors.js';
 import { plantLivingOn, works } from '../js/data/works.js';
 import { drawWorks } from '../js/ui/map/built.js';
@@ -227,7 +228,7 @@ function seen(/** @type {any} */ state, /** @type {import('../js/ui/map/signs.js
 
 test('from however far off the map is seen and however much stands there, no sign lies over another or sticks out of its field, and none is left out', () => {
   const few = structuredClone(wholeFirst), many = structuredClone(wholeFirst), most = structuredClone(wholeFirst);
-  for (const state of [many, most]) state.improved['titanium-frames'] = 9;
+  for (const state of [many, most]) state.improved['denser-building'] = improvementById('denser-building').stages.length;
   for (const id of ownIn(many, FIRST)) many.works[id] = Object.fromEntries(worksFor(many, id).map(work => [work.id, 1]));
   for (const id of ownIn(most, FIRST)) most.works[id] = Object.fromEntries(works.map(work => [work.id, 1234]));
   // Short of power, a town on the net has two signs in the look at the resistance.

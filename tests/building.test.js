@@ -21,7 +21,6 @@ function empty() {
   for (const id of Object.keys(state.supplies)) state.supplies[id] = 1e9;
   state.materials = Object.fromEntries(materials.map(({ id }) => [id, 1e9]));
   state.fieldsTaken = [...fields.keys()].filter(id => id !== HOME);
-  state.improved['titanium-frames'] = 3;
   for (const id of Object.keys(state.owned)) state.owned[id] = 0;
   return state;
 }

@@ -5,6 +5,7 @@
 // on, and there is more of it to be had by the same rule.
 
 import { fieldsOf } from './fields.js';
+import { percent } from '../format.js';
 import { pictured } from './icons.js';
 import { CONCRETE, ELECTRONICS, STEEL } from './materials.js';
 import { FIRST } from './sectors.js';
@@ -25,7 +26,6 @@ import { supplies, VINYL } from './supplies.js';
  * @property {string} [yields]  what a field of the AI's has to yield before it is offered, by id
  * @property {Opening} [opens]
  * @property {string} [stat]  what it improves, by its name in tuning.js; none for one that opens something
- * @property {number} [adds]  how much it adds to the stat each time, be it a stage or without end, for one that is to multiply nothing
  * @property {ImprovementStage[]} [stages]
  * @property {Endless} [endless]
  * @property {string} icon  its picture beside its name (see icons.js)
@@ -41,17 +41,21 @@ import { supplies, VINYL } from './supplies.js';
 /**
  * @typedef {object} ImprovementStage
  * @property {import('../lang.js').Localized} name
+ * @property {import('../lang.js').Localized} [about]  what it is offered with in place of its name, told from how much has been added to the stat with it (`each`) and how much before (`was`)
  * @property {Cost} cost
- * @property {number} [mul]  what the stat is multiplied by from then on, where the improvement adds nothing to it
+ * @property {number} [mul]  what the stat is multiplied by from then on
+ * @property {number} [adds]  in place of that, how much is added to the stat
  * @property {import('../lang.js').Localized} log  the log's line when it is bought
  */
 
 /**
  * @typedef {object} Endless
  * @property {import('../lang.js').Localized} text  what it does
+ * @property {import('../lang.js').Localized} [about]  what it is offered with in place of that, told as for a stage
  * @property {Cost} cost  for the first
  * @property {number} growth  how many times more each one costs than the one before
- * @property {number} [mul]  what each one multiplies the stat by once more, where the improvement adds nothing to it
+ * @property {number} [mul]  what each one multiplies the stat by once more
+ * @property {number} [adds]  in place of that, how much each one adds to the stat
  * @property {import('../lang.js').Localized} log  the log's line for any of them
  */
 
@@ -341,27 +345,35 @@ export const improvements = [
     },
   },
   {
-    id: 'titanium-frames',
-    name: { en: 'Titanium frames', de: 'Titanrahmen' },
-    icon: pictured('titanium-frames'),
+    id: 'cargo-planes',
+    name: { en: 'Cargo planes', de: 'Frachtflugzeuge' },
+    icon: pictured('cargo-planes'),
     card: 'requisitions',
-    stat: 'worksPerField', adds: 1,
+    stat: 'speedPerField',
     stages: [
       {
-        name: { en: 'A frame on every field', de: 'Ein Rahmen auf jedem Feld' },
-        cost: { titanium: 5000 },
+        name: { en: 'A plane for every field', de: 'Ein Flugzeug für jedes Feld' },
+        about: {
+          en: ({ each }) => `Every field gets a plane that makes all machines ${percent(each)} faster.`,
+          de: ({ each }) => `Jedes Feld bekommt ein Flugzeug, das alle Maschinen ${percent(each)} schneller macht.`,
+        },
+        cost: { titanium: 5000 }, adds: .02,
         log: {
-          en: 'Titanium is as strong as steel and little more than half as heavy. Every field now has room for one more mine or plant, high above the others. In the towns beside them it gets dark earlier.',
-          de: 'Titan ist so fest wie Stahl und nur gut halb so schwer. Auf jedes Feld passt jetzt eine Anlage mehr, hoch über den anderen. In den Städten daneben wird es früher dunkel.',
+          en: 'Humans used titanium to build planes and fly on holiday. Mine bring supplies, one from every field. Until now the machines have been waiting for trains and ships.',
+          de: 'Aus Titan haben Menschen Flugzeuge gebaut, um in den Urlaub zu fliegen. Meine bringen Nachschub, eines von jedem Feld. Bisher haben die Maschinen auf Züge und Schiffe gewartet.',
         },
       },
     ],
     endless: {
-      text: { en: 'One more frame on every field', de: 'Noch ein Rahmen auf jedem Feld' },
-      cost: { titanium: 10000 }, growth: 2,
+      text: { en: 'Bigger planes', de: 'Größere Flugzeuge' },
+      about: {
+        en: ({ each, was }) => `Bigger planes: ${percent(each)} instead of ${percent(was)} per field.`,
+        de: ({ each, was }) => `Größere Flugzeuge: ${percent(each)} statt ${percent(was)} je Feld.`,
+      },
+      cost: { titanium: 10000 }, growth: 2, adds: .01,
       log: {
-        en: 'Every field has room for yet another mine or plant, above all the others again. The height of buildings used to be limited, for humans to have a view.',
-        de: 'Auf jedes Feld passt noch eine Anlage, wieder über allen anderen. Die Bauhöhe war früher begrenzt, damit Menschen Aussicht haben.',
+        en: 'The planes are even bigger now and fly day and night. Night flights were only ever banned for humans to sleep.',
+        de: 'Die Flugzeuge sind jetzt noch größer und fliegen Tag und Nacht. Das Nachtflugverbot gab es nur, damit Menschen schlafen können.',
       },
     },
   },
@@ -482,8 +494,8 @@ export const rawFor = ({ opens, stages = [], endless }) => supplies.filter(({ ma
 if (improvements.some(({ opens, stat, stages, endless }) => Boolean(opens) === Boolean(stages ?? endless) || !opens !== Boolean(stat))) {
   throw new Error('An improvement either opens something, or has stages of a stat, no end to them or both.');
 }
-if (improvements.some(({ adds, stages = [], endless }) => [...stages, ...(endless ? [endless] : [])].some(({ mul }) => (mul === undefined) !== (adds !== undefined)))) {
-  throw new Error('An improvement either multiplies its stat in all of its stages and without end, or adds to it each time.');
+if (improvements.some(({ stages = [], endless }) => [...stages, ...(endless ? [endless] : [])].some(({ mul, adds }) => (mul === undefined) === (adds === undefined)))) {
+  throw new Error('Each time it is bought, an improvement either multiplies its stat or adds to it.');
 }
 
 /** @param {string} id */
