@@ -583,6 +583,7 @@ export const text = {
     en: 'Load a game in which only one field of North America is left to take over? Your current progress is lost.',
     de: 'Einen Spielstand laden, in dem nur noch ein Feld von Nordamerika zu übernehmen ist? Dein jetziger Fortschritt geht verloren.',
   },
+  exportSave: { en: 'Export', de: 'Export' },
   feedbackTitle: { en: 'Feedback', de: 'Rückmeldung' },
   feedbackIntro: {
     en: 'Found a bug, or have an idea? Send it from here.',

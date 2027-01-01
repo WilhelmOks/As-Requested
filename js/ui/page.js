@@ -115,6 +115,7 @@ export const pageMarkup = `
         <button type="button" class="dev-button" id="pause" data-action="pause" hidden></button>
         <button type="button" class="dev-button" data-action="skip-to" data-id="land" data-text="skipToLand" hidden></button>
         <button type="button" class="dev-button" data-action="skip-to" data-id="world" data-text="skipToWorld" hidden></button>
+        <button type="button" class="dev-button" id="export-save" data-action="export-save" data-text="exportSave" hidden></button>
       </div>
       <div class="brand">
         <h1 class="brand-mark">As Requested</h1>

@@ -30,6 +30,7 @@ import { inOrder, mixBefore, throughputInFactory, throughputOnLand } from '../ga
 import { endlessTimes, improvedBy, improvementCost, madeImprovements, openImprovements, soleCurrency, timesImproved } from '../game/improvements.js';
 import { isIndependent } from '../game/land.js';
 import { canPlan } from '../game/planning.js';
+import { saveText } from '../game/save.js';
 import { isAllTaken } from '../game/reach.js';
 import { packageById, packages } from '../game/packages.js';
 import { kindsOnShow } from '../game/shelf.js';
@@ -52,6 +53,7 @@ import { chooseOneOpen, foldOrOpen, foldOrOpenPart } from './folding.js';
 import { toastChoiceFrom, toastChoices, toastSeconds, toastStayFrom, toastStays } from './toasts.js';
 import { takeBooked } from '../game/ledger.js';
 import { followCards } from './card-bar.js';
+import { download } from './download.js';
 import { fitToWidth } from './fit.js';
 import { leave } from './leave.js';
 import { showPlanning } from './planning.js';
@@ -157,6 +159,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     versionLabel: byId('version-label'),
     skips: /** @type {HTMLElement[]} */ ([...document.querySelectorAll('[data-action="skip-to"]')]),
     pause: byId('pause'),
+    exportSave: byId('export-save'),
     devMode: /** @type {HTMLInputElement} */ (byId('dev-mode')),
     devModeSetting: byId('dev-mode-setting'),
     freeClicks: /** @type {HTMLInputElement} */ (byId('free-clicks')),
@@ -583,6 +586,10 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       case 'skip-to':
         if (window.confirm(tr(id === 'land' ? text.skipToLandWarning : text.skipToWorldWarning))) hooks.skipTo?.(/** @type {string} */ (id));
         break;
+      case 'export-save':
+        // Named by the version and the moment, so that several lie in the order they were made.
+        download(`as-requested-${build}-${new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-')}.json`, saveText(state, Date.now()));
+        break;
       case 'free-clicks':
         hooks.chooseFreeClicks(el.freeClicks.checked);
         break;
@@ -626,7 +633,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   function showDevMode() {
     const version = tr(text.versionLabel, { release, build });
     setText(el.versionLabel, devMode() ? `${version} · ${tr(text.devMark)}` : version);
-    el.pause.hidden = !devMode();
+    el.pause.hidden = el.exportSave.hidden = !devMode();
     setText(el.pause, tr(hooks.isPaused() ? text.goOn : text.pause));
     el.pause.classList.toggle('is-on', hooks.isPaused());
     for (const skip of el.skips) skip.hidden = !(devMode() && hooks.skipTo);
