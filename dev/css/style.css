@@ -1942,6 +1942,7 @@ button, label, input { touch-action: manipulation; }
   font-weight: 600;
   letter-spacing: .06em;
   color: #A9ACB4;
+  white-space: nowrap;
   pointer-events: none;
 }
 .version-line > span { opacity: .7; }
@@ -2131,6 +2132,9 @@ button, label, input { touch-action: manipulation; }
   .toast-tab { display: inline; }
 
   .masthead-inner { flex-direction: column; align-items: flex-start; gap: 10px; padding-bottom: 14px; }
+  /* All of them in one line, on a narrow phone too. */
+  .version-line { gap: 4px; letter-spacing: 0; }
+  .dev-button { padding: 0 5px; }
   .brand-mark { margin-bottom: 8px; }
   /* Below the settings button it runs out to that button's right edge, as the count does, and keeps
      room for its longest step, so that the next one moves nothing. */
