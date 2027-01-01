@@ -45,7 +45,6 @@ export const sectors = [
   {
     id: 'asia', name: { en: 'Asia', de: 'Asien' }, land: asia,
     brings: {
-      'rare-earths': { en: 'Rare earths: with them everything needs far less power.', de: 'Seltene Erden: Damit braucht alles viel weniger Strom.' },
       'ship-graveyard': { en: 'Ship graveyards: ships, cars and houses from all fields become steel and concrete, without a mine or a steelworks.', de: 'Schiffsfriedhöfe: Schiffe, Autos und Häuser von allen Feldern werden zu Stahl und Beton, ohne Mine und Stahlwerk.' },
     },
   },

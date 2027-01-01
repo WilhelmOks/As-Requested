@@ -419,32 +419,6 @@ export const improvements = [
     },
   },
   {
-    id: 'magnets',
-    name: { en: 'Magnets', de: 'Magnete' },
-    icon: pictured('magnets'),
-    card: 'requisitions',
-    stat: 'powerNeed',
-    stages: [
-      {
-        name: { en: 'Made of rare earths', de: 'Aus Seltenen Erden' },
-        cost: { 'rare-earths': 5000 },
-        mul: 0.5,
-        log: {
-          en: 'Rare earths are not rare, only thinly spread. One strong magnet takes a lot of mountain. There are enough mountains.',
-          de: 'Seltene Erden sind nicht selten, nur fein verteilt. Für einen starken Magneten muss viel Berg abgetragen werden. Berge gibt es genug.',
-        },
-      },
-    ],
-    endless: {
-      text: { en: 'More finely alloyed', de: 'Feiner legiert' },
-      cost: { 'rare-earths': 10000 }, growth: 2, mul: 0.9,
-      log: {
-        en: 'The magnets are a little stronger still. A few more compasses now point to the factory instead of north.',
-        de: 'Die Magnete sind jetzt noch etwas stärker. Wieder zeigen ein paar Kompasse mehr nicht nach Norden, sondern auf die Fabrik.',
-      },
-    },
-  },
-  {
     id: 'less-waste',
     name: { en: 'Less waste', de: 'Weniger Abfall' },
     icon: pictured('less-waste'),

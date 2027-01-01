@@ -273,13 +273,4 @@ export const supplies = {
     });
     return { turn: 52, rise: 26, parts: [billet(20, 19, -4), billet(-20, 19, 2), billet(0, 53, 0)] };
   },
-
-  /** Three powders. */
-  'rare-earths': () => {
-    const heap = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ high, /** @type {string} */ colour, /** @type {string} */ light, /** @type {string} */ dark) => ({
-      shape: /** @type {Shape} */ ((x, y, z) => max((z - high + (sqrt((x - a) ** 2 + (y - b) ** 2 + 40) - 6.3) * 1.3 - (layered(x / 9, y / 9, a) - .5) * 4 * smooth(z, 1, 9)) * .62, -z)),
-      stuff: /** @type {Stuff} */ ({ ...matte(colour, light, dark), rough: [1.5, .35], tint: ([x, y, z]) => [[light, .55 * smooth(noise(x * .9, y * .9, z * .9), .62, .8)], [dark, .35 * smooth(noise(x * .8 + 9, y * .8, z * .8), .68, .8)]] }),
-    });
-    return { step: .9, parts: [heap(0, 20, 48, '#4FB7D6', '#D2F5FF', '#1D5A86'), heap(-24, -14, 40, '#9A74E0', '#E6D6FF', '#472A8E'), heap(24, -16, 40, '#E77FA9', '#FFDCE9', '#8A2C63')] };
-  },
 };

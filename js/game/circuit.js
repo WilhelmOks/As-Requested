@@ -14,7 +14,7 @@ import { COAL, VINYL } from '../data/supplies.js';
 import { tuning } from '../data/tuning.js';
 import { generator, heat, works } from '../data/works.js';
 import { fullResistance, tiedUp } from './resistance.js';
-import { bringRate, computingFrom, isLeft, isRunning, leftToBurn, level, madeOnLand, materialById, onHand, powerFrom, powerNeed, powerOfOne, rateOfOne, recipeOf, runYield, stat, supplyById } from './derived.js';
+import { bringRate, computingFrom, isLeft, isRunning, leftToBurn, level, madeOnLand, materialById, onHand, powerFrom, powerOfOne, rateOfOne, recipeOf, runYield, stat, supplyById } from './derived.js';
 import { isIndependent, townPower, worksOn } from './land.js';
 import { shareOut } from './power.js';
 import { produceDuck } from './produce.js';
@@ -140,9 +140,9 @@ const layoutOf = steady((/** @type {GameState} */ state) => {
   for (const field of Object.keys(state.works)) {
     for (const { work, n } of worksOn(state, field)) {
       const { id, digs, breaksInto, computes, takes = 0, gives, burns } = work;
-      if (digs || breaksInto) layout.mines.push({ field, work: id, raw: digs, parts: breaksInto, rate: n * bringRate(state, field, work), takes: n * powerNeed(state, takes) });
+      if (digs || breaksInto) layout.mines.push({ field, work: id, raw: digs, parts: breaksInto, rate: n * bringRate(state, field, work), takes: n * takes });
       if (gives) layout.plants.push({ field, work: id, gives: n * powerFrom(state, work), burns, stretch });
-      if (computes) layout.centres.push({ field, work: id, takes: n * powerNeed(state, takes), computes: n * computingFrom(state, computes) });
+      if (computes) layout.centres.push({ field, work: id, takes: n * takes, computes: n * computingFrom(state, computes) });
     }
   }
   for (const machine of machines) {

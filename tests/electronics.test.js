@@ -252,11 +252,6 @@ const gains = {
     advance(state, 10);
     return 1000 - state.supplies.coal;
   },
-  magnets: state => {
-    assert.ok(buildMachine(state, 'silicon-works'));
-    state.supplies.sand = state.supplies.coal = 1000;
-    return 1 / circuit(state).power.needs;
-  },
   'noise-protection': state => {
     // Nobody resists in these tests, but here they have to.
     const nobody = { ...contest.byPeople };

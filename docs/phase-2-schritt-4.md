@@ -168,7 +168,7 @@ Mit drei Bauplätzen je Feld liefern Erneuerbare allein nur 53 von 96 Strom.
 
 - **Erneuerbare allein könnten am Ende noch zu gut sein.** Mit „Dichtere Bebauung“ fehlt ihnen nur wenig, und die Kohle
   bleibt ganz für den Stahl.
-- **Spät ist offen, ob das Ziel noch trägt.** Bohrköpfe, Magnete und Akkuspeicher machen Strom billig, schnellere Motoren
+- **Spät ist offen, ob das Ziel noch trägt.** Bohrköpfe und Akkuspeicher machen Strom billig, schnellere Motoren
   brauchen immer mehr davon.
 - **Kohle und Öl dürfen nicht noch weniger Heizwert haben.** Sonst fördert eine Mine oder Pumpe am Anfang nicht einmal
   genug für ihren eigenen Strom, und ein Kraftwerk dafür wäre eine Falle.

@@ -8,7 +8,8 @@ import { materials } from '../data/materials.js';
 import { fields, HOME } from '../data/fields.js';
 import { improvements } from '../data/improvements.js';
 import { LAND } from '../data/requisitions.js';
-import { workById } from '../data/works.js';
+import { supplies } from '../data/supplies.js';
+import { workById, works } from '../data/works.js';
 import { razeWork } from './actions.js';
 import { packages } from './packages.js';
 import { putOnShelf } from './shelf.js';
@@ -302,7 +303,7 @@ export function saveText(state, asOf) {
  * Reads the save. Fields added to the game since the save was written start at their defaults,
  * and so do entries added to a field that is a record, such as a new supply; fields the game
  * no longer has, and log lines whose message no longer exists, are dropped, and so is whatever
- * names a style option, material, package or improvement taken out of the catalogs (see forgetRemoved). Log
+ * names a style option, material, supply, package, improvement or works taken out of the catalogs (see forgetRemoved). Log
  * lines added since whose moment is long past are not written any more (see passOverMissed).
  * @param {SaveStorage} storage
  * @returns {{ state: import('./state.js').GameState | null, asOf: number | null, problem: string | null }}
@@ -361,7 +362,7 @@ function passOverMissed(state) {
 }
 
 /**
- * Forgets what the catalogs no longer have: style options taken out, materials, packages and improvements. A duck
+ * Forgets what the catalogs no longer have: style options taken out, materials, supplies, packages, improvements and works. A duck
  * on the shelf or the bench wearing such an option goes without it, and one in such a package goes
  * unpacked; one left wearing nothing and unpacked goes back among the plain ducks, and kinds that
  * have come to be the same are one; found patterns,
@@ -380,6 +381,9 @@ function forgetRemoved(state) {
   state.materials = keep(state.materials, made);
   state.madeAt = keep(state.madeAt, made);
   state.improved = keep(state.improved, improved);
+  state.supplies = keep(state.supplies, new Set(supplies.map(({ id }) => id)));
+  const built = new Set(works.map(({ id }) => id));
+  state.works = Object.fromEntries(Object.entries(state.works).map(([field, there]) => [field, keep(there, built)]).filter(([, there]) => Object.keys(there).length > 0));
   state.bench = withoutRemoved(state.bench);
   if (state.benchPackage !== null && !packed.has(state.benchPackage)) state.benchPackage = null;
   /** @type {import('./state.js').ShelvedKind[]} */

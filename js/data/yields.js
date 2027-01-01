@@ -38,7 +38,6 @@ export const yields = [
   supplied('diamonds', { by: 'pit', colour: '#BFE9F7' }),
   supplied('titanium', { by: 'pit', colour: '#8093BE' }),
   supplied('cobalt', { by: 'pit', colour: '#2F5FD8' }),
-  supplied('rare-earths', { by: 'pit', colour: '#B79BE8' }),
   {
     id: 'sun', name: { en: 'Sun', de: 'Sonne' },
     icon: pictured('sun'),

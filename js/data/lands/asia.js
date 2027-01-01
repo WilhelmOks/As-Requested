@@ -18,7 +18,7 @@ export const asia = {
       ['Afghanistan', 'Afghanistan', 'mountains', 2, ['iron', 'copper', 'sun']],
       ['Tarim', 'Tarim', 'desert', 1, ['oil', 'sand', 'sun']],
       ['Gansu', 'Gansu', 'desert', 1, ['copper', 'sun', 'wind']],
-      ['North China', 'Nordchina', 'farmland', 4, ['rare-earths', 'coal', 'iron']],
+      ['North China', 'Nordchina', 'farmland', 4, ['coal', 'iron']],
       ['Korea', 'Korea', 'forest', 4, ['iron', 'limestone']],
     ] },
     { from: -3, lands: [
@@ -26,8 +26,8 @@ export const asia = {
       ['Oman', 'Oman', 'desert', 3, ['oil', 'copper', 'wind']],
       ['Northern India', 'Nordindien', 'farmland', 4, ['ship-graveyard', 'copper', 'sun']],
       ['Bengal', 'Bengalen', 'farmland', 4, ['ship-graveyard', 'coal', 'water']],
-      ['Sichuan', 'Sichuan', 'farmland', 4, ['rare-earths', 'iron', 'water']],
-      ['Guangdong', 'Guangdong', 'forest', 4, ['rare-earths', 'uranium', 'water']],
+      ['Sichuan', 'Sichuan', 'farmland', 4, ['iron', 'water']],
+      ['Guangdong', 'Guangdong', 'forest', 4, ['uranium', 'water']],
     ] },
     { from: -1, lands: [
       ['Southern India', 'Südindien', 'farmland', 4, ['iron', 'uranium', 'wind']],

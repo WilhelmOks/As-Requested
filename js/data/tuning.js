@@ -75,8 +75,6 @@ export const tuning = {
     speedPerField: { base: 0, label: { en: 'speed of all machines per field', de: 'Tempo aller Maschinen je Feld' } },
     /** What each of those makes of the same supplies, as a multiple of what it otherwise would. */
     factoryYield: { base: 1, label: { en: 'yield of all machines', de: 'Ausbeute aller Maschinen' } },
-    /** The power every machine and all works that take any need, as a multiple of what they otherwise would. Lower leaves more of it for others. */
-    powerNeed: { base: 1, label: { en: 'power needed by machines and works', de: 'Strombedarf von Maschinen und Anlagen' } },
     /** The power plants that live on sun or wind give, as a multiple of what they otherwise would. */
     fitfulPower: { base: 1, label: { en: 'power from sun and wind', de: 'Strom aus Sonne und Wind' } },
     /** What arrives of the power every plant makes from the same fuel, as a multiple of what otherwise would. */
