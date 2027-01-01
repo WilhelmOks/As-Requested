@@ -373,7 +373,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     },
     changed: () => update(null),
   }, listening.signal);
-  const plans = showPlanning(state, { time: byId('planning-time'), rate: byId('planning-rate'), list: byId('planning') });
+  const plans = showPlanning(state, { time: byId('planning-time'), rate: byId('planning-rate'), body: byId('planning') });
   // Reporting the error in the error line opens the form as a bug, the error written in already.
   window.addEventListener(REPORT_ERROR, event => {
     const error = /** @type {CustomEvent<string>} */ (event).detail;

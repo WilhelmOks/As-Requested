@@ -9,7 +9,7 @@
 
 import { fieldById } from '../data/fields.js';
 import { planning } from '../data/planning.js';
-import { heat, works } from '../data/works.js';
+import { heat, sitesFor, works } from '../data/works.js';
 import { yields } from '../data/yields.js';
 import { workCost } from './building.js';
 import { balances, circuit } from './circuit.js';
@@ -22,7 +22,13 @@ import { whileTimeRuns } from './steady.js';
 /** @typedef {import('./circuit.js').Balance} Balance */
 /** @typedef {import('../data/works.js').Work} Work */
 
-/** Works of a kind to build on a field, or to tear down there. @typedef {{ work: Work, field: string }} Step */
+/**
+ * Works of a kind to build on a field, or to tear down there.
+ * @typedef {object} Step
+ * @property {Work} work
+ * @property {string} field
+ * @property {Work[]} [frees]  what there is room for on the field only once they are torn down, and a use for
+ */
 
 /**
  * Something there is too little or too much of, and what to do about it.
@@ -89,15 +95,17 @@ function workOut(state) {
    */
   const uses = new Map(yields.map(({ id }) => {
     const users = known.filter(({ digs, standsBy }) => digs === id || standsBy === id);
-    if (usedUp.has(id)) return [id, { about: id, wanted: users.length > 0 ? lacksForGood(balanceOf(id)) : 0 }];
-    if (users.some(({ gives }) => gives)) return [id, { about: POWER, wanted: lacksForGood(power) }];
-    return [id, { about: id, wanted: users.length > 0 ? 1 : 0 }];
+    if (usedUp.has(id)) return [id, { about: id, users, wanted: users.length > 0 ? lacksForGood(balanceOf(id)) : 0 }];
+    if (users.some(({ gives }) => gives)) return [id, { about: POWER, users, wanted: lacksForGood(power) }];
+    return [id, { about: id, users, wanted: users.length > 0 ? 1 : 0 }];
   }));
-  /** How much the sites of a field are wanted for something else. @param {string} field @param {string} about */
-  const rivals = (field, about) => fieldById(field).yields.reduce((sum, id) => {
+  /** What the sites of a field are wanted for besides something. @param {string} field @param {string} about */
+  const othersFor = (field, about) => fieldById(field).yields.flatMap(id => {
     const use = uses.get(id);
-    return sum + (use && use.about !== about ? use.wanted : 0);
-  }, 0);
+    return use && use.about !== about && use.wanted > TRACE ? [use] : [];
+  });
+  /** How much they are wanted for that. @param {{ wanted: number }[]} others */
+  const rivalry = others => others.reduce((sum, { wanted }) => sum + wanted, 0);
 
   /** The fields there is room on for some works. @param {Work} work */
   const openTo = work => own.filter(id => fitsOn(state, id, work));
@@ -115,29 +123,34 @@ function workOut(state) {
 
   /** The best site for one of some plants: where it is in nobody's way and there is fuel for it, and then for the least material. @param {Work[]} kinds */
   const plant = kinds => best(kinds.flatMap(work => openTo(work).filter(field => standsOn(work, field))
-    .map(field => ({ work, field, marks: [rivals(field, POWER) + fuelLack(work, 1), pieces(work) / powerFrom(state, work)] }))));
+    .map(field => ({ work, field, marks: [rivalry(othersFor(field, POWER)) + fuelLack(work, 1), pieces(work) / powerFrom(state, work)] }))));
 
   /** @type {Proposal[]} */
   const build = mines.filter(({ balance }) => lacksNow(balance) > TRACE).map(({ work, raw, balance }) => ({
     about: raw, balance,
-    steps: best(openTo(work).filter(field => fieldById(field).yields.includes(raw)).map(field => ({ work, field, marks: [rivals(field, raw), -bringRate(state, field, work)] }))),
+    steps: best(openTo(work).filter(field => fieldById(field).yields.includes(raw)).map(field => ({ work, field, marks: [rivalry(othersFor(field, raw)), -bringRate(state, field, work)] }))),
   }));
   if (lacksNow(power) > TRACE) build.push({ about: POWER, balance: power, steps: [...plant(plants.filter(({ burns }) => !burns)), ...plant(plants.filter(({ burns }) => burns))] });
 
-  /** How much is won by a free site on a field: nothing where there is one already. @param {string} field @param {string} about */
-  const freed = (field, about) => (roomOn(state, field) > 0 ? 0 : rivals(field, about));
+  /** Which of that there is room for only with some works gone: for the rest there is already, or not even then. @param {string} field @param {Work} work @param {string} about */
+  const freed = (field, work, about) => {
+    const room = roomOn(state, field), isFreed = (/** @type {Work} */ user) => sitesFor(user) > room && sitesFor(user) <= room + sitesFor(work);
+    return othersFor(field, about).map(other => ({ ...other, users: other.users.filter(isFreed) })).filter(({ users }) => users.length > 0);
+  };
+  /** The step to tear down with what that is good for besides. @param {(Step & { marks: number[] })[]} steps @param {string} about */
+  const bestGone = (steps, about) => best(steps).map(step => ({ ...step, frees: freed(step.field, step.work, about).flatMap(({ users }) => users) }));
   /** Whether there is still enough of something with so much less of it. @param {Balance} balance @param {number} less */
   const isEnough = ({ lasting, gets }, less) => gets - less > lasting - TRACE;
   /** @type {Proposal[]} */
   const raze = mines.map(({ work, raw, balance }) => ({
     about: raw, balance,
-    steps: best(own.filter(field => (state.works[field]?.[work.id] ?? 0) > 0 && isEnough(balance, bringRate(state, field, work) * speed))
-      .map(field => ({ work, field, marks: [-freed(field, raw), bringRate(state, field, work)] }))),
+    steps: bestGone(own.filter(field => (state.works[field]?.[work.id] ?? 0) > 0 && isEnough(balance, bringRate(state, field, work) * speed))
+      .map(field => ({ work, field, marks: [-rivalry(freed(field, work, raw)), bringRate(state, field, work)] })), raw),
   }));
   raze.push({
     about: POWER, balance: power,
-    steps: best(own.flatMap(field => worksOn(state, field).filter(({ work }) => work.gives && isEnough(power, powerFrom(state, work)))
-      .map(({ work }) => ({ work, field, marks: [-freed(field, POWER) - fuelLack(work, 0), powerFrom(state, work)] })))),
+    steps: bestGone(own.flatMap(field => worksOn(state, field).filter(({ work }) => work.gives && isEnough(power, powerFrom(state, work)))
+      .map(({ work }) => ({ work, field, marks: [-rivalry(freed(field, work, POWER)) - fuelLack(work, 0), powerFrom(state, work)] }))), POWER),
   });
 
   return {
