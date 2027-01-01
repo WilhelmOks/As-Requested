@@ -18,7 +18,7 @@ import { planning } from '../js/data/planning.js';
 import { LAND } from '../js/data/requisitions.js';
 import { FIRST } from '../js/data/sectors.js';
 import { VINYL } from '../js/data/supplies.js';
-import { workById } from '../js/data/works.js';
+import { sitesFor, workById } from '../js/data/works.js';
 import { mineable } from '../js/data/yields.js';
 
 const PLANNING = improvementById('planned-economy');
@@ -88,9 +88,23 @@ test('what is short is told though its machines have slowed down to what comes i
   assert.ok(balance.takes > 5 * balance.gets, `${balance.gets} of ${balance.takes}`);
 });
 
+test('what takes more than one site is only proposed where there is room for it', () => {
+  const state = planner();
+  state.improved.renewables = 1;
+  state.owned['silicon-works'] = 20;
+  const clean = () => about(proposals(state).build, POWER).steps.filter(({ work }) => !work.burns);
+  const [{ work, field }] = clean();
+  assert.ok(sitesFor(work) > 1 && roomOn(state, field) >= sitesFor(work));
+  for (const id of ownFields(state)) state.works[id] = { 'mine-iron': roomOn(state, id) - sitesFor(work) + 1 };
+  assert.deepEqual(clean(), []);
+  assert.equal(about(proposals(state).build, POWER).steps.length, 1, 'what burns something still fits');
+});
+
 test('nothing is short while something left over is used up in its place, nor are its mines too many', () => {
   const state = planner(), leftOver = (/** @type {number} */ n) => { state.materials.glass = state.materials.yarn = n; };
   Object.assign(state.owned, { 'concrete-works': 8, 'silicon-works': 1 });
+  // Against so much resistance a coal mine has to go deep to bring up more than its own power takes.
+  state.improved['deeper-mines'] = 4;
   buildSome(state, 'coal-plant', 12, [...ownFields(state)].reverse());
   const of = (/** @type {string} */ id) => balances(state).supplies.get(id);
   const told = (/** @type {'build' | 'raze'} */ does) => ['sand', 'coal'].filter(id => about(proposals(state)[does], id));

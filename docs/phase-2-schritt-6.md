@@ -187,7 +187,7 @@ leer. Die Städte bleiben auf der Karte stehen, wie sie sind.
 Vorkommen im Sand. Damit bezahlt man die Titanrahmen. Die erste Stufe kostet 5.000 Titan und bringt auf jedem Feld in jedem
 Sektor eine zweite Etage. Danach bringt jede weitere noch eine Etage und kostet das Doppelte der vorigen, ab 10.000.
 
-Titan ist außerdem Baustoff: Ist der Boden eines Feldes voll, kostet jede weitere Anlage dort zusätzlich 20 Titan.
+Titan ist außerdem Baustoff: Ist der Boden eines Feldes voll, kostet jede weitere Anlage dort zusätzlich 20 Titan für jeden Bauplatz, den sie braucht.
 Beim Abreißen kommt es zurück. Wer die „Dichtere Bebauung“ erst nach dem
 Aufstocken kauft, bekommt für die Anlagen, die dadurch auf den Boden passen, kein Titan zurück.
 

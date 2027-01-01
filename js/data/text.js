@@ -350,6 +350,10 @@ export const text = {
     en: (/** @type {{ room: number }} */ { room }) => `${room === 1 ? 'one site' : `${count(room)} sites`} free`,
     de: (/** @type {{ room: number }} */ { room }) => `${room === 1 ? 'ein Platz' : `${count(room)} Plätze`} frei`,
   },
+  takesSites: {
+    en: (/** @type {{ n: number }} */ { n }) => `takes ${count(n)} sites`,
+    de: (/** @type {{ n: number }} */ { n }) => `braucht ${count(n)} Bauplätze`,
+  },
   groundFull: {
     en: 'The ground is full. Every further one also takes titanium for its frame.',
     de: 'Der Boden ist voll. Jede weitere Anlage braucht auch Titan für ihren Rahmen.',

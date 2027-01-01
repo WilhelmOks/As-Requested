@@ -32,6 +32,7 @@ export const powerIcon = pictured('power');
  * @property {string} [burns]  the raw supply it uses up for that, by id
  * @property {boolean} [isFitful]  it makes more of that than is needed at some hours and none at others, so that storing it gets more out of it
  * @property {string} [standsBy]  what a field has to yield for it to stand there, by id (see yields.js)
+ * @property {number} [sites]  how many sites of a field each of them takes up, where that is more than one
  * @property {string} [research]  the improvement that has to be found out before it can be built, by id
  * @property {number} stirs  how much resistance it wakes for each time the people on its field count (see
  *   resistance.js); below none for one that people are glad of
@@ -70,19 +71,19 @@ export const works = [
     id: 'solar-park',
     name: { en: 'Solar park', de: 'Solarpark' },
     icon: pictured('solar-park'),
-    cost: { wire: 200, [STEEL]: 20, silicon: 60 }, gives: 3, isFitful: true, standsBy: 'sun', stirs: 0, research: 'renewables',
+    cost: { wire: 200, [STEEL]: 20, silicon: 60 }, gives: 3, isFitful: true, standsBy: 'sun', sites: 2, stirs: 0, research: 'renewables',
   },
   {
     id: 'wind-park',
     name: { en: 'Wind park', de: 'Windpark' },
     icon: pictured('wind-park'),
-    cost: { wire: 200, [STEEL]: 80, [CONCRETE]: 20 }, gives: 3, isFitful: true, standsBy: 'wind', stirs: 0, research: 'renewables',
+    cost: { wire: 200, [STEEL]: 80, [CONCRETE]: 20 }, gives: 3, isFitful: true, standsBy: 'wind', sites: 2, stirs: 0, research: 'renewables',
   },
   {
     id: 'hydro-plant',
     name: { en: 'Hydroelectric plant', de: 'Wasserkraftwerk' },
     icon: pictured('hydro-plant'),
-    cost: { wire: 200, [STEEL]: 20, [CONCRETE]: 150 }, gives: 3, standsBy: 'water', stirs: 0, research: 'renewables',
+    cost: { wire: 200, [STEEL]: 20, [CONCRETE]: 150 }, gives: 3, standsBy: 'water', sites: 2, stirs: 0, research: 'renewables',
   },
   {
     // It stands by water to be cooled, as the one after it does.
@@ -119,8 +120,11 @@ export function workById(id) {
   return work;
 }
 
+/** How many sites of a field one of some works takes up. @param {Work} work */
+export const sitesFor = ({ sites = 1 }) => sites;
+
 /**
- * What carries works above others, on every storey but the ground: each of them stands on a frame of its own, and it takes raw
+ * What carries works above others, on every storey but the ground: each site there is a frame of its own, and it takes raw
  * supplies besides what the works themselves are built from. How many storeys there can be is a stat, `storeys` in tuning.js.
  */
 export const storeyFrame = { cost: { titanium: 20 } };
@@ -128,16 +132,17 @@ export const storeyFrame = { cost: { titanium: 20 } };
 /**
  * For how many seconds a piece of a fuel keeps up one power. Whatever burns coal takes what there is no
  * other use for any more (every supply and material marked `fuel`) before it takes any of that, so more
- * heat in `leftover` puts off the day the plants need coal. Where there is more than enough power, the
- * fuel with more heat goes first.
+ * heat in `leftover` puts off the day the plants need coal. That day is to come while the first sector is still being
+ * taken over, or nobody there ever learns what fire takes. Where there is more than enough power, the fuel with more
+ * heat goes first.
  *
  * Whoever lives on fire alone is to run short of what it burns, and whoever lives on sun, wind and water alone is to
  * run short of power, so that it takes both. Less heat makes the first so, as more mines dig for the fires alone, and
- * less in `gives` of what burns nothing the second. With too little heat in coal the first small factory goes dark
- * as soon as the leftovers are burnt.
+ * more in `sites` of what burns nothing the second, as the mines need some too. Too little heat in coal, and a coal mine
+ * no longer brings up what its own power takes.
  * @type {Record<string, number>}
  */
-export const heat = { leftover: 0.4, [COAL]: 10, [OIL]: 5, uranium: 24, lithium: 80 };
+export const heat = { leftover: 0.2, [COAL]: 4, [OIL]: 2, uranium: 10, lithium: 80 };
 
 /**
  * The emergency generator, which stands beside the factory from the start. The power it makes at most is small, so that the AI soon needs plants of its own.

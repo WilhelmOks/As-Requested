@@ -14,11 +14,11 @@ import { count, decimal, list, nearest, percent, signedDecimal } from '../../for
 import { addedByBuilding, addedByTaking, fullResistance } from '../../game/resistance.js';
 import { takenOnLand, workCost, worksInAll } from '../../game/building.js';
 import { powerLeft } from '../../game/circuit.js';
-import { bringRate, computingFrom, frameUnder, inStock, materialById, powerFrom, powerNeed, rawIn, roomOn, stat, supplyById, thingById, worksFor } from '../../game/derived.js';
-import { builtOn, entryCost, fieldCost, isWhole, ownFields, ownIn, richness, richnessWith, townPower, worksOn } from '../../game/land.js';
+import { bringRate, computingFrom, frameToBuild, inStock, isGroundFull, materialById, powerFrom, powerNeed, rawIn, roomOn, stat, supplyById, thingById, worksFor } from '../../game/derived.js';
+import { entryCost, fieldCost, isWhole, ownFields, ownIn, richness, richnessWith, townPower, worksOn } from '../../game/land.js';
 import { fieldsInReach, isInReach, sectorsInReach } from '../../game/reach.js';
 import { tr } from '../../lang.js';
-import { addedMarkup, costMarkup, dealMarkup, fieldsMarkup, gainMarkup, markCosts, powerMade, powerMarkup, powerNeeded, powerOfWork, showAdded, sitesMarkup } from '../amounts.js';
+import { addedMarkup, costMarkup, dealMarkup, fieldsMarkup, gainMarkup, markCosts, powerMade, powerMarkup, powerNeeded, powerOfWork, showAdded, sitesMarkup, sitesOfWork } from '../amounts.js';
 import { setAttr, setDisabled, setMarkup, setText } from '../dom.js';
 import { iconSvg } from '../icon.js';
 import { drawWorks } from './built.js';
@@ -387,9 +387,12 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
     if (isRead) setMarkup(told, `<strong>${tr(sectorById(at).name)}</strong>${at === FIRST ? `<span>${tr(text.sectorFirst)}</span>` : specialsMarkup(at)}`);
   }
 
-  /** Marks what there is too little of, and greys out the buttons that need it. */
+  /** Marks what there is too little of, sites among it, and greys out the buttons that need it. */
   function checkCosts() {
     markCosts(state, panel);
+    for (const sites of /** @type {NodeListOf<HTMLElement>} */ (panel.querySelectorAll('[data-sites]'))) {
+      sites.classList.toggle('is-lacking', roomOn(state, pickedIn(at)) < Number(sites.dataset.sites));
+    }
     for (const button of /** @type {NodeListOf<HTMLButtonElement>} */ (panel.querySelectorAll('.buy'))) {
       setDisabled(button, button.querySelector('.is-lacking') !== null);
     }
@@ -519,7 +522,7 @@ function fieldMarkup(state, id) {
       ? `<button type="button" class="buy land-buy" data-action="take-field" data-id="${id}">${dealMarkup(tr(text.takeField), price)}</button>`
       : `<p>${tr(text.fieldFar)}</p><p class="land-price">${price}</p>`);
   }
-  const room = roomOn(state, id), inAll = worksInAll(state), frame = frameUnder(state, builtOn(state, id) + 1), isUp = Object.keys(frame).length > 0;
+  const room = roomOn(state, id), inAll = worksInAll(state);
   const known = about
     // Nobody resists where the land was bought.
     + (id === HOME ? '' : `<p class="land-resists">${iconSvg(resistanceIcon)}${tr(text.resistance)} <strong data-resists></strong></p>`)
@@ -536,8 +539,8 @@ function fieldMarkup(state, id) {
         <button type="button" class="land-raze" data-action="raze-work" data-id="${work.id}" data-field="${id}" title="${raze}" aria-label="${raze}">×</button>
       </div>`;
     }).join('');
-  return parts(known, there, `<h4 class="land-room">${tr(text.buildHere)} · ${sitesMarkup(tr(text.sitesFree, { room }), count(room))}</h4>${room > 0 ? `${isUp ? `<p class="land-why">${tr(text.groundFull)}</p>` : ''}${worksFor(state, id).map(work =>
-      `<button type="button" class="buy land-buy" data-action="build-work" data-id="${work.id}" data-field="${id}">${dealMarkup(iconSvg(work.icon) + tr(work.name) + powerOfWork(state, work), costMarkup({ ...workCost(state, work.id, 1, inAll), ...frame }) + addedMarkup(addedByBuilding(state, id, { [work.id]: 1 })))}</button>${whyMarkup(state, id, work)}`).join('')}` : ''}`);
+  return parts(known, there, `<h4 class="land-room">${tr(text.buildHere)} · ${sitesMarkup(tr(text.sitesFree, { room }), count(room))}</h4>${room > 0 ? `${isGroundFull(state, id) ? `<p class="land-why">${tr(text.groundFull)}</p>` : ''}${worksFor(state, id).map(work =>
+      `<button type="button" class="buy land-buy" data-action="build-work" data-id="${work.id}" data-field="${id}">${dealMarkup(iconSvg(work.icon) + tr(work.name) + powerOfWork(state, work), sitesOfWork(work) + costMarkup({ ...workCost(state, work.id, 1, inAll), ...frameToBuild(state, id, work) }) + addedMarkup(addedByBuilding(state, id, { [work.id]: 1 })))}</button>${whyMarkup(state, id, work)}`).join('')}` : ''}`);
 }
 
 /** The materials with these ids, by name. @param {string[]} ids */

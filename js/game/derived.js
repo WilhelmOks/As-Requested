@@ -10,7 +10,7 @@ import { materials } from '../data/materials.js';
 import { packageResearch, patternResearch } from '../data/research.js';
 import { patterns, patternsOf, styleKinds } from '../data/styles.js';
 import { packageSets } from '../data/packages.js';
-import { storeyFrame, works } from '../data/works.js';
+import { sitesFor, storeyFrame, works } from '../data/works.js';
 import { mineable } from '../data/yields.js';
 import { hasLandFor, improvedBy, isFoundOut, needsToPay, timesImproved } from './improvements.js';
 import { builtOn, isIndependent, richness, worksOn } from './land.js';
@@ -1065,15 +1065,28 @@ export function rawIn(state, fieldId) {
 /** The most power works give: more as less of it gets lost on the way, and those that live on sun or wind also as the AI gets better at storing it. @param {GameState} state @param {import('../data/works.js').Work} work */
 export const powerFrom = (state, { gives = 0, isFitful }) => gives * stat(state, 'powerYield') * (isFitful ? stat(state, 'fitfulPower') : 1);
 
-/** How many more works there is room for on a field, on all storeys together. @param {GameState} state @param {string} fieldId */
+/** How many sites on a field are still free, on all storeys together. @param {GameState} state @param {string} fieldId */
 export function roomOn(state, fieldId) {
   return stat(state, 'worksPerField') * stat(state, 'storeys') - builtOn(state, fieldId);
 }
 
-/** What one of the works on a field takes of raw supplies for what it stands on: nothing on the ground, which fills up first. @param {GameState} state @param {number} which  counted from one, in the order they are built */
-export function frameUnder(state, which) {
-  return which > stat(state, 'worksPerField') ? storeyFrame.cost : {};
+/** Whether there is room on a field for one more of some works. @param {GameState} state @param {string} fieldId @param {import('../data/works.js').Work} work */
+export const fitsOn = (state, fieldId, work) => roomOn(state, fieldId) >= sitesFor(work);
+
+/** Whether every site on the ground of a field is taken up, and only those above it are left. @param {GameState} state @param {string} fieldId */
+export const isGroundFull = (state, fieldId) => builtOn(state, fieldId) >= stat(state, 'worksPerField');
+
+/** What works take of raw supplies for what they stand on, a frame for every site of theirs above the ground. @param {GameState} state @param {number} before  how many sites on their field were taken up before them @param {import('../data/works.js').Work} work */
+function frameFrom(state, before, work) {
+  const above = Math.min(sitesFor(work), before + sitesFor(work) - stat(state, 'worksPerField'));
+  return above > 0 ? Object.fromEntries(Object.entries(storeyFrame.cost).map(([id, n]) => [id, n * above])) : {};
 }
+
+/** What one more of some works on a field takes of raw supplies for what it stands on: nothing on the ground, which fills up first. @param {GameState} state @param {string} fieldId @param {import('../data/works.js').Work} work */
+export const frameToBuild = (state, fieldId, work) => frameFrom(state, builtOn(state, fieldId), work);
+
+/** What tearing one of some works on a field down gives back of that; what stands above moves down. @param {GameState} state @param {string} fieldId @param {import('../data/works.js').Work} work */
+export const frameBack = (state, fieldId, work) => frameFrom(state, builtOn(state, fieldId) - sitesFor(work), work);
 
 /** Whether there are presses that could stand idle: any owned, switched on or not. @param {GameState} state */
 export function hasPresses(state) {

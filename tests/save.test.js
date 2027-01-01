@@ -11,6 +11,7 @@ import { plainStyle } from '../js/game/style.js';
 import { styleKinds } from '../js/data/styles.js';
 import { packageSets } from '../js/data/packages.js';
 import { fieldById, HOME } from '../js/data/fields.js';
+import { improvementById } from '../js/data/improvements.js';
 import { LAND } from '../js/data/requisitions.js';
 import { landOf } from '../js/data/sectors.js';
 import { workById } from '../js/data/works.js';
@@ -283,7 +284,7 @@ test('land in what were the USA, Canada and Mexico is still the AI’s once they
   assert.equal(state.log[0].params.field, 'new-york');
   assert.deepEqual(state.works, { california: { 'solar-park': 1 }, 'baffin-island': { 'mine-iron': 1 }, colombia: { 'mine-coal': 1 }, [HOME]: { 'mine-coal': 2 } });
   // The AI had no materials before, and building all of it again, wherever that can be now, takes exactly what it has.
-  state.improved = { renewables: 1, fission: 1 };
+  state.improved = { renewables: 1, fission: 1, 'denser-building': improvementById('denser-building').stages.length };
   state.fieldsTaken.push('palmer-land');
   const again = [['california', 'solar-park'], ['california', 'solar-park'], ['british-columbia', 'coal-plant'], ['south-greenland', 'mine-uranium'], ['palmer-land', 'ice-centre'], ['palmer-land', 'ice-centre']];
   for (const [field, id] of again) assert.ok(buildWork(state, field, id), id);

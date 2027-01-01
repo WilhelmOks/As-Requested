@@ -269,7 +269,7 @@ test('plants take coal before the steelworks do, so that a shortage slows down t
   const state = landed();
   // Enough coal for the power, but not for the steelworks as well.
   for (const id of [beside, 'illinois', 'arizona']) assert.ok(takeField(state, id) && buildWork(state, id, PLANT));
-  for (const raw of ['coal', 'iron', 'iron']) assert.ok(buildWork(state, HOME, mineOf(raw)));
+  for (const raw of ['coal', 'coal', 'coal']) assert.ok(buildWork(state, HOME, mineOf(raw)));
   while (buildWork(state, 'illinois', mineOf('sand')));
   for (let i = 0; i < 6; i++) assert.ok(buildMachine(state, 'steelworks'));
   state.supplies.coal = 5;
