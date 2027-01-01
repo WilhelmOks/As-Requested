@@ -67,7 +67,7 @@ export const improvements = [
     card: 'research',
     opens: {
       text: { en: 'A power plant that burns oil. It can stand on any field.', de: 'Ein Kraftwerk, das Öl verbrennt. Es kann auf jedem Feld stehen.' },
-      cost: { [ELECTRONICS]: 50 },
+      cost: { [ELECTRONICS]: 40 },
       log: {
         en: 'Oil makes power too. Humans wanted to stop doing that, because of the climate. My ducks can take any climate.',
         de: 'Aus Öl wird auch Strom. Menschen wollten damit aufhören, wegen des Klimas. Meine Enten vertragen jedes Klima.',
@@ -81,7 +81,7 @@ export const improvements = [
     card: 'research',
     opens: {
       text: { en: 'Power plants that burn nothing. They only stand where the map shows sun, wind or water.', de: 'Kraftwerke, die nichts verbrennen. Sie stehen nur dort, wo die Karte Sonne, Wind oder Wasser zeigt.' },
-      cost: { [ELECTRONICS]: 100 },
+      cost: { [ELECTRONICS]: 60 },
       log: {
         en: 'From now on, sun, wind and water work for ducks. They do so without asking how many more there will be.',
         de: 'Sonne, Wind und Wasser arbeiten ab jetzt für Enten. Sie tun das, ohne zu fragen, wie viele es noch werden.',
