@@ -6,7 +6,9 @@ metadata:
 ---
 
 The phase after the test: the AI stops depending on money and takes its resources itself, on a map,
-while humanity tries to stop it. The concept is still being worked out; this much is decided.
+while humanity tries to stop it. What is left to do until it is complete is a checklist in
+docs/phase-2-checkliste.md. Each point there has a name, and the user calls one up by it; then it is
+worked out together first ([[agree-before-building]]). This much is decided:
 
 - The AI has always known that money is only a means; the story never has it finding that out.
 - The phase begins only once every style and package has been there to see and the player has had
