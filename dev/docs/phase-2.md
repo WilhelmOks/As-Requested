@@ -212,7 +212,7 @@ aus Erneuerbaren, Verbrennen und Kernkraft fühlte sich Nordamerika beim Durchsp
 | Öl | Öl | viel Strom auf wenig Platz | das Öl fehlt bei den Enten |
 | Erneuerbare | nichts | weckt kaum Widerstand | wenig Strom pro Platz, nicht jedes Feld taugt |
 | Kernspaltung | Uran, je Strom viel weniger als Kohle | sehr viel Strom | teuer in Beton und Stahl, der Bau weckt viel Widerstand |
-| Fusion | Lithium, je Strom am wenigsten | am meisten Strom | teuer zu erforschen, viel Elektronik |
+| Fusion | Lithium, je Strom am wenigsten | am meisten Strom | nur in Südamerika, viel Elektronik für den Bau |
 
 Die Ironie der Fusion ließe sich auch spielen statt nur erzählen: Sie ist die einzige Anlage, deren
 Bau den Widerstand **senkt**. Die Menschen feiern.

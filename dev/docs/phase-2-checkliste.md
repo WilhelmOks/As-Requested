@@ -84,7 +84,9 @@ braucht, verstehst du nicht.
 
 **Wie es wirklich ist:** Beides gehört dazu. Ein Fusionskraftwerk verschmilzt Deuterium und Tritium. Deuterium gewinnt man
 aus Wasser, angereichert ist das schweres Wasser. Tritium kommt in der Natur kaum vor, deshalb stellt das Kraftwerk es
-selbst aus Lithium her. Das Spiel nennt Lithium nur „Brennstoff“ und erklärt das nicht.
+selbst aus Lithium her. Das Spiel erklärt das nicht.
+
+**Schon geändert:** Erforscht wird die Kernfusion mit Lithium statt mit Elektronik.
 
 **Dazu gehören auch** die beiden Zeilen im Systemlog, für die Forschung und für das erste Kraftwerk. Sie sind vorläufig.
 Welche Fassungen verworfen sind, steht im [Plan für Schritt 4](phase-2-schritt-4.md#nachrichten).

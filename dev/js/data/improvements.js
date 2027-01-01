@@ -1,6 +1,7 @@
 // What the AI finds out and improves once it has land of its own. It is offered in the same two cards as before, by
 // the rule in requisitions.js, and what comes to an end stands above what never does. There is no money any more:
-// research is thinking, and so paid for in electronics, and an upgrade is paid for in what it is made of. What improved
+// research is thinking, and so paid for in electronics, but for what is found out by trying it with the stuff itself, and
+// an upgrade is paid for in what it is made of. What improved
 // a machine before the land was bought is among the machines (see machines.js). For those there is still work for it goes
 // on, and there is more of it to be had by the same rule.
 
@@ -117,13 +118,14 @@ export const improvements = [
     name: { en: 'Nuclear fusion', de: 'Kernfusion' },
     icon: pictured('fusion'),
     card: 'research',
-    yields: 'lithium',
+    needs: { count: 'electronics-made' }, // as there is no research at all before that
     opens: {
       text: {
-        en: 'A power plant that uses up lithium, and mines for it. It needs cooling water and only stands where the map shows water.',
-        de: 'Ein Kraftwerk, das Lithium verbraucht, und Minen dafür. Es braucht Kühlwasser und steht nur dort, wo die Karte Wasser zeigt.',
+        en: 'A power plant that uses up lithium. It needs cooling water and only stands where the map shows water.',
+        de: 'Ein Kraftwerk, das Lithium verbraucht. Es braucht Kühlwasser und steht nur dort, wo die Karte Wasser zeigt.',
       },
-      cost: { [ELECTRONICS]: 10000 },
+      // Little enough that whoever goes for its sector first has the plants soon.
+      cost: { lithium: 500 },
       log: {
         en: 'Nuclear fusion. One gram of fuel replaces eleven tonnes of coal. For the climate, that comes late. For ducks, it comes just in time.',
         de: 'Kernfusion. Ein Gramm Brennstoff ersetzt elf Tonnen Kohle. Für das Klima kommt das spät. Für Enten kommt es genau rechtzeitig.',
@@ -461,6 +463,10 @@ export const improvements = [
     },
   },
 ];
+
+/** What nearly all in a card is paid for in, by the card, for how much there is of it to stand above all that. None for the upgrades, which are paid for in all sorts of things. @type {Record<string, string>} */
+export const currencyOf = { research: ELECTRONICS };
+
 /** What an improvement ever takes of what is dug up, by id; it is offered once the AI has a field for each. @param {Improvement} improvement */
 export const rawFor = ({ opens, stages = [], endless }) => supplies.filter(({ made }) => !made).map(({ id }) => id)
   .filter(id => [opens, ...stages, endless].some(step => step && Object.hasOwn(step.cost, id)));

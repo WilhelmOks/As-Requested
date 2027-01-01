@@ -262,6 +262,10 @@ nach der Fusion und wäre wertlos.
 **So ist das Lithium gebaut:** Es liegt nur in Bolivien und in der Atacama. Die Forschung „Kernfusion“ erscheint mit dem
 ersten der beiden Felder, vorher steht dort nur ein Schloss mit „Eigenes Feld: Lithium“.
 
+**Entschieden: Bezahlt wird sie mit Lithium**, und das lässt sich ohne Forschung abbauen, wie die Diamanten. Sie kostet 500. Direkt
+nach Nordamerika bringt eine Mine ungefähr 1,5 pro Sekunde, drei sind in zwei Minuten so weit. **Verworfen:** 10.000 Elektronik. Dafür
+brauchte die Fabrik zu dieser Zeit anderthalb Stunden, und früh nach Südamerika zu gehen war nutzlos.
+
 **Verworfen:** Kautschuk für Enten aus Südamerika. Mehr Enten auf direktem Weg bringen weniger als eine bessere Fabrik.
 
 **So ist die Kälte gebaut:** Kälte gibt es auf jedem Feld der Antarktis. Im Norden

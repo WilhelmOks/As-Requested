@@ -302,16 +302,11 @@ test('a player who only does what the plan says comes from the offer of the land
       },
       refinery: () => build('refinery'),
       presses: () => build('press'),
-      fusion: () => {
-        wait(improvementCost(state, improvementById('fusion')));
-        assert.ok(buyImprovement(state, 'fusion'));
-      },
       'fusion-plant': () => {
-        const { id, burns, standsBy } = workById('fusion-plant'), mine = works.find(work => work.digs === burns).id;
-        const [work, needed] = Object.values(state.works).some(there => there[mine]) ? [id, standsBy] : [mine, burns];
-        const field = ownFields(state).find(own => fieldById(own).sector !== FIRST && fieldById(own).yields.includes(needed));
-        wait(costOn(work));
-        assert.ok(buildWork(state, field, work));
+        const { id, standsBy } = workById('fusion-plant');
+        const field = ownFields(state).find(own => fieldById(own).sector !== FIRST && fieldById(own).yields.includes(standsBy));
+        wait(costOn(id));
+        assert.ok(buildWork(state, field, id));
       },
       'planned-economy': () => {
         wait(improvementCost(state, improvementById('planned-economy')));
