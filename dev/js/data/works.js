@@ -113,7 +113,7 @@ export const works = [
     id: 'breaking-yard',
     name: { en: 'Breaking yard', de: 'Abwrackwerft' },
     icon: pictured('breaking-yard'),
-    cost: { [STEEL]: 200, [CONCRETE]: 200 }, dearer: { growth: 1.5 }, breaksInto: [STEEL, CONCRETE], ratePerField: 0.04, takes: 4, standsBy: 'ship-graveyard', stirs: 2,
+    cost: { [STEEL]: 200, [CONCRETE]: 200 }, dearer: { growth: 1.5 }, breaksInto: [STEEL, CONCRETE], ratePerField: 0.04, takes: 4, standsBy: 'shipwrecks', stirs: 2,
   },
 ];
 

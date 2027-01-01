@@ -55,8 +55,8 @@ export const yields = [
     icon: pictured('special-machines'),
   },
   {
-    id: 'ship-graveyard', name: { en: 'Ship graveyard', de: 'Schiffsfriedhof' },
-    icon: pictured('ship-graveyard'),
+    id: 'shipwrecks', name: { en: 'Shipwrecks', de: 'Schiffswracks' },
+    icon: pictured('shipwrecks'),
   },
   {
     id: 'cold', name: { en: 'Cold', de: 'Kälte' },
