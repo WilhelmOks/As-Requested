@@ -14,7 +14,7 @@ Die Reihenfolge ist frei, nur „Texte und Ende“ und „Balancing“ kommen zu
 - [ ] [Kernfusion](#kernfusion)
 - [ ] [Wozu Enten](#wozu-enten)
 - [ ] [Besondere Felder](#besondere-felder)
-- [ ] [Werftname](#werftname)
+- [x] [Werftname](#werftname)
 - [ ] [Planwirtschaft](#planwirtschaft)
 
 **Schon früher vorgemerkt:**
@@ -108,7 +108,7 @@ dass Enten gar nichts bringen.
 **Dein Eindruck:** Die Sektoren sind noch nicht besonders genug.
 
 **Ideen von dir:** Jeder Sektor hat tendenziell wenige besondere Felder, so wie die Spezialmaschinen oder die
-Schiffsfriedhöfe. Dazu kommen Sachen zum Abbauen, so wie Diamanten. Vielleicht nicht in allen Sektoren, aber in mehr als
+Schiffswracks. Dazu kommen Sachen zum Abbauen, so wie Diamanten. Vielleicht nicht in allen Sektoren, aber in mehr als
 jetzt.
 
 **Heute** hat jeder Sektor außer Nordamerika genau eine Besonderheit, siehe
@@ -120,7 +120,9 @@ Antarktis.
 ## Werftname
 
 **Dein Eindruck:** Das Feld hat einen „Schiffsfriedhof“, das Gebäude darauf heißt „Abwrackwerft“. Das ist uneinheitlich
-und soll einen Namen bekommen.
+und soll vereinheitlicht werden.
+
+**Erledigt:** Auf dem Feld liegen jetzt „Schiffswracks“, und daraus wird die „Abwrackwerft“.
 
 ## Planwirtschaft
 

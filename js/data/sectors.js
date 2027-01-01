@@ -45,7 +45,7 @@ export const sectors = [
   {
     id: 'asia', name: { en: 'Asia', de: 'Asien' }, land: asia,
     brings: {
-      'ship-graveyard': { en: 'Ship graveyards: ships, cars and houses from all fields become steel and concrete, without a mine or a steelworks.', de: 'Schiffsfriedhöfe: Schiffe, Autos und Häuser von allen Feldern werden zu Stahl und Beton, ohne Mine und Stahlwerk.' },
+      shipwrecks: { en: 'Shipwrecks: ships, cars and houses from all fields become steel and concrete, without a mine or a steelworks.', de: 'Schiffswracks: Schiffe, Autos und Häuser von allen Feldern werden zu Stahl und Beton, ohne Mine und Stahlwerk.' },
     },
   },
   {

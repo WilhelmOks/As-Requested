@@ -109,7 +109,7 @@ Mittelamerika ankommt. Neu ist das Gelände „Regenwald“.
 Der Sektor beginnt also im menschenleeren Osten, und Moskau liegt am anderen Ende.
 
 **So ist es in Asien gebaut:** 26 Felder von je rund 1.500 km, von der Türkei bis Japan und Java. Das Einstiegsfeld ist die
-Mongolei. Der erste Schiffsfriedhof ist Bengalen, zwei Schritte entfernt.
+Mongolei. Die ersten Schiffswracks liegen in Bengalen, zwei Schritte entfernt.
 Zehn Felder haben eine Millionenstadt. Es ist der größte Sektor.
 
 **So ist es in Europa gebaut:** 19 Felder von je rund 750 km. Das Einstiegsfeld ist Portugal, am Atlantik. Vier Felder
@@ -184,11 +184,11 @@ vorigen, ab 10.000. Auf beiden Feldern steht, dass sie das Upgrade möglich mach
 nichts bauen muss, und beim ersten der beiden kommt eine Meldung. **Verworfen:** der Button des Upgrades direkt auf dem
 Feld, dann gäbe es ihn an zwei Stellen.
 
-**So ist das Abwracken gebaut:** Schiffsfriedhöfe gibt es auf den Feldern Anatolien, Nordindien und Bengalen, dort werden Schiffe
+**So ist das Abwracken gebaut:** Schiffswracks gibt es auf den Feldern Anatolien, Nordindien und Bengalen, dort werden Schiffe
 wirklich zerlegt. Nur dort kann eine „Abwrackwerft“ stehen, ohne Forschung davor. Sie braucht 4 Strom und weckt
 doppelt so viel Widerstand wie eine Mine. Zerlegt wird, was auf allen Feldern der KI zurückbleibt: Jede Werft bringt je 0,04 Stahl und
 Beton pro Sekunde für jedes eigene Feld. Tiefere Minen und Bohrköpfe wirken auch auf sie, die Zahl der Menschen auf ihrem Feld nicht.
-Ein Schiffsfriedhof wird nie leer. Die Städte bleiben auf der Karte stehen, wie sie sind.
+Die Schiffswracks gehen nie aus. Die Städte bleiben auf der Karte stehen, wie sie sind.
 
 Die erste Werft kostet 200 Stahl und 200 Beton, jede weitere 50 % mehr als die vorige. Die ersten sollen vor allem helfen, wenn
 man früh nach Asien geht und Stahl und Beton fehlen: Vier kosten zusammen 1.600 und bringen mit 28 Feldern je 11 pro Sekunde, so viel
@@ -197,6 +197,10 @@ letzte fast 200.000. So zählen die Werften auch spät noch, sind dann aber nich
 zusammen gerade bringen, steht in der Kachel „Welt“ unter den Frachtflugzeugen. **Verworfen:** ein fester Ertrag je Werft. Früh
 war er mehrfach so viel wie der aller Stahlwerke und spät kaum noch etwas wert. Auch ein Preis, der mit den Feldern steigt, denn
 man könnte früh billig bauen und spät mit Gewinn abreißen, und ein eigener Bonus dafür, dass man früh kommt.
+
+**Die Namen:** Das Feld nennt, was dort liegt, „Schiffswracks“, und gebaut wird daraus die „Abwrackwerft“, so wie aus Sonne ein Solarpark
+wird. **Verworfen:** „Schiffsfriedhof“ für das Feld, denn das klang nach etwas anderem als die Werft. Auch ein einziger Name für
+beides, denn dann klingt es, als stünde die Werft schon da.
 
 **So ist das Titan gebaut:** Es liegt auf den Feldern Perth, Victoria und Neuseeland, dort gibt es wirklich große
 Vorkommen im Sand. Damit bezahlt man die Frachtflugzeuge. Die erste Stufe kostet 5.000 Titan, und danach läuft jede

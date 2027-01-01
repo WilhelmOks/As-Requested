@@ -332,7 +332,7 @@ export const yields = {
   },
 
   /** A wreck, listing in the shallows. */
-  'ship-graveyard': () => {
+  shipwrecks: () => {
     /** @type {Shape} */
     const hull = (x, y, z) => {
       const t = max(0, abs(x + 2) - 14) / 34, wide = 14 * sqrt(max(0, 1 - min(1, t) ** 2.2)) * (.7 + .3 * smooth(z, 0, 22));

@@ -5,7 +5,7 @@ export const asia = {
   home: 'mongolia',
   rows: [
     { from: -3, lands: [
-      ['Anatolia', 'Anatolien', 'plains', 4, ['ship-graveyard', 'coal', 'copper']],
+      ['Anatolia', 'Anatolien', 'plains', 4, ['shipwrecks', 'coal', 'copper']],
       ['Caspian Coast', 'Kaspische Küste', 'desert', 2, ['oil', 'sand', 'wind']],
       ['Kazakhstan', 'Kasachstan', 'plains', 1, ['uranium', 'coal', 'wind']],
       ['Dzungaria', 'Dsungarei', 'desert', 1, ['coal', 'oil', 'wind']],
@@ -24,8 +24,8 @@ export const asia = {
     { from: -3, lands: [
       ['Arabia', 'Arabien', 'desert', 2, ['oil', 'sand', 'sun']],
       ['Oman', 'Oman', 'desert', 3, ['oil', 'copper', 'wind']],
-      ['Northern India', 'Nordindien', 'farmland', 4, ['ship-graveyard', 'copper', 'sun']],
-      ['Bengal', 'Bengalen', 'farmland', 4, ['ship-graveyard', 'coal', 'water']],
+      ['Northern India', 'Nordindien', 'farmland', 4, ['shipwrecks', 'copper', 'sun']],
+      ['Bengal', 'Bengalen', 'farmland', 4, ['shipwrecks', 'coal', 'water']],
       ['Sichuan', 'Sichuan', 'farmland', 4, ['iron', 'water']],
       ['Guangdong', 'Guangdong', 'forest', 4, ['uranium', 'water']],
     ] },

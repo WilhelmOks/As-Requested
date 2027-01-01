@@ -264,10 +264,10 @@ export const independence = [
   },
   {
     id: 'breaking-yard',
-    when: s => ownFields(s).some(id => fieldById(id).yields.includes('ship-graveyard')) && !allWorks(s).some(work => work.breaksInto),
+    when: s => ownFields(s).some(id => fieldById(id).yields.includes('shipwrecks')) && !allWorks(s).some(work => work.breaksInto),
     text: {
-      en: () => `build a breaking yard at a ship graveyard ${under(text.mapTitle)}. It gives steel and concrete without a mine or a machine, and more with every field.`,
-      de: () => `auf einem Schiffsfriedhof eine Abwrackwerft bauen ${under(text.mapTitle)}. Sie gibt Stahl und Beton ohne Mine und ohne Maschine, mit jedem Feld mehr.`,
+      en: () => `get steel and concrete out of shipwrecks: build a breaking yard ${under(text.mapTitle)}. That takes no mine and no machine, and brings more with every field.`,
+      de: () => `aus Schiffswracks Stahl und Beton gewinnen: eine Abwrackwerft bauen ${under(text.mapTitle)}. Das braucht keine Mine und keine Maschine und bringt mit jedem Feld mehr.`,
     },
   },
   {
