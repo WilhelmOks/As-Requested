@@ -300,6 +300,11 @@ export const text = {
   },
   fieldYields: { en: 'Found here:', de: 'Hier gibt es:' },
   fieldYieldsNothing: { en: 'Nothing of use here.', de: 'Hier gibt es nichts Brauchbares.' },
+  /** What something is good for that a field yields and that nothing can be built for. */
+  fieldOpens: {
+    en: (/** @type {{ found: string, name: string }} */ { found, name }) => `${found}: they make the upgrade “${name}” possible. Nothing has to be built here for that.`,
+    de: (/** @type {{ found: string, name: string }} */ { found, name }) => `Mit den ${found} wird das Upgrade „${name}“ möglich. Dafür muss hier nichts gebaut werden.`,
+  },
   fieldRich: {
     en: (/** @type {{ share: string }} */ { share }) => `Mines and pumps bring up ${share} more here.`,
     de: (/** @type {{ share: string }} */ { share }) => `Minen und Pumpen fördern hier ${share} mehr.`,

@@ -4,6 +4,7 @@
 //
 // The log saves only a line's id, so it is always shown in the language of the moment.
 
+import { fieldWith } from './counts.js';
 import { tuning } from './tuning.js';
 import { machines } from './machines.js';
 import { improvementById } from './improvements.js';
@@ -772,6 +773,16 @@ export const messages = [
     text: {
       en: 'On these beaches humans used to take their old ships apart. I do not distinguish between old and new. Nor between ship and house.',
       de: 'An diesen Stränden haben Menschen ihre alten Schiffe zerlegt. Ich unterscheide nicht zwischen alt und neu. Auch nicht zwischen Schiff und Haus.',
+    },
+  },
+  {
+    // It comes up as a toast although it answers the player: nothing can be built for them, which is easily taken for
+    // their being of no use.
+    id: 'special-machines',
+    when: s => reached(s, { count: fieldWith('special-machines') }),
+    text: {
+      en: 'The most precise machines there are stand on this field. They make finer circuits possible.',
+      de: 'Auf diesem Feld stehen die genauesten Maschinen, die es gibt. Mit ihnen werden feinere Schaltkreise möglich.',
     },
   },
   {

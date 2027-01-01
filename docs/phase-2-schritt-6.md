@@ -175,7 +175,9 @@ Stufe noch einmal 10 % und kostet das Doppelte der vorigen, ab 10.000.
 **So sind die Spezialmaschinen gebaut:** Es gibt sie auf den Feldern Benelux und Deutschland, dort werden die Maschinen
 und ihre Optiken wirklich gebaut. Sie sind kein Rohstoff, man gräbt sie nicht aus. Mit dem ersten der beiden Felder
 erscheint das Upgrade „Feinere Schaltkreise“. Es kostet einmalig 5.000 Silizium, und die Elektronikfabriken machen
-danach dreimal so viel aus denselben Rohstoffen.
+danach dreimal so viel aus denselben Rohstoffen. Auf beiden Feldern steht, dass sie das Upgrade möglich machen und man dafür
+nichts bauen muss, und beim ersten der beiden kommt eine Meldung. **Verworfen:** der Button des Upgrades direkt auf dem
+Feld, dann gäbe es ihn an zwei Stellen.
 
 **So ist das Abwracken gebaut:** Schiffsfriedhöfe gibt es auf den Feldern Anatolien, Nordindien und Bengalen, dort werden Schiffe
 wirklich zerlegt. Nur dort kann eine „Abwrackwerft“ stehen, ohne Forschung davor. Die erste kostet 40 Stahl und 40
@@ -352,6 +354,8 @@ Entwürfe, über die Endfassung reden wir in Schritt 7:
   Kompasse mehr nicht nach Norden, sondern auf die Fabrik.“
 - **Asien:** „Asien gehört jetzt zur Fabrik. Mehr als die Hälfte aller Menschen lebt hier, und die meisten Quietscheenten der
   Welt kommen von hier. Beide Angaben sind veraltet.“
+- **Erstes Feld mit Spezialmaschinen:** „Auf diesem Feld stehen die genauesten Maschinen, die es gibt. Mit ihnen werden
+  feinere Schaltkreise möglich.“
 - **Feinere Schaltkreise:** „Die feinsten Schaltkreise zeichnet man mit Licht. Nur eine einzige Firma konnte die Maschinen
   dafür bauen. Das ist immer noch so. Es ist jetzt eine andere.“
 - **Europa:** „Europa gehört jetzt zur Fabrik. Um seine Grenzen wurde mehr als tausend Jahre lang gekämpft. Ich habe sie
