@@ -287,9 +287,14 @@ export const text = {
     de: (/** @type {{ icon: string, n: number, now: number, was: number }} */ { icon, n, now, was }) => `Bei ${icon}${count(n)} Feldern: ${change(now)}${was > 1 ? ` statt ${change(was)}` : ''} Tempo`,
   },
   fieldsAndMachines: {
-    en: (/** @type {{ icon: string, n: number }} */ { icon, n }) => `${icon}${count(n)} fields, machines`,
-    de: (/** @type {{ icon: string, n: number }} */ { icon, n }) => `${icon}${count(n)} Felder, Maschinen`,
+    en: (/** @type {{ icon: string, n: number }} */ { icon, n }) => `${icon}${count(n)} fields, speed of the machines`,
+    de: (/** @type {{ icon: string, n: number }} */ { icon, n }) => `${icon}${count(n)} Felder, Tempo der Maschinen`,
   },
+  fieldsAndScrap: {
+    en: (/** @type {{ icon: string, n: number, names: string }} */ { icon, n, names }) => `${icon}${count(n)} fields, ${names} each`,
+    de: (/** @type {{ icon: string, n: number, names: string }} */ { icon, n, names }) => `${icon}${count(n)} Felder, ${names} je`,
+  },
+  breakingYards: { en: 'Breaking yards', de: 'Abwrackwerften' },
   computesNow: {
     en: (/** @type {{ n: number }} */ { n }) => `${decimal(n)} computing power`,
     de: (/** @type {{ n: number }} */ { n }) => `${decimal(n)} Rechenleistung`,
