@@ -21,6 +21,9 @@ function stirred(state, id, there) {
   return Math.max(0, counts) * contest.byPeople[fieldById(id).people] * stat(state, 'resistanceWoken');
 }
 
+/** Whether anybody has a reason to stop the AI: once it has taken land nobody sold it. @param {GameState} state */
+export const isResisted = state => state.fieldsTaken.length > 0;
+
 /** The resistance a field of the AI's own wakes as long as its town gets no power from the AI. @param {GameState} state @param {string} id */
 export const fullResistance = (state, id) => stirred(state, id, worksOn(state, id));
 

@@ -32,6 +32,7 @@ import { isIndependent } from '../game/land.js';
 import { canPlan } from '../game/planning.js';
 import { readSave, saveText } from '../game/save.js';
 import { isAllTaken } from '../game/reach.js';
+import { isResisted } from '../game/resistance.js';
 import { packageById, packages } from '../game/packages.js';
 import { kindsOnShow } from '../game/shelf.js';
 import { isPlain, kindById, optionById, optionsOf, plainStyle } from '../game/style.js';
@@ -1160,17 +1161,12 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     el.powerFlows.innerHTML = html;
   }
 
-  /** Whether anybody has a reason to stop the AI, and with it the bar of what they and the AI have against each other. */
-  function isResisted() {
-    return state.fieldsTaken.length > 0;
-  }
-
   function updateContest() {
     const explained = hintFor === 'resistance-hint:contest', knowsCentres = visibleMachines(state).some(({ id }) => id === 'data-centre');
     const more = tr(text.moreComputingHow, { knowsCentres });
     const said = [tr(text.resistanceHint), `${tr(text.lessResistance)} ${tr(text.lessResistanceHow)}`, `${tr(text.moreComputing)} ${more}`, tr(text.contestRests)].join('\n');
     for (const bar of el.contests) {
-      bar.hidden = !isResisted();
+      bar.hidden = !isResisted(state);
       if (bar.hidden || !land) continue;
       const { tied, resistance, computing } = land;
       const all = (/** @type {string} */ selector) => /** @type {NodeListOf<HTMLElement>} */ (bar.querySelectorAll(selector));
