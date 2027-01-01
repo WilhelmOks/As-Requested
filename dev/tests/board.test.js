@@ -18,6 +18,8 @@ let frame = () => {}, room = 1000, laidOut = 0;
 /** A card of a board, put where its style says. */
 class BoardCard extends Card {
   parts = [{ parentElement: this }];
+  /** What it is on. */
+  board = new Card(0);
   /** How much taller the page has made it, and how much it has a use for. */
   taken = 0;
   use = 5000;
@@ -32,8 +34,11 @@ class BoardCard extends Card {
   });
   get children() { return this.parts; }
   getBoundingClientRect() {
-    this.left = parseFloat(this.style.left || '0');
-    this.top = parseFloat(this.style.top || '0');
+    // In hand its place is counted from the window's corner.
+    const from = this.classes.has('is-held') ? { left: 0, top: 0 } : this.board;
+    const [across, down] = (this.style.translate || '0px 0px').split(' ').map(parseFloat);
+    this.left = from.left + parseFloat(this.style.left || '0') + across;
+    this.top = from.top + parseFloat(this.style.top || '0') + down;
     return super.getBoundingClientRect();
   }
 }
@@ -56,13 +61,21 @@ function roomy(body) {
   return card;
 }
 
-/** Lays out a board of such groups of cards. @param {BoardCard[][]} groups */
-function boardOf(groups) {
-  groups.flat().forEach((card, i) => { card.dataset = { card: `card ${i + 1}` }; });
-  const node = Object.assign(new Card(0), { querySelectorAll: () => groups.map(children => ({ children })) });
-  const glide = new Glide();
-  spreadBoard(/** @type {any} */ (node), { above: /** @type {any} */ (above), glide, changed: () => { laidOut += 1; }, signal: new AbortController().signal });
-  return { node, glide, cards: groups.flat() };
+/** Lays out a board of such groups of cards, as the player has arranged them where that has been. @param {BoardCard[][]} groups @param {import('../js/ui/arrangement.js').Arrangements} [arrangements] */
+function boardOf(groups, arrangements = {}) {
+  /** The outline of the place of a card in hand. @type {any[]} */
+  const outlines = [];
+  const node = Object.assign(new Card(0), { querySelectorAll: () => groups.map(children => ({ children })), prepend: (/** @type {any} */ outline) => outlines.push(outline) });
+  Object.assign(globalThis.document, { createElement: () => ({ style: {}, remove: () => outlines.pop() }) });
+  groups.flat().forEach((card, i) => {
+    card.dataset = { card: `card ${i + 1}` };
+    card.board = node;
+  });
+  const glide = new Glide(), kept = { times: 0 };
+  const hand = spreadBoard(/** @type {any} */ (node), {
+    above: /** @type {any} */ (above), glide, arrangements, arranged: () => { kept.times += 1; }, changed: () => { laidOut += 1; }, signal: new AbortController().signal,
+  });
+  return { node, glide, hand, arrangements, kept, outlines, cards: groups.flat() };
 }
 const top = (/** @type {Card} */ card) => card.getBoundingClientRect().top;
 const height = (/** @type {Card} */ card) => card.getBoundingClientRect().height;
@@ -83,7 +96,7 @@ beforeEach(() => {
   laidOut = 0;
   const classes = new Set();
   Object.assign(globalThis.document, {
-    documentElement: { get clientWidth() { return room; }, style: { setProperty() {}, removeProperty() {} }, classList: { contains: (/** @type {string} */ name) => classes.has(name), add: (/** @type {string} */ name) => classes.add(name) } },
+    documentElement: { get clientWidth() { return room; }, style: { setProperty() {}, removeProperty() {} }, classList: { contains: (/** @type {string} */ name) => classes.has(name), add: (/** @type {string} */ name) => classes.add(name), remove: (/** @type {string} */ name) => classes.delete(name) } },
   });
   Object.assign(globalThis, {
     window: { innerHeight: 1000, scrollY: 0, addEventListener: (/** @type {string} */ name, /** @type {() => void} */ hear) => { if (name === 'resize') tellWindow = hear; } },
@@ -228,4 +241,138 @@ test('where only one column fits it is as tall as what is in it', () => {
   room = 500;
   tellWindow();
   assert.deepEqual([height(map), map.taken], [340, 0]);
+});
+
+// Boards of three columns, each so far from the one before.
+const STEP = 350;
+const wideEnough = 1040;
+/** Where the cards lie: how far across, in columns, and how far down. @param {BoardCard[]} cards */
+const lie = cards => cards.map(card => [parseFloat(card.style.left) / STEP, parseFloat(card.style.top)]);
+/** Lets everything on its way get there. */
+function arrive() {
+  for (let step = 0; step < 4; step++) {
+    wait(GLIDE_MS);
+    draw();
+  }
+}
+
+test('a card carried to another column lies there once it is let go, and the others close up', () => {
+  room = wideEnough;
+  const { hand, cards, arrangements, kept, outlines } = board([100, 100], [200], [300]), [upper, lower, beside, last] = cards;
+  assert.deepEqual(lie(cards), [[0, 0], [0, 150], [1, 0], [2, 0]]);
+  assert.equal(hand.take(/** @type {any} */ (upper), { x: 30, y: 20 }), true);
+  assert.deepEqual([outlines[0].style.top, running.size], ['0px', 0], 'taken up, nothing moves yet');
+  hand.carry({ x: 400, y: 200 });
+  assert.deepEqual([upper.getBoundingClientRect().left, top(upper)], [370, 180], 'it is where the mouse is');
+  assert.deepEqual([outlines[0].style.left, outlines[0].style.top, outlines[0].style.height], [`${STEP}px`, '250px', '140px']);
+  arrive();
+  assert.equal(top(lower), 0);
+  hand.drop(true);
+  assert.deepEqual([upper.getBoundingClientRect().left, top(upper)], [370, 180], 'let go, it sets out from there');
+  arrive();
+  assert.deepEqual([upper.getBoundingClientRect().left, top(upper), outlines.length, running.size], [STEP, 250, 0, 0]);
+  assert.deepEqual(lie([lower, beside, last]), [[0, 0], [1, 0], [2, 0]]);
+  assert.deepEqual([Object.keys(arrangements), kept.times], [['3'], 1]);
+});
+
+test('a card goes above another as soon as it begins higher than the middle of that', () => {
+  room = wideEnough;
+  const { hand, cards } = board([100, 100], [200], [300]), [upper, , , last] = cards;
+  hand.take(/** @type {any} */ (last), { x: 2 * STEP, y: 0 });
+  hand.carry({ x: 0, y: 75 });
+  assert.deepEqual(lie([upper, last]), [[0, 0], [0, 150]]);
+  hand.carry({ x: 0, y: 65 });
+  assert.deepEqual(lie([last, upper]), [[0, 0], [0, 350]]);
+});
+
+test('put back or given up, a carried card leaves the board to be arranged by itself', () => {
+  room = wideEnough;
+  const { hand, cards, arrangements, kept } = board([100, 100], [200], [300]), before = lie(cards);
+  for (const isKept of [true, false]) {
+    hand.take(/** @type {any} */ (cards[0]), { x: 0, y: 0 });
+    hand.carry({ x: 400, y: 200 });
+    if (isKept) hand.carry({ x: 5, y: 5 });
+    hand.drop(isKept);
+    arrive();
+    assert.deepEqual([lie(cards), arrangements, kept.times], [before, {}, 0]);
+  }
+});
+
+test('an arrangement is found again, and is only for a window with as many columns', () => {
+  room = wideEnough;
+  const first = board([100, 100], [200], [300]);
+  first.hand.take(/** @type {any} */ (first.cards[0]), { x: 0, y: 0 });
+  first.hand.carry({ x: STEP, y: 300 });
+  first.hand.drop(true);
+  const kept = JSON.parse(JSON.stringify(first.arrangements));
+  const { cards, arrangements } = boardOf([[new BoardCard(100), new BoardCard(100)], [new BoardCard(200)], [new BoardCard(300)]], kept);
+  assert.deepEqual(lie(cards), lie(first.cards));
+  room = 690;
+  tellWindow();
+  assert.deepEqual(lie(cards).map(([column]) => column), [0, 0, 1, 1], 'as the page has them');
+  room = wideEnough;
+  tellWindow();
+  assert.deepEqual(lie(cards), lie(first.cards));
+  delete arrangements[3];
+  tellWindow();
+  assert.deepEqual(lie(cards), [[0, 0], [0, 150], [1, 0], [2, 0]], 'arranged by itself again');
+});
+
+test('a card that comes later finds its place among those arranged, and one that goes keeps its own', () => {
+  room = wideEnough;
+  const { hand, cards, arrangements, kept } = board([100, 100], [200], [300]), [upper, lower, beside, last] = cards;
+  lower.hidden = true;
+  settle(lower.parts[0]);
+  hand.take(/** @type {any} */ (upper), { x: 0, y: 0 });
+  hand.carry({ x: STEP, y: 300 });
+  hand.drop(true);
+  arrive();
+  assert.deepEqual(lie([upper, beside, last]), [[0, 250], [0, 0], [1, 0]], 'the page begins with the first column that has any');
+  lower.hidden = false;
+  settle(lower.parts[0]);
+  assert.equal(arrangements[3].length, 4);
+  assert.equal(kept.times, 2);
+  const after = lie(cards);
+  assert.equal(new Set(after.map(String)).size, 4, 'no two cards in one place');
+  lower.hidden = true;
+  settle(lower.parts[0]);
+  lower.hidden = false;
+  settle(lower.parts[0]);
+  assert.deepEqual([lie(cards), kept.times], [after, 2]);
+});
+
+test('a wide card can be carried below others, and still takes the room that is left there', () => {
+  room = wideEnough;
+  const map = roomy(300), { hand, cards: [upper, lower] } = boardOf([[new BoardCard(100), new BoardCard(100)], [map]]);
+  assert.deepEqual([lie([map, upper, lower]), height(map)], [[[1, 0], [0, 0], [0, 150]], MOST]);
+  hand.take(/** @type {any} */ (map), { x: STEP, y: 0 });
+  hand.carry({ x: 0, y: 400 });
+  arrive();
+  hand.drop(true);
+  arrive();
+  assert.deepEqual([lie([map, upper, lower]), height(map)], [[[0, 300], [0, 0], [0, 150]], MOST - 300]);
+});
+
+test('scrolled, a card in hand stays with the mouse and goes to where the page is by then', () => {
+  room = wideEnough;
+  const { node, hand, cards: [, , beside, last] } = board([100, 100], [200], [300]);
+  hand.take(/** @type {any} */ (beside), { x: STEP, y: 0 });
+  hand.carry({ x: 2 * STEP, y: 100 });
+  assert.deepEqual(lie([beside, last]), [[2, 0], [2, 250]]);
+  node.top = -200;
+  hand.carry({ x: 2 * STEP, y: 100 });
+  assert.deepEqual([top(beside), lie([beside, last])], [100, [[2, 350], [2, 0]]]);
+});
+
+test('where only one column fits there is no card to take up, and one in hand is let go as the window changes', () => {
+  room = wideEnough;
+  const { hand, cards: [card], outlines, arrangements } = board([100], [200]);
+  hand.take(/** @type {any} */ (card), { x: 0, y: 0 });
+  hand.carry({ x: STEP, y: 300 });
+  room = 500;
+  tellWindow();
+  assert.deepEqual([outlines.length, card.style.translate, card.classes.has('is-held'), arrangements], [0, '', false, {}]);
+  hand.carry({ x: 0, y: 0 });
+  hand.drop(true);
+  assert.equal(hand.take(/** @type {any} */ (card), { x: 0, y: 0 }), false);
 });

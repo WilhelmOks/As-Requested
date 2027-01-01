@@ -7,6 +7,11 @@
 // begin under it. One marked `takes-room` is made as much taller as the window has room for below
 // it and as its style has a use for, and cards that would lie there go to other columns, as long as
 // the page does not get longer for it. Where only one column fits, the page's own columns stand as they are.
+// Where the player has arranged the cards by hand (see arrangement.js), they lie by that instead.
+
+import { columnFor, endColumn, firstColumn, inSight, putIn, spotsOf, stack } from './arrangement.js';
+
+/** @typedef {import('./arrangement.js').Block} Block */
 
 /**
  * Finds the wide cards their places, one after another: each over two columns, as far up as there
@@ -126,12 +131,17 @@ export function roomFor(most, fits) {
  * many as fit, and keeps doing so as the window or any card changes size, until `signal` aborts.
  * The cards are placed, never moved in the page, so nothing in them starts over. With the window
  * they are in their places at once; with a card they glide there.
+ *
+ * A card that is new to an arrangement of the player's comes to lie in it about where it would
+ * without one. While the player has a card in hand, the others make room for it where it would
+ * lie if it were let go, and the page stays as wide as it was.
  * @param {HTMLElement} board
- * @param {{ above: HTMLElement, glide: import('./glide.js').Glide, changed: () => void, signal: AbortSignal }} parts
- *   what stands above the board, what has the cards change size and place, and what to call once they have been laid out for a
- *   card that changed, or have come to where they were going
+ * @param {{ above: HTMLElement, glide: import('./glide.js').Glide, arrangements: import('./arrangement.js').Arrangements, arranged: () => void, changed: () => void, signal: AbortSignal }} parts
+ *   what stands above the board, what has the cards change size and place, the player's arrangements and what to call once
+ *   one of them has changed, and what to call once the cards have been laid out for a card that changed, or have come to where they were going
+ * @returns {import('./carry.js').Hand}  what takes a card up and lets it go
  */
-export function spreadBoard(board, { above, glide, changed, signal }) {
+export function spreadBoard(board, { above, glide, arrangements, arranged, changed, signal }) {
   const groups = /** @type {HTMLElement[][]} */ ([...board.querySelectorAll(':scope > .column')].map(group => [...group.children]));
   if (groups.length === 0) throw new Error('The board has no columns to spread.');
   const cards = groups.flat();
@@ -145,14 +155,54 @@ export function spreadBoard(board, { above, glide, changed, signal }) {
   let use = /** @type {number | null} */ (null);
   /** Where the cards were last put, and how wide. */
   let laid = '';
+  const nameOf = (/** @type {HTMLElement} */ card) => /** @type {string} */ (card.dataset.card);
+  const named = new Map(cards.map(card => [nameOf(card), card]));
+  const spanOf = (/** @type {HTMLElement} */ card) => (isWide(card) ? 2 : 1);
+  /**
+   * How the board is spread: for how many columns there is room, which of them the page begins with and how many
+   * it has, how far it is from one to the next and from the page's edge to the first, the space between two cards
+   * in one, and the cards from the top down, the one that takes room only as tall as it has to be.
+   * @type {{ columns: number, first: number, used: number, step: number, edge: number, gap: number, blocks: Block[] } | null}
+   */
+  let grid = null;
+  /**
+   * The card in the player's hand: by where in it the hand has it, how the cards lie with it let go now, its place on the
+   * board then, where in the window it is now, and how the cards were laid when it was taken up. An outline marks its place.
+   * @type {{ card: HTMLElement, grip: { x: number, y: number }, spots: import('./arrangement.js').Spot[], place: { left: number, top: number }, at: { left: number, top: number }, before: string, outline: HTMLElement } | null}
+   */
+  let held = null;
+
+  /** Has no card in hand any more, for the next layout to send it to its place. */
+  function letGo() {
+    if (!held) return;
+    const { left, top } = board.getBoundingClientRect();
+    glide.release();
+    held.outline.remove();
+    held.card.classList.remove('is-held');
+    root.classList.remove('is-carrying');
+    follow({ left, top });
+    held = null;
+    laid = '';
+  }
+
+  /**
+   * Has the card in hand be seen where the hand is, by how far that is from its place.
+   * @param {{ left: number, top: number }} [from]  where in the window its place is counted from: as long as it is in hand from the
+   *   window's own corner, for it to leave the page as long as it is wherever it is carried
+   */
+  function follow(from = { left: 0, top: 0 }) {
+    if (held) held.card.style.translate = `${held.at.left - from.left - held.place.left}px ${held.at.top - from.top - held.place.top}px`;
+  }
 
   function unspread() {
+    grid = null;
     if (!board.classList.contains('is-spread')) return;
+    letGo();
     board.classList.remove('is-spread');
     board.style.height = '';
     root.style.removeProperty('--page-width');
     for (const card of cards) {
-      card.style.left = card.style.top = card.style.width = '';
+      card.style.left = card.style.top = card.style.width = card.style.translate = '';
       card.style.removeProperty('--room-taken');
     }
     taken = 0;
@@ -197,26 +247,32 @@ export function spreadBoard(board, { above, glide, changed, signal }) {
     }
     const limit = window.innerHeight - (board.getBoundingClientRect().top + window.scrollY);
     const heightOf = (/** @type {HTMLElement} */ card) => glide.heightOf(card);
+    // There is nothing to hold on to in a card that has gone, and another width has other places.
+    if (held && (heightOf(held.card) === 0 || grid?.columns !== columns)) letGo();
     const shown = groups.map(group => group.filter(card => heightOf(card) > 0));
     const wide = shown.flat().filter(isWide);
     const others = shown.map(group => group.filter(card => !isWide(card)));
     const roomy = wide.find(takesRoom);
 
+    /** How tall a card is, with the one that takes room so much taller than it has to be. @param {HTMLElement} card @param {number} more */
+    const tallWith = (card, more) => (card === roomy ? heightOf(card) - taken + more : heightOf(card));
+    const blockOf = (/** @type {HTMLElement} */ card, /** @type {number} */ column) => ({ card: nameOf(card), column, span: spanOf(card), height: tallWith(card, 0) });
+
     /**
-     * Where every card goes, how far down the lowest of them reaches, and how many columns that takes.
+     * Where every card goes as the page has them, how far down the lowest of them reaches, and which columns that takes.
      * @param {number} more  how much taller than it has to be the card that takes room is
      * @param {number} limit  how tall a column may be, as long as they all fit so
      */
-    const arrange = (more, limit) => {
-      const tallOf = (/** @type {HTMLElement} */ card) => (card === roomy ? heightOf(card) - taken + more : heightOf(card));
+    const pour = (more, limit) => {
+      const tallOf = (/** @type {HTMLElement} */ card) => tallWith(card, more);
       const { places, starts } = placeWide(wide.map(tallOf), { columns, gap: rowGap });
       const plan = planColumns(others, heightOf, { limit, columns, gap: rowGap, starts });
       let tallest = 0;
-      /** @type {{ card: HTMLElement, left: number, top: number }[]} */
+      /** @type {{ card: HTMLElement, column: number, top: number }[]} */
       const spots = [];
       /** Notes where a card goes, and says how far down it reaches. @param {HTMLElement} card @param {number} column @param {number} top */
       const put = (card, column, top) => {
-        spots.push({ card, left: parseFloat(style.paddingLeft) + column * (width + gap), top });
+        spots.push({ card, column, top });
         const foot = top + tallOf(card);
         tallest = Math.max(tallest, foot);
         return foot;
@@ -226,18 +282,55 @@ export function spreadBoard(board, { above, glide, changed, signal }) {
         let top = starts[c];
         for (const card of column) top = put(card, c, top) + rowGap;
       });
-      return { spots, tallest, used: Math.max(plan.length, ...places.map(({ column }) => column + 2)) };
+      return { spots, tallest, first: 0, used: Math.max(plan.length, ...places.map(({ column }) => column + 2)) };
     };
-    let arranged = arrange(0, limit);
+
+    /** The cards as the player has arranged them, with those new to that among them; null where the player has not. */
+    const byHand = () => {
+      const spots = held?.spots ?? arrangements[columns];
+      if (!spots) return null;
+      let blocks = spots.map(({ card: name, column }) => {
+        const card = named.get(name);
+        return card ? blockOf(card, column) : { card: name, column, span: 1, height: 0 };
+      });
+      const first = inSight(blocks).length > 0 ? firstColumn(blocks) : 0;
+      const isNew = (/** @type {HTMLElement} */ card) => !spots.some(spot => spot.card === nameOf(card));
+      const added = shown.flat().some(isNew) ? pour(0, limit).spots.filter(({ card }) => isNew(card)) : [];
+      for (const { card, column, top } of added.sort((a, b) => a.top - b.top)) blocks = putIn(blocks, blockOf(card, first + column), top, rowGap);
+      if (added.length > 0) {
+        if (held) held.spots = spotsOf(blocks);
+        else {
+          arrangements[columns] = spotsOf(blocks);
+          arranged();
+        }
+      }
+      // What was out of sight meanwhile may lie farther out than there is room for now.
+      const end = (inSight(blocks).length > 0 ? firstColumn(blocks) : 0) + columns;
+      return blocks.map(block => ({ ...block, column: Math.min(block.column, end - block.span) }));
+    };
+    const own = byHand();
+
+    /** Where every card goes as the player has arranged them, as `pour` has it. @param {Block[]} blocks @param {number} more */
+    const lay = (blocks, more) => {
+      const spots = inSight(stack(blocks.map(block => (named.get(block.card) === roomy ? { ...block, height: block.height + more } : block)), rowGap));
+      const first = firstColumn(blocks);
+      return {
+        spots: spots.map(({ card, column, top }) => ({ card: /** @type {HTMLElement} */ (named.get(card)), column, top })),
+        tallest: Math.max(...spots.map(({ top, height }) => top + height)), first, used: endColumn(blocks) - first,
+      };
+    };
+    /** @param {number} more @param {number} limit */
+    const arrange = (more, limit) => (own && inSight(own).length > 0 ? lay(own, more) : pour(more, limit));
+    let arranging = arrange(0, limit);
     if (roomy) {
       // The card itself ends in sight, above the page's margin, and the page ends no lower than it would without.
-      const inSight = limit - parseFloat(style.marginBottom), foot = Math.max(inSight, arranged.tallest);
-      const { top } = /** @type {{ top: number }} */ (arranged.spots.find(({ card }) => card === roomy));
+      const lowest = limit - parseFloat(style.marginBottom), foot = Math.max(lowest, arranging.tallest);
+      const { top } = /** @type {{ top: number }} */ (arranging.spots.find(({ card }) => card === roomy));
       use ??= useOf(roomy);
-      const room = roomFor(Math.min(use, inSight - top - (heightOf(roomy) - taken)), more => arrange(more, foot).tallest <= foot);
+      const room = roomFor(Math.min(use, lowest - top - (heightOf(roomy) - taken)), more => arrange(more, foot).tallest <= foot);
       // Measured anew it may come out a hair different, which must not have the card change size for ever.
       const isNew = Math.abs(room - taken) > 1;
-      arranged = arrange(isNew ? room : taken, foot);
+      arranging = arrange(isNew ? room : taken, foot);
       if (isNew) {
         taken = room;
         roomy.style.setProperty('--room-taken', `${taken}px`);
@@ -245,18 +338,32 @@ export function spreadBoard(board, { above, glide, changed, signal }) {
         else glide.resize(roomy);
       }
     }
-    const { spots, tallest, used } = arranged;
-    const pageWidth = used * width + (used - 1) * gap + padding;
+    const { tallest } = arranging;
+    const { first, used } = held && grid ? grid : arranging;
+    const step = width + gap, edge = parseFloat(style.paddingLeft);
+    const spots = arranging.spots.map(({ card, column, top }) => ({ card, left: edge + (column - first) * step, top }));
+    const middle = (/** @type {{ card: HTMLElement, top: number }} */ { card, top }) => top + heightOf(card) / 2;
+    grid = {
+      columns, first, used, step, edge, gap: rowGap,
+      blocks: own ?? [...arranging.spots].sort((a, b) => middle(a) - middle(b)).map(({ card, column }) => blockOf(card, column)),
+    };
+    const pageWidth = used * step - gap + padding;
     const place = () => {
       widen();
       for (const { card, left, top } of spots) {
         card.style.left = `${left}px`;
         card.style.top = `${top}px`;
+        card.style.translate = '';
+      }
+      if (held) {
+        Object.assign(held.outline.style, { left: held.card.style.left, top: held.card.style.top, width: held.card.style.width, height: `${heightOf(held.card)}px` });
+        follow();
       }
       board.style.height = `${tallest}px`;
       root.style.setProperty('--page-width', `${pageWidth}px`);
     };
     const placed = spots.map(({ card }) => card);
+    if (held) held.place = /** @type {{ left: number, top: number }} */ (spots.find(({ card }) => card === held?.card));
     // Left alone where nothing goes elsewhere, so that a card on its way there is not sent off anew.
     const before = laid;
     laid = JSON.stringify([width, tallest, pageWidth, spots.map(({ card, left, top }) => [card.dataset.card, left, top])]);
@@ -289,7 +396,10 @@ export function spreadBoard(board, { above, glide, changed, signal }) {
   // The taller it is, the less of the window is left for the cards.
   const overhead = new ResizeObserver(() => glide.changed());
   overhead.observe(above);
-  window.addEventListener('resize', () => layout(true), { signal });
+  window.addEventListener('resize', () => {
+    letGo();
+    layout(true);
+  }, { signal });
   signal.addEventListener('abort', () => {
     observer.disconnect();
     overhead.disconnect();
@@ -298,4 +408,46 @@ export function spreadBoard(board, { above, glide, changed, signal }) {
     unspread();
   });
   layout(true);
+
+  return {
+    take(card, { x, y }) {
+      if (!grid) return false;
+      const { left, top } = card.getBoundingClientRect(), at = { left, top };
+      const outline = document.createElement('div');
+      outline.className = 'card-place';
+      // The first on the board, for every card to lie over it.
+      board.prepend(outline);
+      held = { card, grip: { x: x - left, y: y - top }, spots: spotsOf(grid.blocks), place: at, at, before: laid, outline };
+      card.classList.add('is-held');
+      root.classList.add('is-carrying');
+      glide.hold(card);
+      // Laid out anew, for the outline to be where the card lies.
+      laid = '';
+      layout();
+      return true;
+    },
+    carry({ x, y }) {
+      if (!held || !grid) return;
+      const { left, top } = board.getBoundingClientRect(), { columns, first, step, edge, gap, blocks } = grid, name = nameOf(held.card);
+      held.at = { left: x - held.grip.x, top: y - held.grip.y };
+      const own = /** @type {Block} */ (blocks.find(({ card }) => card === name)), others = blocks.filter(block => block !== own);
+      const column = columnFor(first + (held.at.left - left - edge) / step, own, others, columns);
+      const spots = spotsOf(putIn(others, { ...own, column }, held.at.top - top, gap));
+      if (JSON.stringify(spots) !== JSON.stringify(held.spots)) {
+        held.spots = spots;
+        layout();
+      }
+      follow();
+    },
+    drop(isKept) {
+      if (!held || !grid) return;
+      // Put back where it was, it leaves the cards to be arranged as they were.
+      if (isKept && laid !== held.before) {
+        arrangements[grid.columns] = held.spots;
+        arranged();
+      }
+      letGo();
+      layout();
+    },
+  };
 }

@@ -542,6 +542,12 @@ export const text = {
     en: 'Keep only one group open: opening one folds the others away.',
     de: 'Immer nur eine Gruppe aufgeklappt: Öffnet man eine, klappen die anderen zu.',
   },
+  arrangingTitle: { en: 'Arrangement', de: 'Anordnung' },
+  arrangingText: {
+    en: 'With the mouse, a group can be dragged by its heading to another place.',
+    de: 'Mit der Maus lässt sich eine Gruppe an ihrer Überschrift an eine andere Stelle ziehen.',
+  },
+  arrangeAnew: { en: 'Arrange automatically', de: 'Automatisch anordnen' },
   toastsTitle: { en: 'Pop-ups', de: 'Einblendungen' },
   toastsText: {
     en: 'Which lines of the system log also pop up. The × closes one at once.',
