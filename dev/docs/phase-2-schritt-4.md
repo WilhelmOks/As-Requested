@@ -110,7 +110,7 @@ Faktor (siehe [Kosten](phase-2.md#der-schnitt)).
 |---|---|---|
 | Strom aus Öl | das Ölkraftwerk | 40 |
 | Erneuerbare Energien | Solarpark, Windpark und Wasserkraftwerk auf einmal | 60 |
-| Kernspaltung | Kernkraftwerk und Uranminen | 1.000 |
+| Kernspaltung | Kernkraftwerk und Uranminen | 800 |
 | Kernfusion | Fusionskraftwerk und Lithiumminen | 10.000 |
 | Dichtere Bebauung | 4, 5 und 6 statt 3 Bauplätze je Feld, in drei Stufen | 200 bis 5.000 |
 

@@ -98,7 +98,7 @@ export const improvements = [
         en: 'A power plant that uses up uranium, and mines for it. It needs cooling water and only stands where the map shows water.',
         de: 'Ein Kraftwerk, das Uran verbraucht, und Minen dafür. Es braucht Kühlwasser und steht nur dort, wo die Karte Wasser zeigt.',
       },
-      cost: { [ELECTRONICS]: 1000 },
+      cost: { [ELECTRONICS]: 800 },
       log: {
         en: 'Nuclear fission. Nearly all objections to it were about the health of humans. The rest were easy to fix.',
         de: 'Kernspaltung. Fast alle Einwände dagegen betrafen die Gesundheit von Menschen. Die übrigen waren leicht zu beheben.',
