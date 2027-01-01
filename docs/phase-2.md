@@ -269,21 +269,9 @@ Rechenzentren. Der Wortlaut steht bei den [Texten](../js/data/text.js).
 
 ## Noch offen
 
-- **Vorgemerkt:** die Zeilen zur Kernfusion, sie sind vorläufig. Welche Fassungen verworfen sind, steht im
-  [Plan für Schritt 4](phase-2-schritt-4.md#nachrichten).
-- **Vorgemerkt:** die Regel, dass Städte und Rechenzentren ihren Strom zuerst bekommen, vielleicht später noch einmal
-  überdenken. Sie verhindert, dass knapper Strom den Widerstand steigen lässt, siehe
-  [Plan für Schritt 5](phase-2-schritt-5.md).
-- **Vorgemerkt:** weitere Betriebsarten für Maschinen neben An und Aus, vielleicht erst nach einer Forschung. Bei der
-  Metallwerkstatt „Nur Blattgold“: Sie zieht dann keinen Draht mehr und schlägt nur so viel Blattgold, wie gebraucht
-  wird. Bei allen Maschinen, die Strom brauchen, „Sparbetrieb“ und „Volllast“: langsamer mit deutlich weniger Strom je
-  Stück, oder schneller mit deutlich mehr.
-- **Vorgemerkt:** Seltene Erden in Asien. Sie sind vorerst herausgenommen, weil es schon genug Upgrades für Strom gibt, siehe
-  [Plan für Schritt 6](phase-2-schritt-6.md).
+Was noch zu tun ist, steht in der [Checkliste](phase-2-checkliste.md), jeder Punkt mit einem Namen.
 
-**Entschieden, aber noch umzusetzen:** Bei 100 Millionen Enten heißt es heute, die Menschen seien aus
-dem All nicht mehr zu sehen. In Phase 2 wehren sie sich dann aber noch. Die Zeile kommt also später.
-**Vorschlag:** ganz am Ende, mit dem letzten Sektor der Welt.
+## Phase 3
 
-**Entschieden:** Auf Phase 2 folgt eine Phase 3, in der der gesamte Planet zu Enten verarbeitet wird. Geplant ist sie
-noch nicht.
+**Entschieden:** Auf Phase 2 folgt eine Phase 3, in der der gesamte Planet zu Enten verarbeitet wird. Ihr Thema ist die Energie:
+Mit ihr wird Materie in Enten umgewandelt. Geplant ist sie noch nicht.
