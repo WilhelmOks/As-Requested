@@ -1240,7 +1240,8 @@ button, label, input { touch-action: manipulation; }
   display: grid;
   grid-template-columns: max-content 1fr;
   align-content: start;
-  max-height: 300px;
+  /* On a wide screen it goes on down as long as there is room below (see spread.js). */
+  max-height: calc(300px + var(--room-given, 0px));
   margin: 0;
   padding: 0;
   overflow: auto;
