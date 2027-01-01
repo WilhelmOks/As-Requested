@@ -107,7 +107,7 @@ gibt es zwei Upgrades mit dem ersten übernommenen Feld, also zusammen mit dem B
 | Upgrade | wirkt auf | Stufen | kostet |
 |---|---|---|---|
 | Lärmschutz | den Widerstand auf jedem Feld: 20, 35 und 50 % weniger | 3 | 500, 2.500, 12.500 Vinyl |
-| Fremde Rechner | die ganze Rechenleistung, auch die der Rechenzentren: 25 % mehr | endlos | 1.000 Draht, dann jedes Mal das Doppelte |
+| Fremde Rechner | die ganze Rechenleistung, auch die der Rechenzentren: 25 % mehr | endlos | 4.000 Draht, dann jedes Mal das Doppelte |
 
 - **Vinyl statt Stahl und Beton** für den Lärmschutz: Matten und Planen sind wirklich daraus, und Stahl und Beton sind am
   Anfang ohnehin am knappsten. Aus Phase 1 ist fast kein Vinyl übrig, weil der Dauerauftrag es erst nachbestellt, wenn es

@@ -58,44 +58,44 @@ export const works = [
     id: 'coal-plant', // saves know it by this
     name: { en: 'Combustion plant', de: 'Heizkraftwerk' },
     icon: pictured('coal-plant'),
-    cost: { wire: 50, [STEEL]: 40, [CONCRETE]: 60 }, gives: 6, burns: COAL, stirs: 1,
+    cost: { wire: 200, [STEEL]: 40, [CONCRETE]: 60 }, gives: 6, burns: COAL, stirs: 1,
   },
   {
     id: 'oil-plant',
     name: { en: 'Oil plant', de: 'Ölkraftwerk' },
     icon: pictured('oil-plant'),
-    cost: { wire: 100, [STEEL]: 80, [CONCRETE]: 40 }, gives: 8, burns: OIL, stirs: 1, research: 'oil-power',
+    cost: { wire: 400, [STEEL]: 80, [CONCRETE]: 40 }, gives: 8, burns: OIL, stirs: 1, research: 'oil-power',
   },
   {
     id: 'solar-park',
     name: { en: 'Solar park', de: 'Solarpark' },
     icon: pictured('solar-park'),
-    cost: { wire: 50, [STEEL]: 20, silicon: 60 }, gives: 3, isFitful: true, standsBy: 'sun', stirs: 0, research: 'renewables',
+    cost: { wire: 200, [STEEL]: 20, silicon: 60 }, gives: 3, isFitful: true, standsBy: 'sun', stirs: 0, research: 'renewables',
   },
   {
     id: 'wind-park',
     name: { en: 'Wind park', de: 'Windpark' },
     icon: pictured('wind-park'),
-    cost: { wire: 50, [STEEL]: 80, [CONCRETE]: 20 }, gives: 3, isFitful: true, standsBy: 'wind', stirs: 0, research: 'renewables',
+    cost: { wire: 200, [STEEL]: 80, [CONCRETE]: 20 }, gives: 3, isFitful: true, standsBy: 'wind', stirs: 0, research: 'renewables',
   },
   {
     id: 'hydro-plant',
     name: { en: 'Hydroelectric plant', de: 'Wasserkraftwerk' },
     icon: pictured('hydro-plant'),
-    cost: { wire: 50, [STEEL]: 20, [CONCRETE]: 150 }, gives: 3, standsBy: 'water', stirs: 0, research: 'renewables',
+    cost: { wire: 200, [STEEL]: 20, [CONCRETE]: 150 }, gives: 3, standsBy: 'water', stirs: 0, research: 'renewables',
   },
   {
     // It stands by water to be cooled, as the one after it does.
     id: 'nuclear-plant',
     name: { en: 'Nuclear plant', de: 'Kernkraftwerk' },
     icon: pictured('nuclear-plant'),
-    cost: { wire: 200, [STEEL]: 200, [CONCRETE]: 400, [ELECTRONICS]: 50 }, gives: 16, burns: 'uranium', standsBy: 'water', stirs: 5, research: 'fission',
+    cost: { wire: 800, [STEEL]: 200, [CONCRETE]: 400, [ELECTRONICS]: 50 }, gives: 16, burns: 'uranium', standsBy: 'water', stirs: 5, research: 'fission',
   },
   {
     id: 'fusion-plant',
     name: { en: 'Fusion plant', de: 'Fusionskraftwerk' },
     icon: pictured('fusion-plant'),
-    cost: { wire: 500, [STEEL]: 400, [CONCRETE]: 400, [ELECTRONICS]: 500 }, gives: 50, burns: 'lithium', standsBy: 'water', stirs: -5, research: 'fusion',
+    cost: { wire: 2000, [STEEL]: 400, [CONCRETE]: 400, [ELECTRONICS]: 500 }, gives: 50, burns: 'lithium', standsBy: 'water', stirs: -5, research: 'fusion',
   },
   {
     id: 'ice-centre',
