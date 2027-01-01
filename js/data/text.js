@@ -226,7 +226,6 @@ export const text = {
   },
   power: { en: 'Power', de: 'Strom' },
   yields: { en: 'Resources', de: 'Ressourcen' },
-  room: { en: 'Space', de: 'Platz' },
   /** How the power of all the land stands: what is left of it, or missing, and under that how far it goes. */
   powerLeft: {
     en: (/** @type {{ n: number }} */ { n }) => `${decimal(n)} free`,

@@ -87,36 +87,18 @@
 
 /* ---------- Signs on the fields ---------- */
 
-/* What room there is on a field and the resistance it wakes. Drawn larger the farther off the map is, so that they can
-   still be read, they move in from its tips, and go once they no longer fit beside what is in the middle (see signs.js). */
-.map .end-sign {
-  transform: translateY(calc(var(--way) * min(var(--at), var(--tip) - var(--off) * var(--end-scale, 1)) * 1px)) scale(var(--end-scale, 1));
-  opacity: calc((var(--fits) - var(--end-scale, 1)) * 1000);
-  transition: opacity .2s;
-}
-.map .end-sign > rect { fill: #5B3E96; stroke: #1E2025; stroke-width: 1.2; }
-.map .end-sign.is-room > rect { rx: 4px; fill: #1E2025; fill-opacity: .82; stroke: none; }
-.map .end-sign > text { fill: #FFFFFF; font-size: 10.5px; }
-
-/* The looks at what the fields yield and at their power: behind them, fainter, is what stands there. Their signs
-   grow with the distance only as far as their field goes. */
+/* Behind what the player looks at, fainter, is what stands there. */
 .map.has-lens [data-layer="works"] { opacity: .5; }
-.map :is(.field-yields, .power-sign) { transform: scale(min(var(--centre-scale, 1), var(--most))); }
-.map .yield-sign rect { fill: #F6F1E4; stroke: #1E2025; stroke-width: 1.1; }
-.map .yield-sign text { fill: #1E2025; font-size: 15px; text-anchor: start; }
-/* What gives power is in the colour of light, what takes it in that of the cold. */
-.map .power-plate { fill: #FFFFFF; fill-opacity: .3; }
-.map .field-power.is-made .power-plate { fill: #FFC93C; fill-opacity: .6; }
-.map .field-power.is-used .power-plate { fill: #2F66C8; fill-opacity: .6; }
-.map .power-sign rect { fill: #2B2B33; stroke: #1E2025; stroke-width: 1.2; }
-.map .power-sign text { fill: #FFFFFF; font-size: 16px; }
-.map .is-made .power-sign text { fill: var(--power-made-light); }
-.map .is-used .power-sign text { fill: var(--power-used-light); }
-
-.map .sign-icon { color: #1E2025; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.map .is-room .sign-icon { color: #FFFFFF; }
-/* The white rim that pictures have on ink. It is measured on the grid of the icon, which is drawn much smaller here,
-   and has to come out as a whole pixel at the least, as Firefox lets a part of one fade. */
-.map .is-resistance .sign-icon {
-  filter: drop-shadow(2.2px 0 #fff) drop-shadow(-2.2px 0 #fff) drop-shadow(0 2.2px #fff) drop-shadow(0 -2.2px #fff);
+/* The signs are drawn larger the farther off the map is, as far as there is room for that (see signs.js). */
+.map .field-signs { transform: scale(min(var(--signs-scale, 1), var(--most))); }
+.map .field-sign > rect { fill: #F6F1E4; stroke: #1E2025; stroke-width: 1.1; }
+.map .field-sign > text { fill: #1E2025; font-size: 15px; text-anchor: start; }
+/* What room there is on a field moves in from its tip the larger it is, where the field is wide enough for it. */
+.map .sites-sign {
+  --larger: min(var(--sites-scale, 1), var(--most));
+  transform: translateY(calc(min(var(--at), var(--tip) - var(--off) * var(--larger)) * -1px)) scale(var(--larger));
 }
+.map .sites-sign > rect { fill: #1E2025; fill-opacity: .82; }
+.map .sites-sign > text { fill: #FFFFFF; font-size: 10.5px; }
+.map .sites-icon { color: #FFFFFF; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.map .resisted { fill: #7A52C8; fill-opacity: calc(.1 + .5 * var(--share)); }

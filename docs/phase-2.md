@@ -116,6 +116,22 @@ steht wie bisher in der Fabrik und bleibt unbegrenzt. Später gibt es Forschung,
 Ganz ohne Grenze würde je ein Feld pro Rohstoff reichen, und der Rest der Karte bliebe leer. Mit ihr
 muss man abwägen: Mine oder Kraftwerk?
 
+### Ansichten der Karte
+
+**Entschieden:** Ohne Auswahl zeigt die Karte nur die Landschaft und was darauf steht, und so beginnt sie. Mit Schildern
+soll sie sagen, wo man als Nächstes bauen sollte:
+
+- **„Ressourcen“** zeigt, was man abbauen oder sonst nutzen kann, mit der Zahl der Anlagen, die es schon tun.
+- **„Strom“** zeigt jede Art Kraftwerk mit ihrer Anzahl. Sonne, Wind und Wasser tragen das Bild des Kraftwerks, das davon
+  lebt: ohne Zahl könnte dort eines stehen, mit Zahl stehen schon welche. Sonst müsste man auf zwei Symbole achten.
+- **Beide zusammen** gehen auch, denn ein Kraftwerk steht am besten, wo es keiner Mine den Platz nimmt.
+- **Freie Bauplätze** stehen bei beiden immer dabei.
+- **„Widerstand“** färbt die Felder, je mehr, desto violetter, und geht deshalb nur allein.
+
+In der Liste neben der Karte behalten Sonne, Wind und Wasser eigene Symbole, sonst sähe es aus, als stünden dort schon
+Kraftwerke. **Verworfen:** der Strom jedes Feldes als Zahl (wer wo wie viel braucht, hilft niemandem beim Bauen), dunkle
+Schilder für das, was schon genutzt wird, und dunkle Felder, wo alles voll ist.
+
 ## Rohstoffe und Materialien
 
 **Entschieden:** Nichts soll umsonst gesammelt sein. **Vorschlag:** Alles aus Phase 1 findet eine
@@ -152,13 +168,9 @@ in jedem Sektor und in der Fabrik. Niemand verlegt etwas.
    entsprechend langsamer.
 3. **Eine eigene Kachel „Strom“** zeigt wie früher die der Einnahmen, wo er herkommt und wo er hingeht: oben, was frei
    ist oder fehlt, darunter Erzeugung und Verbrauch.
-4. **Auf der Karte** zeigt ihn ein Knopf „Strom“, und nur dann: Gelbe Felder können mehr Strom machen, als sie brauchen,
-   blaue brauchen mehr, als sie machen können, und eine große Zahl sagt, wie viel. Alle Felder zusammen ergeben genau das,
-   was in der Kachel „Strom“ frei ist oder fehlt, ebenso die Zahlen der Sektoren unter der Weltkarte. Daneben zeigt ein Knopf „Ressourcen“, was jedes
-   Feld hat, mit der Zahl der Gebäude, die es schon nutzen. Es ist immer nur eine der beiden Ansichten an, am Anfang
-   keine. Dazu, auch zusammen mit einer davon, zeigt ein Knopf „Platz“ die freien Bauplätze und den Widerstand jedes
-   Feldes. Er ist am Anfang an, weil sein Name den Widerstand nicht verrät. Wird es beim Herauszoomen auf einem Feld zu
-   eng, verschwindet dort zuerst, was er zeigt.
+4. **Auf der Karte** sagt „Strom“, wo Kraftwerke stehen und wo noch welche stehen könnten, siehe
+   [Ansichten der Karte](#ansichten-der-karte). Die Zahlen der Sektoren unter der Weltkarte ergeben zusammen genau das,
+   was in der Kachel „Strom“ frei ist oder fehlt.
 5. **Jedes Kraftwerk kostet Draht**, für die Wicklungen des Generators und den Anschluss. Draht hätte sonst keinen Zweck mehr.
 6. **„Stärkere Kabel“** heißt, dass weniger unterwegs verloren geht: Alle Kraftwerke bringen aus demselben Brennstoff
    mehr. Der Notstromgenerator nicht, er steht neben der Fabrik.
@@ -258,9 +270,6 @@ Rechenzentren. Der Wortlaut steht bei den [Texten](../js/data/text.js).
   Metallwerkstatt „Nur Blattgold“: Sie zieht dann keinen Draht mehr und schlägt nur so viel Blattgold, wie gebraucht
   wird. Bei allen Maschinen, die Strom brauchen, „Sparbetrieb“ und „Volllast“: langsamer mit deutlich weniger Strom je
   Stück, oder schneller mit deutlich mehr.
-- **Vorgemerkt:** die Umschalter „Ressourcen“, „Strom“ und „Platz“ auf der Karte überarbeiten. Der Grund: Man findet
-  seine Kraftwerke nicht wieder. Wer verbrennt, lebt von keinem Vorkommen auf seinem Feld und steht deshalb in
-  „Ressourcen“ nirgends.
 
 **Entschieden, aber noch umzusetzen:** Bei 100 Millionen Enten heißt es heute, die Menschen seien aus
 dem All nicht mehr zu sehen. In Phase 2 wehren sie sich dann aber noch. Die Zeile kommt also später.

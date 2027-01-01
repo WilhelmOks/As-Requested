@@ -19,7 +19,7 @@ import { ELECTRONICS, materials } from '../js/data/materials.js';
 import { LAND } from '../js/data/requisitions.js';
 import { FIRST } from '../js/data/sectors.js';
 import { generator, workById, works } from '../js/data/works.js';
-import { drawEnds } from '../js/ui/map/signs.js';
+import { drawSigns } from '../js/ui/map/signs.js';
 
 const near = (a, b, within = 1e-6) => Math.abs(a - b) <= within * Math.max(1, Math.abs(b));
 const mineOf = raw => works.find(work => work.digs === raw).id;
@@ -93,11 +93,11 @@ test('the first field wakes none whatever stands there, and a fusion plant calms
   assert.ok(razeWork(state, 'british-columbia', 'nuclear-plant'));
   assert.deepEqual([on(state, 'british-columbia'), resistance(state)], [0, other]);
   // The map says so for each field that wakes any, and for no other.
-  const signs = drawEnds(state, circuit(state), FIRST, null).match(/is-resistance[^]*?<\/text>/g).map(sign => sign.match(/>(\d+)<\/text>/)[1]);
-  assert.deepEqual(signs, [String(other)]);
+  const signs = () => [...drawSigns(state, circuit(state), FIRST, ['resistance']).matchAll(/class="field-sign"[^]*?<text[^>]*>([^<>]+)<\/text>/g)].map(([, n]) => n);
+  assert.deepEqual(signs(), [String(other)]);
   // In whole numbers, though noise protection leaves a share of it.
   assert.ok(buyImprovement(state, 'noise-protection', true));
-  const left = on(state, 'california'), [, sign] = drawEnds(state, circuit(state), FIRST, null).match(/is-resistance[^]*?>([^<>]+)<\/text>/);
+  const left = on(state, 'california'), [sign] = signs();
   assert.ok(!Number.isInteger(left) && sign === String(Math.round(left)), `${sign} for ${left}`);
 });
 

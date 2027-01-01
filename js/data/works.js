@@ -120,6 +120,9 @@ export function workById(id) {
   return work;
 }
 
+/** The plants that live on nothing but what their field yields, by the id of that. */
+export const plantLivingOn = new Map(works.flatMap(work => (work.gives && !work.burns && work.standsBy ? [[work.standsBy, work]] : [])));
+
 /** How many sites of a field one of some works takes up. @param {Work} work */
 export const sitesFor = ({ sites = 1 }) => sites;
 

@@ -15,7 +15,7 @@ test('what the player looked at is found again as it was left, on the map of a s
     /** @type {import('../js/ui/looks.js').Looks} */
     const left = {
       tab: 'column-map',
-      map: { shown, visited: FIRST, picks: { [FIRST]: pickIn(FIRST), [other]: pickIn(other) }, lens: 'yields', showsRoom: false, kept: 'whole' },
+      map: { shown, visited: FIRST, picks: { [FIRST]: pickIn(FIRST), [other]: pickIn(other) }, lenses: ['yields', 'power'], kept: 'whole' },
     };
     assert.deepEqual(looksFrom(JSON.stringify(left)), left);
   }
@@ -26,8 +26,8 @@ test('what the player looked at is found again as it was left, on the map of a s
 
 test('sectors and fields there are no more are not looked at, and the rest stays as it was', () => {
   const left = firstLooks();
-  left.map = { ...left.map, shown: 'atlantis', visited: 'atlantis', picks: { atlantis: pickIn(FIRST), [FIRST]: 'gone', [other]: pickIn(other) }, lens: 'power' };
-  assert.deepEqual(looksFrom(JSON.stringify(left)).map, { ...firstLooks().map, picks: { [other]: pickIn(other) }, lens: 'power' });
+  left.map = { ...left.map, shown: 'atlantis', visited: 'atlantis', picks: { atlantis: pickIn(FIRST), [FIRST]: 'gone', [other]: pickIn(other) }, lenses: ['power'] };
+  assert.deepEqual(looksFrom(JSON.stringify(left)).map, { ...firstLooks().map, picks: { [other]: pickIn(other) }, lenses: ['power'] });
 });
 
 test('whatever can be folded away inside a card is kept under a name of its own, which its button goes by', () => {

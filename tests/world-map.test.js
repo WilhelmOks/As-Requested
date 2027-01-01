@@ -2,17 +2,16 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { buildWork } from '../js/game/actions.js';
-import { circuit, powerLeft } from '../js/game/circuit.js';
-import { signedDecimal } from '../js/format.js';
+import { circuit } from '../js/game/circuit.js';
 import { roomOn, worksFor } from '../js/game/derived.js';
 import { ownIn } from '../js/game/land.js';
 import { fieldsInReach, isInReach } from '../js/game/reach.js';
 import { createState } from '../js/game/state.js';
 import { fieldById, fields, fieldsOf, HOME } from '../js/data/fields.js';
 import { FIRST, sectors } from '../js/data/sectors.js';
-import { works } from '../js/data/works.js';
+import { plantLivingOn, works } from '../js/data/works.js';
 import { drawWorks } from '../js/ui/map/built.js';
-import { drawEnds, drawPower, drawYields, signScales } from '../js/ui/map/signs.js';
+import { drawSigns, signScales, switched } from '../js/ui/map/signs.js';
 import { Crossing, meetingAt, wholeOf } from '../js/ui/map/crossing.js';
 import { extents, FIELD, middle, WORLD } from '../js/ui/map/measure.js';
 import { placements } from '../js/ui/map/placements.js';
@@ -135,74 +134,80 @@ test('the map of a sector lies within its picture, and shows only what stands th
   assert.equal(count(drawWorks(state, now, FIRST), '#model-factory'), 1);
   const there = drawWorks(state, now, next.id);
   assert.deepEqual(['#model-coal-plant', '#model-factory'].map(what => count(there, what)), [1, 0]);
-  assert.equal(count(drawEnds(state, now, next.id, null), 'is-resistance'), 2);
+  for (const what of ['class="field-sign"', 'class="resisted"']) assert.equal(count(drawSigns(state, now, next.id, ['resistance']), what), 2, what);
   assert.ok(nexts.every(({ id, land }) => id === next.id || fieldsInReach(state).includes(land.home)));
 });
 
-test('the look at the power shows how much more every field of a sector could make than it needs, or the other way round, and nothing where there is neither', () => {
-  const state = structuredClone(wholeFirst), [mined, plain] = state.fieldsTaken, { home } = next.land;
-  state.fieldsTaken.push(home);
-  state.supplies.coal = 1e6;
-  assert.ok(buildWork(state, home, 'coal-plant', true));
-  assert.ok(buildWork(state, HOME, 'mine-coal', true));
-  state.works[mined] = { 'mine-coal': 2 };
-  const now = circuit(state), balance = (/** @type {string} */ id) => powerLeft(now, [id]);
-  const shown = (/** @type {string} */ sector) => [...drawPower(state, now, sector).matchAll(/field-power( is-\w+)?"[^]*?--most:([\d.]+)[^]*?width="([\d.]+)"[^]*?<text[^>]*>([^<]+)<\/text>/g)];
-  assert.ok(balance(home) > 0 && balance(mined) < 0 && !now.fields.has(plain));
-  // A plant shows all it could make, though little of that is needed.
-  assert.ok(now.works.get(home)['coal-plant'] < balance(home));
-  assert.deepEqual(shown(next.id).map(([, kind, , , sign]) => [kind, sign]), [[' is-made', signedDecimal(balance(home))]]);
-  assert.ok(shown(FIRST).some(([, kind, , , sign]) => kind === ' is-used' && sign.startsWith('−')));
-  assert.equal(shown(FIRST).length, [...now.fields].filter(([id, { most, needs }]) => fieldById(id).sector === FIRST && most + needs > 0).length);
-  // However far off the map is, no sign gets wider than its field, so that no two can touch.
-  for (const [, , most, wide] of [...shown(FIRST), ...shown(next.id)]) assert.ok(most * wide <= FIELD, `${most * wide} wide`);
+/** What the signs say on every field of a sector that has any, by where that is: the picture of each and the number by it, if there is one. */
+function said(/** @type {any} */ state, /** @type {string} */ sector, /** @type {import('../js/ui/map/signs.js').Lens[]} */ lenses) {
+  const at = new Map(fieldsOf.get(sector).map(id => [id, middle(id)]));
+  return new Map(drawSigns(state, circuit(state), sector, lenses).split(/<g transform="translate\((?=[^"]*"><g class="field-signs")/).slice(1).map(drawn => {
+    const [, x, y] = drawn.match(/^(\S+) (\S+)\)/), [id] = [...at].find(([, place]) => Math.abs(place.x - Number(x)) < 1 && Math.abs(place.y - Number(y)) < FIELD / 4);
+    return [id, [...drawn.matchAll(/class="field-sign"[^]*?scale\([^)]*\)">([^]*?)<\/g>(?:<text[^>]*>([^<]*)<\/text>)?<\/g>/g)].map(([, icon, n]) => [icon, n])];
+  }));
+}
+
+/** How many sites are said to be free on the fields of a sector, by field. */
+const sitesSaid = (/** @type {any} */ state, /** @type {string} */ sector, /** @type {import('../js/ui/map/signs.js').Lens[]} */ lenses) =>
+  [...drawSigns(state, circuit(state), sector, lenses).matchAll(/translate\((\S+) (\S+)\)"><g class="sites-sign"[^]*?<text[^>]*>([^<]+)<\/text>/g)]
+    .map(([, x, y, n]) => [fieldsOf.get(sector).find(id => middle(id).x === Number(x) && middle(id).y === Number(y)), Number(n)]);
+
+test('resources and power can be looked at together, resistance only by itself, and each can be left out again', () => {
+  assert.deepEqual(switched([], 'power'), ['power']);
+  assert.deepEqual(switched(['power'], 'yields').sort(), ['power', 'yields']);
+  assert.deepEqual(switched(['power', 'yields'], 'power'), ['yields']);
+  assert.deepEqual(switched(['power', 'yields'], 'resistance'), ['resistance']);
+  assert.deepEqual(switched(['resistance'], 'yields'), ['yields']);
+  assert.deepEqual(switched(['resistance'], 'resistance'), []);
+  assert.equal(drawSigns(wholeFirst, circuit(wholeFirst), FIRST, []), '', 'there is something over the land though nothing is looked at');
 });
 
-test('however far off the map is and however many works there are, what a field yields is shown within that field', () => {
-  const state = structuredClone(wholeFirst);
-  for (const { id, sector } of fields.values()) if (sector === FIRST) state.works[id] = Object.fromEntries(works.map(work => [work.id, 1234]));
-  const drawn = drawYields(state, FIRST).split('style="--most:').slice(1);
-  assert.ok(drawn.length > 0);
-  // Fields with one sign and with many show them equally large.
-  assert.equal(new Set(drawn.map(one => Number.parseFloat(one))).size, 1);
-  assert.ok(new Set(drawn.map(one => one.split('class="yield-sign"').length)).size > 1);
-  for (const one of drawn) {
-    const most = Number.parseFloat(one), signs = [...one.matchAll(/translate\((-?[\d.]+) (-?[\d.]+)\)"><rect width="([\d.]+)" height="([\d.]+)"/g)].map(([, ...n]) => n.map(Number));
-    assert.ok(signs.length > 0);
-    for (const [x, y, wide, high] of signs) {
-      assert.ok(Math.max(-x, x + wide) * most <= FIELD / 2, `${x} to ${x + wide}, ${most} times as large`);
-      assert.ok(Math.max(-y, y + high) * most <= FIELD / 2, `${y} to ${y + high}, ${most} times as large`);
-    }
-  }
+test('the look at the power shows every plant that stands on a field and how many of it there are, and the same picture where one could live but none does', () => {
+  const state = structuredClone(wholeFirst), plants = works.filter(({ gives }) => gives);
+  const [id, other] = ownIn(state, FIRST).filter(field => fieldById(field).yields.some(found => plantLivingOn.has(found)));
+  const livingOn = (/** @type {string} */ field) => fieldById(field).yields.flatMap(found => plantLivingOn.get(found) ?? []);
+  state.works[id] = { 'mine-coal': 3, ...Object.fromEntries(plants.map((work, i) => [work.id, i + 2])) };
+  const shown = said(state, FIRST, ['power']), fires = plants.filter(({ burns }) => burns);
+  assert.deepEqual(shown.get(other), livingOn(other).map(({ icon }) => [icon, undefined]));
+  assert.deepEqual(shown.get(id), [...livingOn(id), ...fires].map(work => [work.icon, String(plants.indexOf(work) + 2)]));
+  assert.ok(fires.length > 0 && plantLivingOn.size > 0 && plants.length === fires.length + plantLivingOn.size);
 });
 
-test('each field of the AI says how many sites it has left, and nothing once it is full', () => {
-  const state = structuredClone(wholeFirst), full = state.fieldsTaken[0], begun = state.fieldsTaken[1];
+test('resources and power looked at together show both, the resources first, and nothing twice', () => {
+  const state = structuredClone(wholeFirst), id = ownIn(state, FIRST).find(field => fieldById(field).yields.some(found => !plantLivingOn.has(found)));
+  state.works[id] = { 'coal-plant': 1, 'oil-plant': 2 };
+  const [yields, power, both] = [['yields'], ['power'], ['power', 'yields']].map(lenses => said(state, FIRST, /** @type {any} */ (lenses)));
+  for (const field of fieldsOf.get(FIRST)) assert.deepEqual(both.get(field) ?? [], [...yields.get(field) ?? [], ...power.get(field) ?? []], field);
+  for (const [field, signs] of both) assert.equal(new Set(signs.map(([icon]) => icon)).size, signs.length, field);
+});
+
+test('by the resources and the power each field of the AI says how many sites it has left, and nothing once it is full', () => {
+  const state = structuredClone(wholeFirst), [full, begun] = state.fieldsTaken;
   state.works[full] = { 'coal-plant': roomOn(state, full) };
   state.works[begun] = { 'coal-plant': 1 };
-  const said = [...drawEnds(state, circuit(state), FIRST, null).matchAll(/translate\((\S+) (\S+)\)"><g class="end-sign is-room"[^]*?<text[^>]*>([^<]+)<\/text>/g)].map(([, x, y, n]) => [`${x} ${y}`, Number(n)]);
-  assert.deepEqual(said, ownIn(state, FIRST).filter(id => id !== full).map(id => [`${middle(id).x} ${middle(id).y}`, roomOn(state, id)]));
-  assert.equal(new Map(said).get(`${middle(begun).x} ${middle(begun).y}`), roomOn(state, full) + state.works[full]['coal-plant'] - 1);
+  for (const lenses of /** @type {import('../js/ui/map/signs.js').Lens[][]} */ ([['yields'], ['power'], ['yields', 'power']])) {
+    const sites = sitesSaid(state, FIRST, lenses);
+    assert.deepEqual(sites, ownIn(state, FIRST).filter(id => id !== full).map(id => [id, roomOn(state, id)]));
+    assert.equal(new Map(sites).get(begun), state.works[full]['coal-plant'] - 1);
+  }
+  assert.deepEqual(sitesSaid(state, FIRST, ['resistance']), []);
 });
 
-/** Where the signs on every field of the first sector are, from its middle, on a map of a scale: only those that are seen there. */
-function seen(/** @type {any} */ state, /** @type {'yields' | 'power' | null} */ lens, /** @type {number} */ scale) {
-  const now = circuit(state), { ends, centre } = signScales(scale), corner = FIELD / Math.sqrt(3);
-  /** @type {Map<string, { end: boolean, cut: number, left: number, right: number, top: number, bottom: number }[]>} */
-  const on = new Map(ownIn(state, FIRST).map(id => [id, []])), at = (/** @type {string} */ x, /** @type {string} */ y) => ownIn(state, FIRST).find(id => Math.hypot(middle(id).x - Number(x), middle(id).y - Number(y)) < 5);
-  for (const [, x, y, way, most, tip, off, fits, wide, high] of drawEnds(state, now, FIRST, lens).matchAll(/translate\((\S+) (\S+)\)"><g class="end-sign[^"]*" style="--way:([^;]+);--at:([^;]+);--tip:([^;]+);--off:([^;]+);--fits:([^"]+)"><rect[^>]*? width="([^"]+)" height="([^"]+)"/g)) {
-    // As map.css has it.
-    if (Number(fits) <= ends) continue;
-    const middleAt = Number(way) * Math.min(Number(most), Number(tip) - Number(off) * ends);
-    on.get(at(x, y)).push({ end: true, cut: 0, left: -wide / 2 * ends, right: wide / 2 * ends, top: middleAt - high / 2 * ends, bottom: middleAt + high / 2 * ends });
+/** Where the signs on every field of the first sector are, from its middle, on a map of a scale, and how much larger than made. */
+function seen(/** @type {any} */ state, /** @type {import('../js/ui/map/signs.js').Lens[]} */ lenses, /** @type {number} */ scale) {
+  const { sites, signs: wanted } = signScales(scale), corner = FIELD / Math.sqrt(3), drawn = drawSigns(state, circuit(state), FIRST, lenses);
+  /** @type {Map<string, { isSites: boolean, larger: number, cut: number, left: number, right: number, top: number, bottom: number }[]>} */
+  const on = new Map(fieldsOf.get(FIRST).map(id => [id, []]));
+  const fieldAt = (/** @type {string} */ x, /** @type {string} */ y) => fieldsOf.get(FIRST).find(id => Math.abs(middle(id).x - Number(x)) < 1 && Math.abs(middle(id).y - Number(y)) < FIELD / 4);
+  // Both as map.css has it.
+  for (const [, x, y, at, tip, off, most, wide, high, round] of drawn.matchAll(/translate\((\S+) (\S+)\)"><g class="sites-sign" style="--at:([^;]+);--tip:([^;]+);--off:([^;]+);--most:([^"]+)"><rect[^>]*? width="([^"]+)" height="([^"]+)" rx="([^"]+)"/g)) {
+    const larger = Math.min(sites, Number(most)), up = Math.min(Number(at), Number(tip) - Number(off) * larger);
+    on.get(fieldAt(x, y)).push({ isSites: true, larger, cut: Number(round) * (1 - Math.SQRT1_2) * larger, left: -wide / 2 * larger, right: wide / 2 * larger, top: -up - high / 2 * larger, bottom: -up + high / 2 * larger });
   }
-  if (lens === 'yields') {
-    for (const one of drawYields(state, FIRST).split(/<g transform="translate\((?=[^"]*"><g class="field-yields")/).slice(1)) {
-      const [, x, y, most] = one.match(/^(\S+) (\S+)\)"><g class="field-yields" style="--most:([\d.]+)"/), id = at(x, y), larger = Math.min(centre, Number(most));
-      if (id) for (const [, left, top, wide, high, round] of one.matchAll(/translate\((-?[\d.]+) (-?[\d.]+)\)"><rect width="([\d.]+)" height="([\d.]+)" rx="([\d.]+)"/g)) {
-        const down = Number(y) - middle(id).y;
-        on.get(id).push({ end: false, cut: Number(round) * (1 - Math.SQRT1_2) * larger, left: left * larger, right: (Number(left) + Number(wide)) * larger, top: down + top * larger, bottom: down + (Number(top) + Number(high)) * larger });
-      }
+  for (const one of drawn.split(/<g transform="translate\((?=[^"]*"><g class="field-signs")/).slice(1)) {
+    const [, x, y, most] = one.match(/^(\S+) (\S+)\)"><g class="field-signs" style="--most:([\d.]+)"/), id = fieldAt(x, y), larger = Math.min(wanted, Number(most)), down = Number(y) - middle(id).y;
+    for (const [, left, top, wide, high, round] of one.matchAll(/translate\((-?[\d.]+) (-?[\d.]+)\)"><rect width="([\d.]+)" height="([\d.]+)" rx="([\d.]+)"/g)) {
+      on.get(id).push({ isSites: false, larger, cut: Number(round) * (1 - Math.SQRT1_2) * larger, left: left * larger, right: (Number(left) + Number(wide)) * larger, top: down + top * larger, bottom: down + (Number(top) + Number(high)) * larger });
     }
   }
   for (const [id, signs] of on) {
@@ -211,26 +216,23 @@ function seen(/** @type {any} */ state, /** @type {'yields' | 'power' | null} */
       const out = Math.max(-top, bottom) - cut, half = FIELD / 2 * Math.min(1, (corner - out) / (corner / 2));
       assert.ok(Math.max(-left, right) - cut <= half + .5, `a sign of ${id} sticks out of its field at ${scale}`);
     }
-    for (const one of signs.filter(({ end }) => end)) for (const other of signs) {
+    for (const one of signs) for (const other of signs) {
       assert.ok(one === other || one.right <= other.left || other.right <= one.left || one.bottom <= other.top || other.bottom <= one.top, `two signs of ${id} lie over each other at ${scale}`);
     }
   }
+  // None looks as if it mattered more than another of its kind.
+  for (const isSites of [true, false]) assert.ok(new Set([...on.values()].flat().filter(sign => sign.isSites === isSites).map(({ larger }) => larger)).size <= 1);
   return on;
 }
 
-test('from however far off the map is seen, no sign lies over another or sticks out of its field, and what room there is goes first where it gets tight', () => {
-  const state = structuredClone(wholeFirst);
-  state.improved['titanium-frames'] = 9;
-  for (const id of ownIn(state, FIRST)) state.works[id] = Object.fromEntries(worksFor(state, id).map(work => [work.id, id === HOME ? 5 : 1]));
-  const ends = (/** @type {Map<string, { end: boolean }[]>} */ on) => [...on].flatMap(([id, signs]) => signs.filter(({ end }) => end).map(() => id));
-  const all = ends(seen(state, null, 1));
-  assert.ok(new Set(all).size === ownIn(state, FIRST).length && all.length > new Set(all).size);
-  for (const lens of /** @type {const} */ ([null, 'yields', 'power'])) for (let scale = 3; scale > .3; scale *= .97) seen(state, lens, scale);
-  // Near by all of it is there, and from farther off it is still there on fields with little or nothing in the middle.
-  const near = seen(state, 'yields', 1);
-  assert.deepEqual(ends(near), all);
-  for (const [id, signs] of near) assert.equal(signs.filter(({ end }) => !end).length, fieldById(id).yields.length, id);
-  assert.deepEqual(ends(seen(state, null, .45)), all);
-  const left = new Set(ends(seen(state, 'yields', .7)));
-  for (const id of ownIn(state, FIRST)) assert.equal(left.has(id), fieldById(id).yields.length <= 2, id);
+test('from however far off the map is seen and however much stands there, no sign lies over another or sticks out of its field, and none is left out', () => {
+  const few = structuredClone(wholeFirst), many = structuredClone(wholeFirst), most = structuredClone(wholeFirst);
+  for (const state of [many, most]) state.improved['titanium-frames'] = 9;
+  for (const id of ownIn(many, FIRST)) many.works[id] = Object.fromEntries(worksFor(many, id).map(work => [work.id, 1]));
+  for (const id of ownIn(most, FIRST)) most.works[id] = Object.fromEntries(works.map(work => [work.id, 1234]));
+  for (const state of [few, many, most]) for (const lenses of /** @type {import('../js/ui/map/signs.js').Lens[][]} */ ([['yields'], ['power'], ['yields', 'power'], ['resistance']])) {
+    const there = [...seen(state, lenses, 1)].map(([id, signs]) => [id, signs.length]);
+    assert.ok(there.some(([, n]) => n > 0) || (state === few && lenses[0] === 'resistance'), lenses.join());
+    for (let scale = 3; scale > .3; scale *= .97) assert.deepEqual([...seen(state, lenses, scale)].map(([id, signs]) => [id, signs.length]), there);
+  }
 });

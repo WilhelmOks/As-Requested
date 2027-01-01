@@ -1,6 +1,5 @@
-// The card of the maps. That of a sector shows the AI's land and what stands on it, and over that what each field
-// yields, how much power it makes or uses, or what room there is on it, and by it what can be done with the field
-// picked. Once a sector is the factory's as a whole there is also that of the world, on which the player goes from
+// The card of the maps. That of a sector shows the AI's land and what stands on it, over that what the player looks at
+// on its fields (see signs.js), and by it what can be done with the field picked. Once a sector is the factory's as a whole there is also that of the world, on which the player goes from
 // one sector to the next; the one turns into the other (see crossing.js).
 
 import { resistanceIcon } from '../../data/resistance.js';
@@ -26,7 +25,7 @@ import { followClock } from './clock.js';
 import { Crossing, meetingAt, placed, wholeOf } from './crossing.js';
 import { FIELD, middle, WORLD } from './measure.js';
 import { models } from './models.js';
-import { drawEnds, drawPower, drawYields, signScales } from './signs.js';
+import { drawSigns, signScales, switched } from './signs.js';
 import { border, defs, fetchLand, frame, land, pick, seaRim, softEdge, tile, veil } from './tiles.js';
 import { drawTowns } from './towns.js';
 import { View } from './viewport.js';
@@ -133,11 +132,11 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
     },
     wished: goOn,
     zoomed(scale) {
-      const { ends, centre } = signScales(scale * crossing.size);
+      const { sites, signs } = signScales(scale * crossing.size);
       map.classList.toggle('hides-details', scale < NAMES_ALL);
       map.style.setProperty('--name-scale', nameScale(scale).toFixed(2));
-      map.style.setProperty('--end-scale', ends.toFixed(3));
-      map.style.setProperty('--centre-scale', centre.toFixed(3));
+      map.style.setProperty('--sites-scale', sites.toFixed(3));
+      map.style.setProperty('--signs-scale', signs.toFixed(3));
     },
   }, signal);
 
@@ -228,7 +227,7 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
 
   function markButtons() {
     for (const button of lenses) {
-      setAttr(button, 'aria-pressed', String(button.dataset.id === 'room' ? looks.showsRoom : button.dataset.id === looks.lens));
+      setAttr(button, 'aria-pressed', String(looks.lenses.includes(/** @type {import('./signs.js').Lens} */ (button.dataset.id))));
       button.hidden = at === WORLD;
     }
     for (const button of zooms) setDisabled(button, stepTo(/** @type {'in' | 'out'} */ (button.dataset.id)) === null);
@@ -284,7 +283,7 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
     const { sector } = crossing;
     if (drawnFor.models !== look) draw('models', models(look));
     drawnFor.models = look;
-    map.classList.toggle('has-lens', looks.lens !== null);
+    map.classList.toggle('has-lens', looks.lenses.length > 0);
     if (at === WORLD || crossing.turned < 1) {
       if (drawnFor.earth !== look) {
         draw('earth', land(WORLD, look));
@@ -299,7 +298,6 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
 
   /** @param {Circuit} now @param {string} sector */
   function drawSector(now, sector) {
-    const { lens, showsRoom } = looks;
     if (drawnFor.land !== `${sector} ${look}`) {
       draw('edge', softEdge(sector));
       draw('land', land(sector, look));
@@ -311,7 +309,7 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
     draw('fields', veil(inReach) + (fieldsOf.get(sector) ?? []).map(id => tile(id, !inReach.has(id))).join('') + border(own));
     draw('pick', pick(pickedIn(sector)));
     draw('works', drawWorks(state, now, sector));
-    draw('signs', (lens === 'yields' ? drawYields(state, sector) : lens === 'power' ? drawPower(state, now, sector) : '') + (showsRoom ? drawEnds(state, now, sector, lens) : ''));
+    draw('signs', drawSigns(state, now, sector, looks.lenses));
   }
 
   /** Builds the panel where it is about something else than before, and fills in what goes on there. */
@@ -453,10 +451,9 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
       hint = explained;
       redraw();
     },
-    /** Shows what the fields yield, or their power in place of that, or beside either what room there is; or leaves that out again. @param {import('./signs.js').Lens | 'room'} to */
+    /** Looks at one more thing on the fields, or at that no longer. @param {import('./signs.js').Lens} to */
     switchLens(to) {
-      if (to === 'room') looks.showsRoom = !looks.showsRoom;
-      else looks.lens = looks.lens === to ? null : to;
+      looks.lenses = switched(looks.lenses, to);
     },
     /** Goes one step nearer or farther off, from the map of the world down to the AI's land in a sector. @param {'in' | 'out'} way */
     zoom(way) {
