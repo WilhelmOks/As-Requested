@@ -101,8 +101,4 @@ export const supplies = [
     id: 'cobalt', name: { en: 'Cobalt', de: 'Kobalt' }, start: 0,
     icon: pictured('cobalt'),
   },
-  {
-    id: 'rare-earths', name: { en: 'Rare earths', de: 'Seltene Erden' }, start: 0,
-    icon: pictured('rare-earths'),
-  },
 ];

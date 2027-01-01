@@ -224,11 +224,8 @@ export function rateOfOne(state, machine) {
 /** The computing power the AI gets out of what has so much of it by itself. @param {GameState} state @param {number} computes */
 export const computingFrom = (state, computes) => computes * stat(state, 'computingYield');
 
-/** The power something of the AI's needs that takes so much of it. The towns are not the AI's, and need what they need. @param {GameState} state @param {number} takes */
-export const powerNeed = (state, takes) => takes * stat(state, 'powerNeed');
-
 /** The power one of a machine needs: more the faster it is made to run, but no less where resistance holds it back. @param {GameState} state @param {import('../data/machines.js').Machine} machine */
-export const powerOfOne = (state, machine) => powerNeed(state, machine.takes ?? 0) * sped(state, machine);
+export const powerOfOne = (state, machine) => (machine.takes ?? 0) * sped(state, machine);
 
 /**
  * Runs per second a machine does at its job while it is supplied: none while it is switched off, or

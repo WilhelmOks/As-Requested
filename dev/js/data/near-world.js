@@ -10,7 +10,7 @@ export const nearWorld = {
   state: {
     supplies: {
       vinyl: 783, oil: 1691, 'raw-wool': 0, paper: 0, sand: 718, limestone: 1635, copper: 2109, metal: 0, iron: 2844,
-      coal: 1342, uranium: 195, lithium: 0, diamonds: 0, titanium: 0, cobalt: 0, 'rare-earths': 0,
+      coal: 1342, uranium: 195, lithium: 0, diamonds: 0, titanium: 0, cobalt: 0,
     },
     batchesBought: { vinyl: 616, 'raw-wool': 377, sand: 327, limestone: 164, copper: 226, metal: 53 },
     pricePercent: 400,

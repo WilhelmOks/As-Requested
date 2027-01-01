@@ -258,16 +258,6 @@ export const improvements = {
     };
   },
 
-  magnets: () => {
-    /** A horseshoe with square sides, from one height to another. @param {number} from @param {number} to @param {number} round @returns {Shape} */
-    const arc = (from, to, round) => (x, y, z) => {
-      const up = z - 48, thick = (up > 0 ? abs(hypot(x, up) - 22) : abs(abs(x) - 22)) - 10.5 + round, wide = abs(y) - 10.5 + round;
-      return max(hypot(max(thick, 0), max(wide, 0)) + min(max(thick, wide), 0) - round, z - to, from - z);
-    };
-    const leaning = (/** @type {Shape} */ shape) => turned(shape, BACK, 16, [0, 0, 42]);
-    return { turn: 26, rise: 18, parts: [{ shape: leaning(arc(22, 100, 2)), stuff: { ...RED, rough: [2.2, .07] } }, { shape: leaning(arc(2, 22, 1.4)), stuff: STEEL, joint: 0 }] };
-  },
-
   /** A bin with nothing in it. */
   'less-waste': () => ({
     turn: 26, rise: 22,

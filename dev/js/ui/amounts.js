@@ -7,7 +7,7 @@ import { resistanceIcon } from '../data/resistance.js';
 import { text } from '../data/text.js';
 import { powerIcon, siteIcon, sitesFor } from '../data/works.js';
 import { count, countAsked, decimal, nearest, signedDecimal } from '../format.js';
-import { inStock, powerFrom, powerNeed, thingById } from '../game/derived.js';
+import { inStock, powerFrom, thingById } from '../game/derived.js';
 import { tr } from '../lang.js';
 import { setAttr, setText } from './dom.js';
 import { iconSvg } from './icon.js';
@@ -44,7 +44,7 @@ export function powerOfWork(state, work) {
     const most = powerFrom(state, work);
     return ` ${powerMade(most, most)}`;
   }
-  return work.takes === undefined ? '' : ` ${powerNeeded(powerNeed(state, work.takes))}`;
+  return work.takes === undefined ? '' : ` ${powerNeeded(work.takes)}`;
 }
 
 /** Computing time that something takes, which its asker marks where there is too little. @param {number} n */

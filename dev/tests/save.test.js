@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 import { createState } from '../js/game/state.js';
 import { advance } from '../js/game/sim.js';
-import { buildWork, sellMachine, shipDuck } from '../js/game/actions.js';
+import { buildWork, buyRequisition, sellMachine, shipDuck } from '../js/game/actions.js';
 import { loadGame, readSave, saveGame, saveText, SAVE_FORMAT, SAVE_KEY, UNREADABLE_KEY } from '../js/game/save.js';
 import { hasBegun, level, machineById, machineMode, nextPackages, packageCost, packagesHad, shopStock } from '../js/game/derived.js';
 import { packageResearch } from '../js/data/research.js';
@@ -297,6 +297,23 @@ test('whoever has only the first few presses keeps them all, and is told nothing
   const loaded = loadGame(storage).state;
   assert.equal(level(loaded, 'press'), 2);
   assert.deepEqual(loaded.log, []);
+});
+
+test('a save with a supply, an improvement and works taken out of the game loads without them, and keeps all else', () => {
+  const state = createState();
+  assert.ok(buyRequisition(state, LAND, true));
+  const [near, far] = fieldById(HOME).neighbours;
+  state.fieldsTaken = [near, far];
+  state.supplies.coal = 12;
+  state.works = { [near]: { 'mine-coal': 2 } };
+  const old = structuredClone(state);
+  Object.assign(old.supplies, { moondust: 5 });
+  Object.assign(old.improved, { 'moon-motors': 2 });
+  old.works[near]['mine-moondust'] = 3;
+  old.works[far] = { 'mine-moondust': 1 };
+  const { state: loaded } = readSave(JSON.stringify({ format: SAVE_FORMAT, state: old }));
+  assert.deepEqual([loaded.supplies, loaded.improved, loaded.works, loaded.fieldsTaken], [state.supplies, state.improved, state.works, state.fieldsTaken]);
+  advance(loaded, 1);
 });
 
 test('a field the game no longer has is dropped on load', () => {

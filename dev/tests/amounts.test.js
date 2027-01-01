@@ -32,15 +32,7 @@ test('a cost and what is got back show every thing as its picture and a number, 
   }
 });
 
-test('works to build say beside their name what power they make or need, and less once they need less', () => {
+test('works to build say beside their name what power they make or need', () => {
   const state = createState();
   for (const work of works) assert.deepEqual(read(powerOfWork(state, work)), [signedDecimal(work.gives ?? -(work.takes ?? 0))], work.id);
-
-  const digging = works.find(work => work.digs);
-  assert.ok(digging);
-  const needs = () => Number(read(powerOfWork(state, digging))[0].replace(',', '.').replace('−', '-'));
-  const before = needs();
-  assert.ok(before < 0, 'a mine makes power');
-  state.improved.magnets = 1;
-  assert.ok(needs() < 0 && needs() > before);
 });

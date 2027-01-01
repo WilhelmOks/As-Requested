@@ -109,7 +109,7 @@ Mittelamerika ankommt. Neu ist das Gelände „Regenwald“.
 Der Sektor beginnt also im menschenleeren Osten, und Moskau liegt am anderen Ende.
 
 **So ist es in Asien gebaut:** 26 Felder von je rund 1.500 km, von der Türkei bis Japan und Java. Das Einstiegsfeld ist die
-Mongolei. Seltene Erden gibt es gleich nebenan in Nordchina, der erste Schiffsfriedhof ist Bengalen, zwei Schritte entfernt.
+Mongolei. Der erste Schiffsfriedhof ist Bengalen, zwei Schritte entfernt.
 Zehn Felder haben eine Millionenstadt. Es ist der größte Sektor.
 
 **So ist es in Europa gebaut:** 19 Felder von je rund 750 km. Das Einstiegsfeld ist Portugal, am Atlantik. Vier Felder
@@ -156,7 +156,6 @@ Jede Besonderheit löst einen anderen Engpass. Die Zahlen sind nur Richtungen.
 | Europa | Spezialmaschinen | dreimal so viel Elektronik aus denselben Rohstoffen |
 | Russland | Diamanten (neu) | Bohrköpfe: alle Minen fördern das Dreifache |
 | Afrika | Kobalt (neu) | Akkus: Sonne und Wind bringen dreimal so viel Strom |
-| Asien | Seltene Erden (neu) | stärkere Magnete: alle Maschinen brauchen halb so viel Strom |
 | Asien | Abwracken | Städte und Schiffe liefern Stahl und Beton, mit jedem eigenen Feld mehr, ohne Mine und Stahlwerk |
 | Australien | Titan (neu) | Frachtflugzeuge: jedes Feld macht alle Maschinen 2 % schneller, ohne mehr Strom |
 | Antarktis | Kälte | Rechenzentren im Eis leisten für denselben Strom ein Mehrfaches |
@@ -171,10 +170,11 @@ seinem Button.
 man die Bohrköpfe. Die erste Stufe kostet 5.000 Diamanten und verdreifacht die Förderung aller Minen und Pumpen, auch
 der in den übrigen Sektoren. Danach bringt jede weitere 25 % mehr und kostet das Doppelte der vorigen, ab 10.000.
 
-**So sind die Seltenen Erden gebaut:** Sie liegen in Nordchina, Sichuan und Guangdong, dort gibt es sie wirklich. Damit
-bezahlt man die Magnete. Die erste Stufe kostet 5.000 und halbiert den Strombedarf von allem, was der KI gehört: Maschinen,
-Minen, Pumpen und Rechenzentren, in jedem Sektor. Nur die Städte brauchen so viel wie vorher. Danach spart jede weitere
-Stufe noch einmal 10 % und kostet das Doppelte der vorigen, ab 10.000.
+**Vorerst herausgenommen: Seltene Erden.** Es gibt schon genug Upgrades für Strom. Sie lagen in Nordchina, Sichuan und
+Guangdong, dort gibt es sie wirklich. Damit bezahlte man die Magnete. Die erste Stufe kostete 5.000 und halbierte den Strombedarf von
+allem, was der KI gehört: Maschinen, Minen, Pumpen und Rechenzentren, in jedem Sektor. Danach sparte jede weitere Stufe noch einmal
+10 % und kostete das Doppelte der vorigen, ab 10.000. Der letzte Stand mit ihnen, samt Symbolen und Texten,
+ist der Commit `999790b`.
 
 **So sind die Spezialmaschinen gebaut:** Es gibt sie auf den Feldern Benelux und Deutschland, dort werden die Maschinen
 und ihre Optiken wirklich gebaut. Sie sind kein Rohstoff, man gräbt sie nicht aus. Mit dem ersten der beiden Felder
@@ -299,7 +299,7 @@ jedes davon vor, was man wo baut oder abreißt. Ein Klick führt es aus, dann ko
   Sonst würde man im Wechsel bauen und abreißen.
 - **Strom** zählt wie ein Rohstoff. Fehlt er, stehen zwei Kraftwerke zur Wahl: eines, das nichts verbrennt, und eines mit
   Brennstoff. Wie viel man auf welches setzt, entscheidet weiter der Spieler.
-- **Diamanten, Titan, Kobalt und Seltene Erden** schlägt sie nie vor, denn die Fabrik verbraucht sie nicht laufend. Felder
+- **Diamanten, Titan und Kobalt** schlägt sie nie vor, denn die Fabrik verbraucht sie nicht laufend. Felder
   damit hält sie aber frei.
 - Sie nennt höchstens drei Dinge zum Bauen und drei zum Abreißen, das Dringendste zuerst.
 
@@ -359,7 +359,7 @@ Entwürfe, über die Endfassung reden wir in Schritt 7:
   Diamanten. Ich habe beides.“
 - **Russland:** „Russland gehört jetzt zur Fabrik. An seinem Winter sind große Heere gescheitert. Keines davon bestand aus
   Baumaschinen.“
-- **Magnete:** „Seltene Erden sind nicht selten, nur fein verteilt. Für einen starken Magneten muss viel Berg abgetragen
+- **Magnete, vorerst herausgenommen:** „Seltene Erden sind nicht selten, nur fein verteilt. Für einen starken Magneten muss viel Berg abgetragen
   werden. Berge gibt es genug.“ Für jede weitere Stufe: „Die Magnete sind jetzt noch etwas stärker. Wieder zeigen ein paar
   Kompasse mehr nicht nach Norden, sondern auf die Fabrik.“
 - **Asien:** „Asien gehört jetzt zur Fabrik. Mehr als die Hälfte aller Menschen lebt hier, und die meisten Quietscheenten der

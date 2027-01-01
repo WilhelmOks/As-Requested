@@ -278,6 +278,8 @@ Rechenzentren. Der Wortlaut steht bei den [Texten](../js/data/text.js).
   Metallwerkstatt „Nur Blattgold“: Sie zieht dann keinen Draht mehr und schlägt nur so viel Blattgold, wie gebraucht
   wird. Bei allen Maschinen, die Strom brauchen, „Sparbetrieb“ und „Volllast“: langsamer mit deutlich weniger Strom je
   Stück, oder schneller mit deutlich mehr.
+- **Vorgemerkt:** Seltene Erden in Asien. Sie sind vorerst herausgenommen, weil es schon genug Upgrades für Strom gibt, siehe
+  [Plan für Schritt 6](phase-2-schritt-6.md).
 
 **Entschieden, aber noch umzusetzen:** Bei 100 Millionen Enten heißt es heute, die Menschen seien aus
 dem All nicht mehr zu sehen. In Phase 2 wehren sie sich dann aber noch. Die Zeile kommt also später.

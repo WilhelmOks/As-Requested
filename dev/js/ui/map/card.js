@@ -14,7 +14,7 @@ import { change, count, decimal, list, nearest, percent, signedDecimal } from '.
 import { addedByBuilding, addedByTaking, fullResistance, isResisted } from '../../game/resistance.js';
 import { takenOnLand, workCost, worksInAll } from '../../game/building.js';
 import { powerLeft } from '../../game/circuit.js';
-import { bringRate, computingFrom, inStock, materialById, powerFrom, powerNeed, rawIn, roomOn, spedByFields, stat, supplyById, thingById, worksFor } from '../../game/derived.js';
+import { bringRate, computingFrom, inStock, materialById, powerFrom, rawIn, roomOn, spedByFields, stat, supplyById, thingById, worksFor } from '../../game/derived.js';
 import { entryCost, fieldCost, isWhole, ownFields, ownIn, richness, richnessWith, townPower, worksOn } from '../../game/land.js';
 import { fieldsInReach, isInReach, sectorsInReach } from '../../game/reach.js';
 import { tr } from '../../lang.js';
@@ -320,7 +320,7 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
     if (at === WORLD) return drawWorldPanel(now);
     const field = pickedIn(at);
     const isOwn = ownFields(state).includes(field);
-    const key = [field, isOwn, fieldsInReach(state).includes(field), roomOn(state, field), state.fieldsTaken.length, state.townsOnNet.includes(field), ...Object.entries(state.works[field] ?? {}).flat(), stat(state, 'worksPerField'), ...worksFor(state, field).map(({ id }) => id), ...Object.values(worksInAll(state)), stat(state, 'miningYield'), stat(state, 'powerNeed'), stat(state, 'powerYield'), stat(state, 'fitfulPower'), stat(state, 'resistanceWoken'), stat(state, 'computingYield')].join();
+    const key = [field, isOwn, fieldsInReach(state).includes(field), roomOn(state, field), state.fieldsTaken.length, state.townsOnNet.includes(field), ...Object.entries(state.works[field] ?? {}).flat(), stat(state, 'worksPerField'), ...worksFor(state, field).map(({ id }) => id), ...Object.values(worksInAll(state)), stat(state, 'miningYield'), stat(state, 'powerYield'), stat(state, 'fitfulPower'), stat(state, 'resistanceWoken'), stat(state, 'computingYield')].join();
     if (key !== builtFor) {
       // What is built on a field leaves the player where they were in its lists; another field is shown from the top.
       const scrolling = () => [panel, ...panel.querySelectorAll('.land-parts > *')];
@@ -354,7 +354,7 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
     }
     const { power: { rest: share } } = now, brings = now.works.get(field) ?? {};
     for (const { work, n } of worksOn(state, field)) {
-      const amount = brings[work.id] ?? 0, { gives, computes, burns } = work, takes = n * powerNeed(state, work.takes ?? 0);
+      const amount = brings[work.id] ?? 0, { gives, computes, burns } = work, takes = n * (work.takes ?? 0);
       setMarkup(find(panel, `[data-work="${work.id}"]`), gives !== undefined ? madeOf(amount, { gives: n * powerFrom(state, work), burns })
         : computes !== undefined ? powerUsed(takes * amount / (n * computingFrom(state, computes)), takes) : powerUsed(takes * share, takes));
       if (gives === undefined) setText(find(panel, `[data-brings="${work.id}"]`), computes !== undefined ? tr(text.computesNow, { n: amount })

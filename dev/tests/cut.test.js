@@ -383,7 +383,7 @@ test('a player who only does what the plan says comes from the offer of the land
       'next-sector', 'whole-sector', 'finer-circuits', 'whole-sector',
       'next-sector', 'whole-sector', 'drill-heads', 'whole-sector',
       'next-sector', 'whole-sector', 'cobalt', 'whole-sector',
-      'next-sector', 'whole-sector', 'magnets', 'whole-sector', 'breaking-yard', 'whole-sector',
+      'next-sector', 'whole-sector', 'breaking-yard', 'whole-sector',
       'next-sector', 'whole-sector', 'cargo-planes', 'whole-sector',
       'next-sector', 'cold', 'whole-sector',
     ]);

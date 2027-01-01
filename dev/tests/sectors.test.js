@@ -234,29 +234,6 @@ test('what every sector is said to have and no other is to be found there, and n
   for (const [found, there] of at) if (new Set(there.map(({ sector }) => sector)).size === 1) assert.ok(said.has(found), `${found} is only to be had in ${there[0].sector}, and nobody says so`);
 });
 
-test('what magnets are made of lies in one sector only, and with them everything of the AI’s needs less power, and the towns as much as before', () => {
-  const magnets = improvementById('magnets'), [paidIn] = rawFor(magnets);
-  const fieldsWith = [...fields.values()].filter(({ yields }) => yields.includes(paidIn));
-  assert.deepEqual([...new Set(fieldsWith.map(({ sector }) => sector))], ['asia']);
-  const state = wholeFirst(), town = fieldsOf.get(FIRST).find(id => id !== HOME && fieldById(id).people > 0);
-  state.madeAt.electronics = 0;
-  state.fieldsTaken = [...fields.keys()].filter(id => id !== HOME);
-  assert.ok(openImprovements(state).includes(magnets));
-  const cold = [...fields.values()].find(({ yields }) => yields.includes('cold')).id, mined = fieldsOf.get(FIRST).find(id => ![HOME, town].includes(id) && fieldById(id).yields.includes(COAL));
-  assert.ok(buildMachine(state, 'data-centre') && buildWork(state, cold, 'ice-centre') && buildWork(state, mined, 'mine-coal') && joinTown(state, town));
-  for (let i = 0; i < 3; i++) assert.ok(buildWork(state, town, PLANT));
-  const uses = () => { const now = circuit(state); assert.equal(now.power.rest, 1); return [HOME, cold, mined, town].map(id => now.fields.get(id).needs); };
-  const before = uses();
-  assert.ok(before.every(power => power > 0));
-  let least = 1;
-  for (const { mul } of [...magnets.stages, magnets.endless]) {
-    Object.assign(state.supplies, improvementCost(state, magnets));
-    assert.ok(buyImprovement(state, magnets.id));
-    least *= mul;
-    uses().forEach((power, i) => near(power, before[i] * (i === 3 ? 1 : least), ['the factory', 'the ice', 'the mine', 'the town'][i]));
-  }
-});
-
 test('the special machines stand in one sector only, and with them the same supplies make many times as much electronics', () => {
   const finer = improvementById('finer-circuits');
   const fieldsWith = [...fields.values()].filter(({ yields }) => yields.includes(finer.yields));
