@@ -1576,14 +1576,14 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
         setText(line, tr(text.amountHave, { n, name: tr(name), have }));
       }
       if (make.hidden) continue;
-      setText(make, tr(text.makeGo, { n: handBatch(material).makes }));
+      setText(make, tr(text.makeGo, { n: handBatch(state, material).makes }));
       setDisabled(make, !canMakeByHand(state, material));
     }
   }
 
   /** What a material takes, and how much of it there is: for as many as are made by hand at a time, or for one run of its machine. @param {import('../data/materials.js').Material | import('../data/supplies.js').Supply} material */
   function takenFor(material) {
-    const { uses, parts = {} } = isHandMade(state, material) ? handBatch(material) : recipeOf(state, material);
+    const { uses, parts = {} } = isHandMade(state, material) ? handBatch(state, material) : recipeOf(state, material);
     return [
       ...Object.entries(uses).map(([id, n]) => ({ id, n, name: supplyById(id).name, have: state.supplies[id] ?? 0 })),
       ...Object.entries(parts).map(([id, n]) => ({ id, n, name: materialById(id).name, have: onHand(state, materialById(id)) })),
