@@ -126,7 +126,8 @@ soll sie sagen, wo man als Nächstes bauen sollte:
   lebt: ohne Zahl könnte dort eines stehen, mit Zahl stehen schon welche. Sonst müsste man auf zwei Symbole achten.
 - **Beide zusammen** gehen auch, denn ein Kraftwerk steht am besten, wo es keiner Mine den Platz nimmt.
 - **Freie Bauplätze** stehen bei beiden immer dabei.
-- **„Widerstand“** färbt die Felder, je mehr, desto violetter, und geht deshalb nur allein.
+- **„Widerstand“** färbt die Felder, je mehr, desto violetter, und geht deshalb nur allein. Den Knopf gibt es wie den
+  Balken mit Widerstand und Rechenleistung erst ab dem ersten übernommenen Feld, vorher gibt es keinen Widerstand.
 
 In der Liste neben der Karte behalten Sonne, Wind und Wasser eigene Symbole, sonst sähe es aus, als stünden dort schon
 Kraftwerke. **Verworfen:** der Strom jedes Feldes als Zahl (wer wo wie viel braucht, hilft niemandem beim Bauen), dunkle

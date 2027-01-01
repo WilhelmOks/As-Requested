@@ -10,7 +10,7 @@ import { townIcon } from '../../data/towns.js';
 import { generator } from '../../data/works.js';
 import { mineable, yieldById } from '../../data/yields.js';
 import { count, decimal, list, nearest, percent, signedDecimal } from '../../format.js';
-import { addedByBuilding, addedByTaking, fullResistance } from '../../game/resistance.js';
+import { addedByBuilding, addedByTaking, fullResistance, isResisted } from '../../game/resistance.js';
 import { takenOnLand, workCost, worksInAll } from '../../game/building.js';
 import { powerLeft } from '../../game/circuit.js';
 import { bringRate, computingFrom, frameToBuild, inStock, isGroundFull, materialById, powerFrom, powerNeed, rawIn, roomOn, stat, supplyById, thingById, worksFor } from '../../game/derived.js';
@@ -227,8 +227,9 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
 
   function markButtons() {
     for (const button of lenses) {
-      setAttr(button, 'aria-pressed', String(looks.lenses.includes(/** @type {import('./signs.js').Lens} */ (button.dataset.id))));
-      button.hidden = at === WORLD;
+      const lens = /** @type {import('./signs.js').Lens} */ (button.dataset.id);
+      setAttr(button, 'aria-pressed', String(looks.lenses.includes(lens)));
+      button.hidden = at === WORLD || (lens === 'resistance' && !isResisted(state));
     }
     for (const button of zooms) setDisabled(button, stepTo(/** @type {'in' | 'out'} */ (button.dataset.id)) === null);
   }
