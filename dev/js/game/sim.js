@@ -270,13 +270,13 @@ function serveBuyers(state, dt) {
  * The lines that wait for something and were not written yet when the run of time began. One written
  * during the run is still among them, so whoever goes through them checks for that.
  */
-const waitingLines = steady(state => messages.flatMap(({ id, when }) => (when && !state.firedMessages.includes(id) ? [{ id, when }] : [])));
+const waitingLines = steady(state => messages.flatMap(({ id, when, params }) => (when && !state.firedMessages.includes(id) ? [{ id, when, params }] : [])));
 
 /** @param {GameState} state */
 function checkMessages(state) {
   const logged = [];
-  for (const { id, when } of waitingLines(state)) {
-    if (when(state) && logOnce(state, id)) logged.push(id);
+  for (const { id, when, params } of waitingLines(state)) {
+    if (when(state) && logOnce(state, id, params?.(state))) logged.push(id);
   }
   return logged;
 }

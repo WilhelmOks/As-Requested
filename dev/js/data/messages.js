@@ -29,6 +29,7 @@ import { tr } from '../lang.js';
  * @typedef {object} LogMessage
  * @property {string} id
  * @property {(state: import('../game/state.js').GameState) => boolean} [when]
+ * @property {(state: import('../game/state.js').GameState) => object} [params]  what a line with a `when` keeps of the moment it is written, for its text
  * @property {number} [atHour]  an hour of the player's own clock, counted from midnight
  * @property {import('../lang.js').Localized} text
  * @property {boolean} [answersPlayer]  written because the player bought something; a line that
@@ -888,15 +889,16 @@ export const messages = [
     },
   },
   {
-    // The report says so as well and opens at the same moment, so it takes no toast. It stands below the lines about whole
+    // The report says so as well, with the figures of this line, and opens once it is written, so it takes no toast. It stands below the lines about whole
     // sectors here for it to be written after the last of them.
-    id: 'to-be-continued',
+    id: 'last-field',
     when: isAllTaken,
+    params: s => ({ ducks: s.ducksMade, seconds: s.time }),
     answersPlayer: true,
     neverMissed: true,
     text: {
-      en: 'All fields on Earth now belong to the factory. This is where this version ends for now. What comes next is still being built. Until then I will go on producing ducks.',
-      de: 'Alle Felder der Erde gehören jetzt zur Fabrik. Das ist das vorläufige Ende dieser Version. Die Fortsetzung ist noch im Bau. Bis dahin produziere ich weiter Enten.',
+      en: (/** @type {LastFieldParams} */ { ducks, seconds }) => `All fields on Earth now belong to the factory. ${text.reportDucks.en}: ${fullCount(ducks)}. ${text.reportTime.en}: ${clock(seconds)}. This is where this version ends for now. What comes next is still being built. Until then I will go on producing ducks.`,
+      de: (/** @type {LastFieldParams} */ { ducks, seconds }) => `Alle Felder der Erde gehören jetzt zur Fabrik. ${text.reportDucks.de}: ${fullCount(ducks)}. ${text.reportTime.de}: ${clock(seconds)}. Das ist das vorläufige Ende dieser Version. Die Fortsetzung ist noch im Bau. Bis dahin produziere ich weiter Enten.`,
     },
   },
   ...stageLines(),
@@ -968,6 +970,7 @@ export const messages = [
 
 /** @typedef {{ improvement: string, times: number }} ImprovedParams  the id of what was improved, and how often it had been by then */
 /** @typedef {{ field: string }} FieldParams  the id of the field it is about */
+/** @typedef {{ ducks: number, seconds: number }} LastFieldParams  how many ducks had been made by then, and how long that took */
 /** @typedef {{ steel: number, concrete: number, electronics?: number, ducks?: number }} MadeOnLand  a line from before one of them was made there tells of none */
 /** @typedef {{ seconds: number } & MadeOnLand} AwayLandParams */
 
