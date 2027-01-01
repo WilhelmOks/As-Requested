@@ -589,12 +589,6 @@ export const text = {
     en: (/** @type {{ needsShift: boolean }} */ { needsShift }) => `${needsShift ? 'Shift+click' : 'A click'} presses greyed-out buttons too, for free: it costs no money and uses up no material.`,
     de: (/** @type {{ needsShift: boolean }} */ { needsShift }) => `Mit ${needsShift ? 'Umschalt+Klick' : 'einem Klick'} lassen sich auch ausgegraute Buttons drücken, und zwar gratis: Es kostet kein Geld und verbraucht kein Material.`,
   },
-  wayBackTitle: { en: 'Before the land', de: 'Vor dem Grundstück' },
-  wayBackText: {
-    en: 'Goes back to how the game stood just before the land was bought. What has happened since is lost.',
-    de: 'Geht zurück zu dem Stand kurz vor dem Kauf des Grundstücks. Was seitdem passiert ist, geht verloren.',
-  },
-  wayBackGo: { en: 'Go back', de: 'Zurückgehen' },
   versionLabel: {
     en: (/** @type {{ release: string, build: number }} */ { release, build }) => `${release} (${build})`,
     de: (/** @type {{ release: string, build: number }} */ { release, build }) => `${release} (${build})`,

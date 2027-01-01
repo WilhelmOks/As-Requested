@@ -11,7 +11,7 @@ import { fieldCost, ownFields, townsToJoin } from '../js/game/land.js';
 import { nextLocks } from '../js/game/locks.js';
 import { nextStep } from '../js/game/plan.js';
 import { fieldsInReach, isAllTaken } from '../js/game/reach.js';
-import { bringBackBeforeLand, clearSave, hasBeforeLand, keepBeforeLand, loadGame, saveGame } from '../js/game/save.js';
+import { loadGame, saveGame } from '../js/game/save.js';
 import { advance } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
 import { counts } from '../js/data/counts.js';
@@ -416,25 +416,4 @@ test('nothing is mined by hand before there is any land', () => {
   const before = { ...state.supplies };
   for (const id of fields.keys()) assert.equal(mineByHand(state, id), false);
   assert.deepEqual(state.supplies, before);
-});
-
-test('a game kept before the land was bought comes back as it was, as of now, as often as wanted, until the game starts over', () => {
-  const storage = memoryStorage();
-  const state = farAlong();
-  assert.equal(hasBeforeLand(storage), false);
-  assert.throws(() => bringBackBeforeLand(storage));
-  const kept = structuredClone(state);
-  keepBeforeLand(state, storage);
-  buyRequisition(state, LAND);
-  saveGame(state, storage, 0);
-  for (let i = 0; i < 2; i++) {
-    const now = Date.now();
-    bringBackBeforeLand(storage);
-    const { state: loaded, problem, asOf } = loadGame(storage);
-    assert.equal(problem, null);
-    assert.deepEqual(loaded, kept);
-    assert.ok(asOf >= now, 'the time since counts as time away');
-  }
-  clearSave(storage);
-  assert.equal(hasBeforeLand(storage), false);
 });

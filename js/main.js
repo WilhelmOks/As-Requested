@@ -5,7 +5,7 @@ import { text } from './data/text.js';
 import { createState } from './game/state.js';
 import { advance } from './game/sim.js';
 import { hasBegun } from './game/derived.js';
-import { bringBackBeforeLand, clearSave, hasBeforeLand, keepBeforeLand, loadGame, saveGame, UNREADABLE_KEY } from './game/save.js';
+import { clearSave, loadGame, saveGame, UNREADABLE_KEY } from './game/save.js';
 import { addLog, noticeHour } from './game/log.js';
 import { gameNearLand } from './game/near-land.js';
 import { gameNearWorld } from './game/near-world.js';
@@ -193,7 +193,6 @@ function save() {
 function openView() {
   const hooks = {
     reset, chooseLanguage, chooseDevMode, chooseFreeClicks, chooseFolding, keepArrangements, chooseToasts, chooseToastStay, chooseOffline, stopCatchingUp, newsRead,
-    landIsBought, canGoBack: () => storage !== null && hasBeforeLand(storage), goBack,
     skipTo: storage && skipTo, startWith: storage && startWith, isPaused: () => paused, pause,
   };
   const opened = createView(state, hooks, folding, toastChoice, toastStay, runsOffline, looks, arrangements);
@@ -300,24 +299,6 @@ function leaveGame() {
   document.removeEventListener('visibilitychange', noteAway);
   window.removeEventListener('pagehide', save);
   storage?.removeItem(LOOKS_KEY);
-}
-
-/** Called right before the land is bought in developer mode, for which the game is kept as it still stands. */
-function landIsBought() {
-  if (!storage) return;
-  try {
-    keepBeforeLand(state, storage);
-  } catch (error) {
-    view.saved(error instanceof Error ? error.message : String(error));
-  }
-}
-
-/** Goes back to the game from before the land was bought. */
-function goBack() {
-  if (!storage) throw new Error('Without storage no game was kept to go back to.');
-  leaveGame();
-  bringBackBeforeLand(storage);
-  location.reload();
 }
 
 /** The ready-made games: moments before the land can be paid for, and before the last field of the first sector is taken. @type {Record<string, () => import('./game/state.js').GameState>} */

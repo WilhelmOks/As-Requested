@@ -7,7 +7,7 @@ import { messages } from '../data/messages.js';
 import { news } from '../data/news.js';
 import { VINYL } from '../data/supplies.js';
 import { packageSets } from '../data/packages.js';
-import { LAND, stagesBought } from '../data/requisitions.js';
+import { stagesBought } from '../data/requisitions.js';
 import { text } from '../data/text.js';
 import { tuning } from '../data/tuning.js';
 import { works } from '../data/works.js';
@@ -138,8 +138,8 @@ const hintActions = ['reorder-hint', 'status-hint', 'machine-hint', 'waves-hint'
  * @param {{ reset: () => void, chooseLanguage: (id: string) => void, chooseDevMode: (on: boolean) => void, chooseFreeClicks: (on: boolean) => void,
  *   chooseFolding: (folding: Folding) => void, keepArrangements: () => void, chooseToasts: (id: string) => void,
  *   chooseToastStay: (id: string) => void, chooseOffline: (on: boolean) => void,
- *   stopCatchingUp: () => void, newsRead: () => void, landIsBought: () => void, canGoBack: () => boolean,
- *   goBack: () => void, skipTo: ((where: string) => void) | null, startWith: ((other: GameState) => void) | null, isPaused: () => boolean,
+ *   stopCatchingUp: () => void, newsRead: () => void,
+ *   skipTo: ((where: string) => void) | null, startWith: ((other: GameState) => void) | null, isPaused: () => boolean,
  *   pause: (on: boolean) => void }} hooks  skipTo: puts the ready-made game before the `land` or the `world` in place of this one, and startWith: any other; both null where no game can be kept
  * @param {Folding} folding  which cards and parts of them start folded, kept by the caller across views
  * @param {import('./toasts.js').ToastChoice} toastChoice  which log lines come up as toasts, kept
@@ -168,7 +168,6 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     freeClicksSetting: byId('free-clicks-setting'),
     freeClicksText: byId('free-clicks-text'),
     skipSetting: byId('skip-setting'),
-    wayBackSetting: byId('way-back-setting'),
     settingGroups: /** @type {HTMLElement[]} */ ([...document.querySelectorAll('.setting-group')]),
     devGroup: byId('settings-dev'),
     settingTabs: byId('setting-tabs'),
@@ -547,7 +546,6 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
         researchPackage(state, free);
         break;
       case 'buy-requisition':
-        if (id === LAND && devMode()) hooks.landIsBought();
         buyRequisition(state, /** @type {string} */ (id), free);
         break;
       case 'buy-improvement':
@@ -611,9 +609,6 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
         break;
       case 'done-close':
         el.done.close();
-        break;
-      case 'go-back':
-        hooks.goBack();
         break;
       case 'pause':
         hooks.pause(!hooks.isPaused());
@@ -829,7 +824,6 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   /** Decided as the settings open and when the passphrase is typed, never by the switch itself, which would hide it under the click. */
   function showDevModeSwitch() {
     el.devModeSetting.hidden = !devModeSwitchShown();
-    el.wayBackSetting.hidden = !(devMode() && isIndependent(state) && hooks.canGoBack());
     el.devGroup.hidden = !(devMode() || devModeSwitchShown());
     drawSettingGroups();
   }
