@@ -195,7 +195,8 @@ Wasser.
 Wasser zählen als eine. Der Spieler wägt ab, je nachdem, worauf er Wert legt und wovon er zu viel hat.
 
 **Entschieden:** Es braucht eine Mischung. Wer nur auf Erneuerbare setzt, dem fehlt Strom. Wer nur verbrennt, dem fehlen
-die Rohstoffe, die dabei verloren gehen. Die Werte dazu stehen in [Schritt 4](phase-2-schritt-4.md).
+die Rohstoffe, die dabei verloren gehen. Die Werte dazu stehen in [Schritt 4](phase-2-schritt-4.md). Mit einer Mischung
+aus Erneuerbaren, Verbrennen und Kernkraft fühlte sich Nordamerika beim Durchspielen richtig an.
 
 **Vorschlag:** Jede hat einen eigenen Preis:
 
