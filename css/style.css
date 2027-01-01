@@ -95,6 +95,7 @@ button, label, input { touch-action: manipulation; }
 .masthead-inner {
   /* What the settings button at the right takes beside the content, with the space before it. */
   --room-for-settings: 62px;
+  --room-below: 20px;
   position: relative;
   /* Asked for its width below. Some browsers keep what hangs out of such a box in a layer with it, which
      so has to lie as high as the bubbles that do. */
@@ -104,7 +105,7 @@ button, label, input { touch-action: manipulation; }
   margin: 0 auto;
   /* Its sides, like those of everything else running to the screen's edges, keep clear of what
      the screen's own shape takes there, such as a notch in landscape. */
-  padding: 22px calc(24px + var(--room-for-settings) + env(safe-area-inset-right)) 20px calc(24px + env(safe-area-inset-left));
+  padding: 22px calc(24px + var(--room-for-settings) + env(safe-area-inset-right)) var(--room-below) calc(24px + env(safe-area-inset-left));
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
@@ -179,11 +180,11 @@ button, label, input { touch-action: manipulation; }
 .masthead .contest-now { display: none; }
 .contest-help :is(strong, .icon) { color: var(--ink); }
 
-/* Where there is room beside the task in one line, it stands in the middle of the page, and the brand and the count
-   each keep to their side of it. */
+/* Where there is room beside the task in one line, it stands in the middle of the page, ending where the brand and the
+   count do, which each keep to their side of it. */
 @container masthead (min-width: 1380px) {
   .masthead :is(.brand, .tally, .contest) { --contest-width: min(620px, 100cqi - 960px); }
-  .masthead .contest { position: absolute; inset: 0; width: var(--contest-width); height: fit-content; margin: auto; }
+  .masthead .contest { position: absolute; inset: auto 0 var(--room-below); width: var(--contest-width); margin: auto; }
   .masthead .contest-effect { text-align: center; }
   .brand:has(> .contest:not([hidden])) { max-width: calc((100% + var(--room-for-settings) - var(--contest-width)) / 2 - 24px); }
   .brand:has(> .contest:not([hidden])) + .tally { max-width: calc((100% - var(--room-for-settings) - var(--contest-width)) / 2 - 24px); }
