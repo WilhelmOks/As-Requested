@@ -39,6 +39,8 @@ function planner() {
   return state;
 }
 const about = (list, what) => list.find(proposal => proposal.about === what);
+/** So much power from every plant, and so much computing power, that neither coal to burn nor resistance has a say in what is short. */
+const unhindered = state => Object.assign(state.improved, { 'stronger-cables': 50, 'foreign-computers': 50 });
 /** Builds so many works on the fields that can have them, one after another. */
 function buildSome(state, work, n, on = ownFields(state)) {
   for (const id of on) while (n > 0 && worksFor(state, id).some(({ id: known }) => known === work) && buildWork(state, id, work, true)) n--;
@@ -160,6 +162,60 @@ test('what is to be torn down says what that makes room for, which can be built 
   for (const id of own) while (roomOn(state, id) < 2 && razeWork(state, id, iron.id));
   assert.deepEqual(step().frees, []);
   assert.ok(buildWork(state, field, wanted, true));
+});
+
+test('where something short has no room anywhere, what stands in its way and is needed too is proposed to be moved, and then nothing is short', () => {
+  const state = planner(), has = (id, raw) => fieldById(id).yields.includes(raw), own = ownFields(state), balance = id => balances(state).supplies.get(id);
+  unhindered(state);
+  buildSome(state, 'coal-plant', 3, own.filter(id => !['sand', 'iron', 'coal'].some(raw => has(id, raw))));
+  const sandy = own.filter(id => has(id, 'sand')), both = sandy.filter(id => has(id, 'iron')), onlyIron = own.filter(id => has(id, 'iron') && !has(id, 'sand'));
+  for (const id of sandy) while (buildWork(state, id, both.includes(id) ? 'mine-iron' : 'mine-sand', true));
+  // Every one of the iron mines is needed, and there is less sand than is taken.
+  const least = () => Math.min(...both.map(id => bringRate(state, id, workById('mine-iron')))) * circuit(state).speed;
+  while (balance('iron').gets - least() >= balance('iron').takes) state.owned.steelworks++;
+  state.owned['silicon-works'] = 1;
+  while (balance('sand').takes <= balance('sand').gets) state.owned['silicon-works']++;
+  for (let coal; (coal = about(proposals(state).build, 'coal'));) assert.ok(carryOut(state, 'build', coal.steps[0].field, 'mine-coal', true));
+  assert.ok(balance('iron').gets >= balance('iron').takes);
+
+  assert.deepEqual(about(proposals(state).build, 'sand').steps, []);
+  const [{ about: moved, steps: [step] }] = proposals(state).raze;
+  assert.ok(moved === 'iron' && both.includes(step.field) && onlyIron.includes(step.again), `${moved} from ${step.field} to ${step.again}`);
+  assert.deepEqual(step.frees.map(({ digs }) => digs).filter(raw => raw === 'sand'), ['sand']);
+
+  assert.ok(carryOut(state, 'raze', step.field, step.work.id, true));
+  const next = Object.fromEntries(['sand', 'iron'].map(raw => [raw, about(proposals(state).build, raw).steps[0].field]));
+  assert.deepEqual(next, { sand: step.field, iron: step.again });
+  for (const raw of ['sand', 'iron']) assert.ok(carryOut(state, 'build', next[raw], `mine-${raw}`, true));
+  for (const raw of ['sand', 'iron']) assert.ok(balance(raw).gets >= balance(raw).takes, `${raw} is short`);
+
+  // With no room for it anywhere else it stays, and so it does where it would only be in the way of something wanted even more.
+  while (balance('sand').takes <= balance('sand').gets) state.owned['silicon-works']++;
+  for (const id of own) while (buildWork(state, id, 'coal-plant', true));
+  const isMoved = () => proposals(state).raze.some(({ about: what, steps }) => what === 'iron' && steps[0].again !== undefined);
+  while (balance('iron').gets - least() >= balance('iron').takes) state.owned.steelworks++;
+  assert.ok(balance('iron').gets >= balance('iron').takes && balance('coal').gets >= balance('coal').takes);
+  assert.ok(!isMoved(), 'to where there is no room');
+  const further = [...fields.values()].filter(({ id, yields }) => !own.includes(id) && yields.includes('iron') && !yields.includes('sand'));
+  const rare = further.find(({ yields }) => yields.includes('cobalt')), plain = further.find(({ yields }) => yields.length === 1 || yields.every(raw => ['iron', 'copper'].includes(raw)));
+  state.fieldsTaken.push(rare.id);
+  assert.ok(roomOn(state, rare.id) > 0 && !isMoved(), 'to where it is in the way of what is found nowhere else');
+  state.fieldsTaken.push(plain.id);
+  assert.ok(isMoved());
+});
+
+test('what makes room for something short stands above what there is only too much of', () => {
+  const state = planner(), own = ownFields(state);
+  unhindered(state);
+  state.owned['silicon-works'] = 50;
+  for (const id of own) if (fieldById(id).yields.includes('sand')) while (buildWork(state, id, 'mine-sand', true));
+  const [full] = own.filter(id => fieldById(id).yields.includes('sand'));
+  assert.ok(razeWork(state, full, 'mine-sand') && buildWork(state, full, 'coal-plant', true));
+  // Far more power than it takes, and far more still of all else.
+  for (const id of own) while (!fieldById(id).yields.some(raw => ['sand', 'coal'].includes(raw)) && buildWork(state, id, worksFor(state, id).find(work => work.digs)?.id ?? 'coal-plant', true));
+  const { raze } = proposals(state);
+  assert.ok(raze.length === planning.offers, `only ${raze.length} things too many`);
+  assert.deepEqual([raze[0].about, raze[0].steps[0].field], [POWER, full]);
 });
 
 test('nothing is proposed to be torn down that would then be missed', () => {
