@@ -6,6 +6,7 @@ import './unresisted.js';
 import { buildWork, buyRequisition, takeField } from '../js/game/actions.js';
 import { circuit } from '../js/game/circuit.js';
 import { bringRate, onHand, materialById, roomOn, worksFor } from '../js/game/derived.js';
+import { ownFields } from '../js/game/land.js';
 import { fieldsInReach } from '../js/game/reach.js';
 import { advance } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
@@ -60,9 +61,16 @@ test('with power, a yard gives what the AI builds with, although nothing is mine
 });
 
 test('what a yard gives would take many times its power to mine, and still more to make', () => {
-  const field = beaches[0].id, yard = workById(YARD), mine = workById(`mine-${COAL}`);
+  const { state, field } = withYard(), yard = workById(YARD), mine = workById(`mine-${COAL}`);
   const raw = breaksInto.flatMap(id => Object.values(materialById(id).made.uses).map(n => n / materialById(id).made.makes)).reduce((sum, n) => sum + n, 0);
-  assert.ok(raw * yard.rate / yard.takes >= 2 * mine.rate / mine.takes);
+  assert.ok(raw * bringRate(state, field, yard) / yard.takes >= 2 * mine.rate / mine.takes);
+});
+
+test('a yard gives as much on every beach, and more in step with the fields the AI has, wherever they lie', () => {
+  const { state, field } = withYard(), yard = workById(YARD), had = ownFields(state).length, one = bringRate(state, field, yard);
+  for (const { id } of beaches) assert.equal(bringRate(state, id, yard), one, id);
+  const others = [...fields.keys()].filter(id => !ownFields(state).includes(id));
+  for (const n of [1, 20, others.length]) near(bringRate({ ...state, fieldsTaken: [...state.fieldsTaken, ...others.slice(0, n)] }, field, yard), one * (had + n) / had, `${n} fields more`);
 });
 
 test('whatever makes mines better makes yards better, and so does a plant anywhere', () => {

@@ -28,13 +28,13 @@ function empty() {
 const stock = state => structuredClone(state.materials);
 /** The kinds the AI builds, each as what one of them takes when there are so many. */
 const kinds = [
-  ...works.map(({ id }) => ({ id, takes: n => workCost(empty(), id, 1, { [id]: n }) })),
-  ...machines.filter(({ madeOf }) => madeOf).map(machine => ({ id: machine.id, takes: n => machineParts({ ...empty(), owned: { [machine.id]: n } }, machine) })),
+  ...works.map(({ id, dearer }) => ({ id, dearer, takes: n => workCost(empty(), id, 1, { [id]: n }) })),
+  ...machines.filter(({ madeOf }) => madeOf).map(machine => ({ id: machine.id, dearer: undefined, takes: n => machineParts({ ...empty(), owned: { [machine.id]: n } }, machine) })),
 ];
 
 test('the more there are of a kind, the more the next takes of everything, by the same factor each time and by a smaller one once there are many, and always in whole numbers', () => {
   const many = tuning.dearer.until;
-  for (const { id, takes } of kinds) {
+  for (const { id, dearer, takes } of kinds) {
     const first = takes(0);
     for (const material of Object.keys(first)) {
       const prices = [...Array(61).keys()].map(n => takes(n)[material]);
@@ -42,7 +42,8 @@ test('the more there are of a kind, the more the next takes of everything, by th
       const overTen = from => prices[from + 10] / prices[from], alike = (a, b) => assert.ok(Math.abs(a / b - 1) < 0.02, `${id}, ${material}: ${a} and ${b}`);
       alike(overTen(0), overTen(many - 10));
       alike(overTen(many), overTen(many + 20));
-      assert.ok(overTen(many) < overTen(0), `${id}: ${material} goes on as steeply`);
+      if (dearer) alike(overTen(many), dearer.growth ** 10);
+      else assert.ok(overTen(many) < overTen(0), `${id}: ${material} goes on as steeply`);
     }
   }
 });

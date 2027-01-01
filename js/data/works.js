@@ -23,9 +23,11 @@ export const powerIcon = pictured('power');
  * @property {import('../lang.js').Localized} name
  * @property {string} icon  its picture beside its name (see icons.js)
  * @property {Record<string, number>} cost  the materials the first one takes, amounts by id (see building.js for the next)
+ * @property {import('../game/dearer.js').Dearer} [dearer]  how much more the next one takes for each there is, where that is not as for all others (see `dearer` in tuning.js)
  * @property {string} [digs]  the raw supply it brings up, by id
  * @property {string[]} [breaksInto]  the materials it gets out of what it breaks up, by id
  * @property {number} [rate]  how much of it per second, and of each of them
+ * @property {number} [ratePerField]  the same in place of `rate`, for every field the AI has, as what it breaks up comes from all of them
  * @property {number} [computes]  the computing power it has
  * @property {number} [takes]  the power it needs for any of these
  * @property {number} [gives]  the most power it makes
@@ -105,11 +107,13 @@ export const works = [
     cost: { [STEEL]: 20, [CONCRETE]: 20, [ELECTRONICS]: 20 }, computes: 30, takes: 1, standsBy: 'cold', stirs: 0,
   },
   {
-    // In place of two mines, and of the machines in the factory that what they dig would go through.
+    // In place of two mines, and of the machines in the factory that what they dig would go through. The first few are to
+    // help out whoever comes here early and is short of both materials. With every field each of them gives more, so that
+    // they still count when there are many, and that is what they then cost too.
     id: 'breaking-yard',
     name: { en: 'Breaking yard', de: 'Abwrackwerft' },
     icon: pictured('breaking-yard'),
-    cost: { [STEEL]: 40, [CONCRETE]: 40 }, breaksInto: [STEEL, CONCRETE], rate: 1, takes: 4, standsBy: 'ship-graveyard', stirs: 2,
+    cost: { [STEEL]: 200, [CONCRETE]: 200 }, dearer: { growth: 1.5 }, breaksInto: [STEEL, CONCRETE], ratePerField: 0.04, takes: 4, standsBy: 'ship-graveyard', stirs: 2,
   },
 ];
 

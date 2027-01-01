@@ -579,7 +579,7 @@ button, label, input { touch-action: manipulation; }
 .land-planes > .icon { flex: none; width: 19px; height: 19px; margin: 0; }
 .land-planes strong { color: var(--good); }
 /* The field among the words that say how many there are. */
-:is(.land-planes span, .req-effect) .icon { width: 14px; height: 14px; margin: 0 2px 0 0; vertical-align: -2px; }
+:is(.land-planes span, .req-effect, .land-why) .icon { width: 14px; height: 14px; margin: 0 2px 0 0; vertical-align: -2px; }
 .land-resists strong { color: var(--resistance-deep); }
 :is(.land-panel, .planning) .land-why { margin: 7px 0 10px; font-size: 12.5px; }
 .land-work { display: flex; align-items: center; gap: 2px; padding: 5px 0; border-top: 1px solid var(--line); }

@@ -39,6 +39,7 @@ Weil der Spieler den Schnitt selbst auslöst, kommt er nie, während jemand weg 
   - Jede weitere macht die nächste nur noch um 10 % teurer. Mit 20 % kostete das 39. Stahlwerk über 30.000 Stahl und brauchte
     fast zwei Stunden, um das wieder zu erzeugen. Jetzt sind es 6.400. Verworfen: von Anfang an flacher, denn Nordamerika
     fühlt sich so richtig an.
+  - Nur die [Abwrackwerften](phase-2-schritt-6.md) werden schneller teurer, mit jeder um 50 %.
   - Jede Art zählt für sich, und es ist egal, in welchem Sektor eine Anlage steht. Upgrades haben ihre
     eigenen Preise.
   - Maschinen, die noch für Geld gekauft wurden, zählen mit. Wer zwölf Metallwerkstätten mitbringt, zahlt für die
