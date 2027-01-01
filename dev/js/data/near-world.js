@@ -1,7 +1,7 @@
 // A game really played up to the last field of the first sector, as a save has it, in whole numbers and without its log.
 // Developer mode loads it (see js/game/near-world.js), so that what comes after that sector can be tried without playing
-// up to it. Only its steel and concrete are made up: enough for that field and the first one of the next sector. For a
-// newer one, take a game exported moments before that field is taken.
+// up to it. Only its steel and concrete are made up, enough for that field and the first one of the next sector, and its
+// glass, as little as is left by then. For a newer one, take a game exported moments before that field is taken.
 
 export const nearWorld = {
   /** The format it was saved in, for it to be read like any other save. */
@@ -40,7 +40,7 @@ export const nearWorld = {
       'pouch', 'felt-bag', 'travel-bag', 'canopy-bed', 'window-box', 'display-case', 'glass-dome', 'vitrine',
     ],
     materials: {
-      yarn: 0, fabric: 0, felt: 0, ribbon: 0, card: 0, glass: 57362, wire: 1964, 'gold-leaf': 46438, steel: 2500,
+      yarn: 0, fabric: 0, felt: 0, ribbon: 0, card: 0, glass: 5120, wire: 1964, 'gold-leaf': 46438, steel: 2500,
       concrete: 2500, silicon: 797, electronics: 288,
     },
     madeAt: {

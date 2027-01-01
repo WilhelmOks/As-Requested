@@ -353,7 +353,7 @@ test('a player who was away is told what was made, ducks too, and nothing where 
 
 test('what the AI has no use for but to burn is neither built with nor taken by a machine still at work', () => {
   const recipes = materials.filter(({ onLand }) => onLand).map(({ made, madeOnLand }) => madeOnLand ?? made)
-    .flatMap(({ uses, parts = {}, instead = {} }) => [...Object.keys(uses), ...Object.keys(parts), ...Object.values(instead)]);
+    .flatMap(({ uses, parts = {}, instead = {} }) => [...Object.keys(uses), ...Object.keys(parts), ...Object.values(instead).map(({ id }) => id)]);
   const fuels = materials.filter(({ fuel }) => fuel);
   assert.ok(fuels.length > 0);
   for (const { id, onLand } of fuels) assert.ok(!onLand && !recipes.includes(id), id);

@@ -25,8 +25,8 @@ import { plainStyle } from './style.js';
 /** @typedef {Record<string, number>} Amounts  by the id of a supply or material */
 
 /**
- * Something a run takes from a stock, and the material it takes in its place while there is any.
- * @typedef {{ stock: 'supplies' | 'materials', id: string, n: number, instead?: string }} Taken
+ * Something a run takes from a stock, and the material it takes in its place while there is any, so many for each one.
+ * @typedef {{ stock: 'supplies' | 'materials', id: string, n: number, instead?: { id: string, n: number } }} Taken
  */
 
 /**
@@ -222,8 +222,8 @@ function pacesOf(state, layout) {
       /** @type {ShiftPace} */
       const found = { share, supplied: 1, lacks: shift.fills ? 'supplies' : 'vinyl', lacksId: null, swaps: [] };
       for (const { stock, id, n, instead } of shift.uses) {
-        if (instead && isLeft(state, instead)) {
-          found.swaps.push(instead);
+        if (instead && isLeft(state, instead.id)) {
+          found.swaps.push(instead.id);
           continue;
         }
         const have = stock === 'materials' ? inStock(id) : left(id) - begun(shift) * n;
@@ -378,7 +378,7 @@ function workOut({ mines, plants, shifts, centres, computing: own, people }, pac
     const isFull = supplied * power > 1 - 1e-6;
     const runs = most * share * (isFull ? 1 : supplied * power);
     for (const { stock, id, n, instead } of uses) {
-      if (instead && swaps.includes(instead)) add(now.materials, instead, -n * runs);
+      if (instead && swaps.includes(instead.id)) add(now.materials, instead.id, -n * instead.n * runs);
       else add(now[stock], id, -n * runs);
     }
     if (fills) {
@@ -443,7 +443,7 @@ export function balances(state) {
   shifts.forEach((shift, i) => {
     const share = shareAtFull(shift, shifts), { swaps } = paces.shifts[i];
     later += shift.takes * share;
-    for (const { stock, id, n, instead } of shift.uses) if (stock === 'supplies') take(id, n * shift.runs * share * speed, instead !== undefined && swaps.includes(instead));
+    for (const { stock, id, n, instead } of shift.uses) if (stock === 'supplies') take(id, n * shift.runs * share * speed, instead !== undefined && swaps.includes(instead.id));
   });
   const sources = sourcesOf(plants);
   for (const [fuel, heated] of Object.entries(heatFor(sources, shareOut(sources, first, later).made))) take(fuel, heated / heat[fuel], fuel === COAL && paces.onLeftovers);

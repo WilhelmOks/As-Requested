@@ -469,7 +469,7 @@ export function onHand(state, material) {
 /** Whether there is any left of what a machine takes in place of a raw supply. @param {GameState} state @param {import('../data/machines.js').Machine} machine */
 export function hasInstead(state, { output }) {
   return output?.job === 'make' && materials.filter(({ family }) => family === output.family)
-    .flatMap(material => Object.values(recipeOf(state, material).instead ?? {})).some(id => isLeft(state, id));
+    .flatMap(material => Object.values(recipeOf(state, material).instead ?? {})).some(({ id }) => isLeft(state, id));
 }
 
 /**

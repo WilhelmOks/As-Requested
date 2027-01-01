@@ -138,10 +138,10 @@ test('without copper the factory waits for raw supplies, and without silicon for
   }
 });
 
-test('the concrete works grinds glass in place of sand, as much for as much and to the last piece, and then goes on with sand', () => {
-  const state = landed();
+test('the concrete works grinds glass in place of sand, so much for each and to the last piece, and then goes on with sand', () => {
+  const state = landed(), { uses, instead, makes } = materialById(CONCRETE).made, runs = 15;
   assert.ok(buildMachine(state, 'concrete-works'));
-  state.materials.glass = 30;
+  state.materials.glass = runs * uses.sand * instead.sand.n;
   state.supplies.limestone = 1000;
   const saysSo = () => machines.filter(machine => hasInstead(state, machine)).map(({ id }) => id);
   assert.deepEqual(saysSo(), machines.filter(({ textInstead }) => textInstead).map(({ id }) => id));
@@ -149,13 +149,13 @@ test('the concrete works grinds glass in place of sand, as much for as much and 
   advance(state, 200);
   // Without any sand at all it gets as far as the glass does.
   assert.equal(have(state, 'glass'), 0);
-  assert.ok(near(have(state, CONCRETE) - before, 30, 0.05), `${have(state, CONCRETE) - before} concrete of it`);
+  assert.ok(near(have(state, CONCRETE) - before, runs * makes, 0.05), `${have(state, CONCRETE) - before} concrete of it`);
   assert.equal(circuit(state).machines['concrete-works'].short, 'supplies');
   assert.ok(!materialsListed(state).some(({ id }) => id === 'glass'), 'still listed');
   assert.deepEqual(saysSo(), [], 'it still says that it grinds glass');
 
   state.supplies.sand = 100;
-  state.materials.glass = 10;
+  state.materials.glass = 10 * instead.sand.n;
   advance(state, 5);
   assert.equal(state.supplies.sand, 100, 'sand was taken while there was glass');
   advance(state, 60);

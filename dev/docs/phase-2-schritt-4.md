@@ -27,8 +27,8 @@ ohne Rechnung dahinter, sie werden erst beim Balancing eingestellt.
 - **Silizium** ist ein eigenes Material, weil es nicht nur in der Elektronik steckt: Solarparks und
   einige Upgrades brauchen es auch. **Entschieden:** Solarparks kosten Silizium, aber keine Elektronik, denn die ist
   knapp und wird für die Forschung gebraucht. Echtes Silizium entsteht genauso, aus Quarzsand und Kohle in einem sehr stromhungrigen Ofen.
-- **Glas. Entschieden:** Das Betonwerk mahlt übriges Glas mit und nimmt es statt Sand, 1 zu 1, bis keines mehr
-  da ist. Deine Bedingung dafür: Später braucht wirklich nichts mehr Glas. Das gilt für alle geplanten Schritte.
+- **Glas. Entschieden:** Das Betonwerk mahlt übriges Glas mit und nimmt es statt Sand, 7 Glas für 1 Sand, bis keines mehr
+  da ist. Es soll ungefähr dann ausgehen, wenn Nordamerika ganz übernommen ist. Verworfen: 1 zu 1, damit hielt es viel zu lange. Deine Bedingung dafür: Später braucht wirklich nichts mehr Glas. Das gilt für alle geplanten Schritte.
   Das alte Glaswerk bleibt ohne Arbeit. Verworfen: das Glas beim Schnitt zu Sand mahlen, das wäre schwer zu
   erklären, und ein neues Glaswerk.
 - **Die Metallwerkstatt bleibt. Entschieden.** Sie zieht wie bisher Draht aus Kupfer und schlägt das Blattgold
