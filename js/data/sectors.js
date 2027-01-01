@@ -67,16 +67,10 @@ for (const { id, brings } of sectors) if (id !== FIRST && !brings) throw new Err
 export const landPrice = {
   /** What the first field costs of steel, and as much again of concrete, where hardly anybody lives. */
   first: 50,
-  /** How many times as much each one costs as the one before it. */
-  growth: 1.08,
+  /** How much more the next one costs for each that was taken over. @type {import('../game/dearer.js').Dearer} */
+  dearer: { growth: 1.08, until: 60, after: 1.04 },
   /** What the first field of a sector costs, materials by id, each as so many times what one inside a sector takes of steel then. @type {Record<string, number>} */
   entry: { [STEEL]: 7, [CONCRETE]: 7, [ELECTRONICS]: 0.7 },
-  /**
-   * The share of that which is left for the later sectors, as the way into those would otherwise take too long to save up
-   * for. It comes down to it bit by bit while the AI goes from so many fields taken over to so many, slowly enough for
-   * no field to ever make the way in cheaper.
-   */
-  eased: { from: 65, to: 80, share: 0.7 },
 };
 
 /** @param {string} id */

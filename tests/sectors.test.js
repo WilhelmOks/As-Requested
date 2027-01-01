@@ -87,19 +87,19 @@ test('the way in costs the same whichever sector it is, more than any field befo
   });
 });
 
-test('the way into the first sectors costs as many times a field as ever, that into the later ones fewer, and no field taken over makes it cheaper', () => {
-  const state = wholeFirst(), ids = [...fields.keys()].filter(id => id !== HOME), { first, growth, entry, eased } = landPrice;
-  const priced = n => { state.fieldsTaken = ids.slice(0, n); return entryCost(structuredClone(state)); };
-  const sizes = farther.map(({ id }) => fieldsOf.get(id).length).sort((a, b) => a - b), whole = fieldsOf.get(FIRST).length - 1;
-  /** The fewest and the most fields there can be once so many more sectors are whole. */
-  const after = n => [sizes.slice(0, n), sizes.slice(sizes.length - n)].map(some => some.reduce((sum, size) => sum + size, whole));
-  const times = n => priced(n)[STEEL] / (first * growth ** n);
-  for (const n of [0, 1].flatMap(after)) assert.ok(Math.abs(times(n) / entry[STEEL] - 1) < 0.05, `${n} fields`);
-  // By the fifth sector, the first among them, most of it is off, and all of it by the sixth.
-  for (const n of after(3)) assert.ok(times(n) / entry[STEEL] < (1 + eased.share) / 2, `${n} fields`);
-  for (const n of after(4)) assert.ok(Math.abs(times(n) / entry[STEEL] / eased.share - 1) < 0.05, `${n} fields`);
-  const all = ids.map((_, n) => priced(n));
-  for (const id of Object.keys(entry)) all.forEach((cost, n) => assert.ok(n === 0 || cost[id] >= all[n - 1][id], `${id} gets cheaper with field ${n}`));
+test('the way in costs as many times a field however many the AI has, and each makes both dearer, by less once it has many', () => {
+  const state = wholeFirst(), ids = [...fields.keys()].filter(id => id !== HOME), many = landPrice.dearer.until;
+  const lonely = ids.find(id => fieldById(id).people === 0 && sectors.every(({ land }) => land.home !== id));
+  const prices = ids.map((_, n) => {
+    state.fieldsTaken = ids.slice(0, n);
+    return { ...entryCost(state), field: fieldCost(state, lonely)[STEEL] };
+  });
+  prices.forEach((price, n) => {
+    for (const [id, times] of Object.entries(landPrice.entry)) assert.ok(Math.abs(price[id] / price.field / times - 1) < 0.06, `${id} with ${n} fields`);
+    for (const id of Object.keys(price)) assert.ok(n === 0 || price[id] > prices[n - 1][id] || (price[id] === prices[n - 1][id] && price[id] < prices[n + 1]?.[id]), `${id} with ${n} fields`);
+  });
+  const overTwenty = from => prices[from + 20].field / prices[from].field;
+  for (const from of [many, many + 20, many + 40]) assert.ok(overTwenty(from) < overTwenty(many - 20) * .6, `from ${from} fields`);
 });
 
 test('what fusion burns lies in one sector only, and fusion is found out about once the AI has a field with it', () => {
