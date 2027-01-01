@@ -96,6 +96,10 @@ button, label, input { touch-action: manipulation; }
   /* What the settings button at the right takes beside the content, with the space before it. */
   --room-for-settings: 62px;
   position: relative;
+  /* Asked for its width below. Some browsers keep what hangs out of such a box in a layer with it, which
+     so has to lie as high as the bubbles that do. */
+  container: masthead / inline-size;
+  z-index: 5;
   max-width: var(--page-width);
   margin: 0 auto;
   /* Its sides, like those of everything else running to the screen's edges, keep clear of what
@@ -174,6 +178,16 @@ button, label, input { touch-action: manipulation; }
 /* There it stands beside the bar already. */
 .masthead .contest-now { display: none; }
 .contest-help :is(strong, .icon) { color: var(--ink); }
+
+/* Where there is room beside the task in one line, it stands in the middle of the page, and the brand and the count
+   each keep to their side of it. */
+@container masthead (min-width: 1380px) {
+  .masthead :is(.brand, .tally, .contest) { --contest-width: min(620px, 100cqi - 960px); }
+  .masthead .contest { position: absolute; inset: 0; width: var(--contest-width); height: fit-content; margin: auto; }
+  .masthead .contest-effect { text-align: center; }
+  .brand:has(> .contest:not([hidden])) { max-width: calc((100% + var(--room-for-settings) - var(--contest-width)) / 2 - 24px); }
+  .brand:has(> .contest:not([hidden])) + .tally { max-width: calc((100% - var(--room-for-settings) - var(--contest-width)) / 2 - 24px); }
+}
 
 /* The brand takes the room the count leaves it, wrapping as far as its words let it before the
    count has to give way. */
