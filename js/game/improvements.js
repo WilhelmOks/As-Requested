@@ -28,8 +28,11 @@ export const endlessTimes = ({ stages = [], endless }, times) => (endless ? Math
 export function improvedBy(improvement, times) {
   const { stages = [], endless } = improvement;
   const staged = stages[Math.min(times, stages.length) - 1]?.mul ?? 1, beyond = endlessTimes(improvement, times);
-  return staged * (endless?.mul ?? 1) ** beyond + (endless?.adds ?? 0) * beyond;
+  return staged * (endless?.mul ?? 1) ** beyond;
 }
+
+/** What an improvement adds to its stat once it has been bought so often: nothing where it multiplies that. @param {Improvement} improvement @param {number} times */
+export const addedBy = ({ adds = 0 }, times) => adds * times;
 
 /** What an improvement costs that has been bought so often; null once there is no more of it to buy. @param {Improvement} improvement @param {number} times @returns {import('../data/improvements.js').Cost | null} */
 function costAfter(improvement, times) {

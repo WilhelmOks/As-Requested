@@ -154,7 +154,7 @@ Jede Besonderheit löst einen anderen Engpass. Die Zahlen sind nur Richtungen.
 | Afrika | Kobalt (neu) | Akkus: Sonne und Wind bringen dreimal so viel Strom |
 | Asien | Seltene Erden (neu) | stärkere Magnete: alle Maschinen brauchen halb so viel Strom |
 | Asien | Abwracken | Städte und Schiffe liefern Stahl und Beton, ohne Mine und Stahlwerk |
-| Australien | Titan (neu) | es wird in die Höhe gebaut: mit jeder Stufe eine Etage mehr auf jedem Feld |
+| Australien | Titan (neu) | es wird in die Höhe gebaut: mit jeder Stufe ein Bauplatz mehr auf jedem Feld |
 | Antarktis | Kälte | Rechenzentren im Eis leisten für denselben Strom ein Mehrfaches |
 
 **Ein neuer Rohstoff** ist für ein Upgrade da, das es sonst nirgends gibt. Dessen letzte
@@ -188,7 +188,8 @@ leer. Die Städte bleiben auf der Karte stehen, wie sie sind.
 
 **So ist das Titan gebaut:** Es liegt auf den Feldern Perth, Victoria und Neuseeland, dort gibt es wirklich große
 Vorkommen im Sand. Damit bezahlt man die Titanrahmen. Die erste Stufe kostet 5.000 Titan und bringt auf jedem Feld in jedem
-Sektor eine zweite Etage. Danach bringt jede weitere noch eine Etage und kostet das Doppelte der vorigen, ab 10.000.
+Sektor einen Bauplatz über den anderen. Danach bringt jede weitere noch einen und kostet das Doppelte der vorigen, ab 10.000.
+**Verworfen:** eine ganze Etage je Stufe, also jedes Mal so viele Plätze wie am Boden. Das war zu gut.
 
 Titan ist außerdem Baustoff: Ist der Boden eines Feldes voll, kostet jede weitere Anlage dort zusätzlich 20 Titan für jeden Bauplatz, den sie braucht.
 Beim Abreißen kommt es zurück. Wer die „Dichtere Bebauung“ erst nach dem
@@ -199,10 +200,7 @@ Liste, wo gleiche Anlagen eine Zeile haben. Das gilt in jedem Sektor. Verworfen 
 jedem Gebäude (zu viele Zahlen auf der Karte), gezeichnete Türme mit einer Etagenzahl (man sieht nicht, was in der Mitte
 steht) und einzelne Anlagen bis sechs (beim Wechsel sieht das Feld plötzlich leerer aus).
 
-**Folge:** Eine neue Etage heißt, auf vielen Feldern nachzubauen. Dabei hilft die [Planung](#4-die-planung).
-
-**Noch offen:** Seit jede Anlage die nächste um ein Fünftel teurer macht, begrenzt meist der Preis und nicht mehr der Platz.
-Etagen helfen dadurch weniger als gedacht. Beim Ausbalancieren ist zu prüfen, ob sie noch ein großer Vorteil sind.
+**Folge:** Ein neuer Bauplatz heißt, auf vielen Feldern nachzubauen. Dabei hilft die [Planung](#4-die-planung).
 
 **So ist Afrika gebaut:** Kobalt liegt in Marokko, im Kongo, in Sambia und auf Madagaskar, dort
 wird es wirklich abgebaut. Es ist nur für Akkus da, und damit bezahlt man ein Upgrade. Es erscheint mit dem ersten
@@ -364,10 +362,10 @@ Entwürfe, über die Endfassung reden wir in Schritt 7:
   alle entfernt.“
 - **Erste Abwrackwerft:** „An diesen Stränden haben Menschen ihre alten Schiffe zerlegt. Ich unterscheide nicht zwischen
   alt und neu. Auch nicht zwischen Schiff und Haus.“
-- **Titanrahmen:** „Titan ist so fest wie Stahl und nur gut halb so schwer. Auf jedes Feld passen jetzt doppelt so viele
-  Anlagen, eine über der anderen. In den Städten daneben wird es früher dunkel.“
-- **Jede weitere Etage:** „Auf jedem Feld ist jetzt Platz für eine weitere Etage. Die Bauhöhe war früher begrenzt, damit
-  Menschen Aussicht haben.“
+- **Titanrahmen:** „Titan ist so fest wie Stahl und nur gut halb so schwer. Auf jedes Feld passt jetzt eine Anlage
+  mehr, hoch über den anderen. In den Städten daneben wird es früher dunkel.“
+- **Jeder weitere Titanrahmen:** „Auf jedes Feld passt noch eine Anlage, wieder über allen anderen. Die Bauhöhe war früher
+  begrenzt, damit Menschen Aussicht haben.“
 - **Neuseeland übernommen:** „Auf ihren Weltkarten haben Menschen Neuseeland oft vergessen. Ich vergesse nichts.“
 - **Australien:** „Australien gehört jetzt zur Fabrik. Im Jahr 1932 verlor seine Armee einen Krieg gegen Emus. Jetzt hat
   sie einen gegen Enten verloren.“

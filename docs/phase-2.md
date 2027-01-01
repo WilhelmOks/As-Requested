@@ -36,7 +36,7 @@ Weil der Spieler den Schnitt selbst auslöst, kommt er nie, während jemand weg 
   einen festen Faktor teurer, wie die Maschinen in Phase 1. Sonst könnte man später alles in Massen kaufen.
   - Jede Maschine und jede Anlage kostet das 1,2-Fache der vorigen ihrer Art. Die zehnte kostet also gut das Fünffache der
     ersten, die zwanzigste das Zweiunddreißigfache. Gerundet wird auf ganze Zahlen.
-  - Jede Art zählt für sich, und es ist egal, in welchem Sektor eine Anlage steht. Upgrades und das Titan für höhere Etagen
+  - Jede Art zählt für sich, und es ist egal, in welchem Sektor eine Anlage steht. Upgrades und das Titan für die Rahmen
     haben ihre eigenen Preise.
   - Maschinen, die noch für Geld gekauft wurden, zählen mit. Wer zwölf Metallwerkstätten mitbringt, zahlt für die
     dreizehnte 89 Stahl statt 10.

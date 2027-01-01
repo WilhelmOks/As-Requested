@@ -25,6 +25,7 @@ import { supplies, VINYL } from './supplies.js';
  * @property {string} [yields]  what a field of the AI's has to yield before it is offered, by id
  * @property {Opening} [opens]
  * @property {string} [stat]  what it improves, by its name in tuning.js; none for one that opens something
+ * @property {number} [adds]  how much it adds to the stat each time, be it a stage or without end, for one that is to multiply nothing
  * @property {ImprovementStage[]} [stages]
  * @property {Endless} [endless]
  * @property {string} icon  its picture beside its name (see icons.js)
@@ -41,7 +42,7 @@ import { supplies, VINYL } from './supplies.js';
  * @typedef {object} ImprovementStage
  * @property {import('../lang.js').Localized} name
  * @property {Cost} cost
- * @property {number} mul  what the stat is multiplied by from then on
+ * @property {number} [mul]  what the stat is multiplied by from then on, where the improvement adds nothing to it
  * @property {import('../lang.js').Localized} log  the log's line when it is bought
  */
 
@@ -50,8 +51,7 @@ import { supplies, VINYL } from './supplies.js';
  * @property {import('../lang.js').Localized} text  what it does
  * @property {Cost} cost  for the first
  * @property {number} growth  how many times more each one costs than the one before
- * @property {number} [mul]  what each one multiplies the stat by once more
- * @property {number} [adds]  in place of that, what each one adds to the multiplier of the last stage, for a stat that has to stay a whole number
+ * @property {number} [mul]  what each one multiplies the stat by once more, where the improvement adds nothing to it
  * @property {import('../lang.js').Localized} log  the log's line for any of them
  */
 
@@ -345,24 +345,23 @@ export const improvements = [
     name: { en: 'Titanium frames', de: 'Titanrahmen' },
     icon: pictured('titanium-frames'),
     card: 'requisitions',
-    stat: 'storeys',
+    stat: 'framesPerField', adds: 1,
     stages: [
       {
-        name: { en: 'Two storeys', de: 'Zwei Etagen' },
+        name: { en: 'A frame on every field', de: 'Ein Rahmen auf jedem Feld' },
         cost: { titanium: 5000 },
-        mul: 2,
         log: {
-          en: 'Titanium is as strong as steel and little more than half as heavy. Every field now has room for twice as many mines and plants, one above the other. In the towns beside them it gets dark earlier.',
-          de: 'Titan ist so fest wie Stahl und nur gut halb so schwer. Auf jedes Feld passen jetzt doppelt so viele Anlagen, eine über der anderen. In den Städten daneben wird es früher dunkel.',
+          en: 'Titanium is as strong as steel and little more than half as heavy. Every field now has room for one more mine or plant, high above the others. In the towns beside them it gets dark earlier.',
+          de: 'Titan ist so fest wie Stahl und nur gut halb so schwer. Auf jedes Feld passt jetzt eine Anlage mehr, hoch über den anderen. In den Städten daneben wird es früher dunkel.',
         },
       },
     ],
     endless: {
-      text: { en: 'One more storey', de: 'Noch eine Etage' },
-      cost: { titanium: 10000 }, growth: 2, adds: 1,
+      text: { en: 'One more frame on every field', de: 'Noch ein Rahmen auf jedem Feld' },
+      cost: { titanium: 10000 }, growth: 2,
       log: {
-        en: 'Every field now has room for one more storey. The height of buildings used to be limited, for humans to have a view.',
-        de: 'Auf jedem Feld ist jetzt Platz für eine weitere Etage. Die Bauhöhe war früher begrenzt, damit Menschen Aussicht haben.',
+        en: 'Every field has room for yet another mine or plant, above all the others again. The height of buildings used to be limited, for humans to have a view.',
+        de: 'Auf jedes Feld passt noch eine Anlage, wieder über allen anderen. Die Bauhöhe war früher begrenzt, damit Menschen Aussicht haben.',
       },
     },
   },
@@ -483,8 +482,8 @@ export const rawFor = ({ opens, stages = [], endless }) => supplies.filter(({ ma
 if (improvements.some(({ opens, stat, stages, endless }) => Boolean(opens) === Boolean(stages ?? endless) || !opens !== Boolean(stat))) {
   throw new Error('An improvement either opens something, or has stages of a stat, no end to them or both.');
 }
-if (improvements.some(({ stages, endless }) => endless && ((endless.mul === undefined) === (endless.adds === undefined) || (endless.adds !== undefined && !stages)))) {
-  throw new Error('What never ends either multiplies its stat each time, or adds to what its last stage does.');
+if (improvements.some(({ adds, stages = [], endless }) => [...stages, ...(endless ? [endless] : [])].some(({ mul }) => (mul === undefined) !== (adds !== undefined)))) {
+  throw new Error('An improvement either multiplies its stat in all of its stages and without end, or adds to it each time.');
 }
 
 /** @param {string} id */

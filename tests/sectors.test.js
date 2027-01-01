@@ -20,7 +20,7 @@ import { LAND } from '../js/data/requisitions.js';
 import { FIRST, landOf, sectors } from '../js/data/sectors.js';
 import { COAL } from '../js/data/supplies.js';
 import { tuning } from '../js/data/tuning.js';
-import { generator, sitesFor, storeyFrame, workById, works } from '../js/data/works.js';
+import { generator, siteFrame, sitesFor, workById, works } from '../js/data/works.js';
 
 const PLANT = 'coal-plant';
 const near = (a, b, what) => assert.ok(Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(b)), `${what}: ${a} instead of ${b}`);
@@ -127,7 +127,7 @@ test('what drill heads are set with lies in one sector only, pays for them from 
   digs().forEach((rate, i) => near(rate, before[i] * drill.stages[0].mul * drill.endless.mul, 'more finely ground'));
 });
 
-test('what the frames for more storeys are made of lies in one sector only, and with each every field anywhere has room for as many works again', () => {
+test('what the frames are made of lies in one sector only, and with each every field anywhere has room for one more, however many it had', () => {
   const frames = improvementById('titanium-frames'), [paidIn] = rawFor(frames);
   assert.deepEqual([...new Set([...fields.values()].filter(({ yields }) => yields.includes(paidIn)).map(({ sector }) => sector))], ['australia']);
   const state = wholeFirst();
@@ -138,10 +138,10 @@ test('what the frames for more storeys are made of lies in one sector only, and 
   for (const denser of [0, improvementById('denser-building').stages.length]) {
     state.improved = { 'denser-building': denser };
     const before = [HOME, gate, beside].map(had);
-    for (let storeys = 2; storeys < 12; storeys++) {
+    for (let more = 1; more < 12; more++) {
       Object.assign(state.supplies, improvementCost(state, frames));
       assert.ok(buyImprovement(state, frames.id));
-      assert.deepEqual([HOME, gate, beside].map(had), before.map(n => storeys * n));
+      assert.deepEqual([HOME, gate, beside].map(had), before.map(n => n + more));
     }
   }
 });
@@ -174,7 +174,7 @@ test('cobalt lies in one sector only, and stored with it, sun and wind give many
 });
 
 test('works above the ground take titanium besides, in every sector, and give it back when one is torn down', () => {
-  const { titanium } = storeyFrame.cost;
+  const { titanium } = siteFrame.cost;
   for (const id of [HOME, gate]) {
     const state = wholeFirst();
     state.fieldsTaken = [...fields.keys()].filter(field => field !== HOME);
@@ -196,12 +196,13 @@ test('works above the ground take titanium besides, in every sector, and give it
 });
 
 test('works on several sites take a frame for each that is above the ground, and give back as many', () => {
-  const { titanium } = storeyFrame.cost, state = wholeFirst(), { id: wide } = workById('wind-park'), takes = sitesFor(workById(wide));
+  const { titanium } = siteFrame.cost, state = wholeFirst(), { id: wide } = workById('wind-park'), takes = sitesFor(workById(wide));
   const windy = [...fields.values()].find(({ yields }) => yields.includes('wind')).id;
-  Object.assign(state, { fieldsTaken: [...fields.keys()].filter(field => field !== HOME), improved: { renewables: 1, 'titanium-frames': 1 } });
+  Object.assign(state, { fieldsTaken: [...fields.keys()].filter(field => field !== HOME), improved: { renewables: 1 } });
   state.supplies.titanium = 100 * titanium;
+  const ground = roomOn(state, windy);
+  state.improved['titanium-frames'] = 2 * takes;
   const paidFor = (/** @type {() => boolean} */ does) => { const before = state.supplies.titanium; assert.ok(does()); return (before - state.supplies.titanium) / titanium; };
-  const ground = roomOn(state, windy) / 2;
   for (let i = 1; i < ground; i++) assert.equal(paidFor(() => buildWork(state, windy, PLANT)), 0, 'on the ground');
   // One site is left there, and the others are above it.
   assert.equal(paidFor(() => buildWork(state, windy, wide)), takes - 1);
@@ -223,7 +224,7 @@ test('the map lists all that can be paid for on it, and electronics no later tha
   state.improved = { renewables: 1, fission: 1, 'titanium-frames': 1 };
   const all = takenOnLand(state);
   for (const { cost, research } of works) if (state.improved[research]) for (const id of Object.keys(cost)) assert.ok(all.includes(id), id);
-  for (const id of Object.keys(storeyFrame.cost)) assert.ok(all.includes(id), id);
+  for (const id of Object.keys(siteFrame.cost)) assert.ok(all.includes(id), id);
 });
 
 test('many works of a kind bring, take and wake as many times what one does', () => {
