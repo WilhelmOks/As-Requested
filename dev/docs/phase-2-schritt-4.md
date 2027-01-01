@@ -85,7 +85,7 @@ Phase 2 eng wird:
 | Tiefere Minen | Minen und Pumpen fördern 25 % mehr | endlos | 100 Stahl, 100 Beton |
 | Schnellere Motoren | alle Maschinen der Fabrik arbeiten 25 % schneller und brauchen 25 % mehr Strom | endlos | 400 Draht, 100 Stahl |
 | Weniger Abfall | alle Maschinen der Fabrik machen 20 % mehr aus denselben Rohstoffen | endlos | 50 Elektronik |
-| Stärkere Kabel | alle Kraftwerke bringen 10 % mehr Strom aus demselben Brennstoff | endlos, die ersten 4 mit eigenem Namen | 500 Draht |
+| Stärkere Kabel | alle Kraftwerke bringen 8 % mehr Strom aus demselben Brennstoff | endlos, die ersten 4 mit eigenem Namen | 500 Draht |
 
 **Entschieden: Forschung kostet Elektronik, ein Upgrade kostet das, woraus es besteht.** Vorher kostete beides
 Elektronik, und die zwei Kacheln unterschieden sich kaum. Stahl, Beton und Draht braucht man auch für Felder, Anlagen und
