@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { buildWork } from '../js/game/actions.js';
 import { circuit } from '../js/game/circuit.js';
 import { roomOn, worksFor } from '../js/game/derived.js';
-import { ownIn } from '../js/game/land.js';
+import { ownIn, townsToJoin } from '../js/game/land.js';
 import { fieldsInReach, isInReach } from '../js/game/reach.js';
 import { createState } from '../js/game/state.js';
 import { fieldById, fields, fieldsOf, HOME } from '../js/data/fields.js';
@@ -230,7 +230,12 @@ test('from however far off the map is seen and however much stands there, no sig
   for (const state of [many, most]) state.improved['titanium-frames'] = 9;
   for (const id of ownIn(many, FIRST)) many.works[id] = Object.fromEntries(worksFor(many, id).map(work => [work.id, 1]));
   for (const id of ownIn(most, FIRST)) most.works[id] = Object.fromEntries(works.map(work => [work.id, 1234]));
-  for (const state of [few, many, most]) for (const lenses of /** @type {import('../js/ui/map/signs.js').Lens[][]} */ ([['yields'], ['power'], ['yields', 'power'], ['resistance']])) {
+  // Short of power, a town on the net has two signs in the look at the resistance.
+  const dark = structuredClone(many);
+  dark.townsOnNet = townsToJoin(dark);
+  dark.supplies = Object.fromEntries(Object.keys(dark.supplies).map(id => [id, 0]));
+  assert.ok([...seen(dark, ['resistance'], 1).values()].some(signs => signs.length === 2));
+  for (const state of [few, many, most, dark]) for (const lenses of /** @type {import('../js/ui/map/signs.js').Lens[][]} */ ([['yields'], ['power'], ['yields', 'power'], ['resistance']])) {
     const there = [...seen(state, lenses, 1)].map(([id, signs]) => [id, signs.length]);
     assert.ok(there.some(([, n]) => n > 0) || (state === few && lenses[0] === 'resistance'), lenses.join());
     for (let scale = 3; scale > .3; scale *= .97) assert.deepEqual([...seen(state, lenses, scale)].map(([id, signs]) => [id, signs.length]), there);

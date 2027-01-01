@@ -5,6 +5,7 @@ import { buildMachine, buildWork, buyImprovement, buyRequisition, chooseMachineM
 import { circuit } from '../js/game/circuit.js';
 import { addedByBuilding, addedByTaking, tiedUp } from '../js/game/resistance.js';
 import { leftToBurn, materialById, onHand, rateOfOne, visibleMachines, worksFor } from '../js/game/derived.js';
+import { count, nearest, signedDecimal } from '../js/format.js';
 import { richness, townPower, townsToJoin } from '../js/game/land.js';
 import { nextStep } from '../js/game/plan.js';
 import { fieldsInReach } from '../js/game/reach.js';
@@ -233,6 +234,20 @@ test('a town goes back to resisting as far as it is short of power, for want of 
   assert.ok(generator.gives < takes && near(on(state, 'new-york'), wakes * (1 - generator.gives / takes)), 'the generator alone');
   withoutFuel(state);
   assert.equal(on(state, 'new-york'), wakes);
+});
+
+test('in the look at the resistance a town on the net has the power it takes in place of that, and both where it gets too little', () => {
+  const state = landed(), signs = () => drawSigns(state, circuit(state), FIRST, ['resistance']);
+  /** What is said on the signs of the one field taken, and how many fields are tinted. */
+  const shown = () => [[...signs().matchAll(/class="field-sign"[^]*?<text[^>]*>([^<]+)<\/text>/g)].map(([, text]) => text), signs().split('class="resisted"').length - 1];
+  assert.ok(takeField(state, 'illinois'));
+  while (buildWork(state, HOME, 'coal-plant'));
+  const wakes = addedByTaking(state, 'illinois'), takes = townPower('illinois');
+  assert.deepEqual(shown(), [[count(nearest(wakes))], 1]);
+  assert.ok(joinTown(state, 'illinois'));
+  assert.deepEqual(shown(), [[signedDecimal(-takes)], 0]);
+  state.works = {};
+  assert.deepEqual(shown(), [[count(nearest(wakes * (1 - generator.gives / takes))), signedDecimal(-generator.gives)], 1]);
 });
 
 test('towns and data centres share what there is before the works and machines get any', () => {

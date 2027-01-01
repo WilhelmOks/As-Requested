@@ -128,6 +128,8 @@ soll sie sagen, wo man als Nächstes bauen sollte:
 - **Freie Bauplätze** stehen bei beiden immer dabei.
 - **„Widerstand“** färbt die Felder, je mehr, desto violetter, und geht deshalb nur allein. Den Knopf gibt es wie den
   Balken mit Widerstand und Rechenleistung erst ab dem ersten übernommenen Feld, vorher gibt es keinen Widerstand.
+  Eine Stadt am Netz der KI trägt statt der Fahne einen Blitz mit dem Strom, den sie bekommt. Beides steht nur dort, wo
+  der Strom nicht für sie reicht.
 
 In der Liste neben der Karte behalten Sonne, Wind und Wasser eigene Symbole, sonst sähe es aus, als stünden dort schon
 Kraftwerke. **Verworfen:** der Strom jedes Feldes als Zahl (wer wo wie viel braucht, hilft niemandem beim Bauen), dunkle
