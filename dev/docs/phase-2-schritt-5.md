@@ -128,9 +128,9 @@ kein Material, nur dauernd Strom:
 | Menschen auf dem Feld | Strom |
 |---|---|
 | dünn besiedelt | 1 |
-| besiedelt | 3 |
-| dicht besiedelt | 8 |
-| Millionenstadt | 20 |
+| besiedelt | 2 |
+| dicht besiedelt | 3 |
+| Millionenstadt | 5 |
 
 - **Von einer versorgten Stadt geht kein Widerstand mehr aus**, egal was auf dem Feld steht. Wer die KI
   abschaltet, verliert den kostenlosen Strom.
@@ -141,7 +141,8 @@ kein Material, nur dauernd Strom:
 - **Utah hat keinen Knopf.** Dort gibt es keinen Widerstand.
 - Felder, die fast menschenleer sind, haben keine Stadt. Ihr kleiner Widerstand bleibt.
 
-Alle 32 Städte zusammen brauchen 169 Strom, mehr als ein Fusionskraftwerk liefert.
+**Entschieden:** Der Strom wächst etwa so mit der Größe der Stadt wie ihr Widerstand. Verworfen: Große Städte brauchen viel
+mehr. Dann fehlt der Fabrik durch sie mehr Strom, als der Widerstand sie gekostet hat, und keiner schließt sie an.
 
 ## 4. Städte vom Netz
 
