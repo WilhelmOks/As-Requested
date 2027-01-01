@@ -2,6 +2,7 @@
 // on its fields (see signs.js), and by it what can be done with the field picked. Once a sector is the factory's as a whole there is also that of the world, on which the player goes from
 // one sector to the next; the one turns into the other (see crossing.js).
 
+import { improvements } from '../../data/improvements.js';
 import { resistanceIcon } from '../../data/resistance.js';
 import { fieldById, fieldsOf, HOME, peopleNames, terrainNames } from '../../data/fields.js';
 import { FIRST, landOf, sectorById, sectors } from '../../data/sectors.js';
@@ -504,6 +505,13 @@ function richMarkup(id) {
     <span class="hint-bubble" role="tooltip" data-rich-help hidden>${why.map(line => `<span>${line}</span>`).join('')}</span></p>`;
 }
 
+/** What there is on a field only for an improvement to be had: nothing is built for it, which the player would look for in vain. @param {string[]} yields */
+const opensMarkup = yields => improvements.filter(improvement => improvement.yields && yields.includes(improvement.yields) && !mineable.some(({ id }) => id === improvement.yields))
+  .map(improvement => {
+    const { name, icon } = yieldById(/** @type {string} */ (improvement.yields));
+    return `<p class="land-special">${iconSvg(icon)}<span>${tr(text.fieldOpens, { found: tr(name), name: tr(improvement.name) })}</span></p>`;
+  }).join('');
+
 /** What is known of a field, what stands there and what can be done, each in a part of its own. @param {import('../../game/state.js').GameState} state @param {string} id */
 function fieldMarkup(state, id) {
   const { name, terrain, people, yields } = fieldById(id);
@@ -511,7 +519,7 @@ function fieldMarkup(state, id) {
     : `${tr(text.fieldYields)} ${yields.map(yieldById).map(found => `<span class="land-yield">${iconSvg(found.icon)}${tr(found.name)}</span>`).join(' ')}`;
   const about = `<h3 class="land-name">${tr(name)}</h3>
     <p>${tr(terrainNames[terrain])}, ${tr(peopleNames[people])}</p>
-    <p>${ground}</p>
+    <p>${ground}</p>${opensMarkup(yields)}
     ${people > 0 && yields.some(found => mineable.some(raw => raw.id === found)) ? richMarkup(id) : ''}`;
   const parts = (/** @type {string[]} */ ...all) => `<div class="land-parts">${all.map(part => `<div>${part}</div>`).join('')}</div>`;
   if (!ownFields(state).includes(id)) {

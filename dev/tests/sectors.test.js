@@ -291,11 +291,14 @@ test('the special machines stand in one sector only, and with them the same supp
     return onHand(tried, materialById(ELECTRONICS)) / (1e6 - onHand(tried, materialById('silicon')));
   };
   const before = made();
+  const told = () => advance(state, .5).logged.includes('special-machines');
   while (!openImprovements(state).includes(finer)) {
+    assert.ok(!told(), 'told of them before there are any');
     const next = fieldsInReach(state).filter(id => fieldById(id).sector === 'europe');
     assert.ok(next.length > 0 && !ownIn(state, 'europe').some(id => fieldById(id).yields.includes(finer.yields)));
     taken(state, [next[0]]);
   }
+  assert.deepEqual([told(), told()], [true, false], 'nobody says what they are good for');
   assert.ok(before > 0 && buyImprovement(state, finer.id));
   near(made(), before * finer.stages[0].mul, 'electronics of the same silicon');
 });
