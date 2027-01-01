@@ -394,6 +394,11 @@ export const text = {
     en: (/** @type {{ gets: number, takes: number }} */ { gets, takes }) => `Power: ${decimal(takes)} needed, ${decimal(gets)} there`,
     de: (/** @type {{ gets: number, takes: number }} */ { gets, takes }) => `Strom: ${decimal(takes)} gebraucht, ${decimal(gets)} vorhanden`,
   },
+  /** What a field has room for once something there is torn down. */
+  planFrees: {
+    en: (/** @type {{ names: string }} */ { names }) => `Makes room there for ${names}`,
+    de: (/** @type {{ names: string }} */ { names }) => `Macht dort Platz für ${names}`,
+  },
   planNoRoom: { en: 'There is no free site for more of it.', de: 'Für mehr davon ist nirgends Platz frei.' },
   planNoLack: { en: 'Nothing is lacking.', de: 'Es fehlt nichts.' },
   planNoExcess: { en: 'Nothing is too much.', de: 'Nichts ist zu viel.' },

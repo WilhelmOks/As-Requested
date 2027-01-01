@@ -9,6 +9,7 @@ import { workBack, workCost } from '../game/building.js';
 import { supplyById } from '../game/derived.js';
 import { freeComputing, mostTime, POWER, proposals } from '../game/planning.js';
 import { addedByBuilding } from '../game/resistance.js';
+import { list } from '../format.js';
 import { tr } from '../lang.js';
 import { addedMarkup, costMarkup, dealMarkup, gainMarkup, markCosts, powerOfWork, showAdded, sitesOfWork, timeMarkup } from './amounts.js';
 import { setDisabled, setText } from './dom.js';
@@ -21,10 +22,10 @@ import { iconSvg } from './icon.js';
 
 /**
  * @param {GameState} state
- * @param {{ time: HTMLElement, rate: HTMLElement, list: HTMLElement }} parts
+ * @param {{ time: HTMLElement, rate: HTMLElement, body: HTMLElement }} parts
  * @returns {{ update: (now: import('../game/circuit.js').Circuit) => void }}
  */
-export function showPlanning(state, { time, rate, list }) {
+export function showPlanning(state, { time, rate, body }) {
   /** What the buttons were last built for. They stay as they are while only numbers change, so that a press never loses its button. */
   let builtFor = '';
   return {
@@ -35,16 +36,16 @@ export function showPlanning(state, { time, rate, list }) {
       const html = partMarkup(state, 'build', build) + partMarkup(state, 'raze', raze);
       if (html !== builtFor) {
         builtFor = html;
-        list.innerHTML = html;
+        body.innerHTML = html;
       }
-      list.querySelectorAll('[data-about]').forEach((line, i) => setText(line, balanceText(all[i])));
-      for (const added of /** @type {NodeListOf<HTMLElement>} */ (list.querySelectorAll('[data-adds]'))) {
+      body.querySelectorAll('[data-about]').forEach((line, i) => setText(line, balanceText(all[i])));
+      for (const added of /** @type {NodeListOf<HTMLElement>} */ (body.querySelectorAll('[data-adds]'))) {
         const field = /** @type {HTMLElement} */ (added.closest('[data-field]')).dataset.field ?? '';
         showAdded(added, Number(added.dataset.adds) * (1 - (now.towns.get(field) ?? 0)));
       }
-      markCosts(state, list);
-      for (const cost of list.querySelectorAll('[data-time]')) cost.classList.toggle('is-lacking', state.computingTime < planning.price);
-      for (const button of /** @type {NodeListOf<HTMLButtonElement>} */ (list.querySelectorAll('.buy'))) setDisabled(button, button.querySelector('.is-lacking') !== null);
+      markCosts(state, body);
+      for (const cost of body.querySelectorAll('[data-time]')) cost.classList.toggle('is-lacking', state.computingTime < planning.price);
+      for (const button of /** @type {NodeListOf<HTMLButtonElement>} */ (body.querySelectorAll('.buy'))) setDisabled(button, button.querySelector('.is-lacking') !== null);
     },
   };
 }
@@ -57,11 +58,18 @@ function partMarkup(state, does, all) {
     + all.map(({ steps }) => `<p class="plan-about" data-about></p>${steps.length === 0 ? `<p class="land-why">${tr(text.planNoRoom)}</p>` : steps.map(step => stepMarkup(state, does, step)).join('')}`).join('');
 }
 
+/** What something is to be torn down for besides there being too much of it, if anything. @param {Step} step */
+function freesMarkup({ frees = [] }) {
+  const names = list(frees.map(({ icon, name }) => `<span class="land-yield">${iconSvg(icon)}${tr(name)}</span>`));
+  return frees.length > 0 ? `<p class="plan-frees">${tr(text.planFrees, { names })}</p>` : '';
+}
+
 /** @param {GameState} state @param {Does} does @param {Step} step */
-function stepMarkup(state, does, { work, field }) {
+function stepMarkup(state, does, step) {
+  const { work, field } = step;
   const { name, sector } = fieldById(field), where = tr(sectorById(sector).name), adds = addedByBuilding(state, field, { [work.id]: 1 });
   const amounts = does === 'build' ? sitesOfWork(work) + costMarkup(workCost(state, work.id)) : gainMarkup(workBack(state, work.id));
-  return `<button type="button" class="buy land-buy" data-action="carry-out" data-does="${does}" data-id="${work.id}" data-field="${field}" title="${tr(name)}, ${where}">${
+  return `${freesMarkup(step)}<button type="button" class="buy land-buy" data-action="carry-out" data-does="${does}" data-id="${work.id}" data-field="${field}" title="${tr(name)}, ${where}">${
     dealMarkup(`${iconSvg(work.icon)}${tr(work.name)} <span class="plan-where">· ${where}</span>${does === 'build' ? powerOfWork(state, work) : ''}`, timeMarkup(planning.price) + amounts + addedMarkup(does === 'build' ? adds : -adds))}</button>`;
 }
 

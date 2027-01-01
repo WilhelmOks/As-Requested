@@ -304,7 +304,8 @@ jedes davon vor, was man wo baut oder abreißt. Ein Klick führt es aus, dann ko
   abreißen, die kurz darauf wieder fehlen.
 - **Gebaut wird,** wo der Platz für nichts anderes gebraucht wird, das knapp ist, dann dort, wo die Mine am meisten bringt.
 - **Abgerissen wird,** wo auf einem vollen Feld Platz für etwas Knappes frei wird, und nur, wenn der Rest danach noch reicht.
-  Sonst würde man im Wechsel bauen und abreißen.
+  Sonst würde man im Wechsel bauen und abreißen. Wird Platz für etwas Knappes frei, steht es über dem Button: „Macht dort Platz für
+  Mine: Eisen“. Was auf dem Feld auch so schon Platz hätte, steht nicht da.
 - **Strom** zählt wie ein Rohstoff. Fehlt er, stehen zwei Kraftwerke zur Wahl: eines, das nichts verbrennt, und eines mit
   Brennstoff. Wie viel man auf welches setzt, entscheidet weiter der Spieler.
 - **Diamanten, Titan und Kobalt** schlägt sie nie vor, denn die Fabrik verbraucht sie nicht laufend. Felder

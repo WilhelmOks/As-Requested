@@ -142,6 +142,26 @@ test('of what is short a mine is proposed where it is in the way of nothing else
   assert.deepEqual(about(proposals(state).raze, 'iron').steps.map(step => step.field), [shared]);
 });
 
+test('what is to be torn down says what that makes room for, which can be built there then and not before', () => {
+  const state = planner();
+  Object.assign(state.owned, { 'silicon-works': 6, 'concrete-works': 4 });
+  state.improved.renewables = 1;
+  const own = ownFields(state), iron = workById('mine-iron'), step = () => about(proposals(state).raze, 'iron').steps[0];
+  for (const id of own) if (worksFor(state, id).includes(iron)) while (buildWork(state, id, iron.id, true));
+  const { field, frees } = step();
+  assert.ok(frees.length > 0 && frees.every(work => worksFor(state, field).includes(work)), `nothing for ${field}`);
+  const short = proposals(state).build.map(proposal => proposal.about);
+  for (const { digs, gives } of frees) assert.ok(short.includes(digs ?? (gives && POWER)), `${digs} is not short`);
+  const [{ id: wanted }] = frees;
+  assert.ok(!buildWork(state, field, wanted, true));
+  assert.ok(carryOut(state, 'raze', field, iron.id, true));
+
+  // With room on every field there is none to be made.
+  for (const id of own) while (roomOn(state, id) < 2 && razeWork(state, id, iron.id));
+  assert.deepEqual(step().frees, []);
+  assert.ok(buildWork(state, field, wanted, true));
+});
+
 test('nothing is proposed to be torn down that would then be missed', () => {
   const state = planner();
   state.owned.steelworks = 4;
