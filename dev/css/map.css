@@ -66,7 +66,8 @@
 
 .map .border, .map .border-back { fill: none; stroke: #FFC93C; stroke-width: 4; stroke-linecap: round; }
 .map .border-back { stroke: #1E2025; stroke-width: 7; stroke-opacity: .5; }
-.map .pick { fill: none; stroke: #FFFFFF; stroke-width: 3; stroke-linejoin: round; }
+.map .pick, .map .pick-back { fill: none; stroke: #FFFFFF; stroke-width: 3; stroke-linejoin: round; }
+.map .pick-back { stroke: #1E2025; stroke-width: 6; }
 
 /* ---------- From the world to a sector ---------- */
 

@@ -84,7 +84,7 @@ function fieldAt(sector, place, within) {
  */
 export function showMap(state, { map, title, stock, ask, told, panel, lenses, zooms }, looks, on, signal) {
   // The map of a sector lies over that of the world, while the one turns into the other.
-  const ofWorld = ['earth', 'cities', 'sectors', 'names'], ofSector = ['land', 'rim', 'towns', 'fields', 'pick', 'works', 'signs'];
+  const ofWorld = ['earth', 'cities', 'sectors', 'names'], ofSector = ['land', 'rim', 'towns', 'fields', 'works', 'pick', 'signs'];
   /** @type {Record<string, string>} */
   const layers = Object.fromEntries(['models', 'edge', ...ofWorld, ...ofSector].map(name => [name, '']));
   const places = (/** @type {string[]} */ names) => names.map(name => `<g data-layer="${name}"></g>`).join('');
