@@ -302,14 +302,14 @@ test('a town of another sector stops resisting for the power it gets', () => {
   const state = wholeFirst();
   const city = fieldsOf.get(abroad.id).find(id => fieldById(id).people === 4);
   while (!state.fieldsTaken.includes(city)) taken(state, fieldsInReach(state));
-  const wakes = circuit(state).resisted.get(city);
-  assert.ok(wakes > 0 && joinTown(state, city));
+  const wakes = circuit(state).resisted.get(city), other = 'illinois';
+  assert.ok(wakes > 0 && joinTown(state, city) && joinTown(state, other));
   const now = circuit(state), share = now.towns.get(city);
-  // All there is goes to it, and is too little for it.
+  // All there is goes to the two of them, and is too little.
   assert.ok(share < 1);
-  near(share, generator.gives / townPower(city), 'its share');
+  near(share, generator.gives / (townPower(city) + townPower(other)), 'its share');
   near(now.resisted.get(city), wakes * (1 - share), 'what is left of the resistance');
-  near(circuit(state).towns.size, 1, 'towns');
+  near(circuit(state).towns.size, 2, 'towns');
 });
 
 test('whichever way the player goes, the log tells of every sector as it is had, of the first two ways over the sea one after the other, and last of all that there is no more land for now', () => {

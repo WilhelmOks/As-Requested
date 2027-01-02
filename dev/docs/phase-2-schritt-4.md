@@ -138,13 +138,16 @@ dahinter steckt, sagt das Schloss nicht.
 
 | | kostet | liefert | verbraucht | steht | Bauplätze |
 |---|---|---|---|---|---|
-| Heizkraftwerk (gibt es schon) | 200 Draht, 40 Stahl, 60 Beton | 6 | Brennmaterial, dann 1,5 Kohle je Sekunde | überall | 1 |
-| Ölkraftwerk | 400 Draht, 80 Stahl, 40 Beton | 8 | 2,7 Öl je Sekunde | überall | 1 |
-| Solarpark | 200 Draht, 20 Stahl, 60 Silizium | 3 | nichts | bei Sonne | 2 |
-| Windpark | 200 Draht, 80 Stahl, 20 Beton | 3 | nichts | bei Wind | 2 |
-| Wasserkraftwerk | 200 Draht, 20 Stahl, 150 Beton | 3 | nichts | am Wasser | 2 |
-| Kernkraftwerk | 800 Draht, 200 Stahl, 400 Beton, 50 Elektronik | 16 | 1,6 Uran je Sekunde | am Wasser | 1 |
-| Fusionskraftwerk | 2.000 Draht, 400 Stahl, 400 Beton, 500 Elektronik | 50 | 0,6 Lithium je Sekunde | am Wasser | 1 |
+| Heizkraftwerk (gibt es schon) | 200 Draht, 40 Stahl, 60 Beton | 7 | Brennmaterial, dann 1,5 Kohle je Sekunde | überall | 1 |
+| Ölkraftwerk | 400 Draht, 80 Stahl, 40 Beton | 9,5 | 2,7 Öl je Sekunde | überall | 1 |
+| Solarpark | 200 Draht, 20 Stahl, 60 Silizium | 3,5 | nichts | bei Sonne | 2 |
+| Windpark | 200 Draht, 80 Stahl, 20 Beton | 3,5 | nichts | bei Wind | 2 |
+| Wasserkraftwerk | 200 Draht, 20 Stahl, 150 Beton | 3,5 | nichts | am Wasser | 2 |
+| Kernkraftwerk | 800 Draht, 200 Stahl, 400 Beton, 50 Elektronik | 19 | 1,6 Uran je Sekunde | am Wasser | 1 |
+| Fusionskraftwerk | 2.000 Draht, 400 Stahl, 400 Beton, 500 Elektronik | 58 | 0,6 Lithium je Sekunde | am Wasser | 1 |
+
+**Entschieden: Jedes liefert etwas mehr als zuerst,** rund ein Sechstel, und verbrennt dafür nicht mehr. Der Anfang war zu hart.
+Mehr Strom allein hätte dort nichts gebracht: Knapp war die Kohle, und mit mehr Strom wäre auch mehr davon verbrannt.
 
 **Entschieden: Es braucht beides.** Wer nur auf Sonne, Wind und Wasser setzt, dem fehlt Strom. Wer nur verbrennt, dem
 fehlen Rohstoffe, weil Kohle und Öl in den Kraftwerken landen statt in Stahl, Silizium und Vinyl.
@@ -160,7 +163,7 @@ nichts entscheidet. Deshalb gilt:
 - **Die Reste aus Phase 1 brennen nur etwa eine halbe Stunde.** Hielten sie länger, als Nordamerika dauert, würde dort
   niemand merken, was Verbrennen kostet.
 
-So stehen die Wege da, gerechnet mit einer echten Fabrik am Ende von Nordamerika, die rund 100 Strom braucht, ohne
+So standen die Wege da, als die Kraftwerke noch etwas weniger lieferten, gerechnet mit einer echten Fabrik am Ende von Nordamerika, die rund 100 Strom braucht, ohne
 Reste, mit vier Bauplätzen je Feld:
 
 | Weg | Strom | Stahl je Sekunde |
@@ -182,8 +185,8 @@ Mit drei Bauplätzen je Feld liefern Erneuerbare allein nur 53 von 96 Strom.
 - **Kohle und Öl dürfen nicht noch weniger Heizwert haben.** Sonst fördert eine Mine oder Pumpe am Anfang nicht einmal
   genug für ihren eigenen Strom, und ein Kraftwerk dafür wäre eine Falle.
 
-**Entschieden: Strom soll knapp sein.** Vorher war er fast nie ein Problem. Die Kraftwerke liefern deshalb ein Viertel bis
-zwei Fünftel weniger, und schnellere Motoren brauchen entsprechend mehr Strom. Vorher wuchs die Fabrik mit jeder Stufe, ihr
+**Entschieden: Strom soll knapp sein.** Vorher war er fast nie ein Problem. Die Kraftwerke liefern heute ein Achtel bis
+knapp ein Drittel weniger als damals, und schnellere Motoren brauchen entsprechend mehr Strom. Vorher wuchs die Fabrik mit jeder Stufe, ihr
 Verbrauch aber nicht. Im fertigen Spielstand braucht die Fabrik so anderthalbmal so viel Strom wie vorher, und genug
 Kraftwerke dafür kosten das Dreieinhalbfache. „Tiefere Minen“, solange es noch Stufen gibt, und „Weniger Abfall“ bringen weiter mehr mit demselben
 Strom. Verworfen: mehr Strom für die Minen. Damit steht die erste kleine Fabrik still, sobald die Reste verbrannt sind.

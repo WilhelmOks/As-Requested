@@ -65,12 +65,12 @@ Unverkaufte Enten zählen weiter mit, sie sind ja hergestellt.
 | Glas | nimmt das Betonwerk statt Sand |
 | Blattgold | nimmt die Elektronikfabrik aus Schritt 4 statt Draht |
 
-**Der Notstromgenerator** steht einfach neben der Fabrik, man baut ihn nicht. Er liefert 4 Strom, genug
-für zwei Minen, und verbrennt dasselbe wie die Kraftwerke.
+**Der Notstromgenerator** steht einfach neben der Fabrik, man baut ihn nicht. Er liefert 5 Strom, genug
+für zwei Minen und eine Maschine, und verbrennt dasselbe wie die Kraftwerke.
 
 **Brennmaterial:** Was sonst zu nichts mehr gut ist, steht in einer eigenen Kachel. Alles, was mit
 Feststoffen Strom macht, verbrennt zuerst das, eine Sorte nach der anderen, und erst danach Kohle, egal auf
-welchem Feld es steht. 25 Teile ersetzen eine Kohle. Die Kachel sagt, wie lange der Rest noch reicht, und
+welchem Feld es steht. 20 Teile ersetzen eine Kohle. Die Kachel sagt, wie lange der Rest noch reicht, und
 verschwindet mit dem letzten Teil. Danach brauchen alle Kraftwerke auf einen Schlag Kohle.
 
 **Forschung und Upgrades pausieren.** Die Upgrades kommen mit dem ersten übernommenen Feld zurück, die Forschung mit der
@@ -94,7 +94,7 @@ Drei Anlagen je Feld.
 | | kostet | leistet | braucht |
 |---|---|---|---|
 | Mine oder Ölpumpe | 20 Stahl, 20 Beton | 1 Rohstoff je Sekunde | 2 Strom |
-| Heizkraftwerk | 50 Draht, 40 Stahl, 60 Beton | bis 8 Strom | bis 20 Teile Brennmaterial je Sekunde, danach bis 0,8 Kohle je Sekunde |
+| Heizkraftwerk | 200 Draht, 40 Stahl, 60 Beton | bis 7 Strom | bis 30 Teile Brennmaterial je Sekunde, danach bis 1,5 Kohle je Sekunde |
 
 Beim Abreißen kommt alles zurück. Wer Utah falsch bebaut hat, baut einfach um. Kraftwerke dürfen
 überall stehen, wo Platz ist.
