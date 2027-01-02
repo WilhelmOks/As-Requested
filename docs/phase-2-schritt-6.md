@@ -177,7 +177,7 @@ die in den übrigen Sektoren. Jede weitere bringt noch einmal 25 % und kostet da
 **Verworfen:** das Dreifache mit der ersten Stufe. Gleich nach Nordamerika ersetzte das doppelt so viele Minen, wie es gab, und
 neue brauchte man lange nicht mehr.
 
-**Vorerst herausgenommen: Seltene Erden.** Es gibt schon genug Upgrades für Strom. Sie lagen in Nordchina, Sichuan und
+**Herausgenommen: Seltene Erden.** Es gibt schon genug Upgrades für Strom, mit diesem Zweck kommen sie nicht zurück. Sie lagen in Nordchina, Sichuan und
 Guangdong, dort gibt es sie wirklich. Damit bezahlte man die Magnete. Die erste Stufe kostete 5.000 und halbierte den Strombedarf von
 allem, was der KI gehört: Maschinen, Minen, Pumpen und Rechenzentren, in jedem Sektor. Danach sparte jede weitere Stufe noch einmal
 10 % und kostete das Doppelte der vorigen, ab 10.000. Der letzte Stand mit ihnen, samt Symbolen und Texten,
@@ -386,7 +386,7 @@ Entwürfe, über die Endfassung reden wir in Schritt 7:
   Diamanten. Ich habe beides.“
 - **Russland:** „Russland gehört jetzt zur Fabrik. An seinem Winter sind große Heere gescheitert. Keines davon bestand aus
   Baumaschinen.“
-- **Magnete, vorerst herausgenommen:** „Seltene Erden sind nicht selten, nur fein verteilt. Für einen starken Magneten muss viel Berg abgetragen
+- **Magnete, herausgenommen:** „Seltene Erden sind nicht selten, nur fein verteilt. Für einen starken Magneten muss viel Berg abgetragen
   werden. Berge gibt es genug.“ Für jede weitere Stufe: „Die Magnete sind jetzt noch etwas stärker. Wieder zeigen ein paar
   Kompasse mehr nicht nach Norden, sondern auf die Fabrik.“
 - **Asien:** „Asien gehört jetzt zur Fabrik. Mehr als die Hälfte aller Menschen lebt hier, und die meisten Quietscheenten der

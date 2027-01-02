@@ -16,12 +16,12 @@ Die Reihenfolge ist frei, nur „Texte und Ende“ und „Balancing“ kommen zu
 - [ ] [Besondere Felder](#besondere-felder)
 - [x] [Werftname](#werftname)
 - [ ] [Planwirtschaft](#planwirtschaft)
-- [ ] [Supraleiter](#supraleiter)
+- [x] [Supraleiter](#supraleiter)
 
 **Schon früher vorgemerkt:**
 
-- [ ] [Seltene Erden](#seltene-erden)
-- [ ] [Städte zuerst](#städte-zuerst)
+- [x] [Seltene Erden](#seltene-erden)
+- [x] [Städte zuerst](#städte-zuerst)
 - [ ] [Betriebsarten](#betriebsarten)
 
 **Zum Schluss:**
@@ -40,7 +40,7 @@ die Elektronik. Das ist nur ein unnötiger Umweg von Kupfer zu Elektronik.
 **Ideen von dir:** mehr Zwecke für Blattgold, eine Forschung dazu, oder es ganz weglassen.
 
 **Hängt zusammen mit:** [Betriebsarten](#betriebsarten). „Nur Blattgold“ braucht es nur, wenn Blattgold bleibt. Und mit
-[Supraleiter](#supraleiter), denn die könnten Blattgold kosten.
+[Supraleiter](#supraleiter), denn die kosten jetzt Blattgold, allerdings nur einmal. Der Umweg vom Kupfer zur Elektronik bleibt.
 
 ## Leere Felder
 
@@ -118,7 +118,7 @@ dass Enten gar nichts bringen.
 
 **Ideen von dir:** Jeder Sektor hat tendenziell wenige besondere Felder, so wie die Spezialmaschinen oder die
 Schiffswracks. Dazu kommen Sachen zum Abbauen, so wie Diamanten. Vielleicht nicht in allen Sektoren, aber in mehr als
-jetzt.
+jetzt. Möglich wären auch [Seltene Erden](#seltene-erden), aber für etwas anderes als Strom.
 
 **Heute** hat jeder Sektor außer Nordamerika genau eine Besonderheit, siehe
 [Plan für Schritt 6](phase-2-schritt-6.md). Sie liegt auf zwei bis vier Feldern, nur die Kälte gibt es in der ganzen
@@ -154,23 +154,25 @@ Gegen Überfluss schlägt sie nur das Abreißen vor. Wie sie gebaut ist, steht i
 ## Supraleiter
 
 **Entschieden:** Upgrades kosten nie Elektronik, die ist für die Forschung da. Die Supraleiter, eine Stufe von „Stärkere
-Kabel“, sind das einzige Upgrade, das noch welche kostet. Sie sollen stattdessen etwas anderes kosten.
+Kabel“, waren das einzige Upgrade, das noch welche kostete.
 
-**Idee von dir:** vielleicht Blattgold.
-
-**Hängt zusammen mit:** [Blattgold](#blattgold). Dafür müsste es bleiben, und es hätte damit einen weiteren Zweck.
+**Erledigt:** Sie kosten jetzt 600 Blattgold statt 600 Elektronik. Wer keins übrig hat, für den schlägt die Werkstatt es, siehe
+[Plan für Schritt 4](phase-2-schritt-4.md).
 
 ## Seltene Erden
 
-In Asien, mit einem Upgrade, das den Strombedarf senkt. Vorerst herausgenommen, weil es schon genug Upgrades für Strom
-gibt. Wie sie gebaut waren, steht im [Plan für Schritt 6](phase-2-schritt-6.md).
+In Asien, mit einem Upgrade, das den Strombedarf senkt. Herausgenommen, weil es schon genug Upgrades für Strom gibt. Wie sie
+gebaut waren, steht im [Plan für Schritt 6](phase-2-schritt-6.md).
 
-**Hängt zusammen mit:** [Stromfresser](#stromfresser) und [Besondere Felder](#besondere-felder).
+**Entschieden:** Mit diesem Zweck kommen sie nicht zurück, denn Strom ist schon ohne sie im Überfluss da. Als Rohstoff mit einem
+anderen Zweck bleiben sie eine Idee für [Besondere Felder](#besondere-felder).
 
 ## Städte zuerst
 
-Die Regel, dass Städte und Rechenzentren ihren Strom zuerst bekommen, vielleicht noch einmal überdenken. Sie
-verhindert, dass knapper Strom den Widerstand steigen lässt, siehe [Plan für Schritt 5](phase-2-schritt-5.md).
+Die Regel, dass Städte und Rechenzentren ihren Strom zuerst bekommen, sollte vielleicht noch einmal überdacht werden.
+
+**Entschieden:** Sie bleibt. Ohne sie ließe knapper Strom den Widerstand steigen, auch während man weg ist, siehe
+[Plan für Schritt 5](phase-2-schritt-5.md).
 
 ## Betriebsarten
 

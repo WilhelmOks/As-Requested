@@ -36,7 +36,8 @@ ohne Rechnung dahinter, sie werden erst beim Balancing eingestellt.
   ihrer Stelle, das wäre nur ein neuer Name.
 - **Blattgold nur nach Bedarf:** Die Werkstatt schlägt nur so viel, wie die Elektronikfabrik verbraucht, mit
   einem Vorrat für etwa eine Minute. Den Rest ihrer Zeit zieht sie Draht. So gibt es nichts einzustellen, und
-  kein Kupfer wird zu Gold, das niemand braucht.
+  kein Kupfer wird zu Gold, das niemand braucht. Sind die Supraleiter zu haben und es fehlt Blattgold dafür, schlägt sie
+  nur noch das, bis es reicht. Sonst käme niemand auf die 600, der aus Phase 1 keins übrig hat.
 - **Draht** bleibt für Kraftwerke und Upgrades. **Entschieden:** Weil die Upgrades der Metallwerkstatt aus Phase 1 weiter
   gelten, kommt sehr viel davon heraus, und deshalb kostet alles entsprechend viel Draht. Verworfen: weniger Draht aus einem
   Kupfer als in Phase 1, denn das sieht im Spiel niemand, und mehr Strom für die Werkstatt, denn der bremst kaum.
@@ -90,11 +91,10 @@ Phase 2 eng wird:
 „Weniger Abfall“ stand zuerst bei den Upgrades. Es ist aber ein besseres Verfahren, so wie Pressverfahren und Metallurgie,
 und kostet wie sie Elektronik.
 
-**Entschieden: Forschung kostet Elektronik, ein Upgrade kostet das, woraus es besteht, und nie Elektronik.** Nur die
-Supraleiter halten sich noch nicht daran, siehe [Checkliste](phase-2-checkliste.md#supraleiter). Vorher kostete beides
+**Entschieden: Forschung kostet Elektronik, ein Upgrade kostet das, woraus es besteht, und nie Elektronik.** Vorher kostete beides
 Elektronik, und die zwei Kacheln unterschieden sich kaum. Stahl, Beton und Draht braucht man auch für Felder, Anlagen und
 Maschinen, also entscheidet man zwischen Ausbauen und Verbessern. Bei den Kabeln kommt zum Draht mit jeder Stufe etwas
-anderes: Stahl für höhere Masten, Silizium für die Stromrichter, Elektronik für die Supraleiter. Danach kosten sie nur noch
+anderes: Stahl für höhere Masten, Silizium für die Stromrichter, Blattgold für die Supraleiter, denn es hält die Wärme von ihnen ab. Danach kosten sie nur noch
 Draht. **Verworfen:** 30 % je Stufe, damit wäre Strom schnell kein Problem mehr. Die Upgrades gegen den
 Widerstand stehen in [Schritt 5](phase-2-schritt-5.md#zwei-upgrades-gegen-den-widerstand), die der übrigen Sektoren in
 [Schritt 6](phase-2-schritt-6.md).
