@@ -290,8 +290,8 @@ export const independence = [
     id: 'drill-heads',
     when: s => isOffered(s, 'drill-heads') && !isFoundOut(s, 'drill-heads'),
     text: {
-      en: () => `mine diamonds ${under(text.mapTitle)} and set drill heads with them ${under(text.requisitionsTitle)}. Then every mine brings up many times as much.`,
-      de: () => `Diamanten abbauen ${under(text.mapTitle)} und Bohrköpfe damit besetzen ${under(text.requisitionsTitle)}. Dann fördern alle Minen ein Vielfaches.`,
+      en: () => `mine diamonds ${under(text.mapTitle)} and set drill heads with them ${under(text.requisitionsTitle)}. Then every mine brings up much more.`,
+      de: () => `Diamanten abbauen ${under(text.mapTitle)} und Bohrköpfe damit besetzen ${under(text.requisitionsTitle)}. Dann fördern alle Minen deutlich mehr.`,
     },
   },
   {
