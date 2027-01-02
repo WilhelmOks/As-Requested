@@ -65,6 +65,7 @@ import { percentAt, stepOf } from './price-slider.js';
 import { spreadBoard } from './spread.js';
 import { stretchMeter } from './stretch.js';
 import { drawFigures, figureHeads } from './machine-figures.js';
+import { markRows } from './rows.js';
 import { pricedMarkup, stackIfTight, stackWhereTight } from './two-lines.js';
 import { costMarkup, dealMarkup, gainMarkup, markCosts, stockedMarkup } from './amounts.js';
 import { iconSvg } from './icon.js';
@@ -1805,10 +1806,14 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     }
   }
 
+  /** By the card, what keeps its stock marked while that takes more than one row, for those that can be folded away. @type {Map<string, ReturnType<typeof markRows>>} */
+  const stockRows = new Map([.../** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('[data-stocks][data-fold]'))]
+    .map(box => [/** @type {string} */ (box.dataset.stocks), markRows(box, listening.signal)]));
+
   /** Shows above what a card offers how much there is of some things, and how fast that grows or shrinks. @param {string} card @param {HTMLElement} box @param {string[]} ids */
   function drawStocks(card, box, ids) {
-    const key = ids.join(), find = (/** @type {string} */ selector) => /** @type {HTMLElement} */ (box.querySelector(selector));
-    if (key !== shown.stocks[card]) {
+    const key = ids.join(), isOther = key !== shown.stocks[card], find = (/** @type {string} */ selector) => /** @type {HTMLElement} */ (box.querySelector(selector));
+    if (isOther) {
       shown.stocks[card] = key;
       find('[data-stock-list]').innerHTML = ids.map(id => stockedMarkup(id, '<span class="row-rate" data-rate></span>')).join('');
       const icons = box.querySelector('[data-stock-icons]');
@@ -1819,6 +1824,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       setText(/** @type {Element} */ (pill.querySelector('[data-have]')), count(inStock(state, id)));
       showNetRate(pill, land?.[thingById(id).stock][id]);
     }
+    if (isOther) stockRows.get(card)?.([...box.querySelectorAll('[data-stock]')].map(pill => /** @type {HTMLElement} */ (pill)));
   }
 
   /**

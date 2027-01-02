@@ -105,8 +105,8 @@ Forschung kommt mit der ersten Elektronik. Nur die beiden Upgrades gegen den Wid
 
 **Der Vorrat darüber.** Über beidem steht in Kapseln, was man zum Bezahlen hat: Symbol, Menge und was pro Sekunde
 dazukommt oder abgeht. Über der Forschung ist das nur die Elektronik. Über den Upgrades ist es alles, was die gerade
-angebotenen kosten, und nichts sonst. Die Kapseln stehen rechts, über den Preisen. Weil es viele werden können, lassen
-sie sich dort mit einem Pfeil darunter einklappen. Ist in der letzten Zeile die Mitte frei, steht der Pfeil dort und
+angebotenen kosten, und nichts sonst. Die Kapseln stehen rechts, über den Preisen. Brauchen sie dort mehr als eine
+Zeile, lassen sie sich mit einem Pfeil darunter einklappen. Ist in der letzten Zeile die Mitte frei, steht der Pfeil dort und
 braucht keine eigene Zeile. Eingeklappt bleibt eine Kapsel, in der nur die Symbole stehen. **Verworfen:**
 eine Überschrift über den Kapseln, getönte Kapseln, ein dunkler Rand, Kapseln auf der linken Seite und der Pfeil hinter
 der letzten Kapsel oder am rechten Rand.
