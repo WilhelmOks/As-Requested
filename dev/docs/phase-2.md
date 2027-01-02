@@ -140,8 +140,9 @@ soll sie sagen, wo man als Nächstes bauen sollte:
 - **„Ressourcen“** zeigt, was man abbauen oder sonst nutzen kann, mit der Zahl der Anlagen, die es schon tun.
 - **„Strom“** zeigt jede Art Kraftwerk mit ihrer Anzahl. Sonne, Wind und Wasser tragen das Bild des Kraftwerks, das davon
   lebt: ohne Zahl könnte dort eines stehen, mit Zahl stehen schon welche. Sonst müsste man auf zwei Symbole achten.
-  Was etwas verbrennt, erscheint erst, wenn es steht, denn es geht überall. **Entschieden:** Gebaute Rechenzentren ebenso. Die im
-  Eis stehen schon unter „Ressourcen“, bei der Kälte.
+  Was etwas verbrennt, erscheint erst, wenn es steht.
+- **Rechenzentren** zeigen beide, denn sie sind weder Rohstoff noch Kraftwerk, nehmen aber beiden den Platz weg. Das gewöhnliche
+  erscheint, wenn es steht. Im Eis trägt die Kälte das Bild des Rechenzentrums dort, mit oder ohne Zahl wie bei der Sonne.
 - **Beide zusammen** gehen auch, denn ein Kraftwerk steht am besten, wo es keiner Mine den Platz nimmt.
 - **Freie Bauplätze** stehen bei beiden immer dabei.
 - **„Widerstand“** färbt die Felder, je mehr, desto violetter, und geht deshalb nur allein. Den Knopf gibt es wie den
@@ -149,8 +150,8 @@ soll sie sagen, wo man als Nächstes bauen sollte:
   Eine Stadt am Netz der KI trägt statt der Fahne einen Blitz mit dem Strom, den sie bekommt. Beides steht nur dort, wo
   der Strom nicht für sie reicht.
 
-In der Liste neben der Karte behalten Sonne, Wind und Wasser eigene Symbole, sonst sähe es aus, als stünden dort schon
-Kraftwerke. **Verworfen:** der Strom jedes Feldes als Zahl (wer wo wie viel braucht, hilft niemandem beim Bauen), dunkle
+In der Liste neben der Karte behalten Sonne, Wind, Wasser und Kälte eigene Symbole, sonst sähe es aus, als stünde dort schon
+etwas. **Verworfen:** der Strom jedes Feldes als Zahl (wer wo wie viel braucht, hilft niemandem beim Bauen), dunkle
 Schilder für das, was schon genutzt wird, und dunkle Felder, wo alles voll ist.
 
 ## Rohstoffe und Materialien

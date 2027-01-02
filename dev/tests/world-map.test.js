@@ -175,22 +175,26 @@ test('the look at the power shows every plant that stands on a field and how man
   assert.ok(fires.length > 0 && plantLivingOn.size > 0 && plants.length === fires.length + plantLivingOn.size);
 });
 
-test('data centres are shown with the power where there are some, and those in the cold only once, with the resources', () => {
+test('data centres are shown by the resources and by the power, once by both together, and where it is cold also while there are none', () => {
   const state = structuredClone(wholeFirst), ordinary = workById('data-centre'), cold = workById('ice-centre');
   const [id, without] = ownIn(state, FIRST), { id: icy, sector } = [...fields.values()].find(({ yields }) => yields.includes(cold.standsBy));
   state.fieldsTaken.push(icy);
   Object.assign(state.works, { [id]: { [ordinary.id]: 2 }, [icy]: { [cold.id]: 3 } });
   const signs = (/** @type {string} */ on, /** @type {string} */ field, /** @type {any} */ lenses) => (said(state, on, lenses).get(field) ?? []).filter(([icon]) => [ordinary.icon, cold.icon, yieldById(cold.standsBy).icon].includes(icon));
-  assert.deepEqual(signs(FIRST, id, ['power']), [[ordinary.icon, '2']]);
-  assert.deepEqual([signs(FIRST, id, ['yields']), signs(FIRST, without, ['power'])], [[], []]);
-  assert.deepEqual([signs(sector, icy, ['power']), signs(sector, icy, ['yields', 'power'])], [[], [[yieldById(cold.standsBy).icon, '3']]]);
+  const empty = fieldsOf.get(sector).find(field => field !== icy && fieldById(field).yields.includes(cold.standsBy));
+  for (const lenses of [['yields'], ['power'], ['yields', 'power']]) {
+    assert.deepEqual([signs(FIRST, id, lenses), signs(FIRST, without, lenses)], [[[ordinary.icon, '2']], []], lenses.join());
+    assert.deepEqual([signs(sector, icy, lenses), signs(sector, empty, lenses)], [[[cold.icon, '3']], [[cold.icon, undefined]]], lenses.join());
+  }
+  assert.deepEqual(signs(FIRST, id, ['resistance']), []);
 });
 
 test('resources and power looked at together show both, the resources first, and nothing twice', () => {
   const state = structuredClone(wholeFirst), id = ownIn(state, FIRST).find(field => fieldById(field).yields.some(found => !plantLivingOn.has(found)));
   state.works[id] = { 'coal-plant': 1, 'oil-plant': 2, 'data-centre': 1 };
   const [yields, power, both] = [['yields'], ['power'], ['power', 'yields']].map(lenses => said(state, FIRST, /** @type {any} */ (lenses)));
-  for (const field of fieldsOf.get(FIRST)) assert.deepEqual(both.get(field) ?? [], [...yields.get(field) ?? [], ...power.get(field) ?? []], field);
+  const isCentre = ([icon]) => icon === workById('data-centre').icon;
+  for (const field of fieldsOf.get(FIRST)) assert.deepEqual(both.get(field) ?? [], [...(yields.get(field) ?? []).filter(sign => !isCentre(sign)), ...power.get(field) ?? []], field);
   for (const [field, signs] of both) assert.equal(new Set(signs.map(([icon]) => icon)).size, signs.length, field);
 });
 
