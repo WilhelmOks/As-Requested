@@ -1,8 +1,6 @@
 // A game really played up to the last field of the first sector, as a save has it, in whole numbers and without its log.
 // Developer mode loads it (see js/game/near-world.js), so that what comes after that sector can be tried without playing
-// up to it. Its steel and concrete are made up, enough for that field and the first one of the next sector, and so are its
-// glass, as little as is left by then, and the stages of its cables and its mines, for about as much power and ore as there
-// was when it was played. Its data centre was put on a field that had nothing on it.
+// up to it. Only its electronics are made up, enough for the first field of the next sector.
 // For a newer one, take a game exported moments before that field is taken.
 
 export const nearWorld = {
@@ -10,8 +8,8 @@ export const nearWorld = {
   format: 17,
   state: {
     supplies: {
-      vinyl: 783, oil: 1691, 'raw-wool': 0, paper: 0, sand: 718, limestone: 1635, copper: 2109, metal: 0, iron: 2844,
-      coal: 1342, uranium: 195, lithium: 0, diamonds: 0, titanium: 0, cobalt: 0,
+      vinyl: 1677, oil: 4207, 'raw-wool': 0, paper: 0, sand: 701, limestone: 1786, copper: 2384, metal: 0, iron: 2531,
+      coal: 2157, uranium: 830, lithium: 0, diamonds: 0, titanium: 0, cobalt: 0,
     },
     batchesBought: { vinyl: 616, 'raw-wool': 377, sand: 327, limestone: 164, copper: 226, metal: 53 },
     pricePercent: 400,
@@ -25,7 +23,7 @@ export const nearWorld = {
     owned: {
       press: 0, marketing: 19, stylist: 0, mill: 0, glassworks: 0, metalworks: 1, curing: 8, 'moulding-methods': 8,
       'faster-spinning': 10, 'spinning-methods': 11, 'hotter-furnaces': 11, 'recycling-methods': 10,
-      'heavier-hammers': 8, metallurgy: 9, steelworks: 8, 'concrete-works': 6, 'silicon-works': 2,
+      'heavier-hammers': 8, metallurgy: 9, steelworks: 10, 'concrete-works': 8, 'silicon-works': 2,
       'electronics-factory': 4, refinery: 1,
     },
     requisitions: [
@@ -42,12 +40,12 @@ export const nearWorld = {
       'pouch', 'felt-bag', 'travel-bag', 'canopy-bed', 'window-box', 'display-case', 'glass-dome', 'vitrine',
     ],
     materials: {
-      yarn: 0, fabric: 0, felt: 0, ribbon: 0, card: 0, glass: 5120, wire: 1964, 'gold-leaf': 46438, steel: 2500,
-      concrete: 2500, silicon: 797, electronics: 288,
+      yarn: 0, fabric: 0, felt: 0, ribbon: 0, card: 0, glass: 0, wire: 18911, 'gold-leaf': 46064, steel: 5245,
+      concrete: 5262, silicon: 1318, electronics: 250,
     },
     madeAt: {
-      fabric: 5697, glass: 5697, wire: 9657, ribbon: 5697, felt: 5697, yarn: 5697, concrete: 9657, steel: 9657,
-      silicon: 9657, electronics: 9657,
+      fabric: 5697, glass: 5697, wire: 10029, ribbon: 5697, felt: 5697, yarn: 5697, concrete: 10029, steel: 10029,
+      silicon: 10029, electronics: 10029,
     },
     lastWorn: ['canopy-bed', 'gold', 'crown', 'goldchain', 'vitrine'],
     fieldsTaken: [
@@ -57,18 +55,18 @@ export const nearWorld = {
       'central-america',
     ],
     works: {
-      utah: { 'mine-iron': 3, 'mine-coal': 1 },
-      illinois: { 'mine-sand': 1, 'mine-iron': 2, 'mine-coal': 1 },
-      arizona: { 'mine-copper': 3 },
+      utah: { 'mine-iron': 3, 'mine-sand': 1 },
+      illinois: { 'mine-sand': 1, 'mine-iron': 3 },
+      arizona: { 'mine-copper': 2, 'oil-plant': 2 },
       california: { 'solar-park': 2 },
       texas: { 'pump-oil': 2, 'wind-park': 1 },
       quebec: { 'hydro-plant': 2 },
-      ontario: { 'hydro-plant': 1, 'oil-plant': 1 },
+      ontario: { 'hydro-plant': 1, 'oil-plant': 2 },
       'baffin-island': { 'mine-iron': 4 },
       nunavik: { 'wind-park': 1, 'coal-plant': 1, 'mine-copper': 1 },
       'new-york': { 'mine-coal': 3, 'mine-limestone': 1 },
       'victoria-island': { 'wind-park': 2 },
-      louisiana: { 'coal-plant': 1, 'mine-sand': 1 },
+      louisiana: { 'mine-sand': 4 },
       'british-columbia': { 'hydro-plant': 2 },
       'northwest-territories': { 'pump-oil': 3, 'oil-plant': 1 },
       'beaufort-coast': { 'oil-plant': 1, 'pump-oil': 3 },
@@ -76,14 +74,17 @@ export const nearWorld = {
       'north-greenland': { 'wind-park': 2 },
       'northern-mexico': { 'solar-park': 2 },
       nunavut: { 'mine-uranium': 4 },
-      'south-greenland': { 'nuclear-plant': 2 },
-      saskatchewan: { 'data-centre': 1 },
+      'south-greenland': { 'nuclear-plant': 3, 'mine-uranium': 1 },
+      saskatchewan: { 'mine-uranium': 4 },
+      'southern-mexico': { 'mine-limestone': 1, 'data-centre': 3 },
+      yukon: { 'mine-copper': 1, 'data-centre': 3 },
+      'central-america': { 'nuclear-plant': 2 },
     },
     improved: {
       'stronger-cables': 4, 'foreign-computers': 5, 'faster-motors': 5, 'deeper-mines': 3, renewables: 1,
-      'oil-power': 1, 'less-waste': 3, 'noise-protection': 1, 'denser-building': 1, fission: 1, 'planned-economy': 1,
+      'oil-power': 1, 'less-waste': 4, 'noise-protection': 1, 'denser-building': 1, fission: 1, 'planned-economy': 1,
     },
-    computingTime: 6798,
+    computingTime: 15792,
     firedMessages: [
       'boot', 'first-duck', 'first-styled', 'first-sale', 'ducks-10', 'first-press', 'ducks-100', 'ducks-500',
       'ducks-1000', 'ducks-5000', 'ducks-10000', 'ducks-28800', 'price-tripled', 'hour-one', 'vinyl-hundred',
@@ -109,6 +110,6 @@ export const nearWorld = {
     ],
     cardsShown: ['shop', 'till', 'supplies', 'research', 'requisitions'],
     explainedAt: 0,
-    time: 9657,
+    time: 10029,
   },
 };
