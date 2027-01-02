@@ -73,7 +73,7 @@ function stepMarkup(state, does, step) {
   const { work, field } = step;
   const { name } = fieldById(field), where = sectorOf(field), adds = addedByBuilding(state, field, { [work.id]: 1 });
   const amounts = does === 'build' ? sitesOfWork(work) + costMarkup(workCost(state, work.id)) : gainMarkup(workBack(state, work.id));
-  return `${freesMarkup(step)}<button type="button" class="buy land-buy" data-action="carry-out" data-does="${does}" data-id="${work.id}" data-field="${field}" title="${tr(name)}, ${where}">${
+  return `${freesMarkup(step)}<button type="button" class="buy${does === 'raze' ? ' sell' : ''} land-buy" data-action="carry-out" data-does="${does}" data-id="${work.id}" data-field="${field}" title="${tr(name)}, ${where}">${
     dealMarkup(`${iconSvg(work.icon)}${tr(work.name)} <span class="plan-where">· ${where}</span>${does === 'build' ? powerOfWork(state, work) : ''}`, timeMarkup(planning.price) + amounts + addedMarkup(does === 'build' ? adds : -adds))}</button>`;
 }
 

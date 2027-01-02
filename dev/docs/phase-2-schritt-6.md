@@ -309,7 +309,8 @@ jedes davon vor, was man wo baut oder abreißt. Ein Klick führt es aus, dann ko
 - **Gebaut wird,** wo der Platz für nichts anderes gebraucht wird, das knapp ist, dann dort, wo die Mine am meisten bringt.
 - **Abgerissen wird,** wo auf einem vollen Feld Platz für etwas Knappes frei wird, und nur, wenn der Rest danach noch reicht.
   Sonst würde man im Wechsel bauen und abreißen. Wird Platz für etwas Knappes frei, steht es über dem Button: „Macht dort Platz für
-  Mine: Eisen“. Was auf dem Feld auch so schon Platz hätte, steht nicht da.
+  Mine: Eisen“. Was auf dem Feld auch so schon Platz hätte, steht nicht da. Der Button ist weiß wie der zum Zerlegen bei den
+  Maschinen, denn er gibt etwas zurück. Schwarz ist, was nur kostet.
 - **Verlegt wird,** was noch gebraucht wird, aber im Weg steht: Fehlt etwas und hat nirgends mehr Platz, schlägt sie vor, dort etwas
   abzureißen, das auch auf ein anderes eigenes Feld passt. Dazu steht, in welchem Sektor es sich nachbauen lässt. Ist es abgerissen,
   fehlen beide, und sie schlägt für jedes den richtigen Platz vor. Zusammen kostet das drei Aktionen.
