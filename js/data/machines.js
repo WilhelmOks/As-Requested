@@ -63,7 +63,9 @@ export const OFF = { id: 'off', name: { en: 'Off', de: 'Aus' } };
  *   there is nobody to buy it from, and gives when it is dismantled; amounts by id (see building.js for the next)
  * @property {number} [takes]  the power one needs at work once the AI has to make its own; none for
  *   one that has no work any more by then
- * @property {'machines' | 'hightech' | 'research' | 'requisitions'} card  where it is offered
+ * @property {'machines' | 'building' | 'hightech' | 'duckworks' | 'research' | 'requisitions'} card  where it is offered
+ * @property {'building' | 'duckworks'} [cardOnLand]  where it is on the AI's own land, where there is a card
+ *   for each kind of machine in place of a single one for all
  * @property {import('./counts.js').Needs} [needs]  what has to be reached for it to be offered; one that
  *   only the AI builds can do without
  * @property {MachineOutput} [output]  a machine at a job can be switched off, and sold or dismantled
@@ -81,6 +83,16 @@ export const OFF = { id: 'off', name: { en: 'Off', de: 'Aus' } };
 /** @type {Machine[]} */
 export const machines = [
   {
+    id: 'refinery',
+    name: { en: 'Refinery', de: 'Raffinerie' },
+    icon: pictured('refinery'),
+    text: { en: 'Turns oil into vinyl.', de: 'Macht aus Öl Vinyl.' },
+    madeOf: { [STEEL]: 40, [CONCRETE]: 20 },
+    takes: 1,
+    card: 'duckworks',
+    output: { stat: 'refiningRate', job: 'refine' },
+  },
+  {
     id: 'press',
     name: { en: 'Moulding press', de: 'Formpresse' },
     icon: pictured('press'),
@@ -94,6 +106,7 @@ export const machines = [
     madeOf: { [STEEL]: 10 },
     takes: 0.25,
     card: 'machines',
+    cardOnLand: 'duckworks',
     needs: { count: 'ducks-made', n: 40 },
     output: { stat: 'pressRate', job: 'mould', yieldStat: 'pressYield' },
   },
@@ -108,6 +121,7 @@ export const machines = [
     cost: { money: 50, growth: 1.2 },
     madeOf: { [STEEL]: 10 },
     card: 'machines',
+    cardOnLand: 'duckworks',
     needs: { count: 'workshop' },
     output: { stat: 'stylingRate', job: 'dress' },
     modes: [
@@ -124,6 +138,7 @@ export const machines = [
     cost: { money: 60, growth: 1.2 },
     madeOf: { [STEEL]: 10 },
     card: 'machines',
+    cardOnLand: 'duckworks',
     needs: { count: 'workshop' },
     output: { stat: 'spinningRate', job: 'make', family: 'fibre', yieldStat: 'spinningYield' },
   },
@@ -135,6 +150,7 @@ export const machines = [
     cost: { money: 40, growth: 1.2 },
     madeOf: { [STEEL]: 10 },
     card: 'machines',
+    cardOnLand: 'duckworks',
     needs: { count: 'workshop' },
     output: { stat: 'glassPaperRate', job: 'make', family: 'glass-paper', yieldStat: 'glassPaperYield' },
   },
@@ -151,6 +167,7 @@ export const machines = [
     madeOf: { [STEEL]: 10 },
     takes: 0.25,
     card: 'machines',
+    cardOnLand: 'building',
     needs: { count: 'workshop' },
     output: { stat: 'metalworkRate', job: 'make', family: 'metal', yieldStat: 'metalworkYield' },
   },
@@ -161,7 +178,7 @@ export const machines = [
     text: { en: 'Smelts iron with coal into steel.', de: 'Schmilzt Eisen mit Kohle zu Stahl.' },
     madeOf: { [STEEL]: 30 },
     takes: 1,
-    card: 'machines',
+    card: 'building',
     output: { stat: 'steelRate', job: 'make', family: 'steel' },
   },
   {
@@ -175,18 +192,8 @@ export const machines = [
     },
     madeOf: { [STEEL]: 30 },
     takes: 1,
-    card: 'machines',
+    card: 'building',
     output: { stat: 'concreteRate', job: 'make', family: 'concrete' },
-  },
-  {
-    id: 'refinery',
-    name: { en: 'Refinery', de: 'Raffinerie' },
-    icon: pictured('refinery'),
-    text: { en: 'Turns oil into vinyl.', de: 'Macht aus Öl Vinyl.' },
-    madeOf: { [STEEL]: 40, [CONCRETE]: 20 },
-    takes: 1,
-    card: 'machines',
-    output: { stat: 'refiningRate', job: 'refine' },
   },
   {
     id: 'silicon-works',

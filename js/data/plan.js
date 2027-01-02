@@ -3,7 +3,7 @@
 // is shows, and none once the player knows the way: first the opening, then how it becomes independent.
 
 import { circuit } from '../game/circuit.js';
-import { batchPrice, computingFrom, level, machineById, machineCost, openRequisitions, requisitionCost, shopOpen, supplyById } from '../game/derived.js';
+import { batchPrice, cardOnLand, computingFrom, level, machineById, machineCost, openRequisitions, requisitionCost, shopOpen, supplyById } from '../game/derived.js';
 import { tiedUp } from '../game/resistance.js';
 import { isFoundOut, openImprovements } from '../game/improvements.js';
 import { isIndependent, isWhole, ownFields, ownIn, townsToJoin, worksOn } from '../game/land.js';
@@ -16,7 +16,7 @@ import { CONCRETE, ELECTRONICS } from './materials.js';
 import { LAND, requisitionById } from './requisitions.js';
 import { FIRST, sectors } from './sectors.js';
 import { OIL, VINYL } from './supplies.js';
-import { text } from './text.js';
+import { machineCardTitles, text } from './text.js';
 import { priceTag } from '../format.js';
 import { tr } from '../lang.js';
 
@@ -42,8 +42,8 @@ const isHindered = s => isIndependent(s) && tiedUp(circuit(s).resistance, comput
 const press = machineById('press');
 /** @param {GameState} s */
 const vinylHint = s => under(text.suppliesTitle, batchPrice(s, supplyById(VINYL)));
-/** Where a machine is built on the AI's own land. @param {string} id */
-const atMachine = id => under(machineById(id).card === 'hightech' ? text.hightechTitle : text.machinesTitle);
+/** Where a machine is on the AI's own land. @param {string} id */
+const atMachine = id => under(text[machineCardTitles[/** @type {keyof typeof machineCardTitles} */ (cardOnLand(machineById(id)))]]);
 /** @param {GameState} s */
 const pressHint = s => under(text.machinesTitle, machineCost(s, press));
 
@@ -126,8 +126,8 @@ export const independence = [
     id: 'dismantle',
     when: s => isIndependent(s) && level(s, robot.id) > 0 && !s.firedMessages.includes('machine-dismantled'),
     text: {
-      en: () => `dismantle crafting robots ${under(text.machinesTitle)}. They are made of steel.`,
-      de: () => `Bastelroboter zerlegen ${under(text.machinesTitle)}. Sie bestehen aus Stahl.`,
+      en: () => `dismantle crafting robots ${atMachine(robot.id)}. They are made of steel.`,
+      de: () => `Bastelroboter zerlegen ${atMachine(robot.id)}. Sie bestehen aus Stahl.`,
     },
   },
   {
@@ -159,8 +159,8 @@ export const independence = [
     id: 'cycle',
     when: s => isIndependent(s) && ['steelworks', 'concrete-works'].some(id => level(s, id) === 0),
     text: {
-      en: () => `mine coal, and build a steelworks and a concrete works ${under(text.machinesTitle)}.`,
-      de: () => `Kohle abbauen, dann Stahlwerk und Betonwerk bauen ${under(text.machinesTitle)}.`,
+      en: () => `mine coal, and build a steelworks and a concrete works ${atMachine('steelworks')}.`,
+      de: () => `Kohle abbauen, dann Stahlwerk und Betonwerk bauen ${atMachine('steelworks')}.`,
     },
   },
   {
@@ -177,16 +177,16 @@ export const independence = [
     id: 'refinery',
     when: s => isIndependent(s) && allWorks(s).some(work => work.digs === OIL) && level(s, 'refinery') === 0,
     text: {
-      en: () => `build a refinery ${under(text.machinesTitle)}. It turns oil into vinyl.`,
-      de: () => `eine Raffinerie bauen ${under(text.machinesTitle)}. Sie macht aus Öl Vinyl.`,
+      en: () => `build a refinery ${atMachine('refinery')}. It turns oil into vinyl.`,
+      de: () => `eine Raffinerie bauen ${atMachine('refinery')}. Sie macht aus Öl Vinyl.`,
     },
   },
   {
     id: 'presses',
     when: s => isIndependent(s) && level(s, 'refinery') > 0 && level(s, 'press') === 0,
     text: {
-      en: () => `build moulding presses ${under(text.machinesTitle)}.`,
-      de: () => `Formpressen bauen ${under(text.machinesTitle)}.`,
+      en: () => `build moulding presses ${atMachine(press.id)}.`,
+      de: () => `Formpressen bauen ${atMachine(press.id)}.`,
     },
   },
   {

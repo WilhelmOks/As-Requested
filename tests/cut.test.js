@@ -5,7 +5,7 @@ import { buildMachine, buildWork, buyImprovement, buyRequisition, dismantleMachi
 import { machineParts, partsBack, workCost } from '../js/game/building.js';
 import { hasCome, showCards } from '../js/game/cards.js';
 import { circuit } from '../js/game/circuit.js';
-import { canMakeByHand, dismantledAtOnce, hasWork, isMakeable, leftToBurn, level, materialById, materialsListed, onHand, openRequisitions, roomOn, suppliesInUse, supplyById, unsoldDucks } from '../js/game/derived.js';
+import { canMakeByHand, cardNow, dismantledAtOnce, hasWork, isMakeable, leftToBurn, level, materialById, materialsListed, onHand, openRequisitions, roomOn, suppliesInUse, supplyById, unsoldDucks, visibleMachines } from '../js/game/derived.js';
 import { improvementCost } from '../js/game/improvements.js';
 import { fieldCost, ownFields, townsToJoin } from '../js/game/land.js';
 import { nextLocks } from '../js/game/locks.js';
@@ -23,6 +23,7 @@ import { messages } from '../js/data/messages.js';
 import { LAND, requisitionById } from '../js/data/requisitions.js';
 import { FIRST } from '../js/data/sectors.js';
 import { COAL, OIL, SCRAP, supplies, VINYL } from '../js/data/supplies.js';
+import { machineCardTitles, text } from '../js/data/text.js';
 import { tuning } from '../js/data/tuning.js';
 import { workById, works } from '../js/data/works.js';
 
@@ -108,9 +109,24 @@ test('once the land is bought, nothing is earned or bought any more, and nothing
   assert.equal(unsoldDucks(state), waiting, 'the ducks left are gone');
   for (const id of Object.keys(before)) assert.ok(state.supplies[id] <= before[id], `there is more ${id}`);
   for (const card of ['bench', 'shop', 'till', 'research', 'requisitions', 'waves']) assert.ok(!hasCome(state, card), `${card} is still there`);
-  assert.ok(hasCome(state, 'map') && hasCome(state, 'machines') && hasCome(state, 'supplies') && hasCome(state, 'materials'));
+  assert.ok(hasCome(state, 'map') && hasCome(state, 'duckworks') && hasCome(state, 'supplies') && hasCome(state, 'materials'));
   assert.ok(nextLocks(state).every(({ count }) => ['fields-taken', 'basic-works', 'electronics-made'].includes(count.id)), 'something still waits for what there is no more of');
   assert.deepEqual(showCards(state), []);
+});
+
+test('all machines are in one card before the cut, and after it in one for each kind, whose title says that they are machines too', () => {
+  const before = farAlong(), after = independent();
+  Object.assign(after.owned, { steelworks: 1, 'concrete-works': 1 });
+  const jobs = (/** @type {typeof before} */ state) => visibleMachines(state).filter(({ output }) => output);
+  const cards = (/** @type {typeof before} */ state) => Object.keys(machineCardTitles).filter(card => hasCome(state, card));
+  assert.ok(jobs(before).length > 1 && jobs(before).every(machine => cardNow(before, machine) === 'machines'));
+  assert.deepEqual(cards(before), ['machines']);
+  assert.deepEqual(new Set(jobs(after)), new Set(working), 'not every machine is there to be looked at');
+  assert.deepEqual(new Set(jobs(after).map(machine => cardNow(after, machine))), new Set(cards(after)), 'a card with nothing in it, or a machine in none');
+  assert.ok(!cards(after).includes('machines') && cards(after).length > 1);
+  for (const card of cards(after)) for (const lang of /** @type {const} */ (['en', 'de'])) {
+    assert.ok(text[machineCardTitles[card]][lang].startsWith(text.machinesTitle[lang]), `${card} in ${lang}`);
+  }
 });
 
 test('what the cut brings with it is told one thing after the other, and nothing of robots that are gone by then', () => {

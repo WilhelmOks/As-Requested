@@ -9,6 +9,20 @@ import { tuning } from './tuning.js';
 /** How much there is of the most there could be, which is one number where both read the same. @param {number} have @param {string} of @param {number} most */
 const ofMost = (have, of, most) => (decimal(have) === decimal(most) ? decimal(most) : `${decimal(have)} ${of} ${decimal(most)}`);
 
+/** What the machines are for that stand in a card of their own on the AI's own land, by the card's name. */
+const machineKinds = {
+  building: { en: 'Building', de: 'Baustoffe' },
+  hightech: { en: 'High tech', de: 'Hightech' },
+  duckworks: { en: 'Ducks', de: 'Enten' },
+};
+/** The title of such a card, which says that those are machines too. @param {Localized} kind */
+const machinesFor = kind => ({ en: `Machines: ${kind.en}`, de: `Maschinen: ${kind.de}` });
+
+/** The entry below with the title of each card that lists machines, by the card's name; in the order the page reads. */
+export const machineCardTitles = /** @type {const} */ ({
+  machines: 'machinesTitle', building: 'buildingTitle', hightech: 'hightechTitle', duckworks: 'duckworksTitle',
+});
+
 /** @satisfies {Record<string, Localized>} */
 export const text = {
   // Masthead
@@ -417,7 +431,13 @@ export const text = {
   // Supplies and machines
   suppliesTitle: { en: 'Supplies', de: 'Rohstoffe' },
   machinesTitle: { en: 'Machines', de: 'Maschinen' },
-  hightechTitle: { en: 'High tech', de: 'Hightech' },
+  buildingTitle: machinesFor(machineKinds.building),
+  hightechTitle: machinesFor(machineKinds.hightech),
+  duckworksTitle: machinesFor(machineKinds.duckworks),
+  /** In a phone's bar of cards, over a tab that is called after the machines already. */
+  buildingShort: machineKinds.building,
+  hightechShort: machineKinds.hightech,
+  duckworksShort: machineKinds.duckworks,
   materialsTitle: { en: 'Materials', de: 'Materialien' },
   fuelTitle: { en: 'Combustibles', de: 'Brennmaterial' },
   fuelText: {

@@ -20,7 +20,7 @@ import {
   carryOut, chooseMachineMode, choosePackage, cutTown, dismantleMachines, joinTown, mineByHand, razeWork, setPrice, stepPrice, switchReorder, takeField,
 } from '../game/actions.js';
 import {
-  batchPrice, benchLacks, benchPackage, boughtRequisitions, canBuild, canMakeByHand, dearestDuck, demand, dismantledAtOnce, duckNeeds, duckPrice, duckWorth, effectAt, effectCount, hasAll, hasChoice, hasFlag, hasFor, hasInstead, hasWork, improverCost, inStock, isHandMade, isKnown, isMakeable, isRunning, leftToBurn, level, looksMatter,
+  batchPrice, benchLacks, benchPackage, boughtRequisitions, canBuild, canMakeByHand, cardNow, dearestDuck, demand, dismantledAtOnce, duckNeeds, duckPrice, duckWorth, effectAt, effectCount, hasAll, hasChoice, hasFlag, hasFor, hasInstead, hasWork, improverCost, inStock, isHandMade, isKnown, isMakeable, isRunning, leftToBurn, level, looksMatter,
   machineMode, openModes, powerFrom, packageCost, packagesHad, patternCost,
   machineById, machineCost, materialBatchPrice, materialById, materialsListed, needed, needOnHand, onHand, openImprovers, openRequisitions, optionNeeds, optionWorth, packageWorth,
   handBatch, hasPresses, nextStage, pressesIdle, recipeOf, reorders, requisitionCost, requisitionEffects, resaleValue, shipBlocker, shopOpen, shopStock, stageAt,
@@ -211,7 +211,10 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     shelfLook: byId('shelf-look'),
     supplies: byId('supplies'),
     machines: byId('machines'),
+    building: byId('building'),
     hightech: byId('hightech'),
+    duckworks: byId('duckworks'),
+    factoryName: byId('factory-name'),
     packaging: byId('packaging'),
     stylePart: byId('style-part'),
     packagingPart: byId('packaging-part'),
@@ -316,7 +319,9 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
 
   const machineCards = {
     machines: { container: el.machines, markup: rowMarkup, draw: drawRow },
+    building: { container: el.building, markup: rowMarkup, draw: drawRow },
     hightech: { container: el.hightech, markup: rowMarkup, draw: drawRow },
+    duckworks: { container: el.duckworks, markup: rowMarkup, draw: drawRow },
     // Beside research or the upgrades a machine looks like their boxes.
     research: { container: el.researchMachines, markup: boxMarkup, draw: drawBox },
     requisitions: { container: el.requisitionMachines, markup: boxMarkup, draw: drawBox },
@@ -345,7 +350,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   let lastToasted = state.log[0] ?? null;
 
   const listening = new AbortController();
-  for (const card of [el.machines, el.hightech]) stackWhereTight(card, '.row-actions', listening.signal);
+  for (const card of [el.machines, el.building, el.hightech, el.duckworks]) stackWhereTight(card, '.row-actions', listening.signal);
   const feedback = feedbackForm(state, listening.signal);
   const waves = playWaves(state, {
     box: byId('waves'), duck: byId('waves-duck'), price: byId('waves-price'), meter: byId('waves-meter'),
@@ -969,6 +974,8 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     el.barFunds.hidden = el.barRate.hidden = !isPaid;
     el.barPower.hidden = !isIndependent(state);
     el.topBar.hidden = !isPaid && !isIndependent(state);
+    // Without the workbench there is nothing in the factory but machines.
+    setText(el.factoryName, tr(isIndependent(state) ? text.machinesTitle : text.tabFactory));
     for (const tab of tabs) {
       const empty = cardsOf(tab).every(({ card }) => card.hidden);
       // One that was not there before moves as it comes, to be noticed.
@@ -1411,10 +1418,10 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     const isRead = sinceFigures >= tuning.rateShownSeconds;
     if (isRead) sinceFigures = 0;
     const revealed = visibleMachines(state);
-    const stray = revealed.find(m => !Object.hasOwn(machineCards, m.card));
-    if (stray) throw new Error(`Machine "${stray.id}" is offered in card "${stray.card}", which the page does not have.`);
+    const stray = revealed.find(m => !Object.hasOwn(machineCards, cardNow(state, m)));
+    if (stray) throw new Error(`Machine "${stray.id}" is offered in card "${cardNow(state, stray)}", which the page does not have.`);
     for (const [card, look] of Object.entries(machineCards)) {
-      look.container.hidden = !drawMachines(card, look, revealed.filter(m => m.card === card), isRead);
+      look.container.hidden = !drawMachines(card, look, revealed.filter(m => cardNow(state, m) === card), isRead);
     }
   }
 

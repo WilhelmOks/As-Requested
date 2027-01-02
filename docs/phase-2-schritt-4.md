@@ -8,7 +8,7 @@ ohne Rechnung dahinter, sie werden erst beim Balancing eingestellt.
 
 1. Sobald Stahlwerk und Betonwerk gebaut sind, kann die KI ein Siliziumwerk und eine Elektronikfabrik bauen. Beide
    verbrauchen viel Strom. Aus Silizium, Kupfer und Blattgold entsteht Elektronik. Beide stehen
-   in einer eigenen Kachel „Hightech“, weil die der Maschinen sonst zu lang wird.
+   in einer eigenen Kachel, siehe [Kacheln der Maschinen](phase-2.md#kacheln-der-maschinen).
 2. Mit Stahlwerk und Betonwerk kommen auch diese Upgrades, mit der ersten Elektronik die Forschung. Forschung
    kostet Elektronik, ein Upgrade das, woraus es besteht.
 3. In der Forschung stehen vier Energien offen nebeneinander. Der Spieler wählt, welche er zuerst will.
