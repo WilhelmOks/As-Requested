@@ -190,19 +190,19 @@ test('once the money is gone, the upgrades come back with the first field and wh
   const state = onLand(), told = (/** @type {string} */ wanted) => nextLocks(state).filter(({ card }) => card === wanted).map(({ count, have }) => [count.id, have]);
   const takesElectronics = (/** @type {typeof improvements[number]} */ improvement) => Object.hasOwn(improvementCost(state, improvement), ELECTRONICS);
   assert.deepEqual(told('research'), [['fields-taken', 0], ['electronics-made', 0]]);
-  assert.deepEqual(told('requisitions'), [['fields-taken', 0], ['basic-works', 0], ['electronics-made', 0]]);
+  assert.deepEqual(told('requisitions'), [['fields-taken', 0], ['basic-works', 0]]);
   for (const card of ['research', 'requisitions']) assert.equal(hasCome(state, card), false, `${card} shows more than its locks`);
   gather(state, 'fields-taken', 1);
-  assert.deepEqual([hasCome(state, 'requisitions'), told('requisitions')], [true, [['basic-works', 0], ['electronics-made', 0]]]);
+  assert.deepEqual([hasCome(state, 'requisitions'), told('requisitions')], [true, [['basic-works', 0]]]);
   const atOnce = openImprovements(state);
   assert.ok(atOnce.length > 0 && atOnce.every(({ needs }) => needs?.count === 'fields-taken'), atOnce.map(({ id }) => id).join());
   gather(state, 'basic-works', Infinity);
   const open = openImprovements(state);
   assert.ok(open.length > atOnce.length && open.every(improvement => improvement.card === 'requisitions' && !takesElectronics(improvement)), open.map(({ id }) => id).join());
-  assert.deepEqual([told('research'), told('requisitions')], [[['fields-taken', 1], ['electronics-made', 0]], [['electronics-made', 0]]]);
+  assert.deepEqual([told('research'), told('requisitions')], [[['fields-taken', 1], ['electronics-made', 0]], []]);
   gather(state, 'electronics-made', 1);
   const come = openImprovements(state).filter(improvement => !open.includes(improvement));
-  assert.ok(come.every(takesElectronics) && new Set(come.map(({ card }) => card)).size === 2, come.map(({ id }) => id).join());
+  assert.ok(come.length > 0 && come.every(improvement => improvement.card === 'research' && takesElectronics(improvement)), come.map(({ id }) => id).join());
   assert.deepEqual([told('research'), told('requisitions')], [[['fields-taken', 1]], []], 'something from abroad is given away');
   // The planning waits for a good part of the first sector, but not for all of it.
   assert.ok(nextLocks(state)[0].goal < fieldsOf.get(FIRST).length - 1);

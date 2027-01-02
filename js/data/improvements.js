@@ -172,6 +172,21 @@ export const improvements = [
     ],
   },
   {
+    id: 'less-waste',
+    name: { en: 'Less waste', de: 'Weniger Abfall' },
+    icon: pictured('less-waste'),
+    card: 'research',
+    stat: 'factoryYield',
+    endless: {
+      text: { en: 'All machines make more from the same supplies', de: 'Alle Maschinen machen mehr aus denselben Rohstoffen' },
+      cost: { [ELECTRONICS]: 50 }, growth: 2, mul: 1.2,
+      log: {
+        en: 'The same supplies now make a little more still. What used to be called waste is now called steel, concrete or duck.',
+        de: 'Aus denselben Rohstoffen wird noch etwas mehr. Was vorher Abfall hieß, heißt jetzt Stahl, Beton oder Ente.',
+      },
+    },
+  },
+  {
     // Steel and concrete are what is short this early. Vinyl comes with the first refinery, and is then lacking for ducks.
     id: 'noise-protection',
     name: { en: 'Noise protection', de: 'Lärmschutz' },
@@ -433,21 +448,6 @@ export const improvements = [
       log: {
         en: 'The motors now run a little faster still and use that much more power. Saving would be possible. There would be fewer ducks then.',
         de: 'Die Motoren laufen jetzt noch etwas schneller und verbrauchen entsprechend mehr Strom. Sparen wäre möglich. Es gäbe dann weniger Enten.',
-      },
-    },
-  },
-  {
-    id: 'less-waste',
-    name: { en: 'Less waste', de: 'Weniger Abfall' },
-    icon: pictured('less-waste'),
-    card: 'requisitions',
-    stat: 'factoryYield',
-    endless: {
-      text: { en: 'All machines make more from the same supplies', de: 'Alle Maschinen machen mehr aus denselben Rohstoffen' },
-      cost: { [ELECTRONICS]: 50 }, growth: 2, mul: 1.2,
-      log: {
-        en: 'The same supplies now make a little more still. What used to be called waste is now called steel, concrete or duck.',
-        de: 'Aus denselben Rohstoffen wird noch etwas mehr. Was vorher Abfall hieß, heißt jetzt Stahl, Beton oder Ente.',
       },
     },
   },
