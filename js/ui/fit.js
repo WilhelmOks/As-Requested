@@ -1,6 +1,8 @@
 // Keeping a line of text that may not wrap within the width it is given: where it would run past
 // it, its font is made just small enough to fit.
 
+import { whenResized } from './resized.js';
+
 /**
  * Keeps `line` no wider than its parent, shrinking its font below the size the page's styles give
  * it only as far as that needs, and keeps doing so as the line, its parent or the window changes
@@ -22,19 +24,8 @@ export function fitToWidth(line, signal) {
     line.style.fontSize = `${Math.floor(size * free / wide * 10) / 10}px`;
   }
 
-  // A size changing fits the line again, once a frame however many changed. Fitting within the
-  // observer's own call would change the sizes it is reporting.
-  let pending = 0;
-  const observer = new ResizeObserver(() => {
-    if (!pending) pending = requestAnimationFrame(() => { pending = 0; fit(); });
-  });
-  observer.observe(line);
-  observer.observe(room);
+  whenResized(fit, signal)([line, room]);
   window.addEventListener('resize', fit, { signal });
-  signal.addEventListener('abort', () => {
-    observer.disconnect();
-    cancelAnimationFrame(pending);
-    line.style.fontSize = '';
-  });
+  signal.addEventListener('abort', () => { line.style.fontSize = ''; });
   fit();
 }
