@@ -40,18 +40,18 @@ function rounded(n) {
   return Math.round(n / step) * step;
 }
 
-/** What the next field costs of steel, and as much again of concrete, where hardly anybody lives. @param {GameState} state */
-const nextPrice = state => landPrice.first * timesDearer(landPrice.dearer, state.fieldsTaken.length);
-
 /** What the way into the next sector costs, whichever that is, materials by id. @param {GameState} state @returns {Record<string, number>} */
-export const entryCost = state => Object.fromEntries(Object.entries(landPrice.entry).map(([id, times]) => [id, rounded(nextPrice(state) * times)]));
+export function entryCost(state) {
+  const { cost, dearer } = landPrice.entry, times = timesDearer(dearer, state.fieldsTaken.length);
+  return Object.fromEntries(Object.entries(cost).map(([id, n]) => [id, rounded(n * times)]));
+}
 
 /** What taking over a field next costs, materials by id. @param {GameState} state @param {string} id @returns {Record<string, number>} */
 export function fieldCost(state, id) {
   if (id === HOME) throw new Error(`Field "${id}" is not one to be taken over.`);
   const { people, sector } = fieldById(id);
   if (id === landOf(sector).home) return entryCost(state);
-  const each = rounded(nextPrice(state) * (1 + crowdCosts * people));
+  const each = rounded(landPrice.first * timesDearer(landPrice.dearer, state.fieldsTaken.length) * (1 + crowdCosts * people));
   return { [STEEL]: each, [CONCRETE]: each };
 }
 

@@ -206,6 +206,7 @@ Teil 5 im [Plan für Schritt 6](phase-2-schritt-6.md#8-das-ende-von-phase-2):
   [Plan für Schritt 6](phase-2-schritt-6.md#welcher-sektor-als-nächstes).
 - **Die Energien** untereinander, siehe [Plan für Schritt 4](phase-2-schritt-4.md).
 - **Die Preise weiterer Minen** gegen Ende. Seit [Leere Felder](#leere-felder) braucht man mehr davon, und jede ist teurer als die
-  vorige.
+  vorige. Ab der 20. einer Art steigen sie schon flacher als zuerst.
+- **Die Abwrackwerften:** Seit „Weniger Abfall“ auch für sie zählt, bringen zwölf davon am Ende zwei Drittel des Stahls.
 - **Das Ende von „Tiefere Minen“:** die vier Stufen, ihre Wirkung und ihre Preise.
 - **Draht:** Im Spielstand liegen 270 Millionen davon ungenutzt, jede Sekunde kommen 300.000 dazu.

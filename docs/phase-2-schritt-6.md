@@ -67,14 +67,17 @@ abgeschnittenes Stück ins Bild käme, zum Beispiel Südamerika auf der Karte vo
 - Kein Sektor ist etwas Besonderes, auch der erste nicht. Anlagen, Städte und Felder zählen überall gleich.
 - Das Seekabel ist gestrichen, mitsamt den Seewegen zwischen den Sektoren.
 
-**So ist es gebaut:** Der Einstieg kostet siebenmal so viel Stahl und Beton wie gerade ein menschenleeres Feld, dazu ein Zehntel
+**So ist es gebaut:** Der Einstieg kostet anfangs siebenmal so viel Stahl und Beton wie gerade ein menschenleeres Feld, dazu ein Zehntel
 davon an Elektronik. Weil [jedes Feld das nächste teurer macht](phase-2-schritt-3.md#was-ein-feld-kostet), steigt er von
 selbst: Der erste kostet 2.200 Stahl, 2.200 Beton und 220 Elektronik, die nächsten beiden rund das Vierfache des vorigen und
 die übrigen gut das Doppelte, wenn man die Sektoren nacheinander ausbaut. Man darf auch mehrere zugleich ausbauen, wenn man es sich leisten kann.
 
 **Nach 60 Feldern** steigen alle Preise für Land nur noch halb so schnell, denn die Kurve war ab dem fünften Sektor zu steil. Mit 83
-Feldern kostete der Einstieg sonst über 200.000 statt 87.500 Stahl und ein bewohntes Feld 60.000 statt 25.000. Verworfen: ein
+Feldern kostete der Einstieg sonst über 200.000 statt 87.500 Stahl und ein dicht bewohntes Feld 89.000 statt 33.500. Verworfen: ein
 Nachlass nur auf den Einstieg, denn die Felder dahinter blieben damit zu teuer.
+
+**Entschieden:** Die Felder steigen dann mit jedem weiteren um 3,5 %, der Einstieg um 4 %. Im letzten Sektor waren die Felder etwas
+zu teuer, der Einstieg sollte aber nicht billiger werden. Mit 140 Feldern kostet er so gut das Zehnfache eines menschenleeren Feldes.
 
 Neben der Weltkarte stehen der Preis für den nächsten Einstieg und zu jedem Sektor, was er bringt.
 
