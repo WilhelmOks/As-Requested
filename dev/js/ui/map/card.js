@@ -18,7 +18,7 @@ import { bringRate, computingFrom, inStock, materialById, powerFrom, rawIn, room
 import { entryCost, fieldCost, isWhole, ownFields, ownIn, richness, richnessWith, townPower, worksOn } from '../../game/land.js';
 import { fieldsInReach, isInReach, sectorsInReach } from '../../game/reach.js';
 import { tr } from '../../lang.js';
-import { addedMarkup, costMarkup, dealMarkup, fieldsMarkup, gainMarkup, markCosts, powerMade, powerMarkup, powerNeeded, powerOfWork, showAdded, sitesMarkup, sitesOfWork } from '../amounts.js';
+import { addedMarkup, costMarkup, dealMarkup, fieldsMarkup, gainMarkup, markCosts, powerMade, powerMarkup, powerNeeded, powerOfWork, ratesMarkup, showAdded, sitesMarkup, sitesOfWork } from '../amounts.js';
 import { setAttr, setDisabled, setMarkup, setText } from '../dom.js';
 import { iconSvg } from '../icon.js';
 import { drawWorks } from './built.js';
@@ -357,8 +357,8 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
       const amount = brings[work.id] ?? 0, { gives, computes, burns } = work, takes = n * (work.takes ?? 0);
       setMarkup(find(panel, `[data-work="${work.id}"]`), gives !== undefined ? madeOf(amount, { gives: n * powerFrom(state, work), burns })
         : computes !== undefined ? powerUsed(takes * amount / (n * computingFrom(state, computes)), takes) : powerUsed(takes * share, takes));
-      if (gives === undefined) setText(find(panel, `[data-brings="${work.id}"]`), computes !== undefined ? tr(text.computesNow, { n: amount })
-        : work.breaksInto ? tr(text.breaksNow, { n: amount, names: materialNames(work.breaksInto) }) : tr(text.perSecond, { n: amount }));
+      if (gives === undefined) setMarkup(find(panel, `[data-brings="${work.id}"]`), computes !== undefined ? tr(text.computesNow, { n: amount })
+        : work.breaksInto ? ratesMarkup(ofEach(work.breaksInto, amount)) : tr(text.perSecond, { n: amount }));
     }
   }
 
@@ -550,15 +550,15 @@ function fieldMarkup(state, id) {
       `<button type="button" class="buy land-buy" data-action="build-work" data-id="${work.id}" data-field="${id}">${dealMarkup(iconSvg(work.icon) + tr(work.name) + powerOfWork(state, work), sitesOfWork(work) + costMarkup(workCost(state, work.id, 1, inAll)) + addedMarkup(addedByBuilding(state, id, { [work.id]: 1 })))}</button>${whyMarkup(state, id, work)}`).join('') : ''}`);
 }
 
-/** The materials with these ids, by name. @param {string[]} ids */
-const materialNames = ids => list(ids.map(id => tr(materialById(id).name)));
+/** As much of every one of these. @param {string[]} ids @param {number} n */
+const ofEach = (ids, n) => Object.fromEntries(ids.map(id => [id, n]));
 
 /** What works are good for that are neither mines nor plants; nothing for those. @param {import('../../game/state.js').GameState} state @param {string} field @param {import('../../data/works.js').Work} work */
 function whyMarkup(state, field, work) {
   const { computes, inPlaceOf, breaksInto } = work;
   const computing = (/** @type {number | undefined} */ n = 0) => computingFrom(state, n);
   const why = computes !== undefined ? inPlaceOf ? tr(text.computesMore, { n: computing(computes), elsewhere: computing(workById(inPlaceOf).computes) }) : tr(text.computesHow, { n: computing(computes) })
-    : breaksInto ? tr(text.breaksHow, { icon: iconSvg(fieldIcon), fields: ownFields(state).length, n: bringRate(state, field, work), names: materialNames(breaksInto) }) : '';
+    : breaksInto ? tr(text.breaksHow, { icon: iconSvg(fieldIcon), fields: ownFields(state).length, amounts: list(breaksInto.map(id => tr(text.amount, { n: decimal(bringRate(state, field, work)), name: tr(materialById(id).name) }))) }) : '';
   return why && `<p class="land-why">${why}</p>`;
 }
 
@@ -582,7 +582,7 @@ export function byFieldsMarkup(state, circuit, found) {
   const line = (/** @type {string} */ icon, /** @type {string} */ says) => `<p>${iconSvg(icon)}<span>${says}</span></p>`;
   const broken = [...circuit.works.values()].reduce((sum, brings) => sum + (brings[yard.id] ?? 0), 0);
   const lines = (each > 0 && isAsked(...rawFor(planes)) ? line(planes.icon, `${tr(planes.name)}: ${tr(text.machinesSpeed)} <strong>${change(spedByFields(state, each))}</strong>`) : '')
-    + ((worksInAll(state)[yard.id] ?? 0) > 0 && isAsked(yard.standsBy) ? line(yard.icon, `${tr(text.breakingYards)}: ${tr(text.eachOf, { names: materialNames(yard.breaksInto ?? []) })} <strong>${tr(text.perSecond, { n: broken })}</strong>`) : '');
+    + ((worksInAll(state)[yard.id] ?? 0) > 0 && isAsked(yard.standsBy) ? line(yard.icon, `${tr(text.breakingYards)}: <strong>${ratesMarkup(ofEach(yard.breaksInto ?? [], broken))}</strong>`) : '');
   return lines && `<div class="land-by-fields"><strong>${tr(text.fieldsBring, { icon: iconSvg(fieldIcon), n: ownFields(state).length })}</strong><div>${lines}</div></div>`;
 }
 

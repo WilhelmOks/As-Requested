@@ -94,6 +94,7 @@ test('what all fields bring together is told with the sector it comes from, as i
   const has = (/** @type {string} */ markup, /** @type {string} */ of) => markup.includes(iconSvg(of));
   assert.deepEqual(inSectors(), [sector]);
   assert.ok(has(toldAll(), icon) && !has(toldAll(), planes.icon));
+  for (const id of breaksInto) assert.ok(has(toldAll(), materialById(id).icon), `nothing says how much ${id} that is`);
   state.improved[planes.id] = 1;
   const titanium = sectors.find(({ brings = {} }) => rawFor(planes).some(id => Object.hasOwn(brings, id)));
   assert.deepEqual(new Set(inSectors()), new Set([sector, titanium?.id]));

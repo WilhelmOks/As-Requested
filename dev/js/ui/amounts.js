@@ -20,6 +20,9 @@ export const costMarkup = amounts => costs(amounts, (id, n) => ` data-cost="${id
 /** What something gives. @param {Amounts} amounts */
 export const gainMarkup = amounts => costs(amounts, () => '', count, '+');
 
+/** What something brings every second. @param {Amounts} amounts */
+export const ratesMarkup = amounts => costs(amounts, () => '', n => tr(text.perSecond, { n }));
+
 /** @param {Amounts} amounts @param {(id: string, n: number) => string} marks @param {(n: number) => string} written @param {string} [sign]  before the number on the button */
 function costs(amounts, marks, written, sign = '') {
   return `<span class="costs">${Object.entries(amounts).map(([id, n]) => {
