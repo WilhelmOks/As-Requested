@@ -7,7 +7,7 @@ import { buyMachine, buyMaterial, buySupply, pickStyle, researchPattern, shipDuc
 import { shipBlocker, shopOpen, visibleMachines } from '../js/game/derived.js';
 import { nextStep } from '../js/game/plan.js';
 import { independence, opening } from '../js/data/plan.js';
-import { machines } from '../js/data/machines.js';
+import { machinesSold } from '../js/data/machines.js';
 import { LAND } from '../js/data/requisitions.js';
 import { styleKinds } from '../js/data/styles.js';
 import { VINYL } from '../js/data/supplies.js';
@@ -63,7 +63,7 @@ function beforePatterns(ducksMade) {
   const state = createState();
   state.ducksMade = ducksMade;
   state.batchesBought[VINYL] = 2;
-  state.owned[machines[0].id] = 1;
+  state.owned[machinesSold[0].id] = 1;
   return state;
 }
 

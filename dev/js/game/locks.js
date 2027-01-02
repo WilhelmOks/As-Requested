@@ -6,7 +6,7 @@ import { improvements } from '../data/improvements.js';
 import { machines, machinesSold } from '../data/machines.js';
 import { requisitions } from '../data/requisitions.js';
 import { cardsToCome } from './cards.js';
-import { improversOnLand, isForLand, needsToBuild, needsToImprove, openRequisitions, visibleMachines } from './derived.js';
+import { cardOnLand, improversOnLand, isForLand, needsToBuild, needsToImprove, openRequisitions, visibleMachines } from './derived.js';
 import { nextNeeds } from './improvements.js';
 import { isIndependent } from './land.js';
 import { neededAmount, neededCount, reached } from './unlocks.js';
@@ -45,7 +45,7 @@ function locksForMoney(state) {
  */
 function locksOnLand(state) {
   const waiting = [
-    ...machines.filter(machine => isForLand(state, machine)).map(machine => ({ card: machine.card, needs: needsToBuild(state, machine) })),
+    ...machines.filter(machine => isForLand(state, machine)).map(machine => ({ card: cardOnLand(machine), needs: needsToBuild(state, machine) })),
     ...improversOnLand(state).map(improving => ({ card: improving.card, needs: needsToImprove(state, improving) })),
     ...improvements.map(improvement => ({ card: improvement.card, needs: nextNeeds(state, improvement) })),
   ].flatMap(({ card, needs }) => (needs ? [{ card, needs }] : []));

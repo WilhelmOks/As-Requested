@@ -4,7 +4,7 @@
 import { machines } from '../data/machines.js';
 import { text } from '../data/text.js';
 import { generator, works } from '../data/works.js';
-import { supplyById } from '../game/derived.js';
+import { cardOnLand, supplyById } from '../game/derived.js';
 import { tr } from '../lang.js';
 import { cardTitles } from './page.js';
 
@@ -29,10 +29,10 @@ export function powerRows({ power, lacksFuel }) {
     account(nameOf(generator), power.generator),
   ];
   const working = machines.filter(({ id }) => Object.hasOwn(power.machines, id));
-  // By the card each is in, as what is spent of the money was.
-  const inFactory = [...new Set(working.map(({ card }) => card))].flatMap(card => {
-    const here = working.filter(machine => machine.card === card).map(({ id, name }) => account(tr(name), -power.machines[id], 2));
-    return [{ level: /** @type {const} */ ('card'), depth: 1, label: tr(text[cardTitles[card]]), rate: total(here) }, ...here];
+  // By the card each is in, in the order the page reads, as what is spent of the money was.
+  const inFactory = Object.keys(cardTitles).flatMap(card => {
+    const here = working.filter(machine => cardOnLand(machine) === card).map(({ id, name }) => account(tr(name), -power.machines[id], 2));
+    return here.length === 0 ? [] : [{ level: /** @type {const} */ ('card'), depth: 1, label: tr(text[cardTitles[card]]), rate: total(here) }, ...here];
   });
   const running = works.filter(({ id }) => Object.hasOwn(power.works, id)), digging = running.filter(({ digs }) => digs);
   const used = [

@@ -180,6 +180,22 @@ neue Verwendung:
   Spiel aus Städten zurückkommt, ist offen. „Urban Mining“ heißt das wirklich, nur wartet man
   normalerweise, bis die Gebäude leer sind.
 
+### Kacheln der Maschinen
+
+**Entschieden:** Ab dem Schnitt verteilen sich die Maschinen auf drei Kacheln, danach, wofür sie da sind. In Phase 1 ist es
+eine einzige, „Maschinen“.
+
+| Kachel | darin |
+|---|---|
+| Maschinen: Baustoffe | Metallwerkstatt, Stahlwerk, Betonwerk |
+| Maschinen: Hightech | Siliziumwerk, Elektronikfabrik |
+| Maschinen: Enten | Raffinerie, Formpresse, und was von Bastelroboter, Spinnerei, Glas- und Papierwerk noch zu zerlegen ist |
+
+Jede nennt sich im Titel „Maschinen“, damit klar ist, dass „alle Maschinen“ in einem Upgrade alle drei meint. Auf dem Handy liegen sie
+in einem Tab, der dann „Maschinen“ statt „Fabrik“ heißt, und in der Leiste darüber steht nur „Baustoffe“, „Hightech“ und „Enten“.
+
+**Verworfen:** „Schwermaschinen“, „Hightech-Maschinen“ und „Entenmaschinen“, weil davon auf dem Handy kein brauchbarer kurzer Name übrig bleibt.
+
 ## Der Strom
 
 **Entschieden:** Strom ist einer für alles. Was ein Kraftwerk macht, steht sofort überall zur Verfügung, auf jedem Feld

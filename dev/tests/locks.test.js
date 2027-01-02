@@ -103,7 +103,7 @@ test('the machines have come once one is on offer, and before that only what is 
 
 test('every card something can be locked in has a list for it on the page', () => {
   const lockedIn = new Set([...waitingCards, ...[...things, ...allMachines].map(({ card }) => card)]);
-  const sections = pageMarkup.split('<section class="card ').slice(1);
+  const sections = pageMarkup.split('<section class="card').slice(1);
   for (const card of lockedIn) {
     const section = sections.find(markup => markup.includes(`data-card="${card}"`));
     assert.ok(section?.split('</section>\n')[0].includes('data-locks'), `${card} has no list of what is locked in it`);

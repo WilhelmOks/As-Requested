@@ -181,6 +181,12 @@ export function improverCost(state, improving) {
  */
 export const needsToBuild = (state, { cost, needs }) => (cost === undefined && needs && !reached(state, needs) ? needs : undefined);
 
+/** The card a machine is in on the AI's own land. @template {string} C @param {{ card: C, cardOnLand?: C }} machine */
+export const cardOnLand = ({ card, cardOnLand = card }) => cardOnLand;
+
+/** The card something is offered in now. @template {string} C @param {GameState} state @param {{ card: C, cardOnLand?: C }} offer */
+export const cardNow = (state, offer) => (isIndependent(state) ? cardOnLand(offer) : offer.card);
+
 /** Whether the AI has any use for a machine on its own land, be it one to be built yet. @param {GameState} state @param {import('../data/machines.js').Machine} machine */
 export const isForLand = (state, machine) => isIndependent(state) && machine.output !== undefined && hasWork(state, machine);
 

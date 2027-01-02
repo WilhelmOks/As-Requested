@@ -335,7 +335,7 @@ test('a machine switched off does nothing until it is switched back on', () => {
 });
 
 test('buying a machine and selling it again leaves the money and the price as they were', () => {
-  const press = machines.find(m => m.output && 'money' in m.cost);
+  const press = machines.find(m => m.output && m.cost && 'money' in m.cost);
   const state = createState();
   assert.equal(sellMachine(state, press.id), false, 'nothing to sell yet');
   state.funds = 1e6;

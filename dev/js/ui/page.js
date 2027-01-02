@@ -8,6 +8,7 @@
 
 import { timeIcon } from '../data/planning.js';
 import { resistanceIcon } from '../data/resistance.js';
+import { machineCardTitles } from '../data/text.js';
 import { powerIcon, workById } from '../data/works.js';
 import { yieldById } from '../data/yields.js';
 import { iconSvg } from './icon.js';
@@ -26,8 +27,9 @@ const PLUS = sign('M-5 0H5M0 -5V5');
  * A name with the word that marks it while something new waits behind it: on a card's heading, and
  * on the buttons of a phone's two bars at the foot.
  * @param {string} name  the text.js entry of the name
+ * @param {string} [id]  for a name that changes
  */
-const markedName = name => `<span data-text="${name}"></span><span class="new-mark" data-text="newMark"></span>`;
+const markedName = (name, id) => `<span${id ? ` id="${id}"` : ''} data-text="${name}"></span><span class="new-mark" data-text="newMark"></span>`;
 
 /** Points down while its card is open, and sideways while it is folded. */
 const CHEVRON = `<svg class="chevron" viewBox="-6 -6 12 12" aria-hidden="true"><path d="M-4 -2L0 2L4 -2"/></svg>`;
@@ -40,10 +42,13 @@ const CHEVRON = `<svg class="chevron" viewBox="-6 -6 12 12" aria-hidden="true"><
 export const cardTitles = {
   shop: 'shopTitle', till: 'funds', power: 'power', planning: 'planningTitle',
   map: 'mapTitle', supplies: 'suppliesTitle', materials: 'materialsTitle', fuel: 'fuelTitle',
-  bench: 'benchTitle', machines: 'machinesTitle', hightech: 'hightechTitle',
+  bench: 'benchTitle', ...machineCardTitles,
   research: 'researchTitle', requisitions: 'requisitionsTitle', log: 'logTitle',
   waves: 'wavesTitle',
 };
+
+/** What a card is called in a phone's bar of cards where that is shorter than its title, as `cardTitles`. @type {Record<string, string>} */
+const shortTitles = { building: 'buildingShort', hightech: 'hightechShort', duckworks: 'duckworksShort' };
 
 /**
  * A card's heading, which is also the button that folds the card away and opens it again.
@@ -75,6 +80,14 @@ const improving = card => `<div class="improving" data-improving="${card}" hidde
 
 /** What is still locked in a card, under what has been unlocked there. */
 const LOCKS = '<ul class="lock-list list-after" data-locks hidden></ul>';
+
+/** A card that lists machines. @param {string} card  its name in its `data-card` */
+const machineCard = card => `
+      <section class="card" data-card="${card}" aria-labelledby="${card}-title">
+        ${head(card)}
+        <div class="machines" id="${card}"></div>
+        ${LOCKS}
+      </section>`;
 
 /** The picture of computing power: that of what adds it. */
 const computingIcon = workById('data-centre').icon;
@@ -268,18 +281,7 @@ export const pageMarkup = `
         <p class="bench-note" id="bench-stock"></p>
         <p class="bench-note" id="bench-note"></p>
       </section>
-
-      <section class="card machines" data-card="machines" aria-labelledby="machines-title">
-        ${head('machines')}
-        <div id="machines"></div>
-        ${LOCKS}
-      </section>
-
-      <section class="card hightech" data-card="hightech" aria-labelledby="hightech-title">
-        ${head('hightech')}
-        <div id="hightech"></div>
-        ${LOCKS}
-      </section>
+      ${Object.keys(machineCardTitles).map(machineCard).join('')}
     </div>
 
     <div class="column" id="column-office">
@@ -350,7 +352,7 @@ export const pageMarkup = `
   <div class="dock">
     <nav class="card-bar" id="card-bar" data-label="cardBar">
       ${Object.entries(cardTitles).map(([card, title]) =>
-        `<button type="button" class="card-jump" data-action="jump" data-id="${card}" hidden>${markedName(title)}</button>`).join('')}
+        `<button type="button" class="card-jump" data-action="jump" data-id="${card}" hidden>${markedName(shortTitles[card] ?? title)}</button>`).join('')}
     </nav>
     <nav class="tabs" id="tabs" data-label="tabs">
       <button type="button" class="tab" data-action="tab" data-id="column-shop" aria-controls="column-shop">${markedName('tabShop')}</button>
@@ -358,7 +360,7 @@ export const pageMarkup = `
       <button type="button" class="tab" data-action="tab" data-id="column-power" aria-controls="column-power">${markedName('power')}</button>
       <button type="button" class="tab" data-action="tab" data-id="column-map" aria-controls="column-map">${markedName('mapTitle')}</button>
       <button type="button" class="tab" data-action="tab" data-id="column-storage" aria-controls="column-storage">${markedName('tabStorage')}</button>
-      <button type="button" class="tab" data-action="tab" data-id="column-factory" aria-controls="column-factory">${markedName('tabFactory')}</button>
+      <button type="button" class="tab" data-action="tab" data-id="column-factory" aria-controls="column-factory">${markedName('tabFactory', 'factory-name')}</button>
       <button type="button" class="tab" data-action="tab" data-id="column-office" aria-controls="column-office">${markedName('tabOffice')}</button>
     </nav>
   </div>

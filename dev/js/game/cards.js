@@ -6,7 +6,7 @@
 // A card that has not come can still show what is locked in it (see locks.js), but nothing else.
 
 import { patternResearch } from '../data/research.js';
-import { boughtRequisitions, hasFlag, leftToBurn, materialsListed, openImprovers, openRequisitions, shopNeeds, visibleMachines } from './derived.js';
+import { boughtRequisitions, cardNow, hasFlag, leftToBurn, materialsListed, openImprovers, openRequisitions, shopNeeds, visibleMachines } from './derived.js';
 import { madeImprovements, openImprovements } from './improvements.js';
 import { isIndependent } from './land.js';
 import { canPlan } from './planning.js';
@@ -38,8 +38,11 @@ const firstShown = {
  * @type {Record<string, (state: GameState) => boolean>}
  */
 const listing = {
+  // All machines are in one card at first, and on the AI's own land in one for each kind.
   machines: s => offersIn(s, 'machines'),
+  building: s => offersIn(s, 'building'),
   hightech: s => offersIn(s, 'hightech'),
+  duckworks: s => offersIn(s, 'duckworks'),
   materials: s => materialsListed(s).length > 0,
   fuel: s => leftToBurn(s).length > 0,
   waves: s => hasFlag(s, 'waves'),
@@ -70,7 +73,7 @@ export function hasCome(state, card) {
 
 /** Whether a card has something to buy in it, or had. @param {GameState} state @param {string} card */
 function offersIn(state, card) {
-  return [...visibleMachines(state), ...openRequisitions(state), ...boughtRequisitions(state)].some(offer => offer.card === card);
+  return [...visibleMachines(state), ...openRequisitions(state), ...boughtRequisitions(state)].some(offer => cardNow(state, offer) === card);
 }
 
 /** The cards that have not come yet, with what they wait for, where that is an amount of something. @param {GameState} state */
