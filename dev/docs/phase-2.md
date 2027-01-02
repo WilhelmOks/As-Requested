@@ -107,6 +107,8 @@ Ob auf der Karte Tag oder Nacht ist, richtet sich nach der Uhr des Geräts.
   Menschen.
 - **Übernehmen:** Mit dem Knopf neben der Karte, oder mit einem Doppelklick oder Doppeltippen auf das Feld. Beides muss
   dasselbe Feld treffen. Fehlt noch etwas dafür, wird es nur ausgewählt, und der Knopf zeigt, was fehlt.
+  Dass es so auch geht, steht klein unter dem Knopf, auf dem Handy mit dem Doppeltippen. **Verworfen:** es beim nächsten Schritt,
+  im Protokoll, als Tooltip oder hinter dem (i) zu erklären. Dort liest man es nicht dann, wenn man es braucht.
 - **Namen:** Ein angetipptes Feld sagt, wo es liegt. So kann das Protokoll Orte nennen.
 
 Was jedes Feld hergibt und wie viele Menschen dort leben, zeigt die Karte im Spiel,

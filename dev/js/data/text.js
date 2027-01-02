@@ -365,6 +365,8 @@ export const text = {
   townOnNet: { en: 'City on the grid', de: 'Stadt am Netz' },
   fieldFar: { en: 'Does not touch any field of your own yet.', de: 'Grenzt noch an kein eigenes Feld.' },
   takeField: { en: 'Take over', de: 'Übernehmen' },
+  takeByClicks: { en: 'A double click on the field does the same.', de: 'Geht auch mit einem Doppelklick auf das Feld.' },
+  takeByTaps: { en: 'A double tap on the field does the same.', de: 'Geht auch durch Doppeltippen auf das Feld.' },
   lacksFuel: {
     en: (/** @type {{ fuel: string }} */ { fuel }) => `short of ${fuel.toLowerCase()}`,
     de: (/** @type {{ fuel: string }} */ { fuel }) => `${fuel} fehlt`,
