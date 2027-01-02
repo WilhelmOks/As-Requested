@@ -39,7 +39,9 @@ Zwei Gegenspieler und was daraus folgt:
 
 ### Was Widerstand weckt
 
-Jedes übernommene Feld weckt Widerstand: **(1 + Anlagen) × Menschen.**
+Jedes übernommene Feld weckt Widerstand: **(1 + 0,75 × Anlagen) × Menschen.**
+
+Zuerst zählten die Anlagen voll. Damit war der Anfang zu hart.
 
 | Anlage | zählt |
 |---|---|
@@ -59,8 +61,8 @@ Jedes übernommene Feld weckt Widerstand: **(1 + Anlagen) × Menschen.**
 Beispiele:
 
 - Saskatchewan, gerade übernommen: 2. Alles läuft 6 % langsamer.
-- Saskatchewan und Arizona, beide mit drei Minen oder Heizkraftwerken: 8 + 12 = 20. Das sind 40 %.
-- Ein Feld mit einem Kernkraftwerk weckt in Ontario 12, in Québec 48.
+- Saskatchewan und Arizona, beide mit drei Minen oder Heizkraftwerken: 6,5 + 9,75, also rund 16. Das sind 35 %.
+- Ein Feld mit einem Kernkraftwerk weckt in Ontario 9,5, in Québec 38.
 
 Was daraus folgt:
 

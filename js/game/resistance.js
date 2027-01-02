@@ -17,7 +17,7 @@ import { steady } from './steady.js';
  */
 function stirred(state, id, there) {
   if (id === HOME) return 0;
-  const counts = there.reduce((sum, { work, n }) => sum + work.stirs * n, contest.field);
+  const counts = there.reduce((sum, { work, n }) => sum + work.stirs * n * contest.works, contest.field);
   return Math.max(0, counts) * contest.byPeople[fieldById(id).people] * stat(state, 'resistanceWoken');
 }
 

@@ -6,7 +6,7 @@ import { pictured } from './icons.js';
 
 /**
  * What each side starts from: the AI's computing power, and the people it has against it.
- * @type {{ computing: number, field: number, byPeople: Record<import('./fields.js').People, number> }}
+ * @type {{ computing: number, field: number, works: number, byPeople: Record<import('./fields.js').People, number> }}
  */
 export const contest = {
   /**
@@ -16,6 +16,8 @@ export const contest = {
   computing: 30,
   /** What a field taken over counts by itself, beside what stands on it (`stirs` in works.js). */
   field: 1,
+  /** How much of what the works there are said to wake counts beside that. More makes it matter more where they are built, and less how many fields there are. */
+  works: 0.75,
   /** How many times over all of that counts, by how many people live there. */
   byPeople: { 0: 1, 1: 2, 2: 3, 3: 5, 4: 8 },
 };
