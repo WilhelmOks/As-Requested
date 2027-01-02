@@ -566,14 +566,16 @@ button, label, input { touch-action: manipulation; }
 }
 .land-yield .icon { width: 17px; height: 17px; margin: 0 3px 0 0; }
 :is(.land-panel, .planning) .land-buy { display: block; width: 100%; margin-top: 8px; padding: 6px 10px; white-space: normal; }
+/* As high as one to build, which has a border below it. */
+.planning .land-buy.sell:not([aria-disabled="true"]) { padding-bottom: 7.5px; }
 /* The one to mine by hand stands above whatever comes next. */
 .land-parts > :first-child > .land-buy { margin-bottom: 11px; }
 .land-room { display: flex; align-items: center; gap: 5px; margin: 10px 0 0; font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
 .land-added { display: inline-flex; align-items: center; font-weight: 700; color: var(--resistance-deep); }
 .land-added[hidden] { display: none; }
-/* On a button that can be pressed it stands on ink. */
-.buy:not([aria-disabled="true"]) .land-added { color: var(--resistance-light); }
-.buy:not([aria-disabled="true"]) .land-added .icon { color: #fff; }
+/* On a button that spends and can be pressed it stands on ink. */
+.buy:not([aria-disabled="true"], .sell) .land-added { color: var(--resistance-light); }
+.buy:not([aria-disabled="true"], .sell) .land-added .icon { color: #fff; }
 .land-added .icon, .land-resists .icon { width: 17px; height: 17px; margin-right: 3px; }
 .land-panel .land-price { display: flex; flex-wrap: wrap; gap: 2px 8px; }
 .land-by-fields { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-bottom: 6px; }
@@ -1217,8 +1219,8 @@ button, label, input { touch-action: manipulation; }
   padding-inline: 6px;
 
   &.sell { grid-area: 1 / 1; }
-  /* Its border would add to its edge, and have it come out lower than the other. */
-  &.sell:not([aria-disabled="true"]) { border-bottom-width: 0; padding-bottom: 9.5px; }
+  /* As high as the other, which has a border below it. */
+  &.sell:not([aria-disabled="true"]) { padding-bottom: 9.5px; }
   /* With two lines on it, or it would come out very high. */
   &:has(> .deal), .is-stacked > & { padding-block: 4px; }
   &.sell:not([aria-disabled="true"]):is(:has(> .deal), .is-stacked > *) { padding-bottom: 5.5px; }
@@ -1359,8 +1361,17 @@ button, label, input { touch-action: manipulation; }
 .buy:not(.sell, [aria-disabled="true"]) { --trim: 0 1px 0 #8B8F98; --lip: 4px; --rest: 2px; }
 .buy:hover:not([aria-disabled="true"]) { background: #3C3E43; }
 
-/* Selling gives something back rather than spending, so it stands back from the buttons that spend. */
-.buy.sell:not([aria-disabled="true"]) { --edge: var(--ink); border-color: var(--ink); background: var(--surface); color: var(--ink); }
+/* Selling and tearing down give something back, so they stand back from the buttons that only spend. A border below would
+   add to the edge. */
+.buy.sell:not([aria-disabled="true"]) {
+  --edge: var(--ink);
+  --lip: 4px;
+  --rest: 2px;
+  border-color: var(--ink);
+  border-bottom-width: 0;
+  background: var(--surface);
+  color: var(--ink);
+}
 .buy.sell:hover:not([aria-disabled="true"]) { background: var(--surface-2); }
 
 .buy[aria-disabled="true"] {
