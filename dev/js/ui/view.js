@@ -40,7 +40,7 @@ import { isPlain, kindById, optionById, optionsOf, plainStyle } from '../game/st
 import { hasCome } from '../game/cards.js';
 import { nextLocks } from '../game/locks.js';
 import { nextStep } from '../game/plan.js';
-import { change, clock, count, countAsked, fullCount, list, moneyHeld, moneySign, nearest, percent, priceTag, rateSign, roughMoney, signedDecimal, signedRate, wholeMoney } from '../format.js';
+import { change, clock, count, countAsked, fullCount, list, moneyHeld, moneySign, nearest, percent, priceTag, rateSign, roughMoney, signedDecimal, signedRate, sizeInWords, wholeMoney } from '../format.js';
 import { tr } from '../lang.js';
 import { DEV_PASSPHRASE, devMode, devModeSwitchShown, findDevMode, freeClicks, freeNeedsShift, pressedFree } from '../dev.js';
 import { duckSvg } from './duck-art.js';
@@ -182,6 +182,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     arrangeAnew: /** @type {HTMLButtonElement} */ (byId('arrange-anew')),
     offline: /** @type {HTMLInputElement} */ (byId('offline')),
     ducksMade: byId('ducks-made'),
+    ducksSize: byId('ducks-size'),
     topBar: byId('top-bar'),
     contests: /** @type {HTMLElement[]} */ ([...document.querySelectorAll('[data-contest]')]),
     tabs: byId('tabs'),
@@ -919,6 +920,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     }
 
     setText(el.ducksMade, fullCount(state.ducksMade));
+    setText(el.ducksSize, sizeInWords(state.ducksMade));
     const step = nextStep(state);
     if (step) {
       el.plan.hidden = false;

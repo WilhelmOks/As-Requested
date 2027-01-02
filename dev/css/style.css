@@ -221,6 +221,17 @@ button, label, input { touch-action: manipulation; }
   text-transform: uppercase;
   color: var(--duck);
 }
+/* How large the count is, in words, once its digits are many: read as one sentence with the label. */
+.tally-size {
+  margin-right: 3px;
+  font-size: 17px;
+  /* Makes the label's line no higher, so that the page does not move when it comes. */
+  line-height: 0;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #fff;
+}
+.tally-size:empty { display: none; }
 
 /* ---------- Briefing ---------- */
 
