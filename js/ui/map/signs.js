@@ -1,12 +1,12 @@
 // The signs on the fields of a sector, as SVG over the map of that. What is on them is what the player looks at: what
-// is dug up there, the power plants and what those could live on, with the data centres, or the resistance the field wakes, with the power its
-// town gets against that. By the first two stands what room there is on it to build. All are drawn larger the farther off the map is, to stay readable, but
+// is dug up there, the power plants and what those could live on, the data centres with either of them, or the resistance
+// the field wakes, with the power its town gets against that. By the first two stands what room there is on it to build. All are drawn larger the farther off the map is, to stay readable, but
 // only as far as there is room for them on every field, so that none looks as if it mattered more.
 
 import { resistanceIcon } from '../../data/resistance.js';
 import { fieldById, fieldsOf } from '../../data/fields.js';
 import { ICON_GRID } from '../../data/icons.js';
-import { plantLivingOn, powerIcon, siteIcon } from '../../data/works.js';
+import { centreLivingOn, plantLivingOn, powerIcon, siteIcon } from '../../data/works.js';
 import { yieldById } from '../../data/yields.js';
 import { count, nearest, signedDecimal } from '../../format.js';
 import { roomOn, usersOn } from '../../game/derived.js';
@@ -58,22 +58,28 @@ const counted = n => (n > 0 ? count(n) : '');
 /** The resistance a field wakes, as it is shown. @param {Circuit} now @param {string} id */
 const resistanceOn = (now, id) => nearest(now.resisted.get(id) ?? 0);
 
+/**
+ * Works of some kind on a field. What one of them lives on has the picture of that one, for one sign to say where there are
+ * some and where there could be; the others only have one where there are some.
+ * @param {GameState} state @param {string} id @param {Map<string, import('../../data/works.js').Work>} livingOn  those that live on something, by the id of that
+ * @param {(work: import('../../data/works.js').Work) => boolean} isOther  whether it is one of the others
+ * @returns {Sign[]}
+ */
+function worksSeen(state, id, livingOn, isOther) {
+  const standing = worksOn(state, id), living = fieldById(id).yields.flatMap(found => livingOn.get(found) ?? []);
+  return [
+    ...living.map(({ id: kind, icon }) => ({ icon, text: counted(standing.find(({ work }) => work.id === kind)?.n ?? 0) })),
+    ...standing.filter(({ work }) => isOther(work)).map(({ work, n }) => ({ icon: work.icon, text: counted(n) })),
+  ];
+}
+
+/** The data centres of a field, neither a resource nor a plant, but in the way of both: they are seen by either, and once by the two together. @param {GameState} state @param {string} id */
+const centresSeen = (state, id) => worksSeen(state, id, centreLivingOn, ({ computes, standsBy }) => computes !== undefined && !standsBy);
+
 /** What there is to see on a field, for each look at it. @type {Record<Lens, (state: GameState, now: Circuit, id: string) => Sign[]>} */
 const seenOn = {
-  yields: (state, _, id) => fieldById(id).yields.filter(found => !plantLivingOn.has(found)).map(found => ({ icon: yieldById(found).icon, text: counted(usersOn(state, id, found)) })),
-  /**
-   * What a plant can live on has the picture of that plant, for one sign to say where there are some and where there could be.
-   * Those that burn something, and data centres, could be on any field, and so only have one where there are some; a data
-   * centre that needs something there is told of with that, by the resources.
-   */
-  power: (state, _, id) => {
-    const standing = worksOn(state, id);
-    const living = fieldById(id).yields.flatMap(found => plantLivingOn.get(found) ?? []);
-    return [
-      ...living.map(({ id: plant, icon }) => ({ icon, text: counted(standing.find(({ work }) => work.id === plant)?.n ?? 0) })),
-      ...standing.filter(({ work }) => work.burns || (work.computes && !work.standsBy)).map(({ work, n }) => ({ icon: work.icon, text: counted(n) })),
-    ];
-  },
+  yields: (state, _, id) => fieldById(id).yields.filter(found => !plantLivingOn.has(found) && !centreLivingOn.has(found)).map(found => ({ icon: yieldById(found).icon, text: counted(usersOn(state, id, found)) })),
+  power: (state, _, id) => worksSeen(state, id, plantLivingOn, ({ burns }) => burns !== undefined),
   /** A town that gets all its power wakes none, so that both stand there only where it is short of some. */
   resistance: (_, now, id) => {
     const n = resistanceOn(now, id), share = now.towns.get(id);
@@ -147,12 +153,13 @@ function drawTints(now, ids) {
 export function drawSigns(state, now, sector, lenses) {
   if (lenses.length === 0) return '';
   /** @type {Map<string, Block>} */
-  const blocks = new Map();
+  const blocks = new Map(), isResistance = lenses.includes(ALONE);
   for (const id of fieldsOf.get(sector) ?? []) {
     const signs = /** @type {Lens[]} */ (['yields', 'power', 'resistance']).filter(lens => lenses.includes(lens)).flatMap(lens => seenOn[lens](state, now, id));
+    if (!isResistance) signs.push(...centresSeen(state, id));
     if (signs.length > 0) blocks.set(id, arranged(signs));
   }
-  const most = Math.min(...[...blocks.values()].map(block => block.most)), isResistance = lenses.includes(ALONE);
+  const most = Math.min(...[...blocks.values()].map(block => block.most));
   return (isResistance ? drawTints(now, [...blocks.keys()]) : '') + [...blocks].map(([id, block]) => drawBlock(id, block, most)).join('')
     + (isResistance ? '' : drawSites(state, sector, blocks, most));
 }
