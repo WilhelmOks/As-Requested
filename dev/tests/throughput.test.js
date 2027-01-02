@@ -7,6 +7,7 @@ import { supplies, VINYL } from '../js/data/supplies.js';
 import { tuning } from '../js/data/tuning.js';
 import { works } from '../js/data/works.js';
 import { circuit } from '../js/game/circuit.js';
+import { pressPlain } from '../js/game/produce.js';
 import { hasWork, level, machineById } from '../js/game/derived.js';
 import { gameNearLand } from '../js/game/near-land.js';
 import { gameNearWorld } from '../js/game/near-world.js';
@@ -65,6 +66,28 @@ test('in the factory, presses take vinyl for the ducks they make', () => {
   assert.deepEqual([...takes, ...makes].map(({ id }) => id), [VINYL, PLAIN_DUCK]);
   isAbout(-takes[0].all, changed('supplies', VINYL), 'vinyl');
   isAbout(makes[0].all, made, 'ducks');
+});
+
+test('pressing millions of ducks in one step holds nothing up, and every one of them is there and has taken its vinyl', () => {
+  const state = gameNearWorld(), due = 2e7, vinyl = 1 / 64, { ducksMade, stockPlain } = state;
+  state.supplies[VINYL] = due * vinyl + 1;
+  const began = performance.now();
+  assert.equal(pressPlain(state, due, vinyl), due);
+  // One after another they take seconds.
+  assert.ok(performance.now() - began < 200, `${performance.now() - began} ms`);
+  assert.deepEqual([state.ducksMade - ducksMade, state.stockPlain - stockPlain, state.supplies[VINYL]], [due, due, 1]);
+});
+
+test('presses make as many of the ducks due as there is vinyl for, to the last one, and never take more than there is', () => {
+  const state = gameNearWorld();
+  for (let n = 1; n <= 2000; n++) {
+    const vinyl = 1 / (n * 1.1), stock = n % 7 + n / 3;
+    state.supplies[VINYL] = stock;
+    const made = pressPlain(state, 1e9, vinyl);
+    assert.ok(state.supplies[VINYL] >= 0, `${made} ducks of ${vinyl} out of ${stock}`);
+    assert.ok(state.supplies[VINYL] < vinyl * (1 + 1e-6), `${state.supplies[VINYL]} left over with ${vinyl} a duck`);
+    assert.equal(pressPlain(state, 0, vinyl), 0);
+  }
 });
 
 test('crafting robots take plain ducks, and of raw supplies and of materials as many as go from the stocks together', () => {

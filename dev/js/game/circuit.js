@@ -17,9 +17,8 @@ import { fullResistance, tiedUp } from './resistance.js';
 import { bringRate, computingFrom, isLeft, isRunning, leftToBurn, level, madeOnLand, materialById, onHand, powerFrom, powerOfOne, rateOfOne, recipeOf, runYield, stat, supplyById } from './derived.js';
 import { isIndependent, townPower, worksOn } from './land.js';
 import { shareOut } from './power.js';
-import { produceDuck } from './produce.js';
+import { pressPlain } from './produce.js';
 import { steady } from './steady.js';
-import { plainStyle } from './style.js';
 
 /** @typedef {import('./state.js').GameState} GameState */
 /** @typedef {Record<string, number>} Amounts  by the id of a supply or material */
@@ -450,7 +449,7 @@ export function runLand(state, dt) {
   if (!isIndependent(state)) throw new Error('There is no land of its own yet for time to pass on.');
   const now = circuit(state);
   burn(state, now.burnt * dt);
-  // What the presses take of the vinyl goes duck by duck, below.
+  // What the presses take of the vinyl goes by whole ducks, below.
   for (const [id, rate] of Object.entries({ ...now.supplies, [VINYL]: now.made[VINYL] ?? 0 })) state.supplies[id] = Math.max(0, state.supplies[id] + rate * dt);
   for (const [id, rate] of Object.entries(now.materials)) state.materials[id] = Math.max(0, onHand(state, materialById(id)) + rate * dt);
   for (const [id, rate] of Object.entries(now.made)) if (rate > 0 && id !== VINYL) state.madeAt[id] = state.time;
@@ -465,7 +464,7 @@ function pressDucks(state, now, dt) {
     const progress = (state.progress[machine.id] ?? 0) + now.machines[machine.id].runs * dt;
     const ducks = Math.floor(progress);
     state.progress[machine.id] = progress - ducks;
-    for (let i = 0; i < ducks && state.supplies[VINYL] >= vinyl; i++) produceDuck(state, plainStyle(), { vinyl });
+    pressPlain(state, ducks, vinyl);
   }
 }
 
