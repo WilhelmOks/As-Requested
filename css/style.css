@@ -1400,22 +1400,22 @@ button, label, input { touch-action: manipulation; }
    it starts at the top. */
 :is(.req, .req-list, .improving):not([hidden]) ~ .list-after { margin-top: 8px; }
 
-/* What there is of the things the AI pays in, above the prices it pays in them. The button that folds them away has
-   the whole row below them. Folded away, all of it is a single one that shows nothing but their pictures, and is the
-   button that brings the others back. */
-.stocks { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 5px; margin-bottom: 10px; }
-.stocks[data-fold]:not(.is-folded) { margin-bottom: 6px; }
+/* What there is of the things the AI pays in, above the prices it pays in them. The button that folds them away
+   floats at the end of them, as wide as it takes for its arrow to be in the middle: so it stands beside the last row
+   where that leaves the middle free, and below it where it does not. Folded away, all of it is a single one that
+   shows nothing but their pictures, and is the button that brings the others back. */
+.stocks { display: flow-root; margin-bottom: 5px; text-align: right; }
 .stocks[hidden] { display: none; }
-.stock-list { display: contents; }
-.stock-fold { display: inline-flex; align-items: center; justify-content: center; width: 100%; height: 18px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
-.stock-fold .chevron { transform: rotate(180deg); }
-.stock-icons { display: none; }
-.stocks.is-folded .stock-list { display: none; }
-.stocks.is-folded .stock-icons { display: flex; gap: 5px; margin-right: 5px; }
-.stocks.is-folded .stock-fold { width: auto; height: 26px; padding: 0 8px 0 6px; }
+.stocks .stocked, .stocks.is-folded .stock-fold { margin: 0 0 5px 5px; border: 1px solid #C6C7CB; border-radius: 999px; background: var(--surface); vertical-align: top; }
+.stocks .stocked { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 4px; }
+.stock-fold { display: inline-flex; align-items: center; height: 26px; padding: 0 8px 0 6px; color: var(--ink); cursor: pointer; }
+.stocks:not(.is-folded) .stock-fold { position: relative; float: left; justify-content: flex-end; width: calc(50% + 16px); height: 18px; margin: 4px 0 1px; padding: 0 10px 0 0; border: 0; background: none; }
+/* The rest of its row can be pressed as well, but for what stands there. */
+.stocks:not(.is-folded) .stock-fold::after { content: ''; position: absolute; left: 100%; top: 0; bottom: 0; width: calc(100% - 32px); }
+.stocks:not(.is-folded) .stock-fold .chevron { transform: rotate(180deg); }
 .stocks.is-folded .chevron { transform: none; }
-.stocks .stocked, .stocks.is-folded .stock-fold { border: 1px solid #C6C7CB; border-radius: 999px; background: var(--surface); }
-.stocks .stocked { display: inline-flex; align-items: center; gap: 4px; }
+.stocks.is-folded .stock-list, .stocks:not(.is-folded) .stock-icons { display: none; }
+.stock-icons { display: flex; gap: 5px; margin-right: 5px; }
 .stocks .icon { width: 18px; height: 18px; margin: 0; }
 .stocks .row-rate:empty { display: none; }
 
