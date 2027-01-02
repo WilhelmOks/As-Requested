@@ -31,6 +31,12 @@ function costs(amounts, marks, written, sign = '') {
   }).join('')}</span>`;
 }
 
+/** How much there is of something, as its picture and a number to be filled in. @param {string} id @param {string} [more]  markup after that */
+export function stockedMarkup(id, more = '') {
+  const { name, icon } = thingById(id).thing;
+  return `<span class="stocked" data-stock="${id}" title="${tr(name)}">${iconSvg(icon)}<strong data-have></strong>${more}</span>`;
+}
+
 /** Power that something takes or gives. @param {string} said  that in words @param {string} written @param {string} [marks]  attributes to find it by */
 export const powerMarkup = (said, written, marks = '') => oneMarkup(powerIcon, said, written, marks);
 

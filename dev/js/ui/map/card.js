@@ -14,11 +14,11 @@ import { change, count, decimal, list, nearest, percent, signedDecimal } from '.
 import { addedByBuilding, addedByTaking, fullResistance, isResisted } from '../../game/resistance.js';
 import { takenOnLand, workCost, worksInAll } from '../../game/building.js';
 import { powerLeft } from '../../game/circuit.js';
-import { bringRate, computingFrom, inStock, materialById, powerFrom, rawIn, roomOn, spedByFields, stat, supplyById, thingById, worksFor } from '../../game/derived.js';
+import { bringRate, computingFrom, inStock, materialById, powerFrom, rawIn, roomOn, spedByFields, stat, supplyById, worksFor } from '../../game/derived.js';
 import { entryCost, fieldCost, isWhole, ownFields, ownIn, richness, richnessWith, townPower, worksOn } from '../../game/land.js';
 import { fieldsInReach, isInReach, sectorsInReach } from '../../game/reach.js';
 import { tr } from '../../lang.js';
-import { addedMarkup, costMarkup, dealMarkup, fieldsMarkup, gainMarkup, markCosts, powerMade, powerMarkup, powerNeeded, powerOfWork, ratesMarkup, showAdded, sitesMarkup, sitesOfWork } from '../amounts.js';
+import { addedMarkup, costMarkup, dealMarkup, fieldsMarkup, gainMarkup, markCosts, powerMade, powerMarkup, powerNeeded, powerOfWork, ratesMarkup, showAdded, sitesMarkup, sitesOfWork, stockedMarkup } from '../amounts.js';
 import { setAttr, setDisabled, setMarkup, setText } from '../dom.js';
 import { iconSvg } from '../icon.js';
 import { drawWorks } from './built.js';
@@ -403,10 +403,7 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
     const ids = takenOnLand(state);
     if (ids.join() !== stockFor) {
       stockFor = ids.join();
-      stock.innerHTML = ids.map(id => {
-        const { name, icon } = thingById(id).thing;
-        return `<span class="land-stocked" data-stock="${id}" title="${tr(name)}">${iconSvg(icon)}<strong data-have></strong></span>`;
-      }).join('');
+      stock.innerHTML = ids.map(id => stockedMarkup(id)).join('');
     }
     for (const id of ids) setText(find(stock, `[data-stock="${id}"] [data-have]`), count(inStock(state, id)));
   }

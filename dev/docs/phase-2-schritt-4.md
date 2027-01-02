@@ -97,8 +97,12 @@ Widerstand stehen in [Schritt 5](phase-2-schritt-5.md#zwei-upgrades-gegen-den-wi
 
 Ein Upgrade ist zu haben, sobald man herstellen kann, was seine erste Stufe kostet: mit Stahlwerk und Betonwerk, und wenn
 es Elektronik kostet, mit der ersten Elektronik. Nur die beiden gegen den Widerstand kommen schon mit dem ersten
-übernommenen Feld. Die Kosten stehen nur auf den Buttons. Über der Forschung steht
-weiter der Vorrat an Elektronik, weil dort alles dasselbe kostet.
+übernommenen Feld. Die Kosten stehen nur auf den Buttons.
+
+**Der Vorrat darüber.** Über beidem steht in Kapseln, was man zum Bezahlen hat: Symbol, Menge und was pro Sekunde
+dazukommt oder abgeht. Über der Forschung ist das nur die Elektronik. Über den Upgrades ist es alles, was die gerade
+angebotenen kosten, und nichts sonst. Weil das viel werden kann, lässt es sich dort einklappen. Dann bleibt eine Kapsel,
+in der nur die Symbole stehen. **Verworfen:** eine Überschrift über den Kapseln, getönte Kapseln und ein dunkler Rand.
 
 Eigene Verbesserungen für jede Maschine wären über ein Dutzend Einträge, die sich kaum unterscheiden.
 

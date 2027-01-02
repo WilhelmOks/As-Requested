@@ -2,10 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { buildMachine, buildWork, buyImprovement, buyRequisition, joinTown, razeWork, takeField } from '../js/game/actions.js';
-import { takenOnLand } from '../js/game/building.js';
+import { asListed, takenOnLand } from '../js/game/building.js';
 import { circuit } from '../js/game/circuit.js';
 import { addedByBuilding, addedByTaking, fullResistance } from '../js/game/resistance.js';
-import { bringRate, materialById, onHand, powerOfOne, rateOfOne, suppliesInUse } from '../js/game/derived.js';
+import { bringRate, improverCost, improversOnLand, materialById, onHand, powerOfOne, rateOfOne, suppliesInUse } from '../js/game/derived.js';
 import { entryCost, fieldCost, isWhole, ownIn, townPower } from '../js/game/land.js';
 import { improvementCost, openImprovements } from '../js/game/improvements.js';
 import { fieldsInReach, isAllTaken, isInReach } from '../js/game/reach.js';
@@ -13,13 +13,13 @@ import { loadGame, saveGame, saveText } from '../js/game/save.js';
 import { advance } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
 import { fieldById, fields, fieldsOf, HOME } from '../js/data/fields.js';
-import { improvementById, rawFor } from '../js/data/improvements.js';
+import { improvementById, improvements, rawFor } from '../js/data/improvements.js';
 import { machines } from '../js/data/machines.js';
 import { ELECTRONICS, materials, STEEL } from '../js/data/materials.js';
 import { messages } from '../js/data/messages.js';
 import { LAND } from '../js/data/requisitions.js';
 import { FIRST, landOf, landPrice, sectors } from '../js/data/sectors.js';
-import { COAL } from '../js/data/supplies.js';
+import { COAL, VINYL } from '../js/data/supplies.js';
 import { tuning } from '../js/data/tuning.js';
 import { generator, workById, works } from '../js/data/works.js';
 
@@ -213,6 +213,15 @@ test('the map lists all that can be paid for on it, and electronics no later tha
   state.improved = { renewables: 1, fission: 1 };
   const all = takenOnLand(state);
   for (const { cost, research } of works) if (state.improved[research]) for (const id of Object.keys(cost)) assert.ok(all.includes(id), id);
+});
+
+test('whatever an upgrade is paid for in can be told the stock of, each thing once and vinyl before the rest', () => {
+  const paid = [...improvements.flatMap(({ stages = [], endless, opens }) => [...stages, endless, opens]).flatMap(step => Object.keys(step?.cost ?? {})),
+    ...improversOnLand(wholeFirst()).flatMap(machine => Object.keys(improverCost(wholeFirst(), machine)))];
+  const listed = asListed(paid);
+  assert.deepEqual([...listed].sort(), [...new Set(paid)].sort());
+  assert.equal(listed[0], VINYL);
+  assert.deepEqual(asListed([...paid].reverse()), listed, 'the order depends on what is on offer first');
 });
 
 test('many works of a kind bring, take and wake as many times what one does', () => {
