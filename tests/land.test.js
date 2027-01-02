@@ -110,13 +110,14 @@ test('a mine digs once it has power: from the generator or a plant, wherever the
   state.materials.felt = 0;
   state.supplies.coal = 1000;
   assert.ok(razeWork(state, HOME, mineOf('sand')) && takeField(state, far) && buildWork(state, far, mineOf('sand')));
+  const exact = (/** @type {number} */ n) => Math.round(n * 1e6) / 1e6;
   const digs = () => {
     state.supplies.sand = 0;
     const { coal } = state.supplies;
     advance(state, 10);
-    return { sand: Math.round(state.supplies.sand * 1e6) / 1e6, coal: Math.round((coal - state.supplies.coal) * 1e6) / 1e6 };
+    return { sand: exact(state.supplies.sand), coal: exact(coal - state.supplies.coal) };
   };
-  const powered = { sand: 10 * rate * (1 + richness(far)), coal: 10 * takes / heat[COAL] };
+  const powered = { sand: 10 * rate * (1 + richness(far)), coal: exact(10 * takes / heat[COAL]) };
   assert.deepEqual([digs(), circuit(state).power.generator, circuit(state).power.plants], [powered, takes, {}]);
 
   // The two burn the same, and so share the work as they are able to.

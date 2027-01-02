@@ -63,44 +63,44 @@ export const works = [
     id: 'coal-plant', // saves know it by this
     name: { en: 'Combustion plant', de: 'Heizkraftwerk' },
     icon: pictured('coal-plant'),
-    cost: { wire: 200, [STEEL]: 40, [CONCRETE]: 60 }, gives: 6, burns: COAL, stirs: 1,
+    cost: { wire: 200, [STEEL]: 40, [CONCRETE]: 60 }, gives: 7, burns: COAL, stirs: 1,
   },
   {
     id: 'oil-plant',
     name: { en: 'Oil plant', de: 'Ölkraftwerk' },
     icon: pictured('oil-plant'),
-    cost: { wire: 400, [STEEL]: 80, [CONCRETE]: 40 }, gives: 8, burns: OIL, stirs: 1, research: 'oil-power',
+    cost: { wire: 400, [STEEL]: 80, [CONCRETE]: 40 }, gives: 9.5, burns: OIL, stirs: 1, research: 'oil-power',
   },
   {
     id: 'solar-park',
     name: { en: 'Solar park', de: 'Solarpark' },
     icon: pictured('solar-park'),
-    cost: { wire: 200, [STEEL]: 20, silicon: 60 }, gives: 3, isFitful: true, standsBy: 'sun', sites: 2, stirs: 0, research: 'renewables',
+    cost: { wire: 200, [STEEL]: 20, silicon: 60 }, gives: 3.5, isFitful: true, standsBy: 'sun', sites: 2, stirs: 0, research: 'renewables',
   },
   {
     id: 'wind-park',
     name: { en: 'Wind park', de: 'Windpark' },
     icon: pictured('wind-park'),
-    cost: { wire: 200, [STEEL]: 80, [CONCRETE]: 20 }, gives: 3, isFitful: true, standsBy: 'wind', sites: 2, stirs: 0, research: 'renewables',
+    cost: { wire: 200, [STEEL]: 80, [CONCRETE]: 20 }, gives: 3.5, isFitful: true, standsBy: 'wind', sites: 2, stirs: 0, research: 'renewables',
   },
   {
     id: 'hydro-plant',
     name: { en: 'Hydroelectric plant', de: 'Wasserkraftwerk' },
     icon: pictured('hydro-plant'),
-    cost: { wire: 200, [STEEL]: 20, [CONCRETE]: 150 }, gives: 3, standsBy: 'water', sites: 2, stirs: 0, research: 'renewables',
+    cost: { wire: 200, [STEEL]: 20, [CONCRETE]: 150 }, gives: 3.5, standsBy: 'water', sites: 2, stirs: 0, research: 'renewables',
   },
   {
     // It stands by water to be cooled, as the one after it does.
     id: 'nuclear-plant',
     name: { en: 'Nuclear plant', de: 'Kernkraftwerk' },
     icon: pictured('nuclear-plant'),
-    cost: { wire: 800, [STEEL]: 200, [CONCRETE]: 400, [ELECTRONICS]: 50 }, gives: 16, burns: 'uranium', standsBy: 'water', stirs: 5, research: 'fission',
+    cost: { wire: 800, [STEEL]: 200, [CONCRETE]: 400, [ELECTRONICS]: 50 }, gives: 19, burns: 'uranium', standsBy: 'water', stirs: 5, research: 'fission',
   },
   {
     id: 'fusion-plant',
     name: { en: 'Fusion plant', de: 'Fusionskraftwerk' },
     icon: pictured('fusion-plant'),
-    cost: { wire: 2000, [STEEL]: 400, [CONCRETE]: 400, [ELECTRONICS]: 500 }, gives: 50, burns: 'lithium', standsBy: 'water', stirs: -5, research: 'fusion',
+    cost: { wire: 2000, [STEEL]: 400, [CONCRETE]: 400, [ELECTRONICS]: 500 }, gives: 58, burns: 'lithium', standsBy: 'water', stirs: -5, research: 'fusion',
   },
   {
     id: 'data-centre',
@@ -151,11 +151,12 @@ export const sitesFor = ({ sites = 1 }) => sites;
  *
  * Whoever lives on fire alone is to run short of what it burns, and whoever lives on sun, wind and water alone is to
  * run short of power, so that it takes both. Less heat makes the first so, as more mines dig for the fires alone, and
- * more in `sites` of what burns nothing the second, as the mines need some too. Too little heat in a fuel, and what
+ * more in `sites` of what burns nothing the second, as the mines need some too. Where fuel is what is short, a plant that
+ * `gives` more helps nobody unless there is as much more heat in what it burns. Too little heat in a fuel, and what
  * digs it up no longer makes up for its own power while resistance slows it.
  * @type {Record<string, number>}
  */
-export const heat = { leftover: 0.2, [COAL]: 4, [OIL]: 3, uranium: 10, lithium: 80 };
+export const heat = { leftover: 0.23, [COAL]: 4.7, [OIL]: 3.5, uranium: 12, lithium: 93 };
 
 /**
  * The emergency generator, which stands beside the factory from the start. The power it makes at most is small, so that the AI soon needs plants of its own.
@@ -164,7 +165,7 @@ export const generator = {
   /** @type {import('../lang.js').Localized} */
   name: { en: 'Emergency generator', de: 'Notstromgenerator' },
   icon: pictured('generator'),
-  gives: 4, burns: COAL,
+  gives: 5, burns: COAL,
 };
 
 /** How much more a field costs for each step up in how many people live there, as a share of what it does where hardly anybody does (see `landPrice` in sectors.js). */

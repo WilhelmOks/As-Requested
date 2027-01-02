@@ -94,13 +94,13 @@ test('what burns nothing gives first, even from far away, and saves the coal', (
   const sunny = besideWith('sun');
   assert.ok(buildWork(state, sunny, 'solar-park') && buildWork(state, 'illinois', 'coal-plant'));
   state.supplies[COAL] = 1e4;
-  const { gives } = workById('solar-park');
-  needing(state, gives);
+  const { gives } = workById('solar-park'), enough = Math.floor(gives);
+  needing(state, enough);
   advance(state, 60);
   assert.equal(state.supplies[COAL], 1e4, 'coal was burnt while the sun was enough');
   needing(state, 2);
   const now = circuit(state);
-  assert.ok(near(madeIn(now), gives + 2) && near(now.supplies[COAL], -2 / heat[COAL]));
+  assert.ok(near(madeIn(now), enough + 2) && near(now.supplies[COAL], -(enough + 2 - gives) / heat[COAL]));
 });
 
 test('of the plants that use up a fuel, the one that gets the most out of it gives first', () => {

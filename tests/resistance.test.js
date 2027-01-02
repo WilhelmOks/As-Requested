@@ -181,11 +181,13 @@ test('data centres get their power before everything else, and compute less only
   assert.ok(takeField(state, 'saskatchewan'));
   // With nothing but the generator, which is enough for two of them.
   for (const id of ['steelworks', 'steelworks']) assert.ok(buildMachine(state, id) && buildWork(state, HOME, CENTRE.id));
-  const full = circuit(state);
+  const full = circuit(state), { runs, most, short: lacks } = full.machines.steelworks;
   assert.ok(near(full.power.generator, generator.gives) && near(computed(state), 2 * CENTRE.computes));
-  assert.deepEqual([full.machines.steelworks.runs, full.machines.steelworks.short], [0, 'power']);
+  assert.ok(lacks === 'power' && near(runs / most, (generator.gives - 2 * CENTRE.takes) / (2 * machines.find(({ id }) => id === 'steelworks').takes)), 'the machines get what is left');
   for (let i = 0; i < 2; i++) assert.ok(buildWork(state, 'saskatchewan', CENTRE.id));
-  assert.ok(near(circuit(state).computing, full.computing) && near(computed(state), CENTRE.computes) && near(computed(state, 'saskatchewan'), CENTRE.computes));
+  const all = generator.gives / CENTRE.takes * CENTRE.computes;
+  assert.ok(near(computed(state), all / 2) && near(computed(state, 'saskatchewan'), all / 2));
+  assert.equal(circuit(state).machines.steelworks.runs, 0);
 });
 
 /** The power all machines, mines and pumps get together. @param {import('../js/game/circuit.js').Circuit} now */
@@ -222,15 +224,15 @@ test('only a field taken over with a town on it has one to put on the net', () =
 });
 
 test('a town goes back to resisting as far as it is short of power, for want of plants or of what they burn', () => {
-  const state = powered();
-  assert.ok(takeField(state, 'new-york'));
-  const wakes = addedByTaking(state, 'new-york'), takes = townPower('new-york');
+  const state = powered(), [other] = townsToJoin(state);
+  assert.ok(takeField(state, 'new-york') && joinTown(state, other));
+  const wakes = addedByTaking(state, 'new-york'), takes = townPower('new-york') + townPower(other);
   assert.equal(on(state, 'new-york'), wakes);
   assert.ok(joinTown(state, 'new-york'));
   assert.equal(on(state, 'new-york'), 0, 'the plants stand elsewhere');
 
   state.works = {};
-  assert.ok(generator.gives < takes && near(on(state, 'new-york'), wakes * (1 - generator.gives / takes)), 'the generator alone');
+  assert.ok(generator.gives < takes && near(on(state, 'new-york'), wakes * (1 - generator.gives / takes)), 'the generator alone, for two towns');
   withoutFuel(state);
   assert.equal(on(state, 'new-york'), wakes);
 });
@@ -245,8 +247,11 @@ test('in the look at the resistance a town on the net has the power it takes in 
   assert.deepEqual(shown(), [[count(nearest(wakes))], 1]);
   assert.ok(joinTown(state, 'illinois'));
   assert.deepEqual(shown(), [[signedDecimal(-takes)], 0]);
+  // With nothing but the generator, which has to do for data centres as well.
   state.works = {};
-  assert.deepEqual(shown(), [[count(nearest(wakes * (1 - generator.gives / takes))), signedDecimal(-generator.gives)], 1]);
+  for (let i = 0; i < 3; i++) assert.ok(buildWork(state, HOME, CENTRE.id));
+  const share = generator.gives / (takes + 3 * CENTRE.takes);
+  assert.deepEqual(shown(), [[count(nearest(wakes * (1 - share))), signedDecimal(-takes * share)], 1]);
 });
 
 test('towns and data centres share what there is before the works and machines get any', () => {
