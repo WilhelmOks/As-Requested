@@ -593,6 +593,12 @@ button, label, input { touch-action: manipulation; }
 :is(.land-by-fields > strong, .req-effect, .land-why) .icon { width: 14px; height: 14px; margin: 0 2px 0 0; vertical-align: -2px; }
 .land-resists strong { color: var(--resistance-deep); }
 :is(.land-panel, .planning) .land-why { margin: 7px 0 10px; font-size: 12.5px; }
+/* What is done one way with a mouse and another on a touch screen is told for the one at hand. */
+.by-touch { display: none; }
+@media (hover: none) {
+  .by-mouse { display: none; }
+  .by-touch { display: block; }
+}
 .land-work { display: flex; align-items: center; gap: 2px; padding: 5px 0; border-top: 1px solid var(--line); }
 .land-work .icon { flex: none; }
 .land-work-main { flex: 1; min-width: 0; }

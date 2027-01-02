@@ -7,13 +7,14 @@ import { roomIn, roomOn, worksFor } from '../js/game/derived.js';
 import { ownIn, townsToJoin } from '../js/game/land.js';
 import { fieldsInReach, isInReach } from '../js/game/reach.js';
 import { createState } from '../js/game/state.js';
+import { text } from '../js/data/text.js';
 import { fieldById, fields, fieldsOf, HOME } from '../js/data/fields.js';
 import { improvementById } from '../js/data/improvements.js';
 import { FIRST, sectors } from '../js/data/sectors.js';
 import { plantLivingOn, workById, works } from '../js/data/works.js';
 import { yieldById } from '../js/data/yields.js';
 import { drawWorks } from '../js/ui/map/built.js';
-import { worldMarkup } from '../js/ui/map/card.js';
+import { fieldMarkup, worldMarkup } from '../js/ui/map/card.js';
 import { drawSigns, signScales, switched } from '../js/ui/map/signs.js';
 import { Crossing, meetingAt, wholeOf } from '../js/ui/map/crossing.js';
 import { extents, FIELD, middle, WORLD } from '../js/ui/map/measure.js';
@@ -64,6 +65,13 @@ test('the button of a sector says how many sites are left on all fields there, a
   assert.equal(said()[FIRST], String(Number(before[FIRST]) - 1));
   for (const id of ownIn(state, FIRST)) state.works[id] = { 'coal-plant': roomOn(state, id) + (state.works[id]?.['coal-plant'] ?? 0) };
   assert.equal(said()[FIRST], '0');
+});
+
+test('a double click or tap is told of where it takes a field over, and nowhere else', () => {
+  const state = having([]), open = fieldsInReach(state), far = fieldsOf.get(FIRST).find(id => id !== HOME && !open.includes(id));
+  const tells = (/** @type {string} */ id) => [text.takeByClicks, text.takeByTaps].map(({ en }) => fieldMarkup(state, id).includes(en));
+  for (const id of open) assert.deepEqual(tells(id), [true, true], id);
+  for (const id of [HOME, far]) assert.deepEqual(tells(id), [false, false], id);
 });
 
 test('a zoom button goes on to the next part from wherever the map was left, and never to one that looks the same', () => {

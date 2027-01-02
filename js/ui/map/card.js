@@ -516,7 +516,7 @@ const opensMarkup = yields => improvements.filter(improvement => improvement.yie
   }).join('');
 
 /** What is known of a field, what stands there and what can be done, each in a part of its own. @param {import('../../game/state.js').GameState} state @param {string} id */
-function fieldMarkup(state, id) {
+export function fieldMarkup(state, id) {
   const { name, terrain, people, yields } = fieldById(id);
   const ground = yields.length === 0 ? tr(text.fieldYieldsNothing)
     : `${tr(text.fieldYields)} ${yields.map(yieldById).map(found => `<span class="land-yield">${iconSvg(found.icon)}${tr(found.name)}</span>`).join(' ')}`;
@@ -528,7 +528,7 @@ function fieldMarkup(state, id) {
   if (!ownFields(state).includes(id)) {
     const price = costMarkup(fieldCost(state, id)) + addedMarkup(addedByTaking(state, id));
     return parts(about, fieldsInReach(state).includes(id)
-      ? `<button type="button" class="buy land-buy" data-action="take-field" data-id="${id}">${dealMarkup(tr(text.takeField), price)}</button>`
+      ? `<button type="button" class="buy land-buy" data-action="take-field" data-id="${id}">${dealMarkup(tr(text.takeField), price)}</button><p class="land-why by-mouse">${tr(text.takeByClicks)}</p><p class="land-why by-touch">${tr(text.takeByTaps)}</p>`
       : `<p>${tr(text.fieldFar)}</p><p class="land-price">${price}</p>`);
   }
   const room = roomOn(state, id), inAll = worksInAll(state);
