@@ -40,8 +40,11 @@ Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balanci
   ist. Bei Nordamerika steht dort, dass die Fabrik hier steht und es alles hier auch anderswo gibt. Hängt das Besondere von der
   Zahl der Felder ab, steht darunter auch, was alle zusammen gerade bringen: in Asien die Abwrackwerften, in Australien die
   Frachtflugzeuge, wie in der Kachel „Welt“ und wie dort erst, wenn es welche gibt.
-- Unter der Weltkarte stehen alle Sektoren in einer Liste, immer in derselben Reihenfolge und mit demselben
-  Hintergrund. Hat man dort schon ein Feld, hat der Knopf innen einen gelben Rand. Ist der Sektor ganz übernommen, ist
+- Unter der Weltkarte hat jeder Sektor einen Knopf. Auf dem Desktop liegen sie wie die Sektoren auf der Karte: oben
+  Nordamerika, Europa und Russland, darunter Südamerika, Afrika und Asien, unten die Antarktis und Australien. Auf dem
+  Handy stehen sie in derselben Reihenfolge untereinander. Neben der Zahl der Felder steht, wie viele Bauplätze auf den
+  eigenen Feldern dort noch frei sind, auch wenn es keiner mehr ist. Ohne ein Feld in dem Sektor steht dort nichts.
+- Alle Knöpfe haben denselben Hintergrund. Hat man dort schon ein Feld, hat der Knopf innen einen gelben Rand. Ist der Sektor ganz übernommen, ist
   dazu das kleine Sechseck neben der Zahl der Felder gelb. Verworfen: ein gelber Hintergrund, das war zu heftig.
 - Auch das Namensschild auf der Karte ist ab dem ersten Feld gelb.
 - Erklärende Sätze stehen dort keine, nur was der Einstieg in den nächsten Sektor kostet.

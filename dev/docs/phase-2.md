@@ -105,6 +105,8 @@ Ob auf der Karte Tag oder Nacht ist, richtet sich nach der Uhr des Geräts.
 - **Ausbreitung:** Übernehmen kann man nur Felder, die an ein eigenes grenzen.
 - **Beginn in Utah:** Dort gibt es wirklich Eisenerz, Kohle, Kalk und Sand, viel Wüste und wenige
   Menschen.
+- **Übernehmen:** Mit dem Knopf neben der Karte, oder mit einem Doppelklick oder Doppeltippen auf das Feld. Beides muss
+  dasselbe Feld treffen. Fehlt noch etwas dafür, wird es nur ausgewählt, und der Knopf zeigt, was fehlt.
 - **Namen:** Ein angetipptes Feld sagt, wo es liegt. So kann das Protokoll Orte nennen.
 
 Was jedes Feld hergibt und wie viele Menschen dort leben, zeigt die Karte im Spiel,

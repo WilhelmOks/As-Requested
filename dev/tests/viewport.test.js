@@ -138,6 +138,29 @@ test('asked to go elsewhere while on its way to another map, the view is on that
   assert.deepEqual([turned.filter(part => part === 1).length, page.box()], [1, [350, 125, 100, 50]]);
 });
 
+test('two taps soon after each other are a double one, a third begins anew, and none reaches over to another map', () => {
+  const page = stage();
+  /** @type {boolean[]} */
+  const taps = [];
+  const view = new View(page.svg, { whole: FAR, nearest: 2 }, { top: [], foot: [], corner: [] }, {
+    tapped: (_, isSecond) => taps.push(isSecond), moved() {}, zoomed() {}, wished: () => false,
+  }, new AbortController().signal);
+  view.show(FAR);
+  /** What each of some taps was, by when they came in milliseconds. @param {number[]} times */
+  const said = times => {
+    taps.length = 0;
+    for (const timeStamp of times) for (const name of ['pointerdown', 'pointerup']) page.tell(name, { timeStamp });
+    return [...taps];
+  };
+  assert.deepEqual(said([1000, 1200]), [false, true]);
+  assert.deepEqual(said([3000, 3200, 3400, 3600]), [false, true, false, true]);
+  assert.deepEqual(said([5000, 6000, 7000]), [false, false, false], 'one at a time');
+  assert.deepEqual(said([9000]), [false]);
+  view.cross(FAR, () => {});
+  page.pass(1000);
+  assert.deepEqual(said([9200]), [false], 'on the map come to since');
+});
+
 test('a turn of the wheel moves the map evenly on, and as far as it asks for', () => {
   const { page } = twoMaps();
   page.tell('wheel', { deltaY: -200 });

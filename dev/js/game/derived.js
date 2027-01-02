@@ -13,7 +13,7 @@ import { packageSets } from '../data/packages.js';
 import { sitesFor, works } from '../data/works.js';
 import { mineable } from '../data/yields.js';
 import { addedBy, hasLandFor, improvedBy, isFoundOut, needsToPay, timesImproved } from './improvements.js';
-import { builtOn, isIndependent, ownFields, richness, worksOn } from './land.js';
+import { builtOn, isIndependent, ownFields, ownIn, richness, worksOn } from './land.js';
 import { packageById, packages, shelfPlace } from './packages.js';
 import { countOnShelf } from './shelf.js';
 import { optionsOf, plainStyle } from './style.js';
@@ -1088,6 +1088,9 @@ export const powerFrom = (state, { gives = 0, isFitful }) => gives * stat(state,
 export function roomOn(state, fieldId) {
   return stat(state, 'worksPerField') - builtOn(state, fieldId);
 }
+
+/** How many sites are left on all the AI's fields in a sector. @param {GameState} state @param {string} sector */
+export const roomIn = (state, sector) => ownIn(state, sector).reduce((sum, field) => sum + roomOn(state, field), 0);
 
 /** Whether there is room on a field for one more of some works. @param {GameState} state @param {string} fieldId @param {import('../data/works.js').Work} work */
 export const fitsOn = (state, fieldId, work) => roomOn(state, fieldId) >= sitesFor(work);
