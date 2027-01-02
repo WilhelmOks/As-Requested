@@ -7,7 +7,7 @@ Die Reihenfolge ist frei, nur „Texte und Ende“ und „Balancing“ kommen zu
 
 **Aus deinem Durchgang bis zum Ende:**
 
-- [ ] [Blattgold](#blattgold)
+- [x] [Blattgold](#blattgold)
 - [x] [Leere Felder](#leere-felder)
 - [ ] [Stromfresser](#stromfresser)
 - [ ] [Kernspaltung](#kernspaltung)
@@ -37,12 +37,15 @@ Welt (Build 588). **Ideen von dir** sind noch nicht entschieden.
 **Dein Eindruck:** Es fühlt sich falsch an. Es entsteht zusammen mit Draht aus Kupfer und geht dann zusammen mit Kupfer in
 die Elektronik. Das ist nur ein unnötiger Umweg von Kupfer zu Elektronik.
 
-**Ideen von dir:** mehr Zwecke für Blattgold, eine Forschung dazu, oder es ganz weglassen.
+**Entschieden:** In Phase 2 entsteht kein neues Blattgold mehr, und bezahlt wird damit nichts. Was aus Phase 1 übrig ist,
+verarbeitet die Elektronikfabrik, bis es leer ist, so wie das Betonwerk das Glas. Danach nimmt sie Draht.
 
-**Vorläufig:** Mit Blattgold wird nichts bezahlt. Ob das so bleibt, ist noch offen und entscheidet sich mit diesem Punkt.
+**Dein Eindruck zur Metallwerkstatt:** Eine einzige reicht selbst am Ende locker für alles. Man sollte ganz grob so viele
+Drahtwerke brauchen wie Stahlwerke.
 
-**Hängt zusammen mit:** [Betriebsarten](#betriebsarten). „Nur Blattgold“ braucht es nur, wenn Blattgold bleibt. Und mit
-[Supraleiter](#supraleiter), denn die könnten später doch Blattgold kosten.
+**Entschieden:** Den Draht zieht eine neue Maschine, das Drahtwerk. Es funktioniert wie Stahlwerk und Betonwerk, und wie
+bei ihnen wirken darauf nur die Verbesserungen, die für alle Maschinen gelten. Die Metallwerkstatt hat in Phase 2 keine
+Arbeit mehr. Alles dazu steht im [Plan für Schritt 4](phase-2-schritt-4.md#1-elektronik).
 
 ## Leere Felder
 
@@ -164,7 +167,7 @@ Gegen Überfluss schlägt sie nur das Abreißen vor. Wie sie gebaut ist, steht i
 Kabel“, waren das einzige Upgrade, das noch welche kostete.
 
 **Erledigt:** Sie kosten jetzt 600 Beton statt 600 Elektronik, für die Tunnel, in denen sie liegen. Blattgold
-kosten sie vorläufig nicht, das entscheidet sich mit [Blattgold](#blattgold).
+kosten sie nicht, siehe [Blattgold](#blattgold).
 
 ## Seltene Erden
 
@@ -185,8 +188,6 @@ Die Regel, dass Städte und Rechenzentren ihren Strom zuerst bekommen, sollte vi
 
 Weitere Betriebsarten für Maschinen neben An und Aus, vielleicht erst nach einer Forschung:
 
-- Bei der Metallwerkstatt „Nur Blattgold“: Sie zieht dann keinen Draht mehr und schlägt nur so viel Blattgold, wie
-  gebraucht wird.
 - Bei allen Maschinen, die Strom brauchen, „Sparbetrieb“ und „Volllast“: langsamer mit deutlich weniger Strom je Stück,
   oder schneller mit deutlich mehr.
 
@@ -219,4 +220,5 @@ Bisher ist dafür vorgemerkt:
   vorige. Ab der 20. einer Art steigen sie schon flacher als zuerst.
 - **Die Abwrackwerften:** Seit „Weniger Abfall“ auch für sie zählt, bringen zwölf davon am Ende zwei Drittel des Stahls.
 - **Das Ende von „Tiefere Minen“:** die vier Stufen, ihre Wirkung und ihre Preise.
-- **Draht:** Im Spielstand liegen 270 Millionen davon ungenutzt, jede Sekunde kommen 300.000 dazu.
+- **Draht:** ob man wirklich ungefähr so viele Drahtwerke braucht wie Stahlwerke, und ob am Ende noch viel davon ungenutzt
+  liegt. Vor dem Drahtwerk waren es 270 Millionen.

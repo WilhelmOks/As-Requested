@@ -49,6 +49,8 @@ export const tuning = {
     glassPaperRate: { base: 0.2, label: { en: 'glass and paper speed', de: 'Glas- und Papiertempo' } },
     /** Runs per second one metal workshop makes, each the recipe of one material once. */
     metalworkRate: { base: 0.2, label: { en: 'metalworking speed', de: 'Metalltempo' } },
+    /** Runs per second one wire works makes, each the recipe of wire once. */
+    wireRate: { base: 0.6, label: { en: 'wire-drawing speed', de: 'Drahttempo' } },
     /** Runs per second one steelworks makes, each the recipe of steel once. */
     steelRate: { base: 0.6, label: { en: 'steelmaking speed', de: 'Stahltempo' } },
     /** Runs per second one concrete works makes, each the recipe of concrete once. */
@@ -151,13 +153,6 @@ export const tuning = {
    * Longer evens out what comes in unevenly, and leaves more lying about.
    */
   steadySeconds: 1,
-
-  /**
-   * For how many seconds a machine there that makes a part for others keeps them supplied with it before
-   * it goes on to what else it makes. Longer leaves more of the part lying about; much shorter, and
-   * the others wait for it.
-   */
-  partsSeconds: 60,
 
   /**
    * Seconds between asking the host, while the page is in sight, whether a newer version of the

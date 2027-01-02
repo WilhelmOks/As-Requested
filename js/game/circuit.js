@@ -29,17 +29,14 @@ import { steady } from './steady.js';
  */
 
 /**
- * The machines of one kind making one thing in the factory. Those that make two have a shift for each,
- * and share their time out between them.
+ * The machines of one kind making what they make in the factory.
  * @typedef {object} Shift
  * @property {import('../data/machines.js').Machine} machine
  * @property {number} takes  the power they need at full speed
- * @property {number} runs  how many they do per second at full speed, with nothing else to make
+ * @property {number} runs  how many they do per second at full speed
  * @property {Taken[]} uses  what each run takes
  * @property {{ stock: 'supplies' | 'materials', id: string } | null} fills  what they make; null for ducks
  * @property {number} makes  how much of it per run
- * @property {number} [keeps]  how much of it to have in stock, for what is only made for other machines;
- *   the nearer that is, the less of their time goes into it
  */
 
 /**
@@ -81,7 +78,7 @@ import { steady } from './steady.js';
  * @property {number} most  those it could do
  * @property {import('./sim.js').Shortage | null} short  what holds it back
  * @property {string | null} lacks  the id of the supply or material there is too little of, where that does
- * @property {Record<string, import('./throughput.js').Part>} parts  how it works on each of the things it makes, by id
+ * @property {Record<string, import('./throughput.js').Part>} parts  how it works on what it makes, by the id of that
  */
 
 /**
@@ -110,21 +107,16 @@ import { steady } from './steady.js';
 
 /** Everything a run by a recipe takes. @param {import('../data/materials.js').Recipe} recipe @returns {Taken[]} */
 function takenBy({ uses, parts = {}, instead = {} }) {
-  return [
-    ...Object.entries(uses).map(([id, n]) => ({ stock: /** @type {const} */ ('supplies'), id, n, ...(instead[id] && { instead: instead[id] }) })),
-    ...Object.entries(parts).map(([id, n]) => ({ stock: /** @type {const} */ ('materials'), id, n })),
-  ];
+  const from = (/** @type {'supplies' | 'materials'} */ stock, /** @type {Amounts} */ amounts) => (
+    Object.entries(amounts).map(([id, n]) => ({ stock, id, n, ...(instead[id] && { instead: instead[id] }) })));
+  return [...from('supplies', uses), ...from('materials', parts)];
 }
 
-/**
- * What the machines of one family make of materials: one all the time, and any others as needed.
- * @param {GameState} state @param {string} family
- */
+/** The one material that machines at work on the AI's land make of a family. @param {GameState} state @param {string} family */
 export function madeBy(state, family) {
   const made = /** @type {import('../data/materials.js').Material[]} */ (madeOnLand(state).filter(material => 'family' in material && material.family === family));
-  const always = made.filter(material => material.onLand !== 'as-needed').length;
-  if (always !== 1) throw new Error(`Machines at work on the AI's land make one material all the time, but there are ${always} of "${family}".`);
-  return made;
+  if (made.length !== 1) throw new Error(`Machines at work on the AI's land make one material, but there are ${made.length} of "${family}".`);
+  return made[0];
 }
 
 const layoutOf = steady((/** @type {GameState} */ state) => {
@@ -148,24 +140,14 @@ const layoutOf = steady((/** @type {GameState} */ state) => {
     if (!machine.takes || n === 0 || !isRunning(state, machine)) continue;
     const at = { machine, takes: n * powerOfOne(state, machine), runs: n * rateOfOne(state, machine) };
     if (machine.output?.job === 'make') {
-      for (const material of madeBy(state, machine.output.family)) {
-        const recipe = recipeOf(state, material);
-        layout.shifts.push({
-          ...at, uses: takenBy(recipe), fills: { stock: 'materials', id: material.id }, makes: recipe.makes * runYield(state, machine),
-          ...(material.onLand === 'as-needed' && { keeps: 0 }),
-        });
-      }
+      const material = madeBy(state, machine.output.family), recipe = recipeOf(state, material);
+      layout.shifts.push({ ...at, uses: takenBy(recipe), fills: { stock: 'materials', id: material.id }, makes: recipe.makes * runYield(state, machine) });
     } else if (machine.output?.job === 'refine') {
       const recipe = recipeOf(state, supplyById(VINYL));
       layout.shifts.push({ ...at, uses: takenBy(recipe), fills: { stock: 'supplies', id: VINYL }, makes: recipe.makes * runYield(state, machine) });
     } else {
       layout.shifts.push({ ...at, uses: [{ stock: 'supplies', id: VINYL, n: tuning.vinylPerDuck / runYield(state, machine) }], fills: null, makes: 1 });
     }
-  }
-  for (const shift of layout.shifts) {
-    if (shift.keeps === undefined) continue;
-    const perSecond = layout.shifts.flatMap(({ uses, runs }) => uses.filter(({ id }) => id === shift.fills?.id).map(({ n }) => n * runs));
-    shift.keeps = perSecond.reduce((sum, n) => sum + n, 0) * tuning.partsSeconds;
   }
   layout.key = JSON.stringify(layout, (name, value) => (name === 'machine' ? value.id : value));
   return layout;
@@ -182,9 +164,9 @@ const inSteps = share => Math.round(Math.min(1, Math.max(0, share)) * 100) / 100
 const pace = (have, perSecond) => (perSecond === 0 ? 1 : inSteps(have / (perSecond * tuning.steadySeconds)));
 
 /**
- * How a shift could go on what there is: how much of its machines' time it has, how fast it goes in that,
- * what it would lack the most if it went slower, as a kind and by its id, and which materials it takes in place of supplies.
- * @typedef {{ share: number, supplied: number, lacks: 'supplies' | 'materials' | 'vinyl', lacksId: string | null, swaps: string[] }} ShiftPace
+ * How a shift could go on what there is: how fast it goes, what it would lack the most if it went slower, as a
+ * kind and by its id, and which materials it takes in place of something else.
+ * @typedef {{ supplied: number, lacks: 'supplies' | 'materials' | 'vinyl', lacksId: string | null, swaps: string[] }} ShiftPace
  */
 
 /**
@@ -207,23 +189,19 @@ function pacesOf(state, layout) {
   // their presses speed up and slow down with every one.
   const begun = (/** @type {Shift} */ { machine, fills }) => (fills ? 0 : state.progress[machine.id] ?? 0);
   const inStock = (/** @type {string} */ id) => onHand(state, materialById(id));
-  /** What goes into each part made only as needed, by the machine that makes it; the rest is for what else that makes. */
-  const forParts = (/** @type {Shift} */ { fills, keeps }) => (keeps && fills ? inSteps(1 - inStock(fills.id) / keeps) : 0);
   return {
     onLeftovers,
     fires: /** @type {Amounts} */ (Object.fromEntries(Object.entries(burning).map(([id, perSecond]) => [id, pace(state.supplies[id], perSecond)]))),
     shifts: layout.shifts.map(shift => {
-      const parts = layout.shifts.filter(({ machine, keeps }) => machine === shift.machine && keeps !== undefined);
-      const share = shift.keeps === undefined ? 1 - parts.reduce((sum, part) => sum + forParts(part), 0) : forParts(shift);
       /** @type {ShiftPace} */
-      const found = { share, supplied: 1, lacks: shift.fills ? 'supplies' : 'vinyl', lacksId: null, swaps: [] };
+      const found = { supplied: 1, lacks: shift.fills ? 'supplies' : 'vinyl', lacksId: null, swaps: [] };
       for (const { stock, id, n, instead } of shift.uses) {
         if (instead && isLeft(state, instead.id)) {
           found.swaps.push(instead.id);
           continue;
         }
         const have = stock === 'materials' ? inStock(id) : left(id) - begun(shift) * n;
-        const supplied = pace(have, shift.runs * share * n);
+        const supplied = pace(have, shift.runs * n);
         if (supplied >= found.supplied) continue;
         found.supplied = supplied;
         found.lacksId = id;
@@ -302,7 +280,7 @@ function workOut({ mines, plants, shifts, centres, computing: own, people }, pac
   const tied = tiedUp(resistance, computing), speed = 1 - tied;
 
   /** What each shift needs of power, as fast as it can go on what there is. */
-  const inShifts = shifts.map(({ takes }, i) => takes * paces.shifts[i].share * paces.shifts[i].supplied);
+  const inShifts = shifts.map(({ takes }, i) => takes * paces.shifts[i].supplied);
   const later = [...mines.map(({ takes }) => takes), ...inShifts].reduce((sum, one) => sum + one, 0);
   const { rest, made } = shareOut(sources, first, later);
   const [fromGenerator, ...fromPlants] = made;
@@ -358,15 +336,12 @@ function workOut({ mines, plants, shifts, centres, computing: own, people }, pac
   for (const [id, heated] of Object.entries(fires)) if (id !== COAL || !paces.onLeftovers) add(now.supplies, id, -heated / heat[id]);
   shifts.forEach(({ machine, runs: atMost, uses, fills, makes }, i) => {
     const most = atMost * speed;
-    const doing = now.machines[machine.id] ??= { runs: 0, most, short: null, lacks: null, parts: {} };
     at(HOME).needs += inShifts[i];
     add(now.power.machines, machine.id, inShifts[i] * rest);
-    const { share, supplied, lacks, lacksId, swaps } = paces.shifts[i];
-    const part = doing.parts[fills?.id ?? PLAIN_DUCK] = { share, runs: 0 };
-    if (share === 0) return;
+    const { supplied, lacks, lacksId, swaps } = paces.shifts[i];
     const power = supplied > 0 ? rest : 1;
     const isFull = supplied * power > 1 - 1e-6;
-    const runs = most * share * (isFull ? 1 : supplied * power);
+    const runs = isFull ? most : most * supplied * power;
     for (const { stock, id, n, instead } of uses) {
       if (instead && swaps.includes(instead.id)) add(now.materials, instead.id, -n * instead.n * runs);
       else add(now[stock], id, -n * runs);
@@ -377,15 +352,12 @@ function workOut({ mines, plants, shifts, centres, computing: own, people }, pac
     } else {
       now.ducks += makes * runs;
     }
-    doing.runs += runs;
-    part.runs = runs;
-    if (isFull || doing.short) return;
     const isUnderfed = supplied < power;
-    doing.short = isUnderfed ? lacks : 'power';
-    doing.lacks = isUnderfed ? lacksId : null;
+    now.machines[machine.id] = {
+      runs, most, short: isFull ? null : isUnderfed ? lacks : 'power', lacks: !isFull && isUnderfed ? lacksId : null,
+      parts: { [fills?.id ?? PLAIN_DUCK]: { share: 1, runs } },
+    };
   });
-  // The parts of its time that a machine spends on one thing and another add up to all of it only but for a trace.
-  for (const doing of Object.values(now.machines)) if (doing.short === null) doing.runs = doing.most;
   return now;
 }
 
@@ -396,13 +368,6 @@ function workOut({ mines, plants, shifts, centres, computing: own, people }, pac
  * @property {number} lasting  what it will take once nothing is left over from before that is used up in its place
  * @property {number} gets
  */
-
-/** How much of its machines' time a shift takes where it makes no more parts than are used. @param {Shift} shift @param {Shift[]} shifts @returns {number} */
-function shareAtFull(shift, shifts) {
-  if (shift.keeps !== undefined) return Math.min(1, shift.keeps / tuning.partsSeconds / (shift.runs * shift.makes));
-  const parts = shifts.filter(({ machine, keeps }) => machine === shift.machine && keeps !== undefined);
-  return Math.max(0, 1 - parts.reduce((sum, part) => sum + shareAtFull(part, shifts), 0));
-}
 
 /**
  * How it all would balance if nothing ran short. What there is now says little about that: machines that lack something slow
@@ -431,9 +396,9 @@ export function balances(state) {
     if (raw) of(raw).gets += rate * speed;
   }
   shifts.forEach((shift, i) => {
-    const share = shareAtFull(shift, shifts), { swaps } = paces.shifts[i];
-    later += shift.takes * share;
-    for (const { stock, id, n, instead } of shift.uses) if (stock === 'supplies') take(id, n * shift.runs * share * speed, instead !== undefined && swaps.includes(instead.id));
+    const { swaps } = paces.shifts[i];
+    later += shift.takes;
+    for (const { stock, id, n, instead } of shift.uses) if (stock === 'supplies') take(id, n * shift.runs * speed, instead !== undefined && swaps.includes(instead.id));
   });
   const sources = sourcesOf(plants);
   for (const [fuel, heated] of Object.entries(heatFor(sources, shareOut(sources, first, later).made))) take(fuel, heated / heat[fuel], fuel === COAL && paces.onLeftovers);

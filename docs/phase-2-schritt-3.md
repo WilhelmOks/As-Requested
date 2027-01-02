@@ -56,14 +56,14 @@ Unverkaufte Enten zählen weiter mit, sie sind ja hergestellt.
 
 | Aus Phase 1 | in Schritt 3 |
 |---|---|
-| Spinnerei, Glas- und Papierwerk, Bastelroboter | beim Zerlegen je 10 Stahl |
-| Formpresse, Metallwerkstatt | arbeiten weiter, beim Zerlegen so viel Stahl, wie der Nachbau kostet |
+| Spinnerei, Glas- und Papierwerk, Metallwerkstatt, Bastelroboter | beim Zerlegen je 10 Stahl |
+| Formpresse | arbeitet weiter, beim Zerlegen so viel Stahl, wie der Nachbau kostet |
 | Rest Altmetall | wird beim Schnitt zu Stahl, 1 zu 1 |
 | Garn, Stoff, Filz, Band, Karton, Rohwolle, Altpapier | werden verbrannt, noch vor der Kohle |
 | Draht, Kupfer | Stromleitungen |
 | Sand, Kalk | Beton |
 | Glas | nimmt das Betonwerk statt Sand |
-| Blattgold | wartet auf die Elektronik in Schritt 4 |
+| Blattgold | nimmt die Elektronikfabrik aus Schritt 4 statt Draht |
 
 **Der Notstromgenerator** steht einfach neben der Fabrik, man baut ihn nicht. Er liefert 4 Strom, genug
 für zwei Minen, und verbrennt dasselbe wie die Kraftwerke.
@@ -106,15 +106,16 @@ dem [gemeinsamen Vorrat](phase-2.md#der-strom).
 
 | | kostet | macht | braucht |
 |---|---|---|---|
+| Drahtwerk | 30 Stahl | 1 Kupfer → 8 Draht, davon 4,8 in der Sekunde | 1 Strom |
 | Stahlwerk | 30 Stahl | 2 Eisen + 1 Kohle → 1 Stahl, davon 0,6 in der Sekunde | 1 Strom |
 | Betonwerk | 30 Stahl | 1 Kalk + 2 Sand → 2 Beton, davon 0,8 in der Sekunde | 1 Strom |
 | Raffinerie | 40 Stahl, 20 Beton | 1 Öl → 1 Vinyl, jede Sekunde | 1 Strom |
-| Formpresse, Metallwerkstatt | 10 Stahl | wie bisher | ¼ Strom |
+| Formpresse | 10 Stahl | wie bisher | ¼ Strom |
 
 - Was gerade nichts zu tun hat, braucht keinen Strom.
 - Rohstoffe sind sofort in der Fabrik. Transportwege gibt es nicht.
-- Spinnerei, Glas- und Papierwerk und Bastelroboter haben keine Arbeit mehr. Man kann sie nur noch zerlegen, alle auf
-  einmal. Maschinen mit Arbeit zerlegt man einzeln.
+- Spinnerei, Glas- und Papierwerk, Metallwerkstatt und Bastelroboter haben keine Arbeit mehr. Man kann sie nur noch
+  zerlegen, alle auf einmal. Maschinen mit Arbeit zerlegt man einzeln.
 
 ### Was ein Feld kostet
 

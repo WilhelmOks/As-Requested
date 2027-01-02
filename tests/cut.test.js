@@ -304,7 +304,7 @@ test('a player who only does what the plan says comes from the offer of the land
       expand: () => take(fieldsInReach(state).sort((a, b) => fieldCost(state, a)[STEEL] - fieldCost(state, b)[STEEL])[0]),
       oil: () => settle(pump, OIL),
       electronics: () => {
-        const missing = ['silicon-works', 'metalworks', 'electronics-factory'].find(id => level(state, id) === 0);
+        const missing = ['silicon-works', 'wire-works', 'electronics-factory'].find(id => level(state, id) === 0);
         if (missing) build(missing);
         else for (const id of fields.keys()) mineByHand(state, id);
       },

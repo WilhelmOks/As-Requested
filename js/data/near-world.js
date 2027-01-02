@@ -1,6 +1,7 @@
 // A game really played up to the last field of the first sector, as a save has it, in whole numbers and without its log.
 // Developer mode loads it (see js/game/near-world.js), so that what comes after that sector can be tried without playing
-// up to it. Only its electronics are made up, enough for the first field of the next sector.
+// up to it. Only its electronics are made up, enough for the first field of the next sector, and its wire works, which there
+// were none of yet, as many as its copper mines can keep at work.
 // For a newer one, take a game exported moments before that field is taken.
 
 export const nearWorld = {
@@ -21,7 +22,7 @@ export const nearWorld = {
     stockStyled: [{ style: { colour: 'gold', hat: 'crown', accessory: 'goldchain' }, packedIn: 'vitrine', n: 1 }],
     machineModes: { stylist: 'best' },
     owned: {
-      press: 0, marketing: 19, stylist: 0, mill: 0, glassworks: 0, metalworks: 1, curing: 8, 'moulding-methods': 8,
+      press: 0, marketing: 19, stylist: 0, mill: 0, glassworks: 0, metalworks: 0, 'wire-works': 7, curing: 8, 'moulding-methods': 8,
       'faster-spinning': 10, 'spinning-methods': 11, 'hotter-furnaces': 11, 'recycling-methods': 10,
       'heavier-hammers': 8, metallurgy: 9, steelworks: 10, 'concrete-works': 8, 'silicon-works': 2,
       'electronics-factory': 4, refinery: 1,
@@ -40,7 +41,7 @@ export const nearWorld = {
       'pouch', 'felt-bag', 'travel-bag', 'canopy-bed', 'window-box', 'display-case', 'glass-dome', 'vitrine',
     ],
     materials: {
-      yarn: 0, fabric: 0, felt: 0, ribbon: 0, card: 0, glass: 0, wire: 18911, 'gold-leaf': 46064, steel: 5245,
+      yarn: 0, fabric: 0, felt: 0, ribbon: 0, card: 0, glass: 0, wire: 18911, 'gold-leaf': 0, steel: 5245,
       concrete: 5262, silicon: 1318, electronics: 250,
     },
     madeAt: {

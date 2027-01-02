@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { machines } from '../js/data/machines.js';
+import { machines, machinesSold } from '../js/data/machines.js';
 import { materials } from '../js/data/materials.js';
 import { styleKinds } from '../js/data/styles.js';
 import { buyMachine, buyRequisition, switchReorder } from '../js/game/actions.js';
@@ -15,7 +15,7 @@ import { shelvedDucks } from './shelved.js';
 /** A kind's plain choice. @param {string} kindId */
 const plainStyleOf = kindId => plainStyle()[kindId];
 
-const makers = machines.filter(m => m.output?.job === 'make');
+const makers = machinesSold.filter(m => m.output?.job === 'make');
 /** @param {string} family */
 const makerOf = family => {
   const maker = makers.find(m => m.output?.job === 'make' && m.output.family === family);
