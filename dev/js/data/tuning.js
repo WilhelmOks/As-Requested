@@ -205,7 +205,7 @@ export const tuning = {
    * machines sold for money have it in their `growth`. More holds back building in masses, and has the player turn to
    * other kinds sooner. @type {import('../game/dearer.js').Dearer}
    */
-  dearer: { growth: 1.2, until: 20, after: 1.08 },
+  dearer: { growth: 1.2, until: 20, after: 1.06 },
 
   /**
    * Kinds of duck the shop's shelf has room to show; of those beyond it only the number is given.
