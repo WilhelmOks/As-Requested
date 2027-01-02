@@ -14,7 +14,7 @@ import { change, count, decimal, list, nearest, percent, signedDecimal } from '.
 import { addedByBuilding, addedByTaking, fullResistance, isResisted } from '../../game/resistance.js';
 import { takenOnLand, workCost, worksInAll } from '../../game/building.js';
 import { powerLeft } from '../../game/circuit.js';
-import { bringRate, computingFrom, inStock, materialById, powerFrom, rawIn, roomOn, spedByFields, stat, supplyById, worksFor } from '../../game/derived.js';
+import { bringRate, computingFrom, inStock, materialById, powerFrom, rawIn, roomIn, roomOn, spedByFields, stat, supplyById, worksFor } from '../../game/derived.js';
 import { entryCost, fieldCost, isWhole, ownFields, ownIn, richness, richnessWith, townPower, worksOn } from '../../game/land.js';
 import { fieldsInReach, isInReach, sectorsInReach } from '../../game/reach.js';
 import { tr } from '../../lang.js';
@@ -120,10 +120,12 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
   /** Whether the picture of the sector's land is still to arrive, in place of which that of the world stays. */
   let isWaiting = false;
   const view = new View(map, crossing, { top: [stock, ask], foot: lenses, corner: zooms }, {
-    tapped(place) {
+    tapped(place, isSecond) {
       if (at === WORLD) return tapSector(place);
       const field = fieldAt(at, crossing.onSector(place), MEANT);
       if (!field) return;
+      // Twice on the same field is as good as once on it and then on the button that takes it over, where there is one.
+      if (isSecond && field === pickedIn(at)) return /** @type {HTMLElement | null} */ (panel.querySelector('[data-action="take-field"]'))?.click();
       looks.picks[at] = field;
       on.changed();
     },
@@ -367,7 +369,7 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
 
   /** The panel of the map of the world: what the way into another sector takes, and all of them to go to. @param {Circuit} circuit */
   function drawWorldPanel(circuit) {
-    const key = [WORLD, ...sectors.map(({ id }) => ownIn(state, id).length)].join();
+    const key = [WORLD, ...sectors.flatMap(({ id }) => [ownIn(state, id).length, roomIn(state, id)])].join();
     if (key !== builtFor) {
       // Another field leaves the player where they were in the list.
       const wasThere = panel.querySelector('.land-sector') !== null;
@@ -586,13 +588,13 @@ export function byFieldsMarkup(state, circuit, found) {
   return lines && `<div class="land-by-fields"><strong>${tr(text.fieldsBring, { icon: iconSvg(fieldIcon), n: ownFields(state).length })}</strong><div>${lines}</div></div>`;
 }
 
-/** All sectors in one list; what is special about one is only named, and told on its map. @param {import('../../game/state.js').GameState} state */
-function worldMarkup(state) {
+/** All sectors, laid out as on the map where there is room for that; what is special about one is only named, and told on its map. @param {import('../../game/state.js').GameState} state */
+export function worldMarkup(state) {
   return `${sectorsInReach(state).length > 0 ? `<p class="land-price"><strong>${tr(text.nextSector)}</strong>${costMarkup(entryCost(state))}</p>` : ''}<div data-by-fields></div>
-    <div class="land-sectors">${sectors.map(({ id, name }) => {
-      const have = ownIn(state, id).length;
-      return `<button type="button" class="land-sector${have > 0 ? ' is-begun' : ''}${isWhole(state, id) ? ' is-whole' : ''}" data-action="map-sector" data-id="${id}">
-        <span class="land-sector-head"><strong>${tr(name)}</strong>${fieldsMarkup(have, (fieldsOf.get(id) ?? []).length)}</span>
+    <div class="land-sectors">${sectors.map(({ id, name, column }) => {
+      const have = ownIn(state, id).length, room = roomIn(state, id);
+      return `<button type="button" class="land-sector${have > 0 ? ' is-begun' : ''}${isWhole(state, id) ? ' is-whole' : ''}" data-action="map-sector" data-id="${id}" style="--column:${column}">
+        <span class="land-sector-head"><strong>${tr(name)}</strong>${have > 0 ? sitesMarkup(tr(text.sitesFree, { room }), count(room)) : ''}${fieldsMarkup(have, (fieldsOf.get(id) ?? []).length)}</span>
         <span class="land-sector-more">${have > 0 ? `<span data-power="${id}"></span>` : ''}${specialsMarkup(id, true)}</span>
       </button>`;
     }).join('')}</div>`;

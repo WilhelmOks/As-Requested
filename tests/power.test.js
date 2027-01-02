@@ -22,9 +22,10 @@ import { powerRows } from '../js/ui/power-flow.js';
 const PLANT = 'coal-plant';
 const near = (a, b, what) => assert.ok(Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(b)), `${what}: ${a} instead of ${b}`);
 const total = values => values.reduce((sum, one) => sum + one, 0);
-const abroad = sectors.find(({ id, land }) => land && id !== FIRST);
-const gate = abroad.land.home;
-const mine = works.find(({ digs }) => digs && fieldById(gate).yields.includes(digs)).id;
+/** A mine that can stand on a field as well as at home. @param {string} field */
+const mineFor = field => works.find(({ digs }) => digs && [field, HOME].every(id => fieldById(id).yields.includes(digs)));
+const abroad = sectors.find(({ id, land }) => land && id !== FIRST && mineFor(land.home));
+const gate = abroad.land.home, mine = mineFor(gate).id;
 
 /** All of the first sector the AI's and the first field of the next, with nothing on them, more than enough of everything, and every kind of works known. */
 function begun() {

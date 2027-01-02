@@ -390,13 +390,13 @@ test('a player who only does what the plan says comes from the offer of the land
     assert.deepEqual(steps, [
       'land', ...(leaves ? ['dismantle'] : []), 'concrete', 'mine', 'plant', 'cycle', 'electronics', 'energy', 'expand', 'town', 'expand',
       'data-centre', 'oil', 'refinery', ...(leaves ? [] : ['presses']), 'whole-first', 'planned-economy', 'whole-first',
-      'next-sector', 'whole-sector', 'fusion', 'fusion-plant', 'whole-sector',
       'next-sector', 'whole-sector', 'finer-circuits', 'whole-sector',
       'next-sector', 'whole-sector', 'drill-heads', 'whole-sector',
+      'next-sector', 'whole-sector', 'fusion', 'fusion-plant', 'whole-sector',
       'next-sector', 'whole-sector', 'cobalt', 'whole-sector',
       'next-sector', 'whole-sector', 'breaking-yard', 'whole-sector',
-      'next-sector', 'whole-sector', 'cargo-planes', 'whole-sector',
       'next-sector', 'cold', 'whole-sector',
+      'next-sector', 'whole-sector', 'cargo-planes', 'whole-sector',
     ]);
     const { ducksMade } = state;
     advance(state, 600);

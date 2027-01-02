@@ -16,6 +16,8 @@ const THERE = .002;
 const PAUSE = 250;
 /** How many pixels a press may stray and still be a tap. */
 const TAP = 8;
+/** How soon after a tap the next one makes the two of them a double one, in milliseconds. */
+const TWICE = 400;
 /** How much of its height what lies over the map may keep clear at the most, for a very low screen to have a map at all. */
 const COVERED = .5;
 
@@ -57,13 +59,15 @@ export class View {
   #held = new Map();
   /** Where the press under way began, on the screen and on the map, for as long as it can still be a tap. @type {{ from: Point, place: Point } | null} */
   #tap = null;
+  /** When the last tap was that the next could still make a double one. */
+  #tapped = -Infinity;
 
   /**
    * @param {SVGSVGElement} svg
    * @param {Ground} ground
    * @param {Over} over  what the map keeps clear of with all there is to see
-   * @param {{ tapped: (at: Point) => void, moved: () => void, zoomed: (scale: number) => void, wished: (place: Point, from: number, to: number) => boolean }} on
-   *   tapped: at a place on the map; moved: by hand; zoomed: to so many pixels for one unit of the map;
+   * @param {{ tapped: (at: Point, isSecond: boolean) => void, moved: () => void, zoomed: (scale: number) => void, wished: (place: Point, from: number, to: number) => boolean }} on
+   *   tapped: at a place on the map, and whether as the second of a double tap or click; moved: by hand; zoomed: to so many pixels for one unit of the map;
    *   wished: to come from one scale to another about a place, which may be past what the map has; returns whether it is over on another map now
    * @param {AbortSignal} signal  ends it
    */
@@ -83,7 +87,10 @@ export class View {
       this.#held.delete(event.pointerId);
       const tap = this.#tap;
       this.#tap = null;
-      if (tap) on.tapped(tap.place);
+      if (!tap) return;
+      const isSecond = event.timeStamp - this.#tapped <= TWICE;
+      this.#tapped = isSecond ? -Infinity : event.timeStamp;
+      on.tapped(tap.place, isSecond);
     }, { signal });
     svg.addEventListener('pointercancel', event => {
       this.#held.delete(event.pointerId);
@@ -128,6 +135,7 @@ export class View {
     this.#goal = box;
     this.#held.clear();
     this.#tap = null;
+    this.#tapped = -Infinity;
     this.#wish.last = -Infinity;
     const arrive = () => {
       this.#arrive = null;

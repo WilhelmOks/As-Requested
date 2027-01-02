@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 import { buildWork } from '../js/game/actions.js';
 import { circuit } from '../js/game/circuit.js';
-import { roomOn, worksFor } from '../js/game/derived.js';
+import { roomIn, roomOn, worksFor } from '../js/game/derived.js';
 import { ownIn, townsToJoin } from '../js/game/land.js';
 import { fieldsInReach, isInReach } from '../js/game/reach.js';
 import { createState } from '../js/game/state.js';
@@ -13,6 +13,7 @@ import { FIRST, sectors } from '../js/data/sectors.js';
 import { plantLivingOn, workById, works } from '../js/data/works.js';
 import { yieldById } from '../js/data/yields.js';
 import { drawWorks } from '../js/ui/map/built.js';
+import { worldMarkup } from '../js/ui/map/card.js';
 import { drawSigns, signScales, switched } from '../js/ui/map/signs.js';
 import { Crossing, meetingAt, wholeOf } from '../js/ui/map/crossing.js';
 import { extents, FIELD, middle, WORLD } from '../js/ui/map/measure.js';
@@ -34,6 +35,35 @@ test('a tap on the name of a sector means that sector, and one out at sea none',
   }
   const [left, top] = extents[WORLD];
   assert.equal(sectorAt({ x: left, y: top }), null);
+});
+
+test('the buttons of the sectors lie as those do on the map: each row from the west, and each column from the north', () => {
+  /** @type {import('../js/data/sectors.js').Sector[][]} */
+  const rows = [];
+  for (const sector of sectors) {
+    const row = rows.at(-1);
+    if (row && row.at(-1).column < sector.column) row.push(sector);
+    else rows.push([sector]);
+  }
+  for (const row of rows) for (const [i, { id }] of row.entries()) if (i) assert.ok(names[row[i - 1].id][0] < names[id][0], `${id} is east of ${row[i - 1].id}`);
+  for (const { id, column } of sectors) {
+    const above = rows.flat().filter(other => other.column === column), i = above.findIndex(other => other.id === id);
+    if (i) assert.ok(names[above[i - 1].id][1] < names[id][1], `${id} is south of ${above[i - 1].id}`);
+  }
+});
+
+test('the button of a sector says how many sites are left on all fields there, also none, but nothing without a field', () => {
+  const state = structuredClone(wholeFirst), said = () => Object.fromEntries(sectors.map(({ id }) => {
+    const button = worldMarkup(state).split('<button').find(part => part.includes(`data-id="${id}"`));
+    return [id, button.match(/title="(?:one site|([\d,]+) sites) free"/)?.[1] ?? null];
+  }));
+  const before = said(), [field] = state.fieldsTaken;
+  assert.equal(before[FIRST], String(roomIn(state, FIRST)));
+  assert.deepEqual(Object.entries(before).filter(([, n]) => n !== null).map(([id]) => id), [FIRST]);
+  state.works[field] = { 'coal-plant': 1 };
+  assert.equal(said()[FIRST], String(Number(before[FIRST]) - 1));
+  for (const id of ownIn(state, FIRST)) state.works[id] = { 'coal-plant': roomOn(state, id) + (state.works[id]?.['coal-plant'] ?? 0) };
+  assert.equal(said()[FIRST], '0');
 });
 
 test('a zoom button goes on to the next part from wherever the map was left, and never to one that looks the same', () => {

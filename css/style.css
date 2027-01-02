@@ -474,6 +474,11 @@ button, label, input { touch-action: manipulation; }
   .land-parts > * > .land-work:first-child { padding-top: 0; border-top: 0; }
 }
 .land-sectors { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 9px 6px; }
+/* As the sectors lie on the map, wherever the map lies over two columns of the board, its list with a scrollbar too. */
+@container (min-width: 610px) {
+  .land-sectors { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .land-sectors > .land-sector { grid-column: var(--column); padding-inline: 9px; }
+}
 
 /* What there is to build with, over the map; a press goes through it to the map. */
 .land-top { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; align-items: flex-start; gap: 6px; pointer-events: none; }
@@ -631,8 +636,8 @@ button, label, input { touch-action: manipulation; }
   text-align: left;
   cursor: pointer;
 }
-.land-sector-head { display: flex; justify-content: space-between; gap: 8px; }
-.land-sector strong { font-size: 14px; color: var(--ink); }
+.land-sector-head { display: flex; gap: 7px; }
+.land-sector strong { margin-right: auto; font-size: 14px; color: var(--ink); }
 .land-sector .cost { font-weight: 700; font-variant-numeric: tabular-nums; }
 .land-sector-head .cost { flex: none; color: var(--ink); }
 .land-sector-head .icon { width: 15px; height: 15px; }
@@ -642,7 +647,7 @@ button, label, input { touch-action: manipulation; }
 .land-sector-more .land-special { gap: 4px; color: var(--ink); }
 .land-sector:hover { background: var(--surface-2); }
 .land-sector.is-begun { --trim: inset 0 0 0 2.5px var(--duck); }
-.land-sector.is-whole .land-sector-head .icon { fill: var(--duck); }
+.land-sector.is-whole .land-sector-head .cost:last-child .icon { fill: var(--duck); }
 
 /* The word on what something new waits behind: a card, or something to buy, make or research. */
 .new-mark {
