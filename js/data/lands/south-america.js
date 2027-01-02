@@ -14,7 +14,7 @@ export const southAmerica = {
       ['Upper Amazon', 'Oberer Amazonas', 'jungle', 0, ['oil']],
       ['Amazon', 'Amazonas', 'jungle', 1, ['water']],
       ['Para', 'Pará', 'jungle', 2, ['iron', 'copper', 'water']],
-      ['Northeast Brazil', 'Nordostbrasilien', 'plains', 3, ['sun', 'wind']],
+      ['Northeast Brazil', 'Nordostbrasilien', 'plains', 3, ['sand', 'sun', 'wind']],
     ] },
     { from: -1, lands: [
       ['Peru', 'Peru', 'mountains', 4, ['copper', 'iron']],

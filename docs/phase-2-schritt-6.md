@@ -307,6 +307,11 @@ Entwurf nach der wirklichen Lage, grob nach echten Vorkommen gewählt. Verteilt 
 | Australien | dünn besiedelt | Eisen, Uran, Sonne |
 | Antarktis | menschenleer | Kohle, Eisen, Wind |
 
+**Entschieden: Sand und Eisen bleiben knapp.** Davon braucht die Fabrik am meisten, gemessen an den Feldern, auf denen es sie gibt.
+Am Ende war aber für keins von beiden irgendwo mehr Platz. Deshalb gibt es Sand jetzt auch in Nordostbrasilien, Primorje und
+Guangdong, und damit in jedem Sektor, und Eisen auch in Skandinavien. **Verworfen:** zehn neue Felder mit Sand, damit wäre er nicht
+mehr knapp.
+
 ## 4. Die Planung
 
 Sind zwei Drittel von Nordamerika übernommen, kann man „Planwirtschaft“ erforschen, für 500 Elektronik. Vorher steht dort ein Schloss.

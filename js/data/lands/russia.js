@@ -27,7 +27,7 @@ export const russia = {
       ['Altai', 'Altai', 'farmland', 3, ['coal', 'iron']],
       ['Baikal', 'Baikal', 'mountains', 2, ['iron', 'water']],
       ['Amur', 'Amur', 'forest', 1, ['uranium', 'copper']],
-      ['Primorye', 'Primorje', 'forest', 2, ['oil', 'water']],
+      ['Primorye', 'Primorje', 'forest', 2, ['oil', 'sand', 'water']],
     ] },
   ],
 };
