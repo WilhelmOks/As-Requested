@@ -73,11 +73,12 @@ selbst: Der erste kostet 2.200 Stahl, 2.200 Beton und 220 Elektronik, die nächs
 die übrigen gut das Doppelte, wenn man die Sektoren nacheinander ausbaut. Man darf auch mehrere zugleich ausbauen, wenn man es sich leisten kann.
 
 **Nach 60 Feldern** steigen alle Preise für Land nur noch halb so schnell, denn die Kurve war ab dem fünften Sektor zu steil. Mit 83
-Feldern kostete der Einstieg sonst über 200.000 statt 87.500 Stahl und ein dicht bewohntes Feld 89.000 statt 33.500. Verworfen: ein
+Feldern kostete der Einstieg sonst über 200.000 statt 87.500 Stahl und ein dicht bewohntes Feld 89.000 statt 35.000. Verworfen: ein
 Nachlass nur auf den Einstieg, denn die Felder dahinter blieben damit zu teuer.
 
-**Entschieden:** Die Felder steigen dann mit jedem weiteren um 3,5 %, der Einstieg um 4 %. Im letzten Sektor waren die Felder etwas
-zu teuer, der Einstieg sollte aber nicht billiger werden. Mit 140 Feldern kostet er so gut das Zehnfache eines menschenleeren Feldes.
+**Entschieden:** Die Felder steigen dann mit jedem weiteren um 3,7 %, der Einstieg um 4 %. Mit 4 % waren die Felder im letzten
+Sektor etwas zu teuer, mit 3,5 % etwas zu billig. Der Einstieg sollte nicht billiger werden. Mit 140 Feldern kostet er so fast das
+Neunfache eines menschenleeren Feldes.
 
 Neben der Weltkarte stehen der Preis für den nächsten Einstieg und zu jedem Sektor, was er bringt.
 
