@@ -77,9 +77,6 @@ export function openImprovements(state) {
   return improvements.filter(improvement => improvementCost(state, improvement) !== null && !nextNeeds(state, improvement));
 }
 
-/** The most that any improvement on offer takes of something. @param {GameState} state @param {string} id */
-export const askedOf = (state, id) => openImprovements(state).reduce((most, improvement) => Math.max(most, improvementCost(state, improvement)?.[id] ?? 0), 0);
-
 /** The improvements bought so far. @param {GameState} state */
 export function madeImprovements(state) {
   return improvements.filter(improvement => timesImproved(state, improvement) > 0);

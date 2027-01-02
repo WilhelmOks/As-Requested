@@ -127,29 +127,13 @@ test('the metal workshop beats gold leaf only as fast as electronics takes it, o
   assert.ok(near(have(state, 'wire') - drawn, 100 * most * materialById('wire').made.makes * runYield(state, machineById('metalworks'))));
 });
 
-test('an upgrade is never paid in electronics, which are for research', () => {
+test('an upgrade is never paid in electronics, which are for research, and nothing at all in gold leaf', () => {
   for (const { id, card, opens, stages = [], endless } of improvements) {
-    if (card !== 'requisitions') continue;
-    for (const step of [opens, ...stages, endless]) assert.ok(!step || !Object.hasOwn(step.cost, ELECTRONICS), id);
-  }
-});
-
-test('whoever has no gold leaf left over still gets together what an upgrade takes of it, and the workshop draws wire again after that', () => {
-  const cables = improvementById('stronger-cables'), stage = cables.stages.findIndex(({ cost }) => cost[GOLD]), asked = cables.stages[stage].cost[GOLD];
-  for (const mode of [null, OFF.id]) {
-    const state = makingElectronics(), what = mode ? 'nobody else taking any' : 'electronics taking it too';
-    if (mode) chooseMachineMode(state, 'electronics-factory', mode);
-    state.improved[cables.id] = stage;
-    Object.assign(state.materials, { [GOLD]: 0, silicon: 1e5, wire: 1e5 });
-    state.supplies.copper = 1e6;
-    for (let minutes = 0; minutes < 60 && have(state, GOLD) < asked; minutes++) advance(state, 60);
-    assert.ok(have(state, GOLD) >= asked, `${have(state, GOLD)} gold leaf with ${what}`);
-    advance(state, 600);
-    assert.ok(have(state, GOLD) >= asked && circuit(state).made.wire > 0, `no wire with ${what}`);
-    assert.ok(buyImprovement(state, cables.id), what);
-    const [gold, wire] = [have(state, GOLD), have(state, 'wire')];
-    advance(state, 600);
-    assert.ok(have(state, GOLD) <= Math.max(gold, asked / 10) && have(state, 'wire') > wire, `goes on beating gold leaf with ${what}`);
+    for (const step of [opens, ...stages, endless]) {
+      if (!step) continue;
+      assert.ok(card !== 'requisitions' || !Object.hasOwn(step.cost, ELECTRONICS), id);
+      assert.ok(!Object.hasOwn(step.cost, GOLD), id);
+    }
   }
 });
 
