@@ -306,8 +306,8 @@ export const improvements = [
       },
       {
         name: { en: 'Superconductors', de: 'Supraleiter' },
-        // They have to be kept cold, and gold throws the warmth back.
-        cost: { wire: 4000, 'gold-leaf': 600 },
+        // They lie in tunnels, where they can be kept cold.
+        cost: { wire: 4000, [CONCRETE]: 600 },
         mul: CABLES_GAIN ** 4,
         log: {
           en: 'The cables no longer offer the current any resistance. So it was possible after all.',
