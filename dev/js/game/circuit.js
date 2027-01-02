@@ -13,6 +13,7 @@ import { machines } from '../data/machines.js';
 import { COAL, VINYL } from '../data/supplies.js';
 import { tuning } from '../data/tuning.js';
 import { generator, heat, works } from '../data/works.js';
+import { askedOf } from './improvements.js';
 import { fullResistance, tiedUp } from './resistance.js';
 import { bringRate, computingFrom, isLeft, isRunning, leftToBurn, level, madeOnLand, materialById, onHand, powerFrom, powerOfOne, rateOfOne, recipeOf, runYield, stat, supplyById } from './derived.js';
 import { isIndependent, townPower, worksOn } from './land.js';
@@ -41,6 +42,7 @@ import { plainStyle } from './style.js';
  * @property {number} makes  how much of it per run
  * @property {number} [keeps]  how much of it to have in stock, for what is only made for other machines;
  *   the nearer that is, the less of their time goes into it
+ * @property {number} [saves]  how much of it to have besides, as something on offer is paid in it: until then all of their time goes into it
  */
 
 /**
@@ -153,7 +155,7 @@ const layoutOf = steady((/** @type {GameState} */ state) => {
         const recipe = recipeOf(state, material);
         layout.shifts.push({
           ...at, uses: takenBy(recipe), fills: { stock: 'materials', id: material.id }, makes: recipe.makes * runYield(state, machine),
-          ...(material.onLand === 'as-needed' && { keeps: 0 }),
+          ...(material.onLand === 'as-needed' && { keeps: 0, saves: askedOf(state, material.id) }),
         });
       }
     } else if (machine.output?.job === 'refine') {
@@ -209,7 +211,10 @@ function pacesOf(state, layout) {
   const begun = (/** @type {Shift} */ { machine, fills }) => (fills ? 0 : state.progress[machine.id] ?? 0);
   const inStock = (/** @type {string} */ id) => onHand(state, materialById(id));
   /** What goes into each part made only as needed, by the machine that makes it; the rest is for what else that makes. */
-  const forParts = (/** @type {Shift} */ { fills, keeps }) => (keeps && fills ? inSteps(1 - inStock(fills.id) / keeps) : 0);
+  const forParts = (/** @type {Shift} */ { fills, keeps = 0, saves = 0 }) => {
+    const spare = fills ? inStock(fills.id) - saves : 0;
+    return spare < 0 ? 1 : keeps > 0 ? inSteps(1 - spare / keeps) : 0;
+  };
   return {
     onLeftovers,
     fires: /** @type {Amounts} */ (Object.fromEntries(Object.entries(burning).map(([id, perSecond]) => [id, pace(state.supplies[id], perSecond)]))),
