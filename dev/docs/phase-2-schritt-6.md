@@ -37,7 +37,9 @@ Alle Zahlen sind Startwerte ohne Rechnung dahinter, sie werden erst beim Balanci
   lässt sich jeder Rand der Karte bis unter die Vorräte und über die Knöpfe ziehen. Das gilt in jedem Sektor.
 - In einem Sektor steht sein Name in der Überschrift der Kachel: „Welt: Nordamerika“.
 - Oben rechts auf der Karte eines Sektors ist ein (i)-Knopf. Er zeigt, was an diesem Sektor besonders ist und wofür das gut
-  ist. Bei Nordamerika steht dort, dass die Fabrik hier steht und es alles hier auch anderswo gibt.
+  ist. Bei Nordamerika steht dort, dass die Fabrik hier steht und es alles hier auch anderswo gibt. Hängt das Besondere von der
+  Zahl der Felder ab, steht darunter auch, was alle zusammen gerade bringen: in Asien die Abwrackwerften, in Australien die
+  Frachtflugzeuge, wie in der Kachel „Welt“ und wie dort erst, wenn es welche gibt.
 - Unter der Weltkarte stehen alle Sektoren in einer Liste, immer in derselben Reihenfolge und mit demselben
   Hintergrund. Hat man dort schon ein Feld, hat der Knopf innen einen gelben Rand. Ist der Sektor ganz übernommen, ist
   dazu das kleine Sechseck neben der Zahl der Felder gelb. Verworfen: ein gelber Hintergrund, das war zu heftig.

@@ -11,11 +11,14 @@ import { fieldsInReach } from '../js/game/reach.js';
 import { advance } from '../js/game/sim.js';
 import { createState } from '../js/game/state.js';
 import { fieldById, fields, fieldsOf, HOME } from '../js/data/fields.js';
+import { improvementById, rawFor } from '../js/data/improvements.js';
 import { materials } from '../js/data/materials.js';
 import { LAND } from '../js/data/requisitions.js';
-import { FIRST, landOf } from '../js/data/sectors.js';
+import { FIRST, landOf, sectors } from '../js/data/sectors.js';
 import { COAL, supplies } from '../js/data/supplies.js';
 import { workById } from '../js/data/works.js';
+import { iconSvg } from '../js/ui/icon.js';
+import { byFieldsMarkup } from '../js/ui/map/card.js';
 
 const YARD = 'breaking-yard', PLANT = 'coal-plant';
 const { breaksInto, standsBy } = workById(YARD);
@@ -82,4 +85,21 @@ test('whatever makes mines better makes yards better, and so does a plant anywhe
   assert.ok(powered > alone, `${powered} after ${alone}`);
   state.improved['deeper-mines'] = 1;
   assert.ok(brings() > powered);
+});
+
+test('what all fields bring together is told with the sector it comes from, as it is with the world, and with no other', () => {
+  const { state } = withYard(), { icon } = workById(YARD), planes = improvementById('cargo-planes');
+  const told = (/** @type {string[]} */ found) => byFieldsMarkup(state, circuit(state), found), toldAll = () => byFieldsMarkup(state, circuit(state));
+  const inSectors = () => sectors.filter(({ brings = {} }) => told(Object.keys(brings)) !== '').map(({ id }) => id);
+  const has = (/** @type {string} */ markup, /** @type {string} */ of) => markup.includes(iconSvg(of));
+  assert.deepEqual(inSectors(), [sector]);
+  assert.ok(has(toldAll(), icon) && !has(toldAll(), planes.icon));
+  state.improved[planes.id] = 1;
+  const titanium = sectors.find(({ brings = {} }) => rawFor(planes).some(id => Object.hasOwn(brings, id)));
+  assert.deepEqual(new Set(inSectors()), new Set([sector, titanium?.id]));
+  assert.ok(has(toldAll(), icon) && has(toldAll(), planes.icon));
+  for (const [id, own, other] of [[sector, icon, planes.icon], [titanium?.id, planes.icon, icon]]) {
+    const markup = told(Object.keys(sectors.find(one => one.id === id)?.brings ?? {}));
+    assert.ok(has(markup, own) && !has(markup, other), id);
+  }
 });
