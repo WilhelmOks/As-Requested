@@ -135,7 +135,8 @@ die sich erschöpfen, gibt es nicht.
 ### Ansichten der Karte
 
 **Entschieden:** Ohne Auswahl zeigt die Karte nur die Landschaft und was darauf steht, und so beginnt sie. Mit Schildern
-soll sie sagen, wo man als Nächstes bauen sollte:
+soll sie sagen, wo man als Nächstes bauen sollte. Die Auswahl bleibt, wenn man die Seite neu lädt oder einen anderen Spielstand
+lädt. Wer ganz von vorn beginnt, beginnt auch hier ohne.
 
 - **„Ressourcen“** zeigt, was man abbauen oder sonst nutzen kann, mit der Zahl der Anlagen, die es schon tun.
 - **„Strom“** zeigt jede Art Kraftwerk mit ihrer Anzahl. Sonne, Wind und Wasser tragen das Bild des Kraftwerks, das davon

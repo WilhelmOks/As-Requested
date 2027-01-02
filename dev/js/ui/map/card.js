@@ -226,11 +226,14 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
     on.changed();
   }
 
+  /** Whether the fields can be looked at in a way yet. In a game put in place of another, one that is on may still be to come. @param {import('./signs.js').Lens} lens */
+  const isOpen = lens => lens !== 'resistance' || isResisted(state);
+
   function markButtons() {
     for (const button of lenses) {
       const lens = /** @type {import('./signs.js').Lens} */ (button.dataset.id);
       setAttr(button, 'aria-pressed', String(looks.lenses.includes(lens)));
-      button.hidden = at === WORLD || (lens === 'resistance' && !isResisted(state));
+      button.hidden = at === WORLD || !isOpen(lens);
     }
     for (const button of zooms) setDisabled(button, stepTo(/** @type {'in' | 'out'} */ (button.dataset.id)) === null);
   }
@@ -285,7 +288,7 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
     const { sector } = crossing;
     if (drawnFor.models !== look) draw('models', models(look));
     drawnFor.models = look;
-    map.classList.toggle('has-lens', looks.lenses.length > 0);
+    map.classList.toggle('has-lens', looks.lenses.some(isOpen));
     if (at === WORLD || crossing.turned < 1) {
       if (drawnFor.earth !== look) {
         draw('earth', land(WORLD, look));
@@ -311,7 +314,7 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
     draw('fields', veil(inReach) + (fieldsOf.get(sector) ?? []).map(id => tile(id, !inReach.has(id))).join('') + border(own));
     draw('pick', pick(pickedIn(sector)));
     draw('works', drawWorks(state, now, sector));
-    draw('signs', drawSigns(state, now, sector, looks.lenses));
+    draw('signs', drawSigns(state, now, sector, looks.lenses.filter(isOpen)));
   }
 
   /** Builds the panel where it is about something else than before, and fills in what goes on there. */

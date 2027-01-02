@@ -1,5 +1,6 @@
 // What the player looks at: the tab open on a phone and what the maps show. It goes with the game that was looked at,
-// but is kept beside it, as nothing in the game hangs on it.
+// but is kept beside it, as nothing in the game hangs on it. What is shown on the fields goes on to whatever game is put in
+// place of that one.
 
 import { fieldsOf } from '../data/fields.js';
 import { WORLD } from './map/measure.js';
@@ -21,6 +22,12 @@ import { WORLD } from './map/measure.js';
 
 /** What there is to see before the player has chosen anything. @returns {Looks} */
 export const firstLooks = () => ({ tab: null, map: { shown: null, visited: null, picks: {}, lenses: [], kept: 'near' } });
+
+/** What there is to see in a game put in place of another: as at the start, but with the same shown on the fields. @param {Looks} looks  those at the other @returns {Looks} */
+export function looksAtNext({ map: { lenses } }) {
+  const first = firstLooks();
+  return { ...first, map: { ...first.map, lenses } };
+}
 
 /**
  * What was looked at last, from the text it was kept as: that from the start where there is none, as for the maps in a
