@@ -305,10 +305,6 @@ export const text = {
     de: (/** @type {{ icon: string, n: number }} */ { icon, n }) => `${icon}${count(n)} Felder bringen`,
   },
   machinesSpeed: { en: 'speed of the machines', de: 'Tempo der Maschinen' },
-  eachOf: {
-    en: (/** @type {{ names: string }} */ { names }) => `${names} each`,
-    de: (/** @type {{ names: string }} */ { names }) => `${names} je`,
-  },
   breakingYards: { en: 'Breaking yards', de: 'Abwrackwerften' },
   computesNow: {
     en: (/** @type {{ n: number }} */ { n }) => `${decimal(n)} computing power`,
@@ -323,13 +319,9 @@ export const text = {
     en: (/** @type {{ n: number, elsewhere: number }} */ { n, elsewhere }) => `Adds ${decimal(n)} computing power, where one elsewhere only adds ${decimal(elsewhere)}.`,
     de: (/** @type {{ n: number, elsewhere: number }} */ { n, elsewhere }) => `Bringt ${decimal(n)} Rechenleistung, anderswo bringt eines nur ${decimal(elsewhere)}.`,
   },
-  breaksNow: {
-    en: (/** @type {{ n: number, names: string }} */ { n, names }) => `${signedDecimal(n)}/s each of ${names}`,
-    de: (/** @type {{ n: number, names: string }} */ { n, names }) => `je ${signedDecimal(n)}/s ${names}`,
-  },
   breaksHow: {
-    en: (/** @type {{ icon: string, fields: number, n: number, names: string }} */ { icon, fields, n, names }) => `Takes ships, cars and houses from all fields apart. With ${icon}${count(fields)} fields: ${decimal(n)} each of ${names} per second.`,
-    de: (/** @type {{ icon: string, fields: number, n: number, names: string }} */ { icon, fields, n, names }) => `Zerlegt Schiffe, Autos und Häuser von allen Feldern. Bei ${icon}${count(fields)} Feldern: je ${decimal(n)} ${names} pro Sekunde.`,
+    en: (/** @type {{ icon: string, fields: number, amounts: string }} */ { icon, fields, amounts }) => `Takes ships, cars and houses from all fields apart. With ${icon}${count(fields)} fields, one yard brings ${amounts} per second.`,
+    de: (/** @type {{ icon: string, fields: number, amounts: string }} */ { icon, fields, amounts }) => `Zerlegt Schiffe, Autos und Häuser von allen Feldern. Bei ${icon}${count(fields)} Feldern bringt eine Werft ${amounts} pro Sekunde.`,
   },
   fieldYields: { en: 'Found here:', de: 'Hier gibt es:' },
   fieldYieldsNothing: { en: 'Nothing of use here.', de: 'Hier gibt es nichts Brauchbares.' },
