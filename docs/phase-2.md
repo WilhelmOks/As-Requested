@@ -36,9 +36,9 @@ Weil der Spieler den Schnitt selbst auslöst, kommt er nie, während jemand weg 
   einen festen Faktor teurer, wie die Maschinen in Phase 1. Sonst könnte man später alles in Massen kaufen.
   - Jede der ersten 20 Maschinen oder Anlagen einer Art macht die nächste um 20 % teurer. Die zehnte kostet also gut das
     Fünffache der ersten, die zwanzigste das Zweiunddreißigfache. Gerundet wird auf ganze Zahlen.
-  - Jede weitere macht die nächste nur noch um 8 % teurer. Mit 20 % kostete das 39. Stahlwerk über 30.000 Stahl und brauchte
-    fast zwei Stunden, um das wieder zu erzeugen. Jetzt sind es 4.600. Zuerst waren es 10 %, damit kostete die 87. Eisenmine
-    410.000 statt 123.000 und brachte das erst nach einer Stunde wieder herein. Verworfen: von Anfang an flacher, denn Nordamerika
+  - Jede weitere macht die nächste nur noch um 6 % teurer. Mit 20 % kostete das 39. Stahlwerk über 30.000 Stahl und brauchte
+    fast zwei Stunden, um das wieder zu erzeugen. Jetzt sind es 3.300. Auch 10 % und 8 % waren am Ende zu steil: Die 113.
+    Eisenmine kostete mit 8 % noch 911.000, jetzt sind es 163.000. Verworfen: von Anfang an flacher, denn Nordamerika
     fühlt sich so richtig an.
   - Nur die [Abwrackwerften](phase-2-schritt-6.md) werden schneller teurer, mit jeder um 50 %.
   - Jede Art zählt für sich, und es ist egal, in welchem Sektor eine Anlage steht. Upgrades haben ihre
