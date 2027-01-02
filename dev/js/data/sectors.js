@@ -72,7 +72,7 @@ export const landPrice = {
   /** What the first field costs of steel, and as much again of concrete, where hardly anybody lives. */
   first: 50,
   /** How much more the next one costs for each that was taken over. @type {import('../game/dearer.js').Dearer} */
-  dearer: { ...withFew, after: 1.035 },
+  dearer: { ...withFew, after: 1.037 },
   /** The first field of a sector: what it would cost if it were the first of all, materials by id, and how much more for each that was taken over. */
   entry: {
     /** @type {Record<string, number>} */
