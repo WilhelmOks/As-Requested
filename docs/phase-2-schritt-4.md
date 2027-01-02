@@ -101,8 +101,10 @@ es Elektronik kostet, mit der ersten Elektronik. Nur die beiden gegen den Widers
 
 **Der Vorrat darüber.** Über beidem steht in Kapseln, was man zum Bezahlen hat: Symbol, Menge und was pro Sekunde
 dazukommt oder abgeht. Über der Forschung ist das nur die Elektronik. Über den Upgrades ist es alles, was die gerade
-angebotenen kosten, und nichts sonst. Weil das viel werden kann, lässt es sich dort einklappen. Dann bleibt eine Kapsel,
-in der nur die Symbole stehen. **Verworfen:** eine Überschrift über den Kapseln, getönte Kapseln und ein dunkler Rand.
+angebotenen kosten, und nichts sonst. Die Kapseln stehen rechts, über den Preisen. Weil es viele werden können, lassen
+sie sich dort mit einem Pfeil darunter einklappen. Dann bleibt eine Kapsel, in der nur die Symbole stehen. **Verworfen:**
+eine Überschrift über den Kapseln, getönte Kapseln, ein dunkler Rand, Kapseln auf der linken Seite und der Pfeil hinter
+der letzten Kapsel oder am rechten Rand.
 
 Eigene Verbesserungen für jede Maschine wären über ein Dutzend Einträge, die sich kaum unterscheiden.
 
