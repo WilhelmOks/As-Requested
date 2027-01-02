@@ -140,6 +140,8 @@ soll sie sagen, wo man als Nächstes bauen sollte:
 - **„Ressourcen“** zeigt, was man abbauen oder sonst nutzen kann, mit der Zahl der Anlagen, die es schon tun.
 - **„Strom“** zeigt jede Art Kraftwerk mit ihrer Anzahl. Sonne, Wind und Wasser tragen das Bild des Kraftwerks, das davon
   lebt: ohne Zahl könnte dort eines stehen, mit Zahl stehen schon welche. Sonst müsste man auf zwei Symbole achten.
+  Was etwas verbrennt, erscheint erst, wenn es steht, denn es geht überall. **Entschieden:** Gebaute Rechenzentren ebenso. Die im
+  Eis stehen schon unter „Ressourcen“, bei der Kälte.
 - **Beide zusammen** gehen auch, denn ein Kraftwerk steht am besten, wo es keiner Mine den Platz nimmt.
 - **Freie Bauplätze** stehen bei beiden immer dabei.
 - **„Widerstand“** färbt die Felder, je mehr, desto violetter, und geht deshalb nur allein. Den Knopf gibt es wie den
