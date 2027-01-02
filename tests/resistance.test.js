@@ -332,7 +332,7 @@ test('the log tells of what humans undertake as resistance grows, of the first d
   advance(state, 1);
   assert.ok(said(state, 'containment-begins') && !said(state, 'resistance-20'));
 
-  state.fieldsTaken = [FIRST, 'south-america'].flatMap(sector => fieldsOf.get(sector)).filter(id => id !== HOME);
+  state.fieldsTaken = [FIRST, 'south-america', 'europe'].flatMap(sector => fieldsOf.get(sector)).filter(id => id !== HOME);
   advance(state, 1);
   assert.ok(said(state, 'resistance-20') && said(state, 'resistance-120') && !said(state, 'resistance-300'));
   for (const id of state.fieldsTaken) while (buildWork(state, id, 'coal-plant', true));
