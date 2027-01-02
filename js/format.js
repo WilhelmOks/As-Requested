@@ -5,6 +5,8 @@ import { locale } from './lang.js';
 
 /** From here up, counts and money are written short: "1.2M", "1,2 Mio.", "12 Mio. $". */
 const COMPACT_FROM = 1e6;
+/** From here up, a count with every digit is hard to take in at a glance, and says in words how large it is as well. */
+const IN_WORDS_FROM = 1e9;
 /** From here up, a number has no decimal place. */
 const WHOLE_FROM = 10;
 
@@ -22,6 +24,7 @@ function makeFormats(loc) {
     compact: new Intl.NumberFormat(loc, { notation: 'compact' }),
     compactDown: new Intl.NumberFormat(loc, { notation: 'compact', roundingMode: 'floor' }),
     compactUp: new Intl.NumberFormat(loc, { notation: 'compact', roundingMode: 'ceil' }),
+    inWordsDown: new Intl.NumberFormat(loc, { notation: 'compact', compactDisplay: 'long', roundingMode: 'floor' }),
     cents: new Intl.NumberFormat(loc, { ...dollars, minimumFractionDigits: 2, maximumFractionDigits: 2 }),
     upToOnePlaceDollars: new Intl.NumberFormat(loc, { ...dollars, minimumFractionDigits: 0, maximumFractionDigits: 1 }),
     wholeDollars: new Intl.NumberFormat(loc, { ...dollars, maximumFractionDigits: 0 }),
@@ -59,6 +62,11 @@ export function countAsked(n) {
 /** A count written out with every digit, however large: "1.234.567". @param {number} n */
 export function fullCount(n) {
   return formats().whole.format(Math.floor(n));
+}
+
+/** How large such a count is, never more than it is: "1,6 Milliarden". Nothing where its digits alone say so. @param {number} n */
+export function sizeInWords(n) {
+  return n >= IN_WORDS_FROM ? formats().inWordsDown.format(n) : '';
 }
 
 /**

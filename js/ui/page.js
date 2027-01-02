@@ -157,7 +157,7 @@ export const pageMarkup = `
       </div>
       <div class="tally" aria-live="off">
         <span class="tally-number" id="ducks-made">0</span>
-        <span class="tally-label" data-text="tallyLabel"></span>
+        <span class="tally-label"><strong class="tally-size" id="ducks-size"></strong> <span data-text="tallyLabel"></span></span>
       </div>
       <button type="button" class="settings-open" data-action="settings" data-label="settings">${GEAR}</button>
     </div>

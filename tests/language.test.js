@@ -18,7 +18,7 @@ import { materials } from '../js/data/materials.js';
 import { counts } from '../js/data/counts.js';
 import { improvements } from '../js/data/improvements.js';
 import { pickLanguage, setLanguage, tr } from '../js/lang.js';
-import { change, count, countAsked, decimal, fullCount, money, moneyHeld, priceTag, rateSign, roughMoney, running, signedDecimal, signedRate, wholeMoney } from '../js/format.js';
+import { change, count, countAsked, decimal, fullCount, money, moneyHeld, priceTag, rateSign, roughMoney, running, signedDecimal, signedRate, sizeInWords, wholeMoney } from '../js/format.js';
 import { pageMarkup } from '../js/ui/page.js';
 
 const ids = languages.map(lang => lang.id);
@@ -83,6 +83,14 @@ test('the browser’s most preferred language the game speaks wins, else the def
   assert.equal(pickLanguage(['en-GB', 'de']), 'en');
   assert.equal(pickLanguage(['fr-FR', 'it']), defaultId);
   assert.equal(pickLanguage([]), defaultId);
+});
+
+test('a count of a billion or more says how large it is in words too, never more than it is, and a smaller one does not', () => {
+  const said = (/** @type {string} */ language, /** @type {number} */ n) => { setLanguage(language); return sizeInWords(n).replace(/\s/g, ' '); };
+  for (const [n, de, en] of /** @type {[number, string, string][]} */ ([
+    [0, '', ''], [999_999_999, '', ''], [1e9, '1 Milliarde', '1 billion'], [1_613_624_509, '1,6 Milliarden', '1.6 billion'],
+    [9_999_999_999, '9,9 Milliarden', '9.9 billion'], [12_960_000_000, '12 Milliarden', '12 billion'], [2.5e12, '2,5 Billionen', '2.5 trillion'],
+  ])) assert.deepEqual([said('de', n), said('en', n)], [de, en], String(n));
 });
 
 test('a number has one decimal place at most, and none from two digits on, however large it is', () => {
