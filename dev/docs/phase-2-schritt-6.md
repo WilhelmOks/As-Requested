@@ -67,7 +67,7 @@ abgeschnittenes Stück ins Bild käme, zum Beispiel Südamerika auf der Karte vo
 - Kein Sektor ist etwas Besonderes, auch der erste nicht. Anlagen, Städte und Felder zählen überall gleich.
 - Das Seekabel ist gestrichen, mitsamt den Seewegen zwischen den Sektoren.
 
-**So ist es gebaut:** Der Einstieg kostet anfangs siebenmal so viel Stahl und Beton wie gerade ein menschenleeres Feld, dazu ein Zehntel
+**So ist es gebaut:** Der erste Einstieg kostet achtmal so viel Stahl und Beton wie gerade ein menschenleeres Feld, dazu ein Zehntel
 davon an Elektronik. Weil [jedes Feld das nächste teurer macht](phase-2-schritt-3.md#was-ein-feld-kostet), steigt er von
 selbst: Der erste kostet 2.200 Stahl, 2.200 Beton und 220 Elektronik, die nächsten beiden rund das Vierfache des vorigen und
 die übrigen gut das Doppelte, wenn man die Sektoren nacheinander ausbaut. Man darf auch mehrere zugleich ausbauen, wenn man es sich leisten kann.
@@ -103,7 +103,7 @@ sind Felder von überall etwa 500 km, davon wären es rund 600.
 - **Die Anlagen sind überall dieselben.** Sie kosten, bringen, brauchen und wecken genauso viel. Dasselbe gilt für
   Städte. Verworfen: in den späteren Sektoren alles zehnmal so groß.
 - **Alle Upgrades und Forschungen** wirken auch hier.
-- **Ein Feld kostet** nach dem Einstieg etwa ein Siebtel von dessen Stahl und Beton, und jedes weitere etwas mehr. Wo viele
+- **Ein Feld kostet** nach dem Einstieg etwa ein Achtel von dessen Stahl und Beton, und jedes weitere etwas mehr. Wo viele
   Menschen leben, kostet es mehr.
 - **Es gibt nur diese eine Fabrik.** Rohstoffe und Strom kommen ohne Transport dort an.
 
