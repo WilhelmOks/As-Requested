@@ -127,13 +127,10 @@ test('the metal workshop beats gold leaf only as fast as electronics takes it, o
   assert.ok(near(have(state, 'wire') - drawn, 100 * most * materialById('wire').made.makes * runYield(state, machineById('metalworks'))));
 });
 
-test('an upgrade is never paid in electronics, which are for research, and nothing at all in gold leaf', () => {
+test('an upgrade is never paid in electronics, which are for research', () => {
   for (const { id, card, opens, stages = [], endless } of improvements) {
-    for (const step of [opens, ...stages, endless]) {
-      if (!step) continue;
-      assert.ok(card !== 'requisitions' || !Object.hasOwn(step.cost, ELECTRONICS), id);
-      assert.ok(!Object.hasOwn(step.cost, GOLD), id);
-    }
+    if (card !== 'requisitions') continue;
+    for (const step of [opens, ...stages, endless]) assert.ok(!step || !Object.hasOwn(step.cost, ELECTRONICS), id);
   }
 });
 

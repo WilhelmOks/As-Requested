@@ -39,9 +39,10 @@ die Elektronik. Das ist nur ein unnötiger Umweg von Kupfer zu Elektronik.
 
 **Ideen von dir:** mehr Zwecke für Blattgold, eine Forschung dazu, oder es ganz weglassen.
 
-**Entschieden:** Mit Blattgold wird nichts bezahlt.
+**Vorläufig:** Mit Blattgold wird nichts bezahlt. Ob das so bleibt, ist noch offen und entscheidet sich mit diesem Punkt.
 
-**Hängt zusammen mit:** [Betriebsarten](#betriebsarten). „Nur Blattgold“ braucht es nur, wenn Blattgold bleibt.
+**Hängt zusammen mit:** [Betriebsarten](#betriebsarten). „Nur Blattgold“ braucht es nur, wenn Blattgold bleibt. Und mit
+[Supraleiter](#supraleiter), denn die könnten später doch Blattgold kosten.
 
 ## Leere Felder
 
@@ -157,7 +158,8 @@ Gegen Überfluss schlägt sie nur das Abreißen vor. Wie sie gebaut ist, steht i
 **Entschieden:** Upgrades kosten nie Elektronik, die ist für die Forschung da. Die Supraleiter, eine Stufe von „Stärkere
 Kabel“, waren das einzige Upgrade, das noch welche kostete.
 
-**Erledigt:** Sie kosten jetzt 600 Beton statt 600 Elektronik, für die Tunnel, in denen sie liegen. **Verworfen:** Blattgold.
+**Erledigt:** Sie kosten jetzt 600 Beton statt 600 Elektronik, für die Tunnel, in denen sie liegen. Blattgold
+kosten sie vorläufig nicht, das entscheidet sich mit [Blattgold](#blattgold).
 
 ## Seltene Erden
 
