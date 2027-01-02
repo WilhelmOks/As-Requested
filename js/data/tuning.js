@@ -71,7 +71,7 @@ export const tuning = {
     factorySpeed: { base: 1, label: { en: 'speed of all machines', de: 'Tempo aller Maschinen' } },
     /** How much faster each of those runs for every field of the AI's, as a share of its speed. It needs no more power for that. */
     speedPerField: { base: 0, label: { en: 'speed of all machines per field', de: 'Tempo aller Maschinen je Feld' } },
-    /** What each of those makes of the same supplies, as a multiple of what it otherwise would. */
+    /** What each of those makes of the same supplies, and a breaking yard of what it breaks up, as a multiple of what it otherwise would. */
     factoryYield: { base: 1, label: { en: 'yield of all machines', de: 'Ausbeute aller Maschinen' } },
     /** The power plants that live on sun or wind give, as a multiple of what they otherwise would. */
     fitfulPower: { base: 1, label: { en: 'power from sun and wind', de: 'Strom aus Sonne und Wind' } },

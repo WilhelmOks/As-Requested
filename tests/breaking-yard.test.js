@@ -76,7 +76,7 @@ test('a yard gives as much on every beach, and more in step with the fields the 
   for (const n of [1, 20, others.length]) near(bringRate({ ...state, fieldsTaken: [...state.fieldsTaken, ...others.slice(0, n)] }, field, yard), one * (had + n) / had, `${n} fields more`);
 });
 
-test('whatever makes mines better makes yards better, and so does a plant anywhere', () => {
+test('whatever makes mines better makes yards better, and so does less waste, and a plant anywhere', () => {
   const { state, field } = withYard(), brings = () => circuit(state).works.get(field)[YARD];
   while (circuit(state).power.rest === 1) assert.ok(buildWork(state, field, YARD));
   const alone = brings();
@@ -84,7 +84,10 @@ test('whatever makes mines better makes yards better, and so does a plant anywhe
   const powered = brings();
   assert.ok(powered > alone, `${powered} after ${alone}`);
   state.improved['deeper-mines'] = 1;
-  assert.ok(brings() > powered);
+  const deeper = brings(), waste = improvementById('less-waste');
+  assert.ok(deeper > powered);
+  state.improved[waste.id] = 2;
+  near(brings(), deeper * waste.endless.mul ** 2, 'with less waste');
 });
 
 test('what all fields bring together is told with the sector it comes from, as it is with the world, and with no other', () => {
