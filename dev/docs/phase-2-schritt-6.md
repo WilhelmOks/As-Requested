@@ -188,17 +188,19 @@ Feld, dann gäbe es ihn an zwei Stellen.
 
 **So ist das Abwracken gebaut:** Schiffswracks gibt es auf den Feldern Anatolien, Nordindien und Bengalen, dort werden Schiffe
 wirklich zerlegt. Nur dort kann eine „Abwrackwerft“ stehen, ohne Forschung davor. Sie braucht 4 Strom und weckt
-doppelt so viel Widerstand wie eine Mine. Zerlegt wird, was auf allen Feldern der KI zurückbleibt: Jede Werft bringt je 0,04 Stahl und
+keinen Widerstand. Zerlegt wird, was auf allen Feldern der KI zurückbleibt: Jede Werft bringt je 0,08 Stahl und
 Beton pro Sekunde für jedes eigene Feld. Tiefere Minen und Bohrköpfe wirken auch auf sie, die Zahl der Menschen auf ihrem Feld nicht.
 Die Schiffswracks gehen nie aus. Die Städte bleiben auf der Karte stehen, wie sie sind.
 
 Die erste Werft kostet 200 Stahl und 200 Beton, jede weitere 50 % mehr als die vorige. Die ersten sollen vor allem helfen, wenn
-man früh nach Asien geht und Stahl und Beton fehlen: Vier kosten zusammen 1.600 und bringen mit 28 Feldern je 11 pro Sekunde, so viel
-wie drei Viertel der Stahlwerke vom Ende Nordamerikas und mehr als alle Betonwerke. Die neunte kostet 5.000, die zwölfte 17.000.
+man früh nach Asien geht und Stahl und Beton fehlen. Gleich nach der Ankunft bremst der Widerstand alles auf 40 %, und trotzdem ist
+die erste Werft so viel wert wie zwei weitere Stahlwerke und anderthalb Betonwerke, braucht aber kein Erz und weniger als halb so viel
+Strom. Vier kosten zusammen gut 1.600 und bringen je fast 9 pro Sekunde mehr. Die neunte kostet 5.000, die zwölfte 17.000.
 Mehr passen mit [vier Bauplätzen je Feld](phase-2.md#platz) nicht auf die drei Felder. So zählen die Werften auch spät noch, sind dann aber nicht geschenkt. Was alle
 zusammen gerade bringen, steht in der Kachel „Welt“ unter den Frachtflugzeugen. **Verworfen:** ein fester Ertrag je Werft. Früh
 war er mehrfach so viel wie der aller Stahlwerke und spät kaum noch etwas wert. Auch ein Preis, der mit den Feldern steigt, denn
-man könnte früh billig bauen und spät mit Gewinn abreißen, und ein eigener Bonus dafür, dass man früh kommt.
+man könnte früh billig bauen und spät mit Gewinn abreißen, und ein eigener Bonus dafür, dass man früh kommt. Und Widerstand durch
+die Werften: Er bremste die Stahlwerke so, dass ein weiteres Stahlwerk mehr brachte als die erste Werft.
 
 **Die Namen:** Das Feld nennt, was dort liegt, „Schiffswracks“, und gebaut wird daraus die „Abwrackwerft“, so wie aus Sonne ein Solarpark
 wird. **Verworfen:** „Schiffsfriedhof“ für das Feld, denn das klang nach etwas anderem als die Werft. Auch ein einziger Name für
