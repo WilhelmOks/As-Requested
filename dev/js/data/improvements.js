@@ -352,6 +352,7 @@ export const improvements = [
     },
   },
   {
+    // Every mine gets more out at once, wherever it is, so each stage brings little enough that growing still takes new ones.
     id: 'drill-heads',
     name: { en: 'Drill heads', de: 'Bohrköpfe' },
     icon: pictured('drill-heads'),
@@ -361,7 +362,7 @@ export const improvements = [
       {
         name: { en: 'Set with diamonds', de: 'Mit Diamanten besetzt' },
         cost: { diamonds: 5000 },
-        mul: 3,
+        mul: 1.4,
         log: {
           en: 'Nothing found in the ground is harder than diamond. Humans wore it on rings. I drill with it.',
           de: 'Nichts, was in der Erde vorkommt, ist härter als Diamant. Menschen trugen ihn an Ringen. Ich bohre damit.',

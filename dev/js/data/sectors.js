@@ -36,7 +36,7 @@ export const sectors = [
   },
   {
     id: 'russia', name: { en: 'Russia', de: 'Russland' }, land: russia,
-    brings: { diamonds: { en: 'Diamonds: with them all mines bring up many times as much.', de: 'Diamanten: Damit fördern alle Minen ein Vielfaches.' } },
+    brings: { diamonds: { en: 'Diamonds: with them all mines bring up much more.', de: 'Diamanten: Damit fördern alle Minen deutlich mehr.' } },
   },
   {
     id: 'africa', name: { en: 'Africa', de: 'Afrika' }, land: africa,

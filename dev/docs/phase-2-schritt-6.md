@@ -156,7 +156,7 @@ Jede Besonderheit löst einen anderen Engpass. Die Zahlen sind nur Richtungen.
 |---|---|---|
 | Südamerika | Lithium, nur noch hier | Kernfusion |
 | Europa | Spezialmaschinen | dreimal so viel Elektronik aus denselben Rohstoffen |
-| Russland | Diamanten (neu) | Bohrköpfe: alle Minen fördern das Dreifache |
+| Russland | Diamanten (neu) | Bohrköpfe: alle Minen fördern mehr |
 | Afrika | Kobalt (neu) | Akkus: Sonne und Wind bringen dreimal so viel Strom |
 | Asien | Abwracken | Städte und Schiffe liefern Stahl und Beton, mit jedem eigenen Feld mehr, ohne Mine und Stahlwerk |
 | Australien | Titan (neu) | Frachtflugzeuge: jedes Feld macht alle Maschinen 2 % schneller, ohne mehr Strom |
@@ -169,8 +169,10 @@ So ein Upgrade erscheint mit dem ersten Feld, auf dem der Rohstoff liegt, vorher
 seinem Button.
 
 **So sind die Diamanten gebaut:** Sie liegen in Jakutien, Taimyr und Nordrussland, dort gibt es sie wirklich. Damit bezahlt
-man die Bohrköpfe. Die erste Stufe kostet 5.000 Diamanten und verdreifacht die Förderung aller Minen und Pumpen, auch
-der in den übrigen Sektoren. Danach bringt jede weitere 25 % mehr und kostet das Doppelte der vorigen, ab 10.000.
+man die Bohrköpfe. Die erste Stufe kostet 5.000 Diamanten, und danach fördern alle Minen und Pumpen 40 % mehr, auch
+die in den übrigen Sektoren. Jede weitere bringt noch einmal 25 % und kostet das Doppelte der vorigen, ab 10.000.
+**Verworfen:** das Dreifache mit der ersten Stufe. Gleich nach Nordamerika ersetzte das doppelt so viele Minen, wie es gab, und
+neue brauchte man lange nicht mehr.
 
 **Vorerst herausgenommen: Seltene Erden.** Es gibt schon genug Upgrades für Strom. Sie lagen in Nordchina, Sichuan und
 Guangdong, dort gibt es sie wirklich. Damit bezahlte man die Magnete. Die erste Stufe kostete 5.000 und halbierte den Strombedarf von
