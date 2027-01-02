@@ -79,6 +79,11 @@ ist Energie [das Thema](phase-2.md#phase-3).
 **Im Spielstand:** Die Fabrik braucht 1.238 Strom, möglich wären 2.154. Sechs Fusionskraftwerke decken davon 756. Die
 23 Kernkraftwerke laufen nur noch zu gut einem Zehntel, und Öl und Kohle stehen still.
 
+**Ganz am Ende gespielt:** Der Strom ist noch etwas zu einfach. Das soll mit [Kernspaltung](#kernspaltung) und
+[Kernfusion](#kernfusion) angegangen werden. In diesem Spielstand, mit allen Feldern, braucht die Fabrik 1.853 Strom, möglich wären
+3.568. Vier Fünftel davon decken aber 27 Solar- und Windparks mit vier Stufen „Akkuspeicher“. Die 38 Kernkraftwerke laufen nur zu
+einem Sechstel, und ein Fusionskraftwerk wurde gar nicht gebaut. Der Akkuspeicher gehört also mit dazu.
+
 ## Kernspaltung
 
 **Dein Eindruck:** Sie ist zu banal.
@@ -200,7 +205,12 @@ Teil 5 im [Plan für Schritt 6](phase-2-schritt-6.md#8-das-ende-von-phase-2):
 
 ## Balancing
 
-**Entschieden:** Das kommt ganz zuletzt, vorher wird nichts abgestimmt. Bisher ist dafür vorgemerkt:
+**Entschieden:** Das kommt ganz zuletzt, vorher wird nichts abgestimmt.
+
+**Dein Eindruck, bis ganz ans Ende gespielt:** Es fühlt sich schon ganz gut an, nur der Strom ist noch etwas zu einfach, siehe
+[Stromfresser](#stromfresser).
+
+Bisher ist dafür vorgemerkt:
 
 - **Die Antarktis** ist als zweiter Sektor vielleicht zu gut, siehe
   [Plan für Schritt 6](phase-2-schritt-6.md#welcher-sektor-als-nächstes).
