@@ -87,7 +87,7 @@ test('the way in costs the same whichever sector it is, more than any field befo
   });
 });
 
-test('the way in costs as many times a field however many the AI has, and each makes both dearer, by less once it has many', () => {
+test('each field the AI has makes both the next one and the way in dearer, by less once it has many, and the way in then costs ever more times a field', () => {
   const state = wholeFirst(), ids = [...fields.keys()].filter(id => id !== HOME), many = landPrice.dearer.until;
   const lonely = ids.find(id => fieldById(id).people === 0 && sectors.every(({ land }) => land.home !== id));
   const prices = ids.map((_, n) => {
@@ -95,11 +95,14 @@ test('the way in costs as many times a field however many the AI has, and each m
     return { ...entryCost(state), field: fieldCost(state, lonely)[STEEL] };
   });
   prices.forEach((price, n) => {
-    for (const [id, times] of Object.entries(landPrice.entry)) assert.ok(Math.abs(price[id] / price.field / times - 1) < 0.06, `${id} with ${n} fields`);
+    if (n <= many) for (const [id, first] of Object.entries(landPrice.entry.cost)) assert.ok(Math.abs(price[id] / price.field / (first / landPrice.first) - 1) < 0.06, `${id} with ${n} fields`);
     for (const id of Object.keys(price)) assert.ok(n === 0 || price[id] > prices[n - 1][id] || (price[id] === prices[n - 1][id] && price[id] < prices[n + 1]?.[id]), `${id} with ${n} fields`);
   });
-  const overTwenty = from => prices[from + 20].field / prices[from].field;
-  for (const from of [many, many + 20, many + 40]) assert.ok(overTwenty(from) < overTwenty(many - 20) * .6, `from ${from} fields`);
+  const overTwenty = (from, what) => prices[from + 20][what] / prices[from][what];
+  for (const from of [many, many + 20, many + 40]) {
+    for (const what of ['field', STEEL]) assert.ok(overTwenty(from, what) < overTwenty(many - 20, what) * .6, `${what} from ${from} fields`);
+    assert.ok(overTwenty(from, STEEL) > overTwenty(from, 'field'), `the way in from ${from} fields`);
+  }
 });
 
 test('what fusion burns lies in one sector only, is mined there without any research, and is what fusion is found out about with', () => {
