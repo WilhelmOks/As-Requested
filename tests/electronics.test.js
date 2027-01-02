@@ -398,6 +398,10 @@ test('in each card, what comes to an end stands above what never does', () => {
   }
 });
 
+test('what never ends is worded so that how often it was reached can be put behind it', () => {
+  for (const { id, endless } of improvements) for (const said of Object.values(endless?.text ?? {})) assert.doesNotMatch(said, /[.:!?]$/, id);
+});
+
 test('of what was improved before the land was bought, only what machines at work there have goes on doing anything', () => {
   const state = landed();
   const acting = machines.filter(machine => machine.effect && stillImproves(state, machine)).map(({ effect }) => effect.stat);
