@@ -15,6 +15,7 @@ Object.assign(globalThis, {
   },
 });
 const { markRows } = await import('../js/ui/rows.js');
+const { stackWhereTight } = await import('../js/ui/two-lines.js');
 
 /** A box that keeps the names it is marked with. */
 function boxOf() {
@@ -43,6 +44,19 @@ test('a box is marked only while the things in it take more than one row, whethe
   assert.equal(box.marks.size, 0, 'still marked once all fit into one row');
   stop.abort();
   assert.equal(watched.size, 0);
+});
+
+test('the buttons in a card that has become narrower are set right only once its size has been told of', () => {
+  let asked = 0;
+  const card = { clientWidth: 300, querySelectorAll: () => { asked++; return []; } };
+  stackWhereTight(/** @type {any} */ (card), '', new AbortController().signal);
+  resized();
+  assert.equal(asked, 0, 'changed while the sizes are still being reported, which a browser reports as an error');
+  nextFrame();
+  assert.equal(asked, 1);
+  resized();
+  nextFrame();
+  assert.equal(asked, 1, 'set right again without having changed its width');
 });
 
 test('out of sight, where nothing has a place, a box stays marked as it was', () => {
