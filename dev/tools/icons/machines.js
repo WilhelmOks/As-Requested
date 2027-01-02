@@ -187,21 +187,21 @@ export const machines = {
     };
   },
 
-  /** A ladle that pours steel into a mould. */
+  /** A ladle that pours steel into a mould, through a gap in its rim. */
   steelworks: () => {
     const lean = 38, at = /** @type {Vec3} */ ([-8, 0, 66]);
     const tipped = (/** @type {Shape} */ shape) => moved(turned(shape, BACK, lean), at);
-    const pour = along(14, t => /** @type {Vec3} */ ([21 + 14 * Math.sqrt(t), 0, 63 - 50 * t * t - 4 * t]));
+    const pour = along(14, t => /** @type {Vec3} */ ([12 + 23 * t ** .6, 0, 62.4 - 53.4 * t ** 2.2])), thick = (/** @type {number} */ i) => 7.2 - i * .18;
+    const gap = box([27, 0, 25], [14, 9.6, 13.6], 6);
     return {
       turn: 22, rise: 24,
       parts: [
-        { shape: tipped(without(lathed([[17, -25], [20, -23], [26, 21], [26, 22]], [0, 0, 0], 1.5), lathed([[13, -20], [22.4, 30]], [0, 0, 0], .5))), stuff: { ...IRON, ramp: ramp('#5B6379', '#C9D2EA', '#1E2133') } },
-        { shape: tipped(union(hoop([0, 0, 18], UP, 27.4, 2, 2.6), hoop([0, 0, -8], UP, 23.6, 2, 2))), stuff: STEEL },
-        { shape: within(1, tipped(lathed([[13.4, -20], [22.8, 30]], [0, 0, 0], .5)), below(at[2] - 2)), stuff: MOLTEN, joint: 0 },
-        { shape: melted(3, ...pour.slice(1).map((q, i) => limb(pour[i], q, 4.4 - i * .08))), stuff: MOLTEN, joint: 0 },
+        { shape: tipped(without(lathed([[17, -25], [20, -23], [26, 21], [26, 22]], [0, 0, 0], 1.5), lathed([[13, -20], [22.4, 30]], [0, 0, 0], .5), gap)), stuff: { ...IRON, ramp: ramp('#5B6379', '#C9D2EA', '#1E2133') } },
+        { shape: tipped(union(without(hoop([0, 0, 18], UP, 27.4, 2, 2.6), gap), hoop([0, 0, -8], UP, 23.6, 2, 2))), stuff: STEEL },
+        { shape: melted(3, within(1, tipped(lathed([[13.4, -20], [22.8, 30]], [0, 0, 0], .5)), below(at[2] + 2.6)), union(...pour.slice(1).map((q, i) => limb(pour[i], q, thick(i), thick(i + 1))))), stuff: MOLTEN, joint: 0 },
         { shape: without(box([33, 0, 9], [20, 17, 9], 2), box([33, 0, 16], [15, 12, 6], 1)), stuff: STEEL },
         { shape: box([33, 0, 11], [16, 13, 3], .5), stuff: MOLTEN, joint: 0 },
-        { shape: union(limb([-8, 0, 66], [-8, -29, 66], 3), limb([-8, 0, 66], [-8, 29, 66], 3), limb([-8, -29, 66], [-8, -29, 98], 2.4), limb([-8, 29, 66], [-8, 29, 98], 2.4), limb([-8, -29, 98], [-8, 29, 98], 3)), stuff: YELLOW },
+        { shape: union(limb([-8, -22, 66], [-8, -29, 66], 3), limb([-8, 22, 66], [-8, 29, 66], 3), limb([-8, -29, 66], [-8, -29, 98], 2.4), limb([-8, 29, 66], [-8, 29, 98], 2.4), limb([-8, -29, 98], [-8, 29, 98], 3)), stuff: YELLOW },
       ],
     };
   },
