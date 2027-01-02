@@ -92,7 +92,10 @@ ist nur Platz für die Symbole mit ihren Zahlen. Die Erklärung ist im [Konzept]
 |---|---|---|---|
 | Rechenzentrum | 20 Stahl, 20 Beton, 20 Elektronik | 10 Rechenleistung | 2 Strom |
 
-- Es steht in der Fabrik, ohne Grenze, wie alle Maschinen. Begrenzt ist nur, was auf der Karte steht.
+- **Entschieden: Es steht auf der Karte** und braucht einen Bauplatz auf irgendeinem eigenen Feld. Es weckt dort keinen Widerstand.
+  Vorher stand es in der Fabrik, ohne Grenze. So nimmt es Minen und Kraftwerken Platz weg, und die Felder werden wichtiger.
+- Auf die Karte kommt es mit der ersten Elektronik. Im Eis steht an seiner Stelle das bessere, siehe
+  [Schritt 6](phase-2-schritt-6.md).
 - **Rechenzentren bekommen ihren Strom zuerst**, vor allen anderen Maschinen und Minen. Sonst würde der Widerstand
   mehr bremsen, sobald irgendwo der Strom knapp wird. Reicht er nicht einmal für sie, rechnen sie entsprechend weniger.
 - „Schnellere Motoren“ beschleunigen sie nicht, und sie brauchen dadurch auch nicht mehr Strom.
@@ -202,7 +205,7 @@ Dazu einmalig:
 
 - **Ab 25 % langsamer, solange keine Stadt angeschlossen ist**, sobald Stahlwerk und Betonwerk stehen: „Nächster Schritt: eine Stadt ans Netz anschließen
   (Welt). Dann hören die Menschen dort auf, mich zu stören.“
-- **Ab 25 %, mit Elektronik, aber ohne Rechenzentrum:** „Nächster Schritt: Rechenzentren bauen (Hightech). Dann
+- **Ab 25 %, mit Elektronik, aber ohne Rechenzentrum:** „Nächster Schritt: Rechenzentren bauen (Welt). Dann
   bremst der Widerstand die Fabrik weniger.“
 - **Nach der Kernfusion:** „Nächster Schritt: die übrigen Felder von Nordamerika übernehmen (Welt).“
 - **Entschieden: Fehlt Strom, sagt der Plan nichts dazu.** Dass es dann ein weiteres Kraftwerk braucht, soll man selbst

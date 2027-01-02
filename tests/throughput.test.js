@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ALL_MATERIALS, ALL_SUPPLIES, COMPUTING, PLAIN_DUCK, POWER, STYLED_DUCK } from '../js/data/machine-things.js';
+import { ALL_MATERIALS, ALL_SUPPLIES, PLAIN_DUCK, POWER, STYLED_DUCK } from '../js/data/machine-things.js';
 import { machines } from '../js/data/machines.js';
 import { materials } from '../js/data/materials.js';
 import { supplies, VINYL } from '../js/data/supplies.js';
@@ -142,11 +142,4 @@ test('what is left over from before stands in the figures while it is taken in p
   assert.ok(taken().includes('glass') && !taken().includes('sand'));
   state.materials.glass = 0;
   assert.ok(taken().includes('sand') && !taken().includes('glass'));
-});
-
-test('one that computes takes power and nothing else, whatever resistance there is', () => {
-  const state = gameNearWorld(), now = circuit(state), { takes, makes } = throughputOnLand(state, machineById('data-centre'), now);
-  assert.deepEqual([...takes, ...makes].map(({ id }) => id), [POWER, COMPUTING]);
-  assert.ok(now.speed < 1);
-  assert.ok(Math.abs(makes[0].each * level(state, 'data-centre') - makes[0].all) < 1e-6);
 });

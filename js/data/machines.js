@@ -25,8 +25,7 @@ import { CONCRETE, ELECTRONICS, STEEL } from './materials.js';
  * turns raw supplies into a material of its `family`. A `yieldStat` multiplies what comes out of the
  * same supplies in the same time: a press moulds that many times the ducks, a machine that makes
  * turns out that many times what the recipe makes. One that refines makes vinyl, on the AI's own land.
- * One that computes does no runs: each has the computing power its `stat` holds.
- * @typedef {{ stat: string, job: 'mould' | 'dress' | 'refine' | 'compute', yieldStat?: string }
+ * @typedef {{ stat: string, job: 'mould' | 'dress' | 'refine', yieldStat?: string }
  *   | { stat: string, job: 'make', family: string, yieldStat?: string }} MachineOutput
  */
 
@@ -210,20 +209,6 @@ export const machines = [
     card: 'hightech',
     needs: { count: 'basic-works' },
     output: { stat: 'electronicsRate', yieldStat: 'electronicsYield', job: 'make', family: ELECTRONICS },
-  },
-  {
-    id: 'data-centre',
-    name: { en: 'Data centre', de: 'Rechenzentrum' },
-    icon: pictured('data-centre'),
-    text: {
-      en: 'Adds computing power against the resistance, so that it slows mines and machines down less. Gets its power before all other machines.',
-      de: 'Bringt Rechenleistung gegen den Widerstand, sodass er Minen und Maschinen weniger bremst. Bekommt seinen Strom vor allen anderen Maschinen.',
-    },
-    madeOf: { [STEEL]: 20, [CONCRETE]: 20, [ELECTRONICS]: 20 },
-    takes: 2,
-    card: 'hightech',
-    needs: { count: 'electronics-made' },
-    output: { stat: 'dataCentrePower', job: 'compute' },
   },
   {
     id: 'marketing',

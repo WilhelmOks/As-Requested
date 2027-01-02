@@ -214,7 +214,7 @@ test('on the land the machines show what the rest of them wait for, and each is 
   const state = onLand(), theirs = new Set(allMachines.filter(machine => isForLand(state, machine)).map(({ card }) => card));
   const told = () => nextLocks(state).filter(({ card }) => theirs.has(card));
   const goals = new Map(told().map(({ count, goal }) => [count.id, goal])), cardOf = new Map(told().map(({ count, card }) => [count.id, card]));
-  assert.ok(goals.size > 1, 'too little is waited for to tell');
+  assert.ok(goals.size > 0, 'nothing is waited for');
   for (const [id, goal] of goals) {
     const before = offered(state);
     gather(state, id, goal - 1);

@@ -6,7 +6,7 @@ import { messages } from '../data/messages.js';
 import { styleKinds } from '../data/styles.js';
 import { materials } from '../data/materials.js';
 import { fields, HOME } from '../data/fields.js';
-import { improvements } from '../data/improvements.js';
+import { improvementById, improvements } from '../data/improvements.js';
 import { LAND } from '../data/requisitions.js';
 import { supplies } from '../data/supplies.js';
 import { workById, works } from '../data/works.js';
@@ -15,6 +15,7 @@ import { packages } from './packages.js';
 import { putOnShelf } from './shelf.js';
 import { addLog } from './log.js';
 import { hasBegun, machineById, shopOpen } from './derived.js';
+import { mostTimes } from './improvements.js';
 
 export const SAVE_KEY = 'as-requested/save';
 /** Where a save that could not be read is kept, so a bug never costs anyone their progress. */
@@ -303,7 +304,7 @@ export function saveText(state, asOf) {
  * Reads the save. Fields added to the game since the save was written start at their defaults,
  * and so do entries added to a field that is a record, such as a new supply; fields the game
  * no longer has, and log lines whose message no longer exists, are dropped, and so is whatever
- * names a style option, material, supply, package, improvement or works taken out of the catalogs (see forgetRemoved). Log
+ * names a style option, material, supply, package, improvement, stage or works taken out of the catalogs (see forgetRemoved). Log
  * lines added since whose moment is long past are not written any more (see passOverMissed).
  * @param {SaveStorage} storage
  * @returns {{ state: import('./state.js').GameState | null, asOf: number | null, problem: string | null }}
@@ -362,7 +363,7 @@ function passOverMissed(state) {
 }
 
 /**
- * Forgets what the catalogs no longer have: style options taken out, materials, supplies, packages, improvements and works. A duck
+ * Forgets what the catalogs no longer have: style options taken out, materials, supplies, packages, improvements, stages of those and works. A duck
  * on the shelf or the bench wearing such an option goes without it, and one in such a package goes
  * unpacked; one left wearing nothing and unpacked goes back among the plain ducks, and kinds that
  * have come to be the same are one; found patterns,
@@ -380,7 +381,7 @@ function forgetRemoved(state) {
   state.lastWorn = state.lastWorn.filter(id => options.has(id) || packed.has(id));
   state.materials = keep(state.materials, made);
   state.madeAt = keep(state.madeAt, made);
-  state.improved = keep(state.improved, improved);
+  state.improved = Object.fromEntries(Object.entries(keep(state.improved, improved)).map(([id, times]) => [id, Math.min(times, mostTimes(improvementById(id)))]));
   state.supplies = keep(state.supplies, new Set(supplies.map(({ id }) => id)));
   const built = new Set(works.map(({ id }) => id));
   state.works = Object.fromEntries(Object.entries(state.works).map(([field, there]) => [field, keep(there, built)]).filter(([, there]) => Object.keys(there).length > 0));
@@ -397,8 +398,8 @@ function forgetRemoved(state) {
   state.stockStyled = shelf;
   // A log line names a style option by its `option`, a package by its `pack`, and an improvement by its `improvement`.
   state.log = state.log.filter(entry => {
-    const { option, pack, improvement } = /** @type {{ option?: string, pack?: string, improvement?: string }} */ (entry.params ?? {});
-    return (option === undefined || options.has(option)) && (pack === undefined || packed.has(pack)) && (improvement === undefined || improved.has(improvement));
+    const { option, pack, improvement, times = 0 } = /** @type {{ option?: string, pack?: string, improvement?: string, times?: number }} */ (entry.params ?? {});
+    return (option === undefined || options.has(option)) && (pack === undefined || packed.has(pack)) && (improvement === undefined || (improved.has(improvement) && times <= mostTimes(improvementById(improvement))));
   });
 }
 

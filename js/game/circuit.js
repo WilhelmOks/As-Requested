@@ -8,7 +8,7 @@
 
 import { contest } from '../data/resistance.js';
 import { HOME } from '../data/fields.js';
-import { COMPUTING, PLAIN_DUCK } from '../data/machine-things.js';
+import { PLAIN_DUCK } from '../data/machine-things.js';
 import { machines } from '../data/machines.js';
 import { COAL, VINYL } from '../data/supplies.js';
 import { tuning } from '../data/tuning.js';
@@ -51,9 +51,8 @@ import { plainStyle } from './style.js';
  * @property {{ field: string, work: string, gives: number, burns?: string, stretch: number }[]} plants  `stretch`: how
  *   many times as much power a piece of the fuel comes to as it otherwise would
  * @property {Shift[]} shifts
- * @property {({ field: string, takes: number, computes: number } & ({ machine: import('../data/machines.js').Machine } | { work: string }))[]} centres
- *   what computes, with the power it needs and the computing power it has with it: the machines of one kind
- *   in the factory, or on a field
+ * @property {{ field: string, work: string, takes: number, computes: number }[]} centres  what computes, with the power
+ *   it needs and the computing power it has with it
  * @property {number} computing  the computing power the AI has without any of those
  * @property {{ field: string, wakes: number, takes: number }[]} people  those of every field taken over: the
  *   resistance they put up without power from the AI, and the power their town takes, none where it is not on the net
@@ -160,8 +159,6 @@ const layoutOf = steady((/** @type {GameState} */ state) => {
     } else if (machine.output?.job === 'refine') {
       const recipe = recipeOf(state, supplyById(VINYL));
       layout.shifts.push({ ...at, uses: takenBy(recipe), fills: { stock: 'supplies', id: VINYL }, makes: recipe.makes * runYield(state, machine) });
-    } else if (machine.output?.job === 'compute') {
-      layout.centres.push({ field: HOME, machine, takes: at.takes, computes: at.runs });
     } else {
       layout.shifts.push({ ...at, uses: [{ stock: 'supplies', id: VINYL, n: tuning.vinylPerDuck / runYield(state, machine) }], fills: null, makes: 1 });
     }
@@ -354,16 +351,10 @@ function workOut({ mines, plants, shifts, centres, computing: own, people }, pac
     brings(field, work, fromPlants[i]);
     add(now.power.plants, work, fromPlants[i]);
   });
-  for (const { field, takes, computes, ...centre } of centres) {
+  for (const { field, work, takes, computes } of centres) {
     at(field).needs += takes;
-    if ('work' in centre) {
-      brings(field, centre.work, computes * served);
-      add(now.power.works, centre.work, takes * served);
-    } else {
-      const runs = computes * served;
-      now.machines[centre.machine.id] = { runs, most: computes, short: served < 1 - 1e-6 ? 'power' : null, lacks: null, parts: { [COMPUTING]: { share: 1, runs } } };
-      add(now.power.machines, centre.machine.id, takes * served);
-    }
+    brings(field, work, computes * served);
+    add(now.power.works, work, takes * served);
   }
   for (const [id, heated] of Object.entries(fires)) if (id !== COAL || !paces.onLeftovers) add(now.supplies, id, -heated / heat[id]);
   shifts.forEach(({ machine, runs: atMost, uses, fills, makes }, i) => {

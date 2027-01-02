@@ -22,7 +22,7 @@ import { messages } from '../js/data/messages.js';
 import { LAND } from '../js/data/requisitions.js';
 import { contest } from '../js/data/resistance.js';
 import { tuning } from '../js/data/tuning.js';
-import { plantLivingOn, works } from '../js/data/works.js';
+import { plantLivingOn, sitesFor, works } from '../js/data/works.js';
 import { sectors } from '../js/data/sectors.js';
 import { yieldById } from '../js/data/yields.js';
 import { drawWorks } from '../js/ui/map/built.js';
@@ -341,6 +341,9 @@ test('denser building leaves the works that stand and gives each field a place m
     rooms.push(roomOn(state, HOME));
   }
   rooms.forEach((room, i) => assert.equal(room, rooms[0] + i));
+  // One plant that takes the most room fits without it, and two with it.
+  const largest = Math.max(...works.map(sitesFor));
+  assert.deepEqual([rooms[0], rooms.at(-1)].map(room => Math.floor(room / largest)), [1, 2]);
   assert.equal(roomOn(state, beside), rooms.at(-1) - rooms[0], 'a field that was full');
 });
 

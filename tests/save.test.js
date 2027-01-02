@@ -11,7 +11,7 @@ import { plainStyle } from '../js/game/style.js';
 import { styleKinds } from '../js/data/styles.js';
 import { packageSets } from '../js/data/packages.js';
 import { fieldById, HOME } from '../js/data/fields.js';
-import { improvementById } from '../js/data/improvements.js';
+import { improvementById, improvements } from '../js/data/improvements.js';
 import { LAND } from '../js/data/requisitions.js';
 import { landOf } from '../js/data/sectors.js';
 import { workById } from '../js/data/works.js';
@@ -286,7 +286,7 @@ test('land in what were the USA, Canada and Mexico is still the AI’s once they
   // The AI had no materials before, and building all of it again, wherever that can be now, takes exactly what it has.
   state.improved = { renewables: 1, fission: 1, 'denser-building': improvementById('denser-building').stages.length };
   state.fieldsTaken.push('palmer-land');
-  const again = [['california', 'solar-park'], ['california', 'solar-park'], ['british-columbia', 'coal-plant'], ['south-greenland', 'mine-uranium'], ['palmer-land', 'ice-centre'], ['palmer-land', 'ice-centre']];
+  const again = [['california', 'solar-park'], ['northern-mexico', 'solar-park'], ['british-columbia', 'coal-plant'], ['south-greenland', 'mine-uranium'], ['palmer-land', 'ice-centre'], ['palmer-land', 'ice-centre']];
   for (const [field, id] of again) assert.ok(buildWork(state, field, id), id);
   assert.ok(Object.values(state.materials).every(n => n === 0), JSON.stringify(state.materials));
 });
@@ -299,7 +299,7 @@ test('whoever has only the first few presses keeps them all, and is told nothing
   assert.deepEqual(loaded.log, []);
 });
 
-test('a save with a supply, an improvement and works taken out of the game loads without them, and keeps all else', () => {
+test('a save with a supply, an improvement, stages and works taken out of the game loads without them, and keeps all else', () => {
   const state = createState();
   assert.ok(buyRequisition(state, LAND, true));
   const [near, far] = fieldById(HOME).neighbours;
@@ -308,11 +308,17 @@ test('a save with a supply, an improvement and works taken out of the game loads
   state.works = { [near]: { 'mine-coal': 2 } };
   const old = structuredClone(state);
   Object.assign(old.supplies, { moondust: 5 });
-  Object.assign(old.improved, { 'moon-motors': 2 });
+  // More stages than there are, of one that comes to an end and of one that does not.
+  const [ends, goesOn] = [true, false].map(isEnding => improvements.find(({ stages, endless }) => stages && !endless === isEnding));
+  Object.assign(old.improved, { 'moon-motors': 2, [ends.id]: ends.stages.length + 5, [goesOn.id]: goesOn.stages.length + 5 });
+  state.improved = { [ends.id]: ends.stages.length, [goesOn.id]: goesOn.stages.length + 5 };
+  const bought = times => ({ id: 'improved', at: 0, params: { improvement: ends.id, times } });
+  old.log = [bought(1), bought(ends.stages.length + 1)];
   old.works[near]['mine-moondust'] = 3;
   old.works[far] = { 'mine-moondust': 1 };
   const { state: loaded } = readSave(JSON.stringify({ format: SAVE_FORMAT, state: old }));
   assert.deepEqual([loaded.supplies, loaded.improved, loaded.works, loaded.fieldsTaken], [state.supplies, state.improved, state.works, state.fieldsTaken]);
+  assert.deepEqual(loaded.log, [bought(1)]);
   advance(loaded, 1);
 });
 

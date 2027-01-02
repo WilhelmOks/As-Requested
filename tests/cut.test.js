@@ -294,8 +294,8 @@ test('a player who only does what the plan says comes from the offer of the land
       },
       town: () => assert.ok(joinTown(state, townsToJoin(state)[0])),
       'data-centre': () => {
-        wait(costOf('data-centre'));
-        build('data-centre');
+        wait(costOn('data-centre'));
+        assert.ok(buildWork(state, ownFields(state).find(own => roomOn(state, own) > 0), 'data-centre'));
       },
       energy: () => {
         if (!buyImprovement(state, 'oil-power')) for (const id of fields.keys()) mineByHand(state, id);
@@ -348,7 +348,7 @@ test('a player who only does what the plan says comes from the offer of the land
     };
     follow['next-sector'] = follow['whole-sector'] = follow['whole-first'];
     follow.cold = () => {
-      const { id, standsBy } = works.find(({ computes }) => computes), field = ownFields(state).find(own => fieldById(own).yields.includes(standsBy));
+      const { id, standsBy } = works.find(work => work.computes && work.standsBy), field = ownFields(state).find(own => fieldById(own).yields.includes(standsBy));
       wait(costOn(id));
       assert.ok(buildWork(state, field, id));
       // It has its power before all mines and machines, which would stand still for want of any.

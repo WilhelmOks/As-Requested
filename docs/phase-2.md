@@ -112,13 +112,25 @@ wenn man es antippt. Die Liste dazu steht in [fields.js](../js/data/fields.js).
 
 ### Platz
 
-**Entschieden:** Begrenzt ist nur, was auf der Karte steht, also Minen und Kraftwerke. Alles andere
-steht wie bisher in der Fabrik und bleibt unbegrenzt. Später gibt es Forschung, die den Platz besser nutzt.
-
-**Vorschlag:** Anfangs passen etwa drei Anlagen auf ein Feld.
+**Entschieden:** Begrenzt ist nur, was auf der Karte steht, also Minen, Kraftwerke und Rechenzentren. Alles andere
+steht wie bisher in der Fabrik und bleibt unbegrenzt. Auf ein Feld passen drei Anlagen, nach der Forschung „Dichtere Bebauung“
+vier.
 
 Ganz ohne Grenze würde je ein Feld pro Rohstoff reichen, und der Rest der Karte bliebe leer. Mit ihr
-muss man abwägen: Mine oder Kraftwerk?
+muss man abwägen: Mine, Kraftwerk oder Rechenzentrum?
+
+**Entschieden: Was Felder ersetzt, kommt zu einem Ende.** Im Test brauchte man ab dem zweiten Sektor kaum noch neue Felder. Schuld
+waren zwei Upgrades. „Dichtere Bebauung“ verdoppelte die Plätze auf jedem Feld, und jede Stufe von „Tiefere Minen“ machte
+alle Minen besser, ohne Ende. Die Fabrik brauchte hundertmal so viel Eisen, aber nur dreimal so viele Minen. Deshalb:
+
+- **„Dichtere Bebauung“ hat nur eine Stufe.** Mit vier Plätzen passen zwei Kraftwerke für Sonne, Wind oder Wasser auf ein Feld.
+- **„Tiefere Minen“ endet nach vier Stufen**, zusammen knapp das Vierfache. Danach braucht mehr Rohstoff mehr Minen und mehr Felder.
+- **Rechenzentren stehen auf der Karte**, wie die im Eis, und nehmen Platz weg.
+
+**Folge:** Man baut mehr von Hand, die Fabrik wächst langsamer, und Strom und Widerstand zählen mehr.
+
+**Verworfen:** Jedes eigene Feld mit einem Rohstoff macht alle seine Minen besser. Und ein Vorkommen trägt nur eine Mine. Auch Felder,
+die sich erschöpfen, gibt es nicht.
 
 ### Ansichten der Karte
 

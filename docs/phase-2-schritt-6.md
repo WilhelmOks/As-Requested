@@ -274,8 +274,8 @@ brauchte die Fabrik zu dieser Zeit anderthalb Stunden, und früh nach Südamerik
 
 **So ist die Kälte gebaut:** Kälte gibt es auf jedem Feld der Antarktis. Im Norden
 von Nordamerika gibt es keine, sonst wäre sie nichts Besonderes. Nur dort kann ein „Rechenzentrum im
-Eis“ stehen. Eines bringt 300 Rechenleistung für 10 Strom, eines in der Fabrik 10 für 2. Den Strom bekommt es
-wie die Städte vor den Minen.
+Eis“ stehen, und dort auch nur dieses. Eines bringt 30 Rechenleistung für 1 Strom, eines auf jedem anderen Feld 10 für 2. Den Strom
+bekommen beide wie die Städte vor den Minen.
 
 ### Was es dort sonst gibt
 
@@ -313,6 +313,7 @@ jedes davon vor, was man wo baut oder abreißt. Ein Klick führt es aus, dann ko
   Brennstoff. Wie viel man auf welches setzt, entscheidet weiter der Spieler.
 - **Diamanten, Titan und Kobalt** schlägt sie nie vor, denn die Fabrik verbraucht sie nicht laufend. Felder
   damit hält sie aber frei.
+- **Rechenzentren** schlägt sie weder zum Bauen noch zum Abreißen vor. Wie viel Widerstand man hinnimmt, entscheidet der Spieler.
 - Sie nennt höchstens drei Dinge zum Bauen und drei zum Abreißen, das Dringendste zuerst. Beim Abreißen steht oben, was Platz
   für etwas schafft, das sonst nirgends mehr hinpasst.
 

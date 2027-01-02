@@ -46,10 +46,11 @@
   "improvements": [
     "battery-storage/1",
     "cargo-planes/1",
-    "deeper-mines",
+    "deeper-mines/1",
+    "deeper-mines/2",
+    "deeper-mines/3",
+    "deeper-mines/4",
     "denser-building/1",
-    "denser-building/2",
-    "denser-building/3",
     "drill-heads/1",
     "faster-motors",
     "finer-circuits/1",
@@ -234,7 +235,6 @@
   "machines": [
     "concrete-works",
     "curing",
-    "data-centre",
     "electronics-factory",
     "faster-spinning",
     "glassworks",
@@ -439,7 +439,6 @@
   ],
   "modes": [
     "concrete-works/on",
-    "data-centre/on",
     "electronics-factory/on",
     "glassworks/on",
     "metalworks/on",
@@ -534,6 +533,7 @@
   "works": [
     "breaking-yard",
     "coal-plant",
+    "data-centre",
     "fusion-plant",
     "hydro-plant",
     "ice-centre",

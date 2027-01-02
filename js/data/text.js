@@ -301,8 +301,13 @@ export const text = {
     de: (/** @type {{ n: number }} */ { n }) => `${decimal(n)} Rechenleistung`,
   },
   computesHow: {
-    en: (/** @type {{ n: number, inFactory: number }} */ { n, inFactory }) => `Adds ${decimal(n)} computing power, where one in the factory adds ${decimal(inFactory)}.`,
-    de: (/** @type {{ n: number, inFactory: number }} */ { n, inFactory }) => `Bringt ${decimal(n)} Rechenleistung, eines in der Fabrik nur ${decimal(inFactory)}.`,
+    en: (/** @type {{ n: number }} */ { n }) => `Adds ${decimal(n)} computing power against the resistance.`,
+    de: (/** @type {{ n: number }} */ { n }) => `Bringt ${decimal(n)} Rechenleistung gegen den Widerstand.`,
+  },
+  /** Of one that stands in a better place than all others. */
+  computesMore: {
+    en: (/** @type {{ n: number, elsewhere: number }} */ { n, elsewhere }) => `Adds ${decimal(n)} computing power, where one elsewhere only adds ${decimal(elsewhere)}.`,
+    de: (/** @type {{ n: number, elsewhere: number }} */ { n, elsewhere }) => `Bringt ${decimal(n)} Rechenleistung, anderswo bringt eines nur ${decimal(elsewhere)}.`,
   },
   breaksNow: {
     en: (/** @type {{ n: number, names: string }} */ { n, names }) => `${signedDecimal(n)}/s each of ${names}`,

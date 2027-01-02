@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 
 import './unresisted.js';
 
-import { buildMachine, buildWork, buyRequisition, razeWork, takeField } from '../js/game/actions.js';
+import { buildWork, buyRequisition, takeField } from '../js/game/actions.js';
 import { circuit } from '../js/game/circuit.js';
-import { leftToBurn, machineById, worksFor } from '../js/game/derived.js';
+import { leftToBurn, worksFor } from '../js/game/derived.js';
 import { fieldsInReach } from '../js/game/reach.js';
 import { createState } from '../js/game/state.js';
 import { contest } from '../js/data/resistance.js';
@@ -15,10 +15,9 @@ import { materials } from '../js/data/materials.js';
 import { LAND } from '../js/data/requisitions.js';
 import { FIRST, landOf } from '../js/data/sectors.js';
 import { supplies } from '../js/data/supplies.js';
-import { tuning } from '../js/data/tuning.js';
 import { workById } from '../js/data/works.js';
 
-const CENTRE = 'ice-centre';
+const CENTRE = 'ice-centre', ORDINARY = 'data-centre';
 const cold = [...fields.values()].filter(({ yields }) => yields.includes('cold'));
 const near = (a, b, what) => assert.ok(Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(b)), `${what}: ${a} instead of ${b}`);
 
@@ -47,18 +46,20 @@ function withoutCoal(state) {
   state.supplies.coal = 0;
 }
 
-test('it is cold only beyond the first sector, and only there a data centre can stand on a field', () => {
+test('it is cold only beyond the first sector, and there a data centre in the cold stands in place of the one of everywhere else', () => {
   assert.ok(cold.length > 0 && cold.every(({ sector }) => sector !== FIRST));
   const state = begun();
-  const where = [...fields.keys()].filter(id => worksFor(state, id).some(({ id: work }) => work === CENTRE));
-  assert.deepEqual(where, cold.map(({ id }) => id));
+  const where = kind => [...fields.keys()].filter(id => worksFor(state, id).some(({ id: work }) => work === kind));
+  assert.deepEqual(where(CENTRE), cold.map(({ id }) => id));
+  assert.deepEqual(where(ORDINARY), [...fields.keys()].filter(id => !fieldById(id).yields.includes('cold')));
+  const field = reach(state);
+  assert.ok(!buildWork(state, field, ORDINARY, true) && !buildWork(state, HOME, CENTRE, true));
 });
 
-test('a data centre in the cold computes many times what one in the factory does, for its power as well as for what it is made of', () => {
-  const { computes, takes, cost } = workById(CENTRE), inside = machineById('data-centre');
-  const there = tuning.stats.dataCentrePower.base;
-  assert.ok(computes / takes >= 3 * there / inside.takes, 'by power');
-  for (const [id, n] of Object.entries(inside.madeOf)) assert.ok(computes / cost[id] >= 2 * there / n, id);
+test('a data centre in the cold computes many times what one elsewhere does, for its power as well as for what it is made of', () => {
+  const { computes, takes, cost } = workById(CENTRE), elsewhere = workById(ORDINARY);
+  assert.ok(computes / takes >= 3 * elsewhere.computes / elsewhere.takes, 'by power');
+  for (const [id, n] of Object.entries(elsewhere.cost)) assert.ok(computes / cost[id] >= 2 * elsewhere.computes / n, id);
 });
 
 test('it computes with the power of any plant there is, and not at all without', () => {
@@ -80,30 +81,32 @@ test('it computes with the power of any plant there is, and not at all without',
 test('it has its power before the mines beside it, and less of that is less computing power', () => {
   const state = begun(), field = reach(state, 'wind', 'iron'), { computes, takes } = workById(CENTRE), { gives } = workById('wind-park');
   const mine = worksFor(state, field).find(({ digs }) => digs).id;
+  state.improved['denser-building'] = 1; // room for one of each
   assert.ok(buildWork(state, field, 'wind-park') && buildWork(state, field, mine));
   near(circuit(state).power.rest, 1, 'the mine alone');
-  assert.ok(razeWork(state, field, 'wind-park'));
-  Object.assign(state.improved, { 'denser-building': improvements.find(({ id }) => id === 'denser-building').stages.length });
-  // More than the one park has power for, and nothing to burn for the generator.
+  // More than the one park has power for, most of it elsewhere, and nothing to burn for the generator.
   withoutCoal(state);
-  const centres = Math.floor(gives / takes) + 1;
-  assert.ok(buildWork(state, field, 'wind-park'));
-  let built = 0;
-  while (built < centres && buildWork(state, field, CENTRE, true)) built += 1;
-  assert.ok(built * takes >= gives, `there is room for only ${built}`);
+  assert.ok(buildWork(state, field, CENTRE));
+  const others = workById(ORDINARY), free = state.fieldsTaken.filter(id => worksFor(state, id).includes(others));
+  let needs = takes, full = computes;
+  while (needs <= gives) {
+    assert.ok(buildWork(state, free.shift(), ORDINARY));
+    needs += others.takes;
+    full += others.computes;
+  }
   const now = circuit(state);
-  near(now.computing - contest.computing, computes * gives / takes, 'the computing power');
+  near(now.computing - contest.computing, full * gives / needs, 'the computing power');
   near(now.power.rest, 0, 'the mine');
 });
 
-test('those in the cold and those in the factory add up, and go short of power alike', () => {
-  const state = begun(), field = reach(state, 'wind'), { computes, takes } = workById(CENTRE);
-  assert.ok(buildWork(state, field, CENTRE) && buildWork(state, field, 'wind-park') && buildMachine(state, 'data-centre'));
-  const now = circuit(state), inside = now.machines['data-centre'];
-  assert.equal(inside.short, null);
-  near(now.computing, contest.computing + inside.runs + computes, 'all of it');
-  state.owned['data-centre'] = 200;
-  const short = circuit(state), { runs, most } = short.machines['data-centre'];
-  assert.ok(runs < most && takes > 0);
-  near(short.works.get(field)[CENTRE] / computes, runs / most, 'the share of the one in the cold');
+test('those in the cold and those elsewhere add up, and go short of power alike', () => {
+  const state = begun(), field = reach(state, 'wind'), cold = workById(CENTRE).computes, ordinary = workById(ORDINARY).computes;
+  assert.ok(buildWork(state, field, CENTRE) && buildWork(state, field, 'wind-park') && buildWork(state, HOME, ORDINARY));
+  near(circuit(state).computing, contest.computing + cold + ordinary, 'all of it');
+  withoutCoal(state);
+  // Far more than there ever is room for, so that the power does not go round.
+  state.works[HOME][ORDINARY] = 200;
+  const short = circuit(state), share = short.works.get(HOME)[ORDINARY] / (200 * ordinary);
+  assert.ok(share > 0 && share < 1);
+  near(short.works.get(field)[CENTRE] / cold, share, 'the share of the one in the cold');
 });

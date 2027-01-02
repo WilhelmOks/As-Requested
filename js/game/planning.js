@@ -13,7 +13,7 @@ import { heat, sitesFor, works } from '../data/works.js';
 import { yields } from '../data/yields.js';
 import { workCost } from './building.js';
 import { balances, circuit } from './circuit.js';
-import { bringRate, fitsOn, madeOnLand, powerFrom, recipeOf, roomOn } from './derived.js';
+import { bringRate, canBuild, fitsOn, madeOnLand, powerFrom, recipeOf, roomOn } from './derived.js';
 import { isFoundOut } from './improvements.js';
 import { ownFields, worksOn } from './land.js';
 import { whileTimeRuns } from './steady.js';
@@ -85,7 +85,7 @@ export const proposals = state => whileTimeRuns(state, () => workOut(state));
 /** @param {GameState} state */
 function workOut(state) {
   const { supplies, power } = balances(state), { speed } = circuit(state), own = ownFields(state);
-  const known = works.filter(({ research }) => isFoundOut(state, research));
+  const known = works.filter(work => canBuild(state, work));
   const usedUp = new Set([...known.flatMap(({ burns }) => (burns ? [burns] : [])), ...madeOnLand(state).flatMap(made => Object.keys(recipeOf(state, made).uses))]);
   const balanceOf = (/** @type {string} */ raw) => supplies.get(raw) ?? { takes: 0, lasting: 0, gets: 0 };
   const lacksNow = (/** @type {Balance} */ { takes, gets }) => lackOf(takes, gets), lacksForGood = (/** @type {Balance} */ { lasting, gets }) => lackOf(lasting, gets);
