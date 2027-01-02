@@ -108,6 +108,9 @@ der letzten Kapsel oder am rechten Rand.
 
 Eigene Verbesserungen für jede Maschine wären über ein Dutzend Einträge, die sich kaum unterscheiden.
 
+**Endlos steht in Klammern hinter der Stufe,** mit der wievielten man kauft: „Schrott aus allem (endlos 7)“. Das gilt ab
+dem zweiten Mal und für alles, was nie endet, auch für das aus Phase 1. Hinter dem Namen des Upgrades steht keine Zahl.
+
 **Die Preise steigen je Stufe**, bei den endlosen jedes Mal auf das Doppelte. Maschinen und Anlagen haben einen kleineren
 Faktor (siehe [Kosten](phase-2.md#der-schnitt)).
 

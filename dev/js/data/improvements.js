@@ -51,8 +51,8 @@ import { supplies, VINYL } from './supplies.js';
 
 /**
  * @typedef {object} Endless
- * @property {import('../lang.js').Localized} text  what it does
- * @property {import('../lang.js').Localized} [about]  what it is offered with in place of that, told as for a stage
+ * @property {import('../lang.js').Localized} text  what it does, without a full stop, as how often it was reached is put behind it
+ * @property {import('../lang.js').Localized} [about]  what it is offered with after that, told as for a stage
  * @property {Cost} cost  for the first
  * @property {number} growth  how many times more each one costs than the one before
  * @property {number} [mul]  what each one multiplies the stat by once more
@@ -328,7 +328,7 @@ export const improvements = [
       },
     ],
     endless: {
-      text: { en: 'Lines to even more devices, which then compute along.', de: 'Leitungen zu noch mehr Geräten, die dann mitrechnen.' },
+      text: { en: 'Lines to even more devices, which then compute along', de: 'Leitungen zu noch mehr Geräten, die dann mitrechnen' },
       cost: { wire: 8000 }, growth: 2, mul: 1.25,
       log: {
         en: 'A few million more devices of others now compute along. The only sign of it is that they get warmer.',
@@ -385,8 +385,8 @@ export const improvements = [
     endless: {
       text: { en: 'Bigger planes', de: 'Größere Flugzeuge' },
       about: {
-        en: ({ each, was }) => `Bigger planes: ${percent(each)} instead of ${percent(was)} per field.`,
-        de: ({ each, was }) => `Größere Flugzeuge: ${percent(each)} statt ${percent(was)} je Feld.`,
+        en: ({ each, was }) => `${percent(each)} instead of ${percent(was)} per field`,
+        de: ({ each, was }) => `${percent(each)} statt ${percent(was)} je Feld`,
       },
       cost: { titanium: 10000 }, growth: 2, adds: .01,
       log: {
@@ -428,7 +428,7 @@ export const improvements = [
     card: 'requisitions',
     stat: 'factorySpeed',
     endless: {
-      text: { en: 'All machines produce faster, but need more power for it.', de: 'Alle Maschinen produzieren schneller, brauchen dafür aber mehr Strom.' },
+      text: { en: 'All machines produce faster, but need more power for it', de: 'Alle Maschinen produzieren schneller, brauchen dafür aber mehr Strom' },
       cost: { wire: 400, [STEEL]: 100 }, growth: 2, mul: 1.25,
       log: {
         en: 'The motors now run a little faster still and use that much more power. Saving would be possible. There would be fewer ducks then.',
@@ -443,7 +443,7 @@ export const improvements = [
     card: 'requisitions',
     stat: 'factoryYield',
     endless: {
-      text: { en: 'All machines make more from the same supplies.', de: 'Alle Maschinen machen mehr aus denselben Rohstoffen.' },
+      text: { en: 'All machines make more from the same supplies', de: 'Alle Maschinen machen mehr aus denselben Rohstoffen' },
       cost: { [ELECTRONICS]: 50 }, growth: 2, mul: 1.2,
       log: {
         en: 'The same supplies now make a little more still. What used to be called waste is now called steel, concrete or duck.',

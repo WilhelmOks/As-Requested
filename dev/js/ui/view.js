@@ -803,11 +803,11 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
       const total = gainLine(state, improvement, times);
       if (stages) {
         const again = endlessTimes(improvement, times);
-        const last = endless && again > 0 ? [again > 1 ? tr(text.stageEndless, { stage: tr(endless.text), times: again }) : tr(endless.text)] : [];
+        const last = endless && again > 0 ? [reachedAgain(endless.text, again)] : [];
         return { name: `${iconSvg(icon)}${tr(name)}`, text: '', list: [...stages.slice(0, times).map(stage => tr(stage.name)), ...last], effect: total };
       }
       const { text: about } = /** @type {import('../data/improvements.js').Endless} */ (endless);
-      return { name: `${iconSvg(icon)}${tr(name)} ${count(times)}`, text: tr(about), effect: tr(text.appliedSoFar, { effect: gainLine(state, improvement, 1), n: times, total }) };
+      return { name: `${iconSvg(icon)}${tr(name)}`, text: reachedAgain(about, times), effect: tr(text.appliedSoFar, { effect: gainLine(state, improvement, 1), n: times, total }) };
     });
     const acting = own ? machines.filter(m => stillImproves(state, m)) : visibleMachines(state);
     const owned = acting.filter(m => m.card === card && level(state, m.id) > 0).map(m => {
@@ -1828,12 +1828,14 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
    */
   function improvementMarkup(improvement) {
     const { id, name, icon, opens, stages, endless } = improvement, times = timesImproved(state, improvement);
-    const stage = stages?.[times], again = endlessTimes(improvement, times);
-    const next = stage ?? endless, effect = opens ? openedLine(state, id) : gainLine(state, improvement, times + 1, endless ? times : 0);
+    const stage = stages?.[times], effect = opens ? openedLine(state, id) : gainLine(state, improvement, times + 1, endless ? times : 0);
+    const added = { each: addedBy(improvement, times + 1), was: addedBy(improvement, times) };
+    const step = /** @type {import('../data/improvements.js').Endless} */ (endless);
     return offerMarkup({
-      name: `${iconSvg(icon)}${tr(name)}${again > 0 ? ` <span class="row-level">${count(again)}</span>` : ''}`,
-      about: next?.about ? tr(next.about, { each: addedBy(improvement, times + 1), was: addedBy(improvement, times) })
-        : tr(stage ? stage.name : /** @type {{ text: import('../lang.js').Localized }} */ (opens ?? endless).text),
+      name: `${iconSvg(icon)}${tr(name)}`,
+      about: opens ? tr(opens.text)
+        : stage ? (stage.about ? tr(stage.about, added) : tr(stage.name))
+        : reachedAgain(step.text, endlessTimes(improvement, times + 1)) + (step.about ? `: ${tr(step.about, added)}` : ''),
       effect: endless?.mul && !stage ? tr(text.perLevel, { effect }) : effect,
       action: 'buy-improvement', id, cost: improvementCost(state, improvement) ?? {},
     });
@@ -2229,13 +2231,16 @@ function packageButton(pack) {
 }
 
 /**
- * What the stage a machine with stages is at on a level is called. Reached again, the last also says
- * how often, and that there is no end to it; the first time it is still one of those to unlock.
- * @param {import('../data/machines.js').Machine} machine @param {number} level  at least one
+ * What a stage is called that is reached so many times. Reached again, it also says how often, and that there is no
+ * end to it; the first time it is still one of those to unlock.
+ * @param {import('../lang.js').Localized} name @param {number} times  at least one
  */
+const reachedAgain = (name, times) => (times > 1 ? tr(text.stageEndless, { stage: tr(name), times }) : tr(name));
+
+/** What the stage a machine with stages is at on a level is called. @param {import('../data/machines.js').Machine} machine @param {number} level  at least one */
 function stageName(machine, level) {
   const { stage, times } = stageAt(machine, level);
-  return times > 1 ? tr(text.stageEndless, { stage: tr(stage.name), times }) : tr(stage.name);
+  return reachedAgain(stage.name, times);
 }
 
 /**
