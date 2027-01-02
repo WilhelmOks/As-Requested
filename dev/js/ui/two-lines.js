@@ -1,6 +1,8 @@
 // Buttons beside each other that say what they do and what for, as "Buy · $200": on one line where all of them have
 // the room for it, and otherwise all with the price on a line of its own.
 
+import { whenResized } from './resized.js';
+
 /** @param {string} does @param {string} price */
 export const pricedMarkup = (does, price) => `<span class="priced"><span>${does}</span><span class="priced-dot"> · </span><span>${price}</span></span>`;
 
@@ -17,11 +19,9 @@ export function stackIfTight(buttons) {
 /** Does so for all the buttons in a card whenever the card changes its width. @param {HTMLElement} card @param {string} selector  what buttons stand in @param {AbortSignal} signal */
 export function stackWhereTight(card, selector, signal) {
   let width = 0;
-  const observer = new ResizeObserver(([{ contentRect }]) => {
-    if (contentRect.width === width) return;
-    width = contentRect.width;
+  whenResized(() => {
+    if (card.clientWidth === width) return;
+    width = card.clientWidth;
     for (const buttons of card.querySelectorAll(selector)) stackIfTight(buttons);
-  });
-  observer.observe(card);
-  signal.addEventListener('abort', () => observer.disconnect());
+  }, signal)([card]);
 }
