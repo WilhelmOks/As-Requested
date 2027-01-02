@@ -1400,17 +1400,19 @@ button, label, input { touch-action: manipulation; }
    it starts at the top. */
 :is(.req, .req-list, .improving):not([hidden]) ~ .list-after { margin-top: 8px; }
 
-/* What there is of the things the AI pays in, above what it pays for in them. Folded away, all of it is a single
-   one that shows nothing but their pictures, and the button that brings the others back. */
-.stocks { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 10px; }
+/* What there is of the things the AI pays in, above the prices it pays in them. The button that folds them away has
+   the whole row below them. Folded away, all of it is a single one that shows nothing but their pictures, and is the
+   button that brings the others back. */
+.stocks { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 5px; margin-bottom: 10px; }
+.stocks[data-fold]:not(.is-folded) { margin-bottom: 6px; }
 .stocks[hidden] { display: none; }
 .stock-list { display: contents; }
-.stock-fold { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 26px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
+.stock-fold { display: inline-flex; align-items: center; justify-content: center; width: 100%; height: 18px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
 .stock-fold .chevron { transform: rotate(180deg); }
 .stock-icons { display: none; }
 .stocks.is-folded .stock-list { display: none; }
 .stocks.is-folded .stock-icons { display: flex; gap: 5px; margin-right: 5px; }
-.stocks.is-folded .stock-fold { width: auto; padding: 0 8px 0 6px; }
+.stocks.is-folded .stock-fold { width: auto; height: 26px; padding: 0 8px 0 6px; }
 .stocks.is-folded .chevron { transform: none; }
 .stocks .stocked, .stocks.is-folded .stock-fold { border: 1px solid #C6C7CB; border-radius: 999px; background: var(--surface); }
 .stocks .stocked { display: inline-flex; align-items: center; gap: 4px; }
