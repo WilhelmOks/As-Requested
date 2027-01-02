@@ -170,7 +170,7 @@ export const machines = [
     // works there are to be.
     id: 'wire-works',
     name: { en: 'Wire works', de: 'Drahtwerk' },
-    icon: pictured('wire'),
+    icon: pictured('wire-works'),
     text: { en: 'Draws copper into wire.', de: 'Zieht Kupfer zu Draht.' },
     madeOf: { [STEEL]: 30 },
     takes: 1,

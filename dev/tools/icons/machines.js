@@ -17,7 +17,7 @@ import {
 /** @typedef {import('./shapes.js').Shape} Shape */
 /** @typedef {import('./shapes.js').Vec2} Vec2 */
 
-const { abs, atan2, cos, hypot, max, min, PI, sin } = Math;
+const { abs, atan2, cos, hypot, max, min, PI, round, sin } = Math;
 
 const EYES = /** @type {Stuff} */ ({ ramp: ramp('#5BD6FF'), glow: facing => mix('#4CCBFA', '#E6FBFF', smooth(facing, .4, .95)) });
 const GLASSY = /** @type {Stuff} */ ({ ...plastic('#23273A', '#5F6A92', '#0D0E18') });
@@ -156,6 +156,33 @@ export const machines = {
         { shape: box([8, 0, 62], [15, 4.4, 3.2], 1), stuff: MOLTEN },
         { shape: moved(turned(union(box([0, 0, 0], [15, 7.5, 7.5], 2), box([15, 0, 0], [2, 8.5, 8.5], 1)), BACK, 62), [2, 0, 83]), stuff: STEEL },
         { shape: limb([4, 0, 84], [42, 0, 104], 3.1), stuff: WOOD },
+      ],
+    };
+  },
+
+  /** A drum that pulls a thick rod of copper through a block and winds up the wire that comes out. */
+  'wire-works': () => {
+    const thick = 5.6, x0 = 16, y0 = 4, wound = 20.4, top = 42, front = y0 - wound;
+    /** How many turns above the one being laid a place is, which begins where the wire meets the drum. @type {Shape} */
+    const turns = (x, y, z) => (z - top) / thick + ((atan2(y - y0, x - x0) + 2.5 * PI) % (2 * PI)) / (2 * PI);
+    /** The layer being laid, one turn on top of the other up to the last. @type {Shape} */
+    const laid = (x, y, z) => {
+      const turn = turns(x, y, z);
+      return max(hypot(hypot(x - x0, y - y0) - wound, (turn - min(0, round(turn))) * thick) - thick / 2, 20 - z) * .8;
+    };
+    /** The full layer under it. @type {Shape} */
+    const under = (x, y, z) => max((hypot(x - x0, y - y0) - wound + 2.4 - 1.2 * abs(cos(turns(x, y, z) * PI))) * .8, abs(z - 39) - 19);
+    const wire = limb([-20, front, top], [x0, front, top], thick / 2);
+    return {
+      turn: 28, rise: 30,
+      parts: [
+        { shape: box([0, 0, 8], [46, 27, 8], 3), stuff: BLUE },
+        { shape: union(laid, under, wire), stuff: { ...COPPER, tint: ([x, y, z]) => (x < x0 && wire(x, y, z) < .2 ? [] : [['#7A2F14', .55 * smooth(-abs(cos(turns(x, y, z) * PI)), -.4, -.05)]]) } },
+        { shape: union(drum([x0, y0, 16], 26, 6, 1.5), drum([x0, y0, 56], 25, 5, 1.5)), stuff: STEEL },
+        { shape: drum([x0, y0, 61], 8, 5, 1.5), stuff: DARK },
+        { shape: box([-28, front, 34], [7, 8, 20], 2), stuff: YELLOW },
+        { shape: rod([-37, front, top], [-19.4, front, top], 5.8, 5.8, 1), stuff: STEEL },
+        { shape: rod([-58, front, top], [-37, front, top], 5.2, 5.2, 1.2), stuff: COPPER },
       ],
     };
   },
