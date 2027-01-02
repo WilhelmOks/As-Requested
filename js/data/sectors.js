@@ -60,25 +60,26 @@ export const sectors = [
 ];
 for (const { id, brings } of sectors) if (id !== FIRST && !brings) throw new Error(`Nobody could tell what sector "${id}" is good for.`);
 
-/** How much dearer all land gets with each of the first fields that are taken over. */
-const withFew = { growth: 1.08, until: 60 };
+/** From how many fields on all land gets dearer more slowly. */
+const many = 60;
 
 /**
  * What land costs. Every field the AI has makes the next one dearer, wherever that lies. The way into a sector
- * is an investment to save up for, and the same for all of them, so that where to go next is a free choice. Once the
- * AI has many fields it gets dearer faster than those inside a sector, so that it stays one.
+ * is an investment to save up for, and the same for all of them, so that where to go next is a free choice. The first
+ * fields are cheap beside it, for the land to get going, and catch up with it until there are many. From then on it is the
+ * way in that gets dearer faster, so that it stays an investment.
  */
 export const landPrice = {
   /** What the first field costs of steel, and as much again of concrete, where hardly anybody lives. */
-  first: 50,
+  first: 40,
   /** How much more the next one costs for each that was taken over. @type {import('../game/dearer.js').Dearer} */
-  dearer: { ...withFew, after: 1.037 },
+  dearer: { growth: 1.084, until: many, after: 1.037 },
   /** The first field of a sector: what it would cost if it were the first of all, materials by id, and how much more for each that was taken over. */
   entry: {
     /** @type {Record<string, number>} */
     cost: { [STEEL]: 350, [CONCRETE]: 350, [ELECTRONICS]: 35 },
     /** @type {import('../game/dearer.js').Dearer} */
-    dearer: { ...withFew, after: 1.04 },
+    dearer: { growth: 1.08, until: many, after: 1.04 },
   },
 };
 

@@ -87,7 +87,7 @@ test('the way in costs the same whichever sector it is, more than any field befo
   });
 });
 
-test('each field the AI has makes both the next one and the way in dearer, by less once it has many, and the way in then costs ever more times a field', () => {
+test('each field the AI has makes both the next one and the way in dearer, by less once it has many: the fields begin cheap beside the way in and catch up with it until then, and never after', () => {
   const state = wholeFirst(), ids = [...fields.keys()].filter(id => id !== HOME), many = landPrice.dearer.until;
   const lonely = ids.find(id => fieldById(id).people === 0 && sectors.every(({ land }) => land.home !== id));
   const prices = ids.map((_, n) => {
@@ -95,10 +95,11 @@ test('each field the AI has makes both the next one and the way in dearer, by le
     return { ...entryCost(state), field: fieldCost(state, lonely)[STEEL] };
   });
   prices.forEach((price, n) => {
-    if (n <= many) for (const [id, first] of Object.entries(landPrice.entry.cost)) assert.ok(Math.abs(price[id] / price.field / (first / landPrice.first) - 1) < 0.06, `${id} with ${n} fields`);
+    for (const [id, first] of Object.entries(landPrice.entry.cost)) assert.ok(Math.abs(price[id] / price[STEEL] / (first / landPrice.entry.cost[STEEL]) - 1) < 0.06, `${id} with ${n} fields`);
     for (const id of Object.keys(price)) assert.ok(n === 0 || price[id] > prices[n - 1][id] || (price[id] === prices[n - 1][id] && price[id] < prices[n + 1]?.[id]), `${id} with ${n} fields`);
   });
   const overTwenty = (from, what) => prices[from + 20][what] / prices[from][what];
+  for (const from of [0, many - 20]) assert.ok(overTwenty(from, 'field') > overTwenty(from, STEEL), `the fields from ${from} fields`);
   for (const from of [many, many + 20, many + 40]) {
     for (const what of ['field', STEEL]) assert.ok(overTwenty(from, what) < overTwenty(many - 20, what) * .6, `${what} from ${from} fields`);
     assert.ok(overTwenty(from, STEEL) > overTwenty(from, 'field'), `the way in from ${from} fields`);
