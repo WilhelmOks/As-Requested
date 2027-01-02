@@ -8,7 +8,7 @@ export const europe = {
       ['Lapland', 'Lappland', 'taiga', 0, ['iron', 'copper', 'wind']],
     ] },
     { from: -1, lands: [
-      ['Scandinavia', 'Skandinavien', 'mountains', 2, ['oil', 'water']],
+      ['Scandinavia', 'Skandinavien', 'mountains', 2, ['iron', 'oil', 'water']],
       ['Finland', 'Finnland', 'taiga', 2, ['copper', 'water']],
     ] },
     { from: -2, lands: [

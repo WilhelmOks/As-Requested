@@ -27,7 +27,7 @@ export const asia = {
       ['Northern India', 'Nordindien', 'farmland', 4, ['shipwrecks', 'copper', 'sun']],
       ['Bengal', 'Bengalen', 'farmland', 4, ['shipwrecks', 'coal', 'water']],
       ['Sichuan', 'Sichuan', 'farmland', 4, ['iron', 'water']],
-      ['Guangdong', 'Guangdong', 'forest', 4, ['uranium', 'water']],
+      ['Guangdong', 'Guangdong', 'forest', 4, ['sand', 'uranium', 'water']],
     ] },
     { from: -1, lands: [
       ['Southern India', 'Südindien', 'farmland', 4, ['iron', 'uranium', 'wind']],
