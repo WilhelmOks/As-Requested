@@ -2,7 +2,7 @@
 // on its fields (see signs.js), and by it what can be done with the field picked. Once a sector is the factory's as a whole there is also that of the world, on which the player goes from
 // one sector to the next; the one turns into the other (see crossing.js).
 
-import { improvementById, improvements } from '../../data/improvements.js';
+import { improvementById, improvements, rawFor } from '../../data/improvements.js';
 import { resistanceIcon } from '../../data/resistance.js';
 import { fieldById, fieldIcon, fieldsOf, HOME, peopleNames, terrainNames } from '../../data/fields.js';
 import { FIRST, landOf, sectorById, sectors } from '../../data/sectors.js';
@@ -364,7 +364,7 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
 
   /** The panel of the map of the world: what the way into another sector takes, and all of them to go to. @param {Circuit} circuit */
   function drawWorldPanel(circuit) {
-    const key = [WORLD, stat(state, 'speedPerField'), hasYards(state), ...sectors.map(({ id }) => ownIn(state, id).length)].join();
+    const key = [WORLD, ...sectors.map(({ id }) => ownIn(state, id).length)].join();
     if (key !== builtFor) {
       // Another field leaves the player where they were in the list.
       const wasThere = panel.querySelector('.land-sector') !== null;
@@ -376,16 +376,16 @@ export function showMap(state, { map, title, stock, ask, told, panel, lenses, zo
       const n = Math.round(powerLeft(circuit, ownIn(state, /** @type {string} */ (row.dataset.power))) * 10) / 10;
       setMarkup(row, `<span class="${n > 0 ? 'power-made' : n < 0 ? 'power-used' : ''}">${powerMarkup(tr(text.sectorPower, { n }), signedDecimal(n))}</span>`);
     }
-    if (hasYards(state)) setText(find(panel, '[data-yards]'), tr(text.perSecond, { n: [...circuit.works.values()].reduce((sum, brings) => sum + (brings[YARD] ?? 0), 0) }));
+    setMarkup(find(panel, '[data-by-fields]'), byFieldsMarkup(state, circuit));
   }
 
-  /** What is special about the sector shown, for as long as the player reads it. */
+  /** What is special about the sector shown, and how much that does by now, for as long as the player reads it. */
   function tellOfSector() {
     const isRead = at !== WORLD && hint === 'sector-hint:map';
     ask.hidden = at === WORLD;
     told.hidden = !isRead;
     setAttr(ask, 'aria-expanded', String(isRead));
-    if (isRead) setMarkup(told, `<strong>${tr(sectorById(at).name)}</strong>${at === FIRST ? `<span>${tr(text.sectorFirst)}</span>` : specialsMarkup(at)}`);
+    if (isRead) setMarkup(told, `<strong>${tr(sectorById(at).name)}</strong>${at === FIRST ? `<span>${tr(text.sectorFirst)}</span>` : specialsMarkup(at) + (now ? byFieldsMarkup(state, now, Object.keys(sectorById(at).brings ?? {})) : '')}`);
   }
 
   /** Marks what there is too little of, sites among it, and greys out the buttons that need it. */
@@ -568,24 +568,27 @@ const specialsMarkup = (id, isBrief = false) => Object.entries(sectorById(id).br
   return `<span class="land-special">${iconSvg(icon)}<span>${tr(isBrief ? name : says)}</span></span>`;
 }).join('');
 
-/** The works that bring the more, the more fields there are. */
-const YARD = 'breaking-yard';
+/** What brings the more, the more fields there are. */
+const planes = improvementById('cargo-planes'), yard = workById('breaking-yard');
 
-/** @param {import('../../game/state.js').GameState} state */
-const hasYards = state => (worksInAll(state)[YARD] ?? 0) > 0;
-
-/** How many fields there are, and what all of them together do by way of the planes and the yards, as far as there are any. @param {import('../../game/state.js').GameState} state */
-function byFieldsMarkup(state) {
-  const each = stat(state, 'speedPerField'), planes = improvementById('cargo-planes'), yard = workById(YARD);
+/**
+ * How many fields there are, and what all of them together do by way of the planes and the yards, as far as there are any.
+ * @param {import('../../game/state.js').GameState} state @param {Circuit} circuit
+ * @param {string[]} [found]  only by way of what takes one of these yields, by id
+ */
+export function byFieldsMarkup(state, circuit, found) {
+  const each = stat(state, 'speedPerField');
+  const isAsked = (/** @type {(string | undefined)[]} */ ...takes) => !found || takes.some(id => id !== undefined && found.includes(id));
   const line = (/** @type {string} */ icon, /** @type {string} */ says) => `<p>${iconSvg(icon)}<span>${says}</span></p>`;
-  const lines = (each > 0 ? line(planes.icon, `${tr(planes.name)}: ${tr(text.machinesSpeed)} <strong>${change(spedByFields(state, each))}</strong>`) : '')
-    + (hasYards(state) ? line(yard.icon, `${tr(text.breakingYards)}: ${tr(text.eachOf, { names: materialNames(yard.breaksInto ?? []) })} <strong data-yards></strong>`) : '');
+  const broken = [...circuit.works.values()].reduce((sum, brings) => sum + (brings[yard.id] ?? 0), 0);
+  const lines = (each > 0 && isAsked(...rawFor(planes)) ? line(planes.icon, `${tr(planes.name)}: ${tr(text.machinesSpeed)} <strong>${change(spedByFields(state, each))}</strong>`) : '')
+    + ((worksInAll(state)[yard.id] ?? 0) > 0 && isAsked(yard.standsBy) ? line(yard.icon, `${tr(text.breakingYards)}: ${tr(text.eachOf, { names: materialNames(yard.breaksInto ?? []) })} <strong>${tr(text.perSecond, { n: broken })}</strong>`) : '');
   return lines && `<div class="land-by-fields"><strong>${tr(text.fieldsBring, { icon: iconSvg(fieldIcon), n: ownFields(state).length })}</strong><div>${lines}</div></div>`;
 }
 
 /** All sectors in one list; what is special about one is only named, and told on its map. @param {import('../../game/state.js').GameState} state */
 function worldMarkup(state) {
-  return `${sectorsInReach(state).length > 0 ? `<p class="land-price"><strong>${tr(text.nextSector)}</strong>${costMarkup(entryCost(state))}</p>` : ''}${byFieldsMarkup(state)}
+  return `${sectorsInReach(state).length > 0 ? `<p class="land-price"><strong>${tr(text.nextSector)}</strong>${costMarkup(entryCost(state))}</p>` : ''}<div data-by-fields></div>
     <div class="land-sectors">${sectors.map(({ id, name }) => {
       const have = ownIn(state, id).length;
       return `<button type="button" class="land-sector${have > 0 ? ' is-begun' : ''}${isWhole(state, id) ? ' is-whole' : ''}" data-action="map-sector" data-id="${id}">
