@@ -16,7 +16,7 @@ import { notePlanExplained } from './plan.js';
 import { gatherTime } from './planning.js';
 import { isPlain, plainStyle } from './style.js';
 import { steady, whileTimeRuns } from './steady.js';
-import { dressDuck, produceDuck } from './produce.js';
+import { dressDuck, pressPlain } from './produce.js';
 import { takeFromShelf } from './shelf.js';
 import { isIndependent } from './land.js';
 import { addLog, logOnce } from './log.js';
@@ -143,11 +143,8 @@ const jobs = {
       const vinylNeeded = due * vinyl;
       while (state.supplies[VINYL] < vinylNeeded && buySupply(state, VINYL)) { /* reorder until covered or broke */ }
     }
-    for (let done = 0; done < due; done++) {
-      if (state.supplies[VINYL] < vinyl) return { done, short: 'vinyl' };
-      produceDuck(state, plainStyle(), { vinyl });
-    }
-    return { done: due, short: null };
+    const done = pressPlain(state, due, vinyl);
+    return { done, short: done < due ? 'vinyl' : null };
   },
   make(state, machine, due) {
     const came = {};
