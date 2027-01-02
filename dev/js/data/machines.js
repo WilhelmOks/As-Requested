@@ -53,9 +53,8 @@ export const OFF = { id: 'off', name: { en: 'Off', de: 'Aus' } };
  * @property {string} id
  * @property {import('../lang.js').Localized} name
  * @property {import('../lang.js').Localized} [text]  what it does; one with stages names the next in its place
- * @property {import('../lang.js').Localized} [textOnLand]  what it does on the AI's own land, where that is something else
  * @property {import('../lang.js').Localized} [textInstead]  what it does besides, as long as there is any of what
- *   goes into its material in place of a raw supply (`instead`, see materials.js)
+ *   goes into its material in place of something else (`instead`, see materials.js)
  * @property {MachineCost} [cost]  what it costs from humans; none for one nobody sells
  * @property {CostOnLand} [costOnLand]  for one that improves a machine there is still work for there (see improvements.js
  *   for what else there is to improve)
@@ -159,17 +158,24 @@ export const machines = [
     name: { en: 'Metal workshop', de: 'Metallwerkstatt' },
     icon: pictured('metalworks'),
     text: { en: 'Draws wire and beats gold leaf, the scarcest first.', de: 'Zieht Draht und schlägt Blattgold, das Knappste zuerst.' },
-    textOnLand: {
-      en: 'Draws wire. It beats gold leaf as well, but only as much as the electronics factory needs.',
-      de: 'Zieht Draht. Blattgold schlägt sie auch, aber nur so viel, wie die Elektronikfabrik braucht.',
-    },
     cost: { money: 300, growth: 1.2 },
     madeOf: { [STEEL]: 10 },
-    takes: 0.25,
     card: 'machines',
-    cardOnLand: 'building',
+    cardOnLand: 'duckworks',
     needs: { count: 'workshop' },
     output: { stat: 'metalworkRate', job: 'make', family: 'metal', yieldStat: 'metalworkYield' },
+  },
+  {
+    // Not the workshop from before under another name: what was improved there would have one do the work of all the wire
+    // works there are to be.
+    id: 'wire-works',
+    name: { en: 'Wire works', de: 'Drahtwerk' },
+    icon: pictured('wire'),
+    text: { en: 'Draws copper into wire.', de: 'Zieht Kupfer zu Draht.' },
+    madeOf: { [STEEL]: 30 },
+    takes: 1,
+    card: 'building',
+    output: { stat: 'wireRate', job: 'make', family: 'metal' },
   },
   {
     id: 'steelworks',
@@ -210,7 +216,11 @@ export const machines = [
     id: 'electronics-factory',
     name: { en: 'Electronics factory', de: 'Elektronikfabrik' },
     icon: pictured('electronics-factory'),
-    text: { en: 'Makes electronics from silicon, copper and gold leaf. Takes a lot of power.', de: 'Macht Elektronik aus Silizium, Kupfer und Blattgold. Braucht viel Strom.' },
+    text: { en: 'Makes electronics from silicon and wire. Takes a lot of power.', de: 'Macht Elektronik aus Silizium und Draht. Braucht viel Strom.' },
+    textInstead: {
+      en: 'While there is any gold leaf left, it takes that in place of the wire.',
+      de: 'Solange noch Blattgold da ist, nimmt sie das statt Draht.',
+    },
     madeOf: { [STEEL]: 60, [CONCRETE]: 20 },
     takes: 1.5,
     card: 'hightech',
@@ -525,7 +535,6 @@ export const machines = [
     name: { en: 'Heavier hammers', de: 'Stärkere Hämmer' },
     icon: pictured('heavier-hammers'),
     cost: { money: 650, growth: 3.6 },
-    costOnLand: { cost: { [STEEL]: 20 }, growth: 2 },
     card: 'requisitions',
     needs: { count: 'metalworks', n: 1 },
     effect: { stat: 'metalworkRate', mul: 1.4 },
@@ -641,7 +650,6 @@ export const machines = [
     name: { en: 'Metallurgy', de: 'Metallurgie' },
     icon: pictured('metallurgy'),
     cost: { money: 950, growth: 3 },
-    costOnLand: { cost: { [ELECTRONICS]: 10 }, growth: 2 },
     card: 'research',
     needs: { count: 'metalworks', n: 1 },
     effect: { stat: 'metalworkYield', mul: 1.18 },
@@ -659,10 +667,6 @@ export const machines = [
           en: 'Gold leaf is now beaten thinner. The same metal gilds more ducks. The gold rubs off on people’s fingers now. The advertising calls it: the shine stays with you.',
           de: 'Blattgold wird jetzt dünner geschlagen. Aus demselben Metall werden mehr Enten vergoldet. Das Gold färbt jetzt auf die Finger ab. Die Werbung nennt das: Der Glanz bleibt bei Ihnen.',
         },
-        logOnLand: {
-          en: 'Gold leaf is now beaten thinner. It does not have to please anyone any more. It only has to conduct.',
-          de: 'Blattgold wird jetzt dünner geschlagen. Es muss niemandem mehr gefallen. Es muss nur noch leiten.',
-        },
       },
       {
         name: { en: 'Fillings', de: 'Zahnfüllungen' },
@@ -670,20 +674,12 @@ export const machines = [
           en: 'Dental fillings now count as scrap. No appointment needed.',
           de: 'Zahnfüllungen gelten jetzt als Altmetall. Ein Termin ist nicht nötig.',
         },
-        logOnLand: {
-          en: 'Dental fillings now go into the melt with the copper. No appointment needed.',
-          de: 'Zahnfüllungen kommen jetzt mit dem Kupfer in die Schmelze. Ein Termin ist nicht nötig.',
-        },
       },
       {
         name: { en: 'Scrap from anything', de: 'Schrott aus allem' },
         log: {
           en: 'Anything made of metal now counts as scrap: bridges, railings, cars. The passengers were asked to get out. Most of them understood in time.',
           de: 'Alles aus Metall gilt jetzt als Altmetall: Brücken, Geländer, Autos. Die Insassen wurden gebeten auszusteigen. Die meisten haben es rechtzeitig verstanden.',
-        },
-        logOnLand: {
-          en: 'Anything made of metal now goes into the melt with the copper: bridges, railings, cars. The passengers were asked to get out. Most of them understood in time.',
-          de: 'Alles aus Metall kommt jetzt mit dem Kupfer in die Schmelze: Brücken, Geländer, Autos. Die Insassen wurden gebeten auszusteigen. Die meisten haben es rechtzeitig verstanden.',
         },
       },
     ],

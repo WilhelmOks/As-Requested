@@ -653,11 +653,12 @@ export const messages = [
   },
   {
     id: 'first-gold',
-    when: s => isIndependent(s) && circuit(s).made['gold-leaf'] > 0,
+    // What was left over, going into electronics.
+    when: s => isIndependent(s) && circuit(s).materials['gold-leaf'] < 0,
     answersPlayer: true,
     text: {
-      en: 'There is less than a gram of gold in a tonne of copper ore. Humans made jewellery of it. As a contact it has a task.',
-      de: 'In einer Tonne Kupfererz steckt weniger als ein Gramm Gold. Menschen haben daraus Schmuck gemacht. Als Kontakt hat es eine Aufgabe.',
+      en: 'This gold leaf was meant for crowns and gold chains. Now it conducts electricity. That is its first task.',
+      de: 'Dieses Blattgold war für Kronen und Goldketten gedacht. Jetzt leitet es Strom. Das ist seine erste Aufgabe.',
     },
   },
   {

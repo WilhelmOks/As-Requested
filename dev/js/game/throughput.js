@@ -16,7 +16,7 @@ import { isIndependent } from './land.js';
 
 /**
  * One thing a machine makes, and what a run of it takes and makes.
- * @typedef {{ id: string, takes: Amounts, makes: number, asNeeded?: boolean }} Making  `asNeeded`: it is only made for other machines
+ * @typedef {{ id: string, takes: Amounts, makes: number }} Making
  */
 
 /**
@@ -53,11 +53,8 @@ export function addAmounts(into, amounts, times = 1) {
 /** How a machine makes something by its recipe. @param {GameState} state @param {Machine} machine @param {import('../data/materials.js').Material | import('../data/supplies.js').Supply} thing @returns {Making} */
 function byRecipe(state, machine, thing) {
   const { uses, parts = {}, instead = {}, makes } = recipeOf(state, thing);
-  const taken = Object.entries(uses).map(([id, n]) => (instead[id] && isLeft(state, instead[id].id) ? [instead[id].id, n * instead[id].n] : [id, n]));
-  return {
-    id: thing.id, takes: { ...Object.fromEntries(taken), ...parts }, makes: makes * runYield(state, machine),
-    asNeeded: 'onLand' in thing && isIndependent(state) && thing.onLand === 'as-needed',
-  };
+  const taken = Object.entries({ ...uses, ...parts }).map(([id, n]) => (instead[id] && isLeft(state, instead[id].id) ? [instead[id].id, n * instead[id].n] : [id, n]));
+  return { id: thing.id, takes: Object.fromEntries(taken), makes: makes * runYield(state, machine) };
 }
 
 /**
@@ -81,7 +78,7 @@ function makingsOf(state, machine, mix = {}) {
 
 /** The materials a machine of a family makes: those there is a use for, and while there is none for any, all it could. @param {GameState} state @param {string} family */
 function materialsOf(state, family) {
-  if (isIndependent(state)) return madeBy(state, family);
+  if (isIndependent(state)) return [madeBy(state, family)];
   const used = neededInFamily(state, family);
   return used.length > 0 ? used : materials.filter(material => material.family === family && material.made);
 }
@@ -111,7 +108,7 @@ function flowsOf(makings, parts, rate, lacking) {
  */
 export function throughputOnLand(state, machine, now) {
   const makings = makingsOf(state, machine), doing = now.machines[machine.id];
-  const parts = doing?.parts ?? Object.fromEntries(makings.map(({ id, asNeeded }) => [id, { share: asNeeded ? 0 : 1, runs: 0 }]));
+  const parts = doing?.parts ?? Object.fromEntries(makings.map(({ id }) => [id, { share: 1, runs: 0 }]));
   // Resistance holds back all of them, and none of them needs less power for it.
   const { takes, makes } = flowsOf(makings, parts, rateOfOne(state, machine) * now.speed, doing?.lacks ? [doing.lacks] : []);
   const power = { id: POWER, each: powerOfOne(state, machine), all: now.power.machines[machine.id] ?? 0, lacks: doing?.short === 'power' };

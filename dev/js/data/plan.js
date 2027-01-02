@@ -109,7 +109,7 @@ const sectorBegun = s => sectors.filter(({ id }) => id !== FIRST && ownIn(s, id)
 const isOffered = (s, id) => openImprovements(s).some(improvement => improvement.id === id);
 
 /** The next machine electronics takes that the AI has none of. @param {GameState} s */
-const missingForElectronics = s => ['silicon-works', 'metalworks', 'electronics-factory'].map(machineById).find(({ id }) => level(s, id) === 0);
+const missingForElectronics = s => ['silicon-works', 'wire-works', 'electronics-factory'].map(machineById).find(({ id }) => level(s, id) === 0);
 
 /** The way to do without humans, from when it can be had. @type {PlanStep[]} */
 export const independence = [

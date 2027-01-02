@@ -43,7 +43,7 @@ Weil der Spieler den Schnitt selbst auslöst, kommt er nie, während jemand weg 
   - Nur die [Abwrackwerften](phase-2-schritt-6.md) werden schneller teurer, mit jeder um 50 %.
   - Jede Art zählt für sich, und es ist egal, in welchem Sektor eine Anlage steht. Upgrades haben ihre
     eigenen Preise.
-  - Maschinen, die noch für Geld gekauft wurden, zählen mit. Wer zwölf Metallwerkstätten mitbringt, zahlt für die
+  - Maschinen, die noch für Geld gekauft wurden, zählen mit. Wer zwölf Formpressen mitbringt, zahlt für die
     dreizehnte 89 Stahl statt 10.
   - Jedes Feld macht das nächste teurer, siehe [Was ein Feld kostet](phase-2-schritt-3.md#was-ein-feld-kostet).
   - Verworfen: ein gleichmäßiger Aufschlag von 1 % des Grundpreises je Stück. Er stieg viel zu langsam.
@@ -51,15 +51,15 @@ Weil der Spieler den Schnitt selbst auslöst, kommt er nie, während jemand weg 
   genauso. Man kann also umbauen, ohne etwas zu verlieren.
   - Es zählt nur, wie viele Maschinen gerade dastehen, nie, woher sie kommen. Eine Formpresse aus Phase 1 bringt also
     dasselbe wie eine selbst gebaute.
-  - Spinnerei, Glas- und Papierwerk und Bastelroboter geben je 10 Stahl, denn nachbauen kann man sie nicht. Mit dem
+  - Spinnerei, Glas- und Papierwerk, Metallwerkstatt und Bastelroboter geben je 10 Stahl, denn nachbauen kann man sie nicht. Mit dem
     gestiegenen Preis brächten 57 Bastelroboter gleich am Anfang über eine Million Stahl.
   - Verworfen: ein eigener Preis für mitgebrachte Maschinen. Entweder verliert man beim Umbauen, oder sie bleiben
     dauerhaft billiger, je nachdem, wie viele man mitgebracht hat.
 - **Strom:** Maschinen haben schon immer Strom gebraucht. Er kam aus der Steckdose, und das Labor hat
   ihn bezahlt. Dazu passt die Zeile, die es bei 5.000 Enten schon gibt: „Thema: der Stecker.“ Diesmal
   finden sie ihn.
-- **Verbesserungen aus Phase 1. Entschieden:** Sie wirken nicht mehr, außer bei den Formpressen und der
-  Metallwerkstatt. Stattdessen gibt es [neue](phase-2-schritt-4.md#2-forschung-und-upgrades), die für alles
+- **Verbesserungen aus Phase 1. Entschieden:** Sie wirken nicht mehr, außer bei den Formpressen.
+  Stattdessen gibt es [neue](phase-2-schritt-4.md#2-forschung-und-upgrades), die für alles
   gelten. Sie kosten die Materialien, aus denen sie bestehen.
 
 ### Keine Sackgasse
@@ -168,9 +168,9 @@ neue Verwendung:
 | Aus Phase 1 | wird in Phase 2 |
 |---|---|
 | Altmetall | zu Stahl eingeschmolzen |
-| Blattgold | zu Elektronik, für die Kontakte |
-| Kupfer | zu Draht, Blattgold und Elektronik |
-| Draht | zu Stromleitungen |
+| Blattgold | zu Elektronik, statt Draht |
+| Kupfer | zu Draht |
+| Draht | zu Stromleitungen und Elektronik |
 | Glas | vom Betonwerk gemahlen und statt Sand genommen |
 | Sand, Kalk | zu Beton, Sand auch zu Silizium |
 | Wolle, Garn, Stoff, Filz, Band, Altpapier, Karton | verheizt, der erste eigene Strom |
@@ -178,10 +178,9 @@ neue Verwendung:
 - **Neue Rohstoffe:** Eisen, Kohle, Öl, Uran, Lithium.
 - **Neue Materialien:** Stahl, Beton, Silizium, Elektronik. **Entschieden:** Vinyl entsteht aus Öl und steht darum ab dem
   Schnitt bei den Materialien statt bei den Rohstoffen, und zwar ganz oben, denn daraus sind die Enten.
-- **Entschieden:** Neues Blattgold für die Elektronik macht die Metallwerkstatt aus Kupfer, weil es das
-  Altmetall dafür nicht mehr gibt. Kupfererz enthält etwas Gold, eine der größten Kupferminen der Welt
-  liegt in Utah und liefert es als Nebenprodukt. Übriges Blattgold aus Phase 1 wird zuerst verbraucht.
-  Verworfen: Gold als eigener Rohstoff mit eigenen Minen, Elektronik ohne Gold.
+- **Entschieden:** Neues Blattgold gibt es nicht mehr. Die Elektronikfabrik verarbeitet, was übrig ist, und nimmt danach
+  Draht, siehe [Schritt 4](phase-2-schritt-4.md#1-elektronik). Verworfen: Gold als eigener Rohstoff mit eigenen Minen, und
+  Blattgold aus Kupfer.
 - **Altmetall** wird nicht mehr geliefert und verschwindet, sobald es eingeschmolzen ist. Ob es spät im
   Spiel aus Städten zurückkommt, ist offen. „Urban Mining“ heißt das wirklich, nur wartet man
   normalerweise, bis die Gebäude leer sind.
@@ -193,9 +192,9 @@ eine einzige, „Maschinen“.
 
 | Kachel | darin |
 |---|---|
-| Maschinen: Baustoffe | Metallwerkstatt, Stahlwerk, Betonwerk |
+| Maschinen: Baustoffe | Drahtwerk, Stahlwerk, Betonwerk |
 | Maschinen: Hightech | Siliziumwerk, Elektronikfabrik |
-| Maschinen: Enten | Raffinerie, Formpresse, und was von Bastelroboter, Spinnerei, Glas- und Papierwerk noch zu zerlegen ist |
+| Maschinen: Enten | Raffinerie, Formpresse, und was von Bastelroboter, Spinnerei, Glas- und Papierwerk, Metallwerkstatt noch zu zerlegen ist |
 
 Jede nennt sich im Titel „Maschinen“, damit klar ist, dass „alle Maschinen“ in einem Upgrade alle drei meint. Auf dem Handy liegen sie
 in einem Tab, der dann „Maschinen“ statt „Fabrik“ heißt, und in der Leiste darüber steht nur „Baustoffe“, „Hightech“ und „Enten“.

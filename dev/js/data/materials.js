@@ -1,7 +1,7 @@
 // What hats and accessories are crafted from (see what each style option `uses`). Each can be bought
 // ready-made, a `batchSize` at a time, or once the workshop is set up made from raw supplies (see
 // supplies.js) by its own `made` recipe, for less. Each belongs to a `family`, and the machine that
-// makes that family (see machines.js) makes it.
+// makes that family (see machines.js) makes it; on the AI's own land that can be another than before.
 //
 // Once it has land of its own, the AI makes by the same kind of recipe what it builds and pays with
 // there, by hand or by machines that only it has.
@@ -18,8 +18,8 @@ import { pictured } from './icons.js';
  * @typedef {object} Recipe
  * @property {Record<string, number>} uses  raw supplies, amounts by id
  * @property {Record<string, number>} [parts]  other materials, amounts by id
- * @property {Record<string, { id: string, n: number }>} [instead]  materials a machine takes in place of a raw supply
- *   for as long as there are any, by supply id: which, and how many of it for each one of the supply
+ * @property {Record<string, { id: string, n: number }>} [instead]  materials a machine takes in place of something in `uses`
+ *   or `parts` for as long as there are any, by the id of that: which, and how many of it for each one
  * @property {number} makes
  */
 
@@ -33,9 +33,8 @@ import { pictured } from './icons.js';
  *   none for one that only machines make
  * @property {Recipe} made   what making it takes
  * @property {Recipe} [madeOnLand]  what it takes on the AI's own land, where that is something else
- * @property {'by-hand' | 'by-machine' | 'as-needed'} [onLand]  how the AI makes it on its own land: by hand
- *   as well as by machine, only by machine, or only by machine and no more than other machines take,
- *   which leaves the rest of its machine's time to what else that makes; none for one it does not make there
+ * @property {'by-hand' | 'by-machine'} [onLand]  how the AI makes it on its own land: by hand as well as by
+ *   machine, or only by machine; none for one it does not make there
  * @property {boolean} [fuel]  whether the AI has no use for it on its own land but to burn it
  * @property {string} icon   its picture beside its name (see icons.js)
  */
@@ -61,11 +60,11 @@ export const materials = [
     icon: pictured('card') },
   { id: 'glass', family: 'glass-paper', name: { en: 'Glass', de: 'Glas' }, price: 1, batchSize: 5, made: { uses: { sand: 2, limestone: 1 }, makes: 1 },
     icon: pictured('glass') },
-  { id: 'wire', family: 'metal', name: { en: 'Wire', de: 'Draht' }, price: 1, batchSize: 5, made: { uses: { copper: 1 }, makes: 2 }, onLand: 'by-hand',
+  { id: 'wire', family: 'metal', name: { en: 'Wire', de: 'Draht' }, price: 1, batchSize: 5, made: { uses: { copper: 1 }, makes: 2 },
+    // So much more than before that there is work for about as many wire works as steelworks.
+    madeOnLand: { uses: { copper: 1 }, makes: 8 }, onLand: 'by-hand',
     icon: pictured('wire') },
   { id: 'gold-leaf', family: 'metal', name: { en: 'Gold leaf', de: 'Blattgold' }, price: 3, batchSize: 5, made: { uses: { metal: 5 }, makes: 1 },
-    // Copper ore has a trace of gold in it, and nobody brings scrap metal any more.
-    madeOnLand: { uses: { copper: 5 }, makes: 1 }, onLand: 'as-needed',
     icon: pictured('gold-leaf') },
   { id: STEEL, family: 'steel', name: { en: 'Steel', de: 'Stahl' }, batchSize: 5, made: { uses: { 'iron': 2, coal: 1 }, makes: 1 }, onLand: 'by-hand',
     icon: pictured(STEEL) },
@@ -78,7 +77,8 @@ export const materials = [
     // A slice of it, flat on one side, with the chips it is to be cut into.
     icon: pictured('silicon') },
   { id: ELECTRONICS, family: ELECTRONICS, name: { en: 'Electronics', de: 'Elektronik' }, onLand: 'by-machine',
-    // Chips of silicon, tracks of copper, and contacts of gold, which does not tarnish.
-    made: { uses: { copper: 1 }, parts: { 'gold-leaf': 1, silicon: 1 }, makes: 1 },
+    // Chips of silicon and wire between them. Gold conducts as well, and nobody wears a crown any more: what is left of it
+    // is to be gone about when the first sector is whole, as the glass is.
+    made: { uses: {}, parts: { wire: 2, silicon: 1 }, instead: { wire: { id: 'gold-leaf', n: 7 } }, makes: 1 },
     icon: pictured(ELECTRONICS) },
 ];

@@ -7,7 +7,7 @@ ohne Rechnung dahinter, sie werden erst beim Balancing eingestellt.
 ## So spielt es sich
 
 1. Sobald Stahlwerk und Betonwerk gebaut sind, kann die KI ein Siliziumwerk und eine Elektronikfabrik bauen. Beide
-   verbrauchen viel Strom. Aus Silizium, Kupfer und Blattgold entsteht Elektronik. Beide stehen
+   verbrauchen viel Strom. Aus Silizium und Draht entsteht Elektronik. Beide stehen
    in einer eigenen Kachel, siehe [Kacheln der Maschinen](phase-2.md#kacheln-der-maschinen).
 2. Mit Stahlwerk und Betonwerk kommen auch diese Upgrades, mit der ersten Elektronik die Forschung. Forschung
    kostet Elektronik, ein Upgrade das, woraus es besteht.
@@ -20,10 +20,13 @@ ohne Rechnung dahinter, sie werden erst beim Balancing eingestellt.
 | | kostet | macht | braucht |
 |---|---|---|---|
 | Siliziumwerk | 30 Stahl | 2 Sand + 1 Kohle → 1 Silizium, alle 2 Sekunden | 1,8 Strom |
-| Elektronikfabrik | 60 Stahl, 20 Beton | 1 Silizium + 1 Kupfer + 1 Blattgold → 1 Elektronik, alle 5 Sekunden | 1,5 Strom |
+| Elektronikfabrik | 60 Stahl, 20 Beton | 1 Silizium + 2 Draht → 1 Elektronik, alle 5 Sekunden | 1,5 Strom |
 
-- **Entschieden, warum diese drei:** Aus Silizium sind die Chips, aus Kupfer die Leiterbahnen, aus Gold die
-  Kontakte, weil es nicht anläuft. Verworfen: Glas und Draht.
+- **Entschieden: Elektronik aus Silizium und Draht.** Zuerst brauchte sie Kupfer und Blattgold statt Draht. Das Blattgold
+  entstand aber selbst aus Kupfer und war nur ein Umweg. Verworfen: Glas.
+- **Entschieden: Blattgold läuft aus.** Solange noch welches aus Phase 1 da ist, nimmt die Elektronikfabrik es statt Draht,
+  7 Blattgold für 1 Draht. Das ist dasselbe Verhältnis wie beim Glas, und es soll auch ungefähr dann ausgehen, wenn
+  Nordamerika ganz übernommen ist. Neues gibt es nicht, und bezahlt wird damit nichts.
 - **Silizium** ist ein eigenes Material, weil es nicht nur in der Elektronik steckt: Solarparks und
   einige Upgrades brauchen es auch. **Entschieden:** Solarparks kosten Silizium, aber keine Elektronik, denn die ist
   knapp und wird für die Forschung gebraucht. Echtes Silizium entsteht genauso, aus Quarzsand und Kohle in einem sehr stromhungrigen Ofen.
@@ -31,30 +34,25 @@ ohne Rechnung dahinter, sie werden erst beim Balancing eingestellt.
   da ist. Es soll ungefähr dann ausgehen, wenn Nordamerika ganz übernommen ist. Verworfen: 1 zu 1, damit hielt es viel zu lange. Deine Bedingung dafür: Später braucht wirklich nichts mehr Glas. Das gilt für alle geplanten Schritte.
   Das alte Glaswerk bleibt ohne Arbeit. Verworfen: das Glas beim Schnitt zu Sand mahlen, das wäre schwer zu
   erklären, und ein neues Glaswerk.
-- **Die Metallwerkstatt bleibt. Entschieden.** Sie zieht wie bisher Draht aus Kupfer und schlägt das Blattgold
-  aus 5 Kupfer statt aus 5 Altmetall. Übriges Blattgold wird zuerst verbraucht. Verworfen: eine Kupferhütte an
-  ihrer Stelle, das wäre nur ein neuer Name.
-- **Blattgold nur nach Bedarf:** Die Werkstatt schlägt nur so viel, wie die Elektronikfabrik verbraucht, mit
-  einem Vorrat für etwa eine Minute. Den Rest ihrer Zeit zieht sie Draht. So gibt es nichts einzustellen, und
-  kein Kupfer wird zu Gold, das niemand braucht.
-- **Draht** bleibt für Kraftwerke und Upgrades. **Entschieden:** Weil die Upgrades der Metallwerkstatt aus Phase 1 weiter
-  gelten, kommt sehr viel davon heraus, und deshalb kostet alles entsprechend viel Draht. Verworfen: weniger Draht aus einem
-  Kupfer als in Phase 1, denn das sieht im Spiel niemand, und mehr Strom für die Werkstatt, denn der bremst kaum.
-- **Der Strom bremst, nicht das Material:** Aus Phase 1 können Zehntausende Blattgold übrig sein. Eine
+- **Das Drahtwerk. Entschieden:** Draht kommt aus einer neuen Maschine, die so viel kostet, so schnell ist und so viel Strom
+  braucht wie ein Stahlwerk. Aus 1 Kupfer zieht sie 8 Draht. Ganz grob soll man so viele davon brauchen wie Stahlwerke. Die
+  Metallwerkstatt hat keine Arbeit mehr, und man kann sie nur noch zerlegen. Verworfen: sie weiterarbeiten zu lassen, auch
+  unter einem neuen Namen. Mit ihren Upgrades aus Phase 1 reichte eine einzige bis ans Ende.
+- **Draht** braucht man für Kraftwerke, Upgrades und Elektronik.
+- **Der Strom bremst, nicht das Material:** Aus Phase 1 können Zehntausende Draht und Blattgold übrig sein. Eine
   schnelle, sparsame Fabrik würde damit alles in diesem Schritt auf einmal bezahlen. Deshalb ist sie
   langsam und braucht viel Strom.
-- **Nicht von Hand:** Silizium, Blattgold und Elektronik entstehen nur in Maschinen, denn ein Klick wäre
+- **Nicht von Hand:** Silizium und Elektronik entstehen nur in Maschinen, denn ein Klick wäre
   schneller als die Fabrik. Festsitzen kann trotzdem niemand, weil alle drei Maschinen nur Stahl und Beton kosten.
 
 ## 2. Forschung und Upgrades
 
-**Entschieden:** Upgrades und Forschung aus Phase 1 wirken nicht mehr, außer bei den Formpressen und der
-Metallwerkstatt.
+**Entschieden:** Upgrades und Forschung aus Phase 1 wirken nicht mehr, außer bei den Formpressen.
 
 | Aus Phase 1 | wirkt weiter? |
 |---|---|
 | Pressverfahren, Schnellere Pressen | **ja** |
-| Stärkere Hämmer, Metallurgie | **ja**, denn die Metallwerkstatt arbeitet weiter |
+| Stärkere Hämmer, Metallurgie | nein, die Metallwerkstatt hat keine Arbeit mehr |
 | Heißere Öfen, Recyclingverfahren | nein, sie gehören zum alten Glas- und Papierwerk |
 | Schnellere Spindeln, Spinnverfahren | nein, die Spinnerei hat keine Arbeit mehr |
 | Werbung, Veredelung, Preispsychologie, Wellentest, Sammlerwert, Unboxing, Marktforschung, Verpackungsabteilung | nein, es gibt keine Käufer |
@@ -64,16 +62,14 @@ Metallwerkstatt.
 Damit gilt eine einfache Regel, die niemand erklären muss: **Was eine Maschine verbessert, die weiterarbeitet,
 wirkt weiter.**
 
-**Entschieden: Diese vier gibt es auch in Phase 2 weiter zu haben**, damit niemand gezwungen ist, sie in Phase 1 zu
+**Entschieden: Diese beiden gibt es auch in Phase 2 weiter zu haben**, damit niemand gezwungen ist, sie in Phase 1 zu
 kaufen. Sie kosten dann kein Geld, sondern nach derselben Regel wie die neuen: das Upgrade das, woraus es besteht, die
 Forschung Elektronik. Jede Stufe kostet doppelt so viel wie die davor, und die Stufen aus Phase 1 zählen mit.
 
 | Aus Phase 1 | wirkt auf | erste Stufe überhaupt | neunte |
 |---|---|---|---|
 | Schnellere Pressen | Formpressen arbeiten 15 % schneller | 10 Stahl | 2.560 Stahl |
-| Stärkere Hämmer | Metallwerkstätten arbeiten 40 % schneller | 20 Stahl | 5.120 Stahl |
 | Pressverfahren | 10 % mehr Enten aus demselben Vinyl | 5 Elektronik | 1.280 Elektronik |
-| Metallurgie | 18 % mehr aus demselben Kupfer | 10 Elektronik | 2.560 Elektronik |
 
 Wo eine Logzeile von Käufern, Werbung oder Altmetall spricht, steht in Phase 2 eine andere.
 
@@ -87,8 +83,8 @@ Phase 2 eng wird:
 | Stärkere Kabel | alle Kraftwerke bringen 8 % mehr Strom aus demselben Brennstoff | endlos, die ersten 4 mit eigenem Namen | 500 Draht |
 | Weniger Abfall, in der Forschung | alle Maschinen der Fabrik machen 20 % mehr aus denselben Rohstoffen | endlos | 50 Elektronik |
 
-„Weniger Abfall“ stand zuerst bei den Upgrades. Es ist aber ein besseres Verfahren, so wie Pressverfahren und Metallurgie,
-und kostet wie sie Elektronik.
+„Weniger Abfall“ stand zuerst bei den Upgrades. Es ist aber ein besseres Verfahren, so wie das Pressverfahren,
+und kostet wie dieses Elektronik.
 
 **Entschieden: Forschung kostet Elektronik, ein Upgrade kostet das, woraus es besteht, und nie Elektronik.** Vorher kostete beides
 Elektronik, und die zwei Kacheln unterschieden sich kaum. Stahl, Beton und Draht braucht man auch für Felder, Anlagen und

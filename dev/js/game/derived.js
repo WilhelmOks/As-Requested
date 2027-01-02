@@ -322,18 +322,15 @@ export function isHandMade(state, material) {
 }
 
 /**
- * What the AI makes on its own land as far as it has got: what the machines it can build make, in their order, and of what
- * others take, only what those do. Above it all stands what it had to buy as a raw supply before, as the ducks are moulded from it.
+ * What the AI makes on its own land as far as it has got: what the machines it can build make, in their order. Above it all
+ * stands what it had to buy as a raw supply before, as the ducks are moulded from it.
  */
 export const madeOnLand = steady(state => {
   const outputs = machines.filter(machine => isBuildable(state, machine)).map(({ output }) => output);
-  /** @type {(Material | Supply)[]} */
-  const made = [
+  return /** @type {(Material | Supply)[]} */ ([
     ...(outputs.some(output => output?.job === 'refine') ? supplies.filter(supply => supply.made) : []),
     ...outputs.flatMap(output => (output?.job === 'make' ? materials.filter(({ onLand, family }) => onLand && family === output.family) : [])),
-  ];
-  const parts = made.flatMap(material => Object.keys(recipeOf(state, material).parts ?? {}));
-  return made.filter(material => !('onLand' in material) || material.onLand !== 'as-needed' || parts.includes(material.id));
+  ]);
 });
 
 /** Whether there is any left of a material that is taken in place of something else for as long as there is. @param {GameState} state @param {string} materialId */
@@ -478,7 +475,7 @@ export function onHand(state, material) {
   return state.materials[material.id] ?? 0;
 }
 
-/** Whether there is any left of what a machine takes in place of a raw supply. @param {GameState} state @param {import('../data/machines.js').Machine} machine */
+/** Whether there is any left of what a machine takes in place of something else. @param {GameState} state @param {import('../data/machines.js').Machine} machine */
 export function hasInstead(state, { output }) {
   return output?.job === 'make' && materials.filter(({ family }) => family === output.family)
     .flatMap(material => Object.values(recipeOf(state, material).instead ?? {})).some(({ id }) => isLeft(state, id));
@@ -572,11 +569,11 @@ export function canHaveSupplies(state, uses) {
  * What making a material by hand takes: a batch as big as one bought, from the raw supplies a
  * machine uses for as many, each rounded up to a whole amount where a machine's run does not
  * divide it.
- * @param {Material} material
+ * @param {GameState} state @param {Material} material
  * @returns {Recipe}
  */
-export function handBatch(material) {
-  const { uses, makes } = material.made;
+export function handBatch(state, material) {
+  const { uses, makes } = recipeOf(state, material);
   if (material.batchSize === undefined) throw new Error(`Only machines make "${material.id}", so there is no batch to make by hand.`);
   return {
     uses: Object.fromEntries(Object.entries(uses).map(([id, n]) => [id, Math.ceil(n * material.batchSize / makes)])),
@@ -597,7 +594,7 @@ export function canRun(state, material) {
  * @param {GameState} state @param {Material} material
  */
 export function canMakeByHand(state, material) {
-  return isHandMade(state, material) && canHaveSupplies(state, handBatch(material).uses);
+  return isHandMade(state, material) && canHaveSupplies(state, handBatch(state, material).uses);
 }
 
 /**
@@ -606,7 +603,7 @@ export function canMakeByHand(state, material) {
  * @param {GameState} state @param {Material} material @param {number} amount
  */
 export function batchesShort(state, material, amount) {
-  return Math.ceil(Math.max(0, amount - onHand(state, material)) / handBatch(material).makes);
+  return Math.ceil(Math.max(0, amount - onHand(state, material)) / handBatch(state, material).makes);
 }
 
 /**
@@ -629,7 +626,7 @@ function suppliesToMeet(state, needs) {
     const batches = batchesShort(state, need.material, need.n);
     if (batches === 0) continue;
     if (!isHandMade(state, need.material)) return null;
-    for (const [id, n] of Object.entries(handBatch(need.material).uses)) add(id, batches * n);
+    for (const [id, n] of Object.entries(handBatch(state, need.material).uses)) add(id, batches * n);
   }
   return uses;
 }

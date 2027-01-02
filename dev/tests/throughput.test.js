@@ -127,8 +127,6 @@ test('on the land, the figures of all machines are what the land takes and makes
   plenty(state.materials);
   state.materials.glass = 0;
   state.owned.press = 2;
-  // Half of the parts there should be of what others take, for its machine to be at both.
-  state.materials['gold-leaf'] = -circuit(state).materials['gold-leaf'] * tuning.partsSeconds / 2;
   const now = circuit(state);
   assert.ok(now.ducks > 0);
   /** @type {Record<string, number>} */
@@ -138,7 +136,6 @@ test('on the land, the figures of all machines are what the land takes and makes
     for (const { id, all } of takes) sums[id] = (sums[id] ?? 0) - all;
     for (const { id, all } of makes) sums[id] = (sums[id] ?? 0) + all;
   }
-  assert.ok(throughputOnLand(state, machineById('metalworks'), now).makes.every(({ all }) => all > 0), 'both things a machine makes are among them');
   for (const { id } of materials) assert.ok(Math.abs((sums[id] ?? 0) - (now.materials[id] ?? 0)) < 1e-6, `${id}: ${sums[id]} against ${now.materials[id]}`);
   // What presses take of the vinyl goes duck by duck, and what burns takes of the fuels as well.
   for (const id of ['sand', 'limestone', 'copper', 'iron']) assert.ok(Math.abs((sums[id] ?? 0) - (now.supplies[id] ?? 0)) < 1e-6, `${id}: ${sums[id]} against ${now.supplies[id]}`);
