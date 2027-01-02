@@ -1,7 +1,8 @@
 // A game really played up to the last field of the first sector, as a save has it, in whole numbers and without its log.
 // Developer mode loads it (see js/game/near-world.js), so that what comes after that sector can be tried without playing
 // up to it. Its steel and concrete are made up, enough for that field and the first one of the next sector, and so are its
-// glass, as little as is left by then, and the stages of its cables, for as much power as there was when it was played.
+// glass, as little as is left by then, and the stages of its cables and its mines, for about as much power and ore as there
+// was when it was played. Its data centre was put on a field that had nothing on it.
 // For a newer one, take a game exported moments before that field is taken.
 
 export const nearWorld = {
@@ -25,7 +26,7 @@ export const nearWorld = {
       press: 0, marketing: 19, stylist: 0, mill: 0, glassworks: 0, metalworks: 1, curing: 8, 'moulding-methods': 8,
       'faster-spinning': 10, 'spinning-methods': 11, 'hotter-furnaces': 11, 'recycling-methods': 10,
       'heavier-hammers': 8, metallurgy: 9, steelworks: 8, 'concrete-works': 6, 'silicon-works': 2,
-      'electronics-factory': 4, refinery: 1, 'data-centre': 1,
+      'electronics-factory': 4, refinery: 1,
     },
     requisitions: [
       'glossy', 'glossy', 'glossy', 'glossy', 'glossy', 'price-psychology', 'price-psychology', 'price-psychology',
@@ -76,9 +77,10 @@ export const nearWorld = {
       'northern-mexico': { 'solar-park': 2 },
       nunavut: { 'mine-uranium': 4 },
       'south-greenland': { 'nuclear-plant': 2 },
+      saskatchewan: { 'data-centre': 1 },
     },
     improved: {
-      'stronger-cables': 4, 'foreign-computers': 5, 'faster-motors': 5, 'deeper-mines': 4, renewables: 1,
+      'stronger-cables': 4, 'foreign-computers': 5, 'faster-motors': 5, 'deeper-mines': 3, renewables: 1,
       'oil-power': 1, 'less-waste': 3, 'noise-protection': 1, 'denser-building': 1, fission: 1, 'planned-economy': 1,
     },
     computingTime: 6798,

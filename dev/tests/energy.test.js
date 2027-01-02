@@ -179,7 +179,7 @@ test('an oil plant burns oil and none of what is left over, goes before the refi
   state.materials.felt = 0;
 
   // A pump that brings more than the plant takes, but less than it and the refineries together would.
-  state.improved['deeper-mines'] = 4;
+  state.improved['deeper-mines'] = 2;
   assert.ok(buildWork(state, 'louisiana', mineOf(OIL)));
   for (let i = 0; i < 2; i++) assert.ok(buildMachine(state, 'refinery', true));
   advance(state, 3000);

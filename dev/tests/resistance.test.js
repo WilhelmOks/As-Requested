@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { buildMachine, buildWork, buyImprovement, buyRequisition, chooseMachineMode, cutTown, joinTown, razeWork, takeField } from '../js/game/actions.js';
+import { buildMachine, buildWork, buyImprovement, buyRequisition, cutTown, joinTown, razeWork, takeField } from '../js/game/actions.js';
 import { circuit } from '../js/game/circuit.js';
 import { addedByBuilding, addedByTaking, tiedUp } from '../js/game/resistance.js';
-import { leftToBurn, materialById, onHand, rateOfOne, visibleMachines, worksFor } from '../js/game/derived.js';
+import { leftToBurn, materialById, onHand, roomOn, worksFor } from '../js/game/derived.js';
 import { count, nearest, signedDecimal } from '../js/format.js';
 import { richness, townPower, townsToJoin } from '../js/game/land.js';
 import { nextStep } from '../js/game/plan.js';
@@ -15,7 +15,7 @@ import { createState } from '../js/game/state.js';
 import { contest } from '../js/data/resistance.js';
 import { fields, fieldsOf, HOME } from '../js/data/fields.js';
 import { improvementById, improvements } from '../js/data/improvements.js';
-import { machines, OFF } from '../js/data/machines.js';
+import { machines } from '../js/data/machines.js';
 import { ELECTRONICS, materials } from '../js/data/materials.js';
 import { LAND } from '../js/data/requisitions.js';
 import { FIRST } from '../js/data/sectors.js';
@@ -24,6 +24,9 @@ import { drawSigns } from '../js/ui/map/signs.js';
 
 const near = (a, b, within = 1e-6) => Math.abs(a - b) <= within * Math.max(1, Math.abs(b));
 const mineOf = raw => works.find(work => work.digs === raw).id;
+const CENTRE = workById('data-centre');
+/** What the data centres on a field add, in the computing power they have. */
+const computed = (state, field = HOME) => circuit(state).works.get(field)[CENTRE.id];
 const plantOf = fuel => works.find(work => work.burns === fuel).id;
 const resistance = state => circuit(state).resistance;
 const on = (state, id) => circuit(state).resisted.get(id);
@@ -104,8 +107,7 @@ test('the first field wakes none whatever stands there, and a fusion plant calms
 
 test('resistance slows down mines and machines alike, but neither plants nor computing, and nothing needs less power for it', () => {
   const state = powered();
-  for (const id of ['steelworks', 'data-centre']) assert.ok(buildMachine(state, id));
-  assert.ok(buildWork(state, HOME, mineOf('sand')));
+  assert.ok(buildMachine(state, 'steelworks') && buildWork(state, HOME, CENTRE.id) && buildWork(state, HOME, mineOf('sand')));
   const held = circuit(state), { computing } = held;
   assert.ok(held.tied > 0 && near(held.tied, tiedUp(resistance(state), computing)) && near(held.speed, 1 - held.tied));
 
@@ -135,17 +137,15 @@ test('one more mine takes just the power it is said to, however much more resist
 test('data centres bring down how much resistance slows, each a little less than the one before, and faster motors do nothing for them', () => {
   const state = powered();
   const found = [circuit(state).tied];
-  for (let i = 0; i < 4; i++) {
-    assert.ok(buildMachine(state, 'data-centre'));
-    found.push(circuit(state).tied);
-  }
+  while (buildWork(state, HOME, CENTRE.id)) found.push(circuit(state).tied);
+  assert.ok(found.length > 3, 'too few to tell');
   const less = found.slice(1).map((now, i) => found[i] - now);
   assert.ok(less.every((step, i) => step > 0 && (i === 0 || step < less[i - 1])), `${found}`);
 
   const { computing } = circuit(state);
   assert.ok(buyImprovement(state, 'faster-motors', true));
   assert.equal(circuit(state).computing, computing);
-  chooseMachineMode(state, 'data-centre', OFF.id);
+  while (razeWork(state, HOME, CENTRE.id));
   assert.deepEqual([circuit(state).computing, circuit(state).tied], [contest.computing, found[0]]);
 });
 
@@ -168,11 +168,11 @@ test('computers of others add as much to every computer of its own, and to what 
   const state = powered(), computers = improvementById('foreign-computers');
   const computing = () => circuit(state).computing;
   const [alone, tied] = [computing(), circuit(state).tied], [{ mul }] = computers.stages;
-  assert.ok(buildMachine(state, 'data-centre'));
-  const [each, centre] = [computing() - alone, machines.find(({ id }) => id === 'data-centre')];
-  assert.ok(buyImprovement(state, computers.id, true));
-  assert.ok(near(computing(), (alone + each) * mul) && near(rateOfOne(state, centre), each * mul));
-  chooseMachineMode(state, 'data-centre', OFF.id);
+  assert.ok(buildWork(state, HOME, CENTRE.id));
+  const each = computing() - alone;
+  assert.ok(near(each, CENTRE.computes) && buyImprovement(state, computers.id, true));
+  assert.ok(near(computing(), (alone + each) * mul) && near(computed(state), each * mul));
+  assert.ok(razeWork(state, HOME, CENTRE.id));
   assert.ok(near(computing(), alone * mul) && circuit(state).tied < tied);
 });
 
@@ -180,13 +180,12 @@ test('data centres get their power before everything else, and compute less only
   const state = landed();
   assert.ok(takeField(state, 'saskatchewan'));
   // With nothing but the generator, which is enough for two of them.
-  for (const id of ['data-centre', 'data-centre', 'steelworks', 'steelworks']) assert.ok(buildMachine(state, id));
+  for (const id of ['steelworks', 'steelworks']) assert.ok(buildMachine(state, id) && buildWork(state, HOME, CENTRE.id));
   const full = circuit(state);
-  assert.ok(near(full.power.generator, generator.gives) && full.machines['data-centre'].short === null);
+  assert.ok(near(full.power.generator, generator.gives) && near(computed(state), 2 * CENTRE.computes));
   assert.deepEqual([full.machines.steelworks.runs, full.machines.steelworks.short], [0, 'power']);
-  assert.ok(buildMachine(state, 'data-centre') && buildMachine(state, 'data-centre'));
-  const short = circuit(state);
-  assert.ok(near(short.computing, full.computing) && short.machines['data-centre'].short === 'power');
+  for (let i = 0; i < 2; i++) assert.ok(buildWork(state, 'saskatchewan', CENTRE.id));
+  assert.ok(near(circuit(state).computing, full.computing) && near(computed(state), CENTRE.computes) && near(computed(state, 'saskatchewan'), CENTRE.computes));
 });
 
 /** The power all machines, mines and pumps get together. @param {import('../js/game/circuit.js').Circuit} now */
@@ -254,13 +253,14 @@ test('towns and data centres share what there is before the works and machines g
   const state = landed();
   assert.ok(takeField(state, 'saskatchewan') && joinTown(state, 'saskatchewan'));
   // With nothing but the generator, which is enough for the town and one of them.
-  for (const id of ['data-centre', 'steelworks', 'steelworks', 'steelworks']) assert.ok(buildMachine(state, id));
-  const now = circuit(state), left = now.power.generator - townPower('saskatchewan') - machines.find(({ id }) => id === 'data-centre').takes;
-  assert.ok(near(now.towns.get('saskatchewan'), 1) && now.machines['data-centre'].short === null);
+  assert.ok(buildWork(state, HOME, CENTRE.id));
+  for (let i = 0; i < 3; i++) assert.ok(buildMachine(state, 'steelworks'));
+  const now = circuit(state), left = now.power.generator - townPower('saskatchewan') - CENTRE.takes;
+  assert.ok(near(now.towns.get('saskatchewan'), 1) && near(computed(state), CENTRE.computes));
   assert.ok(near(now.machines.steelworks.runs / now.machines.steelworks.most, left / (3 * machines.find(({ id }) => id === 'steelworks').takes)));
-  for (let i = 0; i < 3; i++) assert.ok(buildMachine(state, 'data-centre'));
+  for (let i = 0; i < 3; i++) assert.ok(buildWork(state, 'saskatchewan', CENTRE.id));
   const short = circuit(state);
-  assert.ok(short.towns.get('saskatchewan') < 1 && near(short.towns.get('saskatchewan'), short.machines['data-centre'].runs / short.machines['data-centre'].most));
+  assert.ok(short.towns.get('saskatchewan') < 1 && near(short.towns.get('saskatchewan'), computed(state) / CENTRE.computes));
   assert.equal(short.machines.steelworks.runs, 0);
 });
 
@@ -304,11 +304,12 @@ test('once a town has been on the net, the plan does not advise it again to whoe
   assert.equal(nextStep(state)?.id, planned);
 });
 
-test('data centres come with the first electronics and not before', () => {
-  const state = landed(), offered = () => visibleMachines(state).some(({ id }) => id === 'data-centre');
-  assert.ok(offered());
+test('data centres come with the first electronics and not before, and take up room that a mine could have had', () => {
+  const state = landed(), offered = () => worksFor(state, HOME).includes(CENTRE), room = roomOn(state, HOME);
+  assert.ok(offered() && buildWork(state, HOME, CENTRE.id));
+  assert.equal(roomOn(state, HOME), room - 1);
   delete state.madeAt[ELECTRONICS];
-  assert.ok(!offered() && !buildMachine(state, 'data-centre'));
+  assert.ok(!offered() && !buildWork(state, HOME, CENTRE.id, true));
 });
 
 test('mines and pumps bring up more the more people live there', () => {
@@ -337,13 +338,14 @@ test('the log tells of what humans undertake as resistance grows, of the first d
   for (const id of state.fieldsTaken) while (buildWork(state, id, 'coal-plant', true));
   advance(state, 1);
   assert.ok(said(state, 'resistance-300') && !said(state, 'first-data-centre'));
-  assert.ok(buildMachine(state, 'data-centre'));
+  assert.ok(buildWork(state, HOME, CENTRE.id));
   advance(state, 1);
   assert.ok(said(state, 'first-data-centre') && !said(state, 'containment-beaten'));
 
   state.fieldsTaken = fields.get(HOME).neighbours;
   assert.ok(resistance(state) >= 20);
-  for (let i = 0; circuit(state).tied >= .1; i++) assert.ok(i < 1000 && buildMachine(state, 'data-centre', true), 'there is no beating it');
+  // However many that takes, and whether or not there is room for them.
+  while (circuit(state).tied >= .1) assert.ok((state.works[HOME][CENTRE.id] += 1) < 1000, 'there is no beating it');
   advance(state, 1);
   assert.ok(said(state, 'containment-beaten'));
 });
@@ -356,7 +358,7 @@ test('once resistance is felt, the plan sends the AI to put a town on its net an
   assert.equal(nextStep(state)?.id, 'town');
   assert.ok(joinTown(state, townsToJoin(state)[0]));
   assert.equal(nextStep(state)?.id, 'data-centre');
-  assert.ok(buildMachine(state, 'data-centre'));
+  assert.ok(buildWork(state, HOME, CENTRE.id));
   assert.notEqual(nextStep(state)?.id, 'data-centre');
 });
 

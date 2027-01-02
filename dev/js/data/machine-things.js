@@ -9,7 +9,6 @@ import { powerIcon } from './works.js';
 export const PLAIN_DUCK = 'plain-duck';
 export const STYLED_DUCK = 'styled-duck';
 export const POWER = 'power';
-export const COMPUTING = 'computing-power';
 export const ALL_SUPPLIES = 'all-supplies';
 export const ALL_MATERIALS = 'all-materials';
 
@@ -29,5 +28,4 @@ export const machineThings = [
   { id: ALL_SUPPLIES, name: text.suppliesTitle, icon: pictured('supply-order') },
   { id: ALL_MATERIALS, name: text.materialsTitle, icon: pictured('workshop') },
   { id: POWER, name: text.power, icon: powerIcon, atOnce: true },
-  { id: COMPUTING, name: text.computing, icon: pictured('data-centre'), atOnce: true },
 ];

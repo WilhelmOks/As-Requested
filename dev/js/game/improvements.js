@@ -23,6 +23,9 @@ export function isFoundOut(state, research) {
 /** How many of the times an improvement has been bought come after its last stage, where it has no end. @param {Improvement} improvement @param {number} times */
 export const endlessTimes = ({ stages = [], endless }, times) => (endless ? Math.max(0, times - stages.length) : 0);
 
+/** How often an improvement can be bought at all. @param {Improvement} improvement */
+export const mostTimes = ({ opens, stages = [], endless }) => (opens ? 1 : endless ? Infinity : stages.length);
+
 /** What an improvement with a stat multiplies that by once it has been bought so often. @param {Improvement} improvement @param {number} times */
 export function improvedBy(improvement, times) {
   const { stages = [], endless } = improvement;

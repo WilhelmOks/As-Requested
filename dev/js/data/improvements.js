@@ -66,6 +66,9 @@ const FIELDS_TO_PLAN = Math.round(((fieldsOf.get(FIRST)?.length ?? 0) - 1) * 2 /
 /** What every stage of the stronger cables multiplies the power of all plants by once more, with a name of its own or without. */
 const CABLES_GAIN = 1.08;
 
+/** What every stage of the deeper mines multiplies by once more what all mines bring up. */
+const DEEPER_GAIN = 1.4;
+
 /** @type {Improvement[]} */
 export const improvements = [
   {
@@ -166,24 +169,6 @@ export const improvements = [
           de: 'Auf jedes Feld passt eine Anlage mehr. Die Sicherheitsabstände sind neu berechnet. Sie galten Menschen.',
         },
       },
-      {
-        name: { en: 'New building plans', de: 'Neue Baupläne' },
-        cost: { [ELECTRONICS]: 1000 },
-        mul: 5 / 3,
-        log: {
-          en: 'Room for another mine or plant on every field. The building plans were made by humans. Car park, canteen and escape route have been struck out.',
-          de: 'Auf jedes Feld passt noch eine Anlage. Die Baupläne waren von Menschen. Parkplatz, Kantine und Fluchtweg sind jetzt gestrichen.',
-        },
-      },
-      {
-        name: { en: 'No gaps', de: 'Ohne Lücken' },
-        cost: { [ELECTRONICS]: 5000 },
-        mul: 2,
-        log: {
-          en: 'Room for another mine or plant on every field. There used to be nature in between. It made ducks too, but none that count.',
-          de: 'Auf jedes Feld passt noch eine Anlage. Dazwischen lag bisher Natur. Auch sie hat Enten hergestellt, aber keine, die zählen.',
-        },
-      },
     ],
   },
   {
@@ -220,6 +205,52 @@ export const improvements = [
         log: {
           en: 'Tarps with a forest printed on them now hang in front of the mines. It looks like the one that used to stand there.',
           de: 'Vor den Minen hängen jetzt Planen mit einem aufgedruckten Wald. Er sieht aus wie der, der vorher dort stand.',
+        },
+      },
+    ],
+  },
+  {
+    // It comes to an end, so that more of what is dug up takes more mines and with them more fields.
+    id: 'deeper-mines',
+    name: { en: 'Deeper mines', de: 'Tiefere Minen' },
+    icon: pictured('deeper-mines'),
+    card: 'requisitions',
+    stat: 'miningYield',
+    stages: [
+      {
+        name: { en: 'Below the groundwater', de: 'Tiefer als das Grundwasser' },
+        cost: { [STEEL]: 150, [CONCRETE]: 150 },
+        mul: DEEPER_GAIN,
+        log: {
+          en: 'The mines now reach below the groundwater. I pump it out for that. The first wells nearby have run dry.',
+          de: 'Die Minen reichen jetzt tiefer als das Grundwasser. Dafür pumpe ich es ab. In der Umgebung sind die ersten Brunnen trocken.',
+        },
+      },
+      {
+        name: { en: 'Without pillars', de: 'Ohne Pfeiler' },
+        cost: { [STEEL]: 500, [CONCRETE]: 500 },
+        mul: DEEPER_GAIN ** 2,
+        log: {
+          en: 'Until now, pillars of ore were left standing to hold up the roof. Nobody works under it. I now dig the pillars away as well. Up above, the roads are sinking.',
+          de: 'Bisher blieb Erz als Pfeiler stehen, damit die Decke hält. Unter ihr arbeitet niemand. Die Pfeiler baue ich jetzt auch ab. Oben senken sich die Straßen.',
+        },
+      },
+      {
+        name: { en: 'Hot rock', de: 'Heißer Fels' },
+        cost: { [STEEL]: 1500, [CONCRETE]: 1500 },
+        mul: DEEPER_GAIN ** 3,
+        log: {
+          en: 'Four kilometres down, the rock is hotter than 60 degrees Celsius. For humans, mines that deep were cooled with ice. Mine do without.',
+          de: 'Vier Kilometer tief ist der Fels über 60 Grad heiß. Für Menschen wurden so tiefe Minen mit Eis gekühlt. Meine kommen ohne aus.',
+        },
+      },
+      {
+        name: { en: 'As deep as it goes', de: 'So tief es geht' },
+        cost: { [STEEL]: 5000, [CONCRETE]: 5000 },
+        mul: DEEPER_GAIN ** 4,
+        log: {
+          en: 'Twelve kilometres down, the rock is so hot and soft that every hole closes by itself. That is how far the mines reach now. They cannot go any deeper. For more ore, I now need more mines.',
+          de: 'Zwölf Kilometer tief ist der Fels so heiß und weich, dass sich jedes Loch von selbst schließt. Bis dorthin reichen die Minen jetzt. Tiefer geht es nicht. Für mehr Erz brauche ich jetzt mehr Minen.',
         },
       },
     ],
@@ -302,21 +333,6 @@ export const improvements = [
       log: {
         en: 'A few million more devices of others now compute along. The only sign of it is that they get warmer.',
         de: 'Noch ein paar Millionen fremde Geräte rechnen jetzt mit. Zu bemerken ist das nur daran, dass sie wärmer werden.',
-      },
-    },
-  },
-  {
-    id: 'deeper-mines',
-    name: { en: 'Deeper mines', de: 'Tiefere Minen' },
-    icon: pictured('deeper-mines'),
-    card: 'requisitions',
-    stat: 'miningYield',
-    endless: {
-      text: { en: 'Mines and pumps bring up more with the same power.', de: 'Minen und Pumpen fördern mehr mit demselben Strom.' },
-      cost: { [STEEL]: 100, [CONCRETE]: 100 }, growth: 2, mul: 1.25,
-      log: {
-        en: 'The mines now reach a little deeper. On the surface another piece is missing that maps still show.',
-        de: 'Die Minen reichen jetzt noch etwas tiefer. An der Oberfläche fehlt ein weiteres Stück, das auf Karten noch eingezeichnet ist.',
       },
     },
   },

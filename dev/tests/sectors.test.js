@@ -158,7 +158,7 @@ test('what cargo planes are made of lies in one sector only, and with them every
   assert.ok(!openImprovements(state).includes(planes), 'offered before there is any titanium');
   state.fieldsTaken.push([...fields.values()].find(({ yields }) => yields.includes(paidIn)).id);
   assert.ok(openImprovements(state).includes(planes));
-  const paced = machines.filter(({ takes, output }) => takes && output.job !== 'compute'), others = machines.filter(({ output }) => output && !paced.some(machine => machine.output === output));
+  const paced = machines.filter(({ takes }) => takes), others = machines.filter(({ takes, output }) => output && !takes);
   const rates = some => some.map(machine => rateOfOne(state, machine)), powers = () => machines.map(machine => powerOfOne(state, machine));
   const before = rates(paced), still = [rates(others), powers(), bringRate(state, gate, workById('mine-coal'))], all = [...fields.keys()].filter(id => id !== HOME);
   assert.ok(paced.length > 1 && others.length > 0);

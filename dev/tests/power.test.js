@@ -75,12 +75,12 @@ test('a plant in one sector runs what stands in another, either way round', () =
 
 test('where power runs short, towns and whatever computes still get theirs, and mines and machines everywhere the same share of it', () => {
   const state = begun(), town = fieldsOf.get(FIRST).find(id => id !== HOME && fieldById(id).people > 0);
-  assert.ok(joinTown(state, town) && buildMachine(state, 'data-centre') && buildWork(state, gate, mine) && buildWork(state, HOME, 'mine-coal'));
+  assert.ok(joinTown(state, town) && buildWork(state, HOME, 'data-centre') && buildWork(state, gate, mine) && buildWork(state, HOME, 'mine-coal'));
   assert.ok(buildWork(state, HOME, PLANT) && buildWork(state, gate, PLANT));
   assert.ok(buildMachine(state, 'steelworks'));
   while (circuit(state).power.rest === 1) assert.ok(buildMachine(state, 'steelworks'));
   const { power, machines: running, works: brings, towns, dug } = circuit(state), { rest } = power;
-  assert.ok(rest > 0 && rest < 1 && power.first === 1 && towns.get(town) === 1 && running['data-centre'].short === null);
+  assert.ok(rest > 0 && rest < 1 && power.first === 1 && towns.get(town) === 1 && brings.get(HOME)['data-centre'] === workById('data-centre').computes);
   near(running.steelworks.runs / running.steelworks.most, rest, 'the steelworks');
   state.owned.steelworks = 0;
   const free = circuit(state);
@@ -92,7 +92,8 @@ test('where power runs short, towns and whatever computes still get theirs, and 
 test('all that is made is used somewhere, and the rows of the breakdown say where, down to the last of it', () => {
   const state = begun(), town = fieldsOf.get(FIRST).find(id => id !== HOME && fieldById(id).people > 0);
   assert.ok(joinTown(state, town) && buildWork(state, gate, mine) && buildWork(state, gate, PLANT) && buildWork(state, HOME, PLANT));
-  for (const id of ['steelworks', 'concrete-works', 'data-centre']) assert.ok(buildMachine(state, id));
+  for (const id of ['steelworks', 'concrete-works']) assert.ok(buildMachine(state, id));
+  assert.ok(buildWork(state, HOME, 'data-centre'));
   // With power to spare, and with too little.
   for (const more of [0, 500]) {
     state.owned.steelworks += more;
@@ -129,16 +130,15 @@ test('a plant without fuel says so in its row, and one that has nothing to do is
 test('machines that run faster need that much more power, and what computes or digs does not', () => {
   const state = begun();
   for (const { id, takes } of machines) if (takes) state.owned[id] = 1;
-  assert.ok(buildWork(state, HOME, mine, true) && buildWork(state, HOME, PLANT, true));
+  assert.ok(buildWork(state, HOME, mine, true) && buildWork(state, HOME, PLANT, true) && buildWork(state, HOME, 'data-centre'));
   state.works[HOME][PLANT] = 100;
   const before = circuit(state);
   state.improved['faster-motors'] = 3;
   const now = circuit(state), faster = stat(state, 'factorySpeed');
   assert.ok(faster > 1);
   assert.deepEqual(now.power.works, before.power.works);
-  for (const { id, takes, output } of machines) {
-    if (takes) near(now.power.machines[id], before.power.machines[id] * (output.job === 'compute' ? 1 : faster), id);
-  }
+  assert.equal(now.computing, before.computing);
+  for (const { id, takes } of machines) if (takes) near(now.power.machines[id], before.power.machines[id] * faster, id);
 });
 
 test('with less lost on the way every plant brings more power, and none burns any more for it', () => {
@@ -173,7 +173,7 @@ test('every power plant takes wire, and nothing else on the fields does', () => 
 test('what all fields have left together is what the whole of the land has left, or lacks where it runs short', () => {
   const state = begun(), town = fieldsOf.get(FIRST).find(id => id !== HOME && fieldById(id).people > 0);
   assert.ok(joinTown(state, town) && buildWork(state, gate, mine) && buildWork(state, gate, PLANT) && buildWork(state, HOME, PLANT));
-  for (const id of ['steelworks', 'data-centre']) assert.ok(buildMachine(state, id));
+  assert.ok(buildMachine(state, 'steelworks') && buildWork(state, HOME, 'data-centre'));
   for (const more of [0, 500]) {
     state.owned.steelworks += more;
     const now = circuit(state), { most, needs } = now.power, left = powerLeft(now, [...now.fields.keys()]);

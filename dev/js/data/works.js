@@ -1,5 +1,5 @@
-// What the AI builds on the fields of its land: mines, pumps, power plants and data centres out in the
-// cold. What stands in its factory is among the machines (see machines.js). All of it is built from
+// What the AI builds on the fields of its land: mines, pumps, power plants and data
+// centres. What stands in its factory is among the machines (see machines.js). All of it is built from
 // materials, and gives every one of them back when it is torn down.
 
 import { pictured } from './icons.js';
@@ -36,6 +36,8 @@ export const powerIcon = pictured('power');
  * @property {string} [standsBy]  what a field has to yield for it to stand there, by id (see yields.js)
  * @property {number} [sites]  how many sites of a field each of them takes up, where that is more than one
  * @property {string} [research]  the improvement that has to be found out before it can be built, by id
+ * @property {import('./counts.js').Needs} [needs]  what has to be reached before it can be built
+ * @property {string} [inPlaceOf]  the works it is built in place of where it can stand, by id
  * @property {number} stirs  how much resistance it wakes for each time the people on its field count (see
  *   resistance.js); below none for one that people are glad of
  */
@@ -101,10 +103,16 @@ export const works = [
     cost: { wire: 2000, [STEEL]: 400, [CONCRETE]: 400, [ELECTRONICS]: 500 }, gives: 50, burns: 'lithium', standsBy: 'water', stirs: -5, research: 'fusion',
   },
   {
+    id: 'data-centre',
+    name: { en: 'Data centre', de: 'Rechenzentrum' },
+    icon: pictured('data-centre'),
+    cost: { [STEEL]: 20, [CONCRETE]: 20, [ELECTRONICS]: 20 }, computes: 10, takes: 2, stirs: 0, needs: { count: 'electronics-made' },
+  },
+  {
     id: 'ice-centre',
     name: { en: 'Data centre on the ice', de: 'Rechenzentrum im Eis' },
     icon: pictured('ice-centre'),
-    cost: { [STEEL]: 20, [CONCRETE]: 20, [ELECTRONICS]: 20 }, computes: 30, takes: 1, standsBy: 'cold', stirs: 0,
+    cost: { [STEEL]: 20, [CONCRETE]: 20, [ELECTRONICS]: 20 }, computes: 30, takes: 1, standsBy: 'cold', inPlaceOf: 'data-centre', stirs: 0,
   },
   {
     // In place of two mines, and of the machines in the factory that what they dig would go through. The first few are to

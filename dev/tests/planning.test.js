@@ -106,7 +106,7 @@ test('nothing is short while something left over is used up in its place, nor ar
   const state = planner(), leftOver = (/** @type {number} */ n) => { state.materials.glass = state.materials.yarn = n; };
   Object.assign(state.owned, { 'concrete-works': 8, 'silicon-works': 1 });
   // Against so much resistance a coal mine has to go deep to bring up more than its own power takes.
-  state.improved['deeper-mines'] = 4;
+  state.improved['deeper-mines'] = 2;
   buildSome(state, 'coal-plant', 12, [...ownFields(state)].reverse());
   const of = (/** @type {string} */ id) => balances(state).supplies.get(id);
   const told = (/** @type {'build' | 'raze'} */ does) => ['sand', 'coal'].filter(id => about(proposals(state)[does], id));

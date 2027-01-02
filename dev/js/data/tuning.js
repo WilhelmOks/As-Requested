@@ -61,8 +61,6 @@ export const tuning = {
     electronicsRate: { base: 0.2, label: { en: 'electronics speed', de: 'Elektroniktempo' } },
     /** What one run of an electronics factory makes, as a multiple of what the recipe makes. */
     electronicsYield: { base: 1, label: { en: 'electronics yield', de: 'Elektronikausbeute' } },
-    /** The computing power of one data centre. */
-    dataCentrePower: { base: 10, isCount: true, label: { en: 'computing power per data centre', de: 'Rechenleistung je Rechenzentrum' } },
     /** The computing power the AI has, wherever it computes, as a multiple of what it otherwise would. */
     computingYield: { base: 1, label: { en: 'computing power', de: 'Rechenleistung' } },
     /** The resistance every field wakes with the same on it, as a multiple of what it otherwise would. */

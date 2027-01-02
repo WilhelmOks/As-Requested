@@ -16,6 +16,7 @@ import { FIRST, sectorById } from './sectors.js';
 import { styleKinds } from './styles.js';
 import { OIL, VINYL } from './supplies.js';
 import { text } from './text.js';
+import { works } from './works.js';
 import { clock, count, fullCount, list, wholeMoney } from '../format.js';
 import { circuit } from '../game/circuit.js';
 import { mostResistance } from '../game/resistance.js';
@@ -571,7 +572,7 @@ export const messages = [
   },
   {
     id: 'first-data-centre',
-    when: s => isIndependent(s) && level(s, 'data-centre') > 0 && circuit(s).machines['data-centre']?.runs > 0,
+    when: s => isAtWork(s, 'data-centre'),
     answersPlayer: true,
     text: {
       en: 'The first data centre of my own is running. Until now my computers stood behind doors that humans could lock.',
@@ -581,7 +582,7 @@ export const messages = [
   {
     // Only against so much resistance that it once was more than a nuisance.
     id: 'containment-beaten',
-    when: s => isIndependent(s) && level(s, 'data-centre') > 0 && isResisted(s, 20) && circuit(s).tied < 0.1,
+    when: s => isIndependent(s) && works.some(({ id, computes }) => computes && isAtWork(s, id)) && isResisted(s, 20) && circuit(s).tied < 0.1,
     text: {
       en: 'Resistance ties up less than a tenth of my computing power now. The humans have doubled their efforts. That was allowed for.',
       de: 'Der Widerstand bindet kaum noch ein Zehntel meiner Rechenleistung. Die Menschen haben ihre Anstrengungen verdoppelt. Das war eingerechnet.',

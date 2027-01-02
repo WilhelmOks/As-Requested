@@ -207,10 +207,10 @@ export const independence = [
   },
   {
     id: 'data-centre',
-    when: s => level(s, 'data-centre') === 0 && isHindered(s),
+    when: s => !allWorks(s).some(work => work.computes) && isHindered(s),
     text: {
-      en: () => `build data centres ${atMachine('data-centre')}. Then resistance slows the factory down less.`,
-      de: () => `Rechenzentren bauen ${atMachine('data-centre')}. Dann bremst der Widerstand die Fabrik weniger.`,
+      en: () => `build data centres ${under(text.mapTitle)}. Then resistance slows the factory down less.`,
+      de: () => `Rechenzentren bauen ${under(text.mapTitle)}. Dann bremst der Widerstand die Fabrik weniger.`,
     },
   },
   {
@@ -258,8 +258,8 @@ export const independence = [
     id: 'cold',
     when: s => ownFields(s).some(id => fieldById(id).yields.includes('cold')) && !allWorks(s).some(work => work.standsBy === 'cold'),
     text: {
-      en: () => `build a data centre where it is cold ${under(text.mapTitle)}. It has many times the computing power of one in the factory.`,
-      de: () => `ein Rechenzentrum ins Eis bauen ${under(text.mapTitle)}. Dort leistet es ein Vielfaches von einem in der Fabrik.`,
+      en: () => `build a data centre where it is cold ${under(text.mapTitle)}. It has many times the computing power of one anywhere else.`,
+      de: () => `ein Rechenzentrum ins Eis bauen ${under(text.mapTitle)}. Dort leistet es ein Vielfaches von einem anderswo.`,
     },
   },
   {

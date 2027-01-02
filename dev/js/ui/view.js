@@ -12,7 +12,7 @@ import { fieldIcon } from '../data/fields.js';
 import { currencyOf } from '../data/improvements.js';
 import { text } from '../data/text.js';
 import { tuning } from '../data/tuning.js';
-import { works } from '../data/works.js';
+import { workById, works } from '../data/works.js';
 import { build, release } from '../data/version.js';
 import { machines, OFF } from '../data/machines.js';
 import {
@@ -20,7 +20,7 @@ import {
   carryOut, chooseMachineMode, choosePackage, cutTown, dismantleMachines, joinTown, mineByHand, razeWork, setPrice, stepPrice, switchReorder, takeField,
 } from '../game/actions.js';
 import {
-  batchPrice, benchLacks, benchPackage, boughtRequisitions, canMakeByHand, dearestDuck, demand, dismantledAtOnce, duckNeeds, duckPrice, duckWorth, effectAt, effectCount, hasAll, hasChoice, hasFlag, hasFor, hasInstead, hasWork, improverCost, inStock, isHandMade, isKnown, isMakeable, isRunning, leftToBurn, level, looksMatter,
+  batchPrice, benchLacks, benchPackage, boughtRequisitions, canBuild, canMakeByHand, dearestDuck, demand, dismantledAtOnce, duckNeeds, duckPrice, duckWorth, effectAt, effectCount, hasAll, hasChoice, hasFlag, hasFor, hasInstead, hasWork, improverCost, inStock, isHandMade, isKnown, isMakeable, isRunning, leftToBurn, level, looksMatter,
   machineMode, openModes, powerFrom, packageCost, packagesHad, patternCost,
   machineById, machineCost, materialBatchPrice, materialById, materialsListed, needed, needOnHand, onHand, openImprovers, openRequisitions, optionNeeds, optionWorth, packageWorth,
   handBatch, hasPresses, nextStage, pressesIdle, recipeOf, reorders, requisitionCost, requisitionEffects, resaleValue, shipBlocker, shopOpen, shopStock, stageAt,
@@ -1161,7 +1161,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   }
 
   function updateContest() {
-    const explained = hintFor === 'resistance-hint:contest', knowsCentres = visibleMachines(state).some(({ id }) => id === 'data-centre');
+    const explained = hintFor === 'resistance-hint:contest', knowsCentres = canBuild(state, workById('data-centre'));
     const more = tr(text.moreComputingHow, { knowsCentres });
     const said = [tr(text.resistanceHint), `${tr(text.lessResistance)} ${tr(text.lessResistanceHow)}`, `${tr(text.moreComputing)} ${more}`, tr(text.contestRests)].join('\n');
     for (const bar of el.contests) {

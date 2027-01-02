@@ -6,10 +6,9 @@
 //
 // `data-text` names the text.js entry an element shows, `data-label` its accessible name.
 
-import { machines } from '../data/machines.js';
 import { timeIcon } from '../data/planning.js';
 import { resistanceIcon } from '../data/resistance.js';
-import { powerIcon } from '../data/works.js';
+import { powerIcon, workById } from '../data/works.js';
 import { yieldById } from '../data/yields.js';
 import { iconSvg } from './icon.js';
 import { SLIDER_STEPS } from './price-slider.js';
@@ -78,7 +77,7 @@ const improving = card => `<div class="improving" data-improving="${card}" hidde
 const LOCKS = '<ul class="lock-list list-after" data-locks hidden></ul>';
 
 /** The picture of computing power: that of what adds it. */
-const computingIcon = machines.find(({ id }) => id === 'data-centre')?.icon ?? '';
+const computingIcon = workById('data-centre').icon;
 /**
  * Resistance against computing power, as a bar the two of them share, and what comes of it: in the masthead
  * and, on a phone, in the bar at the top of the screen, which has no room for the words and has what comes of it

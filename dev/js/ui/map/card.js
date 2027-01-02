@@ -553,10 +553,11 @@ function fieldMarkup(state, id) {
 /** The materials with these ids, by name. @param {string[]} ids */
 const materialNames = ids => list(ids.map(id => tr(materialById(id).name)));
 
-/** What works are good for that cannot stand just anywhere; nothing for all others. @param {import('../../game/state.js').GameState} state @param {string} field @param {import('../../data/works.js').Work} work */
+/** What works are good for that are neither mines nor plants; nothing for those. @param {import('../../game/state.js').GameState} state @param {string} field @param {import('../../data/works.js').Work} work */
 function whyMarkup(state, field, work) {
-  const { computes, breaksInto } = work;
-  const why = computes !== undefined ? tr(text.computesHow, { n: computingFrom(state, computes), inFactory: computingFrom(state, stat(state, 'dataCentrePower')) })
+  const { computes, inPlaceOf, breaksInto } = work;
+  const computing = (/** @type {number | undefined} */ n = 0) => computingFrom(state, n);
+  const why = computes !== undefined ? inPlaceOf ? tr(text.computesMore, { n: computing(computes), elsewhere: computing(workById(inPlaceOf).computes) }) : tr(text.computesHow, { n: computing(computes) })
     : breaksInto ? tr(text.breaksHow, { icon: iconSvg(fieldIcon), fields: ownFields(state).length, n: bringRate(state, field, work), names: materialNames(breaksInto) }) : '';
   return why && `<p class="land-why">${why}</p>`;
 }

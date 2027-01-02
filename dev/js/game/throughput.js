@@ -1,7 +1,7 @@
 // What a machine takes and what it makes, as its row shows it: how much of each one of them comes to at full
 // speed, and how much all of them come to as they work at the moment. For most of it that is per second.
 
-import { ALL_MATERIALS, ALL_SUPPLIES, COMPUTING, machineThings, PLAIN_DUCK, POWER, STYLED_DUCK } from '../data/machine-things.js';
+import { ALL_MATERIALS, ALL_SUPPLIES, machineThings, PLAIN_DUCK, POWER, STYLED_DUCK } from '../data/machine-things.js';
 import { materials } from '../data/materials.js';
 import { styleKinds } from '../data/styles.js';
 import { supplies, VINYL } from '../data/supplies.js';
@@ -70,7 +70,6 @@ function makingsOf(state, machine, mix = {}) {
   if (!output) throw new Error(`Machine "${machine.id}" makes nothing, so nothing goes into it.`);
   switch (output.job) {
     case 'mould': return [{ id: PLAIN_DUCK, takes: { [VINYL]: tuning.vinylPerDuck / runYield(state, machine) }, makes: 1 }];
-    case 'compute': return [{ id: COMPUTING, takes: {}, makes: 1 }];
     case 'refine': return [byRecipe(state, machine, supplyById(VINYL))];
     case 'make': return materialsOf(state, output.family).map(material => byRecipe(state, machine, material));
     case 'dress': {
@@ -112,10 +111,9 @@ function flowsOf(makings, parts, rate, lacking) {
  */
 export function throughputOnLand(state, machine, now) {
   const makings = makingsOf(state, machine), doing = now.machines[machine.id];
-  // Resistance holds back all of them but those that compute, and none of them needs less power for it.
-  const speed = machine.output?.job === 'compute' ? 1 : now.speed;
   const parts = doing?.parts ?? Object.fromEntries(makings.map(({ id, asNeeded }) => [id, { share: asNeeded ? 0 : 1, runs: 0 }]));
-  const { takes, makes } = flowsOf(makings, parts, rateOfOne(state, machine) * speed, doing?.lacks ? [doing.lacks] : []);
+  // Resistance holds back all of them, and none of them needs less power for it.
+  const { takes, makes } = flowsOf(makings, parts, rateOfOne(state, machine) * now.speed, doing?.lacks ? [doing.lacks] : []);
   const power = { id: POWER, each: powerOfOne(state, machine), all: now.power.machines[machine.id] ?? 0, lacks: doing?.short === 'power' };
   return { takes: [...takes, power], makes };
 }

@@ -7,7 +7,7 @@ ohne Rechnung dahinter, sie werden erst beim Balancing eingestellt.
 ## So spielt es sich
 
 1. Sobald Stahlwerk und Betonwerk gebaut sind, kann die KI ein Siliziumwerk und eine Elektronikfabrik bauen. Beide
-   verbrauchen viel Strom. Aus Silizium, Kupfer und Blattgold entsteht Elektronik. Beide stehen mit dem Rechenzentrum
+   verbrauchen viel Strom. Aus Silizium, Kupfer und Blattgold entsteht Elektronik. Beide stehen
    in einer eigenen Kachel „Hightech“, weil die der Maschinen sonst zu lang wird.
 2. Mit Stahlwerk und Betonwerk kommen auch diese Upgrades, mit der ersten Elektronik die Forschung. Forschung
    kostet Elektronik, ein Upgrade das, woraus es besteht.
@@ -82,7 +82,7 @@ Phase 2 eng wird:
 
 | Upgrade | wirkt auf | Stufen | erste Stufe |
 |---|---|---|---|
-| Tiefere Minen | Minen und Pumpen fördern 25 % mehr | endlos | 100 Stahl, 100 Beton |
+| Tiefere Minen | Minen und Pumpen fördern 40 % mehr | 4, dann ist Schluss | 150 Stahl, 150 Beton |
 | Schnellere Motoren | alle Maschinen der Fabrik arbeiten 25 % schneller und brauchen 25 % mehr Strom | endlos | 400 Draht, 100 Stahl |
 | Weniger Abfall | alle Maschinen der Fabrik machen 20 % mehr aus denselben Rohstoffen | endlos | 50 Elektronik |
 | Stärkere Kabel | alle Kraftwerke bringen 8 % mehr Strom aus demselben Brennstoff | endlos, die ersten 4 mit eigenem Namen | 500 Draht |
@@ -113,13 +113,13 @@ Faktor (siehe [Kosten](phase-2.md#der-schnitt)).
 | Erneuerbare Energien | Solarpark, Windpark und Wasserkraftwerk auf einmal | 60 |
 | Kernspaltung | Kernkraftwerk und Uranminen | 800 |
 | Kernfusion | Fusionskraftwerk | keine, dafür 500 Lithium |
-| Dichtere Bebauung | 4, 5 und 6 statt 3 Bauplätze je Feld, in drei Stufen | 200 bis 5.000 |
+| Dichtere Bebauung | 4 statt 3 Bauplätze je Feld | 200 |
 
 Öl, Erneuerbare und Kernspaltung sind von Anfang an zu lesen. Die Kernfusion kommt erst mit dem ersten eigenen
 Lithiumfeld dazu, siehe [Schritt 6](phase-2-schritt-6.md). Keine setzt eine andere voraus.
 
 **Schlösser wie in Phase 1.** Vor der ersten Elektronik zeigt die Forschung ein Schloss mit „Elektronik hergestellt
-0 / 1“. Dasselbe steht bei den Upgrades für „Weniger Abfall“ und in „Hightech“ für das Rechenzentrum. Daneben steht in
+0 / 1“. Dasselbe steht bei den Upgrades für „Weniger Abfall“. Daneben steht in
 beiden Kacheln am Anfang „Stahlwerk und Betonwerk 0 / 2“ für das, was mit ihnen kommt, und bei den Upgrades „Übernommene
 Felder 0 / 1“. Was ein bestimmtes Feld braucht, bekommt ein eigenes Schloss in seiner Kachel, etwa „Eigenes Feld:
 Lithium 0 / 1“. Es erscheint, sobald man einen Sektor mit so einem Feld betreten könnte, also mit der Weltkarte. Was
@@ -144,8 +144,8 @@ fehlen Rohstoffe, weil Kohle und Öl in den Kraftwerken landen statt in Stahl, S
 allein mit Erneuerbaren ging es auch. Kraftwerke kosten so wenig im Vergleich zu Feldern und Maschinen, dass ihr Preis
 nichts entscheidet. Deshalb gilt:
 
-- **Sonne, Wind und Wasser brauchen zwei Bauplätze.** So nehmen sie den Minen Platz weg. „Dichtere Bebauung“ hilft auch
-  Feldern, auf denen es sonst nichts gibt. Verworfen: ein einziges Kraftwerk je Feld zum halben Preis, denn damit lohnten
+- **Sonne, Wind und Wasser brauchen zwei Bauplätze.** So nehmen sie den Minen Platz weg. Mit „Dichtere Bebauung“
+  passen zwei auf ein Feld. Verworfen: ein einziges Kraftwerk je Feld zum halben Preis, denn damit lohnten
   sie sich immer, und es wäre keine Entscheidung mehr.
 - **Brennstoff hält kürzer**, damit Verbrennen viele Minen braucht.
 - **Die Reste aus Phase 1 brennen nur etwa eine halbe Stunde.** Hielten sie länger, als Nordamerika dauert, würde dort
@@ -176,7 +176,7 @@ Mit drei Bauplätzen je Feld liefern Erneuerbare allein nur 53 von 96 Strom.
 **Entschieden: Strom soll knapp sein.** Vorher war er fast nie ein Problem. Die Kraftwerke liefern deshalb ein Viertel bis
 zwei Fünftel weniger, und schnellere Motoren brauchen entsprechend mehr Strom. Vorher wuchs die Fabrik mit jeder Stufe, ihr
 Verbrauch aber nicht. Im fertigen Spielstand braucht die Fabrik so anderthalbmal so viel Strom wie vorher, und genug
-Kraftwerke dafür kosten das Dreieinhalbfache. „Tiefere Minen“ und „Weniger Abfall“ bringen weiter mehr mit demselben
+Kraftwerke dafür kosten das Dreieinhalbfache. „Tiefere Minen“, solange es noch Stufen gibt, und „Weniger Abfall“ bringen weiter mehr mit demselben
 Strom. Verworfen: mehr Strom für die Minen. Damit steht die erste kleine Fabrik still, sobald die Reste verbrannt sind.
 
 **Entschieden: Zu wenig Kohleminen machen ganz dunkel, nicht nur langsam.** Ohne Kohle kein Strom, ohne Strom keine

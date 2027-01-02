@@ -8,7 +8,7 @@ Die Reihenfolge ist frei, nur „Texte und Ende“ und „Balancing“ kommen zu
 **Aus deinem Durchgang bis zum Ende:**
 
 - [ ] [Blattgold](#blattgold)
-- [ ] [Leere Felder](#leere-felder)
+- [x] [Leere Felder](#leere-felder)
 - [ ] [Stromfresser](#stromfresser)
 - [ ] [Kernspaltung](#kernspaltung)
 - [ ] [Kernfusion](#kernfusion)
@@ -54,8 +54,15 @@ reichen völlig.
 - Die nächste Eisenmine kostet 1.808 Stahl und 1.808 Beton. Die Fabrik macht rund 32.000 Stahl pro Sekunde, und
   33 Millionen liegen im Lager.
 
+**Erledigt:** Zwei Upgrades hatten neue Felder überflüssig gemacht. „Dichtere Bebauung“ hat nur noch eine Stufe, mit vier
+Bauplätzen je Feld, und „Tiefere Minen“ endet nach vier Stufen. Danach braucht mehr Rohstoff mehr Minen. Außerdem stehen
+Rechenzentren jetzt auf der Karte statt in der Fabrik und nehmen dort Platz weg. Warum so und was verworfen ist, steht im
+[Konzept](phase-2.md#platz).
+
+**Falls das nicht reicht:** Als Nächstes könnten „Weniger Abfall“ und die Bohrköpfe ein Ende bekommen. Beide sind noch endlos.
+
 **Hängt zusammen mit:** [Besondere Felder](#besondere-felder) und [Stromfresser](#stromfresser). Beide könnten den Feldern
-wieder einen Zweck geben.
+noch mehr Zweck geben.
 
 ## Stromfresser
 
@@ -134,7 +141,8 @@ und soll vereinheitlicht werden.
 - vielleicht auch etwas, das verbraucht, was gerade im Überfluss da ist.
 
 **Heute** schlägt sie Minen nur für Rohstoffe vor, die Maschinen und Kraftwerke laufend verbrauchen, und Kraftwerke nur, wenn
-Strom fehlt. Was nur Upgrades bezahlt, zum Beispiel Diamanten, lässt sie aus, ebenso Abwrackwerften und Rechenzentren im Eis.
+Strom fehlt. Was nur Upgrades bezahlt, zum Beispiel Diamanten, lässt sie aus, ebenso Abwrackwerften und
+Rechenzentren. Auch ein Rechenzentrum, das einer Mine im Weg steht, schlägt sie nicht zum Abreißen vor.
 Gegen Überfluss schlägt sie nur das Abreißen vor. Wie sie gebaut ist, steht im
 [Plan für Schritt 6](phase-2-schritt-6.md#4-die-planung).
 
@@ -182,5 +190,7 @@ Teil 5 im [Plan für Schritt 6](phase-2-schritt-6.md#8-das-ende-von-phase-2):
 - **Die Antarktis** ist als zweiter Sektor vielleicht zu gut, siehe
   [Plan für Schritt 6](phase-2-schritt-6.md#welcher-sektor-als-nächstes).
 - **Die Energien** untereinander, siehe [Plan für Schritt 4](phase-2-schritt-4.md).
-- **Die Preise weiterer Minen** gegen Ende, falls [Leere Felder](#leere-felder) sie nicht schon löst.
+- **Die Preise weiterer Minen** gegen Ende. Seit [Leere Felder](#leere-felder) braucht man mehr davon, und jede ist teurer als die
+  vorige.
+- **Das Ende von „Tiefere Minen“:** die vier Stufen, ihre Wirkung und ihre Preise.
 - **Draht:** Im Spielstand liegen 270 Millionen davon ungenutzt, jede Sekunde kommen 300.000 dazu.

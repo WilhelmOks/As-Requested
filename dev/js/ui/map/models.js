@@ -1,5 +1,5 @@
 // What stands on the AI's land, as small models: a pit with its headframe, a pump, a power plant of
-// each kind, a data centre in the cold, the factory, the generator beside it, and what sends the power of another sector there. They are drawn the way the ducks are (see solid.js), at the slant of the land and in its light.
+// each kind, data centres, the factory, the generator beside it, and what sends the power of another sector there. They are drawn the way the ducks are (see solid.js), at the slant of the land and in its light.
 // +x is east, +y is north, and each stands round the middle of its field.
 
 import { workById, works } from '../../data/works.js';
@@ -346,15 +346,14 @@ function fusionPlant(paints) {
   ];
 }
 
-/** A data centre out in the cold: two long halls with snow on their roofs and rows of lights, a fan at the end of each, and blocks of ice about them. @param {Paints} paints @returns {Solid[]} */
-function iceCentre(paints) {
-  const { steam: snow, steel, dark, lights, mat } = paints, walls = mat('#C9DCEA'), ice = mat('#A9DDF8');
+/** A data centre: two long halls with rows of lights, chimneys for the heat on their roofs and a fan at the end of each. @param {Paints} paints @param {Material} walls @param {Material} roof @returns {Solid[]} */
+function serverHalls({ steel, dark, lights }, walls, roof) {
   /** @param {[number, number]} x @param {[number, number]} y @param {number} tall @param {number} near  how far before what stands behind it @returns {Solid[]} */
   const hall = ([west, east], [south, north], tall, near) => {
     const racks = 5, wide = (east - west - 2) / racks, mid = (south + north) / 2;
     return [
       { ...block([west, south, 0], [east, north, tall], walls), bias: near },
-      { ...block([west - .7, south - .7, tall], [east + .7, north + .7, tall + 1.8], snow), bias: near + 2 },
+      { ...block([west - .7, south - .7, tall], [east + .7, north + .7, tall + 1.8], roof), bias: near + 2 },
       ...Array.from({ length: racks }, (_, i) => {
         const x = west + 1.4 + i * wide, to = x + wide - 1;
         return /** @type {Solid[]} */ ([
@@ -367,9 +366,17 @@ function iceCentre(paints) {
       ...[.25, .55].map(along => /** @type {Solid} */ ({ type: 'cylinder', c: [west + (east - west) * along, mid, tall + 1.8], axis: [0, 0, 2], r: 1.4, mat: steel, bias: near + 7 })),
     ];
   };
+  return [...hall([-14, 9], [3, 11], 9, 0), ...hall([-10, 13], [-11, -3], 8, 12)];
+}
+
+/** @param {Paints} paints */
+const dataCentre = paints => serverHalls(paints, paints.wall, paints.steel);
+
+/** A data centre out in the cold, with snow on its roofs and blocks of ice about it. @param {Paints} paints @returns {Solid[]} */
+function iceCentre(paints) {
+  const ice = paints.mat('#A9DDF8');
   return [
-    ...hall([-14, 9], [3, 11], 9, 0),
-    ...hall([-10, 13], [-11, -3], 8, 12),
+    ...serverHalls(paints, paints.mat('#C9DCEA'), paints.steam),
     { ...lump([-14, -7, 1.6], 2.7, 24, ice), bias: 14 }, { ...lump([-13, -11.4, 1], 1.7, 60, ice), bias: 16 }, { ...lump([13.4, 6, 1.4], 2.3, 40, ice), bias: 3 },
   ];
 }
@@ -497,6 +504,7 @@ const others = {
   'coal-plant': { model: combustionPlant, smoke: ({ steam }) => puffs([[5, 6, 24, 4.6], [8.5, 7, 28.5, 4], [6.4, 8, 32, 3], [10.5, 9, 34.5, 2.2]], steam) },
   'oil-plant': { model: oilPlant, smoke: ({ soot }) => puffs([[9.5, 7, 32, 2.6], [12, 7.6, 35, 3.2], [15, 8.4, 38, 2.6]], soot) },
   'solar-park': { model: solarPark },
+  'data-centre': { model: dataCentre },
   'ice-centre': { model: iceCentre },
   'breaking-yard': { model: breakingYard },
   'wind-park': { model: windPark },

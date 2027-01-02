@@ -196,8 +196,8 @@ export function dismantledAtOnce(state, machine) {
   return hasWork(state, machine) ? 1 : level(state, machine.id);
 }
 
-/** Whether a machine is one of those at work on the AI's land that have a speed to run at; one that computes has none. @param {import('../data/machines.js').Machine} machine */
-const hasPace = ({ takes, output }) => takes !== undefined && output?.job !== 'compute';
+/** Whether a machine is one of those at work on the AI's land, which can be made to run faster. @param {import('../data/machines.js').Machine} machine */
+const hasPace = ({ takes }) => takes !== undefined;
 
 /** How many times its own speed a machine is made to run at, which takes as many times its power. @param {GameState} state @param {import('../data/machines.js').Machine} machine */
 const sped = (state, machine) => (hasPace(machine) ? stat(state, 'factorySpeed') : 1);
@@ -211,12 +211,10 @@ const supplied = (state, machine) => (hasPace(machine) ? spedByFields(state, sta
 /**
  * Runs per second one of a machine at a job does while it runs, as far as resistance lets it. A press
  * moulds one duck a run, so getting more ducks out of the same vinyl has it do more runs in the same time.
- * For one that computes, it is the computing power it has, which is not a speed and is not sped up.
  * @param {GameState} state @param {import('../data/machines.js').Machine} machine
  */
 export function rateOfOne(state, machine) {
   if (!machine.output) throw new Error(`Machine "${machine.id}" makes nothing, so it does no runs.`);
-  if (machine.output.job === 'compute') return computingFrom(state, stat(state, machine.output.stat));
   const rate = stat(state, machine.output.stat) * sped(state, machine) * supplied(state, machine);
   return machine.output.job === 'mould' ? rate * runYield(state, machine) : rate;
 }
@@ -1035,15 +1033,19 @@ export function requisitionEffects(state, req) {
   return req.stages ? req.stages[bought - 1].effects : req.effects ?? [];
 }
 
+/** Whether the AI has come so far that it can build some works, wherever they can stand. @param {GameState} state @param {import('../data/works.js').Work} work */
+export const canBuild = (state, { research, needs }) => isFoundOut(state, research) && (!needs || reached(state, needs));
+
 /**
  * The works that could stand on a field, whether or not there is room: a mine only where there is what
- * it digs, a plant only beside what it needs there, and only what the AI has found out about.
+ * it digs, a plant only beside what it needs there, only what the AI can build by now, and nothing that something
+ * better is built in place of there.
  * @param {GameState} state @param {string} fieldId
  */
 export function worksFor(state, fieldId) {
   const { yields } = fieldById(fieldId);
-  return works.filter(({ digs, standsBy, research }) => [digs, standsBy].every(takes => takes === undefined || yields.includes(takes))
-    && isFoundOut(state, research));
+  const could = works.filter(work => [work.digs, work.standsBy].every(takes => takes === undefined || yields.includes(takes)) && canBuild(state, work));
+  return could.filter(({ id }) => !could.some(({ inPlaceOf }) => inPlaceOf === id));
 }
 
 /**
