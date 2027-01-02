@@ -15,7 +15,7 @@ export const contest = {
    */
   computing: 30,
   /** What a field taken over counts by itself, beside what stands on it (`stirs` in works.js). */
-  field: 1,
+  field: 0.5,
   /** How much of what the works there are said to wake counts beside that. More makes it matter more where they are built, and less how many fields there are. */
   works: 0.75,
   /** How many times over all of that counts, by how many people live there. */

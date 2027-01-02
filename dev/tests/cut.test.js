@@ -301,7 +301,8 @@ test('a player who only does what the plan says comes from the offer of the land
         if (!state.works[HOME]['mine-coal']) buildAt(HOME, 'mine-coal');
         else ['steelworks', 'concrete-works'].filter(id => level(state, id) === 0).forEach(build);
       },
-      expand: () => take(fieldsInReach(state).sort((a, b) => fieldCost(state, a)[STEEL] - fieldCost(state, b)[STEEL])[0]),
+      // To where the most people live, who wake enough resistance for the plan to have something to say about it.
+      expand: () => take(fieldsInReach(state).sort((a, b) => fieldCost(state, b)[STEEL] - fieldCost(state, a)[STEEL])[0]),
       oil: () => settle(pump, OIL),
       electronics: () => {
         const missing = ['silicon-works', 'wire-works', 'electronics-factory'].find(id => level(state, id) === 0);
@@ -389,7 +390,7 @@ test('a player who only does what the plan says comes from the offer of the land
     assert.ok(!nextStep(state), 'there is something left to plan with everything done');
     assert.deepEqual(steps, [
       'land', ...(leaves ? ['dismantle'] : []), 'concrete', 'mine', 'plant', 'cycle', 'electronics', 'energy', 'expand', 'town', 'expand',
-      'data-centre', 'oil', 'refinery', ...(leaves ? [] : ['presses']), 'whole-first', 'planned-economy', 'whole-first',
+      'data-centre', 'expand', 'oil', 'refinery', ...(leaves ? [] : ['presses']), 'whole-first', 'planned-economy', 'whole-first',
       'next-sector', 'whole-sector', 'finer-circuits', 'whole-sector',
       'next-sector', 'whole-sector', 'drill-heads', 'whole-sector',
       'next-sector', 'whole-sector', 'fusion', 'fusion-plant', 'whole-sector',
