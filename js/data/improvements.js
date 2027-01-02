@@ -480,7 +480,7 @@ export const improvements = [
   },
 ];
 
-/** What nearly all in a card is paid for in, by the card, for how much there is of it to stand above all that. None for the upgrades, which are paid for in all sorts of things. @type {Record<string, string>} */
+/** What a card tells the stock of above what it offers, by the card. The upgrades are paid for in all sorts of things, and there it is whatever those on offer take. @type {Record<string, string>} */
 export const currencyOf = { research: ELECTRONICS };
 
 /** What an improvement ever takes of what is dug up, by id; it is offered once the AI has a field for each. @param {Improvement} improvement */

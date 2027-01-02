@@ -75,8 +75,14 @@ const part = (name, title, body) => `
     ${body}
   </section>`;
 
-/** What the AI can improve on its own land in a card, and the electronics it pays for it in; the view fills it. @param {string} card */
-const improving = card => `<div class="improving" data-improving="${card}" hidden></div>`;
+/**
+ * What the AI can improve on its own land in a card, under how much there is of what it pays for that in; the view fills both.
+ * @param {string} card @param {string} [fold]  its button's markup, where the stock can be folded away to the pictures of what is in it
+ */
+const improving = (card, fold = '') => `
+        <div class="stocks" data-stocks="${card}"${fold && ` data-fold="${card}-stock"`} hidden><span class="stock-list" data-stock-list></span>${fold}</div>
+        <div class="improving" data-improving="${card}" hidden></div>`;
+const STOCK_FOLD = `<button type="button" class="stock-fold" data-action="fold-part" data-id="requisitions-stock" data-label="stock" aria-expanded="true"><span class="stock-icons" data-stock-icons></span>${CHEVRON}</button>`;
 
 /** What is still locked in a card, under what has been unlocked there. */
 const LOCKS = '<ul class="lock-list list-after" data-locks hidden></ul>';
@@ -314,7 +320,7 @@ export const pageMarkup = `
         ${head('requisitions')}
         <ul class="req-list" id="requisitions" hidden></ul>
         <ul class="req-list list-after" id="requisition-machines" hidden></ul>
-        ${improving('requisitions')}
+        ${improving('requisitions', STOCK_FOLD)}
         ${LOCKS}
         <button type="button" class="done-open" id="requisitions-done" data-action="done" data-id="requisitions" data-text="requisitionedSoFar" hidden></button>
       </section>

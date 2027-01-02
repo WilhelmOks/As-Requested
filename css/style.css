@@ -507,11 +507,12 @@ button, label, input { touch-action: manipulation; }
 .land-told .land-special { margin-top: 5px; }
 .land-panel .land-special { color: var(--ink); }
 .land-panel .land-special .icon { width: 22px; height: 22px; }
-.land-stocked {
+.stocked {
   padding: 3px 9px 3px 6px;
   border-radius: 999px;
   background: rgba(255, 255, 255, .9);
   font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
   color: var(--ink);
   white-space: nowrap;
 }
@@ -1399,8 +1400,22 @@ button, label, input { touch-action: manipulation; }
    it starts at the top. */
 :is(.req, .req-list, .improving):not([hidden]) ~ .list-after { margin-top: 8px; }
 
-/* What there is of the things the AI pays in, each above what it pays for in it. */
-.improving > .row-title { margin-bottom: 8px; }
+/* What there is of the things the AI pays in, above what it pays for in them. Folded away, all of it is a single
+   one that shows nothing but their pictures, and the button that brings the others back. */
+.stocks { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 10px; }
+.stocks[hidden] { display: none; }
+.stock-list { display: contents; }
+.stock-fold { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 26px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
+.stock-fold .chevron { transform: rotate(180deg); }
+.stock-icons { display: none; }
+.stocks.is-folded .stock-list { display: none; }
+.stocks.is-folded .stock-icons { display: flex; gap: 5px; margin-right: 5px; }
+.stocks.is-folded .stock-fold { width: auto; padding: 0 8px 0 6px; }
+.stocks.is-folded .chevron { transform: none; }
+.stocks .stocked, .stocks.is-folded .stock-fold { border: 1px solid #C6C7CB; border-radius: 999px; background: var(--surface); }
+.stocks .stocked { display: inline-flex; align-items: center; gap: 4px; }
+.stocks .icon { width: 18px; height: 18px; margin: 0; }
+.stocks .row-rate:empty { display: none; }
 
 /* Opens the view of what has been done in a card; it stands back from the buttons that spend. */
 .done-open {

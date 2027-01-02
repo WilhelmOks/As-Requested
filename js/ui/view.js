@@ -26,7 +26,7 @@ import {
   handBatch, hasPresses, nextStage, pressesIdle, recipeOf, reorders, requisitionCost, requisitionEffects, resaleValue, shipBlocker, shopOpen, shopStock, stageAt,
   spedByFields, statLabel, steppedPrice, stillImproves, supplyById, suppliesInUse, thingById, unfoundPackages, unfoundPatterns, unsoldDucks, visibleMachines,
 } from '../game/derived.js';
-import { machineParts, partsBack } from '../game/building.js';
+import { asListed, machineParts, partsBack } from '../game/building.js';
 import { circuit } from '../game/circuit.js';
 import { inOrder, mixBefore, throughputInFactory, throughputOnLand } from '../game/throughput.js';
 import { addedBy, endlessTimes, improvedBy, improvementCost, madeImprovements, openImprovements, timesImproved } from '../game/improvements.js';
@@ -66,7 +66,7 @@ import { spreadBoard } from './spread.js';
 import { stretchMeter } from './stretch.js';
 import { drawFigures, figureHeads } from './machine-figures.js';
 import { pricedMarkup, stackIfTight, stackWhereTight } from './two-lines.js';
-import { costMarkup, dealMarkup, gainMarkup, markCosts } from './amounts.js';
+import { costMarkup, dealMarkup, gainMarkup, markCosts, stockedMarkup } from './amounts.js';
 import { iconSvg } from './icon.js';
 import { install, installWay } from './install.js';
 import { languageButtons } from './language-picker.js';
@@ -330,7 +330,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
   const shown = {
     bench: null, benchPackage: /** @type {string | null} */ (null), costs: /** @type {Record<string, string>} */ ({}), shelf: null, supplies: null, machines: /** @type {Record<string, string>} */ ({}),
     materials: null, fuel: null, packaging: /** @type {Record<string, number>} */ ({}), packageCosts: /** @type {string | null} */ (null),
-    requisitions: /** @type {Record<string, string>} */ ({}), improvements: /** @type {Record<string, string>} */ ({}), log: null, flows: null, powerFlows: null,
+    requisitions: /** @type {Record<string, string>} */ ({}), improvements: /** @type {Record<string, string>} */ ({}), stocks: /** @type {Record<string, string>} */ ({}), log: null, flows: null, powerFlows: null,
   };
   let benchEntrance = '';
   /** The catalog place of the look tapped on the shelf, whose line shows under it; null for none. */
@@ -703,7 +703,7 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     }
     for (const part of foldingParts) {
       const folded = folding.foldedParts.includes(/** @type {string} */ (part.dataset.fold));
-      fold(part, part.querySelector('.fold'), folded, () => {
+      fold(part, part.querySelector('.fold, .stock-fold'), folded, () => {
         part.classList.toggle('is-folded', folded);
         if (part instanceof HTMLDetailsElement) part.open = !folded;
       });
@@ -1782,30 +1782,42 @@ export function createView(state, hooks, folding, toastChoice, toastStay, runsOf
     const open = openImprovements(state), improvers = openImprovers(state);
     for (const part of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('[data-improving]'))) {
       const card = /** @type {string} */ (part.dataset.improving), offered = open.filter(improvement => improvement.card === card), more = improvers.filter(machine => machine.card === card);
-      part.hidden = offered.length + more.length === 0;
+      const stocks = /** @type {HTMLElement} */ (document.querySelector(`[data-stocks="${card}"]`));
+      stocks.hidden = part.hidden = offered.length + more.length === 0;
       if (part.hidden) continue;
-      const paidIn = currencyOf[card], purse = paidIn === undefined ? undefined : thingById(paidIn);
       // One more bought redraws the part, for what it offers and costs next, and so does another field, for what one does for every field.
       const key = [ownFields(state).length, ...offered.map(improvement => `${improvement.id}:${timesImproved(state, improvement)}`), ...more.map(({ id }) => `${id}:${level(state, id)}`)].join();
       if (key !== shown.improvements[card]) {
         shown.improvements[card] = key;
-        part.innerHTML = `${purse ? `<div class="row-title">${iconSvg(purse.thing.icon)}${tr(purse.thing.name)} <span class="row-level" data-amount></span> <span class="row-rate" data-rate></span></div>` : ''}
-          <ul class="req-list">${offered.map(improvementMarkup).join('')}${more.map(improverMarkup).join('')}</ul>`;
-      }
-      if (purse) {
-        setText(/** @type {Element} */ (part.querySelector('[data-amount]')), count(inStock(state, purse.thing.id)));
-        showNetRate(part, land?.[purse.stock][purse.thing.id]);
+        part.innerHTML = `<ul class="req-list">${offered.map(improvementMarkup).join('')}${more.map(improverMarkup).join('')}</ul>`;
       }
       const costs = [
         ...offered.map(improvement => ({ id: improvement.id, cost: improvementCost(state, improvement) ?? {} })),
         ...more.map(machine => ({ id: machine.id, cost: improverCost(state, machine) })),
       ];
+      drawStocks(card, stocks, currencyOf[card] === undefined ? asListed(costs.flatMap(({ cost }) => Object.keys(cost))) : [currencyOf[card]]);
       for (const { id, cost } of costs) {
         const button = part.querySelector(`[data-id="${id}"]`);
         if (!(button instanceof HTMLButtonElement)) throw new Error(`Row for improvement "${id}" was not built.`);
         setDisabled(button, !hasAll(state, cost));
         markCosts(state, button);
       }
+    }
+  }
+
+  /** Shows above what a card offers how much there is of some things, and how fast that grows or shrinks. @param {string} card @param {HTMLElement} box @param {string[]} ids */
+  function drawStocks(card, box, ids) {
+    const key = ids.join(), find = (/** @type {string} */ selector) => /** @type {HTMLElement} */ (box.querySelector(selector));
+    if (key !== shown.stocks[card]) {
+      shown.stocks[card] = key;
+      find('[data-stock-list]').innerHTML = ids.map(id => stockedMarkup(id, '<span class="row-rate" data-rate></span>')).join('');
+      const icons = box.querySelector('[data-stock-icons]');
+      if (icons) icons.innerHTML = ids.map(id => iconSvg(thingById(id).thing.icon)).join('');
+    }
+    for (const id of ids) {
+      const pill = find(`[data-stock="${id}"]`);
+      setText(/** @type {Element} */ (pill.querySelector('[data-have]')), count(inStock(state, id)));
+      showNetRate(pill, land?.[thingById(id).stock][id]);
     }
   }
 

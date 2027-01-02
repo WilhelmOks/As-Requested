@@ -420,6 +420,9 @@ export const text = {
   planNoExcess: { en: 'Nothing is too much.', de: 'Nichts ist zu viel.' },
   razeOne: { en: 'Tear one down', de: 'Eine Anlage abreißen' },
 
+  // What there is of the things research and upgrades are paid for in
+  stock: { en: 'Stock', de: 'Vorrat' },
+
   // Supplies and machines
   suppliesTitle: { en: 'Supplies', de: 'Rohstoffe' },
   machinesTitle: { en: 'Machines', de: 'Maschinen' },
