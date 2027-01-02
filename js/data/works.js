@@ -117,11 +117,12 @@ export const works = [
   {
     // In place of two mines, and of the machines in the factory that what they dig would go through. The first few are to
     // help out whoever comes here early and is short of both materials. With every field each of them gives more, so that
-    // they still count when there are many, and that is what they then cost too.
+    // they still count when there are many, and that is what they then cost too. Nobody puts up resistance for scrap: if they
+    // did, everything else would slow down by much of what the yards bring.
     id: 'breaking-yard',
     name: { en: 'Breaking yard', de: 'Abwrackwerft' },
     icon: pictured('breaking-yard'),
-    cost: { [STEEL]: 200, [CONCRETE]: 200 }, dearer: { growth: 1.5 }, breaksInto: [STEEL, CONCRETE], ratePerField: 0.04, takes: 4, standsBy: 'shipwrecks', stirs: 2,
+    cost: { [STEEL]: 200, [CONCRETE]: 200 }, dearer: { growth: 1.5 }, breaksInto: [STEEL, CONCRETE], ratePerField: 0.08, takes: 4, standsBy: 'shipwrecks', stirs: 0,
   },
 ];
 
