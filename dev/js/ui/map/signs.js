@@ -1,5 +1,5 @@
 // The signs on the fields of a sector, as SVG over the map of that. What is on them is what the player looks at: what
-// is dug up there, the power plants and what those could live on, or the resistance the field wakes, with the power its
+// is dug up there, the power plants and what those could live on, with the data centres, or the resistance the field wakes, with the power its
 // town gets against that. By the first two stands what room there is on it to build. All are drawn larger the farther off the map is, to stay readable, but
 // only as far as there is room for them on every field, so that none looks as if it mattered more.
 
@@ -61,13 +61,17 @@ const resistanceOn = (now, id) => nearest(now.resisted.get(id) ?? 0);
 /** What there is to see on a field, for each look at it. @type {Record<Lens, (state: GameState, now: Circuit, id: string) => Sign[]>} */
 const seenOn = {
   yields: (state, _, id) => fieldById(id).yields.filter(found => !plantLivingOn.has(found)).map(found => ({ icon: yieldById(found).icon, text: counted(usersOn(state, id, found)) })),
-  /** What a plant can live on has the picture of that plant, for one sign to say where there are some and where there could be. */
+  /**
+   * What a plant can live on has the picture of that plant, for one sign to say where there are some and where there could be.
+   * Those that burn something, and data centres, could be on any field, and so only have one where there are some; a data
+   * centre that needs something there is told of with that, by the resources.
+   */
   power: (state, _, id) => {
-    const standing = worksOn(state, id).filter(({ work }) => work.gives);
+    const standing = worksOn(state, id);
     const living = fieldById(id).yields.flatMap(found => plantLivingOn.get(found) ?? []);
     return [
       ...living.map(({ id: plant, icon }) => ({ icon, text: counted(standing.find(({ work }) => work.id === plant)?.n ?? 0) })),
-      ...standing.filter(({ work }) => work.burns).map(({ work, n }) => ({ icon: work.icon, text: counted(n) })),
+      ...standing.filter(({ work }) => work.burns || (work.computes && !work.standsBy)).map(({ work, n }) => ({ icon: work.icon, text: counted(n) })),
     ];
   },
   /** A town that gets all its power wakes none, so that both stand there only where it is short of some. */
