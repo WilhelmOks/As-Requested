@@ -77,17 +77,21 @@ Forschung Elektronik. Jede Stufe kostet doppelt so viel wie die davor, und die S
 
 Wo eine Logzeile von Käufern, Werbung oder Altmetall spricht, steht in Phase 2 eine andere.
 
-**Entschieden: vier neue Upgrades, die für alles gelten.** Jedes greift an einer Stelle an, an der es in
+**Entschieden: vier neue Verbesserungen, die für alles gelten.** Jede greift an einer Stelle an, an der es in
 Phase 2 eng wird:
 
-| Upgrade | wirkt auf | Stufen | erste Stufe |
+| | wirkt auf | Stufen | erste Stufe |
 |---|---|---|---|
 | Tiefere Minen | Minen und Pumpen fördern 40 % mehr | 4, dann ist Schluss | 150 Stahl, 150 Beton |
 | Schnellere Motoren | alle Maschinen der Fabrik arbeiten 25 % schneller und brauchen 25 % mehr Strom | endlos | 400 Draht, 100 Stahl |
-| Weniger Abfall | alle Maschinen der Fabrik machen 20 % mehr aus denselben Rohstoffen | endlos | 50 Elektronik |
 | Stärkere Kabel | alle Kraftwerke bringen 8 % mehr Strom aus demselben Brennstoff | endlos, die ersten 4 mit eigenem Namen | 500 Draht |
+| Weniger Abfall, in der Forschung | alle Maschinen der Fabrik machen 20 % mehr aus denselben Rohstoffen | endlos | 50 Elektronik |
 
-**Entschieden: Forschung kostet Elektronik, ein Upgrade kostet das, woraus es besteht.** Vorher kostete beides
+„Weniger Abfall“ stand zuerst bei den Upgrades. Es ist aber ein besseres Verfahren, so wie Pressverfahren und Metallurgie,
+und kostet wie sie Elektronik.
+
+**Entschieden: Forschung kostet Elektronik, ein Upgrade kostet das, woraus es besteht, und nie Elektronik.** Nur die
+Supraleiter halten sich noch nicht daran, siehe [Checkliste](phase-2-checkliste.md#supraleiter). Vorher kostete beides
 Elektronik, und die zwei Kacheln unterschieden sich kaum. Stahl, Beton und Draht braucht man auch für Felder, Anlagen und
 Maschinen, also entscheidet man zwischen Ausbauen und Verbessern. Bei den Kabeln kommt zum Draht mit jeder Stufe etwas
 anderes: Stahl für höhere Masten, Silizium für die Stromrichter, Elektronik für die Supraleiter. Danach kosten sie nur noch
@@ -95,8 +99,8 @@ Draht. **Verworfen:** 30 % je Stufe, damit wäre Strom schnell kein Problem mehr
 Widerstand stehen in [Schritt 5](phase-2-schritt-5.md#zwei-upgrades-gegen-den-widerstand), die der übrigen Sektoren in
 [Schritt 6](phase-2-schritt-6.md).
 
-Ein Upgrade ist zu haben, sobald man herstellen kann, was seine erste Stufe kostet: mit Stahlwerk und Betonwerk, und wenn
-es Elektronik kostet, mit der ersten Elektronik. Nur die beiden gegen den Widerstand kommen schon mit dem ersten
+Ein Upgrade ist zu haben, sobald man herstellen kann, was seine erste Stufe kostet, also mit Stahlwerk und Betonwerk. Die
+Forschung kommt mit der ersten Elektronik. Nur die beiden Upgrades gegen den Widerstand kommen schon mit dem ersten
 übernommenen Feld. Die Kosten stehen nur auf den Buttons.
 
 **Der Vorrat darüber.** Über beidem steht in Kapseln, was man zum Bezahlen hat: Symbol, Menge und was pro Sekunde
@@ -128,7 +132,7 @@ Faktor (siehe [Kosten](phase-2.md#der-schnitt)).
 Lithiumfeld dazu, siehe [Schritt 6](phase-2-schritt-6.md). Keine setzt eine andere voraus.
 
 **Schlösser wie in Phase 1.** Vor der ersten Elektronik zeigt die Forschung ein Schloss mit „Elektronik hergestellt
-0 / 1“. Dasselbe steht bei den Upgrades für „Weniger Abfall“. Daneben steht in
+0 / 1“. Daneben steht in
 beiden Kacheln am Anfang „Stahlwerk und Betonwerk 0 / 2“ für das, was mit ihnen kommt, und bei den Upgrades „Übernommene
 Felder 0 / 1“. Was ein bestimmtes Feld braucht, bekommt ein eigenes Schloss in seiner Kachel, etwa „Eigenes Feld:
 Lithium 0 / 1“. Es erscheint, sobald man einen Sektor mit so einem Feld betreten könnte, also mit der Weltkarte. Was
@@ -249,7 +253,7 @@ Fusionskraftwerk.
 
 Nach jedem Teil halte ich an. Alles bleibt auf der Testversion.
 
-1. **Elektronik, Forschung und Upgrades.** Gebaut. Siliziumwerk und Elektronikfabrik, Gold aus Kupfer, die vier Upgrades
+1. **Elektronik, Forschung und Upgrades.** Gebaut. Siliziumwerk und Elektronikfabrik, Gold aus Kupfer, die vier Verbesserungen
    und die dichtere Bebauung. **Frage danach:** Ist klar, wofür Elektronik gut ist, und lohnt sich jedes Upgrade?
 2. **Öl und Erneuerbare.** Gebaut. Vier neue Kraftwerke mit eigenen Modellen auf der Karte. **Frage danach:** Sehen sie
    gut aus, und gibt es für jedes einen Grund?

@@ -16,6 +16,7 @@ Die Reihenfolge ist frei, nur „Texte und Ende“ und „Balancing“ kommen zu
 - [ ] [Besondere Felder](#besondere-felder)
 - [x] [Werftname](#werftname)
 - [ ] [Planwirtschaft](#planwirtschaft)
+- [ ] [Supraleiter](#supraleiter)
 
 **Schon früher vorgemerkt:**
 
@@ -38,7 +39,8 @@ die Elektronik. Das ist nur ein unnötiger Umweg von Kupfer zu Elektronik.
 
 **Ideen von dir:** mehr Zwecke für Blattgold, eine Forschung dazu, oder es ganz weglassen.
 
-**Hängt zusammen mit:** [Betriebsarten](#betriebsarten). „Nur Blattgold“ braucht es nur, wenn Blattgold bleibt.
+**Hängt zusammen mit:** [Betriebsarten](#betriebsarten). „Nur Blattgold“ braucht es nur, wenn Blattgold bleibt. Und mit
+[Supraleiter](#supraleiter), denn die könnten Blattgold kosten.
 
 ## Leere Felder
 
@@ -148,6 +150,15 @@ Gegen Überfluss schlägt sie nur das Abreißen vor. Wie sie gebaut ist, steht i
 
 **Hängt zusammen mit:** [Besondere Felder](#besondere-felder), denn dort kommt dazu, was sie vorschlagen könnte, und
 [Stromfresser](#stromfresser), denn der könnte überschüssigen Strom verbrauchen.
+
+## Supraleiter
+
+**Entschieden:** Upgrades kosten nie Elektronik, die ist für die Forschung da. Die Supraleiter, eine Stufe von „Stärkere
+Kabel“, sind das einzige Upgrade, das noch welche kostet. Sie sollen stattdessen etwas anderes kosten.
+
+**Idee von dir:** vielleicht Blattgold.
+
+**Hängt zusammen mit:** [Blattgold](#blattgold). Dafür müsste es bleiben, und es hätte damit einen weiteren Zweck.
 
 ## Seltene Erden
 
