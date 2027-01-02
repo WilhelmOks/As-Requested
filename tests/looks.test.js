@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 import { fieldsOf } from '../js/data/fields.js';
 import { FIRST, sectors } from '../js/data/sectors.js';
-import { firstLooks, looksFrom } from '../js/ui/looks.js';
+import { firstLooks, looksAtNext, looksFrom } from '../js/ui/looks.js';
 import { WORLD } from '../js/ui/map/measure.js';
 import { pageMarkup } from '../js/ui/page.js';
 
@@ -28,6 +28,13 @@ test('sectors and fields there are no more are not looked at, and the rest stays
   const left = firstLooks();
   left.map = { ...left.map, shown: 'atlantis', visited: 'atlantis', picks: { atlantis: pickIn(FIRST), [FIRST]: 'gone', [other]: pickIn(other) }, lenses: ['power'] };
   assert.deepEqual(looksFrom(JSON.stringify(left)).map, { ...firstLooks().map, picks: { [other]: pickIn(other) }, lenses: ['power'] });
+});
+
+test('a game put in place of another is looked at afresh, but with the same shown on the fields', () => {
+  const left = looksFrom(null);
+  left.tab = 'column-map';
+  left.map = { ...left.map, shown: other, visited: other, picks: { [other]: pickIn(other) }, lenses: ['yields', 'power'], kept: null };
+  assert.deepEqual(looksAtNext(left), { ...firstLooks(), map: { ...firstLooks().map, lenses: ['yields', 'power'] } });
 });
 
 test('whatever can be folded away inside a card is kept under a name of its own, which its button goes by', () => {

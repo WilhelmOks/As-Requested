@@ -16,7 +16,7 @@ import { newsWaits, noteNewsRead } from './news.js';
 import { inDevelopment, storageFor } from './storage.js';
 import { createView } from './ui/view.js';
 import { arrangementsFrom } from './ui/arrangement.js';
-import { looksFrom } from './ui/looks.js';
+import { looksAtNext, looksFrom } from './ui/looks.js';
 import { toastChoiceFrom, toastStayFrom } from './ui/toasts.js';
 import { showBriefing } from './ui/briefing.js';
 import { listenForInstall } from './ui/install.js';
@@ -320,6 +320,7 @@ function startWith(other) {
   if (!storage) throw new Error('Without storage there is no game to put another in place of.');
   leaveGame();
   saveGame(other, storage, Date.now());
+  storage.setItem(LOOKS_KEY, JSON.stringify(looksAtNext(looks)));
   location.reload();
 }
 
